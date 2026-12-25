@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-353 prefixes from 1918 log calls.
+353 prefixes from 1919 log calls.
 
 ## `ActionRecorder`
 
@@ -616,7 +616,7 @@ Written by DeathHooks.cs, DeathTools.cs; info / warning.
 Meaning: Death practice toggles: god mode on / off and the practice toggles in force.
 Written by DeathModule.cs, DeathReloadModule.cs; info / warning.
 
-- info `Deaths: <..> (noclip or a replay), health <..>.`
+- info `Deaths: <..> (noclip, a replay, a load or a held start), health <..>.`
 - info `Deaths: god mode off.`
 - info `Deaths: god mode on (Cheats.GodMode<..>).`
 - info `Deaths: practice toggles on -<..>.`
@@ -2386,6 +2386,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: a frame failed: <..>: <e.Message> <e.StackTrace>`
 - info `Replay camera: split row seek to <..> s.`
 - info `Replay camera: not started - cancelled before the start was loaded.`
+- info `Replay camera: not started - cancelled, and keeping your own game took too long.`
 - info `Replay camera: not started - cancelled.`
 - info `Replay camera: not started - the player moves on while the cave came in.`
 - info `Replay camera: playing in the world as it is - <why>.`
