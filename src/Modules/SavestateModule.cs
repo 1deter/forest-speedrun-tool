@@ -979,24 +979,14 @@ namespace ForestOverlay.Modules
             opts.Background = true;
             opts.Keep = delegate(SavestateFile f) { kept = f; };
             opts.What = name;
-            bool lamp = GameConsole.LampOn();
-            CaptureTo(name, null, opts, delegate(string error)
-            {
-                if (kept != null) kept.CaveLamp = lamp;
-                done(error == null ? kept : null, error);
-            });
+            CaptureTo(name, null, opts, delegate(string error) { done(error == null ? kept : null, error); });
         }
 
         /// A CaptureOwn back: a Quick load, or a Full load where that cannot do it (another difficulty since).
         public void RestoreOwn(SavestateFile f, Action<string> done)
         {
             RestoreGarbage.Begin();
-            RestoreFile(f.Copy(), false, delegate(string error)
-            {
-                GameConsoleModule console = error == null && f.CaveLamp ? Host.Find<GameConsoleModule>() : null;
-                if (console != null) console.LampAgain();
-                done(error);
-            });
+            RestoreFile(f.Copy(), false, done);
         }
 
         /// By file name without the extension, case-insensitive.

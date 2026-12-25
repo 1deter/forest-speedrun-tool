@@ -160,8 +160,9 @@ namespace ForestOverlay.Game
         {
             Transform light = Lamp();
             if (light == null) return false;
-            light.parent = null;   // gone at the frame's end: a `cavelight` before that must not find it
-            UnityEngine.Object.Destroy(light.gameObject);
+            // At once: the game keeps the lamp in a field, and a `cavelight on` in this same frame would
+            // light one that is only waiting to go.
+            UnityEngine.Object.DestroyImmediate(light.gameObject);
             return true;
         }
 

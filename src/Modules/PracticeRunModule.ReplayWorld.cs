@@ -49,6 +49,7 @@ namespace ForestOverlay.Modules
         private bool _placeKept;
         private bool _bagBackOnStay;   // this Stay end loads nothing: the bag goes back too (T-1357)
         private List<string> _rememberedBefore;   // the hands' put-away memory at WATCH (T-1351)
+        private bool _lampBefore;                 // the game's `cavelight` lamp was lit at WATCH (T-2517)
         private readonly PlayerKeep _statsBefore = new PlayerKeep();   // ... and the stats and inventory they had
         private readonly PlayerKeep _statsInPlace = new PlayerKeep(); // the same for a replay that loaded no start
         private int _statsRestores;       // PlayerKeep.Restores when they were taken
@@ -166,6 +167,8 @@ namespace ForestOverlay.Modules
             // Still getting the last one's hands and bag: what was given back then is his game (no capture is taken now).
             _own = !atTitle && OwnLastStands && (BagReturningNow() || LoadStep.StepRunning) ? _ownLast : null;
             _ownLast = null;
+            // The game of the replay before this one is still on its way: its lamp comes after it.
+            _lampBefore = GameConsole.LampOn() || (_own != null && _lampBefore);
             DropHeldBag();   // a new WATCH: an older restart's held bag is not for its end
             // At the title the player is the menu's own stand-in: no place to keep.
             _fromTitle = atTitle;
@@ -593,6 +596,10 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: put back " + _practice.PutBack(_before, bag, logs) + ".");
             if (_statsBefore.Has) Ctx.Log.LogInfo("Replay camera: stats as before - " + _statsBefore.RestoreStats() + ".");
             _statsBefore.Forget();
+            // The start's load took it, and their own game's did if one came back (T-2517).
+            GameConsoleModule console = _lampBefore ? Host.Find<GameConsoleModule>() : null;
+            _lampBefore = false;
+            if (console != null) console.LampAgain();
             if (!arm) { _armedBefore = null; _spotBefore = null; return; }
             ArmAgain();
             ShowSpotAgain();

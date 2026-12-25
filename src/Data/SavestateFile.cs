@@ -120,11 +120,6 @@ namespace ForestOverlay.Data
         public const string Extension = ".fosave";
 
         public string Name = "";
-
-        /// In memory only, never written: the game's `cavelight` lamp hung on the player when a replay
-        /// kept their game (T-2517). A file has none, so a load leaves none.
-        public bool CaveLamp;
-
         public string Level = "";
         public string Difficulty = "";
 
