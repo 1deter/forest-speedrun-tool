@@ -59,7 +59,8 @@ namespace ForestOverlay.Game
             public int Id = -1;
             public int Asked = -1, Level;         // -1: just between two
             public int Drawn = -1, Told;          // the level its meshes were last seen drawn in; how often that was written
-            public float ToldT;
+            public float ToldT, Distance;
+            public NoneWait None;
         }
 
         private sealed class Thing
@@ -458,8 +459,8 @@ namespace ForestOverlay.Game
         private static void Warm()
         {
             float began = Time.realtimeSinceStartup;
-            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
-                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>) };
+            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
+                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>), typeof(KeyList<LevelKey>) };
             for (int i = 0; i < all.Length; i++)
             {
                 MethodInfo[] methods = all[i].GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
@@ -797,7 +798,8 @@ namespace ForestOverlay.Game
         // Other particles, lines and what the runner wears on a raft are not the building's.
         private static bool Wanted(Thing n, Renderer r)
         {
-            if (n.Floats && r is ParticleSystemRenderer) return IsFoam(r.name);
+            // The runner who rows hangs on the raft with all they hold: asked before the name, which is garbage.
+            if (n.Floats && r is ParticleSystemRenderer) return !r.transform.IsChildOf(_player.Transform) && IsFoam(r.name);
             SkinnedMeshRenderer s = r as SkinnedMeshRenderer;
             if (s == null && !(r is MeshRenderer)) return false;
             if (s != null && s.bones.Length > MaxBones) return false;
@@ -963,7 +965,8 @@ namespace ForestOverlay.Game
             g.Asked = _tick;
             if (g.At == null) return g.Level;     // broken off what still stands: its drawn pieces fly on without it
             Vector3 to = g.At.position - _player.Transform.position;
-            return g.Level = g.Of.Sure(Mathf.Sqrt(to.x * to.x + to.z * to.z), LevelEdge);
+            g.Distance = Mathf.Sqrt(to.x * to.x + to.z * to.z);
+            return g.Level = g.Of.Sure(g.Distance, LevelEdge);
         }
 
         // One of its meshes is drawn: which level that is the distance does not say for sure near a border.
@@ -1004,6 +1007,7 @@ namespace ForestOverlay.Game
             if (one.R == null) return Hide(set, one, LostAt(one, t));
             if (one.Level < 0) return false;
             bool there = one.Go.activeInHierarchy, seen = there && one.R.enabled && (one.Foam == null || one.Foam.isPlaying);
+            bool end = one.Group != null && one.Group.None.Read(t, seen) && LevelNow(one.Group) < 0 && one.Group.Of.AtTheEnd(one.Group.Distance, LevelEdge);
             if (!seen)
             {
                 bool by = one.Group != null && LevelNow(one.Group) != one.Level;   // off by the distance alone
@@ -1016,7 +1020,8 @@ namespace ForestOverlay.Game
                     float from;
                     return one.Wait.Off(t, out from) ? Hide(set, one, Mathf.Max(from, one.KeyT)) : news;
                 }
-                if (one.Group.Level == one.Group.Of.Far.Length) Drawn(set, one.Group, one.Group.Level, t);   // past the last: none
+                // Past the last, or near its end with none of them drawn.
+                if (end || one.Group.Level == one.Group.Of.Far.Length) Drawn(set, one.Group, one.Group.Of.Far.Length, t);
                 if (one.Wait.Left() && one.Look >= 0) return Hide(set, one, t);
                 if (!there || one.Look != Never) return false;
             }

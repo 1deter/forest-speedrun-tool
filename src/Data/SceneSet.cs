@@ -71,6 +71,13 @@ namespace ForestOverlay.Data
             return level;
         }
 
+        /// Within `edge` of where the last level ends.
+        public bool AtTheEnd(float distance, float edge)
+        {
+            float last = Far.Length > 0 ? Far[Far.Length - 1] : 0f;
+            return last > 0f && System.Math.Abs(distance - last) < edge;
+        }
+
         /// The level drawn from there; Far.Length = none, past the last, as the game does it (seen at a log
         /// holder and a food holder). One whose last distance could not be read stays however far.
         public int LevelAt(float distance)
@@ -128,6 +135,23 @@ namespace ForestOverlay.Data
             if (!_off) return t;
             _off = false;
             return _from < last ? last : _from < t ? _from : t;
+        }
+    }
+
+    /// None of a group's meshes is drawn, within metres of its last border: sure only once none has been for a
+    /// while, since they are read one after another and some are off by themselves (T-2519).
+    public struct NoneWait
+    {
+        private float _seen, _read;
+        private bool _on;
+
+        /// One of them was read at t, drawn or not. True once none was drawn for long enough.
+        public bool Read(float t, bool drawn)
+        {
+            if (!_on || drawn || t < _read || t - _read > OffWait.For) _seen = t;   // not looked at for that long: what was before says nothing
+            _on = true;
+            _read = t;
+            return t - _seen >= OffWait.For;
         }
     }
 

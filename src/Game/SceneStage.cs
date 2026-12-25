@@ -101,7 +101,7 @@ namespace ForestOverlay.Game
             _foams = new ParticleSystem[meshes.Length];
             for (int i = 0; i < meshes.Length; i++)
             {
-                if (_set.Meshes[i].IsFoam) { _foams[i] = assets.FoamOf(_set.Meshes[i].Name); _foam |= _foams[i] != null; }
+                if (_set.Meshes[i].IsFoam) _foams[i] = assets.FoamOf(_set.Meshes[i].Name);
                 else meshes[i] = assets.MeshOf(_set.Meshes[i].Name, _set.Meshes[i].Vertices, _set.Meshes[i].Size);
             }
             _things = new Holder[_set.Things.Count];
@@ -137,7 +137,8 @@ namespace ForestOverlay.Game
                 Holder h = _things[p.Thing];
                 if (h == null || meshes[p.Mesh] == null && _foams[p.Mesh] == null || _start[i] == _start[i + 1]) continue;
                 if (_foams[p.Mesh] == null) Make(ref _shown[i], h.Go.transform, i, meshes[p.Mesh]);
-                else if (!MakeFoam(ref _shown[i], h.Go.transform, i, _foams[p.Mesh])) continue;
+                else if (!MakeFoam(ref _shown[i], h.Go.transform, i, _foams[p.Mesh])) { assets.Missing.Add(_foams[p.Mesh].name); continue; }
+                _foam |= _foams[p.Mesh] != null;
                 of[p.Thing].Add(i);
                 if (p.Group < 0) continue;
                 levels[p.Group].Add(i);
@@ -175,7 +176,7 @@ namespace ForestOverlay.Game
             _last = float.MinValue;
             _log.LogInfo("Replay buildings: " + things + " of the run's " + _things.Length + " building(s) with " + _shown.Length + " mesh(es) made in " +
                          ((Time.realtimeSinceStartup - began) * 1000f).ToString("0") + " ms, " + _own.Count + " that stand here are not drawn meanwhile.");
-            if (assets.Missing.Count > 0) _log.LogWarning("Replay buildings: not shown, not in this game: " + assets.Names() + ".");
+            if (assets.Missing.Count > 0) _log.LogWarning("Replay buildings: not shown, not in this game or not to be copied: " + assets.Names() + ".");
         }
 
         // One with hardly a mesh in this game (made anew by a script each time) is not shown here either.

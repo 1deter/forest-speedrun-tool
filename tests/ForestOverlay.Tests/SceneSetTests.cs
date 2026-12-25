@@ -97,6 +97,25 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, s.DrawnAt(g, 8f));
         }
 
+        [Fact]
+        public void NoneIsDrawnOnlyOnceNoneOfThemWasForAWhile()
+        {
+            NoneWait w = new NoneWait();
+            Assert.False(w.Read(5f, false));       // met with nothing drawn, as from afar
+            Assert.False(w.Read(5.5f, false));
+            Assert.True(w.Read(6f, false));
+            Assert.False(w.Read(6.1f, true));      // one of them is on
+            Assert.False(w.Read(6.9f, false));     // another is off by itself
+            Assert.False(w.Read(20f, false));      // the runner was away meanwhile
+            Assert.False(w.Read(1f, false));       // another run
+
+            SceneGroup g = new SceneGroup { Far = new[] { 20f, 70f } };
+            Assert.True(g.AtTheEnd(66f, 6f));
+            Assert.True(g.AtTheEnd(75.5f, 6f));
+            Assert.False(g.AtTheEnd(20f, 6f));
+            Assert.False(new SceneGroup { Far = new[] { 20f, 0f } }.AtTheEnd(3f, 6f));
+        }
+
         // T-2519, I-1562.
         [Fact]
         public void FoamIsAMeshOfNoVertices()

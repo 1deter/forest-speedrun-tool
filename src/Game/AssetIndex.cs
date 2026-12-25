@@ -84,7 +84,8 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _particles.Length; i++)
             {
                 ParticleSystem p = (ParticleSystem)_particles[i];
-                if (HungState.Name(p.name) != name) continue;
+                // Not a copy of the replay before, on its way out.
+                if (HungState.Name(p.name) != name || p.transform.root.name.StartsWith("ForestOverlay", System.StringComparison.Ordinal)) continue;
                 best = p;
                 if (!p.gameObject.scene.IsValid()) break;
             }
