@@ -314,7 +314,7 @@ def runs(r):
         r.read("run %d of ZZ Bravo (%s): the own best in the list, at once" % (n, ", ".join("%.2f" % d for d in done)), "%.2f" % min(done),
                best_shown(r, "zz-bravo"), lambda v: abs(v - min(done)) < 0.01)
     page(r, "zz-bravo")
-    r.look("ZZ Bravo's page after three runs: DELTA against your own best", r.shot("delta"))
+    r.look("ZZ Bravo's page after three runs: DELTA against your own best; under the picked run TOTAL has the own best and no SPLIT row holds it", r.shot("delta"))
     call(r, "GoToList")
     at = rows(r)
     fields = ["_lrows[%d].Best" % i for i in at.values()]
@@ -590,7 +590,7 @@ STEPS = [
     ("1", "list, page, spawn list, RULES and the warning box at four sizes", ["T-0593", "T-0594", "T-1012", "T-1013", "T-1015", "T-0605", "T-0740", "T-1052"], pages, False),
     ("3", "the board: difficulties, speedrun.com rows, CHECK NOW", ["T-0738", "T-1394", "T-0867", "T-2193"], boards, False),
     ("5", "`run` with difficulty and spawn", ["T-2194"], commands, False),
-    ("1r", "five runs: the own best at once, NOT VALID with its reason, abort and the next", ["T-2503", "T-1394", "T-0694", "T-0740", "T-2194"], runs, False),
+    ("1r", "five runs: the own best at once, NOT VALID with its reason, abort and the next", ["T-2503", "T-2551", "T-1394", "T-0694", "T-0740", "T-2194"], runs, False),
     ("6", "settings over a restart of the game, the log", ["T-2193"], restart, False),
     ("1k", "arrows, ENTER, ESC and clicks at four sizes", ["T-0594", "T-0694", "T-0696", "T-0605", "T-1013"], keys, True),
     ("2k", "a click outside the open list", ["T-1013"], outside, True),
