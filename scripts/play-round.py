@@ -242,11 +242,11 @@ class Round:
     def context(self, journey=None):
         return e2e.Context(self.g, self.log, journey)
 
-    def journey(self, name):
-        """Plays a journey of the suite as one line; its pictures come as `look`."""
+    def journey(self, name, fresh=False):
+        """Plays a journey of the suite as one line; its pictures come as `look`. `fresh`: the game was just started."""
         mod = self.load(name)
         t, why = self.context(mod), None
-        t.version, t.fresh_launch = e2e.expected_version(), False
+        t.version, t.fresh_launch = e2e.expected_version(), fresh
         try:
             mod.run(t)
         except e2e.Fail as e:

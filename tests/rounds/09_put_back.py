@@ -215,8 +215,6 @@ def stagger(r):
     r.by_hand("a glider crash that staggers, RESTART within 0.65 s: walks normally at once and 1 s later (T-1063.md 8; a forced crash gave no stagger)")
 
 
-LEFT = {"T-1563": "a sapling that was missing with the draw distance as it is: on Ultra Low the game draws none near (pc evidence of 2026-12-23)"}
-
 STEPS = [
     ("1", "a sapling and a green bush, an older spot then a newer one", ["T-1385", "T-1563"], plants, False),
     ("1i", "an item taken between two captures", ["T-1385"], items, False),

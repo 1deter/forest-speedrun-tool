@@ -91,6 +91,28 @@ class YesMan(E.Game):
         return "\n".join(out)
 
 
+class Pages(YesMan):
+    """Round 53's game: each page draws its mock's own frame, `change` made to it (None: nothing is written)."""
+
+    def __init__(self, folder, change):
+        super().__init__(folder)
+        self.change, self.page = change, ""
+
+    def answer(self, cmd):
+        m = re.search(r'Type "open (\w+) (\w+)"', cmd)
+        if m:
+            self.page = "-".join(m.groups())
+        m = re.search(r'TextProbe Save "(.+)"', cmd)
+        if m and self.change:
+            text = (P.ROUNDS / "mocks" / (self.page + ".tsv")).read_text(encoding="utf-8")
+            Path(m.group(1)).write_text(self.change(text), encoding="utf-8")
+        if cmd.endswith("Faults.Count"):
+            return ["x = 0  (T)"]
+        if cmd.endswith("CanRun"):
+            return ["x = True  (T)"]
+        return super().answer(cmd)
+
+
 class DryRound(P.Round):
     stops = None
 
@@ -139,7 +161,7 @@ class Site:
 
 
 class Dry(unittest.TestCase):
-    def play(self, number, mute=False):
+    def play(self, number, mute=False, game=None):
         """Every step of the round; the errors it ended in, the commands it sent, its lines."""
         now = [1000.0]
 
@@ -164,8 +186,10 @@ class Dry(unittest.TestCase):
                 cfg = root / "config" / "x.cfg"
                 cfg.write_text("[HUD]\nShowRunTimer = true\n[General]\nFreshSlate = 1\n")
                 places = {"CONFIG": config, "BRIDGE": root / "bridge", "LOG": log, "CFG": cfg, "check_save_read": lambda *a: None, "slot_dirs": lambda: [root]}
-                g = YesMan(root, mute)
-                r = DryRound(g, mock.MagicMock(), root / "shots", lambda t: None, number)
+                g = game(root) if game else YesMan(root, mute)
+                gamelog = mock.MagicMock()
+                gamelog.since.return_value = "Profile: Race, 40 patched methods\nProfile: Practice, 90 patched methods\n"
+                r = DryRound(g, gamelog, root / "shots", lambda t: None, number)
                 r.stops, r.step, r.alone, r.site, r.launched = [], sid, alone, Site, True
                 real_run = P.subprocess.run
                 with mock.patch.multiple(E, **places), mock.patch.object(E, "time", clock), mock.patch.object(P, "time", clock), \
@@ -189,7 +213,7 @@ class Dry(unittest.TestCase):
     def test_every_line(self):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
-        for number in range(8, 15):
+        for number in [*range(8, 15), 52]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -201,6 +225,24 @@ class Dry(unittest.TestCase):
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
+
+    def test_the_menu_pages(self):
+        """Round 53 on the mocks' own frames: all in place; a text cut, moved or gone is said; no frame is no pass."""
+        judged = lambda lines: [l for l in lines if "texts cut" in l["what"]]
+        errors, _, lines = self.play(53, game=lambda root: Pages(root, lambda t: t.replace("\tRUNNER\n", "\tOVERLAY FEATURES\n")))
+        self.assertEqual(errors, [])
+        self.assertEqual({l["status"] for l in judged(lines)}, {P.PASS})
+        self.assertIn(P.LOOK, {l["status"] for l in lines})
+        keys = next(l["what"] for l in lines if "keys at 1920" in l["what"] and l["status"] == P.LOOK)
+        self.assertIn("94 of 94 shared texts in place, 0 only in the mock, 0 only on the page", keys)
+
+        def over(text):   # one row's label drawn on the next one
+            rows = text.split("\n")
+            return "\n".join(rows + [rows[-2].rsplit("\t", 1)[0] + "\tSomething else"]) + "\n"
+        lines = self.play(53, game=lambda root: Pages(root, over))[2]
+        self.assertEqual({l["status"] for l in judged(lines)}, {P.FAIL})
+        lines = self.play(53, game=lambda root: Pages(root, None))[2]
+        self.assertNotIn(P.PASS, {l["status"] for l in lines})
 
 
 if __name__ == "__main__":

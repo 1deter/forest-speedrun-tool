@@ -744,7 +744,13 @@ Local site with this test's runs, in a browser at 1920 and 390 px wide; closes n
 4. **Sign-in question, a modded and a night-swap run, plane crash site on the map**
    See: T-1430, T-1597, T-0096, T-1391.
 
+## The menu pages by script (rounds 15 to 23, 41, 44 to 50)
+
+`python scripts/play-round.py 53 --by <tester>` (tests/rounds/53_menu_pages.py) is the first version: KEYS, GENERAL, DEATHS, GAME and Views > WORLD, measured at 1920x1080 and 1024x768 (KEYS at 1366x768 too) and laid beside their mocks. The other pages follow once one play has proved it; until then their rounds stand as written here.
+
 ## The suite run (13)
+
+`python scripts/play-round.py 52 --by <tester>` plays all of it with one command (tests/rounds/52_suite.py), its own local site included.
 
 One tester runs `python scripts/e2e.py` with the practice file in, then `python scripts/e2e.py launch runmode` with the run file alone and the local site, and records each task below against its journey. The journeys' own task lists are empty for these, so `--evidence` does not do it. The dead-code tasks also need `python scripts/audit.py` to name none of their members: on 2026-12-24 it was clean for all but `RunModeModule.NewGame.cs`, where `DrawNewGameStart` is left (I-0570). `restores` can fail with "no bush within 6 m" on some states, which is T-0555, not these tasks.
 

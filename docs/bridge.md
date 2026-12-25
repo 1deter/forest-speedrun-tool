@@ -520,6 +520,14 @@ and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
 The tester reads *Playing a round* in `.claude/agents/forest-tester.md`.
 
+**A page measured** (round 53, T-2201): `call static:ForestOverlay.Core.TextProbe Arm`, `wait 0.3`,
+`call static:ForestOverlay.Core.TextProbe Save "<file.tsv>"` (Dev build) writes down one frame of the overlay: each text
+with its field, its letters, its clip, size and colour, each fill and frame, in screen pixels; -1 = no whole frame came.
+`python scripts/page_measure.py <file.tsv> [<mock.tsv>]` lists what is cut, over each other, struck through by a line or
+under 11 px, what nearly lines up, and how far each text stands from its place in the mock. The mocks' own pictures and
+frames are in `tests/rounds/mocks/` (`pages.json` names them, with what was decided since), drawn by
+`scripts/mock-pages.js` at 1920x1080, the only size the T-0712 mocks have; at other sizes only the first four are told.
+
 ## Working with the game (bridge recipes)
 
 Durable how-tos for driving the game from a session; the tools are
