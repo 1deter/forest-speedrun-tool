@@ -131,7 +131,9 @@ namespace ForestOverlay.Modules
             float w = Mathf.Clamp(_panelWidth.Value, MinPanelW, HudUi.VW);
             int rows = Free.SplitCount;
             bool clockOnly = look == TimerLook.ClockOnly;
-            float h = clockOnly ? TimerH + 8f : PadTop + TitleH + 6f + rows * RowH + TimerH + 6f;
+            // the clock under a rule when splits stand above it (not compact), as the run timer's (T-2544)
+            float rule = !clockOnly && rows > 0 && look != TimerLook.Compact ? 3f : 0f;
+            float h = clockOnly ? TimerH + 8f : PadTop + TitleH + 6f + rows * RowH + rule + TimerH + 6f;
             float px = HudUi.PosX(_panelX.Value, w), py = HudUi.PosY(_panelY.Value);
             float x = px < 0f ? HudUi.VW - w - RightMargin : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
             float y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
@@ -159,6 +161,7 @@ namespace ForestOverlay.Modules
                 CrispText.Label(new Rect(ix + iw - colW, cy, colW, RowH), _freeTimes[i], _tCell);
                 cy += RowH;
             }
+            if (rule > 0f) { Band(new Rect(x, cy + 1f, w, 1f), SeparatorColour); cy += rule; }
             DrawClock(ix, cy, iw, Free.Elapsed, st);
         }
     }
