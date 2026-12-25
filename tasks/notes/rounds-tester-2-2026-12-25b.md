@@ -21,3 +21,27 @@ Reports: tests/e2e/reports/round01-*, round02-*, round05-*, round06-* in this ch
 - The picked run's TOTAL row shows `-` under BEST though its only split's best is known (1rd).
 - RUN NOT STARTED and ATTEMPT N STARTED lie over the run's code (seen again).
 - The timer's live delta keeps one decimal at every Decimals setting (at 0: `+0.4` beside whole numbers).
+
+## Round 6 `--alone`: all right (6 read, 3 pictures)
+Its `PROBLEM git status changed` was this session's own commit during the play.
+
+## Round 1 `--alone`: 48 right, 3 not, 1 not read
+- **3kh, 3kq: script fault.** `Back to Best: the category changed.` was never on screen: `Pick a spawn first.` stands in its place and goes first, so the line is rightly kept. A spawn must be picked on ZZ Bravo before COMPARE. The second half of T-2503 is not seen.
+- **4sa: script fault.** `PauseMenuOpen` was False before the first click already: F2 was opened from play, not over the pause menu. The menu took all ten clicks.
+- 4sc: no axe in the hand in either picture, so no swing is not proved.
+- 4d: no death within 6 s of health 0 with the command line open.
+- 1ke, 1kn, 1kw, 1k-32: the caret is in both pictures of a size or in neither (the two are a whole blink apart).
+
+## Confirmed in this session
+T-2521 T-0999 (round 6); T-0949 T-0600 T-0601 T-0647 T-1045 T-0602 (round 2); T-1359 T-1356 (round 5);
+T-2194 T-1394 T-0605 T-0694 T-0696 T-0594 T-0867 T-0740 (round 1; for T-0594, T-0867, T-0740 one part was seen by the session before).
+
+## Looked at, left open
+T-0709 (another text size and palette), T-1340 (TIMED on a new spot, the zone editor, an item split firing), T-0749 (the show / hide key's steps, a spot armed), T-1013 (the caret), T-1016, T-2503, T-0779, T-1079 T-1690 T-1603 (step 7 again), T-1271 T-1418 (4l, step 4).
+
+## Next (stopped at the session's size limit)
+`play-round.py 2 --alone`, `5 --alone`, `5 --only 4`, then `3` and `4`; round 2 whole once more for step 7.
+
+## State
+Game closed, locks free, copy 2 free (`game-copy.py off`), its config as at the start, this session's runs taken out, both saves folders and the main install (v0.24.511) equal to the start by checksum, Steam running.
+Saved window size 2560x1664. **Read it through WMI (StdRegProv, HKEY_USERS), not with `reg query`:** inside the app that reads a private copy, which says 1920x1080.
