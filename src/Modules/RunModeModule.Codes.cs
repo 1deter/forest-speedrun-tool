@@ -513,12 +513,33 @@ namespace ForestOverlay.Modules
             if (!Ctx.Run.Active || !Host.Shows(HudPiece.RunCode)) return;
             // A category without codes still says NOT VALID (T-0740): the two lines alone.
             if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice && _codeWhyFull.Length == 0) return;
+            // the fullscreen menu is a window, drawn over this: it draws the box again over its black (I-1505)
+            if (_main == null) _main = Host.Find<MainWindowModule>();
+            if (_main != null && _main.OverMenu == null) { if (_overMenu == null) _overMenu = CodeOverMenu; _main.OverMenu = _overMenu; }
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
-            try { DrawCodeBox(); }
+            try { DrawCodeBox(true); }
             finally { GUI.matrix = outer; }
         }
 
-        private void DrawCodeBox()
+        private Action _overMenu;
+
+        // The same box, inside the menu's window (whose space is the screen's): painted only, the
+        // Edit HUD drag stays with the draw above (the menu is not up while Edit HUD is).
+        private void CodeOverMenu()
+        {
+            if (!Ctx.Run.Active || !Host.Shows(HudPiece.RunCode)) return;
+            if (Ctx.Run.Category != null && !Ctx.Run.Category.AntiSplice && _codeWhyFull.Length == 0) return;
+            // the HUD's way of drawing, not the window's pixels (WinPx.K is the menu's there, T-0360)
+            float k = WinPx.K;
+            Color tint = GUI.color;
+            WinPx.K = 1f;
+            GUI.color = Color.white;   // a dimmed menu (a modal box) never dims the code
+            Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
+            try { DrawCodeBox(false); }
+            finally { GUI.matrix = outer; WinPx.K = k; GUI.color = tint; }
+        }
+
+        private void DrawCodeBox(bool drag)
         {
             if (!Ctx.Run.Active) return;
             // A category without the anti-splice codes: none on screen
@@ -551,7 +572,7 @@ namespace ForestOverlay.Modules
             float x = px < 0f && !_dragging ? (HudUi.VW - w) * 0.5f : Mathf.Clamp(px, 0f, Mathf.Max(0f, HudUi.VW - w));
             float y = Mathf.Clamp(py, 0f, Mathf.Max(0f, HudUi.VH - h));
             Rect box = new Rect(x, y, w, h);
-            HandleCodeDrag(box, w);
+            if (drag) HandleCodeDrag(box, w);
             Vector3 tl = GUI.matrix.MultiplyPoint3x4(new Vector3(box.x, box.y, 0f)), br = GUI.matrix.MultiplyPoint3x4(new Vector3(box.xMax, box.yMax, 0f));
             _codeScreen = new Rect(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
             _codeFrame = Time.frameCount;
