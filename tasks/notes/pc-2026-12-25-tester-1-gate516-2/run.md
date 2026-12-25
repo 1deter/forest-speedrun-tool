@@ -21,3 +21,14 @@ Enemies on, axe in the hand (`tools/g9f.py`).
 | 5: WATCH `e2e-g-ld2`, ESC once the camera is on | 1.1 s | own game back 0.99 s after the replay, axe in the hand, bag the same, 21 of 21 own cannibals placed |
 | 5: plain RESTART with a Full load | 1.0 s, 4 of 4 | above |
 | 6: `ReplayKeepsOwnGame` off, ESC at 1.5 s in the load | 1.0 s | `not started - cancelled`, the axe back in the hand, bag the same; the setting put back on |
+
+## T-2515 step 8: PASS, twice from land and twice from the water
+
+`e2e-g-i1` (`start = item 78 change`, two logs in the start; `tools/h10a.py`, `d8.py`): each RESTART logs `Run 'e2e-g-i1': armed after start-state restore (start: item 78 change).`
+State Armed, both logs carried, still so 5.5 s later. One log dropped with the game's Drop: Running, clock on (`step8-drop.jpg`).
+`h10.py` prints an error for the split count: `Run.Recorder` has no `Splits`. The clock stood at 0.00 while armed.
+
+## T-2515 step 9: PASS
+
+By real mouse and keys, on a new first-input spot `e2e-g-i4`: Practice > EDIT > Clock > ITEM > PICK AN ITEM, typed LOG, clicked it; the file says `start    = item 78 change`.
+RESTART by its button: armed, 0.00, still so 5.5 s later. One log dropped with a real G: the clock runs (`step9-by-hand.jpg`).
