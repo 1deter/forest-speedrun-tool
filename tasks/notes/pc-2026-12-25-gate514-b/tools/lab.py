@@ -104,7 +104,7 @@ def cnts(item):
 _snap0=snap
 def snap(axes=(80,138)):
     s=_snap0(axes)
-    for a in axes: s['up%d'%a]=cnts(a); s.pop('Inventory.ItemsUpgradeCounters[%d]'%a)
+    for a in axes: s['up%d'%a]=cnts(a); s.pop('Inventory.ItemsUpgradeCounters[%d]'%a,None)
     s.pop('ReceipeBook._knownReceipes.Count')
     return s
 RUN=g.mod('practicerun') if 0 else 'OverlayPlugin._host._modules[practicerun]'
@@ -175,3 +175,31 @@ def sheet(out,*n,w=800):
     c=2; H=ims[0].height; s=Image.new('RGB',(c*w,H*((len(ims)+1)//2)))
     for k,i in enumerate(ims): s.paste(i,((k%c)*w,(k//c)*H))
     s.save('shots/'+out+'.jpg',quality=85)
+CMD='player/ControllerObjects/SpecialItems/CaveMapDrawer CaveMapDrawer.'
+def pages():
+    b=rr('type SelectPageNumber all max=600')[0]; m=[re.match(r'\s*(#-?\d+)\s+(\S.*?)  \(',l) for l in b.lines]; m=[x for x in m if x]
+    v=[val(x) for x in many(['get %s Transform.parent.gameObject.activeSelf'%x[1] for x in m])]
+    return sorted({x[2].rsplit('/',1)[0].replace('SurvivalBook/','') for x,y in zip(m,v) if y=='True'})
+def world():
+    s={'pages':pages()}
+    b=many(['get %s_visitedAreas'%CMD,'get %s_worldVisitedAreas'%CMD,'find WallBuilt 9','type LOD_Trees 60 max=30','type TreeHealth 60 max=30','find Cut 45 max=20','type LogControler all','find Log 45 max=30'])
+    def names(x): return sorted(re.sub(r'^\s*#-?\d+\s+','',l).split('  (')[0]+' '+(re.search(r'\((-?[\d.]+, -?[\d.]+, -?[\d.]+)\)',l) or [''])[0] for l in x.lines if '#' in l)
+    s['cave map']=ints(b[0]).count('True'),len(ints(b[0])); s['world map']=ints(b[1]).count('True')
+    for k,x in zip(('walls','lod trees','trees','cut'),b[2:6]): s[k]=names(x)
+    s['log pickups']=len(names(b[7])); return s
+def loghands(): return [val(x) for x in many(['get %s %s'%(ME,p) for p in ('Inventory.Logs._logs','Inventory.Logs._logsHeld[0].activeSelf','Inventory.Logs._logsHeld[1].activeSelf','Inventory._equipmentSlots[0]._itemId')]+['call %s Animator.GetBool logHeld'%ME])]
+def round_trip(tag,sid,esc=False):
+    a=snap((80,88)); w=world(); print(tag,'own:',{k:a[k] for k in('worn','Stats.CurrentArmorTypes','Stats.CurrentArmorHP','Inventory._quickSelectItemIds','Clothing._wornClothingItems','Stats.BatteryCharge')},'rocks',a['items'].get('53'),'hands',loghands()); shot(tag+'-0')
+    print({k:(v if k in('pages','cave map','world map','walls') else len(v) if isinstance(v,list) else v) for k,v in w.items()})
+    L=Log2(); on=watch(sid); rr('wait 0.5'); shot(tag+'-1')
+    if esc: real('key',0.2,'01','0.06'); rr('wait 4')
+    else: leave()
+    b=snap((80,88)); w2=world(); shot(tag+'-2'); print('on',pr_('_camOn'),'hands',loghands()); print('DIFF','\n  '.join(['']+diff(a,b)+['world '+x for x in diff(w,w2)])); own_lines(L,r'own game is|xception|problems [1-9]|hands put back|held at capture'); sheet(tag,tag+'-0',tag+'-1',tag+'-2',w=640)
+_d0=diff
+def diff(a,b,tol=0):
+    out=[]
+    for k in a:
+        x,y=a[k],b.get(k)
+        if isinstance(x,list) and len(x)>10 and x!=y: out.append('%s: gone %s, new %s'%(k,[i for i in x if i not in y][:6],[i for i in y if i not in x][:6]))
+    big=[k for k in a if isinstance(a[k],list) and len(a[k])>10]
+    return _d0({k:v for k,v in a.items() if k not in big},b)+out

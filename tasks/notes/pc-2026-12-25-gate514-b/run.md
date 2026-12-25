@@ -56,3 +56,35 @@ So the ESC gives the damage back at once, while the start's load and then the ow
 
 Older, not this version's (not compared with v0.24.513): a plain RESTART next to them loses armour too before the wait begins: 40 to 4 on the first piece
 within 0.5 s, in one of four a whole piece.
+
+## Step 2, the rest: PASS (but for the known logs)
+
+All left with the real ESC key, read before WATCH and about 4 s after; only energy, stamina, fullness, thirst and the clock differ (some seconds pass between the readings).
+One exception, not judged: in the first row the list of tree objects within 60 m differed too, and the output was cut before it said how. No other list of the world did.
+
+| own game | watched start | back | N |
+|---|---|---|---|
+| rebreather, three bone pieces at 17, 40, 40, room for 12 rocks and 12 carried, the modern axe in the hand, the feathered axe on quick slot 3, battery 61, book at another page, a tree just cut, a wall just put up (`e2e-g-own1`) | suit, two logs (`e2e-g-suit`) | the rest of the list as before, the wall there | 0.50 s |
+| suit, rebreather, two own logs carried, battery 61 | four bone pieces, axe (`e2e-g-arm`) | all of it, two logs carried and shown | 0.50 s |
+
+- In the first the two logs of the start stay on the shoulder over the axe (known).
+- The wall was made from the game's finished wall, not built by hand. The map was read as its count of visited cells, not looked at.
+- Two earlier tries of the first row don't count: enemies left from step 7 were at the player, once with god mode off. After a load of the slot it was clean.
+- Told only: the second row was read 20 s into a run of `e2e-g-suit`. After the replay that run is ABORTED at 26.059 and WAITING FOR THE FIRST MOVE shows
+  (`step2-suit-logs.jpg`, bottom). Not compared with v0.24.513.
+
+## Worst frame of WATCH
+
+From the log's own list, 14 WATCHes: 306 to 479 ms. The last five, nothing else going on: 354, 306, 350, 316, 356 ms.
+v0.24.513 had 316 to 472, so no worse. WATCH to the replay on in those five: 1.43 to 1.47 s (v0.24.513: 0.78 to 0.95 s).
+No exception of the plugin's in the last game's log (12 lines with the word, the five looked at were this test's own bridge calls).
+
+## Not played: the session's size limit
+
+- Step 12's rest: the axe upgraded in a new game (both ways), the axe taken apart, then RESTART.
+- Items 6 to 9 of `T-2116.md`.
+
+## For the next tester
+
+`tools/load.py` title and slot 5 again (clears logs and enemies left over), `tools/own1.py` makes the own game, `tools/rt.py TAG SPOT [esc]` reads, watches, leaves, reads,
+`tools/s7f.py 1.25 1.35 ...` the ESC next to cannibals. New spots in `C:\ForestCopies\gate514-spots`: `e2e-g-camp` (three cannibals at 5 m), `e2e-g-own1`.
