@@ -169,28 +169,28 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-25 (project mode: merge thread, batch 56; v0.24.512 pre-release, .442-.512
-  wait for the promote):** released: old worlds let go after a Full load (T-2540), the
-  lighter lit at its first strike (T-2541), runs that do not read are said (T-2542), the
-  run code over notices and the F2 menu (T-2544), the 1.0 test plan's rounds by one
-  command (T-2201, T-2202). Every gate passed in game; T-2520 missed its first limit, see
-  T-2520.md. Known: I-1249, I-1260, I-1263 (fixes are in the next batch), I-1261, I-1262,
-  I-1265; I-1236, I-1240 to I-1244, I-1246, I-1351, I-1352, I-1233, I-0427's flame size,
-  I-1171, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the game's own. For the
-  author: I-1247 (names), I-1504, I-1506 to I-1508, T-2524 (WATCH on the Runs page). Owed
-  in game: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1 (a floor by hand), 7; T-2331's
-  motion blur; T-2255.md 2, 4 to 8; T-2299.md; T-0816.md list 5, its row at other text
-  sizes; T-2297.md 4, 6, 8, 9; T-2254.md 5; T-2329-in-game.md 8; T-2292.md 5, 6, 8, 9, 11;
-  T-2296.md 5, 6, 8 to 12; T-2330.md 5 to 8; T-2253.md 5 to 7; T-2010.md 8; T-2199.md 6,
-  8, 9; T-2290.md 5; T-2291.md 5; T-2194.md 6; T-2198.md 7, 8; T-2197.md 7 to 10;
-  T-2195.md 7, 8, 10; T-2196.md 2, 8; T-2094.md 10 to 12, T-1588.md 36; T-2092.md 7, 9,
-  10; T-1551.md 6 (bar over an icon), 9 (another size), 10; T-1710.md part 2's sounds;
-  T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's colour,
-  T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to 12; T-1588.md 14,
-  4 on water, 22, the rest of 33; a load inside an official run; T-1603 step 9; a stew in
-  T-1552, most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
-  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Next: the joined
-  build after this one. Parked: docs/tasks.md.
+- **2026-12-25 (project mode: merge thread, batch 57; v0.24.513 pre-release, .442-.513
+  wait for the promote):** released what counts as an own run: files cut short (T-2545),
+  older routes (T-2554), run-spot categories (T-2555), the same words while played
+  (T-2556); a save loaded in a run ends it (T-2550), TOTAL's row (T-2551), RUN NOT STARTED
+  in plain words (T-2552), rounds 8 to 14, 24 to 26, 53 and 54 of the test plan (T-2201,
+  T-2553). Its game test passed; not played: T-2114.md 11 to 13. Known: I-1261, I-1262,
+  I-1265, I-1266, I-1520; I-1236, I-1240 to I-1244, I-1246, I-1351, I-1352, I-1233,
+  I-0427's flame size, I-1171, I-1204, I-0667, I-0850, I-0875, I-0971. I-0972 is the
+  game's own. For the author: I-1247 (names), I-1504, I-1506 to I-1508, T-2524 (WATCH on
+  the Runs page). Owed in game: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1 (a floor by
+  hand), 7; T-2331's motion blur; T-2255.md 2, 4 to 8; T-2299.md; T-0816.md list 5, its
+  row at other text sizes; T-2297.md 4, 6, 8, 9; T-2254.md 5; T-2329-in-game.md 8;
+  T-2292.md 5, 6, 8, 9, 11; T-2296.md 5, 6, 8 to 12; T-2330.md 5 to 8; T-2253.md 5 to 7;
+  T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5; T-2194.md 6; T-2198.md 7, 8;
+  T-2197.md 7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8; T-2094.md 10 to 12, T-1588.md 36;
+  T-2092.md 7, 9, 10; T-1551.md 6 (bar over an icon), 9 (another size), 10; T-1710.md part
+  2's sounds; T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's
+  colour, T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to 12;
+  T-1588.md 14, 4 on water, 22, the rest of 33; a load inside an official run; T-1603 step
+  9; a stew in T-1552, most game commands of T-1443, T-1366 to T-1368, T-1388, T-1394,
+  T-1407, T-1408, T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387.
+  Next: the joined build after this one. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
