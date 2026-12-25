@@ -151,6 +151,32 @@ namespace ForestOverlay.Tests
             Assert.True(s.Shows(112f, 28f));
         }
 
+        // checker on T-2563: a lifted column stands its shift lower, so a band whose one row fitted unlifted
+        // would end the view alone: the cut is made after the lift
+        [Fact]
+        public void ALiftedColumnIsJudgedWhereItIsDrawn()
+        {
+            // A: band 0, rows to 168; B: band 168, rows 196, 224; C: band 252, row 280; a view of 5 rows
+            BlockScroll s = new BlockScroll { LiftLoneRows = true };
+            s.BeginRecord();
+            int a = s.Band(0f, 300f, 0f, 28f, 0);
+            for (int r = 1; r <= 5; r++) s.Row(r * 28f);
+            s.EndBand(a, 168f);
+            int b = s.Band(0f, 300f, 168f, 28f, 1);
+            s.Row(196f); s.Row(224f);
+            s.EndBand(b, 252f);
+            int c = s.Band(0f, 300f, 252f, 28f, 2);
+            s.Row(280f);
+            s.EndBand(c, 308f);
+            s.Commit(308f, 140f, 0f);
+            s.First = 5;                              // A's last row (140) at the top: lifted 28
+            Assert.Equal(28f, s.Shift(0f));
+            // unlifted, C's band would end the view alone at 112 and the cut would take B's second row;
+            // lifted, C is below the view and both of B's rows show
+            Assert.Equal(140f, s.ClipH);
+            Assert.True(s.Shows(112f, 28f));
+        }
+
         [Fact]
         public void TheGroupsBandSticksWhileItsGroupIsInViewAndLeavesWithIt()
         {

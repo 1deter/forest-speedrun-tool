@@ -324,10 +324,10 @@ namespace ForestOverlay.Modules
         private int _timesFiles = -1;
         private bool _timesGolds;
         private long _timesGoldsStamp = -1;
-        private bool _splitsAreGolds;
+        private bool _splitsAreGolds;   // no attempts: the SPLITS table shows the golds (T-0844)
         private float _spNameW;   // the SPLIT column's room (ColumnLayout.PlaceFit)
         // the least a split's name keeps (about six letters) and the least gap between the number columns
-        private static readonly float NameMin = MenuFrame.Units(84f), GapMin = MenuFrame.Units(16f);   // no attempts: the SPLITS table shows the golds (T-0844)
+        private static readonly float NameMin = MenuFrame.Units(84f), GapMin = MenuFrame.Units(16f);
         private string _timesRoute;
         private float _timesCheckAt;
         private DateTime _timesDay;

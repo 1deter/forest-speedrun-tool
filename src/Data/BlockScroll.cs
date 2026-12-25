@@ -243,17 +243,6 @@ namespace ForestOverlay.Data
                 if (d > best) best = d;
             }
             _clipH = best > 0f ? Math.Min(best, View) : View;
-            // a band that would be the view's last line, none of its rows under it, waits for the next step
-            // (GENERAL at 1024x768 ended on PERFORMANCE alone, tester 2026-12-25): the view ends above it
-            for (int i = 0; i < _bandN; i++)
-            {
-                BandRec b = _bands[i];
-                float top = b.Top - off;
-                if (top <= Eps || top >= _clipH - Eps) continue;
-                if (b.Top + b.H < off + _clipH - Eps) continue;   // a row of its group shows under it
-                if (b.End <= b.Top + b.H + Eps) continue;         // a band with no rows: nothing to wait for
-                _clipH = top;
-            }
             for (int c = 0; c < _colN; c++)
             {
                 float x = _bands[_colBand[c]].X;
@@ -286,6 +275,22 @@ namespace ForestOverlay.Data
                     }
                 }
                 _colStuck[c] = found;
+            }
+            // a band that would be the view's last line, none of its rows under it, waits for the next step
+            // (GENERAL at 1024x768 ended on PERFORMANCE alone, tester 2026-12-25): the view ends above it.
+            // After the lift: a lifted column's rows stand its shift lower. The clip is the frame's, so a
+            // shorter view hides the other column's foot row too for that step; it comes on the next.
+            for (int i = 0; i < _bandN; i++)
+            {
+                BandRec b = _bands[i];
+                if (_lifted[i]) continue;                         // stuck at the top in its room
+                float sh = 0f;
+                for (int c = 0; c < _colN; c++) if (Math.Abs(_bands[_colBand[c]].X - b.X) <= Eps) { sh = _colShift[c]; break; }
+                float top = b.Top - off + sh;
+                if (top <= Eps || top >= _clipH - Eps) continue;
+                if (top + b.H < _clipH - Eps) continue;           // a row of its group shows under it
+                if (b.End <= b.Top + b.H + Eps) continue;         // a band with no rows: nothing to wait for
+                _clipH = top;
             }
         }
 
