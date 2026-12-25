@@ -1731,7 +1731,7 @@ The flame is chance (*Lights and fire in the hand*): first strike 0.5 s
 after the `Equip`, 1 in 2. In that same trace it failed (`sparks 1`) and
 the flame came with the next. A failed strike adds 1 to `_sparks`, then
 lights if it is **equal** to `_maxSparksBeforeLight` (10; IL read on the PC,
-`tasks/notes/pc-2026-12-25-tester-1-c512/session1.md`; set to 10 it read 11 and stayed
+session1.md of pc-2026-12-25-tester-1-c512 at 3560292e7; set to 10 it read 11 and stayed
 unlit, 5 of 8). `LightAtFirstStrike` (T-2541) sets it to one less after a Full
 load's `Equip`, so the first strike lights it (9 not yet played).
 
