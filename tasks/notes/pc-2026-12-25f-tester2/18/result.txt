@@ -1,0 +1,64 @@
+round 18, Views: 9 step(s)
+starting the game, loading slot 5 ...
+pass     1a   Go to with a place typed: may ENTER go there | want True | read True
+pass     1b   ENTER: metres from the place, is the menu still open | want under 1, False | read [0.0, 'False']
+pass     1c   two numbers alone: may ENTER go there | want False | read False
+look     1d   Go to: a whole place, then two numbers in red (GO shows only while the field has the keyboard: the line by hand) | picture goto, goto-bad
+pass     1e   `goto 650.0 95.3 -693.0` typed in the command line: metres from there | want under 1 | read 0
+by hand  1f   Views > WORLD, Go to: a click in the field, a whole place typed: GO in yellow at its end. Then with a place inside a cave (paste it as (x, y, z)), then one on the surface: he stands there, cave light and ground right both ways
+pass     2a   night, how light the picture is (0 to 255): off, Fullbright at 0, 60, 100, off again | want never darker than off, lighter each time, back at the end | read [18, 49, 86, 123, 20]
+look     2b   the same night: off, 0, 60, 100 | picture night-off, night-0, night-60, night-100
+look     3a   noclip: its name at the top, the keys with SCROLL SPEED at the foot | picture noclip
+pass     3b   noclip, nothing pressed for 1.5 s: metres he moved | want 0 | read 0
+pass     3c   flown 6 m up by the flight's own method, 1 s later: metres above the start, is noclip on | want 6, True | read [6.0, 'True']
+look     3d   Views > WORLD in flight: Noclip ticked, the rest as before | picture noclip-page
+pass     3e   noclip off 6 m up, 3 s later: is it on, metres above the ground | want False, under 0.5 | read ['False', 0.0]
+by hand  3f   noclip with the keys and the mouse: W A S D, up and down, the wheel for the speed; through a roof into a cave, ESC there and on the surface: he stands free
+pass     4a   the shape under the crosshair hidden: its name, how many are hidden | want hid ArmorMannequinBuilt(Clone) / collision, 1 | read ['hid ArmorMannequinBuilt(Clone) / collision', 1]
+look     4b   the white shape 'ArmorMannequinBuilt(Clone) / collision', then the same view without it: every other shape still there | picture aim, aim-hidden
+look     4c   Views > WORLD: the Filter row says 1 HIDDEN | picture filter-row
+look     4d   the FILTER panel: LARGEST DRAWN and HIDDEN with the one row, CLEAR ALL | picture panel
+pass     4e   Colliders and Triggers off, the panel open: the reason in place of the largest shapes, is it on the screen | want a sentence, yes | read ['Colliders and triggers off: nothing drawn.', 'yes']
+look     4f   the panel with nothing drawn: a grey reason where the largest shapes were | picture panel-empty
+pass     4g   UNDO: what it brings back, how many are hidden | want shown again ..., 0 | read ['shown again ArmorMannequinBuilt(Clone) / collision', 0]
+look     4h   the shape is back | picture aim, aim-back
+pass     4i   the panel with no shape hidden: HIDDEN's reason, is it on the screen | want Nothing hidden., yes | read ['Nothing hidden.', 'yes']
+pass     5a   a creature's shape hidden, 8 s later (it went 1.3 m): hidden by its object | want 1 | read 1
+by hand  5b   noclip beside a walking animal with Colliders on: hide its shape by MOUSE 1; it stays away while the animal walks on
+pass     6a   on the cave's floor, Hide black boxes on: boxes hidden | want 1 or more | read 12
+pass     6b   in a cave, Hide black boxes on: boxes hidden | want 1 or more | read 12
+look     6c   the freecam 14 m above the cave's floor: with the black boxes, then without | picture boxes, boxes-hidden
+pass     6d   off again: boxes hidden | want 0 | read 0
+look     6e   as at first | picture boxes, boxes-back
+by hand  6f   the same at the labs: noclip through a wall of the endgame's lab, Views > WORLD > Hide black boxes on and off
+pass     7a   views at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     7b   views at 1920x1080, then its mock: 23 of 45 shared texts in place, 6 only in the mock, 6 only on the page (views-lines-1920.txt); since the mock: run lines are drawn at the feet (T-1149); the preview is live | picture views-lines-1920, views-lines-1920-mock
+pass     7c   views at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     7d   views at 1024x768: even gaps, straight columns, nothing crowded; 7 other small texts, see its .txt | picture views-lines-1024
+pass     7e   views at 1024x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     7f   views at 1024x768, scrolled 1: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture views-lines-1024-2
+pass     7g   RUN LINES: which of the mock's rows are missing | want none | read []
+look     8a   the PREVIEW with Live line on, then off: this run's line reaches part of the way, then is gone | picture live-on, live-off
+by hand  8b   the mouse on Live line: its tip says in plain words what it does
+pass     9a   views at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     9b   views at 1920x1080, then its mock: 13 of 21 shared texts in place, 6 only in the mock, 8 only on the page (views-replay-1920.txt); since the mock: no WATCH row (T-0981); PLAYER and FREE CAM in place of the older views (T-1181) | picture views-replay-1920, views-replay-1920-mock
+pass     9c   views at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     9d   views at 1024x768: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture views-replay-1024
+pass     9e   REPLAY: a WATCH row | want none | read []
+pass     9f   Practice, TIMES, an attempt picked: WATCH at the foot | want once | read 1
+NOT READ 9g   REPLAY beside its mock, WATCH in Practice | read stopped: the replay begun there: not within 60 s
+
+round 18 at v0.24.513: 24 pass, 17 look, 1 NOT READ, 5 by hand
+closes   T-0451 if the pictures of 1d, 2b, 3a, 3d are right and 1f, 3f is done by hand
+closes   T-1066 if the pictures of 4b, 4c, 4d, 4f, 4h are right and 5b is done by hand
+closes   T-0823 if the pictures of 4b, 4c, 4d, 4f, 4h are right
+closes   T-1072 if the pictures of 6c, 6e are right and 6f is done by hand
+open     T-0763: 9g NOT READ, this round never shows WORLD beside its mock (round 53)
+closes   T-0901 if the pictures of 7b, 7d, 7f are right
+closes   T-1002 if the pictures of 8a are right and 8b is done by hand
+open     T-0981: 9g NOT READ
+open     T-0824: 9g NOT READ, this round never shows the trigger samples: WORLD has no PREVIEW since the filter moved out (author, 2026-12-22), close it as gone
+open     T-1001: step 10 not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round18-20261225-104656\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round18-20261225-104656\sheet2.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round18-20261225-104656\sheet3.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round18-20261225-104656\log.txt
+still to play, no other game open: python scripts/play-round.py 18 --alone (10)
