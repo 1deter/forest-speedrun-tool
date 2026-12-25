@@ -14,3 +14,5 @@
 
 **Round 19, steps 1h, 3 to 6** 40 pass, 2 FAIL, 1 NOT READ. 1ha the script's: it takes the zone editor's own title (END, the spot's name) for the HUD, the picture shows the HUD gone; mended. 6a the script's: the walk of 2.4 s ran through the finish after 1.538 s (log: 'finished in 00:01.538'), so the run was over when it looked; walk cut to 1.1 s, to be played again. 3-35 the tool's, small: the W of INPUTS in a replay is 10.7 px at 1024x768, the limit is 11. By eye, the tool's: at 1024x768 the zone editor's key row has two lines and the first stands over the game's own HUNGRY line (picture 3l; a replay hides those lines). Confirmed: T-1009.
 
+**Round 18, steps 6 and 9 again** after the mend: all pass, the replay starts. Confirmed: T-0981.
+
