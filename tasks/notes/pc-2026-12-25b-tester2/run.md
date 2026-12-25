@@ -42,3 +42,19 @@ either, so only the readings say that his own HUD came back.
 - 2d not read, so the rest of step 2 was not played: script fault. The notice went away between the two calls that count
   the notices and read the first one. A notice that is gone is left out now.
 - 1e by hand.
+
+### 12 `--only 2 6`, again: right
+
+### 9 `--alone`: right (no frame of 20 ms or more in four restarts)
+
+### 13 `--alone`: right (Shift + F7 with Paint off goes to the spot, with it on paints)
+
+### 14 `--alone`: right but 4c
+
+2e: after WATCH and ESC he stands inside at the door, rock on both sides of him, the way out in front. 4a, 4b: one long
+frame in each of five entries.
+- 4c not read: the window was open with the 100% tab at the title screen and closed once the save was in. Script fault, or
+  the tool closes the window on a load by design: not looked into. T-0839 stays open.
+
+T-1383 stays open although the script says it closes: the round shows neither the loop spot with a checkpoint nor SAVE HERE
+that fails. T-1386 waits for 1e by hand, T-1422 for a save in the endgame and 3e by hand.
