@@ -69,6 +69,7 @@ namespace ForestOverlay.Game
         private string _closeBy = "Esc";   // what asked the close: Esc (default, the game's key), BACK, F2
         private bool _pendingOptionsBack;
         private bool _optionsBackWaiting;   // the BACK click was sent; its effect is checked each frame
+        private bool _optionsThenOut;       // that BACK was F2's pause leaving a page the game reopened on: the list slides out after
         private int _optionsBackFrames;
         private bool _tried, _menuWasOn, _pendingBack, _pendingLeave, _pendingCloseShown, _pendingLeaveShown, _slidePending;
         // The game's list was already out when the overlay opened (the pause menu was on its
@@ -287,6 +288,7 @@ namespace ForestOverlay.Game
                     if (_grace.ResizedWithin(now, 1f)) _log.LogInfo("PauseEntry: the pause menu stayed off after a resolution change.");
                     _menuWasOn = false;
                     _optionsBackWaiting = false;   // a BACK check still waiting must not run on the next pause (T-0894)
+                    _optionsThenOut = false;
                     if (_back.TakePausedByUs())
                     {
                         // F2's pause ended some other way (a cutscene, a death): the menu goes with it.
@@ -340,6 +342,16 @@ namespace ForestOverlay.Game
                 // Only a list that is in is slid out (and later back): the game may reopen its
                 // pause menu on the OPTIONS page, its list already out (T-0744).
                 _slidePending = false;
+                if (!_listKept && OnOptionsPage())
+                {
+                    // ...but a page left open there showed under Edit HUD (round 41, 5l): F2 / Edit HUD's
+                    // pause backs out of it as its BACK does, then slides the list out as for a fresh pause
+                    _log.LogInfo("PauseEntry: the game reopened on its Options page under F2's pause - backing out of it");
+                    _listWasOut = false;
+                    _optionsThenOut = true;
+                    OptionsBack();
+                    return;
+                }
                 if (!_listKept) _listWasOut = ListIsOut();
                 if (!_listWasOut) ListOut();
             }
@@ -365,7 +377,13 @@ namespace ForestOverlay.Game
                 OptionsBackStep st = ForestOverlay.Data.OptionsBack.Decide(true, _panelMain != null && _panelMain.activeSelf, _optionsBackFrames++);
                 if (st == OptionsBackStep.Wait) return;
                 _optionsBackWaiting = false;
-                if (st == OptionsBackStep.Done) _log.LogInfo("PauseEntry: the Options page's BACK took effect (" + _optionsBackFrames + " frames)");
+                bool thenOut = _optionsThenOut;
+                _optionsThenOut = false;
+                if (st == OptionsBackStep.Done)
+                {
+                    _log.LogInfo("PauseEntry: the Options page's BACK took effect (" + _optionsBackFrames + " frames)");
+                    if (thenOut && _back.PausedByUs) ListOut();
+                }
                 else CloseFallback("the BACK click had no effect");
                 return;
             }
@@ -453,7 +471,7 @@ namespace ForestOverlay.Game
         private void Forget()
         {
             _hud = null; _pause = null; _panelMain = null; _panelOptions = null; _entry = null; _tween = null;
-            _tried = false; _listWasOut = false; _pendingBack = false; _pendingOptionsBack = false; _optionsBackWaiting = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
+            _tried = false; _listWasOut = false; _pendingBack = false; _pendingOptionsBack = false; _optionsBackWaiting = false; _optionsThenOut = false; _pendingLeave = false; _pendingLeaveShown = false; _pendingCloseShown = false;
             _back.Closed();
             _grace.On();
         }
