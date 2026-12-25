@@ -184,6 +184,12 @@ def absent(r):
         r.g.run("wait 6")
 
 
+def absent_in_play(r):
+    R4.play(r)
+    r.g.run("axis Vertical 1 0.3", "wait 1")
+    absent(r)
+
+
 def feature(r):
     r.shared("pages")
     path = "%s OverlayPlugin._host._ctx.Features._asked.Value" % e2e.PLUGIN
@@ -201,5 +207,6 @@ STEPS = [
     ("1p", "the same after RESTART RUN on the Runs page", ["T-2513"], by_page, False),
     ("2", "open views; caps", ["T-2558"], pages, False),
     ("3", "a run spot the site lacks; the site closed", ["T-2562"], absent, False),
+    ("3p", "the same over the timer card and the code box", ["T-2562"], absent_in_play, False),
     ("4", "the feature box's caps", ["T-2559"], feature, False),
 ]
