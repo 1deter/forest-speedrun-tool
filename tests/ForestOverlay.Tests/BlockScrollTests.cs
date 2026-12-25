@@ -177,6 +177,28 @@ namespace ForestOverlay.Tests
             Assert.True(s.Shows(112f, 28f));
         }
 
+        // checker round 2: with a band taller than a row (36 over rows of 28) the first row's foot is what must fit
+        [Fact]
+        public void ABandWaitsUntilItsFirstRowFitsWhole()
+        {
+            BlockScroll s = new BlockScroll { LiftLoneRows = true };
+            s.BeginRecord();
+            // A: band 0 (36), rows 36, 64, 92 to 120; B: band 120, rows 156, 184 to 212; C: band 212, rows 248, 276 to 304
+            float[] bandAt = { 0f, 120f, 212f }, endAt = { 120f, 212f, 304f };
+            for (int g = 0; g < 3; g++)
+            {
+                int b = s.Band(0f, 300f, bandAt[g], 36f, g);
+                for (float y = bandAt[g] + 36f; y < endAt[g] - 1f; y += 28f) s.Row(y);
+                s.EndBand(b, endAt[g]);
+            }
+            s.Commit(304f, 150f, 0f);
+            s.First = 3;                              // A's last row (92) at the top: lifted 36
+            Assert.Equal(92f, s.Offset);
+            Assert.Equal(36f, s.Shift(0f));
+            // B's band would stand at 64..100 and its first row at 100..128, past the clip of 120: B waits
+            Assert.Equal(64f, s.ClipH);
+        }
+
         [Fact]
         public void TheGroupsBandSticksWhileItsGroupIsInViewAndLeavesWithIt()
         {

@@ -288,10 +288,20 @@ namespace ForestOverlay.Data
                 for (int c = 0; c < _colN; c++) if (Math.Abs(_bands[_colBand[c]].X - b.X) <= Eps) { sh = _colShift[c]; break; }
                 float top = b.Top - off + sh;
                 if (top <= Eps || top >= _clipH - Eps) continue;
-                if (top + b.H < _clipH - Eps) continue;           // a row of its group shows under it
+                if (FirstRowFoot(b) - off + sh <= _clipH + Eps) continue;   // its first row shows whole under it
                 if (b.End <= b.Top + b.H + Eps) continue;         // a band with no rows: nothing to wait for
                 _clipH = top;
             }
+        }
+
+        // The foot of a band's first row (content units): the next row's top after it, or the group's end.
+        private float FirstRowFoot(BandRec b)
+        {
+            float from = b.Top + b.H - Eps, end = Math.Min(b.End, Total);
+            int i = 0;
+            while (i < _n && _tops[i] < from) i++;
+            if (i >= _n) return end;
+            return i + 1 < _n ? Math.Min(_tops[i + 1], end) : end;
         }
 
         // `h` from the view's top `off`, rounded up to the next row's top (h itself when no row follows).
