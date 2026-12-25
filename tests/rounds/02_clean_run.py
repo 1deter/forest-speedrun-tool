@@ -98,11 +98,14 @@ def turned(a, b):
 
 def craft(r, items):
     cog = "call %s Inventory._craftingCog." % ME
+    r.g.run(cog + "Close")   # what the last craft made still lies on the mat
     r.g.run(*["call %s Inventory.AddItem %d 1 true false null" % (ME, i) for i in items], "wait 0.3")
     r.g.run(*[cog + "Add %d 1 null" % i for i in items], cog + "CheckForValidRecipe")
     if r.g.get(ME, "Inventory._craftingCog.CanCraft") != "True":
         r.stop("the mat does not take %s as a recipe" % (items,))
+    at = elapsed(r) if running(r) else None   # the moment of the craft: laying the things out takes over a second
     r.g.run(cog + "DoCraft", "wait 0.8")
+    return at
 
 
 # --- the start -------------------------------------------------------------------------------------
@@ -173,8 +176,7 @@ def record(r):
     at("pause", "press Esc", "wait 1")
     r.read("the pause menu", "open", str(menus(r).paused(r)), lambda v: v == "True")
     g.run("wait 4", "call static:ForestOverlay.Game.MenuClose IfOpen", "wait 1")
-    T["craft"] = elapsed(r)
-    craft(r, CRAFTED_AXE)
+    T["craft"] = craft(r, CRAFTED_AXE)
     r.shot("crafted")
     g.run("wait 2")
 
@@ -258,6 +260,7 @@ def load_inside(r):
     r.look("a save loading in an open run: only the title line, the code and the timer over it", "load")
     r.until("the end of the load", lambda: not loading(r) and e2e.in_game(r.g), 120)
     r.g.run("wait 2")
+    r.look("after the load, the save's game: is a code or a timer still up", r.shot("loaded"))
     r.read("after it: a run open", "False (the save is not the run's game)", str(is_open(r)), lambda v: v == "False")
     e2e.to_title(r.context())
     r.g.run("wait 1")
