@@ -1,0 +1,192 @@
+[
+ {
+  "load": 1,
+  "seconds": 6.64,
+  "stall": 1.26,
+  "longest": 0.17,
+  "heap": 450,
+  "private": 2920,
+  "ws": 2229,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 2,
+  "seconds": 6.82,
+  "stall": 1.3,
+  "longest": 0.05,
+  "heap": 624,
+  "private": 3050,
+  "ws": 2359,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 3,
+  "seconds": 7.24,
+  "stall": 1.48,
+  "longest": 0.23,
+  "heap": 721,
+  "private": 3183,
+  "ws": 2490,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 4,
+  "seconds": 7.84,
+  "stall": 1.35,
+  "longest": 0.26,
+  "heap": 850,
+  "private": 3317,
+  "ws": 2622,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 5,
+  "seconds": 8.53,
+  "stall": 1.28,
+  "longest": 0.05,
+  "heap": 992,
+  "private": 3452,
+  "ws": 2754,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 6,
+  "seconds": 9.0,
+  "stall": 1.27,
+  "longest": 0.05,
+  "heap": 1120,
+  "private": 3590,
+  "ws": 2888,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 7,
+  "seconds": 9.21,
+  "stall": 1.31,
+  "longest": 0.34,
+  "heap": 1226,
+  "private": 3746,
+  "ws": 3041,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 8,
+  "seconds": 10.06,
+  "stall": 1.32,
+  "longest": 0.05,
+  "heap": 1387,
+  "private": 3861,
+  "ws": 3155,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 9,
+  "seconds": 10.48,
+  "stall": 1.28,
+  "longest": 0.08,
+  "heap": 1517,
+  "private": 3987,
+  "ws": 3284,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 10,
+  "seconds": 11.1,
+  "stall": 1.29,
+  "longest": 0.05,
+  "heap": 1645,
+  "private": 4120,
+  "ws": 3414,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 11,
+  "seconds": 11.86,
+  "stall": 1.26,
+  "longest": 0.45,
+  "heap": 1738,
+  "private": 4233,
+  "ws": 3531,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 12,
+  "seconds": 11.6,
+  "stall": 1.59,
+  "longest": 0.47,
+  "heap": 1892,
+  "private": 4382,
+  "ws": 3680,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 13,
+  "seconds": 11.98,
+  "stall": 1.28,
+  "longest": 0.5,
+  "heap": 2006,
+  "private": 4530,
+  "ws": 3828,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 14,
+  "seconds": 12.44,
+  "stall": 1.84,
+  "longest": 0.62,
+  "heap": 2143,
+  "private": 4659,
+  "ws": 3959,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 15,
+  "seconds": 13.39,
+  "stall": 1.3,
+  "longest": 0.56,
+  "heap": 2255,
+  "private": 4777,
+  "ws": 4076,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 16,
+  "seconds": 13.43,
+  "stall": 1.79,
+  "longest": 0.59,
+  "heap": 2406,
+  "private": 4930,
+  "ws": 4222,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 17,
+  "seconds": 13.92,
+  "stall": 1.85,
+  "longest": 0.62,
+  "heap": 2536,
+  "private": 5063,
+  "ws": 4355,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 18,
+  "seconds": 14.4,
+  "stall": 1.84,
+  "longest": 0.66,
+  "heap": 2671,
+  "private": 5194,
+  "ws": 4488,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ },
+ {
+  "load": 19,
+  "seconds": 6.38,
+  "stall": 1.31,
+  "longest": 0.05,
+  "heap": 600,
+  "private": 3882,
+  "ws": 3175,
+  "hands": "Axe Plane, SnowShoes (worn), Warmsuit (worn)."
+ }
+]

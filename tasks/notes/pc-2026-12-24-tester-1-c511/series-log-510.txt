@@ -1,0 +1,51 @@
+[Info   :ForestOverlay] ForestOverlay v0.24.510 loading (net35 / Unity 5.6).
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (1 this session).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (2 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (5 this session).
+[Info   :ForestOverlay] Load 2 finished: Mono heap 466 MB (garbage included).
+[Info   :ForestOverlay] Memory census: 3178 static reference fields to walk.
+[Info   :ForestOverlay] Memory census 1 after after load 1 (926 ms): Mono heap 439 MB | threads 132 | statics reach 336588 objects, ~46.3 MB, destroyed Unity objects still referenced 349, live 1479 | DontDestroyOnLoad: 17 objects reach 466, ~0.1 MB | Unity objects 445028
+[Info   :ForestOverlay]   Holding destroyed objects: PromptWatch.Live 248, Scene.TriggerCutScene 79, SceneWatch.Hits 9, UIDrawCall.mInactiveList 8, TreeHealth.OnTreeCutDown 2, UICamera.controller 1, DepthBufferGrabCommand.m_data 1, Scene.PlaneCrashAnimGO 1
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (2 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (3 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (10 this session).
+[Info   :ForestOverlay] Load 3 finished: Mono heap 609 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (3 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (4 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (15 this session).
+[Info   :ForestOverlay] Load 4 finished: Mono heap 704 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (4 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (5 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (20 this session).
+[Info   :ForestOverlay] Load 5 finished: Mono heap 844 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (5 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (6 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (25 this session).
+[Info   :ForestOverlay] Load 6 finished: Mono heap 974 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (6 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (7 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (30 this session).
+[Info   :ForestOverlay] Load 7 finished: Mono heap 1103 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (7 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (8 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (35 this session).
+[Info   :ForestOverlay] Load 8 finished: Mono heap 1213 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (8 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (9 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (40 this session).
+[Info   :ForestOverlay] Load 9 finished: Mono heap 1343 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (9 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (10 this session).
+[Info   :ForestOverlay] Events: removed 6 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (48 this session).
+[Info   :ForestOverlay] Load 10 finished: Mono heap 1472 MB (garbage included).
+[Info   :ForestOverlay] Memory census 2 after after load 9 (782 ms): Mono heap 1475 MB (+1036) | threads 129 (-3) | statics reach 187627 objects (-148961), ~24.1 MB (-22.2 MB), destroyed Unity objects still referenced 346 (-3), live 1480 | DontDestroyOnLoad: 17 objects reach 466, ~0.1 MB (+0.0 MB) | Unity objects 445133 (+105)
+[Info   :ForestOverlay]   Holding destroyed objects: PromptWatch.Live 237 (-11), Scene.TriggerCutScene 79 (+0), SceneWatch.Hits 9 (+0), DepthBufferGrabCommand.m_data 9 (+8), UIDrawCall.mInactiveList 8 (+0), TreeHealth.OnTreeCutDown 2 (+0), UICamera.controller 1 (+0), Scene.PlaneCrashAnimGO 1 (+0)
+[Info   :ForestOverlay]   Grown since census 1: Fsm.EventData +467 (468), MecanimEventManager.globalLastStates +280 (351), EventRegistry.Enemy +160 (213), AreaReport._playerBus +96 (254), DepthBufferGrabCommand.m_data +32 (40), InsideCheck._grid +16 (59), DelegateSupport._functions +14 (20), MecanimEventManager.pooledEvents +12 (20)
+[Info   :ForestOverlay]   Grown in size: nothing over 64 KB.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (10 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (11 this session).
+[Info   :ForestOverlay] Events: removed 3 event-registry subscription(s) and 2 tree-cut listener(s) left by destroyed objects (53 this session).
+[Info   :ForestOverlay] Load 11 finished: Mono heap 468 MB (garbage included).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (11 this session).

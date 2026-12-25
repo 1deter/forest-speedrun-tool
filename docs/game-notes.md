@@ -1710,7 +1710,10 @@ the lighter's animated put-away (`StashLighterRoutine`, left hand
 locked) outlasted RefreshHeld's fixed 0.5 s and `Equip` was refused -
 the lighter gone (sxczurass; bridge with scripted swings, 1 in 3).
 v0.24.46 waits until the hands are free (`HandsBusy`) and retries a
-refused Equip for 2 s (0 of 20 after). Author's theory, unproven: the second
+refused Equip for 2 s (0 of 20 after). What is worn (chest, feet) is in
+the captured list too, but neither stash takes it off, and `Equip` refuses
+a view that is in its slot (IL): until T-2520 a runner in snowshoes or a
+warmsuit waited those 2 s on every Full load. Author's theory, unproven: the second
 load after the scene load (here the endgame force-load, `EndgameLoader`)
 freezes the arms.
 

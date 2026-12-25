@@ -222,6 +222,8 @@ namespace ForestOverlay.Modules
         // ------------------------------------------------------------------
 
         private float _mlabK = -1f, _mlabDiffW, _mlabSpawnW, _mlabCmpW;
+        // a field's label to its value, the same for every field and value (ValueAt; denis 2026-12-24)
+        private const float FieldGap = 10f;
         private string _mNoteFor; private float _mNoteK = -1f, _mNoteW;
 
         private const float CrumbH = 18f;
@@ -293,7 +295,8 @@ namespace ForestOverlay.Modules
             if (newGame && _diffChoices != null && _diffChoices.Length > 1)
             {
                 _ddDiff.SetItems(_diffItems);
-                float fw = _mlabDiffW + 10f + _ddDiff.Width;
+                _ddDiff.ValueAt = _mlabDiffW + FieldGap;
+                float fw = _mlabDiffW + FieldGap + _ddDiff.Width;
                 float at = MField(ref fx, ref fy, w, fw, LabDiff, _mlabDiffW, _ddDiff);
                 GUI.enabled = wasEnabled && editable;
                 int p = StripList(_ddDiff, new Rect(at, fy, fw, fh), Array.IndexOf(_diffChoices, rm.Difficulty));
@@ -303,7 +306,8 @@ namespace ForestOverlay.Modules
             if (newGame)
             {
                 _ddSpawn.SetItems(_spawnItems);
-                float fw = _mlabSpawnW + 10f + _ddSpawn.Width;
+                _ddSpawn.ValueAt = _mlabSpawnW + FieldGap;
+                float fw = _mlabSpawnW + FieldGap + _ddSpawn.Width;
                 float at = MField(ref fx, ref fy, w, fw, LabSpawn, _mlabSpawnW, _ddSpawn);
                 GUI.enabled = wasEnabled && editable;
                 int p = StripList(_ddSpawn, new Rect(at, fy, fw, fh), IndexOfMarker(rm.Spawn));
@@ -313,7 +317,8 @@ namespace ForestOverlay.Modules
             if (_timer != null)
             {
                 _ddCmp.SetItems(_cmpItems);
-                float fw = _mlabCmpW + 10f + _ddCmp.Width;
+                _ddCmp.ValueAt = _mlabCmpW + FieldGap;
+                float fw = _mlabCmpW + FieldGap + _ddCmp.Width;
                 cmpX = MField(ref fx, ref fy, w, fw, LabCmp, _mlabCmpW, _ddCmp);
                 GUI.enabled = wasEnabled && !cmpLocked;
                 int p = StripList(_ddCmp, new Rect(cmpX, fy, fw, fh), CompareIndex());
@@ -329,6 +334,7 @@ namespace ForestOverlay.Modules
                         : Time.unscaledTime < _cmpMsgUntil ? _cmpMsg
                         : _timer.BoardComparisonNote ?? "";
             float bottom = fy + DropdownMath.BoxH + 15f + _ddExtra;
+            if (note.Length > 0 && _timer != null && ReferenceEquals(note, _timer.BoardComparisonNote)) _boardNoteShown = note;
             if (note.Length > 0)
             {
                 if (_mNoteFor != note || _mNoteK != WinPx.K)
@@ -501,15 +507,15 @@ namespace ForestOverlay.Modules
 
             float[] cols = _lcols;
             cols[0] = _lwRecord; cols[1] = _lwBy; cols[2] = _lwBest; cols[3] = _lwRuns;
-            float tw = w - FlatBar.Width;
-            float nameW = TableColumns.NameWidth(tw, cols, 120f);
-            float xRec = TableColumns.EdgeOf(nameW, cols, 0), xBy = TableColumns.EdgeOf(nameW, cols, 1),
-                  xBest = TableColumns.EdgeOf(nameW, cols, 2), xRuns = TableColumns.EdgeOf(nameW, cols, 3);
-
             // the rows scroll a whole row at a time when they do not fit
             int vis = Math.Max(1, (int)Math.Floor(h / LRow));
             int total = CategoryList.ScrollUnits(_lContentH, LRow);
             bool scrolls = _lContentH > h;
+            // the bar's room only while it shows: else the bands end short of the page's edge (denis 2026-12-24)
+            float tw = scrolls ? w - FlatBar.Width : w;
+            float nameW = TableColumns.NameWidth(tw, cols, 120f);
+            float xRec = TableColumns.EdgeOf(nameW, cols, 0), xBy = TableColumns.EdgeOf(nameW, cols, 1),
+                  xBest = TableColumns.EdgeOf(nameW, cols, 2), xRuns = TableColumns.EdgeOf(nameW, cols, 3);
             if (!scrolls) _listFirst = 0;
             if (_focusShow && scrolls)
             {

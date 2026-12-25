@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.511 - 2026-12-24
+
+- Fixed: After a restart with a Full load in snowshoes or a warmsuit, a spot that waits for your first move is ready about 2 s sooner. Known: with the lighter it takes about half a second longer than with the axe.
+- Fixed: Runs tab: a new best shows right after the run, not one run later.
+- Fixed: Runs tab: the spawn map follows the arrow keys, and "Back to Best: the category changed." is gone when you open the menu again.
+- Changed: Runs page: every setting stands the same small gap after its name, and the tables line up. WATCH is grey, it does nothing yet.
+- Fixed: Finish screen: Decimals and Load-removed time change a finished run at once.
+- Fixed: A time difference that rounds to zero shows no plus or minus. Its colour still says faster or slower.
+- Fixed: In a replay the flames of your own burning animal are hidden with it.
+
 ## v0.24.510 - 2026-12-24
 
 - Fixed: In a replay a building goes out of sight at the distance where the game stops drawing it. Older runs too. Known: it goes at the exact distance, the game a few metres or a moment later.
