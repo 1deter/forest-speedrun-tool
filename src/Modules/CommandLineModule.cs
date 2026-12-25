@@ -571,7 +571,8 @@ namespace ForestOverlay.Modules
 
         private float KeyWords(float x, float y, string key, string does, bool on)
         {
-            x += Put(x, y, 0f, KeysH, key, SmallSize, on ? Color.white : Grey, true) + 8f;
+            // a key's name is never under 11 px (1024x768 drew ENTER at 10.7, round 20)
+            x += Put(x, y, 0f, KeysH, key, MenuRows.CapPx(SmallSize), on ? Color.white : Grey, true) + 8f;
             return x + Put(x, y, 0f, KeysH, does, SmallSize, on ? Color.white : Grey, false) + 26f;
         }
 

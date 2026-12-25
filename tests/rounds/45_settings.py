@@ -173,7 +173,7 @@ def select_all(r):
     ctrl(r, A)
     r.look("the search over the spots, 'nm' typed, Ctrl+A: the letters stand on a lit field", r.shot("search-selected"))
     press(r, BACK)
-    r.read("the search over the spots: typed, after Ctrl+A and Backspace", "nm, empty", [before, get(r, "practice", "_filter")], lambda v: v[0].lower() == "nm" and v[1] == "")
+    r.read("the search over the spots: typed, after Ctrl+A and Backspace its letters", "nm, 0", [before, get(r, "practice", "_filter.Length")], lambda v: v[0].lower() == "nm" and v[1] == "0")
     r.g.run("set %s false" % path(r, "practice", "_finding"), "wait 0.2")
     # the remaps' filter
     adding(r)
@@ -211,6 +211,7 @@ def no_hotkey(r):
 
 
 def open_caps(r):
+    r.set(CAPS, "_capsOnCfg.Value", "true")   # + Item is grey while ITEM CAPS is off
     opened(r, "open settings game")
     r.g.run("call " + path(r, CAPS, "_capAddDd.Open"), "wait 0.5")
     if get(r, CAPS, "_capAddDd.IsOpen") != "True":
@@ -219,6 +220,7 @@ def open_caps(r):
 
 def lists(r):
     m = pages(r)
+    r.set(CAPS, "_capsOnCfg.Value", "true")   # + Item is grey while ITEM CAPS is off
     for size in (m.BIG, m.NARROW):
         r.window(*size)
         for name, line, module, field in (("On death", "open settings deaths", DEATHS, "_onDeathDd"), ("Item caps, + Item", "open settings game", CAPS, "_capAddDd")):
@@ -304,6 +306,7 @@ def other_value(line, now):
 def saved(r):
     """T-0781, T-0955, T-0956, T-0958: every page's controls by their settings, then after a new start."""
     e2e.load_slot(r.context(), e2e.SLOT)
+    r.set(DEATHS, "_choiceCfg.Value", "ReloadSave")   # the rows under On death are grey at DEFAULT
     every = listed(r)
     r.read("the bridge's `setting`: declared settings listed", "over 40", len(every), lambda v: v > 40)
     was, turned, skipped = {}, {}, []

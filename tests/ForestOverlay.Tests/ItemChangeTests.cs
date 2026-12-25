@@ -736,6 +736,36 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ASpotThatStartsOnAnyLogChangeArmsAndStarts()
+        {
+            // the gate's spot of T-2514 step 10, as its file had it: two carried logs in its start state
+            List<string> warnings = new List<string>();
+            List<Segment> spots = SegmentFormat.ParseAll(new[]
+            {
+                "[segment]", "id       = e2e-g-i1", "name     = e2e-g-i1", "category = e2e",
+                "spawn    = 650.00 95.15 -693.00 270 0", "start    = item 78 change",
+                "end      = box 638 95.05 -693.00 3 60 60", "",
+            }, delegate(int line, string why) { warnings.Add(why); });
+            Assert.Empty(warnings);
+            Assert.True(spots[0].IsTimed);
+
+            Rig r = new Rig(spots[0].Start, spots[0].End);
+            r.Timer.Arm(r.Seg, "route", Origin, r.Items, 0, r.Sink);
+            Assert.Equal(RunRecorder.RunState.Armed, r.Timer.State);
+            r.Timer.ItemsSettling = true;
+            r.Step(Far);
+            r.Items.Set(78, 2);                   // the restore lifts them
+            r.Step(Far);
+            r.Timer.ItemsSettling = false;
+            for (int i = 0; i < RunTimer.SettleTail + 2; i++) r.Step(Far);
+            Assert.Equal(0, r.Sink.Starts);
+
+            r.Items.Set(78, 1);                   // the runner drops one
+            r.Step(Far);
+            Assert.Equal(1, r.Sink.Starts);
+        }
+
+        [Fact]
         public void RemovingAStartZonePutsTheClockOnTheFirstInput()
         {
             Segment s = new Segment();

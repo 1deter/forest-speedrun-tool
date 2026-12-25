@@ -321,8 +321,8 @@ namespace ForestOverlay.Modules
                     if (look.Marks == 2 && look.LabelLines != null)
                     {
                         float lx = dx + 10f, ly = dy - 8f;
-                        // the figure stands near the dot: the label goes right of it where they would meet
-                        if (look.Ghost && look.Figure)
+                        // the ghost (figure or marker, both DefaultHeight tall) stands near the dot: the label goes right of it where they would meet
+                        if (look.Ghost)
                         {
                             float gx, gz, fx, fy, hx, hy, gyy;
                             PreviewRigMath.PathPoint(ViewsPreviewMath.GhostAt, out gx, out gyy, out gz);

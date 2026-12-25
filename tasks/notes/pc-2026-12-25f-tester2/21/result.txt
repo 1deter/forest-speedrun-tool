@@ -1,0 +1,54 @@
+round 21, The typed line: the menu's work: 8 step(s)
+starting the round's local website ...
+starting the game ...
+pass     3a   [UI] Mode = Panels, started, F2's method at the title: the menu | want open | read True
+pass     3b   Mode = Panels: the line in the config, other settings changed; panels.txt | want still there, none, untouched | read ['Panels', [], 'zz-a-panel 10 20\n']
+pass     3c   Mode = Panels: the overlay's errors in the log since the start | want none | read []
+pass     3d   [UI] Mode = Search, started, F2's method at the title: the menu | want open | read True
+pass     3e   Mode = Search: the line in the config, other settings changed; panels.txt | want still there, none, untouched | read ['Search', [], 'zz-a-panel 10 20\n']
+pass     3f   Mode = Search: the overlay's errors in the log since the start | want none | read []
+look     3g   the menu at the title with Mode = Panels, then Search: the same full screen on its tabs, no panel list, no MODE button | picture mode-panels, mode-search
+pass     3h   `open settings` at the title: the menu | want open | read True
+look     3i   in a save, the menu over the game's pause menu: the same menu | picture over-pause
+pass     3j   both closed: the menu, is the player's movement free | want False, over 0.5 m in half a second | read ['False', 3.2]
+look     3k   `open edit hud`: its list, the row of keys, DONE | picture edit-hud
+look     3ba  F2 with the question never answered: the ONLINE box alone | picture ask
+look     3bb  answered (over the bridge): the menu, nothing of another window behind it | picture asked
+by hand  3bc  the same box answered with ENTER (T-2190.md 7), at the title and in a save: the menu follows at once
+pass     1a   the free timer started, split, the split undone: state and splits after each | want Running 0, Running 1, Running 0 | read [['Running', '0'], ['Running', '1'], ['Running', '0']]
+pass     1b   `do undo free timer split` again | want NOT DONE, no split to undo | read NOT DONE, no split to undo
+look     1c   `open settings keys`: that page | picture open-settings-keys
+look     1d   `open settings key remaps`: that page | picture open-settings-key-remaps
+look     1e   `open practice online`: that page | picture open-practice-online
+look     1f   `open practice local`: that page | picture open-practice-local
+look     1g   `open settings`: that page | picture open-settings
+pass     1h   `open settings game` with GAME on, then off, in OVERLAY FEATURES: in the list | want yes, no | read [True, False]
+pass     1ba  `compare average` | want COMPARE TO, average | read COMPARE TO, average
+pass     1bb  what the timer compares to before, after; marked NOW in the list | want Average | read ['Best', 'Average', ['average']]
+pass     1bc  `do next comparison` with SHIFT + ENTER: is the line open, what the timer compares to | want True, no longer Average | read ['True', 'BestSegments']
+pass     1bd  next comparison on F1: what stands at its right in `do ` | want F1 | read ['F1']
+pass     1ca  `do watch finished run` with no run finished | want NOT DONE, no finished run | read NOT DONE, no finished run on screen
+pass     1cb  `do show or hide finish screen` with no run finished | want NOT DONE, no finished run | read NOT DONE, no finished run on screen
+pass     1cc  `watch` of a spot without a run, over the open menu: what it answers, the menu | want REPLAY NOT STARTED, still open | read ['REPLAY NOT STARTED, no finished run of e2e-r21-spot-new yet', 'True']
+FAIL     1cd  a run finished, `do show or hide finish screen` twice: is it shown | want True, False, True | read ['True', 'True', 'True']
+pass     1ce  `do send run to speedrun.com` with no key saved | want the reason, not 'no finished run' | read NOT DONE, sending to speedrun.com is off
+pass     1cf  `do watch finished run`: is a replay on | want True | read True
+pass     1cg  `do restart from checkpoint` in it | want NOT DONE, leave the replay first | read NOT DONE, leave the replay first
+FAIL     1ch  a run finished, `do abort run`: the timer's state before, after; what it answers | want not Armed, Armed; nothing said | read ['Idle', 'Armed', '']
+pass     1da  `do show or hide hud`, again, then with SHIFT + ENTER: is the overlay shown, is the line open | want hidden, shown, hidden; closed each time | read [['False', 'False'], ['True', 'False'], ['False', 'False']]
+pass     2a   `hud timer`, then back: each answer and its tick | want ON > OFF, OFF, back to ON | read ['TIMER ON > OFF', 'OFF', 'TIMER OFF > ON', 'ON']
+pass     2b   `hud inputs`, then back: each answer and its tick | want OFF > ON, ON, back to OFF | read ['INPUTS OFF > ON', 'ON', 'INPUTS ON > OFF', 'OFF']
+pass     2c   `hud finish screen`, then back: each answer and its tick | want ON > OFF, OFF, back to ON | read ['FINISH SCREEN ON > OFF', 'OFF', 'FINISH SCREEN OFF > ON', 'ON']
+pass     2d   `hud speed`, then back: each answer and its tick | want OFF > ON, ON, back to OFF | read ['SPEED OFF > ON', 'ON', 'SPEED ON > OFF', 'OFF']
+pass     2e   `hud run timer` with the timer on | want HUD NOT CHANGED, it is shown in the timer | read HUD NOT CHANGED, it is shown in the timer
+pass     2ba  `rebind abort run shift+F1` | want ABORT RUN, > SHIFT + F1 | read ABORT RUN [ > SHIFT + F1
+pass     2bb  after a restart of the game: Speed's tick, abort run's key | want ON, Shift + F1 | read ['ON', ['Shift + F1']]
+
+round 21 at v0.24.513: 29 pass, 2 FAIL, 10 look, 1 by hand
+open     T-2190: step 4k not played (--alone), this round never shows a category page's ESC on Runs, the speedrun.com box (9)
+open     T-2192: 1cd FAIL, 1ch FAIL, step 4k not played (--alone), this round never shows the finished paint stroke of step 6 (round 19 paints), other runners' names in step 10, step 13 (round 1 and the run file)
+open     T-2196: step 4k not played (--alone), this round never shows the run file (its 1, 2, 5 to 7)
+open     T-1026: step 4k not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round21-20261225-111957\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-bardeen-c56624\tests\e2e\reports\round21-20261225-111957\log.txt
+still to play, no other game open: python scripts/play-round.py 21 --alone (4k)

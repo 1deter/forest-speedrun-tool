@@ -388,7 +388,7 @@ Rounds 24, 25 and 26 have scripts (tests/rounds, `python scripts/play-round.py 2
 
 Rounds 27, 28 and 29 have them too: each films runs of its own at set moments, stands the replay at the same ones and lays the pictures in pairs (the run, then the replay). Only 28's `1m` needs `--alone`. 27's `3o` and 29's `1f` start the game again.
 
-Rounds 30 to 40 are written the same way, for what no tester had passed by 2026-12-25; each file's first lines say what it leaves out. `--alone`: 32's `2`, 36's `5m`, 37's `3`. Play in one go: 31, 35 (`1` before `5`), 37 (`2` before `2b`). 40 wants the test save in the endgame's lab, with no death in it, and loads it again four times. Buildings are put up by the Dev build's BuildProbe and what is drawn round them is compared between run and replay (tests/rounds/buildings.py).
+Rounds 30 to 40 are written the same way, for what no tester had passed by 2026-12-25; each file's first lines say what it leaves out. `--alone`: 32's `2`, 36's `5m`, 37's `3` and `4`. Play in one go: 31, 35 (`1` before `5`), 37 (`2` before `2b`). 40 wants the test save in the endgame's lab, with no death in it, and loads it again four times. Buildings are put up by the Dev build's BuildProbe and what is drawn round them is compared between run and replay (tests/rounds/buildings.py).
 
 ### Round 24. Into a replay
 
@@ -657,7 +657,7 @@ A fresh config, then your own; both files.
 1. **First start beside its mock, F2 again without an answer**
    See: box, ticks, page behind as the mock, the shade over the title. Closes T-0786 T-0812 T-0906 T-0904.
 2. **GENERAL beside its mock, both files, 1920x1080 and 4:3**
-   See: two columns split by a hairline (run file: one), no Refresh row, no scroll bar. Closes T-0748 T-0960 T-0963 T-0964 T-0911 T-0954 T-0984.
+   See: two columns split by a hairline (run file and 4:3: one, so 4:3 scrolls), no Refresh row, no scroll bar at 1920x1080. Closes T-0748 T-0960 T-0963 T-0964 T-0911 T-0954 T-0984.
 3. **Fresh config: DELETE and OPEN rows; an account on the local site; a refused token**
    See: only when there is something; plain reason. Closes T-0865 T-1343 T-1400.
 4. **Held problem reports waiting**

@@ -14,8 +14,8 @@ def path(r, field):
 
 def get(r, field):
     """A value of the line's module, "" when nothing came back, NOTHING for an empty text."""
-    v = r.g.get(e2e.PLUGIN, r.g.mod(LINE) + "." + field)
-    return "" if v == "" else v.strip('"') or NOTHING
+    b = r.g.run("get %s %s" % (e2e.PLUGIN, e2e.quote(r.g.mod(LINE) + "." + field)))[0]
+    return e2e.parse_value(b.lines[0]) or NOTHING if b.lines else ""   # g.get gives "" for both
 
 
 def is_open(r):

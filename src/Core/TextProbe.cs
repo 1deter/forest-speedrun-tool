@@ -28,7 +28,8 @@ namespace ForestOverlay.Core
         private static Harmony _harmony;
         private static int _frame;
         private static int _count;
-        private static bool _window;            // inside the menu's GUI.Window: its scale can be 1 as the HUD's (768 high)
+        private static bool _window;            // inside a GUI.Window of ours: its scale can be 1 as the HUD's (the menu 768 high, the typed line 1080, a notice always)
+        private static bool _inputs;            // the input display draws: its key letters are a picture of keys, no hints
         private static FieldInfo _covers;       // MainWindowModule._fullscreenNow: the menu fills the screen, opaque
         private static readonly StringBuilder Rows = new StringBuilder();
         private static readonly GUIContent One = new GUIContent();
@@ -41,7 +42,7 @@ namespace ForestOverlay.Core
             Rows.Length = 0;
             _count = 0;
             _frame = 0;
-            _window = false;
+            _window = _inputs = false;
             Type menu = typeof(ForestOverlay.Modules.MainWindowModule);
             _covers = AccessTools.Field(menu, "_fullscreenNow");
             MethodInfo contents = AccessTools.Method(menu, "DrawContentsWatched");
@@ -51,7 +52,12 @@ namespace ForestOverlay.Core
             Type r = typeof(Rect), s = typeof(string), c = typeof(GUIContent), g = typeof(GUIStyle);
             int n = 0;
             if (contents == null || _covers == null) { Rows.Append("error\tthe menu's window is not where it was\n"); return 0; }
+            MethodInfo box = AccessTools.Method(menu, "DrawBoxAloneContents"), line = AccessTools.Method(typeof(ForestOverlay.Modules.CommandLineModule), "Draw", new[] { typeof(int) });
+            MethodInfo notice = AccessTools.Method(typeof(NoticeView), "DrawWindow"), keys = AccessTools.Method(typeof(ForestOverlay.Modules.InputOverlayModule), "DrawScreen");
+            if (box == null || line == null || notice == null || keys == null) { Rows.Append("error\ta window that is measured is not where it was\n"); return 0; }
             _harmony.Patch(contents, Own("WindowPrefix"), null, null, Own("WindowDone"), null);
+            foreach (MethodInfo m in new[] { box, line, notice }) _harmony.Patch(m, Own("OtherWindowPrefix"), null, null, Own("WindowDone"), null);
+            _harmony.Patch(keys, Own("InputsPrefix"), null, null, Own("InputsDone"), null);
             n += Patch(typeof(WinPx), "Label", "TextPrefix", r, s, g);
             n += Patch(typeof(WinPx), "Label", "TextPrefix", r, c, g);
             n += Patch(typeof(WinPx), "Button", "TextPrefix", r, s, g);
@@ -106,7 +112,10 @@ namespace ForestOverlay.Core
             catch (Exception e) { Failed(e); }
         }
 
+        private static void OtherWindowPrefix() { _window = true; }
         private static void WindowDone() { _window = false; }   // a finalizer: also when the menu threw
+        private static void InputsPrefix() { _inputs = true; }
+        private static void InputsDone() { _inputs = false; }
 
         private static bool Taking()
         {
@@ -146,7 +155,7 @@ namespace ForestOverlay.Core
                 Rect ink = new Rect(TextInk.Start(r.x + p.left, room, w, a % 3) + s.contentOffset.x,
                                     TextInk.Start(r.y + p.top, high, h, a / 3) + s.contentOffset.y, w, h);
                 Color tint = GUI.color * s.normal.textColor;
-                Row(kind, Px(r), Px(ink), CrispText.BaseSize(s) * k, (wraps ? "w" : "-") + (s.clipping == TextClipping.Clip ? "c" : "-") + "lmr"[a % 3], tint, c.text);
+                Row(kind, Px(r), Px(ink), CrispText.BaseSize(s) * k, (wraps ? "w" : "-") + (s.clipping == TextClipping.Clip ? "c" : "-") + "lmr"[a % 3] + (_inputs ? "i" : ""), tint, c.text);
             }
             catch (Exception e) { Failed(e); }
         }
@@ -165,7 +174,7 @@ namespace ForestOverlay.Core
             Rows.Append("error\t").Append(TextInk.OneLine(e.Message)).Append('\n');
         }
 
-        /// Outside the window at scale 1: drawn through the HUD's matrix, in no group.
+        /// Outside the windows at scale 1: drawn through the HUD's matrix, in no group.
         private static bool Hud { get { return !_window && WinPx.K == 1f; } }
 
         /// A rect as it is handed to WinPx, on the screen: units in the window, the HUD's own under its matrix.

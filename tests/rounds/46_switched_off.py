@@ -108,7 +108,7 @@ def views_off(r):
     x.watch(r, SPOT)
     r.g.run("wait 1")
     r.look("Views off, WATCH: the bar, its key row, the player's view", r.shot("views-off-watch"))
-    r.g.run("call %s FreeCam" % path(r, "practicerun", "SetView"), "wait 0.5")
+    r.g.run("call %s Free" % path(r, "practicerun", "SetView"), "wait 0.5")
     r.look("the same in FREE CAM", r.shot("views-off-free"))
     x.leave(r)
     r.read("after it: metres walked in half a second of W", "over 1", x.free(r), lambda v: v > 1)

@@ -265,7 +265,21 @@ class Dry(unittest.TestCase):
                 lines += r.lines
         return errors, said, lines
 
+    def modules(self):
+        """{module's Id: the words its class and OverlayModule use as names of their own or call}, comments and texts aside."""
+        plain = lambda p: re.sub(r'//[^\n]*|"(?:[^"\\\n]|\\.)*"', "", p.read_text(encoding="utf-8-sig"))
+        base, out = set(re.findall(r"\w+", plain(E.ROOT / "src" / "Core" / "OverlayModule.cs"))), {}
+        for p in (E.ROOT / "src" / "Modules").glob("*Module.cs"):
+            text = p.read_text(encoding="utf-8-sig")
+            own = re.search(r'override string Id [^"\n]*"(\w+)"', text) or re.search(r'override string Id [^\n]*TabId', text) and re.search(r'string TabId = "(\w+)"', text)
+            if own:
+                out[own.group(1)] = base.union(*(re.findall(r"\w+", plain(q)) for q in p.parent.glob(p.stem + "*.cs") if q.stem.split(".")[0] == p.stem))
+        return out
+
     def test_every_line(self):
+        modules = self.modules()
+        self.assertNotIn("GodMode", modules["deaths"])   # it is deathtools' (round 20 read it from the wrong one)
+        self.assertIn("GodMode", modules["deathtools"])
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
@@ -276,12 +290,26 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted({m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]", c)} - ids), [], "modules the overlay does not have")
                 parts = {w for c in said for m in MEMBER.findall(c) for w in re.sub(r"\[\w*\]", "", m).split(".") if w}
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
+                firsts = {m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]\.(\w+)", c)}
+                self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
         for number in [*range(8, 41), 41, *range(44, 51), 54]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
+
+    def test_what_a_page_has_by_design(self):
+        """pages.judge drops the entries named as `fine` and no other."""
+        spec = importlib.util.spec_from_file_location("pages_alone", str(E.ROOT / "tests" / "rounds" / "pages.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        row = lambda text, x, w: "\t".join(map(str, ["text", x, 10, w, 24, x, 10, w, 24, 0, 0, 1920, 1080, 16, "--l", 1, 1, 1, 1, text]))
+        frame = m.M.Frame("\n".join(["screen\t1920\t1080\tclip", row(">", 10, 30), row("noc", 30, 60), row("lip", 80, 40), ""]))
+        with tempfile.TemporaryDirectory() as root:
+            r = mock.MagicMock(folder=Path(root))
+            m.judge(r, "line", frame, "a line", fine=["over each other: > / "])
+        self.assertEqual(r.read.call_args[0][2], ["over each other: noc / lip"])
 
     def test_the_menu_pages(self):
         """Round 53 on the mocks' own frames: all in place; a text cut, moved or gone is said; no frame is no pass."""

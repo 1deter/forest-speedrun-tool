@@ -130,6 +130,8 @@ namespace ForestOverlay.Modules
                 _practice.GoBlocked = delegate { return (WatchLoading && !_wallsWait) || GivingBack; };   // a Full load's hold is not Busy (I-0615); the walls wait takes a Go (T-1357)
                 _practice.BackFirst = BackFirst;
                 _practice.StartFailed = StartFailed;
+                SavestateModule states = Host.Find<SavestateModule>();
+                if (states != null) states.StartUnwanted = StartUnwanted;
                 SaveHold.Blocked = NoSaveNow;
                 SaveHold.Refused = delegate(string why) { Ctx.Notice.Show(NoticeKind.NotDone, "GAME NOT SAVED", why); };
                 ReplayEnemies.Restoring = OnRestoreDuringReplay;
