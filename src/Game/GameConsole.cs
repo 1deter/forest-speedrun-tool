@@ -138,10 +138,44 @@ namespace ForestOverlay.Game
             _own = null;
             if (!_lightUsed) return;
             _lightUsed = false;
-            // the lamp _caveLight hangs on the player stays without it
+            LampOff();   // it stays on the player without the console
+        }
+
+        /// The lamp the game's _caveLight hangs on the player; null when there is none.
+        private static Transform Lamp()
+        {
             Component player = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Transform") as Component;
-            Transform light = player != null ? player.transform.Find("CaveLight") : null;
-            if (light != null) UnityEngine.Object.Destroy(light.gameObject);
+            return player != null ? player.transform.Find("CaveLight") : null;
+        }
+
+        /// The lamp is there and lit.
+        public static bool LampOn()
+        {
+            Transform light = Lamp();
+            return light != null && light.gameObject.activeSelf;
+        }
+
+        /// Takes the lamp off; true when there was one.
+        public static bool LampOff()
+        {
+            Transform light = Lamp();
+            if (light == null) return false;
+            // At once: the game keeps the lamp in a field, and a `cavelight on` in this same frame would
+            // light one that is only waiting to go.
+            UnityEngine.Object.DestroyImmediate(light.gameObject);
+            return true;
+        }
+
+        /// What `cavelight` and `speed` left, taken away as the scene of a Full load takes it (T-2517): a
+        /// loaded state has the game's own light and speed. "" when there was nothing. A speed of 0 is a
+        /// menu's or the first-move wait's and stays.
+        public static string LeftByCommands()
+        {
+            string note = LampOff() ? "the cavelight lamp off" : "";
+            float speed = Time.timeScale;
+            if (!SpeedCheck.Irregular(speed)) return note;
+            Time.timeScale = 1f;
+            return note + (note.Length > 0 ? ", " : "") + "game speed " + CommandArg.Text(speed) + " -> 1";
         }
 
         /// An enum of the game's: its names.

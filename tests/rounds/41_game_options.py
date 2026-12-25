@@ -19,6 +19,7 @@ TABS = {"display": ("Display", "Button - Display"), "graphics": ("Graphics", "Bu
         "gameplay": ("GamePlay", "Button - GamePlay"), "controls": ("ControlSettings", "Button - Control settings")}
 ROWS = {"display": 10, "graphics": 10, "gameplay": 5, "controls": 4}   # texts of ours that must be on the page
 ESC, ENTER = "01", "1c"
+RIGHT = (0.45, 0.1, 1, 1)   # INTERFACE on GAMEPLAY: its rows stand in the page's second column
 
 
 def pages(r):
@@ -89,6 +90,14 @@ def turn(r, page):
         r.stop("the page %s did not open" % page.upper())
 
 
+def title(r):
+    """At the title, whatever step was before."""
+    if e2e.in_game(r.g):
+        shut(r)
+        e2e.to_title(r.context())
+        r.g.run("wait 2")
+
+
 def names(r):
     """{the game's name of a row: its number}, those of the page that is up."""
     n = int(r.g.get(O, "Count") or 0)
@@ -102,8 +111,10 @@ def names(r):
 
 
 def row(r, *words):
-    """The number of the row whose name has all the words."""
-    found = [i for n, i in names(r).items() if all(w.lower() in n.lower() for w in words)]
+    """The number of the row of that name, or the one whose name has all the words (SHADOWS, though FAR SHADOWS has it too)."""
+    all_of = {n.lower(): i for n, i in names(r).items()}
+    whole = " ".join(words).lower()
+    found = [all_of[whole]] if whole in all_of else [i for n, i in all_of.items() if all(w.lower() in n for w in words)]
     if len(found) != 1:
         r.stop("%d rows are called %s" % (len(found), " ".join(words)))
     return found[0] if found else 0
@@ -146,6 +157,7 @@ def choices(r):
 def beside(r):
     m = pages(r)
     r.undo("call static:ForestOverlay.Core.Dropdown CloseAll")
+    title(r)
     for where in ("title", "pause"):
         if where == "pause":
             e2e.load_slot(r.context(), e2e.SLOT)
@@ -227,11 +239,19 @@ def fov(r):
     return float(r.g.get(PREFS, "Fov") or "nan")
 
 
+def tracks(frame):
+    """[x, y, w, h] of each slider's track, top first: a thin line of 90 px at least with a thumb standing over it (a word's underline has none).
+    DISPLAY's are 130 px since T-2570, the game's own bars 160 and more."""
+    k = frame.h / 1080.0
+    fills = [f.ink for f in frame.rows if f.kind == "fill"]
+    thumbs = [(x + w / 2, y + h / 2) for x, y, w, h in fills if w <= 4 * k and 8 * k < h < 16 * k]
+    return sorted((b for b in fills if b[3] <= 3 * k and 90 * k < b[2] < 300 * k
+                   and any(b[0] - 3 * k <= x <= b[0] + b[2] + 3 * k and abs(y - b[1] - b[3] / 2) <= 3 * k for x, y in thumbs)), key=lambda b: b[1])
+
+
 def slider(r):
     """[left, top, right, middle] of FIELD OF VIEW's bar in the picture: the first slider of DISPLAY."""
-    frame = pages(r).take(r, "sliders", ROWS["display"])
-    k = frame.h / 1080.0
-    bars = sorted((f.ink for f in frame.rows if f.kind == "fill" and f.ink[3] <= 3 * k and 150 * k < f.ink[2] < 300 * k), key=lambda b: b[1])
+    bars = tracks(pages(r).take(r, "sliders", ROWS["display"]))
     if not bars:
         return r.stop("no slider is drawn on DISPLAY") or [0, 0, 0, 0]
     x, y, w, h = bars[0]
@@ -297,6 +317,11 @@ def number_at(r, y):
     return round(here[0][0] + here[0][2] / 2)
 
 
+def sliders_title(r):
+    title(r)
+    sliders(r)
+
+
 def sliders_paused(r):
     e2e.load_slot(r.context(), e2e.SLOT)
     sliders(r)
@@ -316,7 +341,7 @@ def typing(r):
     r.read("LANGUAGE's list, 'fr' typed: rows left of %d" % len(every), "fewer, each with an F and an R", choices(r), lambda v: 0 < len(v) < len(every) and all("F" in t and "R" in t for t in v))
     r.g.run("call %s Clear a" % mod(r, "_dd._pick.Key"), "wait 0.3")
     r.read("Ctrl+A in it: all letters selected, the letters", "True, fr", [of(r, "_dd._pick.AllSelected"), of(r, "_dd._pick.Query")], lambda v: v == ["True", "fr"])
-    r.look("the typed letters stand on a lit field", r.shot("language"), crop=(0, 0.15, 0.5, 1))
+    r.look("the typed letters stand on a lit field", r.shot("language"), crop=RIGHT)
     r.g.run("call %s Back a" % mod(r, "_dd._pick.Key"), "wait 0.3")
     r.read("Backspace: the letters, the rows", "none, all again", [of(r, "_dd._pick.QueryUpper"), len(choices(r))], lambda v: v == ["", len(every)] and len(every) > 1)
     r.g.run("call static:ForestOverlay.Core.Dropdown CloseAll", "wait 0.3")
@@ -326,18 +351,19 @@ def typing(r):
 def tint(r):
     r.window(*pages(r).BIG)
     r.undo("call static:ForestOverlay.Core.Dropdown CloseAll")
+    title(r)
     for where in ("title", "game"):
         if where == "game":
             e2e.load_slot(r.context(), e2e.SLOT)
         open_options(r, "gameplay")
         i = row(r, "Ghost", "Tint")
         opacity = r.g.get(PREFS, "GhostTintOpacity")
-        r.look("GHOST BUILDING TINT closed (%s; opacity %s)" % (where, opacity), r.shot("tint-closed-" + where), crop=(0, 0.15, 0.5, 1))
+        r.look("GHOST BUILDING TINT closed (%s; opacity %s)" % (where, opacity), r.shot("tint-closed-" + where), crop=RIGHT)
         open_list(r, i)
         before = choices(r)
         letters(r, "zz")
         r.read("the tint's list (%s), 'zz' typed: rows, letters kept" % where, "%d, none" % len(before), [len(choices(r)), of(r, "_dd._pick.QueryUpper")], lambda v: v == [len(before), ""] and v[0] > 1)
-        r.look("the tint's list (%s): both cubes in each choice, as bright as the closed row's, no field to type in" % where, r.shot("tint-" + where), crop=(0, 0.15, 0.5, 1))
+        r.look("the tint's list (%s): both cubes in each choice, as bright as the closed row's, no field to type in" % where, r.shot("tint-" + where), crop=RIGHT)
         r.g.run("call static:ForestOverlay.Core.Dropdown CloseAll", "wait 0.3")
         shut(r)
     r.by_hand("GHOST OPACITY dragged to its middle and its end: the second cube of row and list follows it")
@@ -354,6 +380,7 @@ def hint(r):
 
 def title_key(r):
     l = r.shared("line")
+    title(r)
     key = r.shared("20_typed_line").free_key(r)
     first = next((info for t, info in l.listed(r, "rebind ") if t.lower() == "open forest overlay"), None)
     if not key or not first:
@@ -371,6 +398,7 @@ def title_key(r):
 
 def title_flying(r):
     """T-1650, T-0789.md 4: with the freecam over the title's Options a click types nothing."""
+    title(r)
     r.window(*pages(r).BIG)
     open_options(r, "display")
     _, _, _, y = slider(r)
@@ -484,7 +512,7 @@ STEPS = [
     ("4", "the title's key line", ["T-1018"], title_key, False),
     ("5", "OPTIONS and F2 from the pause menu", ["T-0744", "T-0894"], pause_options, False),
     ("2", "WINDOW MODE, a restart each", ["T-0587"], window_mode, True),   # alone: full screen takes the focus
-    ("2k", "sliders by the mouse at the title", ["T-0789", "T-1294", "T-1038"], sliders, True),
+    ("2k", "sliders by the mouse at the title", ["T-0789", "T-1294", "T-1038"], sliders_title, True),
     ("4k", "the freecam over the title's Options", ["T-1650"], title_flying, True),
     ("2p", "sliders by the mouse in the pause menu", ["T-1294", "T-1038"], sliders_paused, True),
     ("5k", "ESC with a real key", ["T-0744"], pause_esc, True),

@@ -2,6 +2,7 @@
 
     python scripts/tests/test_page_measure.py
 """
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import page_measure as M
+import e2e  # noqa: F401 (the round's own import)
 
 MOCKS = HERE.parent.parent / "tests" / "rounds" / "mocks"
 
@@ -89,6 +91,25 @@ class Measure(unittest.TestCase):
                 f = M.read(path)
                 self.assertGreater(len(f.texts()), 1 if path.name.startswith("hud-") else 5 if path.name.startswith("line-") else 10)
                 self.assertEqual([M.cut(f), M.overlaps(f), M.struck(f), M.small(f)], [[], [], [], []])
+
+
+class SliderTracks(unittest.TestCase):
+    """Round 41 finds a slider by its drawn track: the whole bar, or the shorter one of T-2570."""
+
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("round41", MOCKS.parent / "41_game_options.py")
+        self.round = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.round)
+
+    def test_long_and_short_at_every_size(self):
+        for h in (768, 1080, 1440):
+            k = h / 1080
+            for width in (130, 160, 188):
+                for at in (0, 0.5, 1):
+                    f = frame(row("", 304 * k, 500 * k, width * k, max(k, 1), kind="fill"), row("", (304 + width * at - 1) * k, 494.5 * k, 2 * k, 11 * k, kind="fill"),
+                              row("", 304 * k, 300 * k, 130 * k, max(k, 1), kind="fill"),     # a line alone: an underline, a page's hairline
+                              row("", 420 * k, 200 * k, 60 * k, 2 * k, kind="fill"), h=h, w=h * 16 // 9)
+                    self.assertEqual([[round(v) for v in t[:3]] for t in self.round.tracks(f)], [[round(304 * k), round(500 * k), round(width * k)]], (h, width, at))
 
 
 if __name__ == "__main__":

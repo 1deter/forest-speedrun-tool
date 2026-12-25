@@ -1275,6 +1275,7 @@ namespace ForestOverlay.Modules
                 string bookNote = r.Ok && file != null ? _book.Apply(file.Book) : "";
                 // Blood on the player's body and weapon is not in the save.
                 string washNote = r.Ok ? _bridge.Wash() : "";
+                string typedNote = r.Ok ? GameConsole.LeftByCommands() : "";
 
                 // A slot reload in place too: every in-place restore.
                 // A cave capture's cannibals are kept and put back
@@ -1454,6 +1455,7 @@ namespace ForestOverlay.Modules
                               (overlookNote.Length == 0 ? "" : " | " + overlookNote) +
                               (bookNote.Length == 0 ? "" : " | " + bookNote) +
                               (washNote.Length == 0 ? "" : " | " + washNote) +
+                              (typedNote.Length == 0 ? "" : " | " + typedNote) +
                               (panelNote.Length == 0 ? "" : " | " + panelNote) +
                               (meganNote.Length == 0 ? "" : " | " + meganNote) +
                               (elevatorNote.Length == 0 ? "" : " | " + elevatorNote) +
@@ -3241,6 +3243,8 @@ namespace ForestOverlay.Modules
             if (blood.Length > 0) fall += (fall.Length > 0 ? ", " : "") + blood;
             string menu = BookClose.IfOpen();
             if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
+            string typed = GameConsole.LeftByCommands();
+            if (typed.Length > 0) fall += (fall.Length > 0 ? ", " : "") + typed;
             string anim = AnimReset.Cancel();
             if (anim.Length > 0) fall += (fall.Length > 0 ? ", " : "") + anim;
             string ride = RideTools.Leave(true);

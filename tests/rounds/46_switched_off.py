@@ -14,12 +14,13 @@ GONE = {
     "Collectibles": {"open ": ("100%",), "rebind ": ("show what is missing",)},
     "Paint": {"open ": ("settings paint",), "do ": ("undo paint",), "rebind ": ("erase paint",)},
     "Game": {"open ": ("settings game",), "help ": ("god",)},
-    "Online": {"open ": ("practice online",)},
+    "Online": {"help ": ("downloadspot", "sendspot", "removespot", "deleteonline")},
 }
 # (What is typed to open a page, the texts of it that go with the feature).
 PAGE = {"Views": ("open settings keys", ("VIEWS", "FREECAM")), "Timing": ("open settings keys", ("NEXT COMPARISON",)),
         "Paint": ("open settings keys", ("PAINT",)), "Collectibles": ("open settings keys", ("100%",)),
-        "Game": ("open settings keys", ("GAME",)), "Online": ("open practice local", ("ONLINE",))}
+        "Game": ("open settings keys", ("GAME",)), "Online": ("open practice online", ())}
+SAYS = {"Online": "ONLINE IS OFF. SWITCH IT ON IN SETTINGS > GENERAL TO SEE THE SHARED SPOTS."}   # its page stays and says so (T-0830)
 KEYPAD_STAR, KEYPAD_MINUS = "37", "4a"
 YELLOW, RED = (227, 195, 0), (235, 80, 60)
 
@@ -76,7 +77,7 @@ def switched(r):
             m.typed(r, line)
             have = m.texts_of([m.take(r, name)])
             r.g.run("tab close", "wait 0.3")
-            return [w for w in words if w in have]
+            return [w for w in words + tuple([SAYS[feature]] if feature in SAYS else []) if w in have]
         on, before = rows(r, feature), shown(tag + "-before")
         r.option("features." + feature, "off")
         off, after = rows(r, feature), shown(tag + "-page")
@@ -84,7 +85,10 @@ def switched(r):
         r.read("%s on: words this script looks for that are not offered at all" % feature, "none", never, lambda v: v == [])
         r.read("%s off: rows of it still offered by the typed line" % feature, "none of %d words" % len(on),
                ["%s%s" % k for k, n in off.items() if n] if sum(on.values()) else "", lambda v: v == [])
-        r.read("%s off, %s: its texts there" % (feature, line[5:].upper()), "none of %d" % len(before), after if before else "", lambda v: v == [])
+        if feature in SAYS:
+            r.read("%s on, then off, %s: the sentence that it is off" % (feature, line[5:].upper()), "not there, there", [before, after], lambda v, s=SAYS[feature]: v == [[], [s]])
+        else:
+            r.read("%s off, %s: its texts there" % (feature, line[5:].upper()), "none of %d" % len(before), after if before else "", lambda v: v == [])
         r.g.run("tab close", "call " + path(r, "mainwindow", "BeginHudEdit"), "wait 0.8")
         r.shot(tag + "-hud")
         r.g.run("call " + path(r, "mainwindow", "Host.Hud.Widgets.StopEditing"), "tab close", "wait 0.3")

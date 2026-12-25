@@ -765,6 +765,10 @@ scenes that loaded, and a removal pass runs only when some came on.
   works out its swing speed when it is taken out, so it can have the older one
   until then (I-1530).
 
+- **The `cavelight` lamp and a typed `speed` end with a Quick load (T-2517)**,
+  as the new scene of a Full load ends them: `GameConsole.LeftByCommands`, in
+  every in-place restore and Keep loaded restart. A game time of 0 is left (a
+  menu, the first-move wait).
 - **The animation reset must not lower what the hands hold.**
   `Game/AnimReset` learns its rest (arms state and every bool) whenever the
   arms settle 0.4 s - also with the book open (`bookHeld`) or a blueprint out

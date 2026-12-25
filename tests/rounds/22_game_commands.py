@@ -205,7 +205,9 @@ def wrong(r):
     r.read("`setwindintensity x`", "NOT DONE, a reason in plain words", said, lambda v: "NOT DONE" in v and "Exception" not in v and "," in v)
     mark = r.log.mark()
     said = l.do(r, "listitems", wait=1.5)
-    told = re.findall(r"Game console: listitems: ([^\r\n]*)", r.said(mark))
+    # one entry of the log may hold many lines: all up to the next entry count
+    told = [t for e in re.findall(r"(?ms)Game console: listitems: (.*?)(?=^\[\w+ *:|\Z)", r.said(mark)) for t in e.splitlines() if t.strip()]
+    print("listitems:", len(told), "lines, the first:", told[:5])
     r.read("`listitems`: what it answers, lines in the log", "its first line, over 50", [said[:60], len(told)], lambda v: v[0].upper().startswith("GAME LISTITEMS") and v[1] > 50)
 
 
@@ -239,12 +241,12 @@ def loads(r):
         changed = [light(r), round(day(r)), float(r.g.get("static:UnityEngine.Time", "timeScale"))]
         p.go(r, sid, load=full)
         r.until("the end of the load", lambda: r.g.status().get("savestates") == "idle", 90)
+        if f.holding(r.g):   # the wait for the first move stands at speed 0: read after it
+            f.move(r.g)
         r.g.run("wait 1")
         now = [light(r), round(day(r)), float(r.g.get("static:UnityEngine.Time", "timeScale"))]
         r.read("`cavelight on`, `time night`, `speed 2`, then a %s: lamp, clock (0 noon, 150 night), speed before and after" % ("Full load" if full else "Quick load"),
                "yes, 150, 2; no, about 0, 1", [changed, now], lambda v: v[0][0] == "yes" and abs(v[0][1] - 150) < 3 and v[0][2] == 2 and v[1][0] == "no" and (v[1][1] < 12 or v[1][1] > 355) and v[1][2] == 1)
-        if f.holding(r.g):
-            f.move(r.g)
 
 
 LEFT = {"T-1443": "`bind f8 save` by its key and the run file (played on 2026-12-23); whether a command that answers DONE does what its name says, where no picture shows it"}

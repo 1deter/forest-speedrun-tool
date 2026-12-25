@@ -516,7 +516,31 @@ namespace ForestOverlay.Game
             }
         }
 
-        private static bool _gripSaid;
+        private static bool _gripSaid, _shutSaid;
+
+        /// The overlay takes row i's presses itself (its track drawn shorter than the game's bar, I-1534): the
+        /// slider's collider takes none (no width), so NGUI's press, which maps over the game's bar, never comes.
+        /// The keys and a pad still step the slider. RestoreSliders puts the collider back.
+        public static void ShutGrip(int i)
+        {
+            if (!SliderShown(i)) return;
+            SliderRow s = Sliders[i];
+            if (s.Grip == null) return;
+            try
+            {
+                Vector3 size = new Vector3(0f, 0f, s.GripSize.z);
+                if ((s.Grip.size - size).sqrMagnitude < 0.01f) return;
+                s.Grip.size = size;
+                if (_shutSaid) return;
+                _shutSaid = true;
+                _log.LogInfo("OptionMenus: " + s.Spec.Key + "'s slider is pressed through the overlay's shorter track (first of the menu's sliders).");
+            }
+            catch (Exception ex)
+            {
+                s.Grip = null;
+                _log.LogWarning("OptionMenus: could not take " + s.Spec.Key + "'s presses: " + ex.Message);
+            }
+        }
 
         private static void ClearSliders() { RestoreSliders(); Sliders.Clear(); }
 
@@ -597,14 +621,17 @@ namespace ForestOverlay.Game
 
         /// Sets slider row i from a typed number's value (0..1): only on its shown page, where the set stores
         /// through MenuOptions.OnChange (a hidden page's does not). False when nothing was written.
-        public static bool SetSlider(int i, float value, string how)
+        public static bool SetSlider(int i, float value, string how) { return SetSlider(i, value, how, true); }
+
+        /// The same; `say` false writes no log line (a drag sets it every frame, its end is logged).
+        public static bool SetSlider(int i, float value, string how, bool say)
         {
             if (!SliderShown(i)) return false;
             try
             {
                 if (Mathf.Abs(_getSlider(Sliders[i].Slider) - value) < 0.0005f) return false;
                 _sliderValue.SetValue(Sliders[i].Slider, value, null);
-                _log.LogInfo("OptionMenus: " + Sliders[i].Spec.Key + " -> " + GameSliders.Text(Sliders[i].Spec, value) + " (" + how + ")");
+                if (say) _log.LogInfo("OptionMenus: " + Sliders[i].Spec.Key + " -> " + GameSliders.Text(Sliders[i].Spec, value) + " (" + how + ")");
                 return true;
             }
             catch (Exception ex) { _log.LogWarning("OptionMenus: could not set " + Sliders[i].Spec.Key + ": " + ex.Message); return false; }

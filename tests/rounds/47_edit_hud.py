@@ -44,14 +44,27 @@ def at_title(r):
     frame = m.take(r, "title-list")
     m.judge(r, "title-list", frame, "Edit HUD over the title")
     r.look("Edit HUD over the title: none of SINGLE PLAYER, the logo, the flag or the build line", "title-list")
-    h.to(r, "values")
-    r.g.run("set %s true" % h.path(r, h.HUD + "._adding"), "wait 0.5")
-    shown = m.texts_of([m.take(r, "title-add")])
-    r.read("+ Item at the title", "Load a game first. and CANCEL", [t for t in shown if t.startswith("LOAD A GAME") or t == "CANCEL"], lambda v: sorted(v) == ["CANCEL", "LOAD A GAME FIRST."])
-    r.g.run("call " + h.path(r, h.HUD + ".CloseAdd"))
     h.close(r)
     r.g.run("tab close", "wait 0.8")
     r.look("Edit HUD left: the title's menu is back", r.shot("title-after"))
+
+
+def no_items(r):
+    """+ Item at the title: no list, so one sentence; when the game's list is there already the sentence can't be seen."""
+    h, m = lib(r), pages(r)
+    r.undo("tab close")
+    r.window(*m.BIG)
+    h.to(r, "values")
+    r.g.run("set %s true" % h.path(r, h.HUD + "._adding"), "wait 0.5")
+    shown = m.texts_of([m.take(r, "title-add")])
+    items = int(h.hud(r, "_catLabel.Count") or 0)
+    r.read("+ Item at the title, %d items to pick from: what it says" % items, "CANCEL" if items else "Load a game first. and CANCEL",
+           [t for t in shown if t.startswith("LOAD A GAME") or "ITEM LIST" in t or "CATALOG" in t or t == "CANCEL"], lambda v: sorted(v) == ["CANCEL"] + ([] if items else ["LOAD A GAME FIRST."]))
+    r.read("the sentence while there is no item list" + (" (the list is there already: can't be seen in this start)" if items else ""), "Load a game first.",
+           None if items else [t for t in shown if t.startswith("LOAD A GAME")], lambda v: v == ["LOAD A GAME FIRST."])
+    r.look("+ Item at the title: %s" % ("the items, a field to type in, CANCEL" if items else "one sentence and CANCEL"), "title-add")
+    r.g.run("call " + h.path(r, h.HUD + ".CloseAdd"))
+    h.close(r)
 
 
 def mocks(r):
@@ -242,7 +255,8 @@ LEFT = {"T-0773": "Settings' pages (rounds 45, 53), Edit HUD's Timer, Finish scr
         "T-0957": "each control clicked and read back (round 48 has some)", "T-1138": "RENAME and RESET by the mouse"}
 
 STEPS = [
-    ("t", "at the title: + Item, the title's menu", ["T-0877", "T-1404"], at_title, False),
+    ("t", "at the title: the title's menu", ["T-0877"], at_title, False),
+    ("i", "at the title: + Item", ["T-1404"], no_items, False),
     ("1", "beside its mocks", ["T-0743", "T-0773", "T-0813", "T-0814", "T-0920", "T-0895", "T-1618", "T-1653", "T-0969", "T-0957"], mocks, False),
     ("2", "over the pause menu", ["T-0805", "T-0818"], from_pause, False),
     ("2t", "real keys at the title", ["T-0877"], title_keys, True),
