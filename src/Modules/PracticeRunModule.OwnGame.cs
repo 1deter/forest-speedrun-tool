@@ -49,7 +49,7 @@ namespace ForestOverlay.Modules
         private bool GivingBack { get { return _givingUntil >= 0f && Time.realtimeSinceStartup < _givingUntil && !PlayerRef.AtTitleScreen; } }
 
         /// From WATCH until the start's load begins: the player is held and unharmed and no trigger is read, as under the camera.
-        private bool KeepingOwn { get { return _watchPending && (_captureNext != null || _capturing); } }
+        private bool KeepingOwn { get { return WatchLoading && (_captureNext != null || _capturing); } }
 
         private bool OwnLastStands { get { return _ownLast != null && _ownLastRestores == RestoresBegun(); } }
 
