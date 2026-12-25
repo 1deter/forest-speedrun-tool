@@ -10,6 +10,7 @@ Steps 1 to 4: `../pc-2026-12-25-tester-1-gate516/run.md`.
 - 11 captured, 11 live after the load, each within 1.1 m of its captured place (the 1 m is those captured in the air, put on the ground), none extra. The same 3 s later, the world waiting. Counted in 4 loads; places compared in 3.
 - By handle, one load: 2 and 7 s after the first move all 11 are still live. 7 others have come, all more than 750 m away (3 to 9 in the four loads).
 - The log each time: `enemies - the game's setup held (asked 0.7 to 0.8 s after in game); the captured ones placed 0.9 to 1.0 s after in game | families: setup run, 5 rebuilt | positions: 11 of 11 placed`, held 1.0 s. No `SetupHold` line, no exception.
+- v0.24.515 (Dev build of its tag, same script, 2 loads): the same, 11 placed, all 11 kept, 9 and 7 others more than 720 m away after the first move. So the others are not new.
 - Picture: `restart-cannibals.jpg` (left waiting, right 3 s after the first move).
 
 ## T-2515 steps 5 and 6: PASS
