@@ -1,0 +1,59 @@
+== pass     3d   a restart in a replay whose start file is broken: the log | want 'Start state of ... not restored', 'the start was not restored, the bag from WATCH back' | read [True, True]
+
+[07:47:46] run {"commands": ["get static:TheForest.Utils.LocalPlayer Stats.AirBreathing.RebreatherIsEquipped"]}
+  > get static:TheForest.Utils.LocalPlayer Stats.AirBreathing.RebreatherIsEquipped
+  Stats.AirBreathing.RebreatherIsEquipped = False  (Boolean)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:47:46] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory.Logs._logs"]}
+  > get static:TheForest.Utils.LocalPlayer Inventory.Logs._logs
+  Inventory.Logs._logs = 2  (Int32)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:47:47] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots.Length"]}
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots.Length
+  Inventory._equipmentSlots.Length = 5  (Int32)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:47:47] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[0]._itemId", "get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[1]._itemId", "get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[2]._itemId", "get static:TheForest.Utils.LocalP
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[0]._itemId
+  error: Inventory._equipmentSlots[0] is null
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[1]._itemId
+  Inventory._equipmentSlots[1]._itemId = -1  (Int32)
+  ok (0 ms)
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[2]._itemId
+  error: Inventory._equipmentSlots[2] is null
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[3]._itemId
+  Inventory._equipmentSlots[3]._itemId = 199  (Int32)
+  ok (0 ms)
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[4]._itemId
+  error: Inventory._equipmentSlots[4] is null
+  -- 5 command(s), 3 error(s)
+
+[07:47:47] run {"commands": ["get static:TheForest.Utils.LocalPlayer Stats.Warmsuit"]}
+  > get static:TheForest.Utils.LocalPlayer Stats.Warmsuit
+  Stats.Warmsuit = False  (Boolean)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+Stats.Warmsuit: False
+
+[07:47:47] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId"]}
+  > get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId
+  error: Inventory.RightHand is null
+  -- 1 command(s), 1 error(s)
+
+[07:47:47] run {"commands": ["call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 29 false"]}
+  > call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 29 false
+  AmountOf(Int32 itemId, Boolean allowFallback) returned 5
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:47:48] run {"commands": ["call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 210 false"]}
+  > call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 210 false
+  AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+== FAIL     3e   his own things after it | want rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1 | read rebreather False, logs 2, suit False, hand nothing, bombs 5, keycards 1

@@ -386,6 +386,10 @@ T-2195.md, T-2197.md, T-2198.md, T-2199.md; local site.
 
 Rounds 24, 25 and 26 have scripts (tests/rounds, `python scripts/play-round.py 24`); they make their own runs. The steps with the real keys or mouse come with `--alone`, what is left for a hand is said on its line.
 
+Rounds 27, 28 and 29 have them too: each films runs of its own at set moments, stands the replay at the same ones and lays the pictures in pairs (the run, then the replay). Only 28's `1m` needs `--alone`. 27's `3o` and 29's `1f` start the game again.
+
+Rounds 30 to 40 are written the same way, for what no tester had passed by 2026-12-25; each file's first lines say what it leaves out. `--alone`: 32's `2`, 36's `5m`, 37's `3`. Play in one go: 31, 35 (`1` before `5`), 37 (`2` before `2b`). 40 wants the test save in the endgame's lab, with no death in it, and loads it again four times. Buildings are put up by the Dev build's BuildProbe and what is drawn round them is compared between run and replay (tests/rounds/buildings.py).
+
 ### Round 24. Into a replay
 
 Saved runs: a cave run without a start state, a run spot, an endgame spot, an online run.
@@ -748,7 +752,9 @@ Local site with this test's runs, in a browser at 1920 and 390 px wide; closes n
 
 ## The menu pages by script (rounds 15 to 23, 41, 44 to 50)
 
-`python scripts/play-round.py 53 --by <tester>` (tests/rounds/53_menu_pages.py): KEYS, GENERAL, DEATHS, GAME and Views > WORLD, measured at 1920x1080 and 1024x768 (KEYS at 1366x768 too) and laid beside their mocks. Rounds 15, 16 and 18 have scripts of their own number, their pages measured the same way; each has a last step or two with `--alone` (16: 5, 18: 10). A small text that is no key's name is noted in the log and fails nothing (coordinator, 2026-12-25). Where a page has changed since its round was written, the script follows the page: IMPORT is gone from Practice (T-0307), WORLD has no PREVIEW and its lists stand in the FILTER panel (T-0823, T-0824), there is no "only this shape" (T-1066). The other pages stand as written here until their scripts come.
+`python scripts/play-round.py 53 --by <tester>` (tests/rounds/53_menu_pages.py): KEYS, GENERAL, DEATHS, GAME and Views > WORLD, measured at 1920x1080 and 1024x768 (KEYS at 1366x768 too) and laid beside their mocks. Rounds 15 to 23 have scripts of their own number, their pages measured the same way; all but 15 have steps of their own with `--alone` (22: step 9, since two games share the registry). 17 and 23 play against a website of their own. 20 to 23 type their lines over the bridge; round 22 sends each of the game's commands once (what they answered is in its commands.txt), then starts the game again and puts its registry settings back. The run file's typed line is step 5r of round 1. A small text that is no key's name is noted in the log and fails nothing (coordinator, 2026-12-25). Where a page has changed since its round was written, the script follows the page: IMPORT is gone from Practice (T-0307), WORLD has no PREVIEW and its lists stand in the FILTER panel (T-0823, T-0824), there is no "only this shape" (T-1066).
+
+Rounds 41 and 44 to 50 have theirs too, and round 1 has `5s` (GENERAL with the run file alone). Each: `python scripts/play-round.py N --by <tester>`, then with `--alone` (the real mouse and keys; 46, 47, 48, 49 and 50 need it for one to four steps). Round 41's step 2 goes full screen; round 49's step 1 gives the running game a new install's look and HUD size: a start with no config would know the live website and bring the kept runner back.
 
 ## The suite run (13)
 

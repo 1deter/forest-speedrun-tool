@@ -1,0 +1,161 @@
+  ok (1 ms)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[1].Info
+  OverlayPlugin._host._modules[commandline]._s.Rows[1].Info = ""  (String)
+  ok (1 ms)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[2].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[2]: index 2 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[2].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[2]: index 2 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[3].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[3]: index 3 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[3].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[3]: index 3 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[4].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[4]: index 4 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[4].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[4]: index 4 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[5].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[5]: index 5 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[5].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[5]: index 5 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[6].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[6]: index 6 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[6].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[6]: index 6 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[7].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[7]: index 7 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[7].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[7]: index 7 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[8].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[8]: index 8 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[8].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[8]: index 8 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[9].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[9]: index 9 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[9].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[9]: index 9 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[10].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[10]: index 10 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[10].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[10]: index 10 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[11].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[11]: index 11 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[11].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[11]: index 11 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[12].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[12]: index 12 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[12].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[12]: index 12 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[13].Label
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[13]: index 13 past the end (2)
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Rows[13].Info
+  error: OverlayPlugin._host._modules[commandline]._s.Rows[13]: index 13 past the end (2)
+  -- 31 command(s), 24 error(s)
+
+[07:45:09] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[commandline].Enter false", "wait 0.8"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[commandline].Enter false
+  Enter(Boolean stay): done
+  ok (2 ms)
+  > wait 0.8
+  ok (0.80 s)
+  -- 2 command(s), 0 error(s)
+
+[07:45:10] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[commandline].PanelOpen"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[commandline].PanelOpen
+  OverlayPlugin._host._modules[commandline].PanelOpen = False  (Boolean)
+  ok (3 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:10] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn
+  OverlayPlugin._host._modules[practicerun]._camOn = True  (Boolean)
+  ok (3 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:11] run {"commands": ["wait 1"]}
+  > wait 1
+  ok (1.00 s)
+  -- 1 command(s), 0 error(s)
+
+[07:45:12] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn
+  OverlayPlugin._host._modules[practicerun]._camOn = True  (Boolean)
+  ok (3 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:12] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleReplayCamera", "wait 2"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleReplayCamera
+  ToggleReplayCamera(): done
+  ok (27 ms)
+  > wait 2
+  ok (2.00 s)
+  -- 2 command(s), 0 error(s)
+
+[07:45:14] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn
+  OverlayPlugin._host._modules[practicerun]._camOn = False  (Boolean)
+  ok (2 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:14] run {"commands": ["wait 3"]}
+  > wait 3
+  ok (3.00 s)
+  -- 1 command(s), 0 error(s)
+
+[07:45:18] run {"commands": ["get static:TheForest.Utils.LocalPlayer Stats.AirBreathing.RebreatherIsEquipped"]}
+  > get static:TheForest.Utils.LocalPlayer Stats.AirBreathing.RebreatherIsEquipped
+  Stats.AirBreathing.RebreatherIsEquipped = False  (Boolean)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:18] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory.Logs._logs"]}
+  > get static:TheForest.Utils.LocalPlayer Inventory.Logs._logs
+  Inventory.Logs._logs = 2  (Int32)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:18] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots.Length"]}
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots.Length
+  Inventory._equipmentSlots.Length = 5  (Int32)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:18] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[0]._itemId", "get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[1]._itemId", "get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[2]._itemId", "get static:TheForest.Utils.LocalP
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[0]._itemId
+  error: Inventory._equipmentSlots[0] is null
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[1]._itemId
+  Inventory._equipmentSlots[1]._itemId = -1  (Int32)
+  ok (0 ms)
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[2]._itemId
+  error: Inventory._equipmentSlots[2] is null
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[3]._itemId
+  Inventory._equipmentSlots[3]._itemId = 199  (Int32)
+  ok (0 ms)
+  > get static:TheForest.Utils.LocalPlayer Inventory._equipmentSlots[4]._itemId
+  error: Inventory._equipmentSlots[4] is null
+  -- 5 command(s), 3 error(s)
+
+[07:45:18] run {"commands": ["get static:TheForest.Utils.LocalPlayer Stats.Warmsuit"]}
+  > get static:TheForest.Utils.LocalPlayer Stats.Warmsuit
+  Stats.Warmsuit = False  (Boolean)
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+Stats.Warmsuit: False
+
+[07:45:19] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId"]}
+  > get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId
+  error: Inventory.RightHand is null
+  -- 1 command(s), 1 error(s)
+
+[07:45:19] run {"commands": ["call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 29 false"]}
+  > call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 29 false
+  AmountOf(Int32 itemId, Boolean allowFallback) returned 5
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+
+[07:45:19] run {"commands": ["call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 210 false"]}
+  > call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 210 false
+  AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+  ok (0 ms)
+  -- 1 command(s), 0 error(s)
+== FAIL     1i   two logs up, WATCH of a start with two logs, then out | want rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1 | read rebreather False, logs 2, suit False, hand nothing, bombs 5, keycards 1

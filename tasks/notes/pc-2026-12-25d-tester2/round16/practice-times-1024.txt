@@ -1,0 +1,25 @@
+78 texts at 1024x768
+
+cut: 0
+
+over each other: 1
+  SPLIT / BEST
+
+a line through it: 0
+
+under 11 px: 13
+  2 (9.6 px)
+  ATTEMPT (9.6 px)
+  BEST (9.6 px)
+  DELTA (9.6 px)
+  E2E (9.6 px)
+  ESC (10.6 px)
+  LAST (9.6 px)
+  SEGMENTS (9.6 px)
+  SPLIT (9.6 px)
+  TIME (9.6 px)
+  TIMED (8.6 px)
+  TODAY (9.6 px)
+  ZZ (9.6 px)
+
+nearly in line: 0

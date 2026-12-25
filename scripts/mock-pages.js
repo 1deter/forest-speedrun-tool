@@ -53,6 +53,15 @@ function texts() {
     await page.addStyleTag({ content: faces + '.bar,.note{display:none!important}.wrap{height:1080px!important}.stage{transform:none!important}' });
     await page.evaluate(() => document.fonts.ready);
     if (state) await page.evaluate(s => { const b = document.querySelector(`.bar button[data-s="${s}"]`); if (b) b.click(); }, state);
+    if (p.line !== undefined) { await page.addStyleTag({ content: '.stage{background:#2a302c!important}' }); await page.locator('#inp').fill(p.line); await page.waitForTimeout(200); }   // the typed line's own mock
+    if (p.tab) await page.evaluate(tab => {   // the game's Options: drawn for 1422 x 800, its pages behind tabs
+      const f = document.getElementById('frame');
+      document.body.appendChild(f);
+      for (const e of [...document.body.children]) if (e !== f && e.tagName !== 'SCRIPT') e.style.display = 'none';
+      window.eval(`page = ${JSON.stringify(tab)}; open = foc = -1; render();`);
+      f.classList.add('stage');
+      f.style.cssText += ';position:absolute;left:0;top:0;margin:0;border:0;border-radius:0;box-shadow:none;zoom:' + 1920 / 1422;
+    }, p.tab);
     const on = await page.evaluate(() => (document.querySelector('.bar button.on') || { getAttribute() { return null; } }).getAttribute('data-s'));
     if (state && on !== state) throw new Error(`${name}: ${file} has no state ${state} (it shows ${on})`);
     const rows = await page.evaluate(texts);

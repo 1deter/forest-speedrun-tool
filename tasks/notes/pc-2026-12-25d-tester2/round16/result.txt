@@ -1,0 +1,51 @@
+round 16, Practice page: one spot's TIMES and EDIT: 4 step(s)
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     1a   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   practice local at 1920x1080, then its mock: 12 of 31 shared texts in place, 56 only in the mock, 50 only on the page (practice-times-1920.txt); since the mock: the names, times and groups are the test's own | picture practice-times-1920, practice-times-1920-mock
+FAIL     1c   practice local at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: SPLIT / BEST', 'too small a key hint: ESC (10.6 px)']
+look     1d   practice local at 1024x768: even gaps, straight columns, nothing crowded; 12 other small texts, see its .txt | picture practice-times-1024
+pass     1e   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1f   practice local at 1920x1080, then its mock: 13 of 42 shared texts in place, 28 only in the mock, 42 only on the page (practice-edit-1920.txt); since the mock: the names and places are the test's own | picture practice-edit-1920, practice-edit-1920-mock
+FAIL     1g   practice local at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1h   practice local at 1024x768: even gaps, straight columns, nothing crowded; 7 other small texts, see its .txt | picture practice-edit-1024
+NOT READ 1i   TIMES and EDIT beside their mocks | read stopped: EDIT does not scroll at 1024x768, so nothing can be said about its place
+pass     2a   TIMED unticked on a spot with checkpoints: the box | want Stop timing this spot?, what goes | read ['Stop timing this spot?', 'The start, the end and 2 checkpoints go.']
+look     2b   the box that asks before a spot is no longer timed | picture untime
+pass     2c   BACK: box, is the spot still timed | want none, True | read ['none', 'True']
+pass     2d   TIMED unticked on a spot with an end alone: the box | want Stop timing this spot?, what goes | read ['Stop timing this spot?', 'The start and end zones go.']
+pass     2e   BACK: box, is the spot still timed | want none, True | read ['none', 'True']
+pass     2f   an untimed spot: the page shown, TIMES and EDIT as drawn (red, green, blue, %) | want EDIT, TIMES the darker | read ['Edit', [255, 255, 255, 22], [255, 255, 255, 100]]
+by hand  2g   the mouse on that grey TIMES: 'Not timed - tick TIMED on EDIT'
+pass     3a   golds and no attempts: which of GOLD, No attempts, No times yet stand there | want GOLD, No attempts | read ['GOLD', 'No attempts']
+look     3b   a spot with golds alone: a GOLD column, 'No attempts' at the right | picture golds
+pass     3c   CLEAR TIMES there: the box | want Clear the times?, The golds. | read ['Clear the times?', 'The golds.']
+pass     3d   answered: the golds' file, the page | want gone, No times yet. Restart the spot and run it. | read ['gone', ['No times yet. Restart the spot and run it.']]
+pass     3e   a spot with a run and an unfinished one, CLEAR TIMES: the box | want Clear the times?, 2 attempts ... and the golds. | read ['Clear the times?', '2 attempts, their recordings and the golds.']
+pass     3f   answered: runs on disk (1 before), unfinished.txt, checkpoint-segments.txt | want 0, gone, gone | read [0, 'gone', 'gone']
+pass     3g   DELETE on it with one run: the box | want Delete this spot?, ... with its 1 attempt and golds. | read ['Delete this spot?', "'e2e-r16-gone' with its 1 attempt and golds."]
+look     3h   the box before a spot is deleted | picture delete
+pass     3i   answered: the spot in the list, its folder of runs | want 0, gone | read [0, 'gone']
+pass     4a   three runs aborted: the attempts' list, the foot | want one line '3 unfinished'; 3 attempts, 0 finished | read ['3 unfinished', '3 attempts, 0 finished']
+look     4b   three aborted runs folded in one grey line | picture unfinished
+pass     4c   nine finished runs, the first one pinned: which still have their recording, oldest first | want the pinned, the best, five more: x.x.xxxxx | read x.x.xxxxx
+pass     4d   the foot of the list | want 12 attempts, 9 finished | read ['12 attempts, 9 finished']
+look     4e   ALL: a ring where a recording is kept, a yellow dot on the pinned one, none on the others | picture kept-all
+pass     4f   KEPT: its bands | want PINNED first, LAST FIVE last | read ['PINNED', 'BEST', 'LAST FIVE']
+
+round 16 at v0.24.511: 18 pass, 2 FAIL, 9 look, 1 NOT READ, 1 by hand
+open     T-0762: 1c FAIL, 1g FAIL, 1i NOT READ
+open     T-0896: 1c FAIL, 1g FAIL, 1i NOT READ
+open     T-0825: 1c FAIL, 1g FAIL, 1i NOT READ
+closes   T-0828 if the pictures of 2b are right and 2g is done by hand
+closes   T-0925 if the pictures of 2b are right and 2g is done by hand
+closes   T-0843 if the pictures of 3b, 3h are right
+closes   T-0844 if the pictures of 3b, 3h are right
+closes   T-0840 if the pictures of 3b, 3h are right
+closes   T-1345 if the pictures of 4b, 4e are right
+closes   T-0915 if the pictures of 4b, 4e are right
+open     T-0848: step 5 not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round16-20261225-070604\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round16-20261225-070604\log.txt
+still to play, no other game open: python scripts/play-round.py 16 --alone (5)

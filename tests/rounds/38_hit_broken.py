@@ -1,0 +1,339 @@
+"""Round 38 of the test plan (final-test-plan.md): buildings hit, broken, repaired and loaded, in a replay. Played by
+scripts/play-round.py. T-1588.md 17 to 20, 33, 34, 36 to 43 have passed for most kinds, and T-2254.md 1 to 4 and 6; here is what was left."""
+import re
+
+import e2e
+
+NAME = "buildings hit and broken"
+FILES = "both"
+
+HITS, TRAP, REPAIR, BASE, LOADED, RAFT, CARDS = ("e2e-r38-" + n for n in ("hits", "trap", "repair", "base", "loaded", "raft", "cards"))
+A, B, C = (636.0, -711.0), (654.0, -711.0), (618.0, -711.0)
+STATE = "e2e-r38-mid"
+SEA = (690.0, 44.0, -320.0)     # a raft floats here (tasks/notes/pc-2026-12-23j-tester2/s7w.py)
+
+
+def lib(r):
+    return r.shared("replays")
+
+
+def side(r):
+    return r.shared("side_by_side")
+
+
+def built(r):
+    return r.shared("buildings")
+
+
+def to_start(r):
+    f = lib(r).first(r)
+    return ["tp %.2f %.2f %.2f 270" % (f.X, f.Y + 0.2, f.Z), "wait 1"]
+
+
+def before(*what):
+    """Buildings from before the run, for the start state's `prepare`."""
+    def go(r):
+        for kind, at in what:
+            built(r).must(r, kind, *at, back=8)
+        return to_start(r)
+    return go
+
+
+def stand(at, back):
+    return lambda r, out: r.g.run(*built(r).look_at(*at, back=back))
+
+
+# --- step 1: real hits -------------------------------------------------------------------------------------------
+
+
+def swing(name, at):
+    """Three strokes of the axe in the hand, at what stands before him."""
+    def act(r, out):
+        r.g.run(built(r).ALL.probe("Stand", at[0], at[1] - 1.6, 0), "wait 1", *["press Fire1", "wait 1.4"] * 3)
+        built(r).seen(name, *at, 7)(r, out)
+    return act
+
+
+def hits(r):
+    s, b = side(r), built(r)
+    b.clean(r)
+    out = s.film(r, HITS, [(1.5, stand(A, 6), None), (0, b.seen("cross", *A), None), (0, swing("cross-hit", A), None), (0, stand(B, 6), None), (0, b.seen("wall", *B), None), (0, swing("wall-hit", B), None), (0, ("wait 0.5",), "end")],
+                 state={"hands": True, "prepare": before(("Cross", A), ("Wall", B))})
+    mark = s.show(r, HITS)
+    for name in ("cross", "wall"):
+        if b.did(r, name, name + "-hit", "hit a %s from before the run three times with a real axe, WATCH: it leans as in the run, no heap" % name):
+            b.same(r, out, (name, name + "-hit"), "a %s from before the run, three strokes of a real axe" % name)
+    s.beside(r, out, ("cross", "cross-hit", "wall", "wall-hit"), "what was hit leans as in the run, no heap of copies", crop=None)
+    s.over(r, mark)
+
+
+# --- step 1t: a trap sprung and set again --------------------------------------------------------------------------
+
+
+def spring(r, out):
+    out["sprung"] = built(r).call(r, "trapTrigger", *A, "SprungTrap")
+    r.g.run("wait 2.5")
+
+
+def again(r, out):
+    """Set again as he does it: Take held at the trap's own place for it."""
+    s, b, g = side(r), built(r), r.g
+    found = b.of(r, "trapTrigger", *A)
+    if not found:
+        return
+    h = found[0][0]
+    g.run("call %s trapTrigger.enableTrapReset" % h, "wait 0.3", errors_ok=True)
+    m = s.PLACE.search("\n".join(g.run("get %s trapTrigger.resetTrigger.transform.position" % h, errors_ok=True)[0].lines))
+    if not m:
+        return
+    x, _, z = (float(v) for v in m.groups())
+    g.run(b.ALL.probe("Stand", x, z - 1.2, 0), "wait 1", "hold Take 2.5", "wait 3")
+    now = b.of(r, "trapTrigger", *A)
+    out["set"] = g.get(now[0][0], "trapTrigger.sprung") if now else None
+
+
+def trap(r):
+    s, b = side(r), built(r)
+    b.clean(r)
+    out = s.film(r, TRAP, [(1.5, stand(A, 6), None), (0, b.seen("trap-set", *A), None), (0, spring, None), (0, b.seen("trap-sprung", *A), None), (0, again, None), (0, stand(A, 6), None), (0, b.seen("trap-again", *A), None), (0, spring, None), (0, b.seen("trap-twice", *A), None)],
+                 state={"hands": True, "prepare": before(("TrapDeadfall", A))})
+    if not out.get("sprung"):
+        r.stop("the deadfall trap could not be sprung")
+    mark = s.show(r, TRAP)
+    names = ("trap-set", "trap-sprung", "trap-again", "trap-twice")
+    if not b.did(r, "trap-set", "trap-sprung", "spring a deadfall trap in a run, WATCH: all three sticks fall"):
+        return s.over(r, mark)
+    b.same(r, out, names, "a deadfall trap set, sprung, set again, sprung")
+    s.beside(r, out, names, "all three sticks fall, then it stands as the run has it")
+    s.over(r, mark)
+    if out.get("set") != "False" or not b.did(r, "trap-sprung", "trap-again", "set a sprung trap again by hand in a run, WATCH: it stands again at that moment"):
+        r.by_hand("the trap was not set again by a held Take (sprung: %s): set one again by hand in a run, WATCH: it stands again at that moment, once" % out.get("set"))
+
+
+# --- step 2: repairs ---------------------------------------------------------------------------------------------
+
+
+HEALTH = ("BuildingHealth", "FoundationHealth")
+
+
+def mend(kind, at, name):
+    """Hit, a part of it off, repaired whole by the game's own call."""
+    def act(r, out):
+        b, g = built(r), r.g
+        did = []
+        g.run(*b.look_at(*at, back=10))
+        b.seen(name + "-whole", *at, 9)(r, out)
+        g.run(b.ALL.probe("Use", *at, 7, r.folder / (name + "-use.log")), "wait 0.6")
+        for part in ("BuildingHealthChunk", "FoundationChunkTier"):
+            if b.smash(r, *at, kind=part):
+                did.append("a part off")
+                break
+        g.run("wait 4")
+        b.seen(name + "-hurt", *at, 9)(r, out)
+        for h in HEALTH:
+            if b.of(r, h, *at) and b.call(r, h, *at, "RespawnBuilding"):
+                did.append("repaired")
+                break
+        g.run("wait 1.5")
+        b.seen(name + "-repaired", *at, 9)(r, out)
+        out.setdefault("did", {})[name] = did
+    return act
+
+
+def repairs(r):
+    s, b = side(r), built(r)
+    b.clean(r)
+    kinds = (("Foundation", A, "foundation"), ("Dock", B, "dock"), ("LogCabin", C, "cabin"))
+    up = []
+
+    def ready(r):
+        up.extend((k, at, n) for k, at, n in kinds if not b.put(r, k, *at, back=9))
+        return to_start(r)
+    out = s.film(r, REPAIR, [(1.5 if i == 0 else 0, mend(k, at, n), None) for i, (k, at, n) in enumerate(kinds)] + [(0, ("wait 0.5",), "end")], state={"hands": True, "prepare": ready})
+    done = [n for n, did in out["did"].items() if "repaired" in did]
+    print("done:", out["did"])
+    if not done:
+        r.stop("nothing was repaired: %s" % out["did"])
+    mark = s.show(r, REPAIR)
+    for n in done:
+        if not b.did(r, n + "-whole", n + "-hurt", "hit the %s and repair it by hand in a run (T-1588.md 36), WATCH: every log there all the time" % n):
+            continue
+        b.same(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s from before the run: whole, hit with a part off, repaired" % n)
+        s.beside(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s: the same logs, none missing after the repair" % n, crop=None)
+    s.over(r, mark)
+    missing = [n for _, _, n in kinds if n not in done]
+    if missing:
+        r.by_hand("not put up or not repaired by a call: %s. Once by hand in a run (T-1588.md 36), WATCH: every log there before, during and after" % ", ".join(missing))
+
+
+GRID = [(600.0 + 14 * (i % 4), -712.0 - 14 * (i // 4)) for i in range(12)]
+
+
+def large(r):
+    """A repair among twelve buildings: none of the others is missing for it."""
+    s, b = side(r), built(r)
+    b.clean(r)
+    failed = []
+
+    def ready(r):
+        for at in GRID:
+            wrong = b.put(r, "LeafShelter" if at != GRID[5] else "LogCabin", *at, back=8)
+            if wrong:
+                failed.append((at, wrong))
+        return to_start(r)
+
+    def breaks(r, out):
+        out["broken"] = b.smash(r, *GRID[6])
+        r.g.run("wait 6")
+    middle = (GRID[5][0], GRID[5][1])
+    out = s.film(r, BASE, [(1.5, mend("LogCabin", middle, "among"), None), (0, stand(middle, 10), None), (0, b.seen("base", *middle, 30), None), (0, breaks, None), (0, b.seen("base-one-less", *middle, 30), None)], state={"hands": True, "prepare": ready})
+    print("not put up:", failed)
+    if not out.get("broken"):
+        r.stop("the neighbour was not broken")
+    if "repaired" not in out["did"]["among"]:
+        r.stop("the cabin among the others was not repaired: %s, %s" % (out["did"], failed))
+    mark = s.show(r, BASE)
+    if b.did(r, "among-whole", "among-hurt", "a cabin hit and repaired by hand in a large base in a run, WATCH: every log of all of them there"):
+        b.same(r, out, ("among-whole", "among-hurt", "among-repaired"), "a cabin repaired among %d other buildings" % (11 - len(failed)))
+    if b.did(r, "base", "base-one-less", "a building of a large base broken in a run, WATCH: only that one goes"):
+        b.same(r, out, ("base", "base-one-less"), "a neighbour broken")
+    s.beside(r, out, ("among-hurt", "among-repaired", "base", "base-one-less"), "the whole base there, one gone at the end", crop=None)
+    s.over(r, mark)
+
+
+# --- step 2l: broken, a state of before it loaded, broken again ------------------------------------------------------
+
+
+def loaded(r):
+    s, b, g = side(r), built(r), r.g
+    b.clean(r)
+
+    def taken(r, out):
+        e2e.remove([e2e.CONFIG / "savestates" / (STATE + ".fosave")])
+        g.run("capture " + STATE, timeout=240)
+
+    def broken(r, out):
+        out.setdefault("broken", []).append(b.smash(r, *A))
+        g.run("wait 0.6")
+
+    def back(r, out):
+        g.run("restore " + STATE, "wait 3", *b.look_at(*A, back=9), timeout=200)
+    out = s.film(r, LOADED, [
+        (1.5, stand(A, 9), None), (0, taken, None), (0, b.seen("stands", *A, 9), None), (0, broken, "flies"), (0, ("wait 5",), None), (0, b.seen("gone", *A, 9), None),
+        (0, back, None), (0, b.seen("back", *A, 9), None), (0, broken, "flies-again"), (0, ("wait 5",), None), (0, b.seen("gone-again", *A, 9), None)], state={"hands": True, "prepare": before(("LogCabin", A), ("LeafShelter", B))})
+    if out.get("broken") != [True, True]:
+        r.stop("the cabin was not broken twice: %s" % out.get("broken"))
+    again = "break a cabin in a run, load a state from before, break it again, WATCH: gone, back with the load, gone"
+    if not all([b.did(r, one, two, again) for one, two in (("stands", "gone"), ("gone", "back"), ("back", "gone-again"))]):
+        return
+    mark = s.show(r, LOADED)
+    b.same(r, out, ("stands", "gone", "back", "gone-again"), "a cabin broken, brought back by a state loaded in the run, broken again")
+    s.beside(r, out, ("flies", "flies-again"), "each flying log with its own mesh, no white box, the second time too", crop=None)
+    s.over(r, mark)
+
+
+# --- step 3: a raft that floats -----------------------------------------------------------------------------------
+
+
+def raft(r):
+    s, b, g = side(r), built(r), r.g
+    x, y, z = SEA
+
+    def where(r):
+        """The raft's own place, None when it is not told."""
+        found = s.nearest(r, "RaftPush", 60)
+        m = s.PLACE.search("\n".join(g.run("get %s RaftPush._raft.transform.position" % found[0][0], errors_ok=True)[0].lines)) if found else None
+        return (found[0][0], tuple(float(v) for v in m.groups())) if m else (None, None)
+
+    def seen(name):
+        def act(r, out):
+            _, at = where(r)
+            if at:
+                out.setdefault("ways", []).append(at)
+                b.seen(name, at[0], at[2], 7)(r, out)
+        return act
+
+    def launched(r, out):
+        g.run("tp %.0f %.0f %.0f 0" % SEA, "wait 1.2", b.ALL.probe("Make", "Raft"), "wait 0.5", b.ALL.probe("Place"), "wait 0.3", b.ALL.probe("Build", x, z, 24), "wait 2", errors_ok=True, timeout=60)
+        h, at = where(r)
+        out["raft"] = bool(h)
+        if not h:
+            return
+        m = s.PLACE.search("\n".join(g.run("get %s RaftPush._driverPos.position" % h, errors_ok=True)[0].lines))
+        seat = tuple(float(v) for v in m.groups()) if m else at
+        g.run("tp %.2f %.2f %.2f 0" % (seat[0], seat[1] + 1.6, seat[2]), "wait 1.5")
+
+    def rowed(r, out):
+        h, _ = where(r)
+        if h:
+            g.run("call %s RaftPush.GrabEnter" % h, "press Take 3", "wait 1.5", "axis Horizontal 1 1.2", "hold Fire1 6", "wait 6.5", errors_ok=True, timeout=60)
+
+    def left(r, out):
+        g.run("press Take 3", "wait 1.2")
+
+    def hurt(r, out):
+        h, at = where(r)
+        if at:
+            g.run(b.ALL.probe("Use", at[0], at[2], 7, r.folder / "raft-use.log"), "wait 1", errors_ok=True)
+
+    def whole(r, out):
+        _, at = where(r)
+        if at:
+            out["mended"] = b.call(r, "BuildingHealth", at[0], at[2], "RespawnBuilding", within=8)
+            g.run("wait 1.5")
+    b.clean(r)
+    out = s.film(r, RAFT, [(1.5, launched, None), (0, seen("floats"), None), (0, rowed, "rows"), (0, seen("rowed"), None), (0, left, None), (0, hurt, None), (0, seen("raft-hit"), None), (0, whole, None), (0, seen("raft-mended"), None)], state={"hands": True})
+    ways = out.get("ways", [])
+    if len(ways) < 2:
+        r.stop("no raft floats at (%.0f, %.0f, %.0f)" % SEA)
+    went = e2e.dist(ways[0], ways[1])
+    if went < 1:
+        r.by_hand("the raft did not move for the oar (%.1f m): row one 20 m by hand in a run, WATCH: it moves with the runner, also on the water" % went)
+    mark = s.show(r, RAFT)
+    b.same(r, out, [n for n in ("floats", "rowed", "raft-hit", "raft-mended") if n in out["lists"]], "a raft on the water: built, rowed %.0f m, hit%s" % (went, ", repaired" if out.get("mended") else ""))
+    s.beside(r, out, [n for n in ("floats", "rows", "rowed", "raft-hit", "raft-mended") if n in out["at"]], "one raft, under the runner while they row; hit it leans, no heap", crop=None)
+    s.over(r, mark)
+    if not out.get("mended"):
+        r.by_hand("a raft that floats hit and repaired in a run (T-1588.md 36), WATCH: none of its logs is gone")
+
+
+# --- step 4: the cards that did not change ---------------------------------------------------------------------------
+
+
+def cards(r):
+    s, b, g = side(r), built(r), r.g
+    b.clean(r)
+
+    def at_the(back, at):
+        return lambda r, out: g.run(b.ALL.probe("Stand", at[0], at[1] - back, 0), "wait 1.5")
+    acts = [(1.5, at_the(5, A), "blueprint-5m"), (0, at_the(3, A), "blueprint-3m"), (0, at_the(5, B), "holder-5m"), (0, at_the(2, B), "holder-2m"), (0, ("wait 0.5",), "end")]
+
+    def ready(r):
+        wrong = b.put(r, "LogCabin", *A, back=9, finish=False)
+        if wrong:
+            r.stop("no blueprint of a cabin stands there: " + wrong)
+        b.must(r, "LogHolder", *B, back=9)
+        return to_start(r)
+    names = [n for _, _, n in acts[:-1]]
+    for w, h in ((1920, 1080), (2560, 1440)):
+        r.window(w, h)
+        sid = "%s-%d" % (CARDS, h)
+        b.clean(r)
+        out = s.film(r, sid, [(t, do, name if name == "end" else "%s-%d" % (name, h)) for t, do, name in acts], state={"hands": True, "prepare": ready})
+        mark = s.show(r, sid)
+        s.beside(r, out, ["%s-%d" % (n, h) for n in names], "%dx%d: the count over the blueprint, the holder's card and the keys: the run's size and place" % (w, h), tag="cards", crop=None)
+        s.over(r, mark)
+    said = r.said(0)
+    r.read("the log: 'not found' of the cards' two names", "0", len(re.findall(r"_scaleDepthByMonitorHeight or _baseMonitorHeight not found", said)) if said else None, lambda v: v == 0)
+
+
+STEPS = [
+    ("1", "a real axe on a cross and a wall", ["T-1589", "T-1213"], hits, False),
+    ("1t", "a trap sprung, set again, sprung", ["T-1624", "T-1891", "T-1213"], trap, False),
+    ("2", "a foundation, a dock, a cabin repaired", ["T-2152"], repairs, False),
+    ("2b", "a repair in a base of twelve", ["T-1891", "T-2152"], large, False),
+    ("2l", "broken, brought back by a load, broken again", ["T-1624", "T-1891", "T-2293", "T-2294"], loaded, False),
+    ("3", "a raft on the water: rowed, hit, repaired", ["T-1589", "T-2152", "T-1214"], raft, False),
+    ("4", "counts, a holder's card, keys at two sizes", ["T-2254"], cards, False),
+]
+LEFT = {"T-1214": "the sled and the glider: round 39"}

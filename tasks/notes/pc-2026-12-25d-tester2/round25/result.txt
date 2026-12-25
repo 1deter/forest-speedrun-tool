@@ -1,0 +1,70 @@
+waiting: the alone lock is held by tester-1 since 2026-12-25T07:30:18
+round 25, out of a replay: 6 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     1a   WATCH of a start with none of it, then out: climbing axe, bomb, suit, rebreather | want rebreather True, logs 0, suit True, hand 138, bombs 5, keycards 1 | read rebreather True, logs 0, suit True, hand 138, bombs 5, keycards 1
+look     1b   his own hands, suit again | picture during0, after0
+pass     1c   WATCH of a start with none of it, then out: the same and two logs | want rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1 | read rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1
+look     1d   his own hands, suit and logs again | picture during2, after2
+pass     1e   the log | want no 'logs not set back' | read not said
+pass     1f   the logs dropped: logs, the hand | want 0, 138 | read ['0', '138']
+pass     1g   WATCH of a start with the suit and two logs, then out: nothing of them | want rebreather False, logs 0, suit False, hand 80, bombs 5, keycards 1 | read rebreather False, logs 0, suit False, hand 80, bombs 5, keycards 1
+look     1h   no suit, no log on the shoulder, the axe in the hand | picture bare
+FAIL     1i   two logs up, WATCH of a start with two logs, then out | want rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1 | read rebreather False, logs 2, suit False, hand nothing, bombs 5, keycards 1
+pass     1j   the log after it | want no 'logs not set back' | read not said
+pass     1k   the logs dropped: logs, the hand | want 0, 138 | read ['0', '138']
+pass     1l   WATCH with the inventory open, then out | want rebreather True, logs 0, suit True, hand 138, bombs 5, keycards 1 | read rebreather True, logs 0, suit True, hand 138, bombs 5, keycards 1
+by hand  1m   Settings > GAME > Logs in the inventory on, 20 stored: WATCH e2e-r25-near, ESC: 20 back
+pass     2a   room for 7 more rocks, all carried, over a WATCH: the most, how many | want ['12', 12] | read ['12', 12]
+pass     2b   the log | want 'bag upgrade(s) set back', no '(refused)' | read [True, False]
+FAIL     2c   the same with a Go out of the replay | want ['12', 12] | read ['10', 10]
+by hand  2d   a real pouch: craft one, fill it, WATCH, ESC, save, load: still upgraded, the count held
+pass     3a   a Go to a spot with no start state in a replay: a replay on, the log | want False, 'the bag from WATCH back where they stand' | read [False, True]
+pass     3b   his own things and two logs | want rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1 | read rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1
+look     3c   he stands at the spot with his own things | picture go
+pass     3d   a restart in a replay whose start file is broken: the log | want 'Start state of ... not restored', 'the start was not restored, the bag from WATCH back' | read [True, True]
+FAIL     3e   his own things after it | want rebreather True, logs 2, suit True, hand nothing, bombs 5, keycards 1 | read rebreather False, logs 2, suit False, hand nothing, bombs 5, keycards 1
+pass     3f   a Go to a spot with a start state in a replay: a replay on | want False | read False
+pass     3g   his own things after that Go | want rebreather True, logs 0, suit True, hand 138, bombs 5, keycards 1 | read rebreather True, logs 0, suit True, hand 138, bombs 5, keycards 1
+pass     3h   a restart in a replay whose start restores: the hand, the suit | want that start's: 80, False | read ['80', 'False']
+by hand  3i   WATCH of a spot with a start, GO on another spot while it loads: 'Still busy.' under GO, the replay plays, ESC: back with your own bag
+by hand  3j   the same with a keycard in the watched cave start, Go during 'Loading the cave': no keycard, your own bag
+pass     4a   a Quick load in the replay's first second: a replay on, 'off -' lines, the view flown | want False, one, by nobody | read [False, 1, True]
+pass     4b   where he stands: metres from the state's place | want under 1 | read 0
+pass     4c   after the Quick load: metres walked | want above 0.3 | read 3.1
+look     4d   after the Quick load: his own view and hands | picture after-quic
+pass     4e   a Full load in the replay's first second: a replay on, 'off -' lines, the view flown | want False, one, by nobody | read [False, 1, True]
+pass     4f   after the Full load: metres walked | want above 0.3 | read 3.1
+look     4g   after the Full load: his own view and hands | picture after-full
+pass     4h   the module's Failed() in a replay: a replay on, the view flown, time | want False, by nobody, 1 | read [False, True, '1']
+pass     4i   then: metres walked | want above 0.3 | read 3.2
+look     4j   his own body and view | picture failed
+by hand  4k   the same near live cannibals (NoEnemies off): `call BepInEx_Manager _modules[N].Failed` in a replay: they stand where they were and move again
+pass     4ca  Compare to from Best to Last over a paused replay: a replay on, paused | want True, True | read ['True', 'True']
+look     4cb  the paused replay | picture paused
+pass     5a   Inventory pressed in a paused replay: the game's view, a replay on | want World, True | read ['World', True]
+pass     5b   SurvivalBook pressed in a paused replay: the game's view, a replay on | want World, True | read ['World', True]
+pass     5c   hit for 20 in a replay: health | want 100.0 | read 100
+look     5d   the replay, no inventory, no book | picture held
+by hand  5e   in a running replay beside a berry bush: Use takes nothing, Jump does nothing; after ESC the inventory, the book, Use and Jump work
+pass     5f   after it: health | want 60.0 | read 60
+pass     5g   Inventory pressed after it | want Inventory | read Inventory
+pass     5h   hit for 20 after it: health lost | want above 2 | read 20
+pass     5i   noclip for 5 s, hit in it: health before, after | want the same, 40 | read [40.0, 40.0]
+
+round 25 at v0.24.511: 31 pass, 3 FAIL, 9 look, 6 by hand
+open     T-1135: 1i FAIL
+open     T-1141: 1i FAIL
+open     T-1351: 1i FAIL
+open     T-1550: 1i FAIL
+open     T-1354: 2c FAIL, this round never shows a real pouch over a save and a load
+open     T-1357: 3e FAIL
+open     T-1420: 3e FAIL
+open     T-1172: this round never shows a replay that enters a cave and breaks a panel there
+closes   T-1360 if the pictures of 4d, 4g, 4j are right and 4k is done by hand
+open     T-1368: this round never shows a bomb run's explosions in its replay
+closes   T-1102 if the pictures of 5d are right and 5e is done by hand
+closes   T-1100 if the pictures of 5d are right and 5e is done by hand
+open     T-1181: this round never shows noclip into deep sea
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round25-20261225-073037\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round25-20261225-073037\log.txt

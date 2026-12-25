@@ -1,4 +1,4 @@
-"""Rounds 8 to 16, 18, 24 to 26, 52 and 54 of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
+"""The rounds of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
 bridge, a stop is noted and the step goes on. It proves no verdict, only that no line falls over in Python and that every
 overlay member a round names stands in the source (a wrong name costs a tester a whole play).
 
@@ -22,6 +22,7 @@ _spec = importlib.util.spec_from_file_location("play_round_dry", str(HERE.parent
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 E = P.e2e
+KINDS = ("LeafShelter", "Fire")   # the game's buildings the rounds raise
 MEMBER = re.compile(r"_modules\[\w+\]\.([\w.\[\]]+)")
 YES = re.compile(r"\.(On|PanelOpen|GodMode|NoEnemies|_camOn|IsInCaves|IsInEndgame|CreateMode)$|^(On|IsIn\w+)$")
 
@@ -31,6 +32,11 @@ FROM_DISK = {".tmp and .bak files in segments", ".tmp and .bak files left in upl
              "the walk over: a capture"}
 
 
+def thing(i, root="LogCabinBuilt(Clone)", turn=(0, 0, 0, 1), mesh="log"):
+    """A line of BuildProbe's Drawn."""
+    return "|".join(["mesh", mesh, "24", "wood", str(640 + i), "95", "-702", *map(str, turn), "1", "1", "1", "0", "0", root]) + "\n"
+
+
 class YesMan(E.Game):
     """Answers every command as if it had worked."""
 
@@ -38,7 +44,7 @@ class YesMan(E.Game):
         super().__init__()
         self.mute = mute   # every value and every call comes back empty
         self.folder, self.scene, self.said = folder, "ForestMain_v08", []
-        self.count = 0
+        self.count = self.logs = 0
 
     def answer(self, cmd):
         word = cmd.split(" ", 1)[0]
@@ -60,6 +66,10 @@ class YesMan(E.Game):
             to = E.CONFIG / "savestates" / (cmd.split(" ")[1] + ".fosave")
             to.parent.mkdir(parents=True, exist_ok=True)
             to.write_text("position = 650 95 -693\ndata = x\n")
+        m = re.search(r'BuildProbe Drawn \S+ \S+ \S+ "?(.+?)"?$', cmd)
+        if m:   # one more log each time, so that every act of a run changes something; two lists of one moment differ by it
+            self.logs += 1
+            Path(m.group(1)).write_text("".join(thing(i) for i in range(self.logs)), encoding="utf-8")
         m = re.search(r'TextProbe Save "(.+)"', cmd)
         if m:   # a frame of twelve lines, one under the other
             Path(m.group(1)).write_text("screen\t1920\t1080\tclip\n" + "".join(
@@ -69,14 +79,15 @@ class YesMan(E.Game):
             text = "".join(f.read_text(encoding="utf-8") for f in path.glob("*.txt")) if path.exists() else ""
             return ["  %s  'Old spot'" % i for i in re.findall(r"(?m)^id\s*= (\S+)", text) or ["x"]]
         if word in ("type", "find"):
-            return ["  #12 /World/Tape_Roll (3.0 m)", "3 object(s), nearest first"]
+            return ["  #12 /World/Tape_Roll (640.0, 95.0, -702.0) 3.0 m", "3 object(s), nearest first"]
         if word == "get":
             path = cmd.split(" ", 2)[2].strip('"')
             if re.search(r"[pP]osition$", path):
                 return ["x = (650.0, 95.0, -693.0)  (Vector3)"]
-            if path.endswith("._type"):
-                return ["x = LeafShelter  (T)"]
-            if path.endswith("._builtPrefab"):
+            m = re.search(r"\[(\d+)\]\._type$", path)
+            if m:
+                return ["x = %s  (T)" % KINDS[int(m.group(1)) % len(KINDS)]]
+            if path.endswith(("._builtPrefab", "._cookPrefab")):
                 return ["x = LeafShelterBuilt #7  (GameObject)"]
             m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
             if m:
@@ -197,6 +208,7 @@ class DryRound(P.Round):
 
 class Site:
     url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
+    slow, spots, times, runs, down = 0, {}, {}, {}, False
 
     @staticmethod
     def http(method, path, body=None, admin=False):
@@ -256,15 +268,17 @@ class Dry(unittest.TestCase):
     def test_every_line(self):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
-        for number in [*range(8, 17), 18, 24, 25, 26, 52, 54]:
+        ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
+        for number in [*range(8, 41), 41, *range(44, 51), 52, 54]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
+                self.assertEqual(sorted({m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]", c)} - ids), [], "modules the overlay does not have")
                 parts = {w for c in said for m in MEMBER.findall(c) for w in re.sub(r"\[\w*\]", "", m).split(".") if w}
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 17), 18, 24, 25, 26, 54]:
+        for number in [*range(8, 41), 41, *range(44, 51), 54]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
@@ -286,6 +300,69 @@ class Dry(unittest.TestCase):
         self.assertEqual({l["status"] for l in judged(lines)}, {P.FAIL})
         lines = self.play(53, game=lambda root: Pages(root, None))[2]
         self.assertNotIn(P.PASS, {l["status"] for l in lines})
+
+
+class Buildings(unittest.TestCase):
+    """rounds/buildings.py on lists made up for it: a replay that is wrong is never called the same."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder, self.lines, self.now = Path(tmp.name), [], ""
+        self.b = P.load_file(P.ROUNDS / "buildings.py", "rounds_buildings_test")
+        side = mock.Mock(stand=lambda r, t: (), view=lambda r, name: None)
+
+        class Told:
+            folder, g = self.folder, mock.Mock(run=self.drawn)
+            shared = staticmethod(lambda name: side)
+            read = staticmethod(lambda what, want, value, holds: self.lines.append(None if value is None else bool(holds(value))))
+            by_hand = staticmethod(lambda what: self.lines.append(what))
+        self.r = Told
+
+    def drawn(self, *lines, **how):
+        for l in lines:
+            if " Drawn " in l:
+                Path(l.rsplit(" ", 1)[1].strip('"')).write_text(self.now, encoding="utf-8")
+        return [mock.Mock(cmd=l, error=None, lines=[]) for l in lines]
+
+    def same(self, run, replay):
+        (self.folder / "run-x.txt").write_text(run, encoding="utf-8")
+        self.now, self.lines = replay, []
+        self.b.same(self.r, {"lists": {"x": {"t": 1, "at": (0, 0, 7)}}}, ("x",), "it")
+        return self.lines[0]
+
+    def test_a_wrong_replay(self):
+        ground = thing(9, "Ground")
+        for root in ("LogCabinBuilt(Clone)", "LeafHutBuilt(Clone)", "Trap_RabbitBuilt(Clone)", "Ghost_LeafHut(Clone)", "Ghost_RabbitTrap(Clone)"):
+            there = ground + thing(0, root)
+            self.assertIs(self.same(there, there), True)
+            self.assertIs(self.same(there, ground), False, root + " is missing")
+            self.assertIs(self.same(ground, there), False, root + " too much")
+            self.assertIs(self.same(there, ground + thing(0, root, turn=(0, 0.7071, 0, 0.7071))), False, root + " is turned")
+        self.assertIs(self.same(ground, ground + thing(3, "rabbitGo(Clone)")), True)
+        self.assertIsNone(self.same("", ground), "nothing written in the run")
+        self.assertIsNone(self.same(ground, ""))
+
+    def test_a_run_that_did_nothing(self):
+        (self.folder / "run-a.txt").write_text(thing(0), encoding="utf-8")
+        (self.folder / "run-b.txt").write_text(thing(0), encoding="utf-8")
+        self.assertFalse(self.b.did(self.r, "a", "b", "by hand"))
+        self.assertFalse(self.b.did(self.r, "a", "none", "by hand"))
+        (self.folder / "run-c.txt").write_text(thing(0) + thing(5, "Fern(Clone)"), encoding="utf-8")
+        self.assertFalse(self.b.did(self.r, "a", "c", "by hand"), "a fern is no building")
+        self.assertEqual(len(self.lines), 3)
+        (self.folder / "run-b.txt").write_text(thing(0, turn=(0, 0.7071, 0, 0.7071)), encoding="utf-8")
+        self.assertTrue(self.b.did(self.r, "a", "b", "by hand"))
+
+    def test_an_empty_plot(self):
+        self.now = thing(9, "Ground")
+        self.assertIn("nothing of it stands", self.b.put(self.r, "LogCabin", 0, 0))
+        self.assertFalse(self.b.came([], None))
+        self.assertFalse(self.b.came(None, self.b.ALL.things(thing(0))))
+        self.assertFalse(self.b.came([], self.b.ALL.things(thing(0, "Fern(Clone)"))))
+        self.assertTrue(self.b.came([], self.b.ALL.things(thing(0, "Ghost_LogCabin(Clone)")), ghost=True))
+        self.assertFalse(self.b.came([], self.b.ALL.things(thing(0, "Ghost_LogCabin(Clone)"))))
+        self.assertTrue(self.b.came(self.b.ALL.things(thing(0)), self.b.ALL.things(thing(0) + thing(1))))
 
 
 if __name__ == "__main__":

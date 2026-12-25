@@ -23,8 +23,9 @@ def first(found):
     return found if len(found) < 3 else found[:2] + ["and %d more, see its .txt" % (len(found) - 2)]
 
 
-def take(r, name):
-    """The frame on screen as measured, its picture beside it; ends the step when it can't be read."""
+def take(r, name, fewest=FEWEST):
+    """The frame on screen as measured, its picture beside it; ends the step when it can't be read. `fewest`: texts that
+    must be on it, for the HUD without the menu."""
     path = r.folder / (name + ".tsv")
     e2e.remove([path])
     r.g.run("call %s Arm" % PROBE, "wait 0.4", 'call %s Save "%s"' % (PROBE, path.as_posix()), "wait 0.1")
@@ -33,8 +34,8 @@ def take(r, name):
     frame = M.read(path)
     if frame.errors:
         r.stop("the frame of %s could not be read: %s" % (name, frame.errors[0]))
-    if len(frame.texts()) < FEWEST:
-        r.stop("only %d texts on %s: the menu is not open" % (len(frame.texts()), name))
+    if len(frame.texts()) < fewest:
+        r.stop("only %d texts on %s: what it should show is not open" % (len(frame.texts()), name))
     r.shot(name)
     return frame
 
@@ -47,6 +48,16 @@ def judge(r, name, frame, what, mock=None):
                                            ("a line through ", M.struck(frame)), ("too small a key hint: ", M.small(frame, True))) for f in found]
     r.read(what + ": texts cut, over each other, struck through, key hints under %g px" % M.SMALLEST, "none", first(faults), lambda v: v == [])
     return "; %d other small texts, see its .txt" % len(M.small(frame, False)) if M.small(frame, False) else ""
+
+
+def with_mock(r, name, tag, frame, here, tiny=""):
+    """The picture `tag` with the frame measured from it, beside the mock `name`: one line for an eye."""
+    mock, since = M.read(MOCKS / (name + ".tsv")), json.loads((MOCKS / "pages.json").read_text(encoding="utf-8"))[name]["since"]
+    shutil.copy(str(MOCKS / (name + ".png")), str(r.folder / (tag + "-mock.png")))
+    same, only, new = M.against(frame, mock)
+    r.look("%s, then its mock: %d of %d shared texts in place, %d only in the mock, %d only on the page (%s.txt)%s"
+           % (here, len([s for s in same if abs(s[1]) <= M.NEAR and abs(s[2]) <= M.NEAR]), len(same), len(only), len(new), tag,
+              ("; since the mock: " + since if since else "") + tiny), tag, tag + "-mock")
 
 
 def typed(r, line):
@@ -67,7 +78,7 @@ def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_fram
     """The page at each size, to its end; {size: its frames from the top}. `name`: its entry in pages.json, None for a page
     with no mock (`what` = (its name, the typed line)). `words`: two or three texts the page must show. `scroll`: the
     module's BlockScroll, None for a page that has none. `then()`: called once the page is open, to bring it to its state."""
-    page, out = json.loads((MOCKS / "pages.json").read_text(encoding="utf-8"))[name] if name else {"open": what[1], "since": ""}, {}
+    page, out = json.loads((MOCKS / "pages.json").read_text(encoding="utf-8"))[name] if name else {"open": what[1]}, {}
     mock = M.read(MOCKS / (name + ".tsv")) if name else None
     title = what[0] if what else page["open"][5:]
     tag0 = name or title.lower().replace(" ", "-")
@@ -92,11 +103,7 @@ def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_fram
             tiny = judge(r, tag, frame, here, mock if size == BIG and part == 0 else None)
             frames.append(frame)
             if mock and part == 0 and size == BIG:
-                shutil.copy(str(MOCKS / (name + ".png")), str(r.folder / (tag1 + "-mock.png")))
-                same, only, new = M.against(frame, mock)
-                r.look("%s, then its mock: %d of %d shared texts in place, %d only in the mock, %d only on the page (%s.txt)%s"
-                       % (here, len([s for s in same if abs(s[1]) <= M.NEAR and abs(s[2]) <= M.NEAR]), len(same), len(only), len(new), tag,
-                          ("; since the mock: " + page["since"] if page["since"] else "") + tiny), tag, tag1 + "-mock")
+                with_mock(r, name, tag, frame, here, tiny)
             else:
                 r.look("%s: even gaps, straight columns, nothing crowded%s" % (here, tiny), tag)
             if not scroll:
