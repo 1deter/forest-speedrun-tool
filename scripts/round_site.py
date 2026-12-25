@@ -8,7 +8,7 @@ A round's file may hold, beside NAME, FILES and STEPS:
     ONLINE = {"s-...": name or (name, by)}   of SPOTS: these are in the list of Practice > ONLINE, after what the site itself lists
 
 While it plays, a step may change what the game is answered: `r.site.spots[id]` = another text, `r.site.times[id]` = the
-top times of a spot (`forest-board 1` text; None: the answer is 404), `r.site.runs[number]` = the file of a run on them, `r.site.slow` = seconds
+top times of a spot (`forest-board 1` text; None: the answer is 404), `r.site.runs[number]` = the file of a run on them, `r.site.down` = True (every answer is 503), `r.site.slow` = seconds
 each answer about a spot or a run takes.
 
 `Prepared` does the whole set-up around the game, which must be closed at both ends:
@@ -102,7 +102,9 @@ class Before(BaseHTTPRequestHandler):
         text = [("Content-Type", "text/plain; charset=utf-8")]
         if self.owner.slow and re.match(r"/api/(spots|runs)/", url.path):
             time.sleep(self.owner.slow)
-        if self.command == "GET" and re.fullmatch(r"/api/categories/[^/]+/board\.txt", url.path) and part[3] in self.boards:
+        if self.owner.down:
+            answer = 503, b"down for the round", text
+        elif self.command == "GET" and re.fullmatch(r"/api/categories/[^/]+/board\.txt", url.path) and part[3] in self.boards:
             answer = 200, self.boards[part[3]](q.get("difficulty", [""])[0], q.get("view", ["top"])[0]).encode(), text
         elif self.command == "GET" and re.fullmatch(r"/api/spots/[^/]+/foseg", url.path) and part[3] in self.spots:
             answer = 200, self.spots[part[3]].encode(), text
@@ -153,7 +155,7 @@ class Site:
 
     def __init__(self, categories, boards=None, build=True, spots=None, online=None):
         self.s, self.asked = smoke(), []
-        self.spots, self.times, self.runs, self.slow = dict(spots or {}), {}, {}, 0
+        self.spots, self.times, self.runs, self.slow, self.down = dict(spots or {}), {}, {}, 0, False
         if build:
             r = subprocess.run(["dotnet", "build", str(Path(self.s.SITE) / "ForestSite.csproj"), "-c", "Release", "-v", "q", "--nologo"],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")

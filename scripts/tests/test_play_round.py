@@ -572,6 +572,9 @@ class MenuGame(StandIn):
         if w[0] == "call" and w[2] == "PlayerStats.Hit" and w[3] == "1000":
             self.deaths += "nobody" not in self.wrong
             return []
+        if w[0] == "set" and "commandline" in w[2]:
+            self.bar = False
+            return []
         if w[0] == "set" and "runstab" in w[2]:
             name = w[2].split("runstab].")[1]
             if name == "_nav.Focus":
@@ -620,10 +623,17 @@ class MenuGame(StandIn):
             return str(int(bad is not None))
         if f == "_s.CanRun":
             return str(bad is None and not self.attempt)
-        if f.startswith("_s.Hint"):
+        if f.startswith("_s.Hint") or f in ("_s.HintRight", "_s.Ghost", "_s.Result"):
             return '""'
-        m = re.match(r"_s\.Rows\[(\d+)\]\.(\w+)", f)
+        if f == "_s.First":
+            return "0"
         labels = [(d, "NOW" if d == self.diff else "") for d in ("Peaceful", "Normal", "Hard")] if cat == "zz-any" and diff is None else [(s[0], "") for s in self.SPAWNS]
+        if self.text and not self.text.startswith("run"):   # the names of commands
+            half = self.text[5:] if self.text.startswith("help ") else self.text
+            labels = [(n, "") for n in ("open", "set", "run", "do", "bind", "help") + (("god",) if "practice words" in self.wrong else ()) if n.startswith(half)]
+        if f == "_s.Rows.Count":
+            return str(len(labels))
+        m = re.match(r"_s\.Rows\[(\d+)\]\.(\w+)", f)
         i = int(m.group(1))
         return '"%s"' % labels[i][m.group(2) == "Info"] if i < len(labels) else self.missing()
 
@@ -659,6 +669,10 @@ class MenuGame(StandIn):
             self.bar, self.text = not self.bar, ""
         elif where == "Type":
             self.text = w[3]
+        elif where in ("SelectAll", "Backspace"):
+            self.text = ""
+        elif where == "Execute" and w[4] == "false":
+            self.log("Command line: not done: (its key) %s (COMMAND NOT RUN, No command \u201c%s\u201d)" % (w[3], w[3].split()[0]))
         elif where == "Enter":
             cat, diff, spawn, bad = self.words()
             self.bar = False
@@ -1315,7 +1329,7 @@ class Menus(Timer):
         self.assertEqual(code, 0, text)
 
     def test_round_1_sees_what_is_wrong(self):
-        for wrong, step, args in (("map", "1c", ["1"]), ("colon60", "3b", ["3"]), ("word", "5g", ["5"]), ("best", "1rb", ["1r"]), ("box", "4ka", ["4k", "--alone"]), ("rank", "1rj", ["1r"]), ("nobody", "4da", ["4d", "--alone"])):
+        for wrong, step, args in (("map", "1c", ["1"]), ("colon60", "3b", ["3"]), ("word", "5g", ["5"]), ("practice words", "5ra", ["5r"]), ("best", "1rb", ["1r"]), ("box", "4ka", ["4k", "--alone"]), ("rank", "1rj", ["1r"]), ("nobody", "4da", ["4d", "--alone"])):
             failed, text = self.failing(wrong, args=["--only"] + args)
             self.assertIn(step, failed, wrong + "\n" + text)
 

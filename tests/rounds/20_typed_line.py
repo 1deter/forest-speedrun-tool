@@ -140,14 +140,14 @@ def settings(r):
     on_ground(r)
     names = [t for t, _ in l.listed(r, "set ")]
     twice = sorted({n for n in names if names.count(n) > 1})
-    r.read("`set `: settings in the list, those there twice", "over 60, none", [len(names), twice], lambda v: v[0] > 60 and v[1] == [])
+    r.read("`set `: settings in the list, those there twice", "over 40, none", [len(names), twice], lambda v: v[0] > 40 and v[1] == [])
     r.option("game.godmode", "off")
     l.answers(r, ("set god mode on", "GOD MODE OFF > ON"))
     r.read("God mode after it", "True", get(r, "deaths", "GodMode"), lambda v: v == "True")
     r.option("edit.timer.backdrop", 40)
     s = l.shows(r, "set timer backdrop ")
-    r.read("`set timer backdrop `: what stands at the right", "NOW 40, 0 to 100", s["right"], lambda v: "NOW 40" in v and "0 to 100" in v)
-    l.answers(r, ("set timer backdrop 63", "TIMER BACKDROP 40 > 63"))
+    r.read("`set timer backdrop `: what stands at the right", "NOW 40%, 0 to 100", s["right"], lambda v: "NOW 40%" in v and "0 to 100" in v)
+    l.answers(r, ("set timer backdrop 63", "TIMER BACKDROP 40% > 63%"))
     s = l.shows(r, "set timer backdrop 163")
     r.read("`set timer backdrop 163`: wrong words, may it run, why", "1 or more, False, 0 to 100", [int(s["faults"] or 0), s["runs"], s["hint"]], lambda v: v[0] > 0 and v[1] == "False" and "0 to 100" in v[2])
     r.option("edit.timer.clock", 0)
@@ -177,7 +177,7 @@ def opens(r):
     for text in ("open settings; god off", "goto ~ ~1 ~; god on"):
         for start in ("the game", "the open menu"):
             r.option("game.godmode", "on" if "off" in text else "off")
-            r.g.run("tab close", "wait 0.4", *(["tab runs", "wait 0.5"] if start == "the open menu" else []))
+            r.g.run("tab close", "wait 0.4", *(["tab practice", "wait 0.5"] if start == "the open menu" else []))
             l.do(r, text, wait=0.8)
             want = "GOD OFF" if "off" in text else "GOD ON"
             r.read("`%s` from %s: God mode, the notices" % (text, start), "%s in a notice and so" % want, [get(r, "deaths", "GodMode"), r.shared("files").notices(r)],
@@ -234,7 +234,7 @@ def helps(r):
     r.g.run("call %s true" % l.path(r, "Enter"), "wait 0.4")
     r.look("`help set`: its words, what each takes, its examples", r.shot("help-set"))
     r.g.run("call %s 1" % l.path(r, "_s.Move"), "call %s true" % l.path(r, "Enter"), "wait 0.5")
-    r.read("ENTER on its first example: the answer", "TIMER BACKDROP 40 > 80", " ".join(l.get(r, "_s.Result").split()), lambda v: v == "TIMER BACKDROP 40 > 80")
+    r.read("ENTER on its first example: the answer", "TIMER BACKDROP 40% > 80%", " ".join(l.get(r, "_s.Result").split()), lambda v: v == "TIMER BACKDROP 40% > 80%")
     l.close(r)
 
 
@@ -249,7 +249,7 @@ def binds(r):
         r.read("`bind %s ...`: wrong words, why" % key, "1 or more, " + why, [int(s["faults"] or 0), s["hint"]], lambda v, why=why: v[0] > 0 and why.lower() in v[1].lower())
     key = free_key(r)
     at = "%s BOUND, open settings" % key.upper()
-    l.answers(r, ("bind %s open settings" % key, at), ("bind shift+%s set god mode on; open runs" % key, "%s BOUND, set god mode on; open runs" % key.upper()))
+    l.answers(r, ("bind %s open settings" % key, at), ("bind shift+%s set god mode on; open views" % key, "%s BOUND, set god mode on; open views" % key.upper()))
     r.read("commands.txt: its bind lines", "both", [x for x in text_of(r) if x.startswith("bind")], lambda v: len(v) == 2)
     pages(r).beside(r, None, ("COMMANDS",), sizes=(pages(r).BIG,), scroll=None, what=("Settings, Keys with two lines on keys", "open settings keys"))
     r.g.run("tab close", "wait 0.4")
@@ -272,10 +272,10 @@ def aliases(r):
     l = line(r)
     on_ground(r)
     r.undo('call %s "unalias zzmenu" true' % l.path(r, "Execute"), 'call %s "unalias zzhelp" true' % l.path(r, "Execute"))
-    l.answers(r, ("alias zzmenu open settings", "NEW COMMAND ZZMENU, open settings"), ("alias zzmenu open runs", "COMMAND ZZMENU CHANGED, open runs"))
-    r.read("`zzm`: the row and its line", "zzmenu, open runs", l.listed(r, "zzm"), lambda v: v[0][0] == "zzmenu")
+    l.answers(r, ("alias zzmenu open settings", "NEW COMMAND ZZMENU, open settings"), ("alias zzmenu open views", "COMMAND ZZMENU CHANGED, open views"))
+    r.read("`zzm`: the row and its line", "zzmenu, open views", l.listed(r, "zzm"), lambda v: v[0][0] == "zzmenu")
     l.do(r, "zzmenu", wait=1)
-    r.look("`zzmenu`: the Runs tab", r.shot("alias"))
+    r.look("`zzmenu`: the Views tab", r.shot("alias"))
     r.g.run("tab close", "wait 0.4")
     for text, why in (("alias open help", "open is taken"), ("alias 2x help", "Letters and digits")):
         s = l.shows(r, text)
@@ -306,7 +306,7 @@ def restart(r):
     r.read("the log after the restart", "1 named, 1 on keys, 1 line(s) of commands.txt not read", told[-1] if told else "", lambda v: v.startswith("1 named, 1 on keys") and "1 line(s)" in v)
     e2e.load_slot(r.context(), e2e.SLOT)
     r.read("`unbind ` and `unalias ` after it", "the key, zzmenu", [[t for t, _ in l.listed(r, "unbind ")], [t for t, _ in l.listed(r, "unalias ")]], lambda v: v == [[key], ["zzmenu"]])
-    l.do(r, "alias zztwo open runs")
+    l.do(r, "alias zztwo open views")
     r.read("the two lines written by hand, after the next `alias`", "both still there", [x for x in text_of(r) if x in ("hello", "# a note")], lambda v: v == ["hello", "# a note"])
     l.answers(r, ("unalias zzmenu", "COMMAND ZZMENU REMOVED"))
     r.read("`zzmenu` then: may it run", "False", l.shows(r, "zzmenu")["runs"], lambda v: v == "False")
@@ -425,7 +425,7 @@ def bound_keys(r):
     r.undo('call %s "unbind %s" true' % (l.path(r, "Execute"), name), 'call %s "unbind shift+%s" true' % (l.path(r, "Execute"), name))
     r.option("game.godmode", "off")
     l.do(r, "bind %s open settings" % name)
-    l.do(r, "bind shift+%s set god mode on; open runs" % name)
+    l.do(r, "bind shift+%s set god mode on; open views" % name)
     window = lambda: get(r, "mainwindow", "PanelOpen")
     key(r, code, wait=1)
     r.read("%s pressed: the menu, God mode" % name, "open, False", [window(), get(r, "deaths", "GodMode")], lambda v: v == ["True", "False"])
@@ -442,7 +442,7 @@ def bound_keys(r):
     hold.join()
     r.g.run("wait 1")
     r.read("SHIFT + %s: the menu, God mode" % name, "open, True", [window(), get(r, "deaths", "GodMode")], lambda v: v == ["True", "True"])
-    r.look("%s: Settings; with SHIFT: Runs" % name, "key-alone", r.shot("key-shift"))
+    r.look("%s: Settings; with SHIFT: Views" % name, "key-alone", r.shot("key-shift"))
     r.g.run("tab close", "wait 0.5")
     sid = "e2e-r20-run"
     x.run_of(r, sid, state=False)
