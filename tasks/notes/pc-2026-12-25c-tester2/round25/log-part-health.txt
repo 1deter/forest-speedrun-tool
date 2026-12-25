@@ -1,0 +1,101 @@
+[05:36:21] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn
+  OverlayPlugin._host._modules[practicerun]._camOn = True  (Boolean)
+== pass     5b   SurvivalBook pressed in a paused replay: the game's view, a replay on | want World, True | read ['World', True]
+
+[05:36:21] run {"commands": ["call player PlayerStats.Hit 20 true Physical", "wait 0.5"]}
+  > call player PlayerStats.Hit 20 true Physical
+  Hit(Int32 damage, Boolean ignoreArmor, DamageType type): done
+  > wait 0.5
+
+[05:36:22] run {"commands": ["get player PlayerStats.Health"]}
+  > get player PlayerStats.Health
+  PlayerStats.Health = 100  (Single)
+== FAIL     5c   hit for 20 in a replay: health | want 60.0 | read 100
+
+[05:36:22] run {"commands": ["shot e2e-r25-held"]}
+  > shot e2e-r25-held
+  screenshot -> C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\e2e-r25-held.png (1920x1080)
+== look     5d   the replay, no inventory, no book | picture held
+== by hand  5e   in a running replay beside a berry bush: Use takes nothing, Jump does nothing; after ESC the inventory, the book, Use and Jump work
+
+[05:36:23] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn
+  OverlayPlugin._host._modules[practicerun]._camOn = True  (Boolean)
+
+[05:36:23] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleReplayCamera", "wait 2"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleReplayCamera
+  ToggleReplayCamera(): done
+  > wait 2
+
+[05:36:26] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._camOn
+  OverlayPlugin._host._modules[practicerun]._camOn = False  (Boolean)
+
+[05:36:26] run {"commands": ["get player PlayerStats.Health"]}
+  > get player PlayerStats.Health
+  PlayerStats.Health = 60.0019  (Single)
+== pass     5f   after it: health | want 60.0 | read 60
+
+[05:36:26] run {"commands": ["press Inventory", "wait 1.5"]}
+  > press Inventory
+  pressing Inventory from frame 72013 for 1 frame(s)
+  > wait 1.5
+
+[05:36:28] run {"commands": ["get static:TheForest.Utils.LocalPlayer Inventory.CurrentView"]}
+  > get static:TheForest.Utils.LocalPlayer Inventory.CurrentView
+  Inventory.CurrentView = Inventory  (PlayerViews)
+== pass     5g   Inventory pressed after it | want Inventory | read Inventory
+
+[05:36:28] run {"commands": ["press Inventory", "wait 1.5", "call static:ForestOverlay.Game.MenuClose IfOpen"]}
+  > press Inventory
+  pressing Inventory from frame 72666 for 1 frame(s)
+  > wait 1.5
+  > call static:ForestOverlay.Game.MenuClose IfOpen
+  IfOpen() returned ""
+
+[05:36:30] run {"commands": ["call player PlayerStats.Hit 20 true Physical", "wait 0.5"]}
+  > call player PlayerStats.Hit 20 true Physical
+  Hit(Int32 damage, Boolean ignoreArmor, DamageType type): done
+  > wait 0.5
+
+[05:36:31] run {"commands": ["get player PlayerStats.Health"]}
+  > get player PlayerStats.Health
+  PlayerStats.Health = 60.0019  (Single)
+== FAIL     5h   hit for 20 after it: health lost | want above 2 | read 0
+
+[05:36:31] run {"commands": ["set player PlayerStats.Health 40", "set player PlayerStats.HealthTarget 40", "call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleNoclip", "wait 1"]}
+  > set player PlayerStats.Health 40
+  PlayerStats.Health: 60.0019 -> 40
+  > set player PlayerStats.HealthTarget 40
+  PlayerStats.HealthTarget: 60 -> 40
+  > call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleNoclip
+  ToggleNoclip(): done
+  > wait 1
+
+[05:36:32] run {"commands": ["get BepInEx_Manager OverlayPlugin._host._modules[debugview].NoclipOn"]}
+  > get BepInEx_Manager OverlayPlugin._host._modules[debugview].NoclipOn
+  OverlayPlugin._host._modules[debugview].NoclipOn = True  (Boolean)
+
+[05:36:32] run {"commands": ["get player PlayerStats.Health"]}
+  > get player PlayerStats.Health
+  PlayerStats.Health = 60.0019  (Single)
+
+[05:36:33] run {"commands": ["call player PlayerStats.Hit 20 true Physical", "wait 5"]}
+  > call player PlayerStats.Hit 20 true Physical
+  Hit(Int32 damage, Boolean ignoreArmor, DamageType type): done
+  > wait 5
+
+[05:36:38] run {"commands": ["get player PlayerStats.Health"]}
+  > get player PlayerStats.Health
+  PlayerStats.Health = 60.0019  (Single)
+
+[05:36:38] run {"commands": ["call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleNoclip", "wait 1"]}
+  > call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleNoclip
+  ToggleNoclip(): done
+  > wait 1
+== FAIL     5i   noclip for 5 s, hit in it: health before, after | want the same, 40 | read [60.0, 60.0]
+
+[05:36:39] run {"commands": ["release all"]}
+  > release all
+  released 0 input(s)

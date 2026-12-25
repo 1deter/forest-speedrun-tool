@@ -1,0 +1,60 @@
+round 26, the replay bar and the views: 6 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+FAIL     1a   the marks along the bar: how many, the first, the last | want 3 or more, spread over 10 s or more | read []
+pass     1b   a notice as the replay starts | want none | read []
+pass     1c   the replay with its bar: texts over each other, cut or off the screen | want none | read []
+pass     1d   status lines in the replay (Speed, Health, Slots, Keys) | want none | read []
+look     1e   the marks along the bar at their times, the timer, no block at the bottom left | picture bar
+pass     1f   5 s without a key: how much of the bar shows | want 0 | read 0
+look     1g   the bar has gone, the runner's bottom-left lines are in their place | picture bar-gone
+pass     1h   the replay at its end: how much of the bar shows | want 1 | read 1
+by hand  1i   a blueprint placed (GATHER ... at the bottom left), WATCH: no such line over the key row; ESC: it is back
+pass     2a   why INPUTS can't be shown | want nothing | read null
+pass     2b   INPUTS and ACTIONS on: texts over each other, cut or off the screen | want none | read []
+look     2c   W lit as in the run's first steps, D not lit though it is held now, drawn though Show is off; the actions under the splits | picture inputs
+look     2d   after it: no keys drawn | picture no-inputs
+by hand  2e   a run from before v0.24 with no inputs: INPUTS grey, no keys
+look     3a   first person with his hands, third person behind the runner, FREE CAM, first person as at first | picture first, third, free, first-again
+look     3b   third person at 5 s and at 15 s: the runner faces the other way, the view is from the same side as before | picture turn0, turn1
+pass     3c   WATCH again after third person: the view | want FirstPerson | read FirstPerson
+by hand  3d   in a replay: V goes PLAYER, FREE CAM, PLAYER and the bar's word with it; R and F7 restart nothing; SPACE at the end plays it again; Views > REPLAY's Camera offers the same two
+pass     4a   paused: the game's time runs at, the day moved in 3 s | want 0, 0 | read ['0', 0.0]
+look     4b   paused, 3 s apart: birds, leaves, water, fire the same | picture still-a, still-b
+pass     4c   going on: the day moved in 3 s | want more than 0 | read 0.445
+pass     4d   a state loaded over a paused replay: a replay on, the game's time | want False, 1 | read [False, '1']
+pass     4e   then: metres walked | want above 0.3 | read 3.2
+pass     4f   Edit HUD during a replay: texts over each other, cut or off the screen | want none | read []
+pass     4g   a 'Replay ...' line in the HUD's column | want none | read []
+look     4h   Edit HUD over the replay: the layout as without one, thin outlines | picture edithud
+pass     5a   FREE CAM at 1920x1080: texts over each other, cut or off the screen | want none | read []
+look     5b   1920x1080: the marks' labels over the key row, x2 and the like clear of the caps | picture free1920
+pass     5c   FREE CAM at 1440x1080: texts over each other, cut or off the screen | want none | read []
+look     5d   1440x1080: the marks' labels over the key row, x2 and the like clear of the caps | picture free1440
+pass     5e   FREE CAM at 1280x960: texts over each other, cut or off the screen | want none | read []
+look     5f   1280x960: the marks' labels over the key row, x2 and the like clear of the caps | picture free1280
+pass     5g   FREE CAM at 1024x768: texts over each other, cut or off the screen | want none | read []
+look     5h   1024x768: the marks' labels over the key row, x2 and the like clear of the caps | picture free1024
+FAIL     5i   a dial line logged on the size changes | want none | read ["[Info :ForestOverlay] Replay dial: 32 pieces show the run's values, the crouch eye on a camera of its own."]
+look     6a   his own menu on top: no bar, no key row over BACK, no line or word of ours in the world | picture own-menu
+pass     6b   the menu closed: a replay on, how much of the bar shows | want True, 1 | read [True, 1.0]
+look     6c   the bar is up again at once | picture menu-closed
+by hand  6d   a new run in which OPTIONS > GAMEPLAY > ghost building tint is changed (T-2030.md 1 to 4, T-2250.md 1 to 3): the swatches in the run's colours, your own menu on top
+
+round 26 at v0.24.511: 19 pass, 2 FAIL, 14 look, 4 by hand
+open     T-0973: 1a FAIL
+open     T-1130: 1a FAIL
+open     T-0819: 1a FAIL
+closes   T-0820 if the pictures of 2c, 2d are right and 2e is done by hand
+open     T-0971: this round never shows a run saved without inputs: INPUTS grey
+open     T-1188: step 3w not played (--alone)
+closes   T-1180 if the pictures of 3a, 3b are right and 3d is done by hand
+open     T-1216: this round never shows 0.1 to 2 times the speed, leaving from the end (T-1210.md part 0)
+closes   T-0970 if the pictures of 4b, 4h are right
+open     T-1617: 5i FAIL
+closes   T-2250 if the pictures of 6a, 6c are right and 6d is done by hand
+closes   T-2030 if the pictures of 6a, 6c are right and 6d is done by hand
+open     T-0903: step 3w not played (--alone)
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round26-20261225-053649\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round26-20261225-053649\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-jennings-2e16a7\tests\e2e\reports\round26-20261225-053649\log.txt
+still to play, no other game open: python scripts/play-round.py 26 --alone (3w)

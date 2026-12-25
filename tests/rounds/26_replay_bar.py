@@ -33,6 +33,8 @@ def long_run(r):
         return
     f = x.first(r)
     y = x.calm(r)
+    for item in (ROCK, BOMB):   # a full bag takes nothing, so nothing would be marked
+        g.run("call %s Inventory.RemoveItem %d 4 false false" % (ME, item), "wait 0.2", errors_ok=True)
     x.clock(r).make_state(r, LONG, (f.X, y, f.Z), hands=True)
     g.run("select " + LONG, "restart " + LONG, timeout=200)
     r.until("the wait at " + LONG, lambda: f.holding(g), 30)
@@ -235,11 +237,11 @@ def sizes(r):
     x, g = lib(r), r.g
     long_run(r)
     r.set("practicerun", "_replayInputsCfg.Value", "true")
-    mark = r.mark()
     x.watch(r, LONG)
     pause(r)
     view(r, "Free")
     seek(r, 22.5)
+    mark = r.mark()   # the dial's own line as the replay starts is not of the size changes
     for w, h in SIZES:
         r.window(w, h)
         g.run("call %s.TouchBar" % mod(r), "wait 0.5")
