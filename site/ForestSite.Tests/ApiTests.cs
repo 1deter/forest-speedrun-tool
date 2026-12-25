@@ -192,7 +192,7 @@ public sealed class ApiTests : IDisposable
         for (int i = 0; i < samples; i++) a.Samples.Add(new RunSample { T = 100 + i / 30f, P = new Vector3(i / 10f, 1, 2), Speed = 3 });
         var lines = new RunText(4096);
         new AttemptLines(a).All(lines);
-        var run = new RunParts { Head = AttemptFormat.Header(a), Recording = RunPack.Packed(Encoding.UTF8.GetBytes(lines.ToString())), Tail = "perf|1|2\n" };
+        var run = new RunParts { Head = AttemptFormat.Header(a), Recording = RunPack.Packed(Encoding.UTF8.GetBytes(lines.ToString())), Tail = "perf|1|2\n" + AttemptFormat.EndKey + "\n" };   // Header says an end line comes (I-1260)
         return run.In(new SegmentBundle { Segment = seg, Exported = "now", PluginVersion = "test" }).Packed();
     }
 

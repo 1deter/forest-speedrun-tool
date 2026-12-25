@@ -109,6 +109,8 @@ namespace ForestOverlay.Modules
         public int ArmedScene { get; private set; }
         public string ArmedRoute { get; private set; }
         private int _otherRouteCount;
+        /// The runner's own attempts LoadAttemptsFor left out as another route's (the Runs tab says so, T-2554).
+        public int OwnOtherRoute { get; private set; }
         // Set around ArmRun when a Go switched segments: the dropped attempt
         // was another segment's, not this one's failure.
         private bool _failedFromOtherSegment;
@@ -1103,6 +1105,7 @@ namespace ForestOverlay.Modules
             LoadedSegmentId = s.Id;
             Attempts.Clear();
             _otherRouteCount = 0;
+            OwnOtherRoute = 0;
 
             // Attempts are keyed on the segment id so they can be
             // compared between players - but moving a start zone changes
@@ -1122,9 +1125,10 @@ namespace ForestOverlay.Modules
                 // An empty route means the attempt predates route
                 // tracking; treat it as belonging to the current one
                 // rather than throwing away someone's history.
-                if (all[i].Route.Length > 0 && all[i].Route != route)
+                if (!OwnRunData.Same(all[i], route))   // the Runs tab's own read keeps the same rule (T-2554)
                 {
                     _otherRouteCount++;
+                    if (AttemptOwners.IsOwn(all[i].RunnerId, own, previous)) OwnOtherRoute++;
                     continue;
                 }
 

@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 using ForestOverlay.Data;
 using ForestOverlay.Modules;
+using UnityEngine;
 using Xunit;
 
 namespace ForestOverlay.Tests
@@ -30,11 +31,11 @@ namespace ForestOverlay.Tests
 
         public void Dispose() { Directory.Delete(_root, true); }
 
-        private void Save(string id, float time, int day)
+        private void Save(string id, float time, int day, string route = "")
         {
             Assert.True(_store.Save(new Attempt
             {
-                AnchorLabel = OwnRunData.SegmentId(id), RunnerId = "r", Completed = true, Duration = time, Samples = { new RunSample { T = 0.1f } },
+                AnchorLabel = OwnRunData.SegmentId(id), RunnerId = "r", Completed = true, Duration = time, Samples = { new RunSample { T = 0.1f } }, Route = route,
                 RecordedUtc = new DateTime(2026, 12, day, 9, 0, 0, DateTimeKind.Utc)
             }));
         }
@@ -69,6 +70,132 @@ namespace ForestOverlay.Tests
             Assert.False(r.Failed(Ids[0]));
             Assert.Equal(101f, got[1].Best, 3);                      // the runs that read still count
             Assert.Equal(Ids[1] + ": 2 saved, 1 the runner's, 1 finished, best 101.000, 1 not read", info);
+        }
+
+        // T-2554: the list's own read leaves out another route's runs as the run timer does (decisions.md
+        // *Only the same route compares*), and says how many, so the page names it instead of NO RUN YET
+        [Fact]
+        public void RunsOfAnOlderRouteAreLeftOutAsTheTimerLeavesThemOut()
+        {
+            RunCategory now = new RunCategory { Id = Ids[2], Start = RunCategory.StartNewGame };
+            RunCategory before = new RunCategory { Id = Ids[2], Start = RunCategory.StartNewGame, EndEvent = "boss-dead" };
+            string route = NewGamePick.Timed(now).RouteFingerprint(), old = NewGamePick.Timed(before).RouteFingerprint();
+            Assert.NotEqual(route, old);                                   // a changed end is another route
+            Assert.Equal(OwnRunData.SegmentId(Ids[2]), NewGamePick.Timed(now).Id);
+            Save(Ids[2], 50f, 3, old);
+            Save(Ids[2], 120f, 4, route);
+            OwnRunsReader r = Reader(null);
+            r.CategoryOf = delegate(string id) { return id == Ids[2] ? now : null; };
+            string info = null;
+            r.Info = delegate(string line) { if (line.StartsWith(Ids[2] + ":")) info = line; };
+            for (int i = 0; i < Ids.Length; i++) Look(r);
+            OwnRunData got = Look(r)[2];
+            Assert.Equal(102f, got.Best, 3);                              // the 50 s run is the older route's
+            Assert.Equal(1, got.OlderRoute);
+            Assert.Equal(Ids[2] + ": 3 saved, 3 the runner's (1 on an older route), 2 finished, best 102.000", info);
+            Assert.Equal(0, Look(r)[0].OlderRoute);                        // a route not known leaves none out
+
+            // only the older route's runs: no best, and the count says why
+            RunCategory solo = new RunCategory { Id = "solo", Start = RunCategory.StartNewGame };
+            Save("solo", 70f, 5, old);
+            r.CategoryOf = delegate(string id) { return id == "solo" ? solo : id == Ids[2] ? now : null; };
+            OwnRunData s = null;
+            for (int i = 0; i < 10000 && (s == null || r.Loading); i++) { s = r.Get("solo"); r.Poll(); if (r.Loading) Thread.Sleep(2); }
+            s = r.Get("solo");
+            Assert.False(s.Any);
+            Assert.Equal(1, s.OlderRoute);
+            // an attempt from before routes were kept counts on any route (the timer's rule too)
+            Assert.True(OwnRunData.Same(new Attempt(), route));
+            Assert.False(OwnRunData.Same(new Attempt { Route = old }, route));
+            Assert.True(OwnRunData.Same(new Attempt { Route = old }, null));
+        }
+
+        // T-2555: a run saved the way the tool saves it (run mode's segment for the category: NewGamePick.Timed,
+        // SpotStart.Read; RunTimer.Arm records seg.Id and seg.RouteFingerprint()) is the best the list reads,
+        // for a new-game category and a run-spot one, so the two sides cannot drift apart again
+        [Fact]
+        public void ARunSavedAsTheToolSavesItIsTheBestTheListReads()
+        {
+            const string save = "BlNlclYxMAABAAAAGUxldmVsU2VyaWFsaXplcitTYXZlRW50cnk=";
+            SavestateFile f = new SavestateFile { Name = "Normal Cave", Difficulty = "Normal", Data = "NOCOMPRESSIONQUJDRA==", Resume = save };
+            Segment spot = new Segment { Id = "s-0123456789ab", Name = "Cave start" };
+            TriggerParser.Parse("event end-button", out spot.End);
+            Trigger cp; TriggerParser.Parse("item 57 >= +1", out cp); spot.Checkpoints.Add(cp);
+            string bundle = new SegmentBundle { Segment = spot, StartState = f.Write(), PluginVersion = "website" }.Write();
+            RunCategory spotCat = new RunCategory { Id = "cave", Name = "Cave%", Spot = "s-0123456789ab", StartHash = Segment.StateHash(save), EndEvent = "megan-to-machine" };
+            RunCategory ngCat = new RunCategory { Id = "anyng", Name = "Any%", Start = RunCategory.StartNewGame };
+            Assert.True(SpotStart.HasRunSpot(spotCat));
+            string keptPath = Path.Combine(_root, "kept.foseg");
+            File.WriteAllText(keptPath, bundle);
+
+            Segment spotSeg, ngSeg = NewGamePick.Timed(ngCat);
+            string why;
+            Assert.NotNull(SpotStart.Read(bundle, spotCat, out spotSeg, out why));
+            SaveAs(spotSeg, 300f, 6);
+            SaveAs(ngSeg, 400f, 7);
+
+            OwnRunsReader r = Reader(null);
+            r.CategoryOf = delegate(string id) { return id == spotCat.Id ? spotCat : id == ngCat.Id ? ngCat : null; };
+            r.KeptSpotPath = delegate(RunCategory c) { return keptPath; };
+            Assert.Equal(300f, ReadOne(r, spotCat.Id).Best, 3);
+            Assert.Equal(400f, ReadOne(r, ngCat.Id).Best, 3);
+            Assert.Equal(spotSeg.Id, OwnRunData.SegmentFor(spotCat));
+            Assert.Equal(ngSeg.Id, OwnRunData.SegmentFor(ngCat));
+            Assert.Equal(spotSeg.RouteFingerprint(), OwnRunData.RouteFor(spotCat, bundle));
+            Assert.Equal(ngSeg.RouteFingerprint(), OwnRunData.RouteFor(ngCat, null));
+
+            // the spot's checkpoints changed on the site (a new version): the saved run is the older one's
+            spot.Checkpoints.Clear();
+            File.WriteAllText(keptPath, new SegmentBundle { Segment = spot, StartState = f.Write(), PluginVersion = "website" }.Write());
+            r.Invalidate();
+            OwnRunData now = ReadOne(r, spotCat.Id);
+            Assert.False(now.Any);
+            Assert.Equal(1, now.OlderRoute);
+            // a practice run of the same website spot (its own end, no category start state) is never the category's
+            File.WriteAllText(keptPath, bundle);
+            Segment practice = new Segment { Id = spot.Id, Name = "Cave start" };
+            TriggerParser.Parse("event end-button", out practice.End);
+            SaveAs(practice, 200f, 8);
+            r.Invalidate();
+            Assert.Equal(300f, ReadOne(r, spotCat.Id).Best, 3);
+            Assert.Equal(1, ReadOne(r, spotCat.Id).OlderRoute);   // counted as another route's, never as the best
+            // no kept copy (never started in run mode on this install): none of the spot's runs is the category's
+            r.KeptSpotPath = delegate(RunCategory c) { return Path.Combine(_root, "none.foseg"); };
+            r.Invalidate();
+            OwnRunData none = ReadOne(r, spotCat.Id);
+            Assert.False(none.Any);
+            Assert.Equal(0, none.OlderRoute);
+            Assert.Equal(OwnRunData.NoRoute, r.RouteRead(spotCat.Id));
+        }
+
+        // As the tool saves a finished run: RunTimerModule arms RunTimer with the segment and its
+        // RouteFingerprint (ArmedRoute), the recorder labels the attempt with the segment's id.
+        private void SaveAs(Segment seg, float time, int day)
+        {
+            RunTimer timer = new RunTimer();
+            timer.Arm(seg, seg.RouteFingerprint(), Vector3.zero, null, 0, null);
+            timer.Recorder.ForceStart(Vector3.zero);
+            timer.Recorder.Tick(new Vector3(1f, 0f, 0f), 1f, time, null);
+            Attempt a = timer.Recorder.Finish();
+            Assert.NotNull(a);
+            Assert.Equal(seg.Id, a.AnchorLabel);
+            a.RunnerId = "r";
+            a.RecordedUtc = new DateTime(2026, 12, day, 9, 0, 0, DateTimeKind.Utc);
+            if (a.Samples.Count == 0) a.Samples.Add(new RunSample { T = 0.1f });
+            Assert.True(_store.Save(a));
+        }
+
+        private static OwnRunData ReadOne(OwnRunsReader r, string id)
+        {
+            OwnRunData d = r.Get(id);
+            for (int i = 0; i < 10000 && r.Loading; i++) { r.Poll(); if (r.Loading) Thread.Sleep(2); }
+            for (int i = 0; i < 100; i++)
+            {
+                d = r.Get(id);
+                if (!r.Loading) break;
+                for (int k = 0; k < 10000 && r.Loading; k++) { r.Poll(); if (r.Loading) Thread.Sleep(2); }
+            }
+            return r.Get(id);
         }
 
         [Fact]
