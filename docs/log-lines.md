@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-354 prefixes from 1921 log calls.
+354 prefixes from 1922 log calls.
 
 ## `ActionRecorder`
 
@@ -3127,6 +3127,7 @@ Written by LogStore.cs, SavestateModule.cs; info / warning.
 - info `Savestate after the load: <again>.`
 - info `Savestate after the load: <chopped>.`
 - info `Savestate after the load: <greebles> (<late> set as they spawned in the load).`
+- info `Savestate after the load: <logs> carried log(s) left out, the hands are the cutscene's.`
 - info `Savestate after the load: <note>.` (x2)
 - info `Savestate after the load: <placed>.`
 - info `Savestate after the load: <weatherNote>.`

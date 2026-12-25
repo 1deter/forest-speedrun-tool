@@ -31,7 +31,8 @@ namespace ForestOverlay.Data
         public const int FirstWorn = 2;
 
         /// The longest a restore's own equip is waited for (seconds from its start): its longest
-        /// path, ReEquip after a cutscene start, ends by about 2.6 s, EquipCaptured's retries by 2.5 s.
+        /// path, ReEquip after a cutscene start, ends by about 2.6 s, EquipCaptured's retries by 2.5 s. Lifting logs after
+        /// them counts anew at each of its own waits (SavestateBridge.LiftAgain).
         public const float EquipWaitMax = 5f;
 
         /// Does the replay's put-back still wait for a restore's own equip (T-1142)? While one runs

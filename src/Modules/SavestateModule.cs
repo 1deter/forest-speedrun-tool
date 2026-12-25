@@ -489,7 +489,11 @@ namespace ForestOverlay.Modules
             _loadAfter = null;
             if (after == null) return;
             try { after(error); }
-            catch (Exception ex) { Ctx.Log.LogWarning("Savestate: continuation failed: " + ex.Message); }
+            catch (Exception ex)
+            {
+                CarriedLogs.Disarm();
+                Ctx.Log.LogWarning("Savestate: continuation failed: " + ex.Message);
+            }
         }
 
         // ------------------------------------------------------------------
@@ -2445,8 +2449,13 @@ namespace ForestOverlay.Modules
             RestoreClock.Ended();
             // A cutscene capture's hands are the fast-forward's business.
             string pullOut = f.CutsceneAt < 0f ? f.Blueprint : "";
+            if (logs > 0 && f.CutsceneAt >= 0f)
+                Ctx.Log.LogInfo("Savestate after the load: " + logs + " carried log(s) left out, the hands are the cutscene's.");
+            // Once a replay's put-back has the hands, the logs are its watcher's, not this start's.
+            int handsSeq = _handsSeq;
+            Func<int> logsToLift = delegate { return handsSeq == _handsSeq ? logs : 0; };
             if (((f.Held != null && f.Held.Count > 0) || logs > 0) && f.CutsceneAt < 0f)
-                Ctx.Runner.StartCoroutine(Late(_bridge.RefreshHeld(f.Held ?? new List<int>(), logs, NameOfItem, OlderThanNewest(),
+                Ctx.Runner.StartCoroutine(Late(_bridge.RefreshHeld(f.Held ?? new List<int>(), logsToLift, NameOfItem, OlderThanNewest(),
                     delegate(string note)
                     {
                         Ctx.Log.LogInfo("Savestate after the load: " + note + ".");
