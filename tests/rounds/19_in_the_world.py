@@ -69,6 +69,7 @@ def freecam(r, on):
 def fly(r):
     """Freecam on until the step ends."""
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen")
+    r.undo("call " + at(r, "debugview", "_freeCam.End"), "wait 0.3")   # the menu's close leaves it on, and WATCH refuses then
     freecam(r, True)
 
 
