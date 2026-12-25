@@ -5,6 +5,7 @@ making a second copy without touching the install.
 """
 import importlib.util
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -139,7 +140,8 @@ class Make(Base):
         self.make()
         second = os.path.join(self.tmp, "second")
         put(second, ".git", "gitdir: elsewhere")
-        with self.assertRaisesRegex(C.CopyError, "already drives"):
+        frees = 'python "%s" off' % os.path.join(self.checkout, "scripts", "game-copy.py")
+        with self.assertRaisesRegex(C.CopyError, "already drives.*" + re.escape(frees)):
             C.use(self.dest, 5, checkout=second, checkouts=[self.checkout, second])
         os.remove(os.path.join(self.checkout, G.FILE))
         C.use(self.dest, 5, checkout=second, checkouts=[self.checkout, second])

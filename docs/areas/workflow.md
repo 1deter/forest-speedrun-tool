@@ -535,6 +535,7 @@ python scripts/loop.py begin                    # the assisted loop (skill work-
 python scripts/promote.py 0.24.N [--check|--notes] [--since 0.24.M]  # the author moves the stable channel (GitHub latest) to a release after checking its SHA-256s, writing the milestone changelog (T-0475, T-0610; only on their word; --since names the last stable release when no section is grouped yet)
 python scripts/thread-check.py [--merge|--upkeep]  # project mode (cloud.md *Before a thread says done*): what a thread owes before its pull request is ready; the merge thread's gates and upkeep read
 python scripts/audit.py [--file]                # the weekly cleanup's finder: dead paths / code / files (skill weekly-cleanup)
+python scripts/play-round.py 5 [--alone] [--list]   # a round of the 1.0 test plan by one command: a line per thing seen, the pictures on a sheet (T-2201; docs/bridge.md *The rounds*)
 python scripts/runner-file.py list | remove http://127.0.0.1:<port>  # the only way at %APPDATA%\ForestOverlay\runner.txt: addresses and "token set / empty", never a token (T-2200)
 python scripts/read-report.py <zip> [--full]  # a tester's report zip in ~50 lines: header, errors, slow ticks, perf, last actions
 python scripts/log-catalogue.py                 # after changing a log line: rewrites docs/log-lines.md (every prefix + meaning; --check in lint.py)
