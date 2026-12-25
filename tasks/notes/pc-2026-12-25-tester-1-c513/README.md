@@ -41,4 +41,4 @@ The round 1 report's "git status changed" is these notes, written meanwhile.
 
 ## The PC at the end
 
-Game closed, Steam running, locks free, game copy 2 freed. The main install was not touched: both files are v0.24.512's release files (md5 equal to the release's), BorderlessWindowed = true. No save of denis's changed. Nothing was sent outside the PC's own local sites.
+Game closed, Steam running, locks free, game copy 2 freed. The main install was not touched: both files are v0.24.512's release files (md5 equal to the release's), BorderlessWindowed = true, the saved size put back to 2560x1664 (the copy had left 1920x1080). No save of denis's changed. Nothing was sent outside the PC's own local sites.
