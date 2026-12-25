@@ -51,7 +51,7 @@ def grey(r, name):
     try:
         from PIL import Image
     except ImportError:
-        r.stop("Pillow is not installed: no picture can be measured")
+        return r.stop("Pillow is not installed: no picture can be measured")
     try:
         im = Image.open(r.folder / (name + ".png")).convert("L")
     except OSError as e:
