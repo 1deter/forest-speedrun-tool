@@ -72,7 +72,7 @@ namespace ForestOverlay.Tests
         {
             BlockScroll s = Keys(100f);
             s.LiftLoneRows = true;
-            s.Step(4);                                // group 0's last row (112) at the top, steps still follow
+            s.First = 4;                              // group 0's last row (112) at the top, steps still follow
             Assert.Equal(112f, s.Offset);
             int b = s.Stuck(0f);
             Assert.Equal(0, s.BandTag(b));
@@ -83,9 +83,23 @@ namespace ForestOverlay.Tests
             Assert.Equal(0f, s.Shift(0f));
             Assert.Equal(-1, s.Stuck(0f));
             s.LiftLoneRows = false;
-            s.Step(-1);
+            s.First = 4;
             Assert.Equal(-1, s.Stuck(0f));            // off: as before (T-0887)
             Assert.Equal(0f, s.Shift(0f));
+        }
+
+        // forest-ux on T-2559: in one column the lifted step drew what the step before drew (the band over
+        // the second last row, the last row under it), so a notch did nothing; the wheel goes past it
+        [Fact]
+        public void InOneColumnTheWheelPassesTheLiftedStep()
+        {
+            BlockScroll s = Keys(100f);
+            s.LiftLoneRows = true;
+            s.First = 3;                              // the band stuck over row 3, row 4 under it
+            Assert.True(s.Step(1));
+            Assert.Equal(5, s.First);                 // past 4 (the same rows lifted) to the next band
+            Assert.True(s.Step(-1));
+            Assert.Equal(3, s.First);                 // and back past it
         }
 
         [Fact]

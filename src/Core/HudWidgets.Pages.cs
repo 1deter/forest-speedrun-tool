@@ -104,7 +104,7 @@ namespace ForestOverlay.Core
                 x[n] = r.x * f; y[n] = r.y * f; w[n] = r.width * f; h[n] = r.height * f; n++;
             }
             Rect c = ColumnRect;
-            if (n < x.Length && c.width > 0f && c.height > 0f) { x[n] = c.x * f; y[n] = c.y * f; w[n] = c.width * f; h[n] = c.height * f; n++; }
+            if (n < x.Length && Time.frameCount - ColumnDrawnFrame <= 1 && c.width > 0f && c.height > 0f) { x[n] = c.x * f; y[n] = c.y * f; w[n] = c.width * f; h[n] = c.height * f; n++; }
             return n;
         }
 

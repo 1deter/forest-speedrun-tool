@@ -346,6 +346,13 @@ namespace ForestOverlay.Data
         {
             int was = Clamp(First);
             First = Clamp(was + rows);
+            // one column lifted shows what the step before showed (its band over the last row, T-2559):
+            // the wheel goes on past it, so no notch draws the same rows twice
+            if (rows != 0 && _colN == 1 && _colShift[0] > 0f)
+            {
+                int on = Clamp(First + (rows > 0 ? 1 : -1));
+                if (on != First) First = on;
+            }
             return First != was;
         }
 

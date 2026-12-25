@@ -777,6 +777,7 @@ namespace ForestOverlay
             if (widgets != null)
             {
                 widgets.ColumnRect = col;
+                widgets.ColumnDrawnFrame = Time.frameCount;
                 widgets.Draw(hud, blocked);
             }
         }
