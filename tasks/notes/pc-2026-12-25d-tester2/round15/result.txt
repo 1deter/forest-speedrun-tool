@@ -1,0 +1,51 @@
+round 15, Practice page: lists and empty states: 5 step(s)
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     1a   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   practice local at 1920x1080, then its mock: 4 of 13 shared texts in place, 1 only in the mock, 6 only on the page (practice-empty-1920.txt); since the mock: key hints are white at rest (T-0936); 'No spots yet' alone (T-1410) | picture practice-empty-1920, practice-empty-1920-mock
+FAIL     1c   practice local at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: ESC (10.6 px)']
+look     1d   practice local at 1024x768: even gaps, straight columns, nothing crowded | picture practice-empty-1024
+pass     1e   no spots, at the title screen: NEW SPOT HERE as drawn (red, green, blue, %) | want white at 35 %, there is no place to save | read [255, 255, 255, 35]
+pass     1f   no spots, at the title screen: upright lines on the page | want one | read [567]
+look     1g   no spots, at the title screen: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key | picture empty-screen
+pass     1h   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1i   practice local at 1920x1080, then its mock: 4 of 13 shared texts in place, 1 only in the mock, 6 only on the page (practice-empty-1920.txt); since the mock: key hints are white at rest (T-0936); 'No spots yet' alone (T-1410) | picture practice-empty-1920, practice-empty-1920-mock
+pass     1j   no spots, in a game: NEW SPOT HERE as drawn (red, green, blue, %) | want white | read [255, 255, 255, 100]
+pass     1k   no spots, in a game: upright lines on the page | want one | read [567]
+look     1l   no spots, in a game: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key | picture empty-game
+by hand  1m   the empty page: every key hint is white, gold only with the mouse on it, cap and word together
+pass     2a   nothing picked, F7's own method at the title screen, the menu closed: the notice | want NOT RESTARTED | read ['NOT RESTARTED']
+look     2b   the notice at the title screen says to pick a spot first | picture f7-screen
+pass     2c   the same at the title screen with the page open: the page's own line, notices | want Pick a spot first., none | read [['Pick a spot first.'], []]
+pass     2d   nothing picked, F7's own method in a game, the menu closed: the notice | want NOT RESTARTED | read ['NOT RESTARTED']
+look     2e   the notice in a game says to pick a spot first | picture f7-game
+pass     2f   the same in a game with the page open: the page's own line, notices | want Pick a spot first., none | read [['Pick a spot first.'], []]
+pass     3a   Timing and Online off: which of the words WORLD, RUN LINES, REPLAY stand on Views | want none, it has one page | read []
+look     3b   Views with one page: its rows moved up, no empty line where the words were | picture views-one
+pass     3c   a restart from checkpoint 2 that has no state: what is said | want Checkpoint 2: and why | read Checkpoint 2: no state captured.
+pass     4a   Timing off, a timed spot picked: TIMED, ATTEMPT, a time in the list | want none of them | read []
+pass     4b   the word TIMES there, beside EDIT (red, green, blue, %) | want darker than the picked EDIT | read [[255, 255, 255, 22], [255, 255, 255, 100]]
+pass     4c   RESTART with Timing off: what the timer says | want Timing is off | read Timing is off
+look     4d   after that RESTART: no clock, nothing half shown | picture restart-off
+by hand  4e   Settings > GENERAL, untick Timing; Practice with a timed spot, the mouse on the grey TIMES: 'Timing is off - Settings > GENERAL'
+NOT READ 5a   long names at both sizes | read stopped: `select e2e-r15-long`: no practice entry 'e2e-r15-long' (spots lists them)
+
+round 15 at v0.24.511: 15 pass, 1 FAIL, 9 look, 1 NOT READ, 2 by hand
+open     T-0936: 1c FAIL
+open     T-0989: 1c FAIL
+open     T-0826: 1c FAIL, this round never shows the online page's empty lines (round 17)
+open     T-1410: 1c FAIL
+open     T-0884: 1c FAIL
+open     T-0898: 1c FAIL, 5a NOT READ
+closes   T-0822 if the pictures of 2b, 2e are right
+closes   T-0829 if the pictures of 2b, 2e are right
+closes   T-0821 if the pictures of 4d are right and 4e is done by hand
+open     T-0985: 5a NOT READ
+open     T-0988: 5a NOT READ, this round never shows the online list's line (round 17)
+open     T-0942: 5a NOT READ
+open     T-0927: 5a NOT READ
+open     T-1049: 5a NOT READ, this round never shows the first-start box at 1024x768 (round 44)
+open     T-0307: 5a NOT READ, this round never shows an import: the page has no import view any more, close it as gone if no line of step 5 found the word
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round15-20261225-065809\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\adoring-herschel-564fe6\tests\e2e\reports\round15-20261225-065809\log.txt

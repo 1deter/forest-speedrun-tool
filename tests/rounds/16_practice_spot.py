@@ -5,7 +5,7 @@ import e2e
 NAME = "Practice page: one spot's TIMES and EDIT"
 FILES = "both"
 SITE = {}
-MANY, OTHER, PLAIN, GOLDS, BARE, GONE = ("e2e-r16-" + n for n in ("many", "other", "plain", "golds", "bare", "gone"))
+MANY, OTHER, PLAIN, GOLDS, BARE, GONE, DEEP = ("e2e-r16-" + n for n in ("many", "other", "plain", "golds", "bare", "gone", "deep"))
 SPLITS = ["Rope", "Water"]
 
 
@@ -23,6 +23,7 @@ def ready(r):
     if not p.files(r).in_list(r, MANY):
         checks = p.checkpoints(r, SPLITS, y, "Keycard")
         e2e.segments(r.context(), "".join(f.spot(s, f.X, y + 0.1, f.Z, more=checks) for s in (MANY, OTHER, GOLDS, GONE)) + f.spot(BARE, f.X, y + 0.1, f.Z)
+                     + f.spot(DEEP, f.X, y + 0.1, f.Z, more=p.checkpoints(r, ["Part %d" % i for i in range(1, 13)], y))
                      + "[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = 650.00 95.15 -693.00 270 0\n" % (PLAIN, PLAIN))
     return y
 
@@ -34,15 +35,15 @@ def two_pages(r):
         p.on_foot(r, MANY, 2)
     m.beside(r, "practice-times", ["SPLIT", "ATTEMPT", "CLEAR TIMES"], module="practice", scroll=None, then=lambda: p.turn(r, MANY))
     m.beside(r, "practice-edit", ["DUPLICATE", "TIMED"], module="practice", scroll="_editFrame.S", then=lambda: p.turn(r, MANY, p.EDIT))
-    # at 1024x768 EDIT is longer than its frame: scrolled down, then another spot
+    # twelve checkpoints: the right side of EDIT is longer than its frame at 1024x768. Scrolled down, then another spot
     r.window(*m.NARROW)
-    p.show(r, MANY, p.EDIT)
-    p.call(r, "_editFrame.S.Step", "99")
-    down = p.field(r, "_editFrame.S.First")
+    p.show(r, DEEP, p.EDIT)
+    p.call(r, "_editFrameB.S.Step", "99")
+    down = p.field(r, "_editFrameB.S.First")
     if int(down) == 0:
         r.stop("EDIT does not scroll at 1024x768, so nothing can be said about its place")
     p.turn(r, OTHER, p.EDIT)
-    r.read("EDIT scrolled to row %s, another spot picked: its first row" % down, "0", int(p.field(r, "_editFrame.S.First")), lambda v: v == 0)
+    r.read("EDIT scrolled to row %s, another spot picked: its first row" % down, "0", int(p.field(r, "_editFrameB.S.First")), lambda v: v == 0)
 
 
 def untimed(r):

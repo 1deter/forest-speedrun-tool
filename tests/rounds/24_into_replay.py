@@ -222,12 +222,10 @@ def cave(r):
     x.calm(r)
     g.run("capture e2e-r24-surface", timeout=100)
     mark = r.mark()
-    x.ask(r, CAVE)
-    if x.on(r):
-        x.leave(r)
-        r.stop("the cave was in at once: no wait to load a state in")
     at = x.here(r)
-    g.run("restore e2e-r24-surface", "wait 12", timeout=100, errors_ok=True)
+    line = "call %s %s." % (e2e.PLUGIN, g.mod("commandline"))   # typed, ENTER and the load in one go: the cave is in within two seconds
+    g.run(line + "TogglePanel", "wait 0.4", line + '_s.Type "watch %s"' % CAVE, "wait 0.4", line + "Enter false", "wait 0.1",
+          "restore e2e-r24-surface", "wait 12", timeout=100, errors_ok=True)
     r.read("a Quick load while the cave comes in: a replay on, in a cave, 'while the cave came in' in the log", "False, False, True",
            [x.on(r), doors.in_cave(r), any("while the cave came in" in l for l in x.ending(r, mark))], lambda v: v == [False, False, True])
     # restarted into the cave from the surface, WATCH while it still comes in and he waits for his first move (I-0495)

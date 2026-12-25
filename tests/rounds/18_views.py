@@ -198,7 +198,11 @@ def moving(r):
     p.calm(r)
     r.set(VIEWS, "_draw.ShowColliders", "true")
     r.undo("call " + path(r, "ClearHidden"))
-    found = [l for l in r.g.run("type CapsuleCollider 250 max=60")[0].lines if re.search(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|goose", l, re.I)]
+    for _ in range(9):   # right after a load no animal is there yet
+        found = [l for l in r.g.run("type CapsuleCollider 250 max=300")[0].lines if re.search(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose", l, re.I)]
+        if found:
+            break
+        r.g.run("wait 10")
     m = re.search(r"#-?\d+", found[0]) if found else None
     if not m:
         return r.stop("no cannibal or animal with a capsule within 250 m")
@@ -219,16 +223,26 @@ def black_boxes(r):
     p.calm(r)
     r.shared("14_cave_doors").walk_in(r)
     r.shared("14_cave_doors").through(r)
-    r.g.run("wait 4")
+    for _ in range(10):   # the boxes come with the cave's props, which stream in
+        r.g.run("wait 2")
+        boxes = r.g.run("inspect Cave_Blockers", errors_ok=True)[0]
+        if not boxes.error:
+            break
+    print("Cave_Blockers:", boxes.error or boxes.lines[:3])
     if get(r, "HiddenOn", "caveblockers") == "True":
         r.stop("the black boxes are hidden before the step")
     r.undo("call %s false" % path(r, "SetHidden", "caveblockers"))
     count = lambda: int(r.g.get(BOXES, "Hidden"))
+    r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 3")
+    r.read("on the cave's floor, Hide black boxes on: boxes hidden", "1 or more", count(), lambda v: v > 0)
+    r.g.run("call %s false" % path(r, "SetHidden", "caveblockers"), "wait 1")
     r.undo("call " + path(r, "EndNoclip") + ' "the step ended"', "wait 1")
     r.g.run("tab close", "call " + path(r, "ToggleNoclip"), "wait 0.5")
     floor = p.here(r)
     if abs(fly(r, 0, 14, 0)[1] - floor[1] - 14) > 0.5 or get(r, "NoclipOn") != "True":
         r.stop("he is not in flight 14 m above the cave's floor")
+    boxes = r.g.run("get static:TheForest.Utils.LocalPlayer IsInCaves", "inspect Cave_Blockers", errors_ok=True)
+    print("in flight:", boxes[0].lines[:1], boxes[1].error or boxes[1].lines[:1])
     r.shot("boxes")
     r.g.run("call %s true" % path(r, "SetHidden", "caveblockers"), "wait 3")
     r.read("in a cave, Hide black boxes on: boxes hidden", "1 or more", count(), lambda v: v > 0)
