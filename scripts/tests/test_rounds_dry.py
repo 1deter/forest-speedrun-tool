@@ -1,4 +1,4 @@
-"""Rounds 8 to 18 of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
+"""Rounds 8 to 19 of the test plan (tests/rounds) walked through line by line without a game: a yes-man answers the
 bridge, a stop is noted and the step goes on. It proves no verdict, only that no line falls over in Python and that every
 overlay member a round names stands in the source (a wrong name costs a tester a whole play).
 
@@ -253,7 +253,7 @@ class Dry(unittest.TestCase):
     def test_every_line(self):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
-        for number in [*range(8, 19), 24, 25, 26, 52]:
+        for number in [*range(8, 20), 24, 25, 26, 52]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -261,7 +261,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 19), 24, 25, 26]:
+        for number in [*range(8, 20), 24, 25, 26]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])

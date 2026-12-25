@@ -43,6 +43,9 @@ class Frame:
                     ground = cross(r.ink, r.clip)
                     over += [ground] if ground else []
                 elif r.kind in ("text", "field") and r.alpha > SEEN and r.text.strip():
+                    last = self._texts[-1][0] if self._texts else None
+                    if last and r.color == (0, 0, 0) and last.text == r.text and max(abs(last.ink[0] - r.ink[0]), abs(last.ink[1] - r.ink[1])) < 4:
+                        continue   # an outline: the same word in black, drawn before it a pixel off
                     part = cross(r.ink, cross(r.clip, (0, 0, self.w, self.h)))
                     for ground in over + over[::-1]:   # both ways: a stuck band and its ground cover a row between them
                         part = part and less(part, ground)

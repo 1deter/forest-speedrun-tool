@@ -37,6 +37,12 @@ class Measure(unittest.TestCase):
         self.assertEqual(M.overlaps(frame(a, a.replace("1\tone", "0.01\ttwo"), a)), [], "unseen, and the same text drawn twice")
         self.assertEqual(M.overlaps(frame(a, row("scrolled away", 10, 10, 50, clip=(500, 500, 50, 50)))), [])
 
+    def test_an_outlined_word_is_one_text(self):
+        word = row("CLICK", 10, 10, 50)
+        ring = [row("CLICK", 10 + x, 10 + y, 50).replace("\t1\t1\t1\t1\t", "\t0\t0\t0\t1\t") for x in (-1, 1) for y in (-1, 1)]
+        shown = frame(*ring, word, row("PLACE", 80, 10, 50))
+        self.assertEqual([r.text for r, _ in shown.texts()], ["CLICK", "PLACE"])
+
     def test_what_is_drawn_over_a_text_hides_it(self):
         band = [row("", 0, 10, 400, 21, kind="fill"), row("FEATURES", 10, 8, 90)]
         under = frame(row("Show the timer", 10, 8, 120), *band)

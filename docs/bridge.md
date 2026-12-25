@@ -510,7 +510,7 @@ what of the task no step shows). Read those and `sheet1.jpg`; every bridge call 
 beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
 the game is `scripts/tests/test_play_round.py`, and `test_rounds_dry.py` walks every
-line of rounds 8 to 18, 24 to 26 and 52 and looks up each overlay member they name; what can guard the feature
+line of rounds 8 to 19, 24 to 26 and 52 and looks up each overlay member they name; what can guard the feature
 for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file and the HUD profiles are copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
@@ -520,7 +520,7 @@ and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
 The tester reads *Playing a round* in `.claude/agents/forest-tester.md`.
 
-**A page measured** (rounds 15 to 18 and 53, by `tests/rounds/pages.py`; T-2553): `call static:ForestOverlay.Core.TextProbe Arm`, `wait 0.3`,
+**A page measured** (rounds 15 to 19 and 53, by `tests/rounds/pages.py`; T-2553): `call static:ForestOverlay.Core.TextProbe Arm`, `wait 0.3`,
 `call static:ForestOverlay.Core.TextProbe Save "<file.tsv>"` (Dev build) writes down one frame of the overlay: each text
 with its field, its letters, its clip, size and colour, each fill and frame, in screen pixels and in the order drawn (what an opaque fill covers later, or the menu, does not count); -1 = no whole frame came.
 `python scripts/page_measure.py <file.tsv> [<mock.tsv>]` lists what is cut, over each other, struck through by a line or

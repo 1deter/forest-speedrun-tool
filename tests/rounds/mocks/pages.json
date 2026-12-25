@@ -20,5 +20,8 @@
   "edithud-values": {"mock": "T-0712-edithud.html#values", "open": "", "tasks": ["T-0863"], "since": ""},
   "edithud-value": {"mock": "T-0712-edithud.html#value", "open": "", "tasks": ["T-0863"], "since": ""},
   "edithud-inputs": {"mock": "T-0712-edithud.html#inputs", "open": "", "tasks": ["T-0835"], "since": ""},
-  "edithud-profile": {"mock": "T-0712-edithud.html#profile", "open": "", "tasks": ["T-1404"], "since": ""}
+  "edithud-profile": {"mock": "T-0712-edithud.html#profile", "open": "", "tasks": ["T-1404"], "since": ""},
+  "modes-zone": {"mock": "T-0712-modes.html#z0", "open": "", "tasks": ["T-0783"], "since": "TURN names its keys too (T-0803); the zone's name is the test's own"},
+  "modes-freecam": {"mock": "T-0712-modes.html#fc", "open": "", "tasks": ["T-0783"], "since": "SPEED and PANEL are keys since the filter (T-1066)"},
+  "modes-replay": {"mock": "T-0712-modes.html#rp", "open": "", "tasks": ["T-0783"], "since": "the views are PLAYER and FREE CAM (T-1181); the bar hides itself (T-1601); the action beside the clock is the run's own"}
 }

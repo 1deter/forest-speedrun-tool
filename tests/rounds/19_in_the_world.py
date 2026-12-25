@@ -1,0 +1,368 @@
+"""Round 19 of the test plan (final-test-plan.md): the modes that take the view (zone editor, freecam, a replay), their
+keys and key rows, PAINT's page and the run lines at the feet. Played by scripts/play-round.py."""
+import re
+import threading
+import time
+
+import e2e
+
+NAME = "In the world: zones, freecam, paint, run lines"
+FILES = "both"
+SITE = {}
+SPOT, LINES = "e2e-r19-zones", "e2e-r19-lines"
+SPLITS = ["Rope", "Water"]
+CURSOR = "static:UnityEngine.Cursor"
+KEYS = {"H": "23", "T": "14", "O": "18", "K": "25", "W": "11", "Q": "10", "E": "12", "R": "13", "SHIFT": "2a", "ESC": "01"}   # scan codes
+TITLE = re.compile(r"^(FOREST OVERLAY|PRACTICE|DEV|BRIDGE|V?\d+\.\d+\.\d+\S*)\b", re.I)   # the tool's own line at the top stays
+BOTTOM, TOP = (0, 0.9, 1, 1), (0, 0, 1, 0.12)
+
+
+def lib(r):
+    return r.shared("replays")
+
+
+def pages(r):
+    return r.shared("pages")
+
+
+def at(r, module, field):
+    return "%s %s.%s" % (e2e.PLUGIN, r.g.mod(module), field)
+
+
+def get(r, module, field):
+    return r.g.get(e2e.PLUGIN, r.g.mod(module) + "." + field).strip('"')
+
+
+def ready(r):
+    f = r.load("08_first_move")
+    if not e2e.in_game(r.g):
+        e2e.load_slot(r.context(), e2e.SLOT)
+    if get(r, "debugview", "_freeCamOn") == "True":   # left on by a step that stopped
+        freecam(r, False)
+    y = lib(r).calm(r)
+    if not r.shared("files").in_list(r, SPOT):
+        e2e.segments(r.context(), f.spot(SPOT, f.X, y + 0.1, f.Z, more=r.shared("practice_page").checkpoints(r, SPLITS, y)))
+    r.g.run("release all", "tab close", "select " + SPOT, "wait 0.4")
+    return y
+
+
+def editor(r, target=3):
+    """The zone editor on, its view on a zone of the spot (3: the end)."""
+    r.undo('call %s "the step ended"' % at(r, "zoneeditor", "Leave"))
+    p = r.shared("practice_page")
+    r.g.run("call %s %s %d" % (at(r, "zoneeditor", "Enter"), p.handle(r, "_selected"), target), "wait 0.8")
+    if get(r, "zoneeditor", "_active") != "True":
+        r.stop("the zone editor did not open")
+
+
+def leave_editor(r):
+    r.g.run('call %s "the step goes on"' % at(r, "zoneeditor", "Leave"), "wait 0.5")
+
+
+def freecam(r, on):
+    if (get(r, "debugview", "_freeCamOn") == "True") != on:
+        r.g.run("call " + at(r, "debugview", "ToggleFreeCam"), "wait 0.6")
+    if (get(r, "debugview", "_freeCamOn") == "True") != on:
+        r.stop("the freecam is not %s: %s" % ("on" if on else "off", get(r, "debugview", "_status")))
+
+
+def fly(r):
+    """Freecam on until the step ends."""
+    r.undo("call static:ForestOverlay.Game.MenuClose IfOpen")
+    freecam(r, True)
+
+
+def paused_replay(r):
+    x = lib(r)
+    x.run_of(r, LINES, state=False)
+    x.watch(r, LINES)
+    r.g.run("wait 0.5", "call %s" % at(r, "practicerun", "TouchBar"), "wait 0.3")
+
+
+def words(frame):
+    return [t[0].text for t in frame.texts()]
+
+
+# --- step 3 ----------------------------------------------------------------------------------------------
+
+
+def key_rows(r):
+    m = pages(r)
+    ready(r)
+    row = {"zone": ("zoneeditor", "_row"), "freecam": ("debugview", "_fcRow"), "replay": ("practicerun", "_replayRow")}
+    on = {"zone": editor, "freecam": fly, "replay": paused_replay}
+    off = {"zone": leave_editor, "freecam": lambda r: freecam(r, False), "replay": lambda r: lib(r).leave(r)}
+    for mode in ("zone", "freecam", "replay"):
+        title = {}
+        on[mode](r)
+        for w, h in ((1920, 1080), (1440, 1080), (1024, 768)):
+            r.window(w, h)
+            if mode == "replay":
+                r.g.run("call %s" % at(r, "practicerun", "TouchBar"), "wait 0.3")
+            tag, here = "%s-%d" % (mode, w), "%s at %dx%d" % (mode, w, h)
+            shown = m.take(r, tag)
+            tiny = m.judge(r, tag, shown, here)
+            rows = get(r, *(row[mode][0], row[mode][1] + "._rows"))
+            r.read("%s: rows of keys" % here, "one" if w > 1024 else "one or two", rows, lambda v, w=w: v == "1" or (w == 1024 and v == "2"))
+            foot = [t[0] for t in shown.texts() if t[0].text.upper() == "DONE"]
+            title[w] = max((t[0].size for t in shown.texts() if t[0].ink[1] < h * 0.1 and not TITLE.match(t[0].text)), default=None)
+            behind = [f for f in shown.rows if foot and f.kind == "fill" and f.alpha > 0.1 and f.ink[2] > 300 and f.ink[3] > 12 and m.M.cross(f.ink, foot[0].ink)]
+            r.read("%s: DONE in the key row, grounds drawn behind the row" % here, "there, none", [len(foot), len(behind)], lambda v: v[0] >= 1 and v[1] == 0)
+            if w == 1920:
+                m.with_mock(r, "modes-" + mode, tag, shown, here, tiny)
+            else:
+                r.look("%s: the title at the top, the keys at the foot, nothing crowded or off the screen%s" % (here, tiny), tag)
+        if mode != "replay":   # a replay has no title
+            r.read("%s: the title's letters at 1920x1080, at 1440x1080" % mode, "the same px", [title[1920], title[1440]], lambda v: v[0] is not None and v[0] == v[1])
+        off[mode](r)
+
+
+def in_modes(r):
+    """The HUD goes while the zone editor or the freecam is on, and comes back."""
+    m = pages(r)
+    ready(r)
+    r.window(*m.BIG)
+    r.option("edit.timer.look", "Panel")
+    r.g.run("go " + SPOT, "wait 1")
+    before = {t for t in words(m.take(r, "hud", 1)) if not TITLE.match(t)}
+    if not before:
+        r.stop("there is no HUD on the screen to hide")
+    for mode, on, off in (("zone editor", editor, leave_editor), ("freecam", fly, lambda r: freecam(r, False))):
+        tag = "hud-in-" + mode.split()[0]
+        on(r)
+        r.read("%s on: texts of the HUD still on the screen" % mode, "none", sorted(before & set(words(m.take(r, tag)))), lambda v: v == [])
+        off(r)
+        r.read("%s off: texts of the HUD on the screen again" % mode, "some", sorted(before & set(words(m.take(r, tag + "-off", 1)))), lambda v: len(v) > 0)
+    r.look("the HUD, then the zone editor and the freecam without it", "hud", "hud-in-zone", "hud-in-freecam")
+
+
+# --- steps 4 and 5 ---------------------------------------------------------------------------------------
+
+
+def bind(r, name, key):
+    r.set("mainwindow", (r.shared("06_timer").binding(r, name) or "") + ".Entry.Value", key)
+
+
+def rebound(r):
+    m = pages(r)
+    ready(r)
+    r.window(*m.BIG)
+    for mode, on, off, name, key, word in (("zone editor", editor, leave_editor, "zone.grid", "H", "GRID"),
+                                           ("freecam", fly, lambda r: freecam(r, False), "fly.up", "T", "DOWN / UP"),
+                                           ("replay", paused_replay, lambda r: lib(r).leave(r), "replay.pause", "O", "PAUSE")):
+        tag = "caps-" + mode.split()[0]
+        on(r)
+        old = words(m.take(r, tag))
+        bind(r, name, key)
+        r.g.run("wait 0.4", *(["call %s" % at(r, "practicerun", "TouchBar"), "wait 0.3"] if mode == "replay" else []))
+        new = words(m.take(r, tag + "-new"))
+        caps = lambda shown: sum(1 for t in shown if key in re.split(r"[ /+]+", t))
+        r.read("%s, %s's key made %s: caps with %s in the key row before, now" % (mode, word, key, key), "one more now", [caps(old), caps(new)], lambda v: v[1] == v[0] + 1)
+        r.look("%s: the key row before and after" % mode, tag, tag + "-new", crop=BOTTOM)
+        off(r)
+    bind(r, "paint.paint", "K")
+    r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
+    m.typed(r, "open settings paint")
+    r.read("Settings > PAINT, Paint's key made K: caps K", "one", [t for t in words(m.take(r, "paint-cap")) if t == "K"], lambda v: v == ["K"])
+
+
+def dots(r):
+    m = pages(r)
+    y = ready(r)
+    paint = at(r, "paint", "")
+    r.undo("call %sClear" % paint)
+    if get(r, "paint", "Current.Count") != "0":
+        r.g.run("call %sClear" % paint, "wait 0.3")
+    r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
+    m.typed(r, "open settings paint")
+    clear = lambda shown: [t for t in words(shown) if t in ("CLEAR",) or "DOT" in t.upper()]
+    r.read("PAINT with no dots: the MARKS row", "No dots on the spot, no CLEAR", clear(m.take(r, "no-dots")), lambda v: len(v) == 1 and v[0].startswith("No dots"))
+    m.beside(r, "settings-paint", ["PAINT", "MARKS"], then=lambda: put(r, y))
+    r.read("with three dots: the MARKS row", "CLEAR, 3 DOTS", sorted(clear(m.take(r, "dots"))), lambda v: v == ["3 DOTS", "CLEAR"])
+    r.look("PAINT with no dots, then with three", "no-dots", "dots")
+    r.g.run("call %sClear" % paint, "wait 0.5")
+    r.read("cleared: the MARKS row", "No dots on the spot, no CLEAR", clear(m.take(r, "cleared")), lambda v: len(v) == 1 and v[0].startswith("No dots"))
+
+
+def put(r, y):
+    """Three dots on the spot, as a stroke of the paint key puts them."""
+    if get(r, "paint", "Current.Count") == "0":
+        now = at(r, "paint", "Current.")
+        r.g.run("call %sBeginStroke 0 0.1" % now, *["call %sAddPoint %.1f,%.2f,-693 0,1,0" % (now, 648 - i, y) for i in range(3)], "call %sEndStroke" % now, "wait 0.4")
+    if get(r, "paint", "Current.Count") != "3":
+        r.stop("the three dots are not on the spot")
+
+
+# --- step 6 ----------------------------------------------------------------------------------------------
+
+
+def at_the_feet(r):
+    x, f = lib(r), r.load("08_first_move")
+    y = ready(r)
+    r.window(1920, 1080)
+    r.option("views.thisrun.keepdone", "on")
+    r.option("views.thisrun.live", "on")
+    sid = LINES + "-crouch"
+    if not r.shared("files").in_list(r, sid):
+        e2e.segments(r.context(), f.spot(sid, f.X, y + 0.1, f.Z))
+    r.g.run("release all", "tab close", "select " + sid, "restart " + sid, "wait 0.5", "axis Vertical 1 2.4", "wait 0.9", "press Crouch 60", "wait 1.7", "release all", timeout=200)
+    if not x.running(r):
+        r.stop("the run did not start")
+    r.g.run("wait 0.3")
+    r.look("this run's line on the way: nothing of it at the height of the eyes", r.shot("line-live"))
+    r.g.run("tp %.2f %.2f %.2f 270" % (f.END, f.Y, f.Z), "wait 0.2")
+    r.until("the finish", lambda: f.card(r.g), 10)
+    r.g.run("call " + at(r, "runresults", "CloseResults"), "tab close", "tp 646 %.2f %.2f 180" % (y + 0.1, f.Z + 7), "wait 1.5")
+    r.read("how far under the recorded middle of the body a line is drawn (0.12 m over the feet)", "2.23 m", float(get(r, "practicerun", "_lines.LineDrop")), lambda v: abs(v - 2.23) < 0.01)
+    r.look("the finished run's line from the side: just over the ground all the way, also where he crouched in the middle", r.shot("line-side"))
+    r.by_hand("a timed run over stairs, down a rope and through water (free timer or any spot), then its line: at the feet everywhere, on the water where he swam")
+
+
+# --- alone -----------------------------------------------------------------------------------------------
+
+
+def menu(r):
+    """The game's own Esc menu: "open", "closed", "" when nothing came back."""
+    said = "".join(r.g.run(lib(r).OPENED)[0].lines)
+    return "open" if "True" in said else "closed" if "False" in said else ""
+
+
+def press(r, key, hold=0.05):
+    r.real("key", 0, KEYS[key], hold)
+    r.g.run("wait 0.4")
+
+
+def real_zone(r):
+    x, m = lib(r), pages(r)
+    ready(r)
+    r.window(*m.BIG)
+    r.g.run("call %s Inventory.TogglePauseMenu" % x.ME, "wait 1")
+    if not x.paused_menu(r):
+        r.stop("the game's own menu did not open")
+    r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
+    editor(r)
+    r.read("the zone editor opened over the game's menu: that menu", "closed", menu(r), lambda v: v == "closed")
+    r.look("the zone editor: the world only, its title and its keys, no HUD", r.shot("zone"))
+    z = lambda field: get(r, "zoneeditor", field)
+    turned = [z("_gridYaw")]
+    r.real("wheel", 0, 1, 120, 0.1)
+    r.g.run("wait 0.4")
+    turned.append(z("_gridYaw"))
+    press(r, "R")
+    turned.append(z("_gridYaw"))
+    hold = threading.Thread(target=lambda: r.real("key", 0, KEYS["SHIFT"], 3))
+    hold.start()
+    time.sleep(1)
+    press(r, "R")
+    held = hold.is_alive()
+    hold.join()
+    if not held:
+        r.stop("SHIFT was up before R was pressed")
+    turned.append(z("_gridYaw"))
+    r.read("one notch up, R, SHIFT + R: the grid's turn after each, degrees", "0, 15, 30, 15", [float(v) for v in turned], lambda v: v == [0, 15, 30, 15])
+    if z("_hit") != "True":
+        r.stop("the view is not on the ground, a click would place nothing")
+    corners = []
+    for button in ("left", "left", "right"):
+        r.real("click", 0, 960, 540, button)
+        r.g.run("wait 0.4")
+        corners.append(z("_clicks"))
+    r.read("two left clicks, a right click: corners set after each", "1, 2, 1", corners, lambda v: v == ["1", "2", "1"])
+    high = lambda: float(e2e.parse_vec(r.g.get(e2e.PLUGIN, r.g.mod("zoneeditor") + "._cam.Camera.transform.position"))[1])
+    a = high()
+    press(r, "E", 0.6)
+    b = high()
+    press(r, "Q", 0.6)
+    r.read("E held, then Q: metres the view went", "up, down", [round(b - a, 1), round(high() - b, 1)], lambda v: v[0] > 0.3 and v[1] < -0.3)
+    r.read("the key row names", "SCROLL / R / SHIFT + R, Q and E, RIGHT CLICK or RMB", sorted({t.upper() for t in words(m.take(r, "zone-row"))}),
+           lambda v: all(any(re.search(w, t) for t in v) for w in (r"^SCROLL", r"\bR\b", r"\bSHIFT\b", r"\bQ\b", r"\bE\b", r"RIGHT CLICK|RMB|RIGHT MOUSE")))
+    press(r, "ESC")
+    time.sleep(1)
+    r.read("ESC: the zone editor, the game's menu", "off, closed", [z("_active"), menu(r)], lambda v: v == ["False", "closed"])
+
+
+def cursor(r):
+    return [r.g.get(CURSOR, "visible"), r.g.get(CURSOR, "lockState")]
+
+
+def real_freecam(r):
+    x = lib(r)
+    ready(r)
+    was = cursor(r)
+    fly(r)
+    press(r, "ESC")
+    time.sleep(1)
+    r.read("in play, freecam left by ESC: freecam, the game's menu, the mouse as before it", "off, closed, True",
+           [get(r, "debugview", "_freeCamOn"), menu(r), cursor(r) == was], lambda v: v == ["False", "closed", True])
+    r.read("then: metres walked in half a second", "above 0.3", x.free(r), lambda v: v > 0.3)
+    r.restart_game()
+    was = cursor(r)
+    if was[0] != "True":
+        r.stop("the mouse is not shown at the title screen before the freecam")
+    for how in ("ESC", "the window"):
+        fly(r)
+        if how == "ESC":
+            press(r, "ESC")
+        else:
+            r.shared("pages").typed(r, "open views")
+            freecam(r, False)
+            r.g.run("call static:ForestOverlay.Game.MenuClose IfOpen", "tab close")
+        r.g.run("wait 1")
+        r.read("at the title screen, freecam left by %s: freecam, the mouse (shown, how it is held)" % how, "off, as before: %s" % was, [get(r, "debugview", "_freeCamOn"), cursor(r)],
+               lambda v: v == ["False", was])
+        r.look("the title screen after it", r.shot("title-" + how.split()[-1].lower()))
+    r.by_hand("the title screen as it is now: OPTIONS opens with a click, and its BACK")
+
+
+def real_keys(r):
+    """The rebound keys pressed in their modes, a click on a cap of the PAINT page."""
+    x, m = lib(r), pages(r)
+    ready(r)
+    r.window(*m.BIG)
+    for name, key in (("zone.grid", "H"), ("fly.up", "T"), ("replay.pause", "O"), ("paint.paint", "K")):
+        bind(r, name, key)
+    editor(r)
+    was = get(r, "zoneeditor", "_grid")
+    press(r, "H")
+    r.read("zone editor, GRID on H, H pressed: the grid's step before, now", "another", [was, get(r, "zoneeditor", "_grid")], lambda v: v[0] != v[1])
+    leave_editor(r)
+    fly(r)
+    high = lambda: float(e2e.parse_vec(r.g.get(e2e.PLUGIN, r.g.mod("debugview") + "._freeCam.Camera.transform.position"))[1])
+    a = high()
+    press(r, "T", 0.6)
+    r.read("freecam, UP on T, T held: metres up", "above 0.3", round(high() - a, 1), lambda v: v > 0.3)
+    freecam(r, False)
+    paused_replay(r)
+    was = get(r, "practicerun", "_clock.Paused")
+    press(r, "O")
+    r.read("replay, PAUSE on O, O pressed: paused before, now", "the other", [was, get(r, "practicerun", "_clock.Paused")], lambda v: v[0] != v[1])
+    x.leave(r)
+    r.g.run("release all", "tab close", "select " + SPOT, "go " + SPOT, "wait 1")
+    r.undo("call " + at(r, "paint", "Clear"))
+    n = int(get(r, "paint", "Current.Count"))
+    r.real("move", 0, 20, 0, 30, 0.02)   # he looks at the ground before him
+    press(r, "K", 0.4)
+    r.read("in play, Paint on K, K held: dots more", "1 or more", int(get(r, "paint", "Current.Count")) - n, lambda v: v > 0)
+    r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
+    m.typed(r, "open settings paint")
+    cap = [t[0].ink for t in m.take(r, "cap").texts() if t[0].text == "K"]
+    if not cap:
+        return r.stop("the cap of Paint's key was not found on the page")
+    r.real("click", 0, int(cap[0][0] + cap[0][2] / 2), int(cap[0][1] + cap[0][3] / 2))
+    r.g.run("wait 0.4")
+    r.read("a real click on that cap: the Settings page", "KEYS", "KEYS" if get(r, "settings", "_page") == "0" else "page " + get(r, "settings", "_page"), lambda v: v == "KEYS")
+    r.look("KEYS at the row of Paint, lit", r.shot("keys-at-paint"))
+
+
+LEFT = {}
+
+STEPS = [
+    ("1h", "the HUD in the zone editor and in freecam", ["T-0810"], in_modes, False),
+    ("3", "key rows at three sizes", ["T-0783", "T-0902", "T-0923", "T-0803"], key_rows, False),
+    ("4", "one key of each group rebound", ["T-0776"], rebound, False),
+    ("5", "PAINT with no dots and with some", ["T-1009"], dots, False),
+    ("6", "run lines at the feet", ["T-1149"], at_the_feet, False),
+    ("1", "the zone editor by real mouse and keys", ["T-0523", "T-0803", "T-0809", "T-0810"], real_zone, True),
+    ("2", "freecam left by ESC and from the window", ["T-0817", "T-1293"], real_freecam, True),
+    ("4r", "the rebound keys pressed, a cap clicked", ["T-0776"], real_keys, True),
+]
