@@ -2,6 +2,7 @@
 scripts/play-round.py. T-1588.md 21, 23, 24, 26, 28 and 31, T-2296.md 1 to 4 and 7 and T-2151.md 1 to 9 have passed; here is
 what was left, and one plain fire beside it."""
 import re
+import time
 
 import e2e
 
@@ -217,6 +218,9 @@ def cold(r):
     def out_fire(r):
         b.must(r, "Fire", *A)
         b.light(r, *A)
+        g.run("wait 1")
+        if b.lit(r, *A) != "True":
+            r.stop("the fire never burnt")
         put_on(r, A)
         g.run("wait 1")
         b.call(r, "Fire2", *A, "Off")
@@ -235,6 +239,7 @@ def cold(r):
     now = foods(r, A)
     r.read("a fire that is out, a minute later: the piece as it was; after RESTART: how many, its state", "1 and the state it had at the capture", [len(now)] + [f[1] for f in now[:1]] if first else None, lambda v: v == [1, first[0][1]])
     print("before the RESTART:", before)
+    r.by_hand("T-2296.md 12's rest: a cooked piece on a fire that is out does not burn; light the fire, wait, RESTART: raw again, not cooked at once")
     g.run("wait 30")
     r.read("30 s on, still out: its state", "the same still", foods(r, A)[0][1] if first and foods(r, A) else None, lambda v: v == first[0][1])
 
@@ -255,6 +260,7 @@ def rack(r):
     again(r, sid)
     now = foods(r, B)
     r.read("food on a drying rack 20 s later, RESTART: how many, its state", "as at the capture: %s" % was, [len(now)] + [f[1] for f in now[:1]] if was else None, lambda v: v == [len(was), was[0][1]])
+    r.by_hand("T-2296.md 5's and 9's rest: start states with a cooked and a burnt piece, RESTART after a change (look, age, `stats|cooked` before and after); RESTART after the rack's food was done")
     r.look("it hangs on the rack", *[r.shot("rack-back") for _ in [g.run(*b.look_at(*B, back=3))]])
 
 
@@ -310,14 +316,15 @@ def effigy(r):
     h = there()[0]
     age = lambda: s.number(g.run("get %s enableEffigy.timer._startTime" % h)[0])
     now = lambda: s.number(g.run(NOW)[0])
-    began, first = age(), now()
+    clock, began, first = time.time(), age(), now()
     g.run(home(r))
     mark = s.show(r, "e2e-r33-bare")
     g.run("wait 100", timeout=200)
     s.over(r, mark)
     ended, last = age(), now()
+    outside = time.time() - clock - 100
     print("the effigy's start and the game's time, before and after:", began, first, ended, last)
-    r.read("a replay of 100 s: how much older the lit effigy grew in it by its own timer, s", "under 15", round((last - ended) - (first - began), 1) if None not in (began, first, ended, last) else None, lambda v: -5 < v < 15)
+    r.read("a replay of 100 s: how much older the lit effigy grew in it by its own timer, s", "%.0f at the most, what passed outside the 100 s" % outside, round((last - ended) - (first - began), 1) if None not in (began, first, ended, last) else None, lambda v: -1 <= v <= outside + 1)
     r.read("after it: does it burn on", "True", g.get(h, "enableEffigy.lightBool"), lambda v: v == "True")
     r.by_hand("the same effigy left alone: it burns out about 600 s after it was built, the replay's time not counted")
 
@@ -333,4 +340,4 @@ STEPS = [
     ("2p", "a pot of stew", ["T-2296"], pot, False),
     ("3", "an own lit effigy under a replay of 100 s", ["T-2151"], effigy, False),
 ]
-LEFT = {"T-1630": "a raft broken with its fire: by hand", "T-1890": "what the reading costs beside ten lit fires: round 37", "T-2296": "the pot: by hand", "T-2151": "a full 600 s effigy: by hand"}
+LEFT = {"T-1630": "a raft broken with its fire: by hand", "T-1890": "what the reading costs beside ten lit fires: round 37's step 4", "T-2296": "the pot; cooked and burnt starts and the count of cooked meals (5), a rack's food that is done (9), a cooked piece on a fire that is out (12): by hand", "T-2151": "a full 600 s effigy: by hand"}

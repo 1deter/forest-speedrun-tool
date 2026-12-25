@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import threading
+import types
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -47,11 +48,12 @@ class Boards(unittest.TestCase):
     def test_a_board_from_the_round_everything_else_from_the_site(self):
         class Behind(BaseHTTPRequestHandler):
             def do_GET(self):
-                ok = self.path.startswith("/there")
+                ok = self.path.startswith("/there") or self.path == "/api/spots.txt"
+                body = b"forest-spots 1\n" if self.path == "/api/spots.txt" else b"site" if ok else b"none"
                 self.send_response(200 if ok else 404)
-                self.send_header("Content-Length", "4")
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
-                self.wfile.write(b"site" if ok else b"none")
+                self.wfile.write(body)
 
             def log_message(self, *a):
                 pass
@@ -64,7 +66,7 @@ class Boards(unittest.TestCase):
             servers.append(s)
             return "http://127.0.0.1:%d" % s.server_address[1]
         asked = []
-        url = serve(type("Front", (R.Before,), {"site": serve(Behind), "boards": BOARDS, "spots": {"s-1": "ForestOverlay segment 1"}, "online": {"s-1": "zz one"}, "asked": asked}))
+        url = serve(type("Front", (R.Before,), {"site": serve(Behind), "boards": BOARDS, "spots": {"s-1": "ForestOverlay segment 1"}, "online": {"s-1": "zz one"}, "asked": asked, "owner": types.SimpleNamespace(slow=0, down=False, times={}, runs={})}))
 
         def get(path):
             try:

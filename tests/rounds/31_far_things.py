@@ -85,6 +85,8 @@ def taken(r):
     g.run(at((f.X, y, f.Z)), "wait 4")
     key = tuple(round(v / 0.3) for v in place)
     before = spots(r, "PickUp", 40)
+    if not before:
+        return r.stop("nothing else to pick up lies within 40 m, so nothing says that the list can be read")
     if key in before:
         return r.stop("the stick was not taken")
     print("pickups within 40 m before WATCH:", len(before))
@@ -99,9 +101,10 @@ def taken(r):
         s.over(r, mark)
         g.run("wait 15")
         after = spots(r, "PickUp", 40)
-        r.read("%s, 15 s later: is the taken stick back; pickups of before that are missing" % way, "False, 0", [key in after, len(set(before) - set(after))], lambda v: v == [False, 0])
+        r.read("%s, 15 s later: is the taken stick back; pickups of before that are missing" % way, "False, 0", [key in after, len(set(before) - set(after))] if after else None, lambda v: v == [False, 0])
     g.run(at((f.X - 110, y, f.Z)), "wait 5", at((f.X, y, f.Z)), "wait 6")
-    r.read("walked 110 m off and back: is the taken stick back", "False", key in spots(r, "PickUp", 40), lambda v: v is False)
+    after = spots(r, "PickUp", 40)
+    r.read("walked 110 m off and back: is the taken stick back", "False", key in after if after else None, lambda v: v is False)
 
 
 # --- what he stands on -------------------------------------------------------------------------------------

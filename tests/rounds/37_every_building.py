@@ -2,6 +2,7 @@
 every blueprint (scripts/all-blueprints.py) has passed; here are the kinds it could not build, what else T-1588.md still
 wants (8, 11, 14, 16, 22 is round 33's), and with --alone the frames beside a base."""
 import argparse
+import re
 
 import e2e
 
@@ -12,6 +13,7 @@ BIG = "e2e-r37-big"
 KINDS = ("LogCabin", "Tower", "Church", "Fire")
 PLOTS = ((636.0, -712.0), (660.0, -712.0), (612.0, -712.0), (636.0, -735.0))
 UNBUILT = ("DryingRack", "FloorHole", "PlatformBridge", "WallDefensiveReinforcement")
+SPENT = "call static:ForestOverlay.Game.SceneWatch Spent"
 PC = "static:ForestOverlay.Game.BuildProbe"
 
 
@@ -74,7 +76,7 @@ def big(r):
         g.run("wait 2")
         b.seen("lit", *PLOTS[3], 6)(r, out)
     out = s.film(r, BIG, [(1.5, fires, None), (0, ("wait 0.5",), "end")], state={"hands": True})
-    if out["wrong"] or not out["lit"]:
+    if out["wrong"] or not out["lit"] or not b.did(r, "unlit", "lit", "light a fire built in a run, WATCH: flames and light on it, its logs once"):
         r.stop("not all of it was put up and lit: %s" % (out["wrong"] or "the fire"))
     files = sorted(x.files(r).runs(BIG), key=lambda p: p.stat().st_size)
     if not files:
@@ -93,7 +95,7 @@ def big(r):
         took[on] = s.stutter("\n".join(g.run(s.SPIKES)[0].lines))
         x.leave(r)
         g.run("wait 2")
-    print("the longest frame at WATCH, ms, buildings off and on:", took)
+    r.read("WATCH's longest frame, ms: buildings off, on", "each under 300 (round 32)", [took["false"], took["true"]] if None not in took.values() else None, lambda v: max(v) < 300)
     mark = s.show(r, BIG)
     b.same(r, out, ("unlit", "lit"), "a fire built and lit in the run")
     s.beside(r, out, ("unlit", "lit"), "the flames and the light stand on the fire, its logs once")
@@ -117,11 +119,37 @@ def bones(r):
         r.by_hand("five stones could not be dropped by a call: drop five, stay within 10 m of them through a whole WATCH and after it: all five are still there")
         return
     mark = s.show(r, BIG)
-    g.run("set %s._clock.Speed 4" % s.runner(r), "call %s._clock.TogglePause" % s.runner(r), "wait 15", "set %s._clock.Speed 1" % s.runner(r), errors_ok=True)
+    speed = "set %s._clock.SpeedIndex" % s.runner(r)
+    r.undo(speed + " 3")
+    g.run(speed + " 4", "call %s._clock.TogglePause" % s.runner(r))
+    r.until("the replay's end, at twice the speed", lambda: x.get(r, "_clock.AtEnd") == "True", 200)
+    g.run(speed + " 3")
     s.over(r, mark)
     g.run("wait 1")
     left = {h for h, _ in s.nearest(r, "PickUp", 20)}
     r.read("the five loose stones, after the replay", "5", len([h for h in mine if h in left]), lambda v: v >= 5)
+
+
+def ten_fires(r):
+    """T-1890 step 32 (T-1588.md): what the recorder's reading costs as it first meets ten fires, unlit, then lit."""
+    s, b, g = side(r), built(r), r.g
+    spots = [(600.0 + 9 * (i % 5), -712.0 - 9 * (i // 5)) for i in range(10)]
+    worst = {}
+    for lit in (False, True):
+        b.clean(r)
+        for at in spots:
+            b.must(r, "Fire", *at)
+            if lit and not (b.light(r, *at) and b.lit(r, *at) == "True"):
+                return r.stop("a fire would not be lit")
+
+        def met(r, out):
+            g.run("tp 760 100 -600 0", "wait 3", SPENT, b.ALL.probe("Stand", 618, -705, 180), "wait 6")
+            out["spent"] = b.said(g.run(SPENT)[0])
+        out = s.film(r, "e2e-r37-fires-" + ("lit" if lit else "out"), [(1.5, met, None)])
+        m = re.search(r"(\d+) buildings.* worst ([\d.]+) ms", out["spent"])
+        print("lit" if lit else "unlit", out["spent"])
+        worst[lit] = float(m.group(2)) if m and int(m.group(1)) >= 10 else None
+    r.read("the recorder's worst reading as it meets ten fires, ms: unlit, lit", "0.5 more at the most with them lit", [worst[False], worst[True]] if None not in worst.values() else None, lambda v: v[1] - v[0] <= 0.5)
 
 
 def base(r):
@@ -139,5 +167,6 @@ STEPS = [
     ("2", "a lit fire, the run's file", ["T-1588"], big, False),
     ("2b", "five loose stones", ["T-1588"], bones, False),
     ("3", "frames beside a base", ["T-1588"], base, True),
+    ("4", "ten lit fires met by the recorder", ["T-1890"], ten_fires, True),
 ]
-LEFT = {"T-1588": "8 beside round 33's; 22 is round 33's step 2; on water: round 38's raft"}
+LEFT = {"T-1588": "8 beside round 33's; 22 is round 33's step 1p; on water: round 38's raft"}

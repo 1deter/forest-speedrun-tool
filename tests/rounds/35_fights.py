@@ -108,7 +108,7 @@ def fight(r):
     r.read("the replay's line: copies made, kinds, any not shown", "1 or more, 1 or more, none", [int(m.group(1)), int(m.group(3)), "Not shown" in m.group(4)] if m else None, lambda v: v[0] >= 1 and v[1] >= 1 and v[2] is False)
     s.beside(r, out, names[:3], "the same enemies at the same places in the same moves, the right hair, clothes and parts on each; the clean ones clean", crop=None)
     s.beside(r, out, names[3:], "from the hit on the one that was hit is bloody, the others clean", crop=None)
-    worst, moved = {}, {}
+    worst, moved, empty = {}, {}, 0
     for name, way in out.get("ways", {}).items():
         off = []
         for t, at in way:
@@ -116,10 +116,15 @@ def fight(r):
             near = [e2e.dist((p[0], 0, p[2]), (at[0], 0, at[2])) for _, p in bodies(r, live=False)]
             if near:
                 off.append(min(near))
+            else:
+                empty += 1
         if off:
             worst[name] = round(max(off), 2)
             moved[name] = round(e2e.dist(way[0][1], way[-1][1]), 1)
     print("the followed one moved, metres:", moved)
+    r.read("frames after a freeze in which the replay shows no copy at all", "0", empty if any(out.get("ways", {}).values()) else None, lambda v: v == 0)
+    if moved and max(moved.values()) < 1:
+        r.by_hand("no enemy that was followed moved 1 m after a freeze, so the next line says little (T-1278): a fight in a run with a freeze as one runs at you, WATCH: its copy does not run ahead")
     r.read("in the frames after each freeze: the copy from where the live one was, metres (it moved %s)" % ", ".join(str(v) for v in moved.values()), "%.2f at the most" % OFF,
            list(worst.values()) or None, lambda v: max(v) <= OFF)
     s.over(r, mark)
@@ -137,15 +142,19 @@ def long(r):
 
     def begin(r, out):
         awake(r)
+        had = len(bodies(r))
         for i in range(4):
             call(r, "male", 5 + i)
             r.g.run("wait 1")
+        out["came"] = len(bodies(r)) - had
         angry(r)
 
     def on(r, out):
         angry(r)
     out = s.film(r, LONG, [(1.5, begin, None)] + [(t, on, None) for t in range(12, 66, 6)] + [(68, on, "at-68"), (76, on, "at-76"), (84, on, "at-84"), (90, ("wait 0.5",), "end")], state={"hands": True})
     r.cheats(NoEnemies=True)
+    if out.get("came", 0) < 1:
+        r.stop("no cannibal came when called, so there was no fight")
     line = [l for l in out["said"] if "Replay actors: the run recorded" in l]
     r.read("a fight of 90 s: was the record full", "not full", ("full at" in line[-1] and "full" or "not full") if line else None, lambda v: v == "not full")
     mark = s.show(r, LONG)
@@ -204,8 +213,14 @@ def own(r):
     r.shot("own-before")
     mark = r.mark()
     victim = side(r).nearest(r, "EnemyHealth", 45)
-    g.run("call %s EnemyHealth.Hit 5000" % victim[0][0], errors_ok=True)   # one is dying as WATCH begins
-    s.show(r, FIGHT)
+    if not victim:
+        return r.stop("no live cannibal within 45 m to kill")
+    x.ends_with_step(r)
+    # One is dying as WATCH begins: the blow and the WATCH key's own call in one go, the spot is still the chosen one.
+    g.run("call %s EnemyHealth.Hit 5000" % victim[0][0], "wait 0.3", "call %s.ToggleReplayCamera" % s.runner(r))
+    r.until("the replay", lambda: x.on(r), 60)
+    if x.get(r, "_clock.Paused") != "True":
+        g.run("call %s._clock.TogglePause" % s.runner(r), "wait 0.3")
     g.run("wait 1")
     a = dict(bodies(r, hidden=True))
     health = g.get("player", "PlayerStats.Health")

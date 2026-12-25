@@ -158,7 +158,8 @@ def sleep(r):
     mark = s.show(r, SLEEP)
     filmed(r, out, ("evening", "sleep-1", "sleep-2", "awake"), "a sleep: the black screen as in the run, then the run's hour of day")
     s.over(r, mark)
-    r.read("after it: the watcher's own hour goes on by itself, degrees", "a number", s.number(g.run("get %s Instance.TimeOfDay" % s.ATMOSPHERE)[0]), lambda v: 0 <= v <= 360)
+    own = [s.number(b) for b in g.run("get %s Instance.TimeOfDay" % s.ATMOSPHERE, "wait 10", "get %s Instance.TimeOfDay" % s.ATMOSPHERE)[::2]]
+    r.read("after it: the watcher's own hour goes on, degrees, 10 s apart", "two that differ", own if None not in own else None, lambda v: v[0] != v[1])
 
 
 # --- step 3: caves -------------------------------------------------------------------------------------------------------

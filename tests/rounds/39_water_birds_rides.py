@@ -1,6 +1,7 @@
 """Round 39 of the test plan (final-test-plan.md): fish, birds, rides and the watcher's own water and breath. Played by
 scripts/play-round.py. T-2331.md 1 to 4 and 10 and T-2150.md 3, 4 and 6 have passed; a raft that is rowed is round 38's."""
 import re
+import time
 
 import e2e
 
@@ -13,6 +14,7 @@ FISH, SEA, BIRDS, SLED, GLIDE, DRY, WET = ("e2e-r39-" + n for n in ("fish", "sha
 DIVE = ("tp 330 33 1405 0", "hold Crouch 2", "wait 1.6")
 WEATHER = "static:TheForest.Utils.Scene WeatherSystem"
 PLOT = (636.0, -711.0)
+WINGS = (("birds", r"lb_|bird|crow|sparrow|gull"), ("geese", r"goose|geese"))
 
 
 def lib(r):
@@ -56,7 +58,7 @@ def at_place(at, name, looks=3, gap=9, pitch=25):
 
 
 def animals(r, sid, acts, kinds, what):
-    """A film among animals: `kinds` = the word one of the copies must hold; the pictures side by side."""
+    """A film among animals: `kinds` = (their name, the word one of the copies must hold), each looked for by itself."""
     s = side(r)
     out = s.film(r, sid, [(1.5 if i == 0 else 0, a, None) for i, a in enumerate(acts)] + [(0, ("wait 0.5",), "end")], state={"hands": True})
     actors = s.recorded(out, "actors")
@@ -69,20 +71,21 @@ def animals(r, sid, acts, kinds, what):
         for k, many in copies(r).items():
             seen[k] = max(seen.get(k, 0), many)
     print("copies in the replay:", seen)
-    if any(re.search(kinds, k, re.I) for k in seen):
-        r.read("%s: the replay's copies by kind" % what, "one or more of %s" % kinds, sorted(seen), lambda v: any(re.search(kinds, k, re.I) for k in v))
-    else:
-        r.by_hand("%s: no copy of the kind %s in the replay; was one within 40 m in the run's pictures? If yes it is a fault, else play the step again at another time of day" % (what, kinds))
+    for name, word in kinds:
+        if any(re.search(word, k, re.I) for k in seen):
+            r.read("%s: the replay's copies by kind, %s" % (what, name), "one or more", {k: n for k, n in seen.items() if re.search(word, k, re.I)}, lambda v: sum(v.values()) >= 1)
+            continue
+        r.by_hand("%s: no copy of %s in the replay; was one within 40 m in the run's pictures? If yes it is a fault, else play the step again at another time of day" % (what, name))
     s.beside(r, out, names, "%s: each where it was in the run, of the same size and kind; none of the watcher's own" % what, crop=None)
     s.over(r, mark)
 
 
 def fish(r):
-    animals(r, FISH, [at_place((POND[0], POND[1] + 1.5, POND[2]), "pond", pitch=40)], "fish", "30 s at the pond")
+    animals(r, FISH, [at_place((POND[0], POND[1] + 1.5, POND[2]), "pond", pitch=40)], (("fish", "fish"),), "30 s at the pond")
 
 
 def shark(r):
-    animals(r, SEA, [at_place(SHARK, "sea", pitch=5)], "shark", "30 s in the sharks' water")
+    animals(r, SEA, [at_place(SHARK, "sea", pitch=5)], (("sharks", "shark"),), "30 s in the sharks' water")
     r.by_hand("swim through a shark's copy in a replay (FREE CAM out of it, your own body there): no harm")
 
 
@@ -93,9 +96,9 @@ def reading(r):
 
 def birds(r):
     acts = [at_place((640.0, 95.1, -660.0), "birds", pitch=-10), at_place(GEESE, "geese", pitch=0)]
-    animals(r, BIRDS, acts, r"lb_|bird|crow|sparrow|goose|geese|gull", "30 s among birds and 30 s at the lake with geese")
+    animals(r, BIRDS, acts, WINGS, "30 s among birds and 30 s at the lake with geese")
     r.read("the log: reading birds, geese", "True, True", reading(r), lambda v: v == ["True", "True"])
-    animals(r, BIRDS + "-2", acts, r"lb_|bird|crow|sparrow|goose|geese|gull", "the same once more in this launch")
+    animals(r, BIRDS + "-2", acts, WINGS, "the same once more in this launch")
     r.by_hand("motion blur on in the game's options, own birds near, WATCH: no smear or hole where one of your own is hidden (T-2331.md 5)")
 
 
@@ -175,19 +178,23 @@ def breath(r):
     r.cheats(GodMode=False, NoEnemies=True)
     r.undo("set static:Cheats GodMode true", "release all", "tp 640 95.2 -693 270")
     g.run(*DIVE, "wait 3")
+    if not lungs():
+        return r.stop("he uses no breath: is he under water at (330, 33, 1405)?")
     r.look("before it: the watcher under water, the breath's ring on", r.shot("under-before"))
-    was = [lungs(), health()]
+    was, clock = [lungs(), health()], time.time()
     mark = r.mark()
     x.watch(r, DRY)
+    outside = time.time() - clock
     g.run("wait 60", timeout=100)
     r.shot("under-replay")
-    here = r.said(mark)
+    here, clock = r.said(mark), time.time()
     x.leave(r)
     now = [lungs(), health()]
+    outside += time.time() - clock
     r.look("right after it: the same breath, no red, no drowning", "under-before", r.shot("under-after"))
     g.run("tp 640 95.2 -693 270", "wait 1")
-    r.read("60 s of a replay from under water: seconds of breath used before and after it, health before and after", "less than 5 s more, the same health",
-           [was[0], now[0], was[1], now[1]] if "Replay camera: on" in here and None not in was + now else None, lambda v: v[1] - v[0] < 5 and v[3] >= v[2] - 1)
+    r.read("60 s of a replay from under water: seconds of breath used before and after it, health before and after", "%.0f s more at the most (the way in and out), the same health" % outside,
+           [was[0], now[0], was[1], now[1]] if "Replay camera: on" in here and None not in was + now else None, lambda v: v[1] > 0 and v[1] - v[0] <= outside + 1 and v[3] >= v[2] - 1)
 
 
 def rain(r):

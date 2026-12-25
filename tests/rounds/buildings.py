@@ -1,5 +1,6 @@
 """Buildings for the replay rounds 33 to 38 (r.shared("buildings")): put down and finished by the Dev build's BuildProbe, and
 what is drawn round a place listed in the run and in its replay, as scripts/all-blueprints.py does for every kind."""
+import collections
 import importlib.util
 import re
 from pathlib import Path
@@ -13,6 +14,8 @@ _spec.loader.exec_module(ALL)
 probe, said = ALL.probe, ALL.said
 CLEAN = "e2e-clean"
 LIVES = re.compile(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose|bird|seagull|fish|butterfly|leaf|leaves|Go\(Clone\)", re.I)
+MADE = re.compile(r"Built|Trap_|ForestOverlay")     # LeafHutBuilt, Trap_RabbitBuilt: a building for all its name
+WRONG = ("missing", "too much", "moved", "turned", "size")
 
 
 def side(r):
@@ -35,13 +38,25 @@ def clean(r):
 
 
 def put(r, kind, x, z, back=6, finish=True):
-    """A building of the kind at (x, z), finished; he stands `back` metres south of it, looking at it. "" or what went wrong."""
+    """A building of the kind at (x, z), finished; he stands `back` metres south of it, looking at it. "" or what went wrong:
+    what is drawn there before and after says whether one stands, the calls alone do not."""
+    empty = drawn(r, "plot-before", x, z, 8)
     b = r.g.run(probe("Stand", x, z - 4, 0), "wait 0.5", probe("Make", kind), "wait 0.5", probe("Aim", x, z, 2), "wait 0.2", probe("Place"), probe("Stand", x, z - back, 0), "wait 1.1",
                 *([probe("Build", x, z, 6), "wait 1.5"] if finish else []), errors_ok=True, timeout=120)
     bad = [a.error or said(a) for a in b if a.cmd.startswith("call ") and (a.error or said(a).startswith("FAIL"))]
     if bad:
         r.g.run(probe("Away"), errors_ok=True)
+    elif not came(empty, drawn(r, "plot-after", x, z, 8), ghost=not finish):
+        bad = ["nothing of it stands there"]
     return "; ".join(bad)
+
+
+def came(before, now, ghost=False):
+    """More is drawn there under some root than before, a blueprint's own look counted only with `ghost`."""
+    if now is None:
+        return False
+    had = collections.Counter(t.root for t in before or [])
+    return any(n > had[root] for root, n in collections.Counter(t.root for t in now).items() if ghost or "Ghost" not in root)
 
 
 def must(r, kind, x, z, **how):
@@ -92,6 +107,11 @@ def lit(r, x, z):
 # --- what is drawn ---------------------------------------------------------------------------------------
 
 
+def still(t):
+    """No creature and no leaf in the wind."""
+    return bool(MADE.search(t.root)) or not LIVES.search(t.root)
+
+
 def drawn(r, name, x, z, radius):
     """What is drawn round (x, z), in <name>.txt of the round's folder; None when nothing was written."""
     to = r.folder / (name + ".txt")
@@ -99,8 +119,7 @@ def drawn(r, name, x, z, radius):
     r.g.run(probe("Drawn", x, z, radius, to))
     if not to.exists():
         return None
-    found = [t for t in ALL.things(to.read_text(encoding="utf-8")) if not LIVES.search(t.root)]
-    return found or None
+    return [t for t in ALL.things(to.read_text(encoding="utf-8")) if still(t)] or None
 
 
 def seen(name, x, z, radius=7, picture=True):
@@ -114,19 +133,35 @@ def seen(name, x, z, radius=7, picture=True):
     return act
 
 
+def of_run(r, name):
+    """The run's list of that moment; None when there is none."""
+    file = r.folder / ("run-%s.txt" % name)
+    return [t for t in ALL.things(file.read_text(encoding="utf-8")) if still(t)] or None if file.exists() else None
+
+
+def did(r, one, two, what):
+    """Did the run itself change what is drawn between two of its moments? If not, `what` is a step by hand: a replay in
+    which nothing changes either would prove nothing."""
+    a, b = of_run(r, one), of_run(r, two)
+    many = len([d for d in ALL.differences(a, b) if d[0] in WRONG]) if a and b else 0
+    print("the run, from %s to %s: %d things differ" % (one, two, many))
+    if not many:
+        r.by_hand("nothing changed in the run from %s to %s: %s" % (one, two, what))
+    return many > 0
+
+
 def wrong(r, out, name, tag="replay"):
     """The differences of the run's list and the replay's at that moment; None when one is missing."""
     s = side(r)
     kept = out.get("lists", {}).get(name)
-    file = r.folder / ("run-%s.txt" % name)
-    if not kept or not file.exists():
+    then = of_run(r, name)
+    if not kept or not then:
         return None
     r.g.run(*s.stand(r, kept["t"]))
     now = drawn(r, "%s-%s" % (tag, name), *kept["at"])
-    then = [t for t in ALL.things(file.read_text(encoding="utf-8")) if not LIVES.search(t.root)]
-    if not now or not then:
+    if not now:
         return None
-    return [d for d in ALL.differences(then, now) if d[0] in ("missing", "too much", "moved", "size") and not ALL.cleared(d)]
+    return [d for d in ALL.differences(then, now) if d[0] in WRONG and not ALL.cleared(d)]
 
 
 def same(r, out, names, what, base=None, tag="replay"):

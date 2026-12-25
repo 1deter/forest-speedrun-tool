@@ -60,8 +60,10 @@ def hits(r):
     out = s.film(r, HITS, [(1.5, stand(A, 6), None), (0, b.seen("cross", *A), None), (0, swing("cross-hit", A), None), (0, stand(B, 6), None), (0, b.seen("wall", *B), None), (0, swing("wall-hit", B), None), (0, ("wait 0.5",), "end")],
                  state={"hands": True, "prepare": before(("Cross", A), ("Wall", B))})
     mark = s.show(r, HITS)
-    b.same(r, out, ("cross", "cross-hit", "wall", "wall-hit"), "a cross and a wall from before the run, three strokes of a real axe on each")
-    s.beside(r, out, ("cross", "cross-hit", "wall", "wall-hit"), "what was hit leans as in the run, no heap of copies (if the axe did not reach it, both of a pair look the same: say so)", crop=None)
+    for name in ("cross", "wall"):
+        if b.did(r, name, name + "-hit", "hit a %s from before the run three times with a real axe, WATCH: it leans as in the run, no heap" % name):
+            b.same(r, out, (name, name + "-hit"), "a %s from before the run, three strokes of a real axe" % name)
+    s.beside(r, out, ("cross", "cross-hit", "wall", "wall-hit"), "what was hit leans as in the run, no heap of copies", crop=None)
     s.over(r, mark)
 
 
@@ -99,10 +101,12 @@ def trap(r):
         r.stop("the deadfall trap could not be sprung")
     mark = s.show(r, TRAP)
     names = ("trap-set", "trap-sprung", "trap-again", "trap-twice")
+    if not b.did(r, "trap-set", "trap-sprung", "spring a deadfall trap in a run, WATCH: all three sticks fall"):
+        return s.over(r, mark)
     b.same(r, out, names, "a deadfall trap set, sprung, set again, sprung")
     s.beside(r, out, names, "all three sticks fall, then it stands as the run has it")
     s.over(r, mark)
-    if out.get("set") != "False":
+    if out.get("set") != "False" or not b.did(r, "trap-sprung", "trap-again", "set a sprung trap again by hand in a run, WATCH: it stands again at that moment"):
         r.by_hand("the trap was not set again by a held Take (sprung: %s): set one again by hand in a run, WATCH: it stands again at that moment, once" % out.get("set"))
 
 
@@ -152,6 +156,8 @@ def repairs(r):
         r.stop("nothing was repaired: %s" % out["did"])
     mark = s.show(r, REPAIR)
     for n in done:
+        if not b.did(r, n + "-whole", n + "-hurt", "hit the %s and repair it by hand in a run (T-1588.md 36), WATCH: every log there all the time" % n):
+            continue
         b.same(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s from before the run: whole, hit with a part off, repaired" % n)
         s.beside(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s: the same logs, none missing after the repair" % n, crop=None)
     s.over(r, mark)
@@ -185,6 +191,8 @@ def large(r):
     if "repaired" not in out["did"]["among"]:
         r.stop("the cabin among the others was not repaired: %s, %s" % (out["did"], failed))
     mark = s.show(r, BASE)
+    b.did(r, "among-whole", "among-hurt", "a cabin hit and repaired by hand in a large base in a run, WATCH: every log of all of them there")
+    b.did(r, "base", "base-one-less", "a building of a large base broken in a run, WATCH: only that one goes")
     b.same(r, out, ("among-whole", "among-hurt", "among-repaired", "base", "base-one-less"), "a cabin repaired among %d other buildings, then a neighbour broken" % (11 - len(failed)))
     s.beside(r, out, ("among-hurt", "among-repaired", "base", "base-one-less"), "the whole base there, one gone at the end", crop=None)
     s.over(r, mark)
@@ -212,6 +220,8 @@ def loaded(r):
         (0, back, None), (0, b.seen("back", *A, 9), None), (0, broken, "flies-again"), (0, ("wait 5",), None), (0, b.seen("gone-again", *A, 9), None)], state={"hands": True, "prepare": before(("LogCabin", A), ("LeafShelter", B))})
     if out.get("broken") != [True, True]:
         r.stop("the cabin was not broken twice: %s" % out.get("broken"))
+    b.did(r, "stands", "gone", "break a cabin in a run, load a state from before, break it again, WATCH: gone, back with the load, gone")
+    b.did(r, "gone", "back", "the same: is it back after the load in the run itself")
     mark = s.show(r, LOADED)
     b.same(r, out, ("stands", "gone", "back", "gone-again"), "a cabin broken, brought back by a state loaded in the run, broken again")
     s.beside(r, out, ("flies", "flies-again"), "each flying log with its own mesh, no white box, the second time too", crop=None)

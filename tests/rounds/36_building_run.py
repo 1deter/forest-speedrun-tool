@@ -99,15 +99,6 @@ def through(at, name):
     return act
 
 
-def changed(r, one, two):
-    """How many meshes the run itself moved between two of its lists; None when a list is missing."""
-    files = [r.folder / ("run-%s.txt" % n) for n in (one, two)]
-    if not all(f.exists() for f in files):
-        return None
-    d = built(r).ALL.differences(*[built(r).ALL.things(f.read_text(encoding="utf-8")) for f in files])
-    return len([x for x in d if x[0] in ("moved", "missing")])
-
-
 def gates(r):
     s, b, g = side(r), built(r), r.g
     b.clean(r)
@@ -126,14 +117,17 @@ def gates(r):
     print("turned:", out.get("turned"), "put up:", out.get("wrong"))
     if not all(out.get("turned") or [False]):
         r.stop("a gate could not be turned: %s, %s" % (out.get("turned"), out.get("wrong")))
-    moved = [changed(r, "old-shut", "old-open"), changed(r, "new-shut", "new-open")]
-    r.read("the gates moved in the run itself: meshes elsewhere (from before the run, built in it)", "1 or more each", moved if None not in moved else None, lambda v: min(v) >= 1)
+    opens = "open and shut one by hand in a run, WATCH: every log turns with its leaf"
+    old_ok = b.did(r, "old-shut", "old-open", "the gate from before the run: " + opens)
+    new_ok = b.did(r, "new-shut", "new-open", "the gate built in the run: " + opens)
     mark = s.show(r, GATES)
-    b.same(r, out, ("old-shut", "old-open", "old-shut-again", "old-left-open"), "a gate from before the run, turned three times")
-    b.same(r, out, ("WallDefensiveGate-empty", "WallDefensiveGate", "new-open", "new-shut"), "a gate built in the run, turned twice")
+    if old_ok:
+        b.same(r, out, ("old-shut", "old-open", "old-shut-again", "old-left-open"), "a gate from before the run, turned three times")
+    if new_ok:
+        b.same(r, out, ("WallDefensiveGate-empty", "WallDefensiveGate", "new-open", "new-shut"), "a gate built in the run, turned twice")
     if out["wrong"].get("WallDoorway"):
         r.by_hand("a door could not be put up here (%s): build one in a run and walk through it, WATCH: it turns in one piece" % out["wrong"]["WallDoorway"])
-    else:
+    elif b.did(r, "WallDoorway", "door-open", "walk through a door built in a run, WATCH: it turns in one piece"):
         b.same(r, out, ("WallDoorway", "door-open"), "a door built in the run, opened")
         s.beside(r, out, ("WallDoorway", "door-open"), "the door shut, then open: one leaf in one piece", crop=None)
     s.beside(r, out, ("old-shut", "old-open", "WallDefensiveGate", "new-open"), "each gate shut and open, every log with its leaf, the outer ones too", crop=None)
@@ -171,6 +165,9 @@ def racks(r):
         if out["wrong"].get(kind):
             r.by_hand("%s could not be put up here (%s): fill one in a run by hand, WATCH: each thing at its moment" % (kind, out["wrong"][kind]))
             continue
+        changed = [b.did(r, x, y, "the %s: put a thing on it by hand in a run, WATCH: there at its moment, its icon too" % kind) for x, y in ((kind, kind + "-1"), (kind + "-1", kind + "-2"))]
+        if not any(changed):
+            continue
         b.same(r, out, (kind, kind + "-1", kind + "-2"), "%s bare, with one thing more, with another" % kind, base=kind + "-empty")
         s.beside(r, out, (kind, kind + "-1", kind + "-2"), "%s: each thing in its place at its moment, the icons and keys at it as in the run" % kind, crop=None)
     s.over(r, mark)
@@ -180,17 +177,19 @@ def racks(r):
 # --- step 4: counts ----------------------------------------------------------------------------------------------
 
 
-def sticks(kind, name):
-    """`n` pieces put into the nearest blueprint, as the player's key does."""
+def sticks(at, name):
+    """Two pieces put into the nearest blueprint, as the player's key does; counted by what is drawn there."""
     def act(r, out):
         s, g = side(r), r.g
         found = s.nearest(r, "Craft_Structure", 14)
         if not found:
             return
-        h = found[0][0]
+        h, b = found[0][0], built(r)
+        before = b.drawn(r, "sticks-before", *at, 9)
         g.run(*["call %s Craft_Structure.AddIngrendient_Actual 0 true null" % h] * 2, errors_ok=True)
         g.run("wait 1.5")
-        out["put"] = out.get("put", 0) + 2
+        now = b.drawn(r, "sticks-after", *at, 9)
+        out.setdefault("put", {})[name] = len(b.ALL.differences(before, now)) if before and now else 0
         s.moment(r, out, name)
     return act
 
@@ -202,18 +201,24 @@ def counts(r):
     def near(at):
         return lambda r, out: g.run(b.ALL.probe("Stand", at[0], at[1] - 4, 0), "wait 1.5")
     out = s.film(r, COUNTS, [
-        (1.5, up("LogCabin", PLOTS[0], finish=False), None), (0, near(PLOTS[0]), "hut-none"), (0, sticks("LogCabin", "hut-two"), None),
-        (0, up("StickHolder", PLOTS[1], finish=False), None), (0, near(PLOTS[1]), "holder-none"), (0, sticks("StickHolder", "holder-two"), None), (0, near(PLOTS[0]), "hut-again"), (0, ("wait 0.5",), "end"),
+        (1.5, up("LogCabin", PLOTS[0], finish=False), None), (0, near(PLOTS[0]), "hut-none"), (0, sticks(PLOTS[0], "hut-two"), None),
+        (0, up("StickHolder", PLOTS[1], finish=False), None), (0, near(PLOTS[1]), "holder-none"), (0, sticks(PLOTS[1], "holder-two"), None), (0, near(PLOTS[0]), "hut-again"), (0, ("wait 0.5",), "end"),
     ], state={"hands": True})
-    if out.get("put", 0) < 4:
-        r.stop("nothing could be put into the blueprints: %s" % out.get("wrong"))
+    print("pieces put in, by what is drawn:", out.get("put"))
+    if len(out.get("put", {})) < 2 or not all(out["put"].values()):
+        r.stop("nothing could be put into one of the blueprints: %s, %s" % (out.get("put"), out.get("wrong")))
     mark = s.show(r, COUNTS)
     names = ("hut-none", "hut-two", "holder-none", "holder-two", "hut-again")
     s.beside(r, out, names, "the counts over each blueprint, what is missing and the keys beside it: the run's numbers", crop=None)
     toggle = "call %s._clock.TogglePause" % s.runner(r)
     g.run(*s.stand(r, out["at"]["hut-none"]["t"] + 0.3))
-    g.run("set %s._clock.Speed 0.25" % s.runner(r), toggle, "wait 3", toggle, "wait 0.3", errors_ok=True)
+    speed = "set %s._clock.SpeedIndex" % s.runner(r)
+    r.undo(speed + " 3")
+    g.run(speed + " 1", toggle, "wait 3", toggle, "wait 0.3")
+    if lib(r).get(r, "_clock.Speed") != "0.25":
+        r.stop("the replay did not go at a quarter of the speed")
     r.look("a quarter of the speed, 0.75 s on: one count, no flicker", r.shot("counts-slow"))
+    g.run(speed + " 3")
     s.view(r, "Free")
     g.run(*s.stand(r, out["at"]["hut-two"]["t"]))
     r.look("FREE CAM: no counts and no keys of the runner's", r.shot("counts-free"))
@@ -272,13 +277,21 @@ def many(r):
             out[name] = s.stutter("\n".join(g.run(s.SPIKES)[0].lines))
             a = g.run("get static:UnityEngine.Time frameCount", "get static:UnityEngine.Time realtimeSinceStartup", "wait 10", "get static:UnityEngine.Time frameCount", "get static:UnityEngine.Time realtimeSinceStartup")
             n = [s.number(v) for v in (a[0], a[1], a[3], a[4])]
-            out[name + "-ms"] = round(1000 * (n[3] - n[1]) / max(1, n[2] - n[0]), 2)
+            out[name + "-ms"] = round(1000 * (n[3] - n[1]) / (n[2] - n[0]), 2) if None not in n and n[2] > n[0] else None
         return act
     got = {}
     stood("still")(r, got)
     out = s.film(r, HOUSE + "-many", [(1.5, stood("recorded"), None)])
     got.update({k: out.get(k) for k in ("recorded", "recorded-ms")})
-    r.read("beside 20 buildings, ms a frame without a run and in one that records; the difference", "under 0.3 more", [got["still-ms"], got["recorded-ms"], round(got["recorded-ms"] - got["still-ms"], 2)], lambda v: v[2] < 0.3)
+    r.read("beside 20 buildings, ms a frame without a run and in one that records; the difference", "about 0.1 more (T-1588.md 4)",
+           [got["still-ms"], got["recorded-ms"], round(got["recorded-ms"] - got["still-ms"], 2)] if None not in (got.get("still-ms"), got.get("recorded-ms")) else None, lambda v: round(v[2], 1) <= 0.1)
+    files = sorted(lib(r).files(r).runs(HOUSE + "-many"), key=lambda p: p.stat().st_size)
+    print("the run's file, KB:", round(files[-1].stat().st_size / 1024) if files else "none")
+    g.run(s.SPIKES)
+    lib(r).watch(r, HOUSE + "-many")
+    g.run("wait 1.5")
+    r.read("WATCH beside them: its longest frame, ms", "under 300 (round 32)", s.stutter("\n".join(g.run(s.SPIKES)[0].lines)), lambda v: v < 300)
+    lib(r).leave(r)
     print("longest frames:", got)
 
 
@@ -291,4 +304,4 @@ STEPS = [
     ("5", "the house over a hut, near and far", ["T-1551"], house, False),
     ("5m", "frames beside 20 buildings", ["T-1551"], many, True),
 ]
-LEFT = {"T-1580": "a gate with two leaves, a real victim: by hand", "T-1585": "a gate with two leaves: by hand", "T-1552": "a stew and real things on the racks: by hand", "T-1551": "an older run: by hand"}
+LEFT = {"T-1580": "a gate with two leaves, a real victim: by hand", "T-1585": "a gate with two leaves: by hand", "T-1552": "a stew and real things on the racks: by hand", "T-1551": "an older run: by hand; step 10's comparison with v0.24.499: not done, the recorder is measured on against off"}
