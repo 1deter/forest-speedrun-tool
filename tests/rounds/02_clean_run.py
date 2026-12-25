@@ -196,7 +196,7 @@ def finish(r):
     craft(r, BOMB)
     r.until("the run's end", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runresults") + "._resultsOpen") == "True", 20)
     r.g.run("wait 1.5")
-    r.look("the finish screen of an official run: HIDE with a thin light edge round its key, no RESTART", r.shot("finish"), crop=CAPS)
+    r.look("the finish screen of an official run: HIDE with a thin light edge round its key, no RESTART", r.shot("finish"), crop=(0.32, 0.12, 0.68, 0.42))
     said = r.said(mark)
     keys = [number(said, w) for w in (r"key change\(s\)", r"quick slot change\(s\)", r"thing\(s\) that happened")]
     r.read("what the run recorded: key changes, quick slots, things that happened", "all above 0", None if None in keys else keys, lambda v: min(v) > 0)
