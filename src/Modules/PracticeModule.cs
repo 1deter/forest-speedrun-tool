@@ -705,7 +705,7 @@ namespace ForestOverlay.Modules
                 string msg = "Start state unreadable - " + (perr ?? "no file") + ". No run started.";
                 Ctx.Log.LogWarning("Restart '" + s.Id + "': " + msg);
                 RestartStatus(s, from, msg);
-                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.Grey("start state unreadable, " + (perr ?? "no file")));
+                if (!Host.AnyPanelOpen()) Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.SpotStateUnread);   // its why is the log's (T-2552)
                 return;
             }
             // The file changed under the cached check (a hand copy): never

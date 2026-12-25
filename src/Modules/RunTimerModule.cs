@@ -171,6 +171,7 @@ namespace ForestOverlay.Modules
         {
             base.Initialise(ctx);
             DeclareCommands(ctx.Commands);
+            if (ctx.Notice != null) ctx.Notice.KeepClearToo = CardOnScreen;   // notices never run under the card (T-2552)
             _l = new SafeRunTimerListener(null, ctx.Log);
             _perfSampler = ctx.Perf.Create();
 

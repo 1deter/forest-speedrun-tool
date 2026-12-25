@@ -54,6 +54,9 @@ namespace ForestOverlay.Core
         /// set by run mode (T-2544; Data/NoticePlace.Clear).
         public Func<Rect> KeepClear;
 
+        /// A second such box: the timer's card (T-2552), so a notice never runs under it.
+        public Func<Rect> KeepClearToo;
+
         /// A sentence, drawn as it is, for `seconds` (no short form).
         public void Show(string text, float seconds)
         {

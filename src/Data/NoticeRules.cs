@@ -131,6 +131,8 @@ namespace ForestOverlay.Data
         /// The status line shows only on the Practice tab's LOCAL page (ONLINE draws none, T-0829 checker).
         public static bool PickSpotNoticeShows(bool practiceTabOnScreen, bool onlinePage) { return !practiceTabOnScreen || onlinePage; }
         public const string RestartTheGame = "restart the game";
+        /// A practice spot's start state file did not read (the parser's why goes to the log, T-2552).
+        public const string SpotStateUnread = "the spot's start state file did not read";
         public const string PracticeLoaded = "the practice file is loaded";
         public const string PickCategory = "pick a category";
         public const string NoCategoriesOffline = "no categories yet, no connection";
