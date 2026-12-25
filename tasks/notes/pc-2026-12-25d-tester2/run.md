@@ -41,3 +41,10 @@ but for two small faults of the tool:
 - KEYS scrolled to its end (1h, 1-34): "Undo split" stands first in the left column with no band TIMER over it. Seen before.
 - GENERAL at 1024x768, scrolled 1 (2f): the band PERFORMANCE is the last line, with none of its rows under it.
 No task closed. With the ESC at 11 px (or the limit lowered) T-0808, T-1402, T-0807, T-0960, T-0963 and T-0964 would close.
+- 18's 5 and 6, third time: on the cave's floor "Hide black boxes" hides all 12 (6a right). 14 m up the game itself says he
+  is outside the caves and takes their props away, the boxes with them, so there is nothing to hide or to see (6b): script
+  fault. The step needs a place inside the walls, or freecam, from which a box is seen. T-1072 stays open for the picture.
+  5a: with only this step played there was no animal at all; they come some time after the load. The step waits now, not
+  played again yet.
+
+Then the lock "alone" went to tester-1 for the smoke test of v0.24.513, my game stayed closed until it was free.

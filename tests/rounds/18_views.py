@@ -198,7 +198,11 @@ def moving(r):
     p.calm(r)
     r.set(VIEWS, "_draw.ShowColliders", "true")
     r.undo("call " + path(r, "ClearHidden"))
-    found = [l for l in r.g.run("type CapsuleCollider 250 max=300")[0].lines if re.search(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose", l, re.I)]
+    for _ in range(9):   # right after a load no animal is there yet
+        found = [l for l in r.g.run("type CapsuleCollider 250 max=300")[0].lines if re.search(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose", l, re.I)]
+        if found:
+            break
+        r.g.run("wait 10")
     m = re.search(r"#-?\d+", found[0]) if found else None
     if not m:
         return r.stop("no cannibal or animal with a capsule within 250 m")
