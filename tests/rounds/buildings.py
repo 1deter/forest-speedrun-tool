@@ -13,7 +13,7 @@ ALL = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ALL)
 probe, said = ALL.probe, ALL.said
 CLEAN = "e2e-clean"
-LIVES = re.compile(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose|bird|seagull|fish|butterfly|leaf|leaves|Go\(Clone\)", re.I)
+LIVES = re.compile(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose|bird|seagull|fish|butterfly|leaf|leaves|Go\(Clone\)|^lb_|^Feather|^Pooling$", re.I)
 MADE = re.compile(r"[Bb]uilt|^Ghost_|Trap_|HouseBoat|EffigyHead|ForestOverlay")     # LeafHutBuilt, Ghost_RabbitTrap: a building for all its name
 WRONG = ("missing", "too much", "moved", "turned", "size")
 
