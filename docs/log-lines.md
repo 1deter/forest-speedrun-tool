@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1937 log calls.
+355 prefixes from 1938 log calls.
 
 ## `ActionRecorder`
 
@@ -2701,6 +2701,7 @@ Meaning: The world in a replay: the game's own time follows it and is let go at 
 Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: a bush jumped back into sways a while, <name> is not as expected.`
+- warning `Replay world: a bush jumped into bends by its last frame's walk, <name> is not as expected.`
 - warning `Replay world: bushes stay upright round the runner, <..>: <e.Message>`
 - warning `Replay world: bushes stay upright round the runner, touchBendingPlayerListener is not as expected.`
 - info `Replay world: WATCH searches the scene, 9 ms each, for want of<searched>.`

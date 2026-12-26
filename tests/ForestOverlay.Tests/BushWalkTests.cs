@@ -331,6 +331,42 @@ namespace ForestOverlay.Tests
                 LiesAsInTheRun(new Path(-30f).Wait(5f).Leap(6f).Wait(before).Walk(0.5f + into, 2.5f).Wait(5f).S, 1.5f);
         }
 
+        // Out of it and back within seconds: the last time counts, and its side.
+        [Theory]
+        [InlineData(2f, 4f)]
+        [InlineData(3f, 4f)]
+        [InlineData(2f, 8f)]
+        [InlineData(5f, 2.5f)]
+        public void OutAndBackInTheLastWayInCounts(float past, float speed)
+        {
+            Path through = new Path(0f).Wait(5f).Walk(9.5f + past, speed), stood = new Path(0f).Wait(5f).Walk(8f, speed).Wait(5f).Walk(1.5f + past, speed);
+            foreach (Path path in new[] { through, stood })
+            {
+                float turned = path.S[path.S.Count - 1].T, x = path.S[path.S.Count - 1].P.x;
+                for (int i = 1; i <= 200; i++) path.S.Add(new RunSample { T = turned + i * 0.05f, P = X(Mathf.Max(8f, x - i * 0.05f * speed)) });
+                float end = path.S[path.S.Count - 1].T - 0.5f, came = turned + past / speed;
+                Vector3 way;
+                float force, swayed;
+                Assert.True(BushWalk.CameIn(path.S, end, X(8f), 1.5f, out way, out force, out swayed));
+                Assert.Equal(-1f, way.x, 2);
+                Assert.InRange(force, BushWalk.Listened(path.S, came) - 0.05f, BushWalk.Listened(path.S, came) + 0.05f);
+                Assert.True(force > 0.15f, "it came in at " + force);
+            }
+        }
+
+        // Ran into one, stopped, stepped into another beside it: each has its own way in.
+        [Fact]
+        public void OfTwoBushesEachIsComeIntoAsTheRunDid()
+        {
+            List<RunSample> s = new Path(0f).Wait(5f).Walk(8f, 4f).Wait(5f).Walk(0.2f, 2.5f).Wait(5f).S;
+            Vector3 way;
+            float first, second, swayed;
+            float end = s[s.Count - 1].T - 0.5f;
+            Assert.True(BushWalk.CameIn(s, end, X(7.4f), 1.5f, out way, out first, out swayed));
+            Assert.True(BushWalk.CameIn(s, end, X(9.6f), 1.5f, out way, out second, out swayed));
+            Assert.True(first > 0.35f && second < 0.1f, first + " and " + second);
+        }
+
         [Fact]
         public void OneWhoStandsCameInAsTheyRan()
         {

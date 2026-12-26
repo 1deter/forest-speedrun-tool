@@ -47,6 +47,8 @@ namespace ForestOverlay.Game
             public Func<object, bool> Left;          // its visitor has gone, and it still sways
             public Func<object, float> Lasts;
             public Action<object, float> SetTimer;
+            public Func<object, bool> Touched;       // somebody is in it, or it still sways
+            public Action<object, float> SetForce;   // how hard it was come into
         }
 
         // Met in this step of the physics: how far the run's had swayed.
@@ -54,7 +56,7 @@ namespace ForestOverlay.Game
         {
             public Component Bush;
             public Bush Kind;
-            public float Swayed;
+            public float Force, Swayed;
         }
 
         private Type _type;
@@ -66,10 +68,11 @@ namespace ForestOverlay.Game
         private Action<object, Vector3> _setWay;
         private readonly List<Fresh> _fresh = new List<Fresh>();
         private readonly Collider[] _near = new Collider[64];
-        private Component _lentFor;             // how the run came into this one, at its _lentAt
+        private readonly List<Component> _taken = new List<Component>();  // had somebody before this step: its numbers are theirs
+        private readonly List<Component> _never = new List<Component>();  // the run was in it all along, or is not yet
+        private Component _lentFor;             // how the run came into this one, at _lentAt
         private float _lentAt, _speed;
         private Vector3 _way;
-        private bool _came;
         private IList<RunSample> _samples;
         private float _t;
         private bool _looked, _off, _failed;
@@ -136,6 +139,7 @@ namespace ForestOverlay.Game
             _walk.Reset(Time.fixedTime);
             _samples = null;
             _lentFor = null;
+            _never.Clear();
             if (_on != null) Leave();
         }
 
@@ -201,49 +205,74 @@ namespace ForestOverlay.Game
         private void BeforeStep()
         {
             _fresh.Clear();
+            _taken.Clear();
             if (!_walk.Lend(_getSpeed(_listener)) || _samples == null) return;
-            // One strength for all that meet it in this step: that of the nearest bush it has not met yet; with none
-            // of those the nearest, which may have been away and come up again.
-            Vector3 p = _at.position, middle, best = Vector3.zero, up = Vector3.up * (BushWalk.Tall / 2f - BushWalk.Radius);
-            float reach, bestReach = 0f, near = float.MaxValue;
-            bool bestMet = true;
-            Component of = null;
+            // The way in is one for all that meet it in this step (each gets its own strength after it, AfterStep): that into the
+            // nearest bush it has not met yet; with none of those the nearest, which may have been away and come up again.
+            if (Mathf.Abs(_t - _lentAt) > 0.1f) { _lentFor = null; _never.Clear(); }
+            Vector3 p = _at.position, up = Vector3.up * (BushWalk.Tall / 2f - BushWalk.Radius);
             int n = Physics.OverlapCapsuleNonAlloc(p - up, p + up, BushWalk.Radius, _near, Bushes, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
-                Component bush = BushOf(_near[i]);
-                if (bush == null) continue;
+                Bush kind;
+                Component bush = BushOf(_near[i], out kind);
+                if (bush != null && kind.Touched != null && kind.Touched(bush)) _taken.Add(bush);
+            }
+            for (int tries = 0; tries < 4; tries++)
+            {
+                int k = Nearest(n, p);
+                if (k < 0) return;
+                Bush kind;
+                Component of = BushOf(_near[k], out kind);
+                // Asked for in each step while it may meet one, and the look goes far back.
+                if (!ReferenceEquals(of, _lentFor))
+                {
+                    Vector3 middle;
+                    float reach, swayed;
+                    Trigger(_near[k], out middle, out reach);
+                    if (!BushWalk.CameIn(_samples, _t, middle, reach, out _way, out _speed, out swayed)) { _lentAt = _t; _never.Add(of); continue; }
+                    _lentFor = of;
+                    _lentAt = _t;
+                }
+                _setWay(_listener, _way);
+                _setSpeed(_listener, _speed);
+                return;
+            }
+        }
+
+        private int Nearest(int n, Vector3 p)
+        {
+            int best = -1;
+            float near = float.MaxValue;
+            bool bestMet = true;
+            for (int i = 0; i < n; i++)
+            {
+                Bush kind;
+                Component bush = BushOf(_near[i], out kind);
+                if (bush == null || _never.Contains(bush)) continue;
                 bool met = _met.Contains(bush);
                 if (met && !bestMet) continue;
+                Vector3 middle;
+                float reach;
                 Trigger(_near[i], out middle, out reach);
                 float far = (middle - p).sqrMagnitude;
                 if (far >= near && met == bestMet) continue;
                 near = far;
                 bestMet = met;
-                of = bush;
-                best = middle;
-                bestReach = reach;
+                best = i;
             }
-            if (of == null) return;
-            // Asked for in each step while it may meet one, and the look goes far back.
-            if (!ReferenceEquals(of, _lentFor) || Mathf.Abs(_t - _lentAt) > 0.1f)
-            {
-                float swayed;
-                _lentFor = of;
-                _lentAt = _t;
-                _came = BushWalk.CameIn(_samples, _t, best, bestReach, out _way, out _speed, out swayed);
-            }
-            if (!_came) return;
-            _setWay(_listener, _way);
-            _setSpeed(_listener, _speed);
+            return best;
         }
 
-        private Component BushOf(Collider c)
+        private Component BushOf(Collider c, out Bush kind)
         {
+            kind = null;
             for (int i = 0; i < _kinds.Length; i++)
             {
                 Component bush = _kinds[i] != null ? c.GetComponent(_kinds[i].Type) : null;
-                if (bush != null) return bush;
+                if (bush == null) continue;
+                kind = _kinds[i];
+                return bush;
             }
             return null;
         }
@@ -283,8 +312,9 @@ namespace ForestOverlay.Game
             Vector3 middle, way;
             float reach, speed, swayed;
             Trigger(trigger, out middle, out reach);
-            if (kind.SetTimer == null) _walk.Meet();
-            else if (_samples != null && BushWalk.CameIn(_samples, _t, middle, reach, out way, out speed, out swayed)) _fresh.Add(new Fresh { Bush = c, Kind = kind, Swayed = swayed });
+            // Somebody else is in it (the watcher themselves): it takes a second one, whose numbers have other names.
+            if (kind.SetTimer == null || kind.SetForce == null || _taken.Contains(c)) _walk.Meet();
+            else if (_samples != null && BushWalk.CameIn(_samples, _t, middle, reach, out way, out speed, out swayed)) _fresh.Add(new Fresh { Bush = c, Kind = kind, Force = speed, Swayed = swayed });
         }
 
         private void Remember(Component c, Bush kind)
@@ -309,6 +339,14 @@ namespace ForestOverlay.Game
                 _log.LogWarning("Replay world: a bush jumped back into sways a while, " + name + " is not as expected.");
                 return b;
             }
+            FieldInfo touched = b.Type.GetField("touched", PartTable.Any), force = b.Type.GetField("intialTouchForce", PartTable.Any);
+            if (touched == null || force == null || touched.IsStatic || force.IsStatic || touched.FieldType != typeof(bool) || force.FieldType != typeof(float))
+                _log.LogWarning("Replay world: a bush jumped into bends by its last frame's walk, " + name + " is not as expected.");
+            else
+            {
+                b.Touched = FastField.Instance<bool>(touched);
+                b.SetForce = FastField.InstanceSetter<float>(force);
+            }
             b.Lasts = FastField.Instance<float>(lasts);
             b.SetTimer = FastField.InstanceSetter<float>(timer);
             b.Left = FastField.Instance<bool>(left);
@@ -319,7 +357,12 @@ namespace ForestOverlay.Game
         {
             float own;
             if (_walk.Return(out own)) _setSpeed(_listener, own);
-            for (int i = 0; i < _fresh.Count; i++) if (_fresh[i].Bush != null && !_fresh[i].Kind.Left(_fresh[i].Bush)) _fresh[i].Kind.SetTimer(_fresh[i].Bush, _fresh[i].Swayed);
+            for (int i = 0; i < _fresh.Count; i++)
+            {
+                if (_fresh[i].Bush == null) continue;
+                _fresh[i].Kind.SetForce(_fresh[i].Bush, _fresh[i].Force);
+                _fresh[i].Kind.SetTimer(_fresh[i].Bush, _fresh[i].Swayed);
+            }
             _fresh.Clear();
         }
 

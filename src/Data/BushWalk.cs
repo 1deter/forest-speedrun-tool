@@ -133,13 +133,13 @@ namespace ForestOverlay.Data
             float stop = Mathf.Max(samples[0].T, t - LookBack), came = t;
             while (came >= stop && Within(ReplayCamera.PositionAt(samples, came), middle, reach)) came -= Stride;
             if (came < stop) return false;
-            // Still outside there; the frame it came in is met on the way.
+            // It was outside at `came`. The listener is followed from earlier on; an earlier visit is not this one.
             Listener l = new Listener(samples, came);
             bool inside = false;
             while (l.Next(t))
             {
                 if (inside) { swayed += l.Speed * Frame; continue; }
-                if (!Within(l.At, middle, reach)) continue;
+                if (l.T <= came || !Within(l.At, middle, reach)) continue;
                 inside = true;
                 way = l.Way;
                 speed = Mathf.Min(l.Speed, MostSpeed);
@@ -170,32 +170,32 @@ namespace ForestOverlay.Data
         {
             private static readonly float Share = (1f - (float)System.Math.Exp(-20f * Frame)) * 0.75f;
             private readonly IList<RunSample> _samples;
-            private float _t;
             private int _i;
+            public float T;
             public Vector3 At, Way;
             public float Speed;
 
             public Listener(IList<RunSample> samples, float from)
             {
                 _samples = samples;
-                _t = Mathf.Max(samples[0].T, from - Trails);
-                _i = ReplayCamera.SampleIndex(samples, _t);
-                At = ReplayCamera.PositionAt(samples, _t);
+                T = Mathf.Max(samples[0].T, from - Trails);
+                _i = ReplayCamera.SampleIndex(samples, T);
+                At = ReplayCamera.PositionAt(samples, T);
                 Way = Vector3.zero;
                 Speed = 0f;
             }
 
             public bool Next(float to)
             {
-                if (_t + Frame > to) return false;
-                _t += Frame;
-                while (_i < _samples.Count - 1 && _samples[_i].T < _t) _i++;
+                if (T + Frame > to) return false;
+                T += Frame;
+                while (_i < _samples.Count - 1 && _samples[_i].T < T) _i++;
                 Vector3 was = At;
                 At = _samples[_i].P;
-                if (_i > 0 && _samples[_i].T > _t)
+                if (_i > 0 && _samples[_i].T > T)
                 {
                     RunSample a = _samples[_i - 1];
-                    At = a.P + (At - a.P) * ((_t - a.T) / (_samples[_i].T - a.T));
+                    At = a.P + (At - a.P) * ((T - a.T) / (_samples[_i].T - a.T));
                 }
                 Vector3 step = At - was;
                 float far = step.magnitude, now = far / Frame / FullSpeed;
