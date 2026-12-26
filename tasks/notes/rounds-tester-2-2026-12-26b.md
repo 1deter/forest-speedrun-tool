@@ -40,3 +40,19 @@ Dev build of 52120a08a (reads v0.24.516), game copy 2, slot 5, none with `--alon
   - 4a, 4d not read (the script's own reading); in the pictures the count, the keys and the holder's mark are the same at both sizes.
 - **31, 2 again, FAIL, script fault, mended:** the "gone" bush stands 41 m from the door, a new one came in: he stood some metres off the second time.
 - **35, 6 again:** not read, no cannibal came this time.
+
+## Second plays
+- **31, 2: all right with the mended script.** T-2291 confirmed. (Its `PROBLEM git status changed` was the edit of these scripts while it ran.)
+- **38, 2b, 2l, 3: the same FAILs a second time, the same things missing:** two sticks of a cut sapling; the fallen flare gun, both times; one stick of the raft at the `rowed` moment.
+- **39, 4r:** his own rain's water and clock stand still while a dry run is watched (0.022, 15.533 before and after). T-2150 stays open:
+  - 4rb: no rain can be made out in the replay's picture of the wet run, which is sunny; the round takes no picture of the run beside it, so not judged.
+  - 4rc FAIL: after RESTART out of the wet replay 0.784 against 0.791, the clock 15.57 against 15.557. Perhaps only the seconds that passed after RESTART; not played again.
+  - 4rd not read: the collector did not fill again within 90 s of his own rain after that. Not looked into.
+- **37, 2 again not read:** nothing of the church stands, twice the same. The step needs another way to put it up, or to go on without it.
+- **35, 6 again not read:** no cannibal came, played alone, twice; in the whole round they came, but noclip did not start. The reason is not known yet.
+
+## Not played or left
+Rounds 27 to 29 and every `--alone` step, as asked. Of the list: 40's steps 1 and 2 (need a save in the endgame), 40's 3r, 37's 2, 35's 6 and 31's 1t gave no result.
+
+## State
+Game 2 closed, its lock free, the copy given back (`game-copy.py off`). runner.txt lists the live site alone.
