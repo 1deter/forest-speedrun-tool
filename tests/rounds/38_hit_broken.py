@@ -309,7 +309,7 @@ def raft(r):
     hit = len(hp) > 1 and None not in hp[:2] and hp[1] < hp[0]
     mended = hit and len(hp) > 2 and hp[2] is not None and hp[2] > hp[1]
     # The foam round it is particles, which no run holds since T-2608.
-    own = lambda t: t.sort != "skinned" and t.mesh in out["made"] and not re.search("BillBoard", t.mesh + t.mats)     # a key's picture comes and goes with where he stands
+    own = lambda t: t.sort not in ("skinned", "particles") and t.mesh in out["made"] and not re.search("BillBoard", t.mesh + t.mats)     # a key's picture comes and goes with where he stands
     b.same(r, out, [n for n in ("floats", "rowed", "raft-hit", "raft-mended") if n in out["lists"]], "a raft's own parts on the water: built, rowed %.0f m%s%s" % (went, ", hit" if hit else "", ", repaired" if mended else ""), only=own)
     s.beside(r, out, [n for n in ("floats", "rows", "rowed", "raft-hit", "raft-mended") if n in out["at"]], "one raft, under the runner while they row; hit it leans, no heap", crop=None)
     s.over(r, mark)

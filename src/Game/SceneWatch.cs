@@ -49,7 +49,7 @@ namespace ForestOverlay.Game
         private const float StillFor = 0.5f;
         private const int NamesATick = 40, LastRoots = 60;
         private const float MadeReach = 15f;
-        // Off since v0.24.519's gate (T-2608): readings of up to 2.2 ms while a raft is rowed, the cause unknown, and this was the
+        // Off since v0.24.519's gate (T-2608): nine slow readings while a raft is rowed for v0.24.518's one, the cause unknown, and this was the
         // one new thing asked of the game there. Runs that hold foam still show it.
         private const bool TakesFoam = false;
         private const int MaxLateFoam = 40;       // a raft's own is a handful; splashes that come and go must not fill the run
