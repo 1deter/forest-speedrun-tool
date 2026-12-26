@@ -32,3 +32,26 @@ The same round on v0.24.518 (Dev build of the tag, the same slot, base and place
 So **new in this build in how often it happens; not quite absent before**. v0.24.518 names no cause in its lines. The cause is not known; that all nine say `nothing new` only rules out a new mesh or late foam in that reading.
 
 T-2604.md steps 2 to 4 and T-2519.md steps 7 and 8 wait for the raft to be mended.
+
+## The items without the raft (rounds 91 and 36; no `alone`; exceptions in round 36's log: 0)
+
+| Item | State |
+|---|---|
+| T-2519.md 1, the sun by numbers | **PASS**. Walking on with the view still, the run's sun trailed its clock by 1.18, 2.61 and 4.30 at 4, 15 and 28 s; the replay's sun was the run's within 0.004 at all six paused jumps (4 15 28, then 28 4 15) |
+| T-2519.md 2, by eye, at 15 and 28 s only | **PASS** by paused jumps, trees in view, the shadows lie alike (`sun-and-older-run.jpg`). Not after playing there without a jump, not at 4 s |
+| T-2519.md 4, `36 --only 1 1s 2 3` | **PASS for the mannequin**: 0 meshes differ in 3e, three moments. The round: 26 pass, 0 FAIL, 4 NOT READ (below), 9 by hand, not played |
+| T-2519.md 4 by hand, played by script | **PASS**: from 5 m to 11.7 m, 25.1 m, back to 11.9 m, 5 m, measured from the mannequin: 0 meshes differ at the five moments; paused jumps, and played up to both 12 m moments (`mannequin.jpg`) |
+| T-2519.md 11, an older run | **PASS**: a run recorded today on v0.24.518's Dev build opens and plays, no warning of the replay |
+
+- At 12 m the run drew the far look both on the way out and on the way back, and so did the replay. The game keeping the near look past its border did not come up, so that case is not shown.
+- Round 36's NOT READ (1g, 1h, 1sg, 1sh) are the dock: nothing but leaves lay at its place before, and the script reads that as no list. The dock's own lists of step 1s, compared afterwards: 7 of 7 parts alike. Step 1's list of the run is overwritten by step 1s, so it can't be compared.
+- The older runs of `C:/ForestCopies/gate514-spots` are refused: `REPLAY NOT STARTED, no finished run of e2e-g-st yet`. Why was not found, and v0.24.518 was not tried with them. So **a run from before v0.24.518 was not opened**.
+- `tools/91_gate519.py` is the mended script: the sun in a lane on land, the mannequin's real place (about 4 m south of the one asked for), `make` (played on the older build with `--no-deploy`) and `old`. Its step `raft` has still never been run. `OLDER` points at `C:/ForestCopies/t86/old518`, which stays.
+
+## Not played
+
+T-2604.md 2 to 4 and T-2519.md 7 and 8 (the cost of base and raft, the foam, round 38): they wait for the raft. Sessions 2 and 3 of T-2127.md.
+
+## The PC afterwards
+
+Released v0.24.518 files, denis's own config, patchers and all saves byte-equal to the start; window size 2560x1664, BorderlessWindowed true; `runner.txt` lists the live site's line only; Steam runs; the game is closed, all locks free. Nothing was sent.
