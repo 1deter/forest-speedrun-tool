@@ -109,4 +109,4 @@ The lines, whole:
 ## The PC afterwards
 
 v0.24.519's released files, denis's own config and patchers byte-equal to the start; saves as before, my `Slot1` removed after a compare; `runner.txt` lists the live site's line only; window 2560x1664, BorderlessWindowed true; game closed, my locks free, Steam runs. Nothing was sent.
-In every start of rounds 38 and 91 whose log was looked at, one or both of: I-0667's known exception, and a `NullReferenceException` in `FoundationArchitect.CreateStructure` as the start is put back with the script's cabin there; the second was not looked for on v0.24.519.
+Exceptions: in the three starts with the script's cabin (`breaks`, `again`, `2l`) one `NullReferenceException` each in `FoundationArchitect.CreateStructure`; in `breaks` it came as the start was put back. Not played on v0.24.519, so not known whether it is new. I-0667's known one in `breaks` and `2l`. None in the cave starts, the cost starts and the two bush starts of d58046b87 that were looked at.
