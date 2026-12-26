@@ -22,3 +22,21 @@ Dev build of 847034e4d (reads v0.24.518), game copy 2, slot 5. Every `look` pict
   - 2d, seen: the fire's glow is there, its flames and smoke are not, though their renderers are (`P_FireMain`, `Smoke` in replay-lit.txt): I-1564 again, here too right after a paused jump. A grey stone at the lower left of the run's picture is not in the replay, filed with 31's two pale things.
   - 2b not read, script fault, mended (the reply's number stands behind a quote mark, so rounds 27, 31, 36 never read theirs by it either). By the game's log: WATCH's longest frame 535 ms with buildings off, 486 ms with them on, another game running beside it: both over 300, the buildings add nothing.
   - T-1588 stays open.
+
+## `--alone`, by real mouse and keys
+- **6: all right.** T-0999 confirmed. T-0749 has evidence, stays open: the round shows neither the show / hide key's three steps nor a spot that hides the free timer.
+- **16, 5: right.** T-0848 stays open for 5d, by hand.
+- **17, 5: right**, closes nothing alone (T-0878, T-1110: steps 1, 1b, 1c).
+- **18, 10:** RUN LINES' three sliders right in the pictures. T-1001 stays open: for REPLAY > Opacity the picture "before" shows 100, not the 36 the drag began at, so the preview's change cannot be seen. The step should take that picture at a low value.
+- **19: 2 and 4r right.** T-0817 stays open for 2g, by hand; T-1293 too.
+  - **1a, 1g FAIL, by the code a script fault, not mended, not proved:** the step opens the game's menu and calls `zoneeditor.Enter` at once. T-0809 speaks of the overlay opened over that menu, and only then does `Host.CloseAllToGame` close it (`ToGameOnClose`). 1g follows from it: ESC closed the menu first. The step must open ESC > OVERLAY > Practice before the call; then play `19 --alone --only 1` again. T-0523, T-0803, T-0809, T-0810 stay open.
+- **1:** only 4d played (the death with the command line open): right in reading and picture, 4dc by hand. The other five steps not played, my own mistake: they need the run file alone, and I started the round with `--no-deploy`. Play `1 --alone` WITHOUT `--no-deploy`.
+- **20, 21 not played:** tester-1 has held the `alone` lock since 07:18 UTC; each waited 25 minutes.
+
+## For the next session
+1. `1 --alone` (with its deploy); `19 --alone --only 1` once mended; `20 --alone`; `21 --alone`. Then the later ones, round 22.
+2. `37 --only 2` once more reads 2b now.
+3. By hand: 35 step 6 (cannibals beside him in noclip), 38's log holder's card.
+
+## State
+Game 2 closed, its locks free, the copy given back (`game-copy.py off`). Findings filed: I-1603 (loose stones), I-1604 (the unlit stick under the burning one); I-1564 seen again.
