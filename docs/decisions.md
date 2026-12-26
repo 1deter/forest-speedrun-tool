@@ -3722,6 +3722,10 @@ questions; the author answered them on cards on 2026-12-21:
   start's surface cannibals; their own are rebuilt only if the game still kept
   them (the first 30 s in a cave), else the way out starts new ones, as the
   game does.
+  In a cave (T-2602) a restore never leaves fewer than were captured: a
+  member of another kind stands in for one that did not come. The rest of the
+  cave comes as in the game, and a capture made in a cave notes the families
+  with nobody left, so the dead stay dead.
 - **Nothing hurts the player while a load runs, nor while a spot waits for the
   first move** (T-2513, coordinator, 2026-12-25). Cannibals beside the
   player hit in the second between ESC and his own game, and between any load
