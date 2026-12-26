@@ -9,6 +9,15 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.520 - 2026-12-26
+
+- Fixed: A RESTART in a cave: the cannibals stay where they were in the start. Some used to end up on the land above the cave. The same after you leave a replay.
+- Fixed: Replays: after a jump, a bush the runner walked into leans about as it did in the run.
+- Fixed: Replays: after a jump while paused, a fire lit in the run has its flames and smoke.
+- Fixed: Replays: the loose sticks of a cut sapling lie there, and go when they went in the run. New runs only.
+- Fixed: Replays: what falls from a broken weapon rack lies there as in the run. New runs only.
+- Fixed: The menu's ESC key beside BACK has its right size.
+
 ## v0.24.519 - 2026-12-26
 
 - Fixed: Replays: the sun and the shadows stand where they stood in the run. New runs only.
