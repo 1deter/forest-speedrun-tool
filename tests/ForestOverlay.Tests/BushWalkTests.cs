@@ -346,7 +346,58 @@ namespace ForestOverlay.Tests
                 Assert.True(way.x > 0.99f, "way " + way.x + ", " + way.z);
                 if (before == 0f || before == 10f) Assert.InRange(speed, 0.1f, 0.32f);   // at most as they walked: 2.5 of 8 m/s
                 else if (before == 1.5f) Assert.True(speed > 0.4f, "the leap is still felt: " + speed);
+                else if (side.magnitude < 100f) Assert.InRange(speed, 0.1f, 0.6f);
             }
+        }
+
+        // Runs up, stops 2.2 m from the bush's middle, waits, walks `far` in at 2.5 m/s, stands: no leap (round 2 of the review).
+        private static List<RunSample> RanUpAndWalkedIn(float far, float upSpeed, float wait)
+        {
+            List<RunSample> s = new List<RunSample>();
+            float stop = 5f + 10f / upSpeed;
+            for (float t = 0f; t <= stop + wait + 5f; t += 0.05f)
+            {
+                float up = Mathf.Min(10f, System.Math.Max(0f, t - 5f) * upSpeed), into = Mathf.Min(far, System.Math.Max(0f, t - stop - wait) * 2.5f);
+                s.Add(new RunSample { T = t, P = X(8f - 2.2f - 10f + up + into) });
+            }
+            return s;
+        }
+
+        [Theory]
+        [InlineData(0.9f, 8f, 2f)]
+        [InlineData(0.9f, 4f, 20f)]
+        [InlineData(1.1f, 8f, 5f)]
+        [InlineData(1.1f, 8f, 50f)]
+        [InlineData(1.1f, 4f, 2f)]
+        [InlineData(1.1f, 2.5f, 5f)]
+        [InlineData(1.3f, 8f, 5f)]
+        public void StoppedShortOfTheBushTheRunUpIsNotTheWay(float far, float upSpeed, float wait)
+        {
+            LiesAsInTheRun(RanUpAndWalkedIn(far, upSpeed, wait), 1f);
+        }
+
+        [Fact]
+        public void AShuffleInsideTheBushIsNotTheWay()
+        {
+            List<RunSample> s = new List<RunSample>();
+            for (int i = 0; i <= 300; i++)
+            {
+                float t = i * 0.05f;
+                s.Add(new RunSample { T = t, P = X(Mathf.Min(8f, t * 4f)) + new Vector3(0f, 0f, Mathf.Min(0.4f, System.Math.Max(0f, t - 8f))) });
+            }
+            Vector3 way;
+            float speed;
+            Assert.True(BushWalk.CameIn(s, 14f, out way, out speed));
+            Assert.True(way.x > 0.9f, "way " + way.x);
+            Assert.True(speed > 0.35f, "as they ran in: " + speed);
+        }
+
+        [Fact]
+        public void ALeapOverAGapInTheRecordingIsOne()
+        {
+            List<RunSample> s = PutAndWalked(0.9f, 10f, X(-40f));
+            s.RemoveAll(one => one.T > 4.51f && one.T < 5.49f);
+            LiesAsInTheRun(s, 1f);
         }
 
         [Fact]

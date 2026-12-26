@@ -4027,7 +4027,7 @@ finish counts as a new best.
   (lent for the physics step alone: a bush that lies goes by the speed of every frame). A bush it jumped out of
   is told that its five seconds of swaying are over (T-2295): it draws a new visitor only then. Paused, a bush
   stays as it is until the replay plays: letting the world run for it would show. How fast the runner came in is
-  worked out as the game's own listener does it (its smoothing, run over the recorded way since the last leap): the
+  worked out as the game's own listener does it (its smoothing, run over the recorded way since the last leap or stop): the
   bare speed 1.2 m back is almost nothing on a short walk (T-2600, I-1565; shown in a model of the listener and the
   bush in `BushWalkTests`, not measured in game). Where a bush begins is not known, so a walk that began inside one is
   taken for one that came in from outside.

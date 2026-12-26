@@ -25,7 +25,9 @@ namespace ForestOverlay.Data
         public const float Least = 0.3f;       // metres: less is no walk
         public const float LookBack = 60f;     // seconds of the run
         private const float Still = 0.02f;     // metres a stride: it stands
-        private const float LeapSpeed = 60f;   // m/s: faster than any fall
+        private const int Strides = 3;         // of standing: it stopped
+        private const float Inside = 0.7f;     // metres: about the bush's half
+        private const float LeapSpeed = 30f;   // m/s
         private const float Trails = 4f;       // seconds: a leap longer ago is out of the listener's speed
         private const float Frame = 1f / 60f;
         public const float FullSpeed = 8f;     // the game's own: m/s that count as 1
@@ -132,7 +134,8 @@ namespace ForestOverlay.Data
             way = Vector3.zero;
             speed = 0f;
             if (samples == null || samples.Count == 0) return false;
-            Vector3 here = ReplayCamera.PositionAt(samples, t), from = here;
+            Vector3 here = ReplayCamera.PositionAt(samples, t), from = here, after = here;
+            int stood = 0;
             float stop = Mathf.Max(samples[0].T, t - LookBack), off = 0f, came = t;
             int i = Mathf.Min(ReplayCamera.SampleIndex(samples, t), samples.Count - 1);
             for (float u = t - Stride; u >= stop && off <= Reach; u -= Stride)
@@ -144,7 +147,12 @@ namespace ForestOverlay.Data
                 if (put) break;
                 Vector3 q = ReplayCamera.PositionAt(samples, u);
                 float far = (here - q).magnitude;
-                if (far <= off + Still) continue;      // it stood there: the walk began at the end of that
+                stood = (after - q).sqrMagnitude < Still * Still ? stood + 1 : 0;
+                after = q;
+                // It stopped before the bush and walked in from there. After less than that it only shuffled about
+                // inside: the bush still lies as it was come into before.
+                if (stood >= Strides && off >= Inside) break;
+                if (far <= off + Still) continue;      // the latest moment it was that far off
                 off = far;
                 from = q;
                 came = u;
