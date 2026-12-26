@@ -3517,6 +3517,9 @@ only near the runner. **Build choices of the thread, open to change:**
   start on. Which of its parts are seen is kept as well, so a molotov breaks
   and a flare burns out. Its sounds come from the sound recording alone.
   Pieces of bodies are bodies.
+- **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
+  builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
+  For 2.5 s after a break the recorder looks for new pickups within 15 m, at most ten times a second and only when the roots' number changed.
 - **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.
@@ -4026,6 +4029,10 @@ finish counts as a new best.
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
+- **The game's timer takes no loose stick or stone while a replay plays** (T-2606): it goes by how far the
+  watcher's body is, which stays at the start, while the run's runner may stand beside them. What it took in
+  the run is written down (a `wm` line) and goes in the replay at that moment. What hangs under a cut sapling comes back with a
+  Quick load and has its whole minute again: the capture does not know its age, and a run and its replay should begin alike. Builders' call.
 - **Bushes give way to the replay's runner through the game's own code** (T-2153,
   I-1193): nothing is recorded, so old runs have it too. An object with a small trigger
   and the game's `touchBendingPlayerListener` goes where the runner went

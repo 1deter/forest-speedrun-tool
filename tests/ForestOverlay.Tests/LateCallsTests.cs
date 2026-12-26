@@ -121,6 +121,24 @@ namespace ForestOverlay.Tests
             Assert.False(late.Waits(steak, "CookMe"));
         }
 
+        // A dropped stick's timer looks every ten seconds (T-2606): one look waits, not one for each that came.
+        [Fact]
+        public void ACallThatRepeatsWaitsOnceWithWhatTheFirstHadLeft()
+        {
+            LateCalls late = new LateCalls();
+            object stick = new object();
+            float again;
+            late.Begin(100f);
+            Assert.False(late.Comes(stick, "destroyMe", 104f, out again));
+            Assert.False(late.Comes(stick, "destroyMe", 114f, out again));
+            Assert.False(late.Comes(stick, "destroyMe", 124f, out again));
+            LateCalls.Call[] waited = late.End();
+            Assert.Single(waited);
+            Assert.Equal(4f, waited[0].After, 3);
+            Assert.True(late.Comes(stick, "destroyMe", 129f, out again));
+            Assert.Equal(0f, again);
+        }
+
         [Fact]
         public void NothingIsPutOffWithoutAReplay()
         {

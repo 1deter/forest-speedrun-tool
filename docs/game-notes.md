@@ -5474,6 +5474,8 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   empty object before the call and takes the scene roots with a lower instance
   id after it (the ids and the roots are live, *Dropped copies and instance
   ids*; the way to find them is not proved live yet).
+- **A broken weapon rack's weapon** is a new pickup at the scene's root: a flare gun came as `FlareGunEmpty(Clone)`
+  with a `BillBoardFlareGunSheen` on it (live, PC 2026-12-26, two plays); which method makes it is not known (T-2607).
 - A multi-thrower's shot is `MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed`
   (dynamite `MTP_Dynamite(Clone)/Dynamite`): the shell has the Rigidbody, the
   `MTP_*` prefab is what is seen (live, PC 2026-12-22).

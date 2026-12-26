@@ -132,12 +132,14 @@ namespace ForestOverlay.Game
         {
             Pending.Clear();
             Known.Clear();
+            ThrowWatch.Reset();
         }
 
         /// RunRecorder.PropSource: where each thing is, then the blasts since
         /// the last frame.
         public static void Read(RunRecorder run, float t, bool full)
         {
+            ThrowWatch.Look();
             if (Pending.Count == 0 && Things.Count == 0) return;
             try { ReadInto(run, t); }
             catch (Exception e)
@@ -282,6 +284,14 @@ namespace ForestOverlay.Game
             for (Transform up = script.transform; up != body.transform; up = up.parent)
                 if (up.name.IndexOf("(Clone)", StringComparison.Ordinal) > 0) return up;
             return body.transform;
+        }
+
+        /// Is it among them already?
+        public static bool Follows(GameObject root)
+        {
+            int key = root.GetInstanceID();
+            for (int i = 0; i < Things.Count; i++) if (Things[i].Key == key || Things[i].Root == root.transform) return true;
+            return false;
         }
 
         /// Something was thrown, shot, dropped or put down (Game/ThrowWatch).

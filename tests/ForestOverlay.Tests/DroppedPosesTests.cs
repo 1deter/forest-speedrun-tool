@@ -181,5 +181,14 @@ namespace ForestOverlay.Tests
             Assert.Equal(25f, DespawnTimer.NextCheck(35f, 60f, false));
             Assert.Equal(0f, DespawnTimer.NextCheck(75f, 60f, false));
         }
+
+        // T-2606: what hangs under a cut is hidden just when the game would have destroyed it.
+        [Fact]
+        public void AnOldCopyGoesOnlyWithThePlayerFurtherOffThanItsReach()
+        {
+            Assert.False(DespawnTimer.Goes(3f, 20f));
+            Assert.False(DespawnTimer.Goes(20f, 20f));
+            Assert.True(DespawnTimer.Goes(20.1f, 20f));
+        }
     }
 }

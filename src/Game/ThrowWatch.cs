@@ -22,6 +22,13 @@ namespace ForestOverlay.Game
     // moment, and the roots below its id after the call are the new ones.
     // That walks the scene's roots once a throw, never per frame.
     //
+    // WHAT A BROKEN BUILDING LETS FALL (T-2607): a weapon on a rack is a loose
+    // pickup once the rack is broken (live, round38-missing-things.md); which call
+    // makes it, and when, is not known. So for a moment after a break the
+    // scene's newest roots are looked through for new pickups near it, at most
+    // ten times a second and only when the number of roots has changed; each
+    // new root is asked once.
+    //
     // A method the game has not got is said once in the log line at the
     // start and its things are left out.
     // ------------------------------------------------------------------
@@ -35,6 +42,18 @@ namespace ForestOverlay.Game
         private static Harmony _harmony;
         private static ManualLogSource _log;
         private static bool _failed;
+
+        private const float BreakFor = 2.5f;      // game seconds; the emptied building is destroyed a second after the break (IL)
+        private const float BreakReach = 15f;
+        private const int LastRoots = 400;        // a cabin's logs are roots of their own as they fly
+        private const int MaxBreaks = 8;
+        private static readonly List<Vector3> Breaks = new List<Vector3>();
+        private static int _breakMark, _breakRoots;
+        private static float _breakUntil, _breakNext;
+        private static int _fell;                 // since the first of these breaks
+        private static long _slowest;             // ticks of the slowest look
+        private static readonly HashSet<int> Asked = new HashSet<int>();
+        private static Type _pickUp;
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
@@ -57,6 +76,14 @@ namespace ForestOverlay.Game
                 Told("Molotov", new[] { "Start", "OnEnable", "Awake" }, "BodyPrefix", Type.EmptyTypes, yes, no);
                 Told("FlareWeapon", new[] { "Start", "OnEnable", "Awake" }, "BodyPrefix", Type.EmptyTypes, yes, no);
                 Told("logChecker", new[] { "enableSpawnedfromTree" }, "BodyPrefix", Type.EmptyTypes, yes, no);
+                _pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
+                if (_pickUp != null)
+                {
+                    Broken("BuildingHealth", "Collapse", yes, no);
+                    Broken("BuildingHealthChunk", "CollapseReal", yes, no);
+                    Broken("FoundationHealth", "Collapse", yes, no);
+                }
+                else no.Add("PickUp");
                 After("MultiThrowerProjectile", "InitProjectile", "ShotPostfix", yes, no);
                 Status = "watching " + string.Join(", ", yes.ToArray()) + (no.Count > 0 ? "; not found: " + string.Join(", ", no.ToArray()) : "");
             }
@@ -70,6 +97,7 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             _harmony = null;
             Roots.Clear();
+            Breaks.Clear();
         }
 
         private static HarmonyMethod Own(string name)
@@ -106,6 +134,21 @@ namespace ForestOverlay.Game
                     return;
                 }
             no.Add(type.Substring(type.LastIndexOf('.') + 1));
+        }
+
+        // Every overload, a coroutine too: only that it is called counts.
+        private static void Broken(string type, string method, List<string> yes, List<string> no)
+        {
+            Type t = PartTable.FindType(type);   // they have a namespace
+            int n = 0;
+            if (t != null)
+                foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                {
+                    if (m.Name != method || m.IsAbstract || m.IsGenericMethodDefinition) continue;
+                    _harmony.Patch(m, Own("BrokePrefix"));
+                    n++;
+                }
+            (n > 0 ? yes : no).Add(type + "." + method);
         }
 
         private static void After(string type, string method, string after, List<string> yes, List<string> no)
@@ -161,6 +204,92 @@ namespace ForestOverlay.Game
             }
             catch (Exception e) { Fail(e); }
             Roots.Clear();
+        }
+
+        private static void BrokePrefix(object __instance)
+        {
+            if (!PropWatch.Recording) return;
+            try
+            {
+                Component c = __instance as Component;
+                if (c == null) return;
+                if (Breaks.Count == 0)
+                {
+                    GameObject mark = new GameObject("ForestOverlay_Mark");
+                    _breakMark = mark.GetInstanceID();
+                    UnityEngine.Object.Destroy(mark);
+                    _breakRoots = -1;
+                    _breakNext = 0f;
+                    _fell = 0;
+                    _slowest = 0;
+                    Asked.Clear();
+                }
+                _breakUntil = Time.time + BreakFor;
+                Vector3 p = c.transform.position;
+                for (int i = 0; i < Breaks.Count; i++) if ((Breaks[i] - p).sqrMagnitude < 1f) return;
+                if (Breaks.Count < MaxBreaks) Breaks.Add(p);
+            }
+            catch (Exception e) { Fail(e); }
+        }
+
+        /// Another run: nothing is looked for any more.
+        public static void Reset() { Breaks.Clear(); }
+
+        /// At every reading of a run, before the things' places are read.
+        public static void Look()
+        {
+            if (Breaks.Count == 0) return;
+            try
+            {
+                bool last = Time.time > _breakUntil;
+                if (!last && Time.time < _breakNext) return;
+                _breakNext = Time.time + 0.1f;
+                long began = System.Diagnostics.Stopwatch.GetTimestamp();
+                Scene scene = SceneManager.GetActiveScene();
+                int count = scene.rootCount;
+                if (count != _breakRoots || last)
+                {
+                    _breakRoots = count;
+                    scene.GetRootGameObjects(Roots);
+                    for (int i = Roots.Count - 1; i >= 0 && i >= Roots.Count - LastRoots; i--)
+                    {
+                        GameObject g = Roots[i];
+                        int id = g != null ? g.GetInstanceID() : 0;
+                        if (id >= _breakMark || !g.activeInHierarchy || !Asked.Add(id)) continue;
+                        if (!NearBreak(g.transform.position) || PropWatch.Follows(g) || !Fell(g)) continue;
+                        PropWatch.Follow(g.transform);
+                        _fell++;
+                    }
+                    Roots.Clear();
+                }
+                long took = System.Diagnostics.Stopwatch.GetTimestamp() - began;
+                if (took > _slowest) _slowest = took;
+                if (!last) return;
+                if (_log != null)
+                    _log.LogInfo("Replay things: " + Breaks.Count + " building(s) broke, " + _fell + " loose thing(s) fell from them; looking for them took " +
+                                 (_slowest * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " ms at the most in a frame.");
+                Breaks.Clear();
+            }
+            catch (Exception e)
+            {
+                Fail(e);
+                Roots.Clear();
+                Breaks.Clear();
+            }
+        }
+
+        private static bool NearBreak(Vector3 p)
+        {
+            for (int i = 0; i < Breaks.Count; i++) if ((Breaks[i] - p).sqrMagnitude <= BreakReach * BreakReach) return true;
+            return false;
+        }
+
+        // A loose item made from a prefab (a building's own pieces fly too: PartWatch has those); an animal or a body can carry a pickup too, and moves by its Animator. A building has the recorder of its own (SceneWatch).
+        private static bool Fell(GameObject g)
+        {
+            string name = g.name;
+            if (!name.EndsWith("(Clone)", StringComparison.Ordinal) || name.StartsWith("ForestOverlay", StringComparison.Ordinal) || SceneWatch.IsBuilding(name)) return false;
+            return g.GetComponentInChildren(_pickUp, true) != null && g.GetComponentInChildren<Animator>(true) == null;
         }
 
         private static void DroppedPrefix(object[] __args)

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1940 log calls.
+355 prefixes from 1943 log calls.
 
 ## `ActionRecorder`
 
@@ -1985,11 +1985,13 @@ Written by PickupKeeper.cs; info / warning.
 - warning `PickupKeeper: <Status>` (x2)
 - info `PickupKeeper: <Status>.`
 - info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
+- info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away.`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
 - warning `PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.`
+- warning `PickupKeeper: destroyAfter.destroyMe not found; a cut sapling's sticks the game clears away stay gone.`
 - warning `PickupKeeper: game type '<..>' not found; things thrown since a capture of that kind stay after a restore.`
 - warning `PickupKeeper: spawn pools unreadable (<ex.Message>); things thrown since a capture are left alone.`
 
@@ -2694,6 +2696,7 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
 Written by ThrowWatch.cs; info / warning.
 
+- info `Replay things: <Breaks.Count> building(s) broke, <_fell> loose thing(s) fell from them; looking for them took <..> ms at the most in a frame.`
 - info `Replay things: <Status>.`
 - warning `Replay things: one could not be followed (the first): <..>: <e.Message>`
 

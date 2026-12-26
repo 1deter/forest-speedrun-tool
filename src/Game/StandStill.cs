@@ -315,6 +315,13 @@ namespace ForestOverlay.Game
         /// The game has still to make this call: set in Unity, or it came under the replay and waits for the end.
         public static bool ToCome(MonoBehaviour food, string name) { return food.IsInvoking(name) || Calls.Waits(food, name); }
 
+        /// Under a replay: this call of the game's waits for its end. For what has a hook of its own (Game/PickupKeeper).
+        public static bool PutOff(MonoBehaviour one, string name)
+        {
+            float again;
+            return _playing != null && Calls.Held && !Calls.Comes(one, name, Time.time, out again);
+        }
+
         /// Our own call of what comes by Invoke, not to be put off.
         public static bool LetThrough;
 

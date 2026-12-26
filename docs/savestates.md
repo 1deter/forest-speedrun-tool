@@ -554,6 +554,13 @@ own. The module's restore line gains `, despawn timers set as at the
 capture N`. After a downgrade to v0.24.354-356, those plugins skip the
 4-segment entries, so tagged copies are not moved back.
 
+Loose pickups that hang under something, a cut sapling's sticks, are at no root and
+in no `dropped` line. The game's timer clears them away too, so a Quick load of a capture that had them
+left them out. Since T-2606 (built, not seen in game) a prefix on `destroyAfter.destroyMe` hides one and keeps it,
+as a taken pickup is kept, and the pickups step puts it back by the capture's list. Their age is not
+in the capture: after every Quick load each has its whole 60 s again (`PickupKeeper.RenewHung`). While a replay
+plays no loose pickup's timer takes anything (`StandStill.PutOff`).
+
 A Quick load puts out fire lit since the capture (T-0419, `Game/FireKeeper`;
 game-notes *Fire, and what a Quick load leaves of it*). Hooks installed at
 plugin start list what burns. `FireDamage.Ignite` numbers each new fire on

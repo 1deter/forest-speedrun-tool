@@ -24,6 +24,8 @@ namespace ForestOverlay.Game
     // (Destroy lands at the frame's end). Some are handed to a pool by
     // PickUp.TryPool alone, before ClearOut is asked, and clothing has an
     // ending of its own, ClothingPickup.DoDestroy: the same note there.
+    // Dropped sticks and stones the game clears away by itself, a minute old and
+    // far from the runner, go by destroyAfter.destroyMe: noted the same way.
     // Not seen: a kind that goes inside its own Update (Game/PartTable has
     // the types Mushroom, Berry and Mud). The chanterelles and twin berries
     // of the forest are PickUps and are seen here (in game, 2026-12-22).
@@ -90,7 +92,7 @@ namespace ForestOverlay.Game
         private static string _missing = "";
         private static Harmony _harmony;
         private static FieldInfo _itemId, _destroyTarget, _lodTree, _treeId, _damage;
-        private static Type _treeHealth, _treeIdType, _chunk;
+        private static Type _treeHealth, _treeIdType, _chunk, _pickUp;
         private static readonly Dictionary<Type, FieldInfo> TargetFields = new Dictionary<Type, FieldInfo>();
         private static readonly int[] Damage = new int[TreeLook.Chunks], Whole = new int[TreeLook.Chunks];
 
@@ -116,6 +118,8 @@ namespace ForestOverlay.Game
                 hooks += Patch("CutBush2.DespawnBush", Plain(cutBush, "DespawnBush"), "CutPrefix", null);
                 hooks += Patch("PickUp.TryPool", _itemId != null ? Named(pickUp, "TryPool") : null, "ClearOutPrefix", null);
                 hooks += Patch("ClothingPickup.DoDestroy", Plain(GameBridge.FindGameType(ClothingType), "DoDestroy"), "ClothingPrefix", null);
+                _pickUp = _itemId != null ? pickUp : null;
+                hooks += Patch("destroyAfter.destroyMe", _pickUp != null ? Plain(GameBridge.FindGameType("destroyAfter"), "destroyMe") : null, "TimerPrefix", null);
                 _treeHealth = GameBridge.FindGameType("TreeHealth");
                 _treeIdType = GameBridge.FindGameType("CoopTreeId");
                 _chunk = GameBridge.FindGameType("TreeCutChunk");
@@ -127,9 +131,9 @@ namespace ForestOverlay.Game
                 hooks += Patch("TreeHealth.DoSpawnCutTree", trees ? Plain(_treeHealth, "DoSpawnCutTree") : null, null, "FirstHitPostfix");
                 hooks += Patch("TreeHealth.DoFallTree", trees ? Plain(_treeHealth, "DoFallTree") : null, null, "FallPostfix");
                 hooks += Patch("TreeHealth.DoFallTreeExplosion", trees ? Plain(_treeHealth, "DoFallTreeExplosion") : null, null, "FallPostfix");
-                Status = "watching (" + hooks + "/11)" + (_missing.Length > 0 ? ", not found:" + _missing : "");
+                Status = "watching (" + hooks + "/12)" + (_missing.Length > 0 ? ", not found:" + _missing : "");
             }
-            catch (Exception e) { Status = "error after " + hooks + " of 11: " + e.Message; }
+            catch (Exception e) { Status = "error after " + hooks + " of 12: " + e.Message; }
             if (log != null) log.LogInfo("Replay world: " + Status + ".");
         }
 
@@ -237,6 +241,19 @@ namespace ForestOverlay.Game
         {
             if (!Recording || LeavingNow.Count >= MaxPending) return;
             try { Note(__instance, _destroyTarget, ((int)_itemId.GetValue(__instance)).ToString(CultureInfo.InvariantCulture)); }
+            catch (Exception) { }
+        }
+
+        // The game's own timer looks at a dropped stick or stone: with the runner some way off it goes (T-2606).
+        // Tick sees whether it did.
+        private static void TimerPrefix(MonoBehaviour __instance)
+        {
+            if (!Recording || LeavingNow.Count >= MaxPending) return;
+            try
+            {
+                Component pickup = __instance.GetComponentInChildren(_pickUp, false);
+                if (pickup != null) ClearOutPrefix(pickup);
+            }
             catch (Exception) { }
         }
 
