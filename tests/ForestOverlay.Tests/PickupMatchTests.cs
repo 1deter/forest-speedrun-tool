@@ -138,6 +138,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AStickThatSettledByAHairIsStillListed()
+        {
+            string[] list = { "57@450.2,75.0,-0.1" };
+            Assert.True(PickupMatch.ListedBeside(list, SavestateFile.PickupKey(57, 450.251f, 74.949f, -0.04f)));
+            Assert.True(PickupMatch.ListedBeside(list, "57@450.2,75.0,-0.1"));
+            Assert.False(PickupMatch.ListedBeside(list, "57@450.4,75.0,-0.1"));
+            Assert.False(PickupMatch.ListedBeside(list, "53@450.2,75.0,-0.1"));
+            Assert.False(PickupMatch.ListedBeside(list, "junk"));
+        }
+
+        [Fact]
         public void ALayerRockCannotStealAZoneRocksEntry()
         {
             // T-0532: the capture has one Rock at 100 m; live has a layer Rock

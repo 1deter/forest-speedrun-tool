@@ -554,10 +554,12 @@ own. The module's restore line gains `, despawn timers set as at the
 capture N`. After a downgrade to v0.24.354-356, those plugins skip the
 4-segment entries, so tagged copies are not moved back.
 
-Loose pickups that hang under something, a cut sapling's sticks, are at no root and
-in no `dropped` line. The game's timer clears them away too, so a Quick load of a capture that had them
+Loose pickups that hang under something, a cut sapling's sticks, are at no root. The game's timer clears them away too, so a Quick load of a capture that had them
 left them out. Since T-2606 (built, not seen in game) a prefix on `destroyAfter.destroyMe` hides one and keeps it,
-as a taken pickup is kept, and the pickups step puts it back by the capture's list. Their age is not
+as a taken pickup is kept, and the pickups step puts it back by the capture's list. That list goes by the exact place, to 0.1 m: one that
+was pushed after the capture, or settled by a hair, stayed away for good (I-1277, seen in game; that this was the cause is from the code). So since T-2609
+(not seen in game) they are in the `dropped` line too, with their id and `u`: a restore of the same world lays each back where it lay, hidden or not. Those of a pool
+(greebles) are not, as the pool uses the same object again elsewhere; a hidden one of these may be one step of 0.1 m off. Their age is not
 in the capture: after every Quick load each has its whole 60 s again (`PickupKeeper.RenewHung`). While a replay
 plays no loose pickup's timer takes anything (`StandStill.PutOff`); after it each has the time it had left at WATCH.
 

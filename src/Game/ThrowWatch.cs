@@ -54,6 +54,7 @@ namespace ForestOverlay.Game
         private static long _slowest;             // ticks of the slowest look
         private static readonly HashSet<int> Asked = new HashSet<int>();
         private static Type _pickUp;
+        private static bool _warm, _warming;
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
@@ -212,24 +213,64 @@ namespace ForestOverlay.Game
             try
             {
                 Component c = __instance as Component;
-                if (c == null) return;
-                if (Breaks.Count == 0)
-                {
-                    GameObject mark = new GameObject("ForestOverlay_Mark");
-                    _breakMark = mark.GetInstanceID();
-                    UnityEngine.Object.Destroy(mark);
-                    _breakRoots = -1;
-                    _breakNext = 0f;
-                    _fell = 0;
-                    _slowest = 0;
-                    Asked.Clear();
-                }
-                _breakUntil = Time.time + BreakFor;
-                Vector3 p = c.transform.position;
-                for (int i = 0; i < Breaks.Count; i++) if ((Breaks[i] - p).sqrMagnitude < 1f) return;
-                if (Breaks.Count < MaxBreaks) Breaks.Add(p);
+                if (c != null) Broke(c.transform.position);
             }
             catch (Exception e) { Fail(e); }
+        }
+
+        private static void Broke(Vector3 p)
+        {
+            if (Breaks.Count == 0)
+            {
+                GameObject mark = new GameObject("ForestOverlay_Mark");
+                _breakMark = mark.GetInstanceID();
+                UnityEngine.Object.Destroy(mark);
+                _breakRoots = -1;
+                _breakNext = 0f;
+                _fell = 0;
+                _slowest = 0;
+                Asked.Clear();
+            }
+            _breakUntil = Time.time + BreakFor;
+            for (int i = 0; i < Breaks.Count; i++) if ((Breaks[i] - p).sqrMagnitude < 1f) return;
+            if (Breaks.Count < MaxBreaks) Breaks.Add(p);
+        }
+
+        /// Each frame while no run goes: what the first break of a game start would have to do for the
+        /// first time is done now, once (T-2610: 0.6 to 0.83 ms in the run then, 0.1 at every later one).
+        public static void Prepare(PlayerRef player)
+        {
+            if (_warm || _harmony == null || _pickUp == null || PropWatch.Recording || player == null || !player.Found || PlayerRef.AtTitleScreen) return;
+            _warm = true;
+            GameObject thing = null;
+            try
+            {
+                float began = Time.realtimeSinceStartup;
+                _warming = true;
+                SceneWatch.Compile(new[] { typeof(ThrowWatch) });
+                Vector3 here = player.Transform.position;
+                Broke(here);
+                thing = new GameObject("Warm(Clone)");   // gone before this frame is drawn
+                thing.transform.position = here;
+                thing.AddComponent<Rigidbody>().isKinematic = true;
+                GameObject seen = new GameObject("a");
+                seen.transform.parent = thing.transform;
+                seen.AddComponent<MeshRenderer>();
+                Look();                                  // among the scene's own roots
+                thing.GetComponentInChildren<Animator>(true);   // Fell asks it only of a pickup
+                PropWatch.Warm(thing);
+                _breakUntil = -1f;
+                Look();                                  // the last one, with its line
+                if (_log != null) _log.LogInfo("Replay things: ready for a run in " + ((Time.realtimeSinceStartup - began) * 1000f).ToString("0.0") + " ms.");
+            }
+            catch (Exception e)
+            {
+                if (_log != null) _log.LogWarning("Replay things: getting ready failed, " + e.GetType().Name + ": " + e.Message);
+            }
+            _warming = false;
+            Breaks.Clear();
+            Roots.Clear();
+            if (thing != null) UnityEngine.Object.DestroyImmediate(thing);
         }
 
         /// Another run: nothing is looked for any more.
@@ -265,9 +306,9 @@ namespace ForestOverlay.Game
                 long took = System.Diagnostics.Stopwatch.GetTimestamp() - began;
                 if (took > _slowest) _slowest = took;
                 if (!last) return;
-                if (_log != null)
-                    _log.LogInfo("Replay things: " + Breaks.Count + " building(s) broke, " + _fell + " loose thing(s) fell from them; looking for them took " +
-                                 (_slowest * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " ms at the most in a frame.");
+                string said = "Replay things: " + Breaks.Count + " building(s) broke, " + _fell + " loose thing(s) fell from them; looking for them took " +
+                              (_slowest * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " ms at the most in a frame.";
+                if (_log != null && !_warming) _log.LogInfo(said);   // log: Replay things
                 Breaks.Clear();
             }
             catch (Exception e)

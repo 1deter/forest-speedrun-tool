@@ -3966,7 +3966,8 @@ finish counts as a new best.
   by the names of the scene's roots, forty at each reading of a run's first seconds and again
   after a load, and among the last roots just after something was put up.
 - **The first reading's work is done before the run** (`SceneWatch.Prepare`):
-  the methods are compiled and gone through once as the player is first there.
+  the methods are compiled and gone through once as the player is first there. So is the look for what falls
+  from a broken building (`ThrowWatch.Prepare`, T-2610): the first break after each game start took 0.6 to 0.83 ms, later ones 0.1.
 - **Loose stones and bones gone after a replay are the game's doing**
   (game-notes *A dropped copy's despawn timer*: a minute old and the player
   over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.

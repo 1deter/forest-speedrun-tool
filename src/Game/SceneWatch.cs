@@ -500,18 +500,24 @@ namespace ForestOverlay.Game
             _topAt = -1;
         }
 
-        // Compiled, and gone through once with a small building that nobody sees.
-        private static void Warm()
+        /// Every method of these now, not each at its first call in a run.
+        internal static void Compile(Type[] all)
         {
-            float began = Time.realtimeSinceStartup;
-            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
-                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>), typeof(KeyList<LevelKey>) };
             for (int i = 0; i < all.Length; i++)
             {
                 MethodInfo[] methods = all[i].GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
                 for (int k = 0; k < methods.Length; k++)
                     if (!methods[k].IsAbstract && !methods[k].ContainsGenericParameters) methods[k].MethodHandle.GetFunctionPointer();
             }
+        }
+
+        // Compiled, and gone through once with a small building that nobody sees.
+        private static void Warm()
+        {
+            float began = Time.realtimeSinceStartup;
+            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
+                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>), typeof(KeyList<LevelKey>) };
+            Compile(all);
             Reset();
             GameObject root = new GameObject("Ghost_Warm(Clone)"), one = new GameObject("a"), two = new GameObject("b"), bone = new GameObject("c");
             Mesh mesh = new Mesh();

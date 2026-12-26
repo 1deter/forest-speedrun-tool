@@ -141,7 +141,7 @@ namespace ForestOverlay.Game
         {
             ThrowWatch.Look();
             if (Pending.Count == 0 && Things.Count == 0) return;
-            try { ReadInto(run, t); }
+            try { ReadInto(run.Props(), t); }
             catch (Exception e)
             {
                 // Dropped, not tried again each frame: the actors are read after this.
@@ -153,9 +153,27 @@ namespace ForestOverlay.Game
             }
         }
 
-        private static void ReadInto(RunRecorder run, float t)
+        /// For ThrowWatch.Warm: compiled, and `thing` followed, read, moved and gone once, into a list nobody keeps.
+        /// What is known from before a run stays known (Into, at its first reading).
+        public static void Warm(GameObject thing)
         {
-            PropSet set = run.Props();
+            SceneWatch.Compile(new[] { typeof(PropWatch), typeof(Thing), typeof(PropSet), typeof(PropTrack), typeof(MovePath), typeof(KeyList<PropState>), typeof(KeyList<PathKey>) });
+            PropSet set = new PropSet();
+            Follow(thing.transform);
+            if (!Follows(thing)) return;
+            for (int i = 0; i < 6; i++)
+            {
+                ReadInto(set, i * 0.4f);
+                if (i < 2) thing.transform.position += Vector3.up;
+                if (i == 3) thing.SetActive(false);
+            }
+            Forget(thing.GetInstanceID());
+            set.LeaveAll(3f);
+            _set = null;
+        }
+
+        private static void ReadInto(PropSet set, float t)
+        {
             if (set == null) return;
             if (!ReferenceEquals(set, _set)) Into(set, t);
             // A bomb is read before its blast ends it: one thrown at the

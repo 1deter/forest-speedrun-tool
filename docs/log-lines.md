@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1945 log calls.
+355 prefixes from 1947 log calls.
 
 ## `ActionRecorder`
 
@@ -1986,7 +1986,7 @@ Written by PickupKeeper.cs; info / warning.
 - warning `PickupKeeper: <Status>` (x2)
 - info `PickupKeeper: <Status>.`
 - info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
-- info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away.`
+- info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away, <away> not at this capture stay away.`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
@@ -2698,9 +2698,11 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
 Written by ThrowWatch.cs; info / warning.
 
-- info `Replay things: <Breaks.Count> building(s) broke, <_fell> loose thing(s) fell from them; looking for them took <..> ms at the most in a frame.`
+- info `<said>` *(declared)*
 - info `Replay things: <Status>.`
+- warning `Replay things: getting ready failed, <..>: <e.Message>`
 - warning `Replay things: one could not be followed (the first): <..>: <e.Message>`
+- info `Replay things: ready for a run in <..> ms.`
 
 ## `Replay world`
 

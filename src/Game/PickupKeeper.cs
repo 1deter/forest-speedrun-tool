@@ -41,6 +41,7 @@ namespace ForestOverlay.Game
             public string Key;
             public int At;              // Now() when it was taken
             public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
+            public bool AtCapture;      // the capture being restored has this very one (MirrorRoots)
         }
 
         // A pickup a restore put back, and when it was gone: a capture made
@@ -455,7 +456,8 @@ namespace ForestOverlay.Game
             {
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); continue; }   // scene changed
-                if (present != null && !present.Contains(t.Key)) continue;
+                // A capture lists by place; one that was pushed since, or lies a hair off, is known by its own id.
+                if (present != null && !t.AtCapture && !present.Contains(t.Key) && !(t.ByTimer && PickupMatch.ListedBeside(present, t.Key))) continue;
 
                 try
                 {
@@ -839,7 +841,7 @@ namespace ForestOverlay.Game
                 if (pickup == null) return true;
                 if (StandStill.PutOff(__instance, DestroyMe, DespawnTimer.Interval)) return false;
                 GameObject target = __instance.gameObject;
-                if (!Armed || target.transform.parent == null || !target.activeInHierarchy || HasIdentifier(target)) return true;
+                if (!Armed || target.transform.parent == null || !target.activeSelf || HasIdentifier(target)) return true;
                 Transform player = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Transform") as Transform;
                 if (player == null || !DespawnTimer.Goes((player.position - target.transform.position).magnitude, reach)) return true;
                 Taken t = new Taken();
@@ -893,7 +895,9 @@ namespace ForestOverlay.Game
                 }
                 catch (Exception) { }
             }
-            if (n > 0) _log.LogInfo("PickupKeeper: " + n + " stick(s) of cut saplings and the like lie for a minute again, " + _clearedAway + " of them put back after the game had cleared them away.");
+            int away = 0;
+            for (int i = 0; i < TakenList.Count; i++) if (TakenList[i].ByTimer) away++;
+            if (n + away > 0) _log.LogInfo("PickupKeeper: " + n + " stick(s) of cut saplings and the like lie for a minute again, " + _clearedAway + " of them put back after the game had cleared them away, " + away + " not at this capture stay away.");
             _clearedAway = 0;
         }
 
@@ -1012,6 +1016,7 @@ namespace ForestOverlay.Game
             int n = 0;
             RestoredMark = apply ? _captureMark : -1;
             _captureMark = -1;
+            for (int i = 0; i < TakenList.Count; i++) TakenList[i].AtCapture = false;   // of that restore alone
             try
             {
                 if (!apply || _destroyAfterType == null || _destroyTime == null || _destroyDistance == null || _useUnscaled == null) return 0;
@@ -1102,6 +1107,7 @@ namespace ForestOverlay.Game
                         list.Add(new KeyValuePair<int, DroppedPoses.Pose>(rid, p));
                     }
                 }
+                AddHung(list);
                 return DroppedPoses.Format(list);
             }
             catch (Exception ex)
@@ -1110,6 +1116,30 @@ namespace ForestOverlay.Game
                 return "";
             }
         }
+
+        // A cut sapling's sticks lie at no root; known by their ids all the same, as somebody walks
+        // into them or their timer hides them after the capture (I-1277). A pool's own (greebles) not:
+        // the pool uses the same object again elsewhere. Their age is not kept (RenewHung).
+        private static void AddHung(List<KeyValuePair<int, DroppedPoses.Pose>> list)
+        {
+            for (int i = 0; i < HungTimers.Count; i++)
+            {
+                MonoBehaviour mb = HungTimers[i];
+                if (mb == null || !Hung(mb.gameObject) || !mb.gameObject.activeInHierarchy) continue;
+                Component pickup = LoosePickup(mb);
+                if (pickup == null || HasIdentifier(mb.gameObject)) continue;
+                DroppedPoses.Pose p = new DroppedPoses.Pose();
+                try { p.Item = (int)_itemId.GetValue(pickup); } catch (Exception) { }
+                Vector3 pos = mb.transform.position;
+                Quaternion q = mb.transform.rotation;
+                p.X = pos.x; p.Y = pos.y; p.Z = pos.z;
+                p.Qx = q.x; p.Qy = q.y; p.Qz = q.z; p.Qw = q.w;
+                p.Timer = DroppedPoses.TimerKind.Unread;
+                list.Add(new KeyValuePair<int, DroppedPoses.Pose>(mb.gameObject.GetInstanceID(), p));
+            }
+        }
+
+        private static bool Hung(GameObject g) { return g.transform.parent != null && g.transform.root.name != "Pooling"; }
 
         private static bool PutBack(Transform t, DroppedPoses.Pose p)
         {
@@ -1202,7 +1232,7 @@ namespace ForestOverlay.Game
                 for (int t = 0; t < TakenList.Count; t++)
                 {
                     Taken tk = TakenList[t];
-                    if (tk.Target == null || tk.Pickup == null || tk.Target.transform.parent != null) continue;
+                    if (tk.Target == null || tk.Pickup == null || (tk.Target.transform.parent != null && !Hung(tk.Target))) continue;
                     DroppedPoses.Pose p;
                     int cid;
                     if (!PoseOf(poses, tk.Target, out p, out cid)) continue;
@@ -1210,8 +1240,17 @@ namespace ForestOverlay.Game
                     {
                         if (PutBack(tk.Target.transform, p)) res.Moved++;
                         tk.Key = KeyFor(tk.Pickup, tk.Target);
+                        tk.AtCapture = true;
                     }
                     catch (Exception) { }
+                }
+                // The ones under a cut sapling that still lie there, pushed since.
+                for (int i = 0; i < HungTimers.Count; i++)
+                {
+                    DroppedPoses.Pose p;
+                    MonoBehaviour mb = HungTimers[i];
+                    if (mb == null || !Hung(mb.gameObject) || !mb.gameObject.activeSelf || !poses.TryGetValue(mb.gameObject.GetInstanceID(), out p)) continue;
+                    if (PutBack(mb.transform, p)) res.Moved++;
                 }
             }
 

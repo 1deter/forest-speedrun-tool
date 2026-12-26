@@ -12,7 +12,8 @@ namespace ForestOverlay.Data
     /// optional 4th segment of comma tags (T-0418): `p` (a copy of the item's
     /// own drop prefab, re-made when it is gone), `t<age>` (its despawn timer
     /// ran, `age` game seconds old), `s` (it has one, not running) or `u`
-    /// (not readable at the capture). Unknown tags are ignored. Pure.
+    /// (not readable at the capture). Unknown tags are ignored. Since T-2609 also
+    /// the loose sticks under a cut sapling, no roots, always `u`. Pure.
     public static class DroppedPoses
     {
         /// What the capture knew of a copy's despawn timer.

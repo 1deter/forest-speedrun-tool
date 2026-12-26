@@ -123,6 +123,19 @@ namespace ForestOverlay.Data
             return r;
         }
 
+        /// Whether the capture's list has this key or one a step beside it: a place is written to
+        /// 0.1 m, and one that settled by a millimetre can read as the next step.
+        public static bool ListedBeside(ICollection<string> captured, string key)
+        {
+            Entry e;
+            if (!TryParse(key, out e)) return false;
+            for (int x = -1; x <= 1; x++)
+                for (int y = -1; y <= 1; y++)
+                    for (int z = -1; z <= 1; z++)
+                        if (captured.Contains(SavestateFile.PickupKey(e.Id, e.Position.x + x * 0.1f, e.Position.y + y * 0.1f, e.Position.z + z * 0.1f))) return true;
+            return false;
+        }
+
         /// Whether any captured pickup, of any item, sits within `within`
         /// of `position` (a greeble slot that re-rolled its item on a load).
         public static bool SpotTaken(IList<Entry> captured, Vector3 position, float within)
