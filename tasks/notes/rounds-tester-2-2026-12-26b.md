@@ -24,3 +24,19 @@ Dev build of 52120a08a (reads v0.24.516), game copy 2, slot 5, none with `--alon
   - 1, 1e: the bush in the replay stands upright round the camera (I-1565), so its flames are half hidden. At 5.9 s (1eb) the run has a tall flame above the bent bush, the replay a small one behind the leaves: not told apart from the known fault. T-2292 stays open.
 - **35, whole: no FAIL.** T-1152, T-1171, T-1413 confirmed. T-1176, T-1150, T-1352, T-1342, T-1151 stay open: by-hand lines (male and vags did not come, the boss, a skinned deer); in 1d no blood could be made out on the ones seen.
   - 6 not read: noclip did not start. Played again, see below; the script now says the tool's reason.
+- **45, 2:** all right; no raw name such as FIRE1 in KEY REMAPS. T-1007, T-1025 confirmed.
+- **32, 1:** all right. With ReplayFarViews off the near trees of the far place are missing, as meant. T-2010's step 2 is `--alone`.
+- **39, whole:** no FAIL. T-1367 confirmed. The shark, a bird at 23.2 s and the sled stand as in the run. T-1255 (no fish can be made out in the pictures), T-1258 (no goose came), T-1214 stay open.
+  - **3e, doubtful: at 10.66 s, 0.4 s after `Ride ended glider`, the replay from behind still shows the glider's frame round the runner, his hands on it;** in first person neither the run nor the replay shows it. At 16.3 s it lies left of them in both. Not looked into.
+  - 4r not read, script fault, mended: `_lastUpdateTime` belongs to RainCollector, not to its water source.
+- **Birds, seen in passing: in 31 and 32 (15.8 / 16.0 s, 18.7 s) and 38 (10.7 s, 27.8 s) the run's picture has one or two dark birds near, the replay's has none.** RecordActors is on; round 39's birds were there. Not looked into.
+- **40:** 1 and 2 not read: the test save does not stand in the endgame. 2z (sleep), 3 (death into Cave 2), 3b, 3w right, the camera 0.0 m off. Cave pictures of the run are darker than the replay's shortly after a teleport: the eye's getting used to the dark. T-1211, T-1215, T-2297 stay open.
+  - 3r not read: after a revive at the spot the run's clock stands at 0 and waits for a new first move, so the walk to the finish ended no run. Script or meant so: to be decided; the step must move once after the revive.
+- **37, 2 not read:** the church's blueprint was placed, nothing of it stood there afterwards. 1 and 2b by hand. Played again, see below.
+- **38:** 1t right. Its FAILs are all loose things, no building part is missing:
+  - 2bb: two sticks lying from a cut sapling (`Sapling5_Cut`) are not in the replay.
+  - 2la: a flare gun that fell when the cabin broke (`FlareGunEmpty`, a weapon rack stands beside it) is not in the replay, both times.
+  - 3a, rowed: one stick of the raft's 4 (`StickHeld` in `RaftBuilt`) is missing at 20.4 s, not at the other three moments; besides the known foam.
+  - 4a, 4d not read (the script's own reading); in the pictures the count, the keys and the holder's mark are the same at both sizes.
+- **31, 2 again, FAIL, script fault, mended:** the "gone" bush stands 41 m from the door, a new one came in: he stood some metres off the second time.
+- **35, 6 again:** not read, no cannibal came this time.

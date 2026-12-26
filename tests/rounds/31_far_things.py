@@ -172,7 +172,7 @@ def into_cave(r):
     s.film(r, BARE, STOPS)
     outside = (d.DOOR[0], d.DOOR[1], d.DOOR[2] - 6)
     kinds = ("PickUp", "LOD_Bush", "CutBush2")
-    look = lambda: [(k,) + p for k in kinds for p in spots(r, k, 35)]
+    look = lambda metres=35: [(k,) + p for k in kinds for p in spots(r, k, metres)]
     g.run(*d.AT_DOOR, "wait 6")
     before = look()
     if not before:
@@ -189,7 +189,7 @@ def into_cave(r):
     g.run("wait 3", "axis Vertical -1 1", "wait 1.2", "press Take", "wait 0.6")
     d.through(r, inside=False)
     g.run("wait 10")
-    after = look()
+    after = look(50)   # he stands some metres off now: what was at the edge is still looked for
     print("gone:", sorted(set(before) - set(after)), "new:", sorted(set(after) - set(before)))
     r.read("plants and pickups round the door that are gone after it", "0 of %d" % len(before), len(set(before) - set(after)), lambda v: v == 0)
     s.warned(r, mark)
