@@ -3722,8 +3722,9 @@ questions; the author answered them on cards on 2026-12-21:
   start's surface cannibals; their own are rebuilt only if the game still kept
   them (the first 30 s in a cave), else the way out starts new ones, as the
   game does.
-  In a cave (T-2602) a restore never leaves fewer than were captured: a
-  member of another kind stands in for one that did not come. The rest of the
+  In a cave (T-2602) a member of another kind stands in for a captured one
+  that did not come. After kills in the same world a Quick load still brings
+  back fewer: the game lowers a family with each kill. The rest of the
   cave comes as in the game, so a cave family killed before WATCH comes back
   when the start needed a Full load (I-1539).
 - **Nothing hurts the player while a load runs, nor while a spot waits for the
