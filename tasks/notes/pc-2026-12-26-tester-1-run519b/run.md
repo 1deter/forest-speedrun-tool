@@ -12,3 +12,10 @@ First start, two runs: **FAIL, 5 readings over 0.5 ms, in 4 of 8 stretches of ro
     run 2, rowing 3: 163 readings, 0.053 ms each, worst 1.013 ms, 1 over 0.5 ms (1.013 nothing new, tick 2548)
 
 Every bracket says `nothing new`; **no line has a `new foam` part**. So late foam is not the cause of these five.
+
+Second start, two runs: **FAIL, 4 readings over 0.5 ms, in 2 of 8 stretches of rowing**, all in run 1. `rows-2.txt` (the bridge cuts the first line off after 184 characters).
+
+    run 1, rowing 1: 161 readings, 0.054 ms each, worst 0.833 ms, 3 over 0.5 ms (0.833 nothing new, tick 347; 0.738 nothing new, tick 393; 0.795 nothing ne...
+    run 1, rowing 4: 169 readings, 0.064 ms each, worst 1.295 ms, 1 over 0.5 ms (1.295 nothing new, tick 1255)
+
+Again no `new foam` part in any line.
