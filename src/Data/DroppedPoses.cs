@@ -13,7 +13,7 @@ namespace ForestOverlay.Data
     /// own drop prefab, re-made when it is gone), `t<age>` (its despawn timer
     /// ran, `age` game seconds old), `s` (it has one, not running) or `u`
     /// (not readable at the capture). Unknown tags are ignored. Since T-2609 also
-    /// the loose sticks under a cut sapling, no roots, always `u`. Pure.
+    /// the loose sticks under a cut sapling, no roots: always `u,h`. Pure.
     public static class DroppedPoses
     {
         /// What the capture knew of a copy's despawn timer.
@@ -30,6 +30,7 @@ namespace ForestOverlay.Data
             public int Item;
             public float X, Y, Z, Qx, Qy, Qz, Qw;
             public bool Remake;
+            public bool Hangs;      // `h`: no root, under a cut sapling (T-2609)
             public TimerKind Timer;
             public float Age;
         }
@@ -60,6 +61,7 @@ namespace ForestOverlay.Data
             if (p.Timer == TimerKind.Running) s += (s.Length > 0 ? "," : "") + "t" + F(p.Age);
             else if (p.Timer == TimerKind.Stopped) s += (s.Length > 0 ? "," : "") + "s";
             else if (p.Timer == TimerKind.Unread) s += (s.Length > 0 ? "," : "") + "u";
+            if (p.Hangs) s += (s.Length > 0 ? "," : "") + "h";
             return s;
         }
 
@@ -70,6 +72,7 @@ namespace ForestOverlay.Data
             {
                 string t = tags[i].Trim();
                 if (t == "p") p.Remake = true;
+                else if (t == "h") p.Hangs = true;
                 else if (t == "u") { p.Timer = TimerKind.Unread; p.Age = 0f; }
                 else if (t == "s") { p.Timer = TimerKind.Stopped; p.Age = 0f; }
                 else if (t.Length > 1 && t[0] == 't')
@@ -96,6 +99,28 @@ namespace ForestOverlay.Data
                 if (!kv.Value.Remake || kv.Key >= 0 || kv.Value.Item <= 0) continue;
                 if (present != null && present.Contains(kv.Key)) continue;
                 ids.Add(kv.Key);
+            }
+            return ids;
+        }
+
+        /// A sapling is cut again at `at` and drops `count` sticks: which of the captured ones that are
+        /// no longer there (`free`) they stand for, nearest first.
+        public static List<int> StandFor(Dictionary<int, Pose> free, float x, float z, float reach, int count)
+        {
+            List<int> ids = new List<int>();
+            while (ids.Count < count)
+            {
+                int best = 0;
+                float least = reach * reach;
+                foreach (KeyValuePair<int, Pose> kv in free)
+                {
+                    float dx = kv.Value.X - x, dz = kv.Value.Z - z, d = dx * dx + dz * dz;
+                    if (d > least || ids.Contains(kv.Key)) continue;
+                    least = d;
+                    best = kv.Key;
+                }
+                if (best == 0) break;
+                ids.Add(best);
             }
             return ids;
         }

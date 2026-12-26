@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1947 log calls.
+355 prefixes from 1948 log calls.
 
 ## `ActionRecorder`
 
@@ -1675,6 +1675,7 @@ Written by NatureKeeper.cs; info / warning.
 - warning `NatureKeeper: TreeCutChunk.Fake<..> is not a GameObject; the chunk's look was not set.`
 - warning `NatureKeeper: chopping trees again failed: <ex.Message>`
 - warning `NatureKeeper: keeping a bush failed: <ex.Message>` (x2)
+- warning `NatureKeeper: matching a cut sapling's sticks failed: <ex.Message>`
 - warning `NatureKeeper: of <all> bush(es) a restore put back <lost> are gone again, <unseen> near stand with no view (<first>).`
 
 ## `Network`

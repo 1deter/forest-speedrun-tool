@@ -153,7 +153,7 @@ namespace ForestOverlay.Game
             }
         }
 
-        /// For ThrowWatch.Warm: compiled, and `thing` followed, read, moved and gone once, into a list nobody keeps.
+        /// For ThrowWatch.Prepare: compiled, and `thing` followed, read and moved once, into a list nobody keeps.
         /// What is known from before a run stays known (Into, at its first reading).
         public static void Warm(GameObject thing)
         {
@@ -165,7 +165,6 @@ namespace ForestOverlay.Game
             {
                 ReadInto(set, i * 0.4f);
                 if (i < 2) thing.transform.position += Vector3.up;
-                if (i == 3) thing.SetActive(false);
             }
             Forget(thing.GetInstanceID());
             set.LeaveAll(3f);

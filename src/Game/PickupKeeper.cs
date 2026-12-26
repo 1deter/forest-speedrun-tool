@@ -115,10 +115,15 @@ namespace ForestOverlay.Game
         internal const string DestroyMe = "destroyMe";
 
         // T-2606: the timers of loose pickups that hang under something (a cut
-        // sapling's sticks). MirrorRoots knows only what lies at the scene's root,
-        // so these are kept hidden when their timer would destroy them.
+        // sapling's sticks). What lies at the scene's root MirrorRoots makes again;
+        // these are kept hidden when their timer would destroy them.
         private static readonly List<MonoBehaviour> HungTimers = new List<MonoBehaviour>();
         private static Type _pickUpType;
+        // T-2609: the capture being restored, its sticks under cut saplings: those that are nowhere
+        // any more, and whether it has any (NewSticks).
+        private static readonly Dictionary<int, DroppedPoses.Pose> GoneSticks = new Dictionary<int, DroppedPoses.Pose>();
+        private static readonly List<Vector3> StickPlaces = new List<Vector3>();
+        private const float SticksNear = 10f;   // of the cut, pushed ones too
         private static int _clearedAway;        // of those the last Restore put back, by the timer
 
         // T-0418: copies a restore made again, by their own instance id ->
@@ -243,6 +248,7 @@ namespace ForestOverlay.Game
             TimerStarts.Clear();
             HungTimers.Clear();
             RemadeFrom.Clear();
+            ForgetSticks();
             TimerCopies.Clear();
             TimerPoses.Clear();
             TimerReshown.Clear();
@@ -1015,6 +1021,7 @@ namespace ForestOverlay.Game
         {
             int n = 0;
             RestoredMark = apply ? _captureMark : -1;
+            if (!apply) ForgetSticks();
             _captureMark = -1;
             for (int i = 0; i < TakenList.Count; i++) TakenList[i].AtCapture = false;   // of that restore alone
             try
@@ -1135,8 +1142,52 @@ namespace ForestOverlay.Game
                 p.X = pos.x; p.Y = pos.y; p.Z = pos.z;
                 p.Qx = q.x; p.Qy = q.y; p.Qz = q.z; p.Qw = q.w;
                 p.Timer = DroppedPoses.TimerKind.Unread;
-                list.Add(new KeyValuePair<int, DroppedPoses.Pose>(mb.gameObject.GetInstanceID(), p));
+                p.Hangs = true;
+                list.Add(new KeyValuePair<int, DroppedPoses.Pose>(CapturedId(mb.gameObject), p));
             }
+        }
+
+        /// A restore cut a sapling again and its new cut model drops new sticks. The ones the capture has are
+        /// still there, hidden or not, or were destroyed when an earlier capture had the sapling standing: a new
+        /// stick takes the place of one of those, and its id; one too many goes. A capture that has no such sticks
+        /// near (one from before T-2609 too) says nothing: SavestateModule.StickPassLater has them.
+        public static void NewSticks(GameObject cut)
+        {
+            if (cut == null || _destroyAfterType == null || StickPlaces.Count == 0) return;
+            Vector3 at = cut.transform.position;
+            bool near = false;
+            for (int i = 0; i < StickPlaces.Count && !near; i++)
+            {
+                Vector3 off = StickPlaces[i] - at;
+                near = off.x * off.x + off.z * off.z <= SticksNear * SticksNear;
+            }
+            if (!near) return;
+            List<MonoBehaviour> sticks = new List<MonoBehaviour>();
+            Component[] timers = cut.GetComponentsInChildren(_destroyAfterType, true);
+            for (int i = 0; i < timers.Length; i++)
+            {
+                MonoBehaviour mb = timers[i] as MonoBehaviour;
+                if (mb != null && mb.gameObject != cut && LoosePickup(mb) != null) sticks.Add(mb);
+            }
+            List<int> ids = DroppedPoses.StandFor(GoneSticks, at.x, at.z, SticksNear, sticks.Count);
+            for (int i = 0; i < sticks.Count; i++)
+            {
+                GameObject stick = sticks[i].gameObject;
+                if (i >= ids.Count) { UnityEngine.Object.Destroy(stick); continue; }
+                PutBack(stick.transform, GoneSticks[ids[i]]);
+                Remade rm = new Remade();
+                rm.Copy = stick;
+                rm.CapturedId = ids[i];
+                RemadeFrom[stick.GetInstanceID()] = rm;
+                GoneSticks.Remove(ids[i]);
+            }
+        }
+
+        /// That restore is over.
+        public static void ForgetSticks()
+        {
+            GoneSticks.Clear();
+            StickPlaces.Clear();
         }
 
         private static bool Hung(GameObject g) { return g.transform.parent != null && g.transform.root.name != "Pooling"; }
@@ -1200,6 +1251,7 @@ namespace ForestOverlay.Game
             TimerPoses.Clear();
             TimerReshown.Clear();
             TimerSeen.Clear();
+            ForgetSticks();
             if (_destroyTarget == null || _itemId == null || _uniqueIdType == null) return res;
             Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
             if (pickUp == null) return res;
@@ -1244,13 +1296,21 @@ namespace ForestOverlay.Game
                     }
                     catch (Exception) { }
                 }
+                foreach (KeyValuePair<int, DroppedPoses.Pose> kv in poses)
+                {
+                    if (!kv.Value.Hangs) continue;
+                    GoneSticks[kv.Key] = kv.Value;
+                    StickPlaces.Add(new Vector3(kv.Value.X, kv.Value.Y, kv.Value.Z));
+                }
                 // The ones under a cut sapling that still lie there, pushed since.
                 for (int i = 0; i < HungTimers.Count; i++)
                 {
                     DroppedPoses.Pose p;
+                    int cid;
                     MonoBehaviour mb = HungTimers[i];
-                    if (mb == null || !Hung(mb.gameObject) || !mb.gameObject.activeSelf || !poses.TryGetValue(mb.gameObject.GetInstanceID(), out p)) continue;
-                    if (PutBack(mb.transform, p)) res.Moved++;
+                    if (mb == null || !Hung(mb.gameObject) || !PoseOf(poses, mb.gameObject, out p, out cid)) continue;
+                    GoneSticks.Remove(cid);
+                    if (mb.gameObject.activeSelf && PutBack(mb.transform, p)) res.Moved++;
                 }
             }
 

@@ -558,7 +558,9 @@ Loose pickups that hang under something, a cut sapling's sticks, are at no root.
 left them out. Since T-2606 (built, not seen in game) a prefix on `destroyAfter.destroyMe` hides one and keeps it,
 as a taken pickup is kept, and the pickups step puts it back by the capture's list. That list goes by the exact place, to 0.1 m: one that
 was pushed after the capture, or settled by a hair, stayed away for good (I-1277, seen in game; that this was the cause is from the code). So since T-2609
-(not seen in game) they are in the `dropped` line too, with their id and `u`: a restore of the same world lays each back where it lay, hidden or not. Those of a pool
+(not seen in game) they are in the `dropped` line too, with their id and `u`: a restore of the same world lays each back where it lay, hidden or not. When an
+earlier capture, with the sapling standing, was restored in between, those sticks are gone and the sapling is cut again: its new sticks are laid where the captured ones lay and stand for them
+from then on (`PickupKeeper.NewSticks`), and none is dropped for one that is still there. Those of a pool
 (greebles) are not, as the pool uses the same object again elsewhere; a hidden one of these may be one step of 0.1 m off. Their age is not
 in the capture: after every Quick load each has its whole 60 s again (`PickupKeeper.RenewHung`). While a replay
 plays no loose pickup's timer takes anything (`StandStill.PutOff`); after it each has the time it had left at WATCH.

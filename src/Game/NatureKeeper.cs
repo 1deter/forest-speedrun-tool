@@ -495,8 +495,10 @@ namespace ForestOverlay.Game
             Record(go, seq);
             if (!LayAside(lod, seq)) UnityEngine.Object.Destroy(go);
             if (!saplingCut) return false;
-            UnityEngine.Object.Instantiate(myCut, burstPos, burstRot);
+            GameObject cut = (GameObject)UnityEngine.Object.Instantiate(myCut, burstPos, burstRot);
             CutNames.Add(myCut.name + "(Clone)");
+            try { PickupKeeper.NewSticks(cut); }
+            catch (Exception ex) { _log.LogWarning("NatureKeeper: matching a cut sapling's sticks failed: " + ex.Message); }
             return true;
         }
 
@@ -741,6 +743,7 @@ namespace ForestOverlay.Game
             string again;
             try { again = since < 0 ? ApplyCuts(cutAtCapture) : CutPutBacks(since); }
             catch (Exception ex) { again = "bushes: cutting again failed (" + ex.Message + ")"; }
+            PickupKeeper.ForgetSticks();
             if (again.Length > 0) bushes += (bushes.Length > 0 ? ", " : "") + again;
             return trees + (trees.Length > 0 && bushes.Length > 0 ? ", " : "") + bushes;
         }
