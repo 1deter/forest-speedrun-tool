@@ -217,7 +217,7 @@ def wrong(r, out, name, tag="replay", only=None):
     """The differences of the run's list and the replay's at that moment, of the things `only` says; None when one is missing."""
     s = side(r)
     kept = out.get("lists", {}).get(name)
-    bare = name.endswith("-empty")     # the ground before anything was put up: nothing but leaves and trees there is a right answer
+    bare = name.endswith(("-empty", "-gone"))     # the ground before anything was put up, or after it broke: nothing but leaves and trees there is a right answer
     file = r.folder / ("run-%s.txt" % name)
     then = of_run(r, name) or ([] if bare and file.exists() else None)
     if not kept or then is None:
