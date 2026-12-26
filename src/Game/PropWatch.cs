@@ -286,11 +286,12 @@ namespace ForestOverlay.Game
             return body.transform;
         }
 
-        /// Is it among them already?
+        /// Is it, or a part of it, among them already?
         public static bool Follows(GameObject root)
         {
             int key = root.GetInstanceID();
-            for (int i = 0; i < Things.Count; i++) if (Things[i].Key == key || Things[i].Root == root.transform) return true;
+            Transform at = root.transform;
+            for (int i = 0; i < Things.Count; i++) if (Things[i].Key == key || Things[i].Root != null && Things[i].Root.IsChildOf(at)) return true;
             return false;
         }
 

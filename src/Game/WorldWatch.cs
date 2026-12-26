@@ -245,7 +245,8 @@ namespace ForestOverlay.Game
         }
 
         // The game's own timer looks at a dropped stick or stone: with the runner some way off it goes (T-2606).
-        // Tick sees whether it did.
+        // Tick sees whether it did. Before Game/PickupKeeper's own prefix there: that hides it, and an object that is off is not found here.
+        [HarmonyPriority(Priority.First)]
         private static void TimerPrefix(MonoBehaviour __instance)
         {
             if (!Recording || LeavingNow.Count >= MaxPending) return;

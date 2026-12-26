@@ -3519,7 +3519,7 @@ only near the runner. **Build choices of the thread, open to change:**
   Pieces of bodies are bodies.
 - **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
   builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
-  For 2.5 s after a break the recorder looks for new pickups within 15 m, at most ten times a second and only when the roots' number changed.
+  For 4 s after a break the recorder looks for new pickups within 15 m, at most ten times a second and only when the roots' number changed.
 - **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.

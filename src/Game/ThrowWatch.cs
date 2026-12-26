@@ -43,7 +43,7 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static bool _failed;
 
-        private const float BreakFor = 2.5f;      // game seconds; the emptied building is destroyed a second after the break (IL)
+        private const float BreakFor = 4f;        // game seconds; the emptied building is destroyed a second after the break, a foundation lets go for about two (IL)
         private const float BreakReach = 15f;
         private const int LastRoots = 400;        // a cabin's logs are roots of their own as they fly
         private const int MaxBreaks = 8;
@@ -256,9 +256,9 @@ namespace ForestOverlay.Game
                         GameObject g = Roots[i];
                         int id = g != null ? g.GetInstanceID() : 0;
                         if (id >= _breakMark || !g.activeInHierarchy || !Asked.Add(id)) continue;
-                        if (!NearBreak(g.transform.position) || PropWatch.Follows(g) || !Fell(g)) continue;
+                        if (!NearBreak(g.transform.position) || !Fell(g) || PropWatch.Follows(g)) continue;
                         PropWatch.Follow(g.transform);
-                        _fell++;
+                        if (PropWatch.Follows(g)) _fell++;   // not a bomb, nor one too many
                     }
                     Roots.Clear();
                 }

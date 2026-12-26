@@ -559,7 +559,7 @@ in no `dropped` line. The game's timer clears them away too, so a Quick load of 
 left them out. Since T-2606 (built, not seen in game) a prefix on `destroyAfter.destroyMe` hides one and keeps it,
 as a taken pickup is kept, and the pickups step puts it back by the capture's list. Their age is not
 in the capture: after every Quick load each has its whole 60 s again (`PickupKeeper.RenewHung`). While a replay
-plays no loose pickup's timer takes anything (`StandStill.PutOff`).
+plays no loose pickup's timer takes anything (`StandStill.PutOff`); after it each has the time it had left at WATCH.
 
 A Quick load puts out fire lit since the capture (T-0419, `Game/FireKeeper`;
 game-notes *Fire, and what a Quick load leaves of it*). Hooks installed at

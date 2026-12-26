@@ -111,7 +111,7 @@ namespace ForestOverlay.Game
         private static int _timerPruneAt = 256;
         private static Type _destroyAfterType;
         private static FieldInfo _destroyTime, _destroyDistance, _useUnscaled;
-        private const string DestroyMe = "destroyMe";
+        internal const string DestroyMe = "destroyMe";
 
         // T-2606: the timers of loose pickups that hang under something (a cut
         // sapling's sticks). MirrorRoots knows only what lies at the scene's root,
@@ -837,7 +837,7 @@ namespace ForestOverlay.Game
                 if (reach <= 0f || (bool)_useUnscaled.GetValue(__instance)) return true;
                 Component pickup = LoosePickup(__instance);
                 if (pickup == null) return true;
-                if (StandStill.PutOff(__instance, DestroyMe)) return false;
+                if (StandStill.PutOff(__instance, DestroyMe, DespawnTimer.Interval)) return false;
                 GameObject target = __instance.gameObject;
                 if (!Armed || target.transform.parent == null || !target.activeInHierarchy || HasIdentifier(target)) return true;
                 Transform player = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Transform") as Transform;
@@ -855,6 +855,15 @@ namespace ForestOverlay.Game
             catch (Exception) { return true; }
         }
 
+        /// Every timer that DestroyMePrefix may put off, for the end of a replay.
+        public static void LooseTimers(List<MonoBehaviour> into)
+        {
+            into.Clear();
+            for (int i = 0; i < HungTimers.Count; i++) if (HungTimers[i] != null) into.Add(HungTimers[i]);
+            foreach (KeyValuePair<int, TimerStart> kv in TimerStarts)
+                if (kv.Value.Comp != null && (float)_destroyDistance.GetValue(kv.Value.Comp) > 0f && LoosePickup(kv.Value.Comp) != null) into.Add(kv.Value.Comp);
+        }
+
         /// After a Quick load: each loose pickup that hangs under something has its whole minute
         /// again. Its age at the capture is not known, and the next look could come at any of the
         /// ten seconds after it: gone at the start of one run, there in the next, or in its replay.
@@ -868,6 +877,7 @@ namespace ForestOverlay.Game
                 if (!mb.gameObject.activeInHierarchy) continue;
                 try
                 {
+                    StandStill.ForgetCalls(mb);
                     mb.CancelInvoke(DestroyMe);
                     mb.InvokeRepeating(DestroyMe, (float)_destroyTime.GetValue(mb), DespawnTimer.Interval);
                     n++;
@@ -1006,6 +1016,7 @@ namespace ForestOverlay.Game
                     {
                         MonoBehaviour mb = go.GetComponent(_destroyAfterType) as MonoBehaviour;
                         if (mb == null || (bool)_useUnscaled.GetValue(mb)) continue;
+                        StandStill.ForgetCalls(mb);
                         mb.CancelInvoke(DestroyMe);
                         if (plan != DespawnTimer.Plan.Stop)
                         {

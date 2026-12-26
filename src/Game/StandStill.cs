@@ -281,12 +281,16 @@ namespace ForestOverlay.Game
             else
             {
                 late += Owe(_foods, FoodCalls, now) + Owe(_effigies, EffigyCalls, now);
+                PickupKeeper.LooseTimers(Loose);
+                Owe(Loose, LooseCalls, now);
+                Loose.Clear();
                 LateCalls.Call[] waited = Calls.End();
                 for (int i = 0; i < waited.Length; i++)
                 {
                     MonoBehaviour on = waited[i].On as MonoBehaviour;
                     if (on == null) continue;
-                    on.Invoke(waited[i].Name, waited[i].After);
+                    if (waited[i].Every > 0f) on.InvokeRepeating(waited[i].Name, waited[i].After, waited[i].Every);
+                    else on.Invoke(waited[i].Name, waited[i].After);
                     late++;
                 }
             }
@@ -297,6 +301,9 @@ namespace ForestOverlay.Game
             _spawners.Clear();
             _timers.Clear();
         }
+
+        private static readonly List<MonoBehaviour> Loose = new List<MonoBehaviour>();
+        private static readonly string[] LooseCalls = { PickupKeeper.DestroyMe };
 
         private static int Owe(List<MonoBehaviour> all, string[] calls, float now)
         {
@@ -315,18 +322,22 @@ namespace ForestOverlay.Game
         /// The game has still to make this call: set in Unity, or it came under the replay and waits for the end.
         public static bool ToCome(MonoBehaviour food, string name) { return food.IsInvoking(name) || Calls.Waits(food, name); }
 
-        /// Under a replay: this call of the game's waits for its end. For what has a hook of its own (Game/PickupKeeper).
-        public static bool PutOff(MonoBehaviour one, string name)
+        /// For what has a hook of its own (Game/PickupKeeper): this repeated call of the game's came under a replay and waits
+        /// for its end, or it owes the time of one. Its repeats are off until then.
+        public static bool PutOff(MonoBehaviour one, string name, float every)
         {
             float again;
-            return _playing != null && Calls.Held && !Calls.Comes(one, name, Time.time, out again);
+            if (Calls.Comes(one, name, Time.time, out again, every)) return false;
+            one.CancelInvoke(name);
+            if (again > 0f) one.InvokeRepeating(name, again, every);
+            return true;
         }
 
         /// Our own call of what comes by Invoke, not to be put off.
         public static bool LetThrough;
 
         /// Its calls are about to be set anew: what a replay put off counts no more.
-        public static void ForgetCalls(MonoBehaviour food) { Calls.Forget(food); }
+        public static void ForgetCalls(MonoBehaviour one) { Calls.Forget(one); }
 
         // --- the game's own moments --------------------------------------------------------
 
