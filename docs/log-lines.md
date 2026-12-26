@@ -2698,7 +2698,7 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
 Written by ThrowWatch.cs; info / warning.
 
-- info `<said>` *(declared)*
+- info `Replay things: <Breaks.Count> building(s) broke, <_fell> loose thing(s) fell from them; looking for them took <ms> ms at the most in a frame.`
 - info `Replay things: <Status>.`
 - warning `Replay things: getting ready failed, <..>: <e.Message>`
 - warning `Replay things: one could not be followed (the first): <..>: <e.Message>`

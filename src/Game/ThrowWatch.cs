@@ -260,7 +260,7 @@ namespace ForestOverlay.Game
                 thing.GetComponentInChildren<Animator>(true);   // Fell asks it only of a pickup
                 PropWatch.Warm(thing);
                 _breakUntil = -1f;
-                Look();                                  // the last one, with its line
+                Look();                                  // the last one, without its line
                 if (_log != null) _log.LogInfo("Replay things: ready for a run in " + ((Time.realtimeSinceStartup - began) * 1000f).ToString("0.0") + " ms.");
             }
             catch (Exception e)
@@ -306,9 +306,9 @@ namespace ForestOverlay.Game
                 long took = System.Diagnostics.Stopwatch.GetTimestamp() - began;
                 if (took > _slowest) _slowest = took;
                 if (!last) return;
-                string said = "Replay things: " + Breaks.Count + " building(s) broke, " + _fell + " loose thing(s) fell from them; looking for them took " +
-                              (_slowest * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " ms at the most in a frame.";
-                if (_log != null && !_warming) _log.LogInfo(said);   // log: Replay things
+                string ms = (_slowest * 1000.0 / System.Diagnostics.Stopwatch.Frequency).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                if (_log != null && !_warming)
+                    _log.LogInfo("Replay things: " + Breaks.Count + " building(s) broke, " + _fell + " loose thing(s) fell from them; looking for them took " + ms + " ms at the most in a frame.");
                 Breaks.Clear();
             }
             catch (Exception e)
