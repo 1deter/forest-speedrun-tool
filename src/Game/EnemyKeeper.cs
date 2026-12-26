@@ -1146,7 +1146,7 @@ namespace ForestOverlay.Game
             PlacedAt = Time.realtimeSinceStartup;
             MembersPlaced = true;
             PlacedTime = Time.time;
-            if (watched.Count > 0) ctrl.StartCoroutine(KeepPlaces(watched, watch, stale));
+            _keeping = watched.Count > 0 ? KeepPlaces(watched, watch, stale) : null;
 
             // After the game's own initWakeUp (5 s after enable): a sleeper
             // may have walked off before it fell asleep; one asleep stays
@@ -1165,7 +1165,7 @@ namespace ForestOverlay.Game
                     if (IsAsleep(go))
                     {
                         go.transform.position = sleepAt[i];
-                        go.transform.rotation = Quaternion.Euler(0f, sleepYaw[i], 0f);
+                        if (!cave) go.transform.rotation = Quaternion.Euler(0f, sleepYaw[i], 0f);   // see KeepPlaces
                         slept++;
                     }
                     else if (PutToSleep(go, lieAt[i])) ordered++;
@@ -1221,8 +1221,8 @@ namespace ForestOverlay.Game
             public MonoBehaviour Spawner;
             public string Kind;
             public Vector3 At;
-            public Quaternion Turn;
             public bool Hangs;
+            public float Off;            // m off its place when last looked at
             public Component Sleep;      // its action_sleepingFSM
             public KeptPlace Place;
         }
@@ -1236,15 +1236,32 @@ namespace ForestOverlay.Game
             w.Spawner = sm;
             w.Kind = r.Type;
             w.At = at;
-            w.Turn = Quaternion.Euler(0f, r.Yaw, 0f);
             w.Hangs = hangs;
             w.Sleep = Fsm(c.Go, "action_sleepingFSM");
             w.Place = new KeptPlace(r.Asleep);
             return w;
         }
 
+        private IEnumerator _keeping;
+
+        /// Every frame, from the module.
+        public void TickPlaces()
+        {
+            if (_keeping == null) return;
+            try { if (!_keeping.MoveNext()) _keeping = null; }
+            catch (Exception e)
+            {
+                _keeping = null;
+                _log.LogWarning("EnemyKeeper: cave cannibals are no longer kept on their places, " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
         /// The game moves some of a cave's cannibals after they were put back, two of three about 27 m up
         /// (T-2603): they are set back whenever it does (Data/KeptPlace). Says at its end what it did.
+        ///
+        /// Written exactly as the one write that held in game (the bridge's, v0.24.520's gate): the place alone, from
+        /// a module's Tick. From a coroutine and with the turn set right after the place, about 5,400 writes in a
+        /// row did not hold; which of the two it was is not known. The turn is Place's.
         private IEnumerator KeepPlaces(List<Watched> all, int watch, Func<bool> stale)
         {
             float from = Core.RanClock.Now, ran = 0f;
@@ -1259,10 +1276,10 @@ namespace ForestOverlay.Game
                     Transform t = w.Go.transform;
                     Vector3 off = t.position - w.At;
                     float up = off.y;
+                    w.Off = off.magnitude;
                     off.y = 0f;
                     if (!w.Place.Step(ran, IsAsleep(w.Sleep), off.magnitude, up)) continue;
                     t.position = w.At;
-                    t.rotation = w.Turn;
                 }
                 yield return null;
                 ran = Core.RanClock.Now - from;
@@ -1278,10 +1295,11 @@ namespace ForestOverlay.Game
                  .Append(k.Highest.ToString("0.0", CultureInfo.InvariantCulture)).Append(" m up at most, ")
                  .Append(k.Times).Append(" time(s), ").Append(k.First.ToString("0.0", CultureInfo.InvariantCulture)).Append(" to ")
                  .Append(k.Last.ToString("0.0", CultureInfo.InvariantCulture)).Append(" s after, ")
-                 .Append(k.FirstAsleep ? "asleep" : "awake").Append(all[i].Hangs ? ", of a ceiling family" : ", not of a ceiling family");
+                 .Append(k.FirstAsleep ? "asleep" : "awake").Append(", ").Append(all[i].Off.ToString("0.0", CultureInfo.InvariantCulture)).Append(" m off it when last seen")
+                 .Append(all[i].Hangs ? ", of a ceiling family" : ", not of a ceiling family");
             }
             if (moved > 0)
-                _log.LogInfo("EnemyKeeper: " + moved + " of " + all.Count + " cave cannibal(s) were moved off their captured places by the game and set back: " + s + ".");
+                _log.LogInfo("EnemyKeeper: " + moved + " of " + all.Count + " cave cannibal(s) were off their captured places and set back: " + s + ".");
         }
 
         // Live cannibals in activeCannibals; -1 when unreadable.

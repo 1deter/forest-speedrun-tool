@@ -347,6 +347,7 @@ namespace ForestOverlay.Modules
         {
             RanClock.Tick();
             if (Busy && !Capturing) HoldUnharmed();
+            _enemies.TickPlaces();
             // The restore that ended a death takes frames, the player still where he died (under
             // water, a shark beside him): no new one starts before it is through (T-1606).
             if (_deathEnded)

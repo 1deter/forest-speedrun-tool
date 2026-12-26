@@ -2887,8 +2887,10 @@ restore. Read in the sleeping FSM's dump: a pale one of a cave
 spawner with `paleOnCeiling` goes through `setGravity` (gravity and controller
 off, `mutantSearchFunctions.setCeilingPos`) on its way to `sleeping`; and
 `invokeSpawn` sends every member `initWakeUp` again (IL), so it can come
-seconds after the spawn. That these two are such ones, and what
-`setCeilingPos` does, is not confirmed.
+seconds after the spawn. Read on the PC (v0.24.520's gate, c005b3375): `setCeilingPos`
+looks up to 90 m up, puts the cannibal 1.2 m under what it hits, writes that into the
+sleeping FSM's `sleepPos` and holds it there for 1 s. Live: the two lifted ones are of such a family and `sleeping`, with
+`sleepPos` above; their Transform's position set once from outside, 9 s in or later, stays.
 
 ## A new game: the plane crash site, the opening skip and the start values (IL + bridge, 2026-12-09, T-0547)
 
