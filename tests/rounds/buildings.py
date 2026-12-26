@@ -229,8 +229,20 @@ def wrong(r, out, name, tag="replay", only=None):
     if now is None:
         return None
     # What the lists leave out by its root in the run (a tree of the game's pool) stands in the replay under one of ours.
-    loose = [t for t in ALL.things(file.read_text(encoding="utf-8")) if not still(t)]
-    was_there = lambda d: d[0] == "too much" and any((t.sort, t.mesh, t.verts) == (d[1].sort, d[1].mesh, d[1].verts) and e2e.dist(t.p, d[1].p) < 0.5 for t in loose)
+    # Each one left out excuses one of ours, and none while the pool's own stands there too: that would be a double.
+    out_of = lambda path: [t for t in ALL.things(path.read_text(encoding="utf-8")) if not still(t)]
+    alike = lambda t, u: (t.sort, t.mesh, t.verts) == (u.sort, u.mesh, u.verts) and e2e.dist(t.p, u.p) < 0.5
+    loose = out_of(file)
+    for t in out_of(r.folder / ("%s-%s.txt" % (tag, name))):
+        twin = next((i for i, u in enumerate(loose) if alike(t, u)), None)
+        if twin is not None:
+            loose.pop(twin)
+
+    def was_there(d):
+        twin = next((i for i, u in enumerate(loose) if alike(d[1], u)), None) if d[0] == "too much" else None
+        if twin is not None:
+            loose.pop(twin)
+        return twin is not None
     if only:
         then, now = [t for t in then if only(t)], [t for t in now if only(t)]
         if not then:

@@ -97,7 +97,8 @@ def big(r):
         took[on] = s.stutter("\n".join(g.run(s.SPIKES)[0].lines))
         x.leave(r)
         g.run("wait 2")
-    r.read("WATCH's longest frame, ms: buildings off, on", "each under 300 (round 32)", [took["false"], took["true"]] if None not in took.values() else None, lambda v: max(v) < 300)
+    large = [k for k in KINDS[:3] if k not in out["wrong"]]      # a fire alone says nothing about a large base
+    r.read("WATCH's longest frame, ms, with %s and the fire: buildings off, on" % (", ".join(large) or "no large building"), "each under 300 (round 32)", [took["false"], took["true"]] if large and None not in took.values() else None, lambda v: max(v) < 300)
     mark = s.show(r, BIG)
     b.same(r, out, ("unlit", "lit"), "a fire built and lit in the run")
     s.beside(r, out, ("unlit", "lit"), "the flames and the light stand on the fire, its logs once")

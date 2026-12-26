@@ -143,7 +143,7 @@ def cut(r):
         at = out["at"]["tree-stands"]["camera"]
         r.g.run("tp %.2f %.2f %.2f 270" % (at[0], at[1], at[2]), "wait 4")
         now = chopped_ones()
-        r.read("beside the tree the run felled in this same world: chopped models within 12 m of him before WATCH, after it", "the same", [was, now] if None not in (was, now) else None, lambda v: v[0] == v[1])
+        r.read("beside the tree the run felled in this same world: chopped models within 12 m of him before WATCH, after it", "the same, 1 or more", [was, now] if was and now is not None else None, lambda v: v[0] == v[1])
         r.look("the same place before WATCH and after it: what the run left of the tree", "own-tree-before", r.shot("own-tree"))
     r.by_hand("in one run: a trip wire set off, water drunk from a collector, sap taken, a crane, a zipline and a rock thrower used, the lab's card reader and button door, past a slide show: each in the replay as in the run")
 
