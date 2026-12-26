@@ -34,3 +34,24 @@ The lines, whole, in order (step 1 twice; step 4 try 1: the RESTART before WATCH
     [Info   :ForestOverlay] Savestate after restoring 'the watcher's own game' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | cave: 2 of 2 cave families found | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 2 families gone or not there yet, spawned in the wait, members spawned in 0.14 s.
     [Info   :ForestOverlay] Savestate after restoring start state of 'e2e-g-cv' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | cave: 2 of 2 cave families found, 1 spawned anew | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 0 sleeping families, 1 family gone or not there yet, spawned in the wait, members spawned in 0.07 s.
     [Info   :ForestOverlay] Savestate after restoring 'the watcher's own game' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | cave: 2 of 2 cave families found | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 2 families gone or not there yet, spawned in the wait, members spawned in 0.16 s.
+
+## T-2607.md 5, the cost at a break: FAIL for the first break after a game start
+
+`alone`, slot 1 (a copy of slot 5), no other game running. "ms" = `looking for them took ... at the most in a frame`, limit 0.5.
+
+| Game start | 1st break | 2nd | 3rd |
+|---|---|---|---|
+| 1, `91 --only breaks` | A: **0.83** (1 loose thing) | foundation: 0.10 (4) | C: 0.09 (0) |
+| 2, `91 --only again` | foundation: **0.60** (4) | A: 0.10 (1) | |
+| 3, `38 --only 2l` | A: **0.68** (1) | A again after the load: 0.09 (1) | |
+
+- So it goes with being the first look of the session, not with the building: the same places cost 0.09 to 0.10 ms later. A first-call cost is my guess, not measured.
+- **What A and C were:** the cabin the script puts up is only its blueprint's outline in the run, and what breaks at A is a stick-built thing of the save beside it, with a flare gun on it. So no broken CABIN was measured. At C a stick-built rack broke, nothing loose fell; the script's filling of it did not take.
+- `again2` (the second film in one start) wrote no line: not looked into.
+- Not on v0.24.519: it has no such line.
+- `breaks` also compares lists: missing in the replay 6 s after the break are the dust (`ShelterCollapseDust`, `BuildingCollapsingDust`); three `Log_Main_low` of the foundation are listed as elsewhere. `breaks.jpg`: run left, replay right, alike by eye.
+
+## Round 38 `--only 2l`, the flare gun: PASS
+
+- **In the run's own lists**, `run-gone.txt` and `run-gone-again.txt`: `flareGunPickUp` under `FlareGunEmpty(Clone)`. **In the replay's lists both times**, at the same place within 1 cm. No `'FlareGunEmpty' is not shown` in the log.
+- The script says FAIL for `[0, 1, 0, 1]`. Only in the run are two glints, `BillBoardFlareGunSheen` and a `BillBoardRock_Sheen`; it counts one of them.
