@@ -74,14 +74,20 @@ namespace ForestOverlay.Tests
             SetupWait w = Of(true);
             w.MoveNext();
             List<SetupWait> waits = new List<SetupWait>();
-            SetupWait.Waiting(_frame, waits);
+            SetupWait.Unfinished(_frame, waits);
             Assert.Equal(new[] { w }, waits);
             w.Hurry();
             Assert.True(Frame(w, 0f));
             Assert.Equal(new[] { "sent away" }, _did);
             Assert.False(w.Done);
+            waits.Clear();
+            SetupWait.Unfinished(_frame, waits);   // at it: a restore waits for its end
+            Assert.Equal(new[] { w }, waits);
             Assert.False(Frame(w, 0f));
             Assert.True(w.Done);
+            waits.Clear();
+            SetupWait.Unfinished(_frame, waits);
+            Assert.Empty(waits);
         }
 
         [Fact]
@@ -91,7 +97,7 @@ namespace ForestOverlay.Tests
             w.MoveNext();
             _frame += 50;
             List<SetupWait> waits = new List<SetupWait>();
-            SetupWait.Waiting(_frame, waits);
+            SetupWait.Unfinished(_frame, waits);
             Assert.Empty(waits);
         }
     }

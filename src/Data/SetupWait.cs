@@ -22,6 +22,7 @@ namespace ForestOverlay.Data
         public const float Seconds = 3f;
 
         private static readonly List<SetupWait> Waits = new List<SetupWait>();
+        private static readonly List<SetupWait> Running = new List<SetupWait>();   // begun, not at its end, the waiting ones too
 
         private readonly IEnumerator _setup;
         private readonly Func<float> _time;   // game time
@@ -56,6 +57,7 @@ namespace ForestOverlay.Data
             }
             bool first = !_begun;
             _begun = true;
+            if (first) Running.Add(this);
             if (!Step()) return false;
             if (!first || Current == null) return true;
             _waiting = true;
@@ -81,6 +83,7 @@ namespace ForestOverlay.Data
             _waiting = false;
             Current = null;
             Waits.Remove(this);
+            Running.Remove(this);
             return false;
         }
 
@@ -94,11 +97,12 @@ namespace ForestOverlay.Data
             return Waits.Count;
         }
 
-        /// The ones waiting now, added to `into`.
-        public static void Waiting(int frame, List<SetupWait> into)
+        /// Every one that has begun and is not through, added to `into`: past its wait it sends the cannibals
+        /// away, a second long, and nothing put back meanwhile stays (T-2603).
+        public static void Unfinished(int frame, List<SetupWait> into)
         {
             Prune(frame);
-            for (int i = 0; i < Waits.Count; i++) if (!Waits[i]._dropped) into.Add(Waits[i]);
+            for (int i = 0; i < Running.Count; i++) if (!Running[i]._dropped) into.Add(Running[i]);
         }
 
         /// The rest of the wait is left out: it goes on in its next frame.
@@ -107,8 +111,14 @@ namespace ForestOverlay.Data
         // One whose scene went with a load is never stepped again.
         private static void Prune(int frame)
         {
-            for (int i = Waits.Count - 1; i >= 0; i--)
-                if (frame - Waits[i]._seen > 2 || frame < Waits[i]._seen) Waits.RemoveAt(i);
+            Prune(Waits, frame);
+            Prune(Running, frame);
+        }
+
+        private static void Prune(List<SetupWait> list, int frame)
+        {
+            for (int i = list.Count - 1; i >= 0; i--)
+                if (frame - list[i]._seen > 2 || frame < list[i]._seen) list.RemoveAt(i);
         }
     }
 }

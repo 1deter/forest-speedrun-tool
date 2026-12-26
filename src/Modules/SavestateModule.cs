@@ -1886,13 +1886,13 @@ namespace ForestOverlay.Modules
             return f != null && f.InCave && (f.OwnGame || (f.Families != null && f.Families.Count > 0));
         }
 
-        /// A cave start's family setup that still waits would send the cannibals put back here away seconds
+        /// A cave start's family setup that still waits, or is at it (T-2603), would send the cannibals put back here away seconds
         /// later (T-2518). It has to run once in a new world (it switches the cave spawners), so it runs first.
         private IEnumerator SetupFirst(Func<bool> stale)
         {
             float from = Time.realtimeSinceStartup;
             _setups.Clear();
-            SetupHold.Waiting(_setups);
+            SetupHold.Unfinished(_setups);
             if (_setups.Count == 0) yield break;
             // One that spawns while the setup sends the others away would keep it waiting.
             while (_enemies.SwitchingCavesOn() && Time.realtimeSinceStartup - from < 0.5f)
@@ -1911,7 +1911,7 @@ namespace ForestOverlay.Modules
             }
             // It sent everyone away; the game now goes through the cave again, over some 3 s.
             int again = all ? _enemies.LetCavesSpawnAgain() : 0;
-            Ctx.Log.LogInfo("Savestate: the family setup that still waited in the cave ran first, " +
+            Ctx.Log.LogInfo("Savestate: the family setup that was not through in the cave ran first, " +
                             (Time.realtimeSinceStartup - from).ToString("0.0") + " s" + (all ? "" : ", not finished") +
                             (again > 0 ? ", " + again + " cave famil" + (again == 1 ? "y" : "ies") + " may come again" : "") + ".");
         }
@@ -2321,6 +2321,9 @@ namespace ForestOverlay.Modules
             Func<bool> stale = OlderThanNewest();
             float start = Time.realtimeSinceStartup;
             yield return new WaitForSecondsRealtime(6f);
+            if (stale()) yield break;
+            // Later than usual (a slow load): it would send away the ones put back here (T-2603).
+            yield return Ctx.Runner.StartCoroutine(SetupFirst(stale));
             if (stale()) yield break;
             string note = null;
             yield return Ctx.Runner.StartCoroutine(_enemies.RestoreCave(f.Families, f.Enemies ?? new List<string>(), 6f,

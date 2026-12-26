@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1939 log calls.
+355 prefixes from 1940 log calls.
 
 ## `ActionRecorder`
 
@@ -725,6 +725,7 @@ Written by EnemyKeeper.cs; info / warning.
 
 - warning `EnemyKeeper: <leaving> cannibal(s) of the setup before are still there after <waited> ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.`
 - info `EnemyKeeper: <leftOver> member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.`
+- info `EnemyKeeper: <moved> of <all.Count> cave cannibal(s) were moved off their captured places by the game and set back: <s>.`
 - warning `EnemyKeeper: cave families not let in again: <..>`
 - warning `EnemyKeeper: family <f.Index> not built: <..>`
 - warning `EnemyKeeper: orphan cleanup failed: <..>`
@@ -3119,7 +3120,7 @@ Written by ArmourShown.cs, CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule
 - info `Savestate: start state of '<s.Id>' deleted.`
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
-- info `Savestate: the family setup that still waited in the cave ran first, <..> s<..>.`
+- info `Savestate: the family setup that was not through in the cave ran first, <..> s<..>.`
 - info `Savestate: the player's own game in a cave - <note>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
 - warning `Savestate: watching for late pickups failed: <ex.Message>`

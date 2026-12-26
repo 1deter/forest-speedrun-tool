@@ -35,7 +35,7 @@ namespace ForestOverlay.Game
     // A setup asked for in a cave first waits 3 s of game time and knows
     // nothing of a restore begun meanwhile. setupFamilies' steps are handed
     // on by Data/SetupWait, so a restore can end it in that wait
-    // (DropWaiting) or have it go on at once (Waiting, Hurry): T-2518.
+    // (DropWaiting) or have it go on at once (Unfinished, Hurry): T-2518.
     // ------------------------------------------------------------------
     public sealed class SetupHold
     {
@@ -153,8 +153,8 @@ namespace ForestOverlay.Game
             if (n > 0 && _log != null) _log.LogInfo("SetupHold: " + n + " family setup(s) still waiting in the cave dropped, the restore builds its own.");
         }
 
-        /// The setups still in their cave wait, added to `into`: a cave restore has them go on (Hurry).
-        public static void Waiting(List<SetupWait> into) { SetupWait.Waiting(Time.frameCount, into); }
+        /// The setups not through yet, added to `into`: a cave restore has them go on (Hurry) and waits for their end.
+        public static void Unfinished(List<SetupWait> into) { SetupWait.Unfinished(Time.frameCount, into); }
 
         private static readonly Func<float> GameTime = delegate { return Time.time; };
         private static readonly Func<int> Frame = delegate { return Time.frameCount; };

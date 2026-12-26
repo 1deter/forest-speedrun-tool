@@ -3726,7 +3726,10 @@ questions; the author answered them on cards on 2026-12-21:
   that did not come. After kills in the same world a Quick load still brings
   back fewer: the game lowers a family with each kill. The rest of the
   cave comes as in the game, so a cave family killed before WATCH comes back
-  when the start needed a Full load (I-1539).
+  when the start needed a Full load (I-1539). For 20 s after they are put back
+  the cave's cannibals are kept at their captured places against the game,
+  which moves some of them high up as they fall asleep (T-2603); one that
+  wakes and walks is let go.
 - **Nothing hurts the player while a load runs, nor while a spot waits for the
   first move** (T-2513, coordinator, 2026-12-25). Cannibals beside the
   player hit in the second between ESC and his own game, and between any load

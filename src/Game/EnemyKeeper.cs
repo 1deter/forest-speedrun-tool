@@ -105,6 +105,7 @@ namespace ForestOverlay.Game
         private MethodInfo _switchToSleep;  // mutantFollowerFunctions.switchToSleep()
         private FieldInfo _alreadySpawned;
         private FieldInfo _sleepingSpawn;   // spawnMutants.sleepingSpawn
+        private FieldInfo _onCeiling;       // spawnMutants.paleOnCeiling
         private Type _dayCycle;             // mutantDayCycle
         private FieldInfo _sleepBlocker;    // mutantDayCycle.sleepBlocker
         private MethodInfo _initWakeUp;     // mutantDayCycle.initWakeUp()
@@ -193,6 +194,7 @@ namespace ForestOverlay.Game
                 _leaderGo = _spawnType.GetField("leaderGo", inst);
                 _alreadySpawned = _spawnType.GetField("alreadySpawned", inst);
                 _sleepingSpawn = _spawnType.GetField("sleepingSpawn", inst);
+                _onCeiling = _spawnType.GetField("paleOnCeiling", inst);
                 _fixPosition = _spawnType.GetMethod("fixMutantPosition", inst, null, new[] { typeof(Transform), typeof(Vector3) }, null);
                 _invokeSpawn = _spawnType.GetMethod("invokeSpawn", inst, null, Type.EmptyTypes, null);
                 _addToWorldSpawns = _spawnType.GetMethod("addToWorldSpawns", inst, null, Type.EmptyTypes, null);
@@ -707,6 +709,7 @@ namespace ForestOverlay.Game
             }
             Dictionary<int, MonoBehaviour> built = new Dictionary<int, MonoBehaviour>();
             int caveFamilies = 0, started = 0;
+            List<int> notStarted = new List<int>();
             for (int i = 0; i < familyEntries.Count; i++)
             {
                 FamilyRecord f;
@@ -727,6 +730,7 @@ namespace ForestOverlay.Game
                     StartSpawn(sm);
                     started++;
                 }
+                else if (want.Count > 0) notStarted.Add(f.Index);
                 built[f.Index] = sm;
             }
             List<EnemyRecord> members = new List<EnemyRecord>();
@@ -737,7 +741,7 @@ namespace ForestOverlay.Game
                           (started > 0 ? ", " + started + " spawned anew" : "");
             if (built.Count == 0) { done(note); yield break; }
             string positions = null;
-            IEnumerator place = PlaceBuilt(built, members, maxWait, delegate(string n) { positions = n; }, true);
+            IEnumerator place = PlaceBuilt(built, members, maxWait, delegate(string n) { positions = n; }, notStarted, stale);
             while (place.MoveNext())
             {
                 yield return place.Current;
@@ -1010,10 +1014,13 @@ namespace ForestOverlay.Game
         /// despawns members the capture did not have and puts sleepers
         /// back to sleep on their spot. `done` gets the "positions" note.
         /// `cave`: a member that matches no captured one takes the place of a missing one of its family, instead
-        /// of being sent away: a cave family comes once, so the cave would stay empty.
+        /// of being sent away: a cave family comes once, so the cave would stay empty. It is a cave when
+        /// `notStarted` is given: the families in it were not spawned by this restore (their members were there).
         private IEnumerator PlaceBuilt(Dictionary<int, MonoBehaviour> built, List<EnemyRecord> members, float maxWait,
-                                       Action<string> done, bool cave = false)
+                                       Action<string> done, List<int> notStarted = null, Func<bool> stale = null)
         {
+            bool cave = notStarted != null;
+            int watch = cave ? ++_watch : 0;   // the one of the cave restore before ends
             MonoBehaviour ctrl = Controller();
             // A surface family spawns on its first checkSpawn (invoked at
             // once), every member in the spawn routine's first frame (IL,
@@ -1021,9 +1028,14 @@ namespace ForestOverlay.Game
             // at most 1.5 s (the old fixed wait): meanwhile they stand awake
             // at the spawner.
             float spawnStart = Time.realtimeSinceStartup;
+            float until = spawnStart + maxWait;
+            int late = 0;
             yield return null;
-            while (Time.realtimeSinceStartup - spawnStart < maxWait && !AllSpawned(built, members))
+            while (Time.realtimeSinceStartup < until && !AllSpawned(built, members))
+            {
+                if (cave && SpawnTheGone(built, notStarted, ref late)) until = Mathf.Max(until, Time.realtimeSinceStartup + 1.5f);
                 yield return null;
+            }
             float spawnWait = Time.realtimeSinceStartup - spawnStart;
 
             int placed = 0, extra = 0, missing = 0, grounded = 0, unblocked = 0, sleepFamilies = 0, standIns = 0;
@@ -1033,6 +1045,7 @@ namespace ForestOverlay.Game
             List<Cannibal> sleepers = new List<Cannibal>();
             List<Vector3> sleepAt = new List<Vector3>();
             List<float> sleepYaw = new List<float>();
+            List<Watched> watched = new List<Watched>();
             foreach (KeyValuePair<int, MonoBehaviour> kv in built)
             {
                 List<EnemyRecord> want = new List<EnemyRecord>();
@@ -1086,11 +1099,13 @@ namespace ForestOverlay.Game
                 {
                     try { _sleepingSpawn.SetValue(kv.Value, true); sleepFamilies++; } catch (Exception) { }
                 }
+                bool hangs = cave && OnCeiling(kv.Value);
                 for (int i = 0; i < want.Count; i++)
                 {
                     if (match[i] < 0) { missing++; continue; }
                     used[match[i]] = true;
-                    Vector3 at = Ground(want[i].Position);
+                    // One that sleeps under a cave's ceiling belongs in the air.
+                    Vector3 at = hangs && want[i].Asleep ? want[i].Position : Ground(want[i].Position);
                     float drop = want[i].Position.y - at.y;
                     if (drop > 0.3f)
                     {
@@ -1101,6 +1116,7 @@ namespace ForestOverlay.Game
                     if (ClearSleepBlocker(have[match[i]].Go)) unblocked++;
                     Place(kv.Value, have[match[i]], want[i], at);
                     placed++;
+                    if (cave) watched.Add(Watch(kv.Value, have[match[i]], want[i], at, hangs));
                     if (want[i].Asleep)
                     {
                         sleepers.Add(have[match[i]]); sleepAt.Add(at); sleepYaw.Add(want[i].Yaw);
@@ -1122,6 +1138,7 @@ namespace ForestOverlay.Game
             PlacedAt = Time.realtimeSinceStartup;
             MembersPlaced = true;
             PlacedTime = Time.time;
+            if (watched.Count > 0) ctrl.StartCoroutine(KeepPlaces(watched, watch, stale));
 
             // After the game's own initWakeUp (5 s after enable): a sleeper
             // may have walked off before it fell asleep; one asleep stays
@@ -1155,11 +1172,106 @@ namespace ForestOverlay.Game
                  ", " + unblocked + " sleep blocker(s) cleared, " + sleepFamilies + " sleeping famil" + (sleepFamilies == 1 ? "y" : "ies") +
                  (sleepers.Count > 0 ? ", " + slept + " of " + sleepers.Count + " asleep on their spot" +
                                        (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") : "") +
+                 (late > 0 ? ", " + late + " famil" + (late == 1 ? "y" : "ies") + " gone or not there yet, spawned in the wait" : "") +
                  (standIns > 0 ? ", " + standIns + " of another kind (" + others + ")" : "") +
                  (missing > 0 ? ", " + missing + " not spawned" : "") +
                  (extra > 0 ? ", " + extra + " extra despawned" : "") +
                  (noFamily > 0 ? ", " + noFamily + " without a family" : "") +
                  ", members spawned in " + spawnWait.ToString("0.00", CultureInfo.InvariantCulture) + " s");
+        }
+
+        /// A cave family that was not spawned anew, as it was there or its spawner still off, and has no live
+        /// member now: it is spawned after all. True when one was.
+        private bool SpawnTheGone(Dictionary<int, MonoBehaviour> built, List<int> notStarted, ref int late)
+        {
+            bool any = false;
+            MonoBehaviour ctrl = Controller();
+            IList babies = _babies != null && ctrl != null ? _babies.GetValue(ctrl) as IList : null;
+            for (int i = notStarted.Count - 1; i >= 0; i--)
+            {
+                MonoBehaviour sm = built[notStarted[i]];
+                if (sm == null || !sm.gameObject.activeInHierarchy || AnyGrownMember(sm, babies)) continue;
+                notStarted.RemoveAt(i);
+                DespawnMembers(ctrl, sm);   // its babies: they come again with it
+                StartSpawn(sm);
+                late++;
+                any = true;
+            }
+            return any;
+        }
+
+        private bool OnCeiling(MonoBehaviour sm)
+        {
+            try { return sm != null && _onCeiling != null && (bool)_onCeiling.GetValue(sm); }
+            catch (Exception) { return false; }
+        }
+
+        private sealed class Watched
+        {
+            public GameObject Go;
+            public MonoBehaviour Spawner;
+            public string Kind;
+            public Vector3 At;
+            public Quaternion Turn;
+            public bool Hangs;
+            public Component Sleep;      // its action_sleepingFSM
+            public KeptPlace Place;
+        }
+
+        private static int _watch;
+
+        private Watched Watch(MonoBehaviour sm, Cannibal c, EnemyRecord r, Vector3 at, bool hangs)
+        {
+            Watched w = new Watched();
+            w.Go = c.Go;
+            w.Spawner = sm;
+            w.Kind = r.Type;
+            w.At = at;
+            w.Turn = Quaternion.Euler(0f, r.Yaw, 0f);
+            w.Hangs = hangs;
+            w.Sleep = Fsm(c.Go, "action_sleepingFSM");
+            w.Place = new KeptPlace(r.Asleep);
+            return w;
+        }
+
+        /// The game moves some of a cave's cannibals after they were put back, two of three about 27 m up
+        /// (T-2603): they are set back whenever it does (Data/KeptPlace). Says at its end what it did.
+        private IEnumerator KeepPlaces(List<Watched> all, int watch, Func<bool> stale)
+        {
+            float from = Core.RanClock.Now, ran = 0f;
+            while (ran <= KeptPlace.For && watch == _watch && (stale == null || !stale()))
+            {
+                for (int i = 0; i < all.Count; i++)
+                {
+                    Watched w = all[i];
+                    if (w.Go == null || !w.Go.activeInHierarchy) continue;
+                    Transform t = w.Go.transform;
+                    Vector3 off = t.position - w.At;
+                    float up = off.y;
+                    off.y = 0f;
+                    // Set back only while it is still this family's: the pool hands the same objects on.
+                    if (!w.Place.Step(ran, IsAsleep(w.Sleep), off.magnitude, up) || !IsMember(w.Go, w.Spawner)) continue;
+                    t.position = w.At;
+                    t.rotation = w.Turn;
+                }
+                yield return null;
+                ran = Core.RanClock.Now - from;
+            }
+            StringBuilder s = new StringBuilder();
+            int moved = 0;
+            for (int i = 0; i < all.Count; i++)
+            {
+                KeptPlace k = all[i].Place;
+                if (k.Times == 0) continue;
+                moved++;
+                s.Append(s.Length > 0 ? "; " : "").Append(all[i].Kind).Append(' ')
+                 .Append(k.Highest.ToString("0.0", CultureInfo.InvariantCulture)).Append(" m up at most, ")
+                 .Append(k.Times).Append(" time(s), ").Append(k.First.ToString("0.0", CultureInfo.InvariantCulture)).Append(" to ")
+                 .Append(k.Last.ToString("0.0", CultureInfo.InvariantCulture)).Append(" s after, ")
+                 .Append(k.FirstAsleep ? "asleep" : "awake").Append(all[i].Hangs ? ", of a ceiling family" : ", not of a ceiling family");
+            }
+            if (moved > 0)
+                _log.LogInfo("EnemyKeeper: " + moved + " of " + all.Count + " cave cannibal(s) were moved off their captured places by the game and set back: " + s + ".");
         }
 
         // Live cannibals in activeCannibals; -1 when unreadable.
@@ -1344,11 +1456,19 @@ namespace ForestOverlay.Game
 
         private bool IsAsleep(GameObject go)
         {
+            try { return IsAsleep(Fsm(go, "action_sleepingFSM")); }
+            catch (Exception) { return false; }
+        }
+
+        private static PropertyInfo _stateName;
+
+        private static bool IsAsleep(Component fsm)
+        {
+            if (fsm == null) return false;
             try
             {
-                Component fsm = Fsm(go, "action_sleepingFSM");
-                PropertyInfo state = fsm != null ? fsm.GetType().GetProperty("ActiveStateName") : null;
-                return state != null && (state.GetValue(fsm, null) as string) == "sleeping";
+                if (_stateName == null) _stateName = fsm.GetType().GetProperty("ActiveStateName");
+                return _stateName != null && (_stateName.GetValue(fsm, null) as string) == "sleeping";
             }
             catch (Exception) { return false; }
         }

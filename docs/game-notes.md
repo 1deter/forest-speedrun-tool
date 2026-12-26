@@ -2881,6 +2881,15 @@ they stand still for good and the rest of the cave gets nobody (likely
 v0.24.518's gate, 0 cannibals in 4 of 4; not proved live). `doSpawn` runs on one that is off. A setup does
 not clear `alreadySpawned`: a cave family it sent away does not come back.
 
+**A cave's cannibals are moved as they fall asleep** (2026-12-26, T-2603).
+Seen: two of three of a cave stood about 27 m over their places after a
+restore. Read in the sleeping FSM's dump: a pale one of a cave
+spawner with `paleOnCeiling` goes through `setGravity` (gravity and controller
+off, `mutantSearchFunctions.setCeilingPos`) on its way to `sleeping`; and
+`invokeSpawn` sends every member `initWakeUp` again (IL), so it can come
+seconds after the spawn. That these two are such ones, and what
+`setCeilingPos` does, is not confirmed.
+
 ## A new game: the plane crash site, the opening skip and the start values (IL + bridge, 2026-12-09, T-0547)
 
 **The flow** (IL). `TitleScreen.OnNewGame(DifficultyModes)` (the
