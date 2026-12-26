@@ -381,6 +381,14 @@ class Buildings(unittest.TestCase):
         self.assertIs(self.same(raft + own, raft), False, "no foam in the replay")
         self.assertIs(self.same(raft, raft + copy), False, "foam the run had not")
 
+    def test_a_tree_of_the_pool(self):
+        """The run's list leaves it out by its root; the replay's copy of it stands under one of ours, once."""
+        ground, pooled, ours = thing(9, "Ground"), thing(0, "Pooling"), thing(0, "Replay world(Clone)")
+        self.assertIs(self.same(ground + pooled, ground + ours), True)
+        self.assertIs(self.same(ground + pooled, ground + ours + ours), False, "two copies")
+        self.assertIs(self.same(ground + pooled, ground + pooled + ours), False, "a copy beside the pool's own")
+        self.assertIs(self.same(ground, ground + ours), False, "nothing stood there in the run")
+
     def test_a_run_that_did_nothing(self):
         (self.folder / "run-a.txt").write_text(thing(0), encoding="utf-8")
         (self.folder / "run-b.txt").write_text(thing(0), encoding="utf-8")

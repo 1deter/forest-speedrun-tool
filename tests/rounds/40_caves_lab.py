@@ -93,7 +93,7 @@ def lab(r):
     s, g = side(r), r.g
     fresh(r)
     if g.get(ME, "IsInEndgame") != "True":
-        return r.stop("the test save does not stand in the endgame: this step needs such a save")
+        return r.stop("the test save does not stand in the endgame: play this step on the main install, whose slot 1 does (docs/bridge.md)")
     at = here(r)
     lib(r).clock(r).make_state(r, LAB, at, hands=True, narrow=True)
     left = devices(r, LAB, IN_LAB, 60, "the lab", state={"hands": True}, at=at)
@@ -115,7 +115,7 @@ def scene(r):
     s, g = side(r), r.g
     fresh(r)
     if g.get(ME, "IsInEndgame") != "True":
-        return r.stop("the test save does not stand in the endgame: this step needs such a save")
+        return r.stop("the test save does not stand in the endgame: play this step on the main install, whose slot 1 does (docs/bridge.md)")
     at = here(r)
     lib(r).clock(r).make_state(r, SCENE, at, hands=True, narrow=True)
 
@@ -267,11 +267,18 @@ def revived(r):
         r.cheats(GodMode=False, NoEnemies=True)
         r.g.run(KILL, "wait 6", timeout=60)
         r.cheats(GodMode=True, NoEnemies=True)
-        out["cave"] = cave(r).in_cave(r)
-        out["off"] = e2e.dist(here(r), at)
+        r.read("On death = revive: metres from the spot, in the cave", "under 5, True", [round(e2e.dist(here(r), at), 1), cave(r).in_cave(r)], lambda v: v[0] < 5 and v[1] is True)
+        # Where the clock waits for a first move again, the revive ended the attempt: the run on disk begins with that move.
+        out["anew"] = lib(r).first(r).holding(r.g)
+        if out["anew"]:
+            out["at"].pop("alive", None)
+            r.g.run("axis Vertical 1 0.3", "wait 1.5")
+        if lib(r).first(r).holding(r.g):
+            r.stop("the first steps after the revive did not start the clock: no run to watch")
     out = side(r).film(r, REVIVE, [(1.5, None, "alive"), (3, dies, "revived"), (0, ("wait 2",), "later")], state={"hands": True}, at=at)
-    r.read("On death = revive: metres from the spot, in the cave", "under 5, True", [round(out["off"], 1), out["cave"]], lambda v: v[0] < 5 and v[1] is True)
-    shown(r, REVIVE, out, ("alive", "revived", "later"), "Cave 5 all the time", captured=False)
+    print("the revive began a new attempt:", out["anew"])
+    shown(r, REVIVE, out, tuple(n for n in ("alive", "revived", "later") if n in out["at"]),
+          ("the run begun by the first move after the revive" if out["anew"] else "alive, revived, later") + ": Cave 5 all the time", captured=False)
 
 
 STEPS = [
