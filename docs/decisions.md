@@ -4027,10 +4027,12 @@ finish counts as a new best.
   (lent for the physics step alone: a bush that lies goes by the speed of every frame). A bush it jumped out of
   is told that its five seconds of swaying are over (T-2295): it draws a new visitor only then. Paused, a bush
   stays as it is until the replay plays: letting the world run for it would show. How fast the runner came in is
-  what the game's own listener would have said (its smoothing, run over the recorded way): the bare speed 1.2 m
-  back is almost nothing on a short walk, and leaves out a leap the listener still feels (T-2600, I-1565).
+  worked out as the game's own listener does it (its smoothing, run over the recorded way since the last leap): the
+  bare speed 1.2 m back is almost nothing on a short walk (T-2600, I-1565; shown in a model of the listener and the
+  bush in `BushWalkTests`, not measured in game). Where a bush begins is not known, so a walk that began inside one is
+  taken for one that came in from outside.
 - **The flames of a fire's or an effigy's stand-in are as old as the run's** (T-2601, I-1564): switched on after
-  a jump they grow by the game's time, and paused, when none passes, they never came. `Data/FlameAge` compares the
+  a jump they grow by the game's time, and paused none passes (read from the code, not measured). `Data/FlameAge` compares the
   two and has them made that old at once. The watcher's own fires are never touched.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)

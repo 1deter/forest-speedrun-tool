@@ -283,19 +283,80 @@ namespace ForestOverlay.Tests
         [InlineData(true, 12f, 4f)]
         public void AfterAPausedJumpToOneWhoWalkedInShortlyItLiesAsInTheRun(bool leapt, float acceleration, float top)
         {
-            List<RunSample> s = ShortWalk(leapt, acceleration, top);
+            LiesAsInTheRun(ShortWalk(leapt, acceleration, top));
+        }
+
+        // Only a metre, put there long before: the leap is not to be felt any more.
+        [Theory]
+        [InlineData(0.9f)]
+        [InlineData(1.1f)]
+        public void AMetreLongAfterALeapItLiesAsInTheRun(float far)
+        {
+            LiesAsInTheRun(PutAndWalked(far, 10f, X(-40f)), 1f);
+        }
+
+        private static void LiesAsInTheRun(List<RunSample> s, float least = 3f)
+        {
             Game run = new Game(), jumped = new Game();
             run.Samples.Clear();
             run.Samples.AddRange(s);
             jumped.Samples.Clear();
             jumped.Samples.AddRange(s);
-            run.Play(16.1f);
+            float at = s[s.Count - 1].T - 0.9f;
+            run.Play(at);
             jumped.Play(0.3f);
-            jumped.T = 14.6f;
+            jumped.T = at - 1.5f;
             jumped.Pause(0.5f, 0f);
             jumped.Play(1.5f);
-            Assert.True(run.Angle > 3f, "it lies in the run: " + run.Angle);
+            Assert.True(run.Angle > least, "it lies in the run: " + run.Angle);
             Assert.InRange(jumped.Angle, run.Angle * 0.75f, run.Angle * 1.3f);
+        }
+
+        // Walks `far` metres along x after it was put there from `side` `before` seconds earlier (0 = never), stands. It begins 2.2 m from the bush's middle, outside the bush.
+        private static List<RunSample> PutAndWalked(float far, float before, Vector3 side)
+        {
+            List<RunSample> s = new List<RunSample>();
+            for (int i = 0; i <= 400; i++)
+            {
+                float t = i * 0.05f;
+                Vector3 p = X(8f - 2.2f + Mathf.Min(far, System.Math.Max(0f, t - 15f) * 2.5f));
+                s.Add(new RunSample { T = t, P = before > 0f && t < 15f - before ? p + side : p });
+            }
+            return s;
+        }
+
+        [Theory]
+        [InlineData(0.7f, 1.5f)]
+        [InlineData(0.7f, 10f)]
+        [InlineData(0.9f, 1.5f)]
+        [InlineData(0.9f, 10f)]
+        [InlineData(1.1f, 1.5f)]
+        [InlineData(1.1f, 3f)]
+        [InlineData(1.1f, 10f)]
+        [InlineData(1.1f, 0f)]
+        [InlineData(1.5f, 10f)]
+        [InlineData(1.5f, 0f)]
+        public void AWalkAfterALeapIsTheWayItCame(float far, float before)
+        {
+            foreach (Vector3 side in new[] { new Vector3(0f, 0f, 30f), new Vector3(-40f, 0f, 0f), new Vector3(0f, 0f, 1000f) })
+            {
+                Vector3 way;
+                float speed;
+                Assert.True(BushWalk.CameIn(PutAndWalked(far, before, side), 19f, out way, out speed));
+                Assert.True(way.x > 0.99f, "way " + way.x + ", " + way.z);
+                if (before == 0f || before == 10f) Assert.InRange(speed, 0.1f, 0.32f);   // at most as they walked: 2.5 of 8 m/s
+                else if (before == 1.5f) Assert.True(speed > 0.4f, "the leap is still felt: " + speed);
+            }
+        }
+
+        [Fact]
+        public void PutIntoTheBushTheLeapIsTheWay()
+        {
+            Vector3 way;
+            float speed;
+            Assert.True(BushWalk.CameIn(PutAndWalked(0f, 3f, new Vector3(0f, 0f, 30f)), 19f, out way, out speed));
+            Assert.Equal(-1f, way.z, 3);
+            Assert.Equal(BushWalk.MostSpeed, speed);
         }
 
         [Fact]

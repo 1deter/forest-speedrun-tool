@@ -24,6 +24,8 @@ namespace ForestOverlay.Data
         public const float Reach = 1.2f;       // metres: about where the runner came into the bush they stand in
         public const float Least = 0.3f;       // metres: less is no walk
         public const float LookBack = 60f;     // seconds of the run
+        private const float Still = 0.02f;     // metres a stride: it stands
+        private const float LeapSpeed = 60f;   // m/s: faster than any fall
         private const float Trails = 4f;       // seconds: a leap longer ago is out of the listener's speed
         private const float Frame = 1f / 60f;
         public const float FullSpeed = 8f;     // the game's own: m/s that count as 1
@@ -132,11 +134,17 @@ namespace ForestOverlay.Data
             if (samples == null || samples.Count == 0) return false;
             Vector3 here = ReplayCamera.PositionAt(samples, t), from = here;
             float stop = Mathf.Max(samples[0].T, t - LookBack), off = 0f, came = t;
+            int i = Mathf.Min(ReplayCamera.SampleIndex(samples, t), samples.Count - 1);
             for (float u = t - Stride; u >= stop && off <= Reach; u -= Stride)
             {
+                while (i > 0 && samples[i].T > u && !Leapt(samples, i)) i--;
+                // Not past where it was put: the walk since then is how it came, or the leap when there was none.
+                bool put = i > 0 && samples[i].T > u;
+                if (put && off < Least) { from = samples[i - 1].P; off = (here - from).magnitude; came = samples[i].T; break; }
+                if (put) break;
                 Vector3 q = ReplayCamera.PositionAt(samples, u);
                 float far = (here - q).magnitude;
-                if (far <= off) continue;
+                if (far <= off + Still) continue;      // it stood there: the walk began at the end of that
                 off = far;
                 from = q;
                 came = u;
@@ -145,6 +153,12 @@ namespace ForestOverlay.Data
             way = (here - from) * (1f / off);
             speed = Mathf.Min(Listened(samples, came, t), MostSpeed);
             return true;
+        }
+
+        private static bool Leapt(IList<RunSample> samples, int i)
+        {
+            float far = (samples[i].P - samples[i - 1].P).magnitude;
+            return far > JumpFar && far > (samples[i].T - samples[i - 1].T) * LeapSpeed;
         }
 
         // The game's touchBendingPlayerListener along the run's way (IL, tasks/notes/T-2153-answers.md): its speed trails

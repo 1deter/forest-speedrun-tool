@@ -78,6 +78,12 @@ namespace ForestOverlay.Tests
             Assert.Equal(4f, p.OnFor(8f));      // another look of the same fire
             Assert.Equal(0f, p.OnFor(10f));
             Assert.Equal(8f, p.OnFor(20f));
+
+            PartTrack before = new PartTrack(PartTrack.Switch);     // it burnt before the run
+            before.Steps.Add(new SkyKey { T = 0f, V = 1f });
+            float lit = before.OnFor(1f);
+            Assert.True(new FlameAge().Wrong(ref lit, 0f));
+            Assert.Equal(FlameAge.Grown, lit);
         }
     }
 }
