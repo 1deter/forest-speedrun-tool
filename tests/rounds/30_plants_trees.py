@@ -106,7 +106,7 @@ def cut(r):
         return r.stop("nothing could be cut: no bush, fern, sapling or tree was found (draw distance on Ultra Low draws none: set it to Medium)")
     many = sum(1 for v in done.values() if v)
     s.holds(r, out, "world", "changes of the world (%s)" % ", ".join(n for n, v in done.items() if v), (many,))
-    chopped_ones = lambda: len(s.nearest(r, "TreeHealth", 12, "Cut")) if s.nearest(r, "TreeHealth", 90) else None
+    chopped_ones = lambda: len(s.nearest(r, "ExplodeTreeStump", 12)) if s.nearest(r, "TreeHealth", 90) else None
     was = None
     if done["tree"]:
         at = out["at"]["tree-stands"]["camera"]
@@ -143,7 +143,7 @@ def cut(r):
         at = out["at"]["tree-stands"]["camera"]
         r.g.run("tp %.2f %.2f %.2f 270" % (at[0], at[1], at[2]), "wait 4")
         now = chopped_ones()
-        r.read("beside the tree the run felled in this same world: chopped models within 12 m of him before WATCH, after it", "the same, 1 or more", [was, now] if was and now is not None else None, lambda v: v[0] == v[1])
+        r.read("beside the tree the run felled in this same world: stumps within 12 m of him before WATCH, after it", "the same, 1 or more", [was, now] if was is not None and now is not None else None, lambda v: v[0] == v[1] and v[0] > 0)
         r.look("the same place before WATCH and after it: what the run left of the tree", "own-tree-before", r.shot("own-tree"))
     r.by_hand("in one run: a trip wire set off, water drunk from a collector, sap taken, a crane, a zipline and a rock thrower used, the lab's card reader and button door, past a slide show: each in the replay as in the run")
 
