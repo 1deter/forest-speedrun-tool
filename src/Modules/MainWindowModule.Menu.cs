@@ -256,7 +256,7 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent MEsc = new GUIContent("ESC");
         private static readonly GUIContent MBack = new GUIContent("BACK");
         private float _mTitleW = -1f, _mVersionW, _mEditW, _mEscW, _mBackW, _mTitleK = -1f;
-        private int _mEscSize = 11;
+        private int _mEscSize = MenuRows.CapSize;
 
         // --- a module's box (IMenuBox, T-1010: the speedrun.com send box) ---
 
@@ -341,7 +341,9 @@ namespace ForestOverlay.Modules
                 _mVersionW = WinPx.CalcSize(MStyle(13, TextAnchor.MiddleLeft), MVersion).x;
                 _mPracticeW = PracticePack.Loaded ? WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), MPractice).x + 12f : 0f;
                 _mEditW = WinPx.CalcSize(MStyle(15, TextAnchor.MiddleLeft), EditHudText).x;
-                _mEscSize = UiScale.AtLeastPx(11, WinPx.K, 11);   // the hint's 11 px on the screen at 768 too (ux check 50)
+                // the kit's cap size, the mock's 12 px ESC at 1080 (it was 11 units, 14.9 px, and BACK stood 4 px right
+                // of the mock, round 49 step 3); never under the hint's 11 px on the screen (768: 12 units, ux check 50)
+                _mEscSize = UiScale.AtLeastPx(MenuRows.CapSize, WinPx.K, 11);
                 _mEscW = WinPx.CalcSize(MStyle(_mEscSize, TextAnchor.MiddleCenter), MEsc).x;
                 _mBackW = WinPx.CalcSize(MStyle(18, TextAnchor.MiddleLeft), MBack).x;
             }
