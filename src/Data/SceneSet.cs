@@ -61,6 +61,10 @@ namespace ForestOverlay.Data
             return level;
         }
 
+        /// A mesh of level `own` is not drawn: whether that says no more than how far off he stands. `gone`: its object is
+        /// off, which no distance does. `now`: the level he is in for sure, -1 near a border.
+        public static bool OffByDistance(bool gone, int now, int own) { return !gone && now != own; }
+
         /// Of the levels the run has meshes of, the one for `level`: the finer first, it was never near enough
         /// for the other. `level` itself when it has none at all, or is past the last.
         public static int Known(int level, bool[] has)
