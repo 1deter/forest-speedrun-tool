@@ -421,6 +421,8 @@ namespace ForestOverlay.Game
         public static string Drawn(float x, float z, float radius, string file)
         {
             Renderer[] all = UnityEngine.Object.FindObjectsOfType<Renderer>();
+            // While they row, the runner hangs under the raft: their body, and the oar in their hands, are not the raft's.
+            Transform runner = Local("Transform") as Transform;
             StringBuilder sb = new StringBuilder();
             int n = 0;
             for (int i = 0; i < all.Length; i++)
@@ -428,7 +430,7 @@ namespace ForestOverlay.Game
                 Renderer r = all[i];
                 if (!r.enabled || !r.gameObject.activeInHierarchy || Flat(r.bounds.center, x, z) > radius) continue;
                 string root = r.transform.root.name;
-                if (Mine(root)) continue;
+                if (Mine(root) || runner != null && r.transform.IsChildOf(runner)) continue;
                 SkinnedMeshRenderer skinned = r as SkinnedMeshRenderer;
                 MeshFilter f = r is MeshRenderer ? r.GetComponent<MeshFilter>() : null;
                 Mesh mesh = skinned != null ? skinned.sharedMesh : f != null ? f.sharedMesh : null;
@@ -449,7 +451,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < lights.Length; i++)
             {
                 Light l = lights[i];
-                if (!l.enabled || l.type == LightType.Directional || Flat(l.transform.position, x, z) > radius || Mine(l.transform.root.name)) continue;
+                if (!l.enabled || l.type == LightType.Directional || Flat(l.transform.position, x, z) > radius || Mine(l.transform.root.name) || runner != null && l.transform.IsChildOf(runner)) continue;
                 Line(sb, "light", l.name, 0, "", l.transform.position, Quaternion.identity, Vector3.one, null, l.transform.root.name);
                 n++;
             }

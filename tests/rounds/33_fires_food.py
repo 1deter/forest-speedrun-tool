@@ -87,7 +87,7 @@ def fires(r):
     s.beside(r, out, ("other-burns", "third-burns", "third-gone"), "the other burns on; the one built in the run burns, then is gone")
     s.over(r, mark)
     r.g.run("wait 2")
-    r.read("after it: do the watcher's own two fires burn", "True, True", [b.lit(r, *A), b.lit(r, *B)], lambda v: v == ["True", "True"])
+    r.read("after it: the watcher's own two fires, the first broken by the run in this same world, the other burning", "None, True", [b.lit(r, *A), b.lit(r, *B)], lambda v: str(v[0]) == "None" and v[1] == "True")
     r.by_hand("a raft with a lit fire on it broken as it floats, in a run: in the replay both go together and nothing burns over the water")
 
 
@@ -119,10 +119,10 @@ def plain(r):
     s.over(r, mark)
     r.set("practicerun", "_replayBuildingSceneCfg.Value", "true")
     b.clean(r)
-    r.set("runtimer", "_recordBuildings.Value", "false")
+    r.set("runtimer", "_recordBuildings", "false")
     out = s.film(r, PLAIN + "-bare", [(when, do, name and name.replace("plain", "bare")) for when, do, name in acts[:1]] + [
         (0, ("wait 0.5",), "bare-burns"), (0, broken(A), "bare-breaks"), (0, ("wait 9",), "bare-gone")], state={"hands": True, "prepare": before("Fire")})
-    r.set("runtimer", "_recordBuildings.Value", "true")
+    r.set("runtimer", "_recordBuildings", "true")
     mark = s.show(r, PLAIN + "-bare")
     s.beside(r, out, ("bare-burns", "bare-breaks", "bare-gone"), "a run recorded with RecordBuildings off: no exception, the fire is not worse than a missing one", tag="bare")
     s.over(r, mark)
@@ -142,12 +142,12 @@ def put_on(r, at, kind="Fire2", i=0):
 
 
 def foods(r, at):
-    """[(age in seconds, status)] of the food there, the oldest first."""
+    """[(age in seconds, status)] of the food there, the oldest first; the age as Game/FoodKeeper has it: _doneTime is what it had at the last load."""
     s, out = side(r), []
     for h, _ in built(r).of(r, "Cook", at[0], at[1], 3):
-        b = r.g.run("get %s Cook._startTime" % h, NOW, "get %s Cook.CurrentStatus" % h)
-        a, n = s.number(b[0]), s.number(b[1])
-        out.append((round(n - a, 1) if None not in (a, n) else None, s.value(b[2])))
+        b = r.g.run("get %s Cook._startTime" % h, NOW, "get %s Cook.CurrentStatus" % h, "get %s Cook._doneTime" % h)
+        a, n, had = s.number(b[0]), s.number(b[1]), s.number(b[3])
+        out.append((round(had + n - a, 1) if None not in (a, n, had) else None, s.value(b[2])))
     return sorted(out, key=lambda f: -(f[0] or 0))
 
 
@@ -233,7 +233,9 @@ def cold(r):
     food_state(r, sid, out_fire)
     first = foods(r, A)
     print("on the fire that is out:", first)
-    g.run("wait 60")
+    g.run("wait 30")
+    alone = foods(r, A)     # the game cooks what lies there by its own time, fire or no fire (tester-2, 2026-12-26)
+    g.run("wait 30")
     before = foods(r, A)
     again(r, sid)
     now = foods(r, A)
@@ -241,7 +243,8 @@ def cold(r):
     print("before the RESTART:", before)
     r.by_hand("T-2296.md 12's rest: a cooked piece on a fire that is out does not burn; light the fire, wait, RESTART: raw again, not cooked at once")
     g.run("wait 30")
-    r.read("30 s on, still out: its state", "the same still", foods(r, A)[0][1] if first and foods(r, A) else None, lambda v: v == first[0][1])
+    late = foods(r, A)
+    r.read("30 s on, still out: its state", "as 30 s after the capture without a RESTART: %s" % (alone[0][1] if alone else "not read"), late[0][1] if alone and late else None, lambda v: v == alone[0][1])
 
 
 def rack(r):
@@ -289,7 +292,7 @@ def watched(r):
     s.over(r, mark)
     print("the watcher's own food as the replay began, 10 s and more into it:", own, held)
     after = foods(r, A)
-    r.read("the watcher's own piece after the replay: how many, its state", "1, %s" % out["words"]["cooked"], [len(after)] + [f[1] for f in after[:1]], lambda v: v == [1, out["words"]["cooked"]])
+    r.read("the watcher's own piece after the replay: how many, its state", "1, %s, as the run left it" % out["words"]["burnt"], [len(after)] + [f[1] for f in after[:1]], lambda v: v == [1, out["words"]["burnt"]])
     said_of = r.said(mark)
     r.read("warnings of the food's keeper", "0", len(re.findall(r"\[Warning[^\r\n]*FoodKeeper", said_of)) if "Replay camera: on" in said_of else None, lambda v: v == 0)
 
@@ -299,6 +302,10 @@ def pot(r):
 
 
 # --- step 3: an own effigy ----------------------------------------------------------------------------------
+
+
+def said_true(block):
+    return not block.error and re.search(r"returned True", "\n".join(block.lines)) is not None
 
 
 def effigy(r):
@@ -314,6 +321,11 @@ def effigy(r):
     if not there():
         return r.stop("the effigy is not there")
     h = there()[0]
+    # its own flag and the end it waits for; neither proves flames (the overlay sets that end anew after a replay): those are looked at
+    burns = lambda: [g.get(h, "enableEffigy.lightBool"), str(said_true(g.run("call %s enableEffigy.IsInvoking die" % h, errors_ok=True)[0]))]
+    g.run(*b.look_at(*B))
+    lit_before = burns()
+    r.shot("effigy-before")
     age = lambda: s.number(g.run("get %s enableEffigy.timer._startTime" % h)[0])
     now = lambda: s.number(g.run(NOW)[0])
     clock, began, first = time.time(), age(), now()
@@ -325,7 +337,10 @@ def effigy(r):
     outside = time.time() - clock - 100
     print("the effigy's start and the game's time, before and after:", began, first, ended, last)
     r.read("a replay of 100 s: how much older the lit effigy grew in it by its own timer, s", "%.0f at the most, what passed outside the 100 s" % outside, round((last - ended) - (first - began), 1) if None not in (began, first, ended, last) else None, lambda v: -1 <= v <= outside + 1)
-    r.read("after it: does it burn on", "True", g.get(h, "enableEffigy.lightBool"), lambda v: v == "True")
+    lit_after = burns()
+    r.read("the effigy's own flag that it is lit, its end still to come: before the replay, after it", "True, True both times", [lit_before, lit_after] if lit_before == ["True", "True"] else None, lambda v: v[0] == v[1])
+    g.run(*b.look_at(*B))
+    r.look("the effigy burns after the replay as before it", "effigy-before", r.shot("effigy-after"))
     r.by_hand("the same effigy left alone: it burns out about 600 s after it was built, the replay's time not counted")
 
 

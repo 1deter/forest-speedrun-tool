@@ -45,6 +45,11 @@ def far(r):
             g.run("wait 1", s.SPIKES, *s.stand(r, out["at"][name]["t"]))
             g.run("wait 2")
             took = longest(r)
+            if sight == "Free":     # the free camera stays where it was: let go again beside the runner
+                s.view(r, "FirstPerson")
+                g.run("wait 0.5")
+                s.view(r, "Free")
+                g.run("wait 1")
             print("%s, a paused jump to %s: the longest frame %s ms" % (sight, name, took))
             shots += ["run-" + name, r.shot("%s-%s" % (sight.lower(), name))]
         r.look("%s, 2 s after a paused jump there: trees, bushes, the berry bush, rocks and small plants as in the run (each pair: the run, then the replay)" % sight, *shots)
@@ -72,25 +77,30 @@ def spots(r, kind, metres, word=""):
 
 
 def taken(r):
-    """T-1226.md 3: a stick taken just before WATCH is still gone after, all the others stand."""
+    """T-1226.md 3: a pickup taken just before WATCH is still gone after, all the others stand. Near the rounds' place, or at
+    the meadow where nothing lies there."""
     s, x, g = side(r), lib(r), r.g
     f = x.first(r)
     y = x.calm(r)
     s.film(r, BARE, STOPS)
-    g.run(at((f.X, y, f.Z)), "wait 6")
-    there = s.nearest(r, "PickUp", 40, "Stick")
     r.by_hand("T-1226.md 3's rest: a zone's plant taken before WATCH, one taken right after ESC, the sticks around trees: the taken ones stay gone, the others stand; T-1226.md 6: on a rock WATCH run A, pick run B while A's runner is 300 m off, ESC: still on it")
-    if not there:
-        return r.stop("no stick lies within 40 m of the rounds' place")
-    handle, place = there[0]
-    g.run(*s.before_it(place, 1, 60), "wait 1.5", "call %s PickUp.GrabEnter" % handle, "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
-    g.run(at((f.X, y, f.Z)), "wait 4")
-    key = tuple(round(v / 0.3) for v in place)
-    before = spots(r, "PickUp", 40)
+    key, home, before = None, None, []
+    for home in ((f.X, y, f.Z), MEADOW):
+        g.run(at(home), "wait 6")
+        for handle, place in [p for word in ("Stick", "arigold", "ushroom") for p in s.nearest(r, "PickUp", 40, word)[:2]]:
+            g.run(*s.before_it(place, 1, 60), "wait 1.5", "call %s PickUp.GrabEnter" % handle, "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
+            g.run(at(home), "wait 4")
+            before, key = spots(r, "PickUp", 40), tuple(round(v / 0.3) for v in place)
+            if before and key not in before:
+                break
+            key = None
+        if key:
+            break
+    if not key:
+        return r.stop("no stick, marigold or mushroom could be taken within 40 m of the rounds' place or at the meadow")
+    print("taken at", home, key)
     if not before:
         return r.stop("nothing else to pick up lies within 40 m, so nothing says that the list can be read")
-    if key in before:
-        return r.stop("the stick was not taken")
     print("pickups within 40 m before WATCH:", len(before))
     for way, seconds in (("ESC after 5 s", 5), ("WATCH again at once, ESC at the far end", None)):
         mark = s.show(r, BARE)
@@ -103,10 +113,10 @@ def taken(r):
         s.over(r, mark)
         g.run("wait 15")
         after = spots(r, "PickUp", 40)
-        r.read("%s, 15 s later: is the taken stick back; pickups of before that are missing" % way, "False, 0", [key in after, len(set(before) - set(after))] if after else None, lambda v: v == [False, 0])
-    g.run(at((f.X - 110, y, f.Z)), "wait 5", at((f.X, y, f.Z)), "wait 6")
+        r.read("%s, 15 s later: is the taken thing back; pickups of before that are missing" % way, "False, 0", [key in after, len(set(before) - set(after))] if after else None, lambda v: v == [False, 0])
+    g.run(at((home[0] - 110, home[1], home[2])), "wait 5", at(home), "wait 6")
     after = spots(r, "PickUp", 40)
-    r.read("walked 110 m off and back: is the taken stick back", "False", key in after if after else None, lambda v: v is False)
+    r.read("walked 110 m off and back: is the taken thing back", "False", key in after if after else None, lambda v: v is False)
 
 
 # --- what he stands on -------------------------------------------------------------------------------------
@@ -172,7 +182,7 @@ def into_cave(r):
     s.film(r, BARE, STOPS)
     outside = (d.DOOR[0], d.DOOR[1], d.DOOR[2] - 6)
     kinds = ("PickUp", "LOD_Bush", "CutBush2")
-    look = lambda: [(k,) + p for k in kinds for p in spots(r, k, 35)]
+    look = lambda metres=35: [(k,) + p for k in kinds for p in spots(r, k, metres)]
     g.run(*d.AT_DOOR, "wait 6")
     before = look()
     if not before:
@@ -189,7 +199,8 @@ def into_cave(r):
     g.run("wait 3", "axis Vertical -1 1", "wait 1.2", "press Take", "wait 0.6")
     d.through(r, inside=False)
     g.run("wait 10")
-    after = look()
+    after = look(50)   # he stands some metres off now: what was at the edge is still looked for
+    print("gone:", sorted(set(before) - set(after)), "new:", sorted(set(after) - set(before)))
     r.read("plants and pickups round the door that are gone after it", "0 of %d" % len(before), len(set(before) - set(after)), lambda v: v == 0)
     s.warned(r, mark)
     r.look("the entrance after it: its plants stand", r.shot("door-after"))
@@ -197,7 +208,7 @@ def into_cave(r):
 
 STEPS = [
     ("1", "a run of 180 m and 830 m beside its replay", ["T-1226"], far, False),
-    ("1t", "a stick taken before WATCH stays taken", ["T-1226"], taken, False),
+    ("1t", "a pickup taken before WATCH stays taken", ["T-1226"], taken, False),
     ("1r", "WATCH from a roof", ["T-1226"], on_roof, False),
     ("1s", "WATCH in water and in a cave", ["T-1226"], stands, False),
     ("2", "ESC, then into a cave at once", ["T-2291"], into_cave, False),

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1939 log calls.
+355 prefixes from 1945 log calls.
 
 ## `ActionRecorder`
 
@@ -725,6 +725,8 @@ Written by EnemyKeeper.cs; info / warning.
 
 - warning `EnemyKeeper: <leaving> cannibal(s) of the setup before are still there after <waited> ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.`
 - info `EnemyKeeper: <leftOver> member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.`
+- info `EnemyKeeper: <moved> of <all.Count> cave cannibal(s) were off their captured places and set back: <s>.`
+- warning `EnemyKeeper: cave cannibals are no longer kept on their places, <..>: <e.Message>`
 - warning `EnemyKeeper: cave families not let in again: <..>`
 - warning `EnemyKeeper: family <f.Index> not built: <..>`
 - warning `EnemyKeeper: orphan cleanup failed: <..>`
@@ -1984,11 +1986,13 @@ Written by PickupKeeper.cs; info / warning.
 - warning `PickupKeeper: <Status>` (x2)
 - info `PickupKeeper: <Status>.`
 - info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
+- info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away.`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
 - warning `PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.`
+- warning `PickupKeeper: destroyAfter.destroyMe not found; a cut sapling's sticks the game clears away stay gone.`
 - warning `PickupKeeper: game type '<..>' not found; things thrown since a capture of that kind stay after a restore.`
 - warning `PickupKeeper: spawn pools unreadable (<ex.Message>); things thrown since a capture are left alone.`
 
@@ -2694,6 +2698,7 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
 Written by ThrowWatch.cs; info / warning.
 
+- info `Replay things: <Breaks.Count> building(s) broke, <_fell> loose thing(s) fell from them; looking for them took <..> ms at the most in a frame.`
 - info `Replay things: <Status>.`
 - warning `Replay things: one could not be followed (the first): <..>: <e.Message>`
 
@@ -2703,6 +2708,7 @@ Meaning: The world in a replay: the game's own time follows it and is let go at 
 Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatch.cs, PracticeRunModule.Sky.cs, RunTimerModule.World.cs; info / warning.
 
 - warning `Replay world: a bush jumped back into sways a while, <name> is not as expected.`
+- warning `Replay world: a bush jumped into bends by its last frame's walk, <name> is not as expected.`
 - warning `Replay world: bushes stay upright round the runner, <..>: <e.Message>`
 - warning `Replay world: bushes stay upright round the runner, touchBendingPlayerListener is not as expected.`
 - info `Replay world: WATCH searches the scene, 9 ms each, for want of<searched>.`
@@ -3119,7 +3125,7 @@ Written by ArmourShown.cs, CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule
 - info `Savestate: start state of '<s.Id>' deleted.`
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
-- info `Savestate: the family setup that still waited in the cave ran first, <..> s<..>.`
+- info `Savestate: the family setup that was not through in the cave ran first, <..> s<..>.`
 - info `Savestate: the player's own game in a cave - <note>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
 - warning `Savestate: watching for late pickups failed: <ex.Message>`

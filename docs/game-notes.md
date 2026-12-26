@@ -2881,6 +2881,17 @@ they stand still for good and the rest of the cave gets nobody (likely
 v0.24.518's gate, 0 cannibals in 4 of 4; not proved live). `doSpawn` runs on one that is off. A setup does
 not clear `alreadySpawned`: a cave family it sent away does not come back.
 
+**A cave's cannibals are moved as they fall asleep** (2026-12-26, T-2603).
+Seen: two of three of a cave stood about 27 m over their places after a
+restore. Read in the sleeping FSM's dump: a pale one of a cave
+spawner with `paleOnCeiling` goes through `setGravity` (gravity and controller
+off, `mutantSearchFunctions.setCeilingPos`) on its way to `sleeping`; and
+`invokeSpawn` sends every member `initWakeUp` again (IL), so it can come
+seconds after the spawn. Read on the PC (v0.24.520's gate, c005b3375): `setCeilingPos`
+looks up to 90 m up, puts the cannibal 1.2 m under what it hits, writes that into the
+sleeping FSM's `sleepPos` and holds it there for 1 s. Live: the two lifted ones are of such a family and `sleeping`, with
+`sleepPos` above; their Transform's position set once from outside, 9 s in or later, stays.
+
 ## A new game: the plane crash site, the opening skip and the start values (IL + bridge, 2026-12-09, T-0547)
 
 **The flow** (IL). `TitleScreen.OnNewGame(DifficultyModes)` (the
@@ -5465,6 +5476,8 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   empty object before the call and takes the scene roots with a lower instance
   id after it (the ids and the roots are live, *Dropped copies and instance
   ids*; the way to find them is not proved live yet).
+- **A broken weapon rack's weapon** is a new pickup at the scene's root: a flare gun came as `FlareGunEmpty(Clone)`
+  with a `BillBoardFlareGunSheen` on it (live, PC 2026-12-26, two plays); which method makes it is not known (T-2607).
 - A multi-thrower's shot is `MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed`
   (dynamite `MTP_Dynamite(Clone)/Dynamite`): the shell has the Rigidbody, the
   `MTP_*` prefab is what is seen (live, PC 2026-12-22).

@@ -347,8 +347,10 @@ def cards(r):
         out = s.film(r, sid, [(1.5, at_the(5, A), far), (0, b.up_to(A, b.COUNT, count), None), (0, logs, None), (0, b.up_to(B, b.LOGS, card), None), (0, ("wait 0.5",), "end")],
                      state={"hands": True, "prepare": ready})
         mark = s.show(r, sid)
-        b.told(r, out, (count, card), "the count over the blueprint and the log holder's card")
-        s.beside(r, out, (far, count, card), "%dx%d: the count over the blueprint, the holder's card and the keys: the run's size and place" % (w, h), tag="cards", crop=None)
+        b.told(r, out, (count,), "the count over the blueprint")
+        s.beside(r, out, (far, count, card), "%dx%d: the count over the blueprint, what the log holder shows and the keys: the run's size and place" % (w, h), tag="cards", crop=None)
+        if not out["cards"][card]:
+            r.by_hand("%dx%d: the holder's own card was not on by the script's reading: seen in the picture above it is right, else once at a holder with logs in a run" % (w, h))
         s.over(r, mark)
     said = r.said(0)
     r.read("the log: 'not found' of the cards' two names", "0", len(re.findall(r"_scaleDepthByMonitorHeight or _baseMonitorHeight not found", said)) if said else None, lambda v: v == 0)

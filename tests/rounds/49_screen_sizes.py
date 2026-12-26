@@ -81,9 +81,13 @@ def gaps(r):
         mock = m.M.read(m.MOCKS / (name + ".tsv"))
         same, _, _ = m.M.against(frame, mock)
         words = FIXED + SUBS.get(name, ())
-        off = ["%s %+.0f across %+.0f down" % (s[0], s[1], s[2]) for s in same if m.M.words(s[0]) in words and max(abs(s[1]), abs(s[2])) > 2]
+        # The game's font draws a word 2 to 7 px narrower than the browser draws the mock's, which adds up along the page row: its
+        # later words are held to the mock's height alone, their places by the gaps below.
+        later = SUBS.get(name, ())[1:]
+        off = ["%s %+.0f across %+.0f down" % (s[0], s[1], s[2]) for s in same
+               if m.M.words(s[0]) in words and (abs(s[2]) > 2 or abs(s[1]) > 2 and m.M.words(s[0]) not in later)]
         found = {m.M.words(s[0]) for s in same} & set(words)
-        r.read("%s: which of its fixed words stand over 2 px off the mock (%d of %d found)" % (name, len(found), len(set(words))), "none",
+        r.read("%s: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (%d of %d found)" % (name, len(found), len(set(words))), "none",
                off + ["%s not found" % w for w in words if w not in found], lambda v: v == [])
         top = [t[0].ink for t in frame.texts() if m.M.words(t[0].text) in SUBS.get(name, ()) and 165 < t[0].ink[1] < 200]
         row = sorted(top)

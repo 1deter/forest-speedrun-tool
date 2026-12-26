@@ -201,5 +201,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(9, UiScale.AtLeastPx(9, w1080, 11));    // 12 px: unchanged
             Assert.Equal(10, UiScale.AtLeastPx(10, w1080, 11));
         }
+
+        // the menu's ESC by BACK: the kit's 9-unit cap is the T-0712 mock's 12 px at 1080 (round 49 step 3: at 11 units
+        // BACK stood 4 px right of the mock); 768 raises it to 12 units for the 11 px hint floor
+        [Fact]
+        public void TheMenusEscCapIsTheMocks12PxAt1080And11PxAt768()
+        {
+            Assert.Equal(9, UiScale.AtLeastPx(9, 1080f / 800f, 11));
+            Assert.Equal(12, UiScale.WindowFontPx(9, 1080f / 800f));
+            Assert.Equal(9, UiScale.AtLeastPx(9, 1440f / 800f, 11));
+            Assert.Equal(12, UiScale.AtLeastPx(9, 768f / 800f, 11));
+            Assert.Equal(11, UiScale.WindowFontPx(12, 768f / 800f));
+        }
     }
 }

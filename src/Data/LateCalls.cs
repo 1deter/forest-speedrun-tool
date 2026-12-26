@@ -9,7 +9,8 @@ namespace ForestOverlay.Data
     // call still has cannot be asked, so none is touched before it comes.
     // One that comes in between waits, and is set anew at the end with what it
     // had left at the beginning. One still to come then owes the time that
-    // passed: when it comes it is set once more, that much later.
+    // passed: when it comes it is set once more, that much later. One that
+    // repeats is to be taken off by the caller as it waits or is set later.
     //
     // Who it is called on is compared as an object; a call is that and its name.
     // ------------------------------------------------------------------
@@ -20,6 +21,7 @@ namespace ForestOverlay.Data
             public object On;
             public string Name;
             public float After;       // seconds from the end on
+            public float Every;       // and again each so many seconds; 0 = once
         }
 
         private readonly Dictionary<object, Dictionary<string, float>> _owed = new Dictionary<object, Dictionary<string, float>>();
@@ -37,7 +39,7 @@ namespace ForestOverlay.Data
         }
 
         /// It comes: true = let it. Else it waits for the end, or, `again` above 0, is to be set once more that much later.
-        public bool Comes(object on, string name, float t, out float again)
+        public bool Comes(object on, string name, float t, out float again, float every = 0f)
         {
             again = 0f;
             float owed = Take(on, name);
@@ -47,6 +49,7 @@ namespace ForestOverlay.Data
                 c.On = on;
                 c.Name = name;
                 c.After = t - _from + owed;
+                c.Every = every;
                 for (int i = 0; i < _waits.Count; i++) if (_waits[i].On.Equals(on) && _waits[i].Name == name) return false;
                 _waits.Add(c);
                 return false;
