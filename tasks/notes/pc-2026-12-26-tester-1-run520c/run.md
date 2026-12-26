@@ -55,3 +55,25 @@ The lines, whole, in order (step 1 twice; step 4 try 1: the RESTART before WATCH
 
 - **In the run's own lists**, `run-gone.txt` and `run-gone-again.txt`: `flareGunPickUp` under `FlareGunEmpty(Clone)`. **In the replay's lists both times**, at the same place within 1 cm. No `'FlareGunEmpty' is not shown` in the log.
 - The script says FAIL for `[0, 1, 0, 1]`. Only in the run are two glints, `BillBoardFlareGunSheen` and a `BillBoardRock_Sheen`; it counts one of them.
+
+## T-2600.md 2, the open parts, walked in (`tools/91_gate520.py`, steps `short`, `far`, `thicket`): no bush upright that lies in the run
+
+Numbers per bush: degrees of lean (worked out from the model of `BushWalkTests.cs`), side, strength, timer (both read). My limit for the lean is 4 degrees or a quarter; T-2600.md names none for these.
+
+| Part | d58046b87: the run | its replay | v0.24.519: the run | its replay |
+|---|---|---|---|---|
+| Stop 1.4 m short, 5 s, step in, 0.7 m inside; jump to 1.5 s before | 17.9, 0.664 / 0.37 | 15.0, 0.502 / 0.58 | 15.5, 0.537 / 0.45 | 22.0, 0.791 / 0.40 |
+| the same, a jump into the 5 s he waits | the same | **12.3**, 0.491 / 0.31: 5.6 degrees less, over my limit | the same | 24.9, 0.836 / 0.54 |
+| Far: 52 m off, `tp` back to 12 m from the bush, 4 s, walked in; a common jump | 24.1, 1.242 / 1.10 | 22.5, 0.785 / 0.72 | 22.5, side -86, 1.508 / 1.24 | 21.4, side -26, 0.752 / 0.74 |
+| the same, paused jump from 52 m off to 0.3 s after he came in, 3 s, played on, twice | the same | 22.9 and 22.8, 0.785 / 0.70 | the same | 9.6, 0.793 / 1.33 |
+| the same way, but walked in from only 6 m off its middle (1.4 m before its edge), three times | 18.6, 0.638 / 0.48 | **13.3**, 0.491 / 0.37 each: 5.3 less, over my limit | not played | |
+| Thicket of three, he stands in it | 11.5, 1.6, 9.8 | 11.5, 13.8, 19.6 | 11.6, 1.6, 9.0 | 11.6, 22.7, 22.7 |
+| on out of it, 6 s | the timer at its end, 5.0, for all three | the same | the same | the same |
+
+- **The bush lies to the same side in every play of d58046b87, never upright where the run's lies.** The strength in the replay is 23 to 37 % less than the run's, and in the thicket and the far play the timer is 0.4 to 0.7 s less, so the sway is at another point (1.6 against 13.8 degrees).
+- **No worse than v0.24.519** in the plays both had: there the side was off in the far play, and the far jump left 9.6 of 22.5 degrees.
+- The thicket is the only place in this save with three bushes within 4.5 m (585, -661). Its first bush read timer 5.0, strength 1.149, in both: its sway was over already.
+- A first `far` play is void: he stopped at the trigger's edge and the run's bush was never touched.
+- The script's FAIL for "out of it" is its own mistake (it compares a strength that no longer counts), on both builds.
+- `bushes.jpg` (run left, replay right): the far play is alike in kind; the thicket's two pairs look past the bushes and show nothing of them.
+- Log: 0 `bushes stay upright`, 0 `not as expected`.
