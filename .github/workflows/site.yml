@@ -18,6 +18,7 @@ on:
       - 'src/Data/AttemptFormat.cs'
       - 'src/Data/PartSet.cs'
       - 'src/Data/SceneSet.cs'
+      - 'src/Data/LooseSet.cs'
       - 'src/Data/SceneLines.cs'
       - 'src/Data/ActorTrack.cs'
       - 'src/Data/AttemptLines.cs'

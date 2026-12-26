@@ -15,7 +15,7 @@ namespace ForestOverlay.Tests
         {
             "anim", "ak", "af", "ay", "ah", "hp", "hs", "xs", "x", "xp", "xk", "xf", "xy", "xe", "xl", "xfull", "w",
             "o", "op", "oe", "ob", "yn", "y", "yp", "ye", "c", "cn", "cb", "cl", "cd", "cf", "ce", "wc", "ww",
-            "bl", "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "nm", "nl", "nt", "ng", "nv", "np", "nk", "nw", "nf", "ne", "qm", "q", "qi", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp", "hu", "hc", "ha", "hm", "hv", "uc", "ul", "uw", "us", "u", "up", "mv", "ml", "mk", "mp", "me",
+            "bl", "sx", "la", "lp", "lk", "ls", "os", "wm", "wp", "wk", "we", "nm", "nl", "nt", "ng", "nv", "np", "nk", "nw", "nf", "ne", "ns", "nx", "qm", "q", "qi", "qp", "qf", "qe", "m", "gm", "gn", "g", "gp", "hu", "hc", "ha", "hm", "hv", "uc", "ul", "uw", "us", "u", "up", "mv", "ml", "mk", "mp", "me",
         };
 
         private static string F(double v) { return ((float)v).ToString("F3", CultureInfo.InvariantCulture); }
@@ -98,6 +98,7 @@ namespace ForestOverlay.Tests
             sb.Append("wm|cut|bush|1|2.000|1.000|2.000|3.000\nwm|burn|bush|fire,0,8,1|2.000|1.000|2.000|3.000\nwm|flame|Fire|lit|2.000|1.000|2.500|3.000\n");
             sb.Append("nm|0|default|376|0.300|4.500|0.300\nnl|0|MainLog|21|1|1\nnt|0|Cross_Built|1|0.500|1.000|2.000|3.000|0.000|0.000|0.000|1.000\nng|0|0|1.000|2.000|3.000|20+70\nnv|0|0.600|1\nnp|0|0|0|0|0\n");
             for (int i = 0; i < seconds * 2; i++) sb.Append("nk|0|" + F(i / 2.0 + 0.5) + (i % 5 == 4 ? "|-1" : "|0|" + F(r.NextDouble()) + "|0.250|0.000|3|0.000|0.000|0.000|1") + "\n");
+            sb.Append("ns|0|0|0|0.500|1.000|2.000|3.000|3|0.000|0.000|0.000|1\nns|1|0|0|1.500|1.500|2.000|3.250|3|0.000|0.707|0.000|0.5+0.6+0.7\nnx|0|1.250\n");
             sb.Append("nw|0|0.500|1.000|2.000|3.500|0.000|0.000|0.000|1.000\nnf|0|1\nne|0|" + F(seconds) + "\n");
             sb.Append("wp|0|move|cave|door|Hinge|0.000|1.000|2.000|3.000|0.000|0.000|0.000|1.000\nwk|0|0.500|1.000|2.000|3.500|0.000|0.000|0.000|1.000\nwe|0|" + F(seconds) + "\n");
             sb.Append("qm|0|BillBoardSave|0|0,0,0,0,0,1,1,0,0,-1,0,0,0.5,0.5,ffffffff;1,0,0,0,0,1,1,0,0,-1,1,0,0.5,0.5,ffffffff;0,1,0,0,0,1,1,0,0,-1,0,1,0.5,0.5,ff00ff80|0,1,2\n");

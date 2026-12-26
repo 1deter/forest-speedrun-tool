@@ -203,6 +203,7 @@ namespace ForestOverlay.Data
     //   nw|<building>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>       where the building went
     //   ne|<building>|<t>                                       it was gone
     //   nf|<building>|1                                         all it had when it was met is in the run
+    //   ns, nx                                                  a loose stone or stick (Data/LooseSet)
     //
     // The game's switch comes metres late, so near a border the distance alone does not say which level was
     // drawn (T-2519): nv does. Foam is a mesh of -1 vertices.
@@ -226,7 +227,9 @@ namespace ForestOverlay.Data
         public readonly KeyList<SceneKey> Keys = new KeyList<SceneKey>();
         public readonly KeyList<LevelKey> Levels = new KeyList<LevelKey>();
 
-        public bool Empty { get { return Things.Count == 0; } }
+        public readonly LooseSet Loose = new LooseSet();   // what lies on the ground, with these meshes and looks
+
+        public bool Empty { get { return Things.Count == 0 && Loose.Empty; } }
 
         // --- recording ---------------------------------------------------------
 
@@ -549,7 +552,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first)
         {
-            return first.Length == 2 && first[0] == 'n' && "mltgpkwefv".IndexOf(first[1]) >= 0;
+            return first.Length == 2 && first[0] == 'n' && "mltgpkwefvsx".IndexOf(first[1]) >= 0;
         }
 
         /// One line of a file; a broken one, one past the caps, or one that speaks of what is not there is skipped.
@@ -630,6 +633,10 @@ namespace ForestOverlay.Data
                     if (way.Count > 0 && w.T < way[way.Count - 1].T) return;
                     way.Add(w);
                     return;
+                case 's':
+                case 'x':
+                    Loose.Parse(p, Meshes.Count, Looks.Count);
+                    return;
                 case 'f':
                     if (id < Things.Count) Things[id].Whole = true;
                     return;
@@ -639,7 +646,7 @@ namespace ForestOverlay.Data
             }
         }
 
-        private static bool Scale(string text, out Vector3 s)
+        internal static bool Scale(string text, out Vector3 s)
         {
             string[] all = text.Split('+');
             s = new Vector3(1f, 1f, 1f);
@@ -650,14 +657,14 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        private static bool I(string s, out int v) { return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v); }
+        internal static bool I(string s, out int v) { return int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out v); }
 
-        private static bool F(string s, out float v)
+        internal static bool F(string s, out float v)
         {
             return float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !float.IsNaN(v) && !float.IsInfinity(v);
         }
 
-        private static bool V(string[] p, int at, out Vector3 v)
+        internal static bool V(string[] p, int at, out Vector3 v)
         {
             v = Vector3.zero;
             return F(p[at], out v.x) && F(p[at + 1], out v.y) && F(p[at + 2], out v.z);
@@ -670,7 +677,7 @@ namespace ForestOverlay.Data
             return x >= y && x >= z && x >= w ? 0 : y >= z && y >= w ? 1 : z >= w ? 2 : 3;
         }
 
-        private static bool Three(string[] p, int at, out Turn r)
+        internal static bool Three(string[] p, int at, out Turn r)
         {
             r = Turn.None;
             int n;

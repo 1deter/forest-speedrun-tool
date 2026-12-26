@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1948 log calls.
+356 prefixes from 1952 log calls.
 
 ## `ActionRecorder`
 
@@ -2693,6 +2693,16 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 - warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
+
+## `Replay stones`
+
+Meaning: the loose stones and sticks near the runner (T-2612): that they go into the run, how many did, and why the recording stopped.
+Written by LooseWatch.cs, RunTimerModule.World.cs; info / warning.
+
+- info `Replay stones: the loose stones and sticks near the runner go into the run.`
+- warning `Replay stones: the rest of the run goes without, <..>: <e.Message>`
+- warning `Replay stones: the run holds no more of them, from <..> s on.`
+- info `Replay stones: the run recorded <done.Scene.Loose.Things.Count> loose stone(s) and stick(s).`
 
 ## `Replay things`
 

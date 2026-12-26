@@ -1211,6 +1211,10 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        /// For Game/LooseWatch, whose stones and sticks are drawn with the same lists.
+        internal static int MeshOfRun(SceneSet set, Mesh mesh) { return Listed(set, mesh, mesh.GetInstanceID()); }
+        internal static int LookOfRun(SceneSet set, Renderer r) { return Worn(set, r, r.gameObject); }
+
         private static int Listed(SceneSet set, Mesh mesh, int id)
         {
             int m;
