@@ -1146,7 +1146,8 @@ namespace ForestOverlay.Game
             PlacedAt = Time.realtimeSinceStartup;
             MembersPlaced = true;
             PlacedTime = Time.time;
-            _keeping = watched.Count > 0 ? KeepPlaces(watched, watch, stale) : null;
+            // The surface's have none: they can be placed beside a cave's, whose watch goes on (SurfaceFamiliesInCave).
+            if (watched.Count > 0) _keeping = KeepPlaces(watched, watch, stale);
 
             // After the game's own initWakeUp (5 s after enable): a sleeper
             // may have walked off before it fell asleep; one asleep stays
@@ -1259,9 +1260,9 @@ namespace ForestOverlay.Game
         /// The game moves some of a cave's cannibals after they were put back, two of three about 27 m up
         /// (T-2603): they are set back whenever it does (Data/KeptPlace). Says at its end what it did.
         ///
-        /// Written exactly as the one write that held in game (the bridge's, v0.24.520's gate): the place alone, from
-        /// a module's Tick. From a coroutine and with the turn set right after the place, about 5,400 writes in a
-        /// row did not hold; which of the two it was is not known. The turn is Place's.
+        /// Written as the one write that held in game (the bridge's at 9 s, v0.24.520's gate): the place alone, from
+        /// a module's Tick. From a coroutine and with the turn set right after the place, every frame from 1 s on, it did
+        /// not hold; why is not known. The turn is Place's.
         private IEnumerator KeepPlaces(List<Watched> all, int watch, Func<bool> stale)
         {
             float from = Core.RanClock.Now, ran = 0f;
