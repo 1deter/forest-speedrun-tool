@@ -72,8 +72,10 @@ namespace ForestOverlay.Tests
             public readonly List<RunSample> Samples = Run();
             public float Now, Fixed, T, Speed, BushFrom = -1f;
             public int Entries;
+            public float Reach = 1.5f;        // of the bush and the visitor
+            public bool Player;               // the run itself: the player with their own listener, no visitor
             private const float Lasts = 5f;
-            private float _acc, _at = -5000f, _old = -5000f, _came, _scale = 1f;
+            private float _acc, _at = -5000f, _old = -5000f, _scale = 1f;
             private float _timer, _force, _ease, _bend;
             private bool _listens, _body = true, _inside, _touched, _left;
             private float _next = -1f;       // the strength of one who came while it still swayed
@@ -102,19 +104,21 @@ namespace ForestOverlay.Tests
                 {
                     _acc -= 0.02f;
                     Fixed += 0.02f;
-                    if (Walk.Lend(Speed)) Speed = _came;
-                    bool there = _body && Now >= BushFrom && System.Math.Abs(_at - 8f) < 1.5f;
-                    if (there && !_inside && _listens)
+                    Vector3 way;
+                    float came, swayed = -1f, over;
+                    if (!Player && Walk.Lend(Speed) && BushWalk.CameIn(Samples, T, X(8f), Reach, out way, out came, out over)) { Speed = came; swayed = over; }
+                    bool there = _body && Now >= BushFrom && System.Math.Abs(_at - 8f) < Reach, meets = there && !_inside && _listens;
+                    if (meets)
                     {
                         Entries++;
                         if (_touched && _left) _next = Speed;     // drawn only once the first is over (in game, I-1203)
                         else Bend(Speed);
-                        Walk.Meet();
                     }
                     if (!there && _inside && _touched) { _left = true; _timer = 0f; }   // it stands up, swaying
                     _inside = there;
                     float own;
-                    if (Walk.Return(out own)) Speed = own;
+                    if (!Player && Walk.Return(out own)) Speed = own;
+                    if (meets && swayed >= 0f && !_left) _timer = swayed;
                 }
                 if (_touched)
                 {
@@ -133,16 +137,15 @@ namespace ForestOverlay.Tests
                 T += plays ? 1f / 60f : stepped;
                 _scale = plays ? 1f : 0f;
                 Vector3 p = ReplayCamera.PositionAt(Samples, T);
-                Vector3 way;
-                switch (Walk.Next(T, p, Now, Fixed))
+                if (Player) { _listens = true; _at = p.x; }
+                else switch (Walk.Next(T, p, Now, Fixed))
                 {
                     case BushWalk.Step.Keep: break;
                     case BushWalk.Step.Leave: _listens = false; _at = -5000f; break;
                     case BushWalk.Step.Stand: _body = false; _listens = true; _at = p.x; if (Told && _left) _timer = Lasts; break;
-                    case BushWalk.Step.Enter: _body = true; _at = p.x; BushWalk.CameIn(Samples, T, out way, out Speed); break;
+                    case BushWalk.Step.Enter: _body = true; _at = p.x; Speed = BushWalk.Listened(Samples, T); break;
                     default: _at = p.x; break;
                 }
-                if (Walk.Held) BushWalk.CameIn(Samples, T, out way, out _came);
 
                 if (!_listens) return;
                 if (dt <= 0f) { Speed = 0f; return; }
@@ -258,185 +261,115 @@ namespace ForestOverlay.Tests
             LiesAsInPlainPlay(g);
         }
 
-        // Stands 2.5 m from the bush's middle, walks 0.6 s towards it, stands: the round script's walk (I-1565).
-        // `leapt`: put there from far off 1.5 s before the walk, which the listener still feels.
-        private static List<RunSample> ShortWalk(bool leapt, float acceleration, float top)
+        // Where the run was, second by second: stands at `x`, or goes on from the last at that speed.
+        private sealed class Path
         {
-            List<RunSample> s = new List<RunSample>();
-            float x = 5.5f, v = 0f;
-            for (int i = 0; i <= 1700; i++)
+            public readonly List<RunSample> S = new List<RunSample>();
+            private float _t, _x;
+
+            public Path(float x) { _x = x; }
+
+            private void Add() { S.Add(new RunSample { T = _t, P = X(_x) }); _t += 0.05f; }
+
+            public Path Wait(float seconds) { for (int i = 0; i < seconds * 20f; i++) Add(); return this; }
+
+            public Path Walk(float metres, float speed)
             {
-                float t = i * 0.01f;
-                v = t > 12f && t <= 12.6f ? System.Math.Min(top, v + acceleration * 0.01f) : System.Math.Max(0f, v - 0.3f);
-                x += v * 0.01f;
-                if (i % 5 == 0) s.Add(new RunSample { T = t, P = X(leapt && t < 10.5f ? -40f : x) });
+                for (float to = _x + metres; _x < to - 0.001f;) { _x = Mathf.Min(to, _x + speed * 0.05f); Add(); }
+                return this;
             }
-            return s;
+
+            public Path Leap(float x) { _x = x; return this; }
         }
 
-        [Theory]
-        [InlineData(false, 12f, 2.5f)]
-        [InlineData(false, 12f, 4f)]
-        [InlineData(false, 40f, 2.5f)]
-        [InlineData(true, 6f, 4f)]
-        [InlineData(true, 12f, 2.5f)]
-        [InlineData(true, 12f, 4f)]
-        public void AfterAPausedJumpToOneWhoWalkedInShortlyItLiesAsInTheRun(bool leapt, float acceleration, float top)
+        // The replay jumped while paused to 1.5 s before the end and played, against the run played through.
+        private static void LiesAsInTheRun(List<RunSample> s, float reach)
         {
-            LiesAsInTheRun(ShortWalk(leapt, acceleration, top));
-        }
-
-        // Only a metre, put there long before: the leap is not to be felt any more.
-        [Theory]
-        [InlineData(0.9f)]
-        [InlineData(1.1f)]
-        public void AMetreLongAfterALeapItLiesAsInTheRun(float far)
-        {
-            LiesAsInTheRun(PutAndWalked(far, 10f, X(-40f)), 1f);
-        }
-
-        private static void LiesAsInTheRun(List<RunSample> s, float least = 3f)
-        {
-            Game run = new Game(), jumped = new Game();
+            Game run = new Game { Reach = reach, Player = true }, jumped = new Game { Reach = reach };
             run.Samples.Clear();
             run.Samples.AddRange(s);
             jumped.Samples.Clear();
             jumped.Samples.AddRange(s);
-            float at = s[s.Count - 1].T - 0.9f;
+            float at = s[s.Count - 1].T - 0.5f;
             run.Play(at);
             jumped.Play(0.3f);
             jumped.T = at - 1.5f;
             jumped.Pause(0.5f, 0f);
             jumped.Play(1.5f);
-            Assert.True(run.Angle > least, "it lies in the run: " + run.Angle);
-            Assert.InRange(jumped.Angle, run.Angle * 0.75f, run.Angle * 1.3f);
+            Assert.Equal(run.Entries, jumped.Entries);
+            Assert.InRange(jumped.Angle, run.Angle - System.Math.Max(0.6f, run.Angle * 0.15f), run.Angle + System.Math.Max(0.6f, run.Angle * 0.15f));
         }
 
-        // Walks `far` metres along x after it was put there from `side` `before` seconds earlier (0 = never), stands. It begins 2.2 m from the bush's middle, outside the bush.
-        private static List<RunSample> PutAndWalked(float far, float before, Vector3 side)
+        // Every way in the reviews of T-2600 asked for, into bushes of three sizes: the bush's middle is at 8.
+        [Theory]
+        [InlineData(1.2f)]
+        [InlineData(1.5f)]
+        [InlineData(2.1f)]
+        public void AfterAPausedJumpItLiesAsInTheRun(float reach)
         {
-            List<RunSample> s = new List<RunSample>();
-            for (int i = 0; i <= 400; i++)
+            foreach (float walk in new[] { 2.5f, 4f, 8f })
             {
-                float t = i * 0.05f;
-                Vector3 p = X(8f - 2.2f + Mathf.Min(far, System.Math.Max(0f, t - 15f) * 2.5f));
-                s.Add(new RunSample { T = t, P = before > 0f && t < 15f - before ? p + side : p });
+                foreach (float into in new[] { 0.3f, 0.7f, 0.9f, 1.1f, 1.8f })
+                {
+                    float edge = 8f - reach;
+                    LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(5f + into, walk).Wait(5f).S, reach);                                // straight in
+                    foreach (float wait in new[] { 0.4f, 5f, 30f })
+                    {
+                        LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(4.9f, walk).Wait(wait).Walk(0.1f + into, 2.5f).Wait(5f).S, reach);    // stops short, steps in
+                        LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(5.6f, walk).Wait(wait).Walk(into, 2.5f).Wait(5f).S, reach);           // stops inside, walks on
+                    }
+                }
             }
-            return s;
         }
 
         [Theory]
-        [InlineData(0.7f, 1.5f)]
-        [InlineData(0.7f, 10f)]
-        [InlineData(0.9f, 1.5f)]
-        [InlineData(0.9f, 10f)]
-        [InlineData(1.1f, 1.5f)]
-        [InlineData(1.1f, 3f)]
-        [InlineData(1.1f, 10f)]
-        [InlineData(1.1f, 0f)]
-        [InlineData(1.5f, 10f)]
-        [InlineData(1.5f, 0f)]
-        public void AWalkAfterALeapIsTheWayItCame(float far, float before)
+        [InlineData(3f)]
+        [InlineData(10f)]
+        public void PutThereSomeTimeBeforeItLiesAsInTheRunToo(float before)
         {
-            foreach (Vector3 side in new[] { new Vector3(0f, 0f, 30f), new Vector3(-40f, 0f, 0f), new Vector3(0f, 0f, 1000f) })
-            {
-                Vector3 way;
-                float speed;
-                Assert.True(BushWalk.CameIn(PutAndWalked(far, before, side), 19f, out way, out speed));
-                Assert.True(way.x > 0.99f, "way " + way.x + ", " + way.z);
-                if (before == 0f || before == 10f) Assert.InRange(speed, 0.1f, 0.32f);   // at most as they walked: 2.5 of 8 m/s
-                else if (before == 1.5f) Assert.True(speed > 0.4f, "the leap is still felt: " + speed);
-                else if (side.magnitude < 100f) Assert.InRange(speed, 0.1f, 0.6f);
-            }
-        }
-
-        // Runs up, stops 2.2 m from the bush's middle, waits, walks `far` in at 2.5 m/s, stands: no leap (round 2 of the review).
-        private static List<RunSample> RanUpAndWalkedIn(float far, float upSpeed, float wait)
-        {
-            List<RunSample> s = new List<RunSample>();
-            float stop = 5f + 10f / upSpeed;
-            for (float t = 0f; t <= stop + wait + 5f; t += 0.05f)
-            {
-                float up = Mathf.Min(10f, System.Math.Max(0f, t - 5f) * upSpeed), into = Mathf.Min(far, System.Math.Max(0f, t - stop - wait) * 2.5f);
-                s.Add(new RunSample { T = t, P = X(8f - 2.2f - 10f + up + into) });
-            }
-            return s;
-        }
-
-        [Theory]
-        [InlineData(0.9f, 8f, 2f)]
-        [InlineData(0.9f, 4f, 20f)]
-        [InlineData(1.1f, 8f, 5f)]
-        [InlineData(1.1f, 8f, 50f)]
-        [InlineData(1.1f, 4f, 2f)]
-        [InlineData(1.1f, 2.5f, 5f)]
-        [InlineData(1.3f, 8f, 5f)]
-        public void StoppedShortOfTheBushTheRunUpIsNotTheWay(float far, float upSpeed, float wait)
-        {
-            LiesAsInTheRun(RanUpAndWalkedIn(far, upSpeed, wait), 1f);
-        }
-
-        [Fact]
-        public void AShuffleInsideTheBushIsNotTheWay()
-        {
-            List<RunSample> s = new List<RunSample>();
-            for (int i = 0; i <= 300; i++)
-            {
-                float t = i * 0.05f;
-                s.Add(new RunSample { T = t, P = X(Mathf.Min(8f, t * 4f)) + new Vector3(0f, 0f, Mathf.Min(0.4f, System.Math.Max(0f, t - 8f))) });
-            }
-            Vector3 way;
-            float speed;
-            Assert.True(BushWalk.CameIn(s, 14f, out way, out speed));
-            Assert.True(way.x > 0.9f, "way " + way.x);
-            Assert.True(speed > 0.35f, "as they ran in: " + speed);
-        }
-
-        [Fact]
-        public void ALeapOverAGapInTheRecordingIsOne()
-        {
-            List<RunSample> s = PutAndWalked(0.9f, 10f, X(-40f));
-            s.RemoveAll(one => one.T > 4.51f && one.T < 5.49f);
-            LiesAsInTheRun(s, 1f);
-        }
-
-        [Fact]
-        public void PutIntoTheBushTheLeapIsTheWay()
-        {
-            Vector3 way;
-            float speed;
-            Assert.True(BushWalk.CameIn(PutAndWalked(0f, 3f, new Vector3(0f, 0f, 30f)), 19f, out way, out speed));
-            Assert.Equal(-1f, way.z, 3);
-            Assert.Equal(BushWalk.MostSpeed, speed);
-        }
-
-        [Fact]
-        public void AStepOfLessThanThatIsNoWalk()
-        {
-            List<RunSample> s = new List<RunSample> { new RunSample { T = 0f, P = X(1f) }, new RunSample { T = 1f, P = X(1.2f) }, new RunSample { T = 9f, P = X(1.2f) } };
-            Vector3 way;
-            float speed;
-            Assert.False(BushWalk.CameIn(s, 9f, out way, out speed));
+            foreach (float into in new[] { 0.7f, 1.1f })
+                LiesAsInTheRun(new Path(-30f).Wait(5f).Leap(6f).Wait(before).Walk(0.5f + into, 2.5f).Wait(5f).S, 1.5f);
         }
 
         [Fact]
         public void OneWhoStandsCameInAsTheyRan()
         {
             Vector3 way;
-            float speed;
-            Assert.True(BushWalk.CameIn(Run(), 9f, out way, out speed));
+            float speed, swayed;
+            Assert.True(BushWalk.CameIn(Run(), 9f, X(8f), 1.5f, out way, out speed, out swayed));
             Assert.Equal(1f, way.x, 3);
-            Assert.Equal(0.5f, speed, 2);   // 4 of 8 m/s
+            Assert.InRange(speed, 0.4f, 0.5f);   // 4 of 8 m/s, the listener trails
+            Assert.InRange(swayed, 0.2f, 1.2f);
+            Assert.False(BushWalk.CameIn(Run(), 1f, X(8f), 1.5f, out way, out speed, out swayed));   // not there yet
         }
 
         [Fact]
-        public void OneWhoNeverMovedCameFromNowhere()
+        public void OneWhoWasAlwaysThereCameFromNowhere()
         {
-            List<RunSample> s = new List<RunSample> { new RunSample { T = 0f, P = X(1f) }, new RunSample { T = 9f, P = X(1f) } };
             Vector3 way;
-            float speed;
-            Assert.False(BushWalk.CameIn(s, 9f, out way, out speed));
+            float speed, swayed;
+            Assert.False(BushWalk.CameIn(new Path(8f).Wait(9f).S, 8f, X(8f), 1.5f, out way, out speed, out swayed));
             Assert.Equal(0f, speed);
+        }
+
+        [Fact]
+        public void PutIntoTheBushTheLeapIsTheWay()
+        {
+            Vector3 way;
+            float speed, swayed;
+            Assert.True(BushWalk.CameIn(new Path(40f).Wait(5f).Leap(8f).Wait(5f).S, 9f, X(8f), 1.5f, out way, out speed, out swayed));
+            Assert.Equal(-1f, way.x, 3);
+            Assert.True(speed > 1f && speed <= BushWalk.MostSpeed, "speed " + speed);
+        }
+
+        [Fact]
+        public void TheHeightCountsOnlyBeyondTheVisitorsOwn()
+        {
+            Vector3 way;
+            float speed, swayed;
+            List<RunSample> s = Run();
+            Assert.True(BushWalk.CameIn(s, 9f, new Vector3(8f, 1.5f, 0f), 1.5f, out way, out speed, out swayed));
+            Assert.False(BushWalk.CameIn(s, 9f, new Vector3(8f, 4f, 0f), 1.5f, out way, out speed, out swayed));
         }
     }
 }

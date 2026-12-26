@@ -34,7 +34,7 @@ namespace ForestOverlay.Game
     {
         private const int Layer = 1;            // TransparentFX
         private const string Tag = "EditorOnly";
-        private const float Radius = 0.66f, Tall = 4.7f;   // the player's own (live, 2026-12-24)
+        private const int Bushes = 1 << 3 | 1 << 6 | 1 << 7 | 1 << 11 | 1 << 12 | 1 << 13;   // what its layer meets
         private const int MostMet = 64;         // far more than anyone passes in five seconds
         private static readonly Vector3 Away = new Vector3(0f, -5000f, 0f);
 
@@ -49,6 +49,14 @@ namespace ForestOverlay.Game
             public Action<object, float> SetTimer;
         }
 
+        // Met in this step of the physics: how far the run's had swayed.
+        private struct Fresh
+        {
+            public Component Bush;
+            public Bush Kind;
+            public float Swayed;
+        }
+
         private Type _type;
         private readonly Bush[] _kinds = new Bush[2];
         private readonly List<Component> _met = new List<Component>();   // the latest last
@@ -56,8 +64,14 @@ namespace ForestOverlay.Game
         private Func<object, float> _getSpeed;
         private Action<object, float> _setSpeed;
         private Action<object, Vector3> _setWay;
-        private float _speed;                   // how the run came in, for the place _from
-        private Vector3 _way, _from;
+        private readonly List<Fresh> _fresh = new List<Fresh>();
+        private readonly Collider[] _near = new Collider[64];
+        private Component _lentFor;             // how the run came into this one, at its _lentAt
+        private float _lentAt, _speed;
+        private Vector3 _way;
+        private bool _came;
+        private IList<RunSample> _samples;
+        private float _t;
         private bool _looked, _off, _failed;
         private GameObject _on;
         private Transform _at;
@@ -82,6 +96,8 @@ namespace ForestOverlay.Game
 
         private void Go(IList<RunSample> samples, float t, Vector3 p)
         {
+            _samples = samples;
+            _t = t;
             switch (_walk.Next(t, p, Time.time, Time.fixedTime))
             {
                 case BushWalk.Step.Keep:
@@ -96,16 +112,13 @@ namespace ForestOverlay.Game
                     Settle();
                     break;
                 case BushWalk.Step.Enter:
-                    CameIn(samples, t, p);
-                    _setWay(_listener, _way);
-                    _setSpeed(_listener, _speed);
+                    // How it walks now; how it came into a bush is lent for that bush (BeforeStep).
+                    _setSpeed(_listener, BushWalk.Listened(samples, t));
                     _body.enabled = true;
                     _met.Clear();
                     _metKind.Clear();
                     break;
             }
-            // For the steps of the physics (Feet). Somebody who stands is asked for once: that look goes far back.
-            if (_walk.Held && (p - _from).sqrMagnitude > 0.01f) CameIn(samples, t, p);
             _at.position = p;
         }
 
@@ -116,17 +129,13 @@ namespace ForestOverlay.Game
                 if (_met[i] != null && _metKind[i].Left(_met[i])) _metKind[i].SetTimer(_met[i], _metKind[i].Lasts(_met[i]));
         }
 
-        private void CameIn(IList<RunSample> samples, float t, Vector3 p)
-        {
-            _from = p;
-            BushWalk.CameIn(samples, t, out _way, out _speed);
-        }
-
         /// The replay is over: it walks out of its bush, which stands up by itself.
         public void Clear()
         {
             _failed = false;                // _met stays: another run's replay may come into the same bush at once
             _walk.Reset(Time.fixedTime);
+            _samples = null;
+            _lentFor = null;
             if (_on != null) Leave();
         }
 
@@ -173,8 +182,8 @@ namespace ForestOverlay.Game
             on.transform.position = Away;
             CapsuleCollider body = on.AddComponent<CapsuleCollider>();
             body.isTrigger = true;
-            body.radius = Radius;
-            body.height = Tall;
+            body.radius = BushWalk.Radius;
+            body.height = BushWalk.Tall;
             Rigidbody still = on.AddComponent<Rigidbody>();
             still.isKinematic = true;
             still.useGravity = false;
@@ -191,9 +200,68 @@ namespace ForestOverlay.Game
 
         private void BeforeStep()
         {
-            if (!_walk.Lend(_getSpeed(_listener))) return;
+            _fresh.Clear();
+            if (!_walk.Lend(_getSpeed(_listener)) || _samples == null) return;
+            // One strength for all that meet it in this step: that of the nearest bush it has not met yet; with none
+            // of those the nearest, which may have been away and come up again.
+            Vector3 p = _at.position, middle, best = Vector3.zero, up = Vector3.up * (BushWalk.Tall / 2f - BushWalk.Radius);
+            float reach, bestReach = 0f, near = float.MaxValue;
+            bool bestMet = true;
+            Component of = null;
+            int n = Physics.OverlapCapsuleNonAlloc(p - up, p + up, BushWalk.Radius, _near, Bushes, QueryTriggerInteraction.Collide);
+            for (int i = 0; i < n; i++)
+            {
+                Component bush = BushOf(_near[i]);
+                if (bush == null) continue;
+                bool met = _met.Contains(bush);
+                if (met && !bestMet) continue;
+                Trigger(_near[i], out middle, out reach);
+                float far = (middle - p).sqrMagnitude;
+                if (far >= near && met == bestMet) continue;
+                near = far;
+                bestMet = met;
+                of = bush;
+                best = middle;
+                bestReach = reach;
+            }
+            if (of == null) return;
+            // Asked for in each step while it may meet one, and the look goes far back.
+            if (!ReferenceEquals(of, _lentFor) || Mathf.Abs(_t - _lentAt) > 0.1f)
+            {
+                float swayed;
+                _lentFor = of;
+                _lentAt = _t;
+                _came = BushWalk.CameIn(_samples, _t, best, bestReach, out _way, out _speed, out swayed);
+            }
+            if (!_came) return;
             _setWay(_listener, _way);
             _setSpeed(_listener, _speed);
+        }
+
+        private Component BushOf(Collider c)
+        {
+            for (int i = 0; i < _kinds.Length; i++)
+            {
+                Component bush = _kinds[i] != null ? c.GetComponent(_kinds[i].Type) : null;
+                if (bush != null) return bush;
+            }
+            return null;
+        }
+
+        // Its middle, and how near the visitor's own middle line meets it.
+        private static void Trigger(Collider c, out Vector3 middle, out float reach)
+        {
+            SphereCollider ball = c as SphereCollider;
+            if (ball != null)
+            {
+                Vector3 size = ball.transform.lossyScale;
+                middle = ball.transform.TransformPoint(ball.center);
+                reach = ball.radius * Mathf.Max(Mathf.Abs(size.x), Mathf.Max(Mathf.Abs(size.y), Mathf.Abs(size.z))) + BushWalk.Radius;
+                return;
+            }
+            Bounds box = c.bounds;
+            middle = box.center;
+            reach = (box.extents.x + box.extents.z) / 2f + BushWalk.Radius;
         }
 
         private void Met(Collider other)
@@ -202,10 +270,21 @@ namespace ForestOverlay.Game
             {
                 Component c = _kinds[i] != null ? other.GetComponent(_kinds[i].Type) : null;
                 if (c == null) continue;
-                _walk.Meet();
                 Remember(c, _kinds[i]);
+                if (_walk.Held) Sway(c, _kinds[i], other);
                 return;
             }
+        }
+
+        // It lies as far as the run's by then. The bush hears of the meeting before or after this, and begins its time anew:
+        // so that is written once the step is over.
+        private void Sway(Component c, Bush kind, Collider trigger)
+        {
+            Vector3 middle, way;
+            float reach, speed, swayed;
+            Trigger(trigger, out middle, out reach);
+            if (kind.SetTimer == null) _walk.Meet();
+            else if (_samples != null && BushWalk.CameIn(_samples, _t, middle, reach, out way, out speed, out swayed)) _fresh.Add(new Fresh { Bush = c, Kind = kind, Swayed = swayed });
         }
 
         private void Remember(Component c, Bush kind)
@@ -240,6 +319,8 @@ namespace ForestOverlay.Game
         {
             float own;
             if (_walk.Return(out own)) _setSpeed(_listener, own);
+            for (int i = 0; i < _fresh.Count; i++) if (_fresh[i].Bush != null && !_fresh[i].Kind.Left(_fresh[i].Bush)) _fresh[i].Kind.SetTimer(_fresh[i].Bush, _fresh[i].Swayed);
+            _fresh.Clear();
         }
 
         // Round each step of the physics: that is when a bush meets it.

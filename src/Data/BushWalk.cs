@@ -21,18 +21,14 @@ namespace ForestOverlay.Data
         public const float StepLong = 0.3f;
         public const float Settle = 0.1f;      // the game's seconds it stands unseen
         public const float HoldFor = 2f;       // the game's seconds a bush may still come round it (near views take 0.5 to 1)
-        public const float Reach = 1.2f;       // metres: about where the runner came into the bush they stand in
-        public const float Least = 0.3f;       // metres: less is no walk
         public const float LookBack = 60f;     // seconds of the run
-        private const float Still = 0.02f;     // metres a stride: it stands
-        private const int Strides = 3;         // of standing: it stopped
-        private const float Inside = 0.7f;     // metres: about the bush's half
-        private const float LeapSpeed = 30f;   // m/s
         private const float Trails = 4f;       // seconds: a leap longer ago is out of the listener's speed
         private const float Frame = 1f / 60f;
         public const float FullSpeed = 8f;     // the game's own: m/s that count as 1
         public const float MostSpeed = 1.5f;
         private const float Stride = 0.1f;
+        public const float Radius = 0.66f, Tall = 4.7f;    // the visitor's: the player's own (live, 2026-12-24)
+        private const float Straight = Tall / 2f - Radius;
 
         private enum At { Out, Standing, In }
         private At _at;
@@ -46,7 +42,7 @@ namespace ForestOverlay.Data
 
         // Only a bush that is just met may take that: the others go by the listener's speed in
         // every frame, and one that lies still would spring up again. So the speed is lent for
-        // the step of the physics alone, and stays lent only if a bush took it.
+        // the step of the physics alone, and stays lent only if a bush took it that can't be told how far it swayed.
         private bool _lent, _met;
         private float _own;
 
@@ -59,7 +55,7 @@ namespace ForestOverlay.Data
             return _lent;
         }
 
-        /// A bush met it in this step.
+        /// A bush met it in this step, and can't be told how far it has swayed: it goes by the speed.
         public void Meet() { _met = true; }
 
         /// After the step. True = give the listener its own speed back.
@@ -126,65 +122,87 @@ namespace ForestOverlay.Data
             return Step.Follow;
         }
 
-        /// How the run came to where it is at `t`: which way, and how fast by the game's measure: what the runner's own
-        /// listener said as they came in, or at most since (I-1565: the first step of a short walk alone has hardly
-        /// any speed). False = it was always there.
-        public static bool CameIn(IList<RunSample> samples, float t, out Vector3 way, out float speed)
+        /// How the run came into a bush it stands in at `t`, by the game's measure: which way and how fast its own listener
+        /// said (I-1565), and `swayed`, how far the bush's time has gone since (by that speed, so one who stands holds it).
+        /// The bush's trigger is round `middle`; `reach` = its radius and the visitor's. False = it is not in there, or was all along.
+        public static bool CameIn(IList<RunSample> samples, float t, Vector3 middle, float reach, out Vector3 way, out float speed, out float swayed)
         {
             way = Vector3.zero;
-            speed = 0f;
-            if (samples == null || samples.Count == 0) return false;
-            Vector3 here = ReplayCamera.PositionAt(samples, t), from = here, after = here;
-            int stood = 0;
-            float stop = Mathf.Max(samples[0].T, t - LookBack), off = 0f, came = t;
-            int i = Mathf.Min(ReplayCamera.SampleIndex(samples, t), samples.Count - 1);
-            for (float u = t - Stride; u >= stop && off <= Reach; u -= Stride)
+            speed = swayed = 0f;
+            if (samples == null || samples.Count == 0 || !Within(ReplayCamera.PositionAt(samples, t), middle, reach)) return false;
+            float stop = Mathf.Max(samples[0].T, t - LookBack), came = t;
+            while (came >= stop && Within(ReplayCamera.PositionAt(samples, came), middle, reach)) came -= Stride;
+            if (came < stop) return false;
+            // Still outside there; the frame it came in is met on the way.
+            Listener l = new Listener(samples, came);
+            bool inside = false;
+            while (l.Next(t))
             {
-                while (i > 0 && samples[i].T > u && !Leapt(samples, i)) i--;
-                // Not past where it was put: the walk since then is how it came, or the leap when there was none.
-                bool put = i > 0 && samples[i].T > u;
-                if (put && off < Least) { from = samples[i - 1].P; off = (here - from).magnitude; came = samples[i].T; break; }
-                if (put) break;
-                Vector3 q = ReplayCamera.PositionAt(samples, u);
-                float far = (here - q).magnitude;
-                stood = (after - q).sqrMagnitude < Still * Still ? stood + 1 : 0;
-                after = q;
-                // It stopped before the bush and walked in from there. After less than that it only shuffled about
-                // inside: the bush still lies as it was come into before.
-                if (stood >= Strides && off >= Inside) break;
-                if (far <= off + Still) continue;      // the latest moment it was that far off
-                off = far;
-                from = q;
-                came = u;
+                if (inside) { swayed += l.Speed * Frame; continue; }
+                if (!Within(l.At, middle, reach)) continue;
+                inside = true;
+                way = l.Way;
+                speed = Mathf.Min(l.Speed, MostSpeed);
             }
-            if (off < Least) return false;
-            way = (here - from) * (1f / off);
-            speed = Mathf.Min(Listened(samples, came, t), MostSpeed);
-            return true;
+            return inside;
         }
 
-        private static bool Leapt(IList<RunSample> samples, int i)
+        /// What the runner's own listener said at `t`.
+        public static float Listened(IList<RunSample> samples, float t)
         {
-            float far = (samples[i].P - samples[i - 1].P).magnitude;
-            return far > JumpFar && far > (samples[i].T - samples[i - 1].T) * LeapSpeed;
+            if (samples == null || samples.Count == 0) return 0f;
+            Listener l = new Listener(samples, t);
+            while (l.Next(t)) { }
+            return Mathf.Min(l.Speed, MostSpeed);
+        }
+
+        // The visitor stands upright: only what is beyond its straight part counts of the height.
+        private static bool Within(Vector3 p, Vector3 middle, float reach)
+        {
+            Vector3 d = p - middle;
+            d.y = Mathf.Max(0f, Mathf.Abs(d.y) - Straight);
+            return d.sqrMagnitude < reach * reach;
         }
 
         // The game's touchBendingPlayerListener along the run's way (IL, tasks/notes/T-2153-answers.md): its speed trails
-        // the runner's, up twice as fast as down, and a leap stays in it for seconds. The most it says from `from` to `to`.
-        private static float Listened(IList<RunSample> samples, float from, float to)
+        // the runner's, up twice as fast as down, and a leap stays in it for seconds.
+        private struct Listener
         {
-            float k = (1f - (float)System.Math.Exp(-20f * Frame)) * 0.75f, speed = 0f, most = 0f;
-            float u = Mathf.Max(samples[0].T, from - Trails);
-            Vector3 was = ReplayCamera.PositionAt(samples, u);
-            while ((u += Frame) <= to)
+            private static readonly float Share = (1f - (float)System.Math.Exp(-20f * Frame)) * 0.75f;
+            private readonly IList<RunSample> _samples;
+            private float _t;
+            private int _i;
+            public Vector3 At, Way;
+            public float Speed;
+
+            public Listener(IList<RunSample> samples, float from)
             {
-                Vector3 p = ReplayCamera.PositionAt(samples, u);
-                float now = (p - was).magnitude / Frame / FullSpeed;
-                speed += (now - speed) * k * (now < speed ? 0.125f : 0.25f);
-                was = p;
-                if (u >= from && speed > most) most = speed;
+                _samples = samples;
+                _t = Mathf.Max(samples[0].T, from - Trails);
+                _i = ReplayCamera.SampleIndex(samples, _t);
+                At = ReplayCamera.PositionAt(samples, _t);
+                Way = Vector3.zero;
+                Speed = 0f;
             }
-            return most;
+
+            public bool Next(float to)
+            {
+                if (_t + Frame > to) return false;
+                _t += Frame;
+                while (_i < _samples.Count - 1 && _samples[_i].T < _t) _i++;
+                Vector3 was = At;
+                At = _samples[_i].P;
+                if (_i > 0 && _samples[_i].T > _t)
+                {
+                    RunSample a = _samples[_i - 1];
+                    At = a.P + (At - a.P) * ((_t - a.T) / (_samples[_i].T - a.T));
+                }
+                Vector3 step = At - was;
+                float far = step.magnitude, now = far / Frame / FullSpeed;
+                if (far > 0.0001f) Way = step * (1f / far);
+                Speed += (now - Speed) * Share * (now < Speed ? 0.125f : 0.25f);
+                return true;
+            }
         }
     }
 }
