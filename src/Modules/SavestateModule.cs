@@ -1909,8 +1909,11 @@ namespace ForestOverlay.Modules
                 all = true;
                 for (int i = 0; i < _setups.Count; i++) if (!_setups[i].Done) all = false;
             }
+            // It sent everyone away; the game now goes through the cave again, over some 3 s.
+            int again = all ? _enemies.LetCavesSpawnAgain() : 0;
             Ctx.Log.LogInfo("Savestate: the family setup that still waited in the cave ran first, " +
-                            (Time.realtimeSinceStartup - from).ToString("0.0") + " s" + (all ? "" : ", not finished") + ".");
+                            (Time.realtimeSinceStartup - from).ToString("0.0") + " s" + (all ? "" : ", not finished") +
+                            (again > 0 ? ", " + again + " cave famil" + (again == 1 ? "y" : "ies") + " may come again" : "") + ".");
         }
 
         private readonly List<SetupWait> _setups = new List<SetupWait>();

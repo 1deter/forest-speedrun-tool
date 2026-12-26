@@ -147,6 +147,35 @@ namespace ForestOverlay.Data
             return result;
         }
 
+        /// Fills the -1 places of `match` (Match) with live ones nothing took and `free` allows: first of the
+        /// same kind but for the leader's mark, then any. True where one stands in for another kind.
+        public static bool[] StandIns(IList<EnemyRecord> captured, IList<Live> live, bool[] free, int[] match)
+        {
+            bool[] standIn = new bool[captured.Count];
+            bool[] used = new bool[live.Count];
+            for (int i = 0; i < match.Length; i++) if (match[i] >= 0) used[match[i]] = true;
+            for (int pass = 0; pass < 2; pass++)
+                for (int i = 0; i < captured.Count; i++)
+                {
+                    if (match[i] >= 0) continue;
+                    for (int n = 0; n < live.Count; n++)
+                    {
+                        if (used[n] || !free[n]) continue;
+                        if (pass == 0 && NoLeader(live[n].Type) != NoLeader(captured[i].Type)) continue;
+                        used[n] = true;
+                        match[i] = n;
+                        standIn[i] = pass == 1;
+                        break;
+                    }
+                }
+            return standIn;
+        }
+
+        private static string NoLeader(string type)
+        {
+            return type != null && type.EndsWith("/L", StringComparison.Ordinal) ? type.Substring(0, type.Length - 2) : type;
+        }
+
         private delegate int KeyOf(int i);
         private delegate string TypeOf(int i);
 
@@ -195,6 +224,20 @@ namespace ForestOverlay.Data
 
         /// A cave's family: its spawner belongs to the scene. The others are the surface's.
         public bool InCave { get { return List.IndexOf("allCaveSpawns", StringComparison.Ordinal) >= 0; } }
+
+        /// A setting as it was captured, or null.
+        public string Setting(string name)
+        {
+            for (int i = 0; i < Settings.Count; i++) if (Settings[i].Key == name) return Settings[i].Value;
+            return null;
+        }
+
+        /// Of two spawners at a family's place, whether the first is rather its own: more settings the same,
+        /// then nearer.
+        public static bool Closer(int same, float away, int bestSame, float bestAway)
+        {
+            return same != bestSame ? same > bestSame : away < bestAway;
+        }
 
         public string Encode()
         {

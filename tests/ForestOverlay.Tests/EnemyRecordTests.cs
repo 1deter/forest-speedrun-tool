@@ -132,6 +132,60 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AMissingCaveCannibalIsStoodInForByItsFamily()
+        {
+            // The gate of v0.24.518: one captured, two of another kind came.
+            List<EnemyRecord> cap = new List<EnemyRecord> { Cap(0, "pale/1/p") };
+            List<EnemyRecord.Live> live = new List<EnemyRecord.Live> { L(0, "pale/0/L"), L(0, "pale/0") };
+            int whole;
+            int[] m = EnemyRecord.Match(cap, live, out whole);
+            Assert.Equal(-1, m[0]);
+            Assert.True(EnemyRecord.StandIns(cap, live, new[] { true, true }, m)[0]);
+            Assert.Equal(0, m[0]);
+        }
+
+        [Fact]
+        public void TheSameKindWithoutTheLeadersMarkComesFirstAndIsNoStandIn()
+        {
+            List<EnemyRecord> cap = new List<EnemyRecord> { Cap(0, "x"), Cap(0, "m/L"), Cap(0, "f") };
+            List<EnemyRecord.Live> live = new List<EnemyRecord.Live> { L(0, "f"), L(0, "m"), L(0, "y"), L(0, "z") };
+            int whole;
+            int[] m = EnemyRecord.Match(cap, live, out whole);
+            bool[] standIn = EnemyRecord.StandIns(cap, live, new[] { true, true, false, true }, m);
+            Assert.Equal(new[] { 3, 1, 0 }, m);          // the third, a baby, takes no place
+            Assert.Equal(new[] { true, false, false }, standIn);
+        }
+
+        [Fact]
+        public void WithNobodyFreeAMissingOneStaysMissing()
+        {
+            List<EnemyRecord> cap = new List<EnemyRecord> { Cap(0, "m"), Cap(0, "m") };
+            List<EnemyRecord.Live> live = new List<EnemyRecord.Live> { L(0, "m") };
+            int whole;
+            int[] m = EnemyRecord.Match(cap, live, out whole);
+            Assert.Equal(new bool[2], EnemyRecord.StandIns(cap, live, new[] { true }, m));
+            Assert.Equal(new[] { 0, -1 }, m);
+        }
+
+        [Fact]
+        public void OfTwoSpawnersAtOnePlaceTheOneWithTheFamilysSettingsWins()
+        {
+            Assert.True(FamilyRecord.Closer(5, 1f, 4, 0f));
+            Assert.False(FamilyRecord.Closer(4, 0f, 5, 1f));
+            Assert.True(FamilyRecord.Closer(5, 0f, 5, 1f));
+            Assert.False(FamilyRecord.Closer(5, 1f, 5, 1f));
+        }
+
+        [Fact]
+        public void ASettingIsReadByItsName()
+        {
+            FamilyRecord f;
+            Assert.True(FamilyRecord.TryDecode("0|1,2,3|0|allCaveSpawns|amount_pale=2,leader=True", out f));
+            Assert.Equal("2", f.Setting("amount_pale"));
+            Assert.Null(f.Setting("amount"));
+        }
+
+        [Fact]
         public void WholeFamiliesKeepTheirMembersTogether()
         {
             // Captured: family 0 = two males, family 1 = male + female.
