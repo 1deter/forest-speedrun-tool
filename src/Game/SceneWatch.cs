@@ -268,22 +268,34 @@ namespace ForestOverlay.Game
         private static readonly System.Diagnostics.Stopwatch Watch = new System.Diagnostics.Stopwatch();
         private static double _spent, _worst;
         private static int _readings, _over;
+        private static string _did, _slow = "";   // whose levels this reading read; the readings over 0.5 ms
 
         /// Since the last time it was asked.
         public static string Spent()
         {
             string said = Things.Count + " buildings, " + Ones.Count + " meshes; " + _readings + " readings, " + (_spent / Math.Max(1, _readings)).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) +
-                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms; sweep " + _reach.ToString("0") + " m";
+                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms" + (_slow.Length > 0 ? " (" + _slow + ")" : "") + "; sweep " + _reach.ToString("0") + " m";
+            _slow = "";
             _spent = _worst = 0;
             _readings = _over = 0;
             return said;
         }
 #endif
 
+        /// The one costly step a reading can have: the levels of a building read, as this one of its meshes is new.
+        [System.Diagnostics.Conditional("DEV")]
+        private static void Did(Thing n, Renderer r)
+        {
+#if DEV
+            _did = n.Root.name + ", new: " + r.name;
+#endif
+        }
+
         [System.Diagnostics.Conditional("DEV")]
         private static void Began()
         {
 #if DEV
+            _did = null;
             Watch.Reset();
             Watch.Start();
 #endif
@@ -297,7 +309,9 @@ namespace ForestOverlay.Game
             _spent += ms;
             _worst = Math.Max(_worst, ms);
             _readings++;
-            if (ms > 0.5) _over++;
+            if (ms <= 0.5) return;
+            _over++;
+            if (_slow.Length < 400) _slow += (_slow.Length > 0 ? "; " : "") + ms.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " " + (_did ?? "no levels read") + ", tick " + _tick;
 #endif
         }
 
@@ -753,7 +767,7 @@ namespace ForestOverlay.Game
                 if (!Wanted(n, r)) continue;
                 // The rest at the next readings: a large raft at once would be felt.
                 if (made++ == NewATick) { n.Listed = -1; Levels.Clear(); Below.Clear(); return; }
-                if (!levels) { ReadLevels(set, n); levels = true; }
+                if (!levels) { ReadLevels(set, n); levels = true; Did(n, r); }
                 one = Spare.Count > 0 ? Spare.Pop() : new One();
                 one.Clear();
                 one.R = r;
@@ -798,8 +812,10 @@ namespace ForestOverlay.Game
         // Other particles, lines and what the runner wears on a raft are not the building's.
         private static bool Wanted(Thing n, Renderer r)
         {
+            // Its own is there from the first list on: what comes later is a splash the oar makes, and each new one
+            // had the whole raft and the runner on it looked through for levels (T-2604, likely its 1 to 1.8 ms).
             // The runner who rows hangs on the raft with all they hold: asked before the name, which is garbage.
-            if (n.Floats && r is ParticleSystemRenderer) return !r.transform.IsChildOf(_player.Transform) && IsFoam(r.name);
+            if (n.Floats && !n.Known && r is ParticleSystemRenderer) return !r.transform.IsChildOf(_player.Transform) && IsFoam(r.name);
             SkinnedMeshRenderer s = r as SkinnedMeshRenderer;
             if (s == null && !(r is MeshRenderer)) return false;
             if (s != null && s.bones.Length > MaxBones) return false;
@@ -928,7 +944,8 @@ namespace ForestOverlay.Game
                     one.Read = true;
                     n.Kept.Whole |= --n.Waiting == 0 && n.Known;
                 }
-                if (ReadOne(set, one, t)) n.Hot = t + HotFor;
+                // Foam turns and stops while its raft lies in the waves: that says nothing of the rest of it.
+                if (ReadOne(set, one, t) && one.Foam == null) n.Hot = t + HotFor;
             }
         }
 
@@ -1014,7 +1031,7 @@ namespace ForestOverlay.Game
                 if (!by)
                 {
                     bool news = one.Look >= 0 && !one.Wait.Waiting;
-                    if (news) Switched(one.In, t);
+                    if (news && one.Foam == null) Switched(one.In, t);   // nothing comes in a foam's place
                     // One with no level by distance is off by the game's will.
                     if (one.Look == Hidden || one.Group == null) return Hide(set, one, t);
                     float from;
