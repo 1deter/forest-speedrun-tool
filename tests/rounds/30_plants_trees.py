@@ -146,11 +146,11 @@ def take_all(r, out):
     """Up to four pickups of the meadow taken as a held Take does, mushrooms and berries first."""
     s, g = side(r), r.g
     g.run("tp %.2f %.2f %.2f 270" % (MEADOW[0], MEADOW[1] + 1, MEADOW[2]), "wait 5")
-    all_of_them = s.nearest(r, "PickUp", 60, "ushroom")[:2] + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1]
+    all_of_them = s.nearest(r, "PickUp", 60, "ushroom")[:2] + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1] + s.nearest(r, "PickUp", 60, "marigold")[:1] + s.nearest(r, "PickUp", 60, "Rock_High")[:1]
     out["taken"] = []
-    for i, (handle, at) in enumerate(all_of_them):
+    for i, (handle, at) in enumerate(all_of_them[:4]):
         g.run(*s.before_it(at, 1, 60), "wait 2")
-        near = lambda: [f for f in s.nearest(r, "PickUp", 6) if e2e.dist(f[1], at) < 0.4]
+        near = lambda: [f for f in s.nearest(r, "PickUp", 6) if f[0] == handle]     # a berry bush has three at one place
         if not near():
             continue
         s.moment(r, out, "take-%d-stands" % i)

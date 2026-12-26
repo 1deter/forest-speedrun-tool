@@ -217,12 +217,14 @@ def wrong(r, out, name, tag="replay", only=None):
     """The differences of the run's list and the replay's at that moment, of the things `only` says; None when one is missing."""
     s = side(r)
     kept = out.get("lists", {}).get(name)
-    then = of_run(r, name)
-    if not kept or not then:
+    bare = name.endswith(("-empty", "-gone"))     # the ground before anything was put up, or after it broke: nothing but leaves and trees there is a right answer
+    file = r.folder / ("run-%s.txt" % name)
+    then = of_run(r, name) or ([] if bare and file.exists() else None)
+    if not kept or then is None:
         return None
     r.g.run(*s.stand(r, kept["t"]))
-    now = drawn(r, "%s-%s" % (tag, name), *kept["at"])
-    if not now:
+    now = (listed if bare else drawn)(r, "%s-%s" % (tag, name), *kept["at"])
+    if now is None:
         return None
     if only:
         then, now = [t for t in then if only(t)], [t for t in now if only(t)]

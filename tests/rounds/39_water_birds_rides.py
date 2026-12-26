@@ -209,7 +209,7 @@ def rain(r):
         found = s.nearest(r, "RainCollector", 60)
         if not found:
             return None
-        v = [s.number(q) for q in g.run("get %s RainCollector._source._amount" % found[0][0], "get %s RainCollector._source._lastUpdateTime" % found[0][0], errors_ok=True)]
+        v = [s.number(q) for q in g.run("get %s RainCollector._source._amount" % found[0][0], "get %s RainCollector._lastUpdateTime" % found[0][0], errors_ok=True)]
         return None if None in v else [round(n, 3) for n in v]
 
     def pours():

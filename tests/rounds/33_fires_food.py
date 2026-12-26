@@ -87,7 +87,7 @@ def fires(r):
     s.beside(r, out, ("other-burns", "third-burns", "third-gone"), "the other burns on; the one built in the run burns, then is gone")
     s.over(r, mark)
     r.g.run("wait 2")
-    r.read("after it: do the watcher's own two fires burn", "True, True", [b.lit(r, *A), b.lit(r, *B)], lambda v: v == ["True", "True"])
+    r.read("after it: the watcher's own two fires, the first broken by the run in this same world, the other burning", "None, True", [b.lit(r, *A), b.lit(r, *B)], lambda v: str(v[0]) == "None" and v[1] == "True")
     r.by_hand("a raft with a lit fire on it broken as it floats, in a run: in the replay both go together and nothing burns over the water")
 
 
@@ -119,10 +119,10 @@ def plain(r):
     s.over(r, mark)
     r.set("practicerun", "_replayBuildingSceneCfg.Value", "true")
     b.clean(r)
-    r.set("runtimer", "_recordBuildings.Value", "false")
+    r.set("runtimer", "_recordBuildings", "false")
     out = s.film(r, PLAIN + "-bare", [(when, do, name and name.replace("plain", "bare")) for when, do, name in acts[:1]] + [
         (0, ("wait 0.5",), "bare-burns"), (0, broken(A), "bare-breaks"), (0, ("wait 9",), "bare-gone")], state={"hands": True, "prepare": before("Fire")})
-    r.set("runtimer", "_recordBuildings.Value", "true")
+    r.set("runtimer", "_recordBuildings", "true")
     mark = s.show(r, PLAIN + "-bare")
     s.beside(r, out, ("bare-burns", "bare-breaks", "bare-gone"), "a run recorded with RecordBuildings off: no exception, the fire is not worse than a missing one", tag="bare")
     s.over(r, mark)
@@ -142,12 +142,12 @@ def put_on(r, at, kind="Fire2", i=0):
 
 
 def foods(r, at):
-    """[(age in seconds, status)] of the food there, the oldest first."""
+    """[(age in seconds, status)] of the food there, the oldest first; the age as Game/FoodKeeper has it: _doneTime is what it had at the last load."""
     s, out = side(r), []
     for h, _ in built(r).of(r, "Cook", at[0], at[1], 3):
-        b = r.g.run("get %s Cook._startTime" % h, NOW, "get %s Cook.CurrentStatus" % h)
-        a, n = s.number(b[0]), s.number(b[1])
-        out.append((round(n - a, 1) if None not in (a, n) else None, s.value(b[2])))
+        b = r.g.run("get %s Cook._startTime" % h, NOW, "get %s Cook.CurrentStatus" % h, "get %s Cook._doneTime" % h)
+        a, n, had = s.number(b[0]), s.number(b[1]), s.number(b[3])
+        out.append((round(had + n - a, 1) if None not in (a, n, had) else None, s.value(b[2])))
     return sorted(out, key=lambda f: -(f[0] or 0))
 
 
@@ -289,7 +289,7 @@ def watched(r):
     s.over(r, mark)
     print("the watcher's own food as the replay began, 10 s and more into it:", own, held)
     after = foods(r, A)
-    r.read("the watcher's own piece after the replay: how many, its state", "1, %s" % out["words"]["cooked"], [len(after)] + [f[1] for f in after[:1]], lambda v: v == [1, out["words"]["cooked"]])
+    r.read("the watcher's own piece after the replay: how many, its state", "1, %s, as the run left it" % out["words"]["burnt"], [len(after)] + [f[1] for f in after[:1]], lambda v: v == [1, out["words"]["burnt"]])
     said_of = r.said(mark)
     r.read("warnings of the food's keeper", "0", len(re.findall(r"\[Warning[^\r\n]*FoodKeeper", said_of)) if "Replay camera: on" in said_of else None, lambda v: v == 0)
 
