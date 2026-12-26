@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1938 log calls.
+355 prefixes from 1939 log calls.
 
 ## `ActionRecorder`
 
@@ -2376,6 +2376,7 @@ Written by BuildWatch.cs, SceneStage.cs, SceneWatch.cs, RunTimerModule.Buildings
 - warning `Replay buildings: not shown, not in this game or not to be copied: <..>.`
 - info `Replay buildings: every building near the runner goes into the run<..>.`
 - warning `Replay buildings: getting ready failed, <..>: <e.Message>`
+- info `Replay buildings: readings over 0.5 ms since the last time asked: <_slow>.`
 - info `Replay buildings: ready for a run in <..> ms.`
 - warning `Replay buildings: the rest of the run goes without, <..>: <e.Message>`
 - warning `Replay buildings: the run holds no more changes of them, from <..> s on they stand as they were.`

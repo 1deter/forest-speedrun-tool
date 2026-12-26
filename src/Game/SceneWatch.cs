@@ -283,11 +283,12 @@ namespace ForestOverlay.Game
         private static double _stepMs, _stepFrom;
         private static int _cleanUps;             // the memory's, before this reading
 
-        /// Since the last time it was asked.
+        /// Since the last time it was asked. The slow readings go to the log: the bridge cuts what a call gives back at 160 characters.
         public static string Spent()
         {
             string said = Things.Count + " buildings, " + Ones.Count + " meshes; " + _readings + " readings, " + (_spent / Math.Max(1, _readings)).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) +
-                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms" + (_slow.Length > 0 ? " (" + _slow + ")" : "") + "; sweep " + _reach.ToString("0") + " m" + _late;
+                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms; sweep " + _reach.ToString("0") + " m" + _late;
+            if (_slow.Length > 0 && _log != null) _log.LogInfo("Replay buildings: readings over 0.5 ms since the last time asked: " + _slow + ".");
             _slow = _late = "";
             _spent = _worst = 0;
             _readings = _over = 0;
@@ -340,7 +341,7 @@ namespace ForestOverlay.Game
             _readings++;
             if (ms <= 0.5) return;
             _over++;
-            if (_slow.Length < 400) _slow += (_slow.Length > 0 ? "; " : "") + ms.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " " + (_did ?? "nothing new") +
+            if (_slow.Length < 1000) _slow += (_slow.Length > 0 ? "; " : "") + ms.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " " + (_did ?? "nothing new") +
                                               ", " + _stepMs.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " of it " + _step + (GC.CollectionCount(0) != _cleanUps ? ", a memory clean-up fell in it" : "") + ", tick " + _tick;
 #endif
         }
