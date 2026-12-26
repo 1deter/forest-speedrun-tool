@@ -140,7 +140,8 @@ namespace ForestOverlay.Tests
                 T += plays ? real : stepped;
                 _scale = plays ? 1f : 0f;
                 Vector3 p = ReplayCamera.PositionAt(Samples, T);
-                if (Player) { _listens = true; _at = p.x; }
+                // Their own listener was at work long before the run: no leap from far away in it.
+                if (Player) { if (!_listens) _old = p.x; _listens = true; _at = p.x; }
                 else switch (Walk.Next(T, p, Now, Fixed))
                 {
                     case BushWalk.Step.Keep: break;
@@ -301,7 +302,7 @@ namespace ForestOverlay.Tests
             jumped.Play(1.5f);
             Assert.Equal(run.Entries, jumped.Entries);
             // The game's listener smooths by frames, ours by 60 a second: at other rates they differ a little.
-            float off = System.Math.Max(0.6f, run.Angle * (fps == 60f ? 0.15f : 0.25f));
+            float off = System.Math.Max(0.6f, run.Angle * 0.12f);
             Assert.InRange(jumped.Angle, run.Angle - off, run.Angle + off);
         }
 
