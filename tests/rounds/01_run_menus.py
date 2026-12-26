@@ -376,13 +376,13 @@ def run_file_words(r):
 
 
 def run_file_general(r):
-    """T-0748, T-0960, T-0963: with the run file alone GENERAL is one column, as its mock has it."""
+    """T-0748, T-0960, T-0963: with the run file alone GENERAL splits its groups in two too (decisions.md, #49, after T-0960's text)."""
     undo_all(r)
     m = r.shared("pages")
     got = m.beside(r, "settings-general", ["RUNNER"], (m.BIG, m.NARROW))
     shown = m.texts_of(got[m.BIG])
-    r.read("GENERAL in the run file at 1920x1080: OVERLAY FEATURES, a Refresh row, upright lines", "none of them",
-           [[t for t in sorted(shown) if t == "OVERLAY FEATURES" or t.startswith("REFRESH")], m.M.column_lines(got[m.BIG][0])] if shown else "", lambda v: v == [[], []])
+    r.read("GENERAL in the run file at 1920x1080: OVERLAY FEATURES, a Refresh row, upright lines", "none, none, one between its two columns",
+           [[t for t in sorted(shown) if t == "OVERLAY FEATURES" or t.startswith("REFRESH")], m.M.column_lines(got[m.BIG][0])] if shown else "", lambda v: v[0] == [] and len(v[1]) == 1)
 
 
 def restart(r):

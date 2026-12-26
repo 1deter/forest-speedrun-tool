@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.518 - 2026-12-26
+
+- Fixed: Leaving a replay with ESC while it loads, near or in a cave: your own cannibals come back and the replay's no longer stay in your game. This was the known fault of the last two versions. Known: cannibal babies aren't put back, and in a cave it can take up to 10 seconds, with some of them at other places than before.
+- Fixed: Settings > KEY REMAPS has plain words for the game's attack, block and look actions (it said FIRE1, ALTFIRE and MOUSE_X). Typing the old names still finds them.
+- Fixed: Edit HUD: the timer's sample shows as many decimals as you chose, in its split times and deltas too.
+
 ## v0.24.517 - 2026-12-25
 
 - Fixed: A Quick load now ends the game's `cavelight` lamp and a typed `speed`, as a Full load already did. If you light the lamp and watch a replay, it's lit again when you leave the replay.

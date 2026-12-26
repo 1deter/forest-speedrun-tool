@@ -175,11 +175,17 @@ def show(r, sid):
     mark = r.mark()
     x.watch(r, sid)
     r.g.run("wait 0.5")
+    hold(r)
+    return mark
+
+
+def hold(r):
+    """The replay that is on, paused."""
+    x = lib(r)
     if x.get(r, "_clock.Paused") != "True":
         r.g.run("call %s._clock.TogglePause" % runner(r), "wait 0.3")
     if x.get(r, "_clock.Paused") != "True":
         r.stop("the replay would not pause")
-    return mark
 
 
 def view(r, name):

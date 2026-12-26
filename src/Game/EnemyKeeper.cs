@@ -84,6 +84,8 @@ namespace ForestOverlay.Game
         private FieldInfo _controller;      // static Scene.MutantControler
         private FieldInfo _active;          // mutantController.activeCannibals
         private FieldInfo _babies;          // mutantController.activeBabies
+        private FieldInfo _worldCannibals;  // mutantController.activeWorldCannibals (the surface families')
+        private FieldInfo _updatingCaves;   // mutantController.updatingCaves (updateCaveSpawns runs)
         private FieldInfo _spawnGo;         // mutantController.spawnGo
         private FieldInfo _horde;           // mutantController.hordeModeActive
         private FieldInfo _setupBreak;      // mutantController.setupBreak (1 s after each setup)
@@ -150,6 +152,8 @@ namespace ForestOverlay.Game
             {
                 _active = _ctrlType.GetField("activeCannibals", inst);
                 _babies = _ctrlType.GetField("activeBabies", inst);
+                _worldCannibals = _ctrlType.GetField("activeWorldCannibals", inst);
+                _updatingCaves = _ctrlType.GetField("updatingCaves", inst);
                 _spawnGo = _ctrlType.GetField("spawnGo", inst);
                 _horde = _ctrlType.GetField("hordeModeActive", inst);
                 _setupBreak = _ctrlType.GetField("setupBreak", inst);
@@ -485,7 +489,7 @@ namespace ForestOverlay.Game
                 {
                     if (f.List.IndexOf("allCaveSpawns", StringComparison.Ordinal) >= 0)
                     {
-                        sm = FindCaveSpawner(ctrl, f.Position);
+                        sm = FindCaveSpawner(ctrl, f, built);
                         if (sm != null) { cave++; StartSpawn(sm); }
                     }
                     else
@@ -709,7 +713,7 @@ namespace ForestOverlay.Game
                 if (!FamilyRecord.TryDecode(familyEntries[i], out f)) continue;
                 if (f.List.IndexOf("allCaveSpawns", StringComparison.Ordinal) < 0) continue;
                 caveFamilies++;
-                MonoBehaviour sm = FindCaveSpawner(ctrl, f.Position);
+                MonoBehaviour sm = FindCaveSpawner(ctrl, f, built);
                 if (sm == null) continue;
                 // The live family is kept and moved when it still has every
                 // captured member; otherwise (killed since, or not spawned
@@ -733,13 +737,198 @@ namespace ForestOverlay.Game
                           (started > 0 ? ", " + started + " spawned anew" : "");
             if (built.Count == 0) { done(note); yield break; }
             string positions = null;
-            IEnumerator place = PlaceBuilt(built, members, maxWait, delegate(string n) { positions = n; });
+            IEnumerator place = PlaceBuilt(built, members, maxWait, delegate(string n) { positions = n; }, true);
             while (place.MoveNext())
             {
                 yield return place.Current;
                 if (stale != null && stale()) yield break;
             }
             done(note + " | " + positions);
+        }
+
+        /// The game's setup has just sent every cannibal away: a cave family it had spawned before counts as
+        /// spawned all the same, and would never come again in this world. The ones without a live member may; babies
+        /// the setup left behind go first, their family brings them again.
+        public int LetCavesSpawnAgain()
+        {
+            int n = 0;
+            try
+            {
+                MonoBehaviour ctrl = Bind() ? Controller() : null;
+                IList list = ctrl != null && _alreadySpawned != null ? CaveSpawners(ctrl) : null;
+                IList babies = _babies != null && ctrl != null ? _babies.GetValue(ctrl) as IList : null;
+                for (int i = 0; list != null && i < list.Count; i++)
+                {
+                    MonoBehaviour sm = SpawnerOf(list[i]);
+                    if (sm == null || !(bool)_alreadySpawned.GetValue(sm) || AnyGrownMember(sm, babies)) continue;
+                    DespawnMembers(ctrl, sm);
+                    _alreadySpawned.SetValue(sm, false);
+                    n++;
+                }
+            }
+            catch (Exception ex) { _log.LogWarning("EnemyKeeper: cave families not let in again: " + (ex.InnerException ?? ex).Message); }
+            return n;
+        }
+
+        private MonoBehaviour SpawnerOf(object go)
+        {
+            GameObject g = go as GameObject;
+            return g != null ? g.GetComponent(_spawnType) as MonoBehaviour : null;
+        }
+
+        private bool AnyGrownMember(MonoBehaviour sm, IList babies)
+        {
+            IList list = _members.GetValue(sm) as IList;
+            for (int i = 0; list != null && i < list.Count; i++)
+            {
+                GameObject go = list[i] as GameObject;
+                if (IsMember(go, sm) && (babies == null || !babies.Contains(go))) return true;
+            }
+            return false;
+        }
+
+        /// A live member of this spawner. Its list keeps the ones the game sent away, and the pool hands the
+        /// same objects to other families.
+        private bool IsMember(GameObject go, MonoBehaviour sm)
+        {
+            if (go == null || !go.activeInHierarchy) return false;
+            Component setup = go.GetComponent(_typeSetup);
+            UnityEngine.Object own = setup != null ? _spawner.GetValue(setup) as UnityEngine.Object : null;
+            return own == null || own == sm;
+        }
+
+        /// The game may still be switching the cave spawners on, one a physics step (after InACave). Its
+        /// loop can also stand at one that is on already: wait for the end with a limit.
+        public bool SwitchingCavesOn()
+        {
+            try
+            {
+                MonoBehaviour ctrl = Bind() ? Controller() : null;
+                return ctrl != null && _updatingCaves != null && (bool)_updatingCaves.GetValue(ctrl);
+            }
+            catch (Exception) { return false; }
+        }
+
+        /// The player's own game, in a cave, is back in the world of a replay's start (T-2518): the surface
+        /// families there are the start's. They go as the game sends them away 30 s into a cave
+        /// (removeWorldMutants), and the ones the player's game still had come instead. Out of the cave
+        /// meanwhile, the game starts families of its own: `inCave` false = nothing is built. `built`: the
+        /// player's families stand in the world (a sleeper's fix-up goes on after it).
+        public IEnumerator SurfaceFamiliesInCave(List<string> familyEntries, List<string> memberEntries, Func<bool> inCave,
+                                                 Action built, Action<string> done, Func<bool> stale)
+        {
+            string why = CannotRebuild();
+            if (why != null) { done(why); yield break; }
+            MonoBehaviour ctrl = Controller();
+            List<GameObject> spawners = new List<GameObject>();
+            List<GameObject> going = new List<GameObject>();
+            int babies = 0;
+            try
+            {
+                IList world = _worldSpawns != null ? _worldSpawns.GetValue(ctrl) as IList : null;
+                for (int i = 0; world != null && i < world.Count; i++)
+                {
+                    GameObject go = world[i] as GameObject;
+                    if (go != null) spawners.Add(go);
+                }
+                IList live = _worldCannibals != null ? _worldCannibals.GetValue(ctrl) as IList : null;
+                for (int i = 0; live != null && i < live.Count; i++)
+                {
+                    GameObject go = live[i] as GameObject;
+                    if (go != null && go.activeInHierarchy && !going.Contains(go)) going.Add(go);
+                }
+                AddMembersOf(spawners, _active.GetValue(ctrl) as IList, going);
+                babies = going.Count;
+                AddMembersOf(spawners, _babies != null ? _babies.GetValue(ctrl) as IList : null, going);
+                babies = going.Count - babies;
+                for (int i = 0; i < going.Count; i++)
+                    ctrl.StartCoroutine((IEnumerator)_despawnGo.Invoke(ctrl, new object[] { going[i] }));
+                // A rebuild right after this one waits for them too (StillLeaving).
+                _leaving.Clear();
+                _leaving.AddRange(going);
+                _leavingAt = Time.time;
+            }
+            catch (Exception ex) { done("surface: the start's families not sent away (" + (ex.InnerException ?? ex).Message + ")"); yield break; }
+
+            // They go a second of game time later. Their spawners after them, as in the game's own order.
+            float from = Time.time;
+            while (Time.time - from < 3f && AnyActive(going))
+            {
+                yield return null;
+                if (stale()) yield break;
+            }
+            for (int i = 0; i < spawners.Count; i++) if (spawners[i] != null) UnityEngine.Object.Destroy(spawners[i]);
+            string note = "surface: " + (going.Count - babies) + " cannibal(s)" + (babies > 0 ? " and " + babies + " baby(ies)" : "") +
+                          " of the replay's start sent away";
+            if (!inCave()) { done(note + ", out of the cave since"); yield break; }
+            SetInt(ctrl, "numActiveSpawns", 0);
+            for (int i = 0; i < Counters.GetLength(0); i++) SetInt(ctrl, Counters[i, 1], 0);
+
+            Dictionary<int, MonoBehaviour> made = new Dictionary<int, MonoBehaviour>();
+            for (int i = 0; i < familyEntries.Count; i++)
+            {
+                FamilyRecord f;
+                if (!FamilyRecord.TryDecode(familyEntries[i], out f) || f.InCave) continue;
+                try
+                {
+                    MonoBehaviour sm = BuildFamily(ctrl, f);
+                    if (sm == null) continue;
+                    // In a cave the game's own check spawns none here, but would on the way out: once is enough.
+                    sm.CancelInvoke("checkSpawn");
+                    StartSpawn(sm);
+                    made[f.Index] = sm;
+                }
+                catch (Exception ex) { _log.LogWarning("EnemyKeeper: surface family " + f.Index + " not built: " + (ex.InnerException ?? ex).Message); }
+            }
+            if (made.Count == 0) { done(note); yield break; }
+            built();
+            List<EnemyRecord> members = new List<EnemyRecord>();
+            for (int i = 0; i < memberEntries.Count; i++)
+            {
+                EnemyRecord r;
+                if (EnemyRecord.TryDecode(memberEntries[i], out r) && made.ContainsKey(r.Family)) members.Add(r);
+            }
+            string positions = null;
+            IEnumerator place = PlaceBuilt(made, members, 1.5f, delegate(string n) { positions = n; });
+            while (place.MoveNext())
+            {
+                yield return place.Current;
+                if (stale()) yield break;
+            }
+            done(note + ", " + made.Count + " famil" + (made.Count == 1 ? "y" : "ies") + " of the player's rebuilt | " + positions);
+        }
+
+        /// Whether any captured family is a surface one.
+        public static bool AnySurface(List<string> familyEntries)
+        {
+            FamilyRecord f;
+            for (int i = 0; familyEntries != null && i < familyEntries.Count; i++)
+                if (FamilyRecord.TryDecode(familyEntries[i], out f) && !f.InCave) return true;
+            return false;
+        }
+
+        private void AddMembersOf(List<GameObject> spawners, IList live, List<GameObject> into)
+        {
+            for (int i = 0; live != null && i < live.Count; i++)
+            {
+                GameObject go = live[i] as GameObject;
+                if (go == null || !go.activeInHierarchy || into.Contains(go)) continue;
+                Component setup = go.GetComponent(_typeSetup);
+                MonoBehaviour sm = setup != null ? _spawner.GetValue(setup) as MonoBehaviour : null;
+                if (sm != null && spawners.Contains(sm.gameObject)) into.Add(go);
+            }
+        }
+
+        private static bool AnyActive(List<GameObject> list)
+        {
+            for (int i = 0; i < list.Count; i++) if (list[i] != null && list[i].activeInHierarchy) return true;
+            return false;
+        }
+
+        private void SetInt(MonoBehaviour ctrl, string name, int value)
+        {
+            FieldInfo f = _ctrlType.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (f != null && f.FieldType == typeof(int)) f.SetValue(ctrl, value);
         }
 
         /// Whether a spawner's live members hold every captured one (kind).
@@ -751,7 +940,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go == null || !go.activeInHierarchy) continue;
+                if (!IsMember(go, sm)) continue;
                 Cannibal c = Read(go);
                 if (c.Setup == null) continue;
                 EnemyRecord.Live k;
@@ -774,7 +963,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go != null && go.activeInHierarchy) live.Add(go);
+                if (IsMember(go, sm)) live.Add(go);
             }
             for (int i = 0; i < live.Count; i++)
                 ctrl.StartCoroutine((IEnumerator)_despawnGo.Invoke(ctrl, new object[] { live[i] }));
@@ -820,8 +1009,10 @@ namespace ForestOverlay.Game
         /// captured members with their kinds, then puts each member back,
         /// despawns members the capture did not have and puts sleepers
         /// back to sleep on their spot. `done` gets the "positions" note.
+        /// `cave`: a member that matches no captured one takes the place of a missing one of its family, instead
+        /// of being sent away: a cave family comes once, so the cave would stay empty.
         private IEnumerator PlaceBuilt(Dictionary<int, MonoBehaviour> built, List<EnemyRecord> members, float maxWait,
-                                       Action<string> done)
+                                       Action<string> done, bool cave = false)
         {
             MonoBehaviour ctrl = Controller();
             // A surface family spawns on its first checkSpawn (invoked at
@@ -835,7 +1026,9 @@ namespace ForestOverlay.Game
                 yield return null;
             float spawnWait = Time.realtimeSinceStartup - spawnStart;
 
-            int placed = 0, extra = 0, missing = 0, grounded = 0, unblocked = 0, sleepFamilies = 0;
+            int placed = 0, extra = 0, missing = 0, grounded = 0, unblocked = 0, sleepFamilies = 0, standIns = 0;
+            StringBuilder others = new StringBuilder();
+            IList babies = cave && _babies != null ? _babies.GetValue(ctrl) as IList : null;
             StringBuilder drops = new StringBuilder();
             List<Cannibal> sleepers = new List<Cannibal>();
             List<Vector3> sleepAt = new List<Vector3>();
@@ -853,7 +1046,7 @@ namespace ForestOverlay.Game
                     for (int i = 0; i < list.Count; i++)
                     {
                         GameObject go = list[i] as GameObject;
-                        if (go == null || !go.activeInHierarchy) continue;
+                        if (!IsMember(go, kv.Value)) continue;
                         Cannibal c = Read(go);
                         if (c.Setup == null) continue;
                         have.Add(c);
@@ -867,6 +1060,21 @@ namespace ForestOverlay.Game
                 int whole;
                 int[] match = EnemyRecord.Match(want, keys, out whole);
                 bool[] used = new bool[have.Count];
+                if (cave)
+                {
+                    bool[] free = new bool[have.Count];
+                    for (int i = 0; i < have.Count; i++) free[i] = babies == null || !babies.Contains(have[i].Go);
+                    bool[] standIn = EnemyRecord.StandIns(want, keys, free, match);
+                    for (int i = 0; i < want.Count; i++)
+                    {
+                        if (!standIn[i]) continue;
+                        standIns++;
+                        others.Append(others.Length > 0 ? ", " : "").Append(keys[match[i]].Type).Append(" for ").Append(want[i].Type);
+                        EnemyRecord other = want[i];
+                        other.Health = 0;   // its own kind's, not the captured one's
+                        want[i] = other;
+                    }
+                }
 
                 // invokeSpawn re-rolls sleepingSpawn (updateSpawnConditions);
                 // a family with sleepers at capture is a sleeping family, so
@@ -947,6 +1155,7 @@ namespace ForestOverlay.Game
                  ", " + unblocked + " sleep blocker(s) cleared, " + sleepFamilies + " sleeping famil" + (sleepFamilies == 1 ? "y" : "ies") +
                  (sleepers.Count > 0 ? ", " + slept + " of " + sleepers.Count + " asleep on their spot" +
                                        (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") : "") +
+                 (standIns > 0 ? ", " + standIns + " of another kind (" + others + ")" : "") +
                  (missing > 0 ? ", " + missing + " not spawned" : "") +
                  (extra > 0 ? ", " + extra + " extra despawned" : "") +
                  (noFamily > 0 ? ", " + noFamily + " without a family" : "") +
@@ -989,7 +1198,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < list.Count; i++)
                 {
                     GameObject go = list[i] as GameObject;
-                    if (go == null || !go.activeInHierarchy) continue;
+                    if (!IsMember(go, kv.Value)) continue;
                     Cannibal c = Read(go);
                     if (c.Setup == null) continue;
                     EnemyRecord.Live k;
@@ -1047,12 +1256,13 @@ namespace ForestOverlay.Game
 
         /// A cave family's checkSpawn spawns only with a player in the caves
         /// within 130 m; start its members now, and mark it spawned so
-        /// checkSpawn never repeats it.
+        /// checkSpawn never repeats it. A spawner that is off stays off: the game's loops that switch the cave
+        /// on (updateSpawns, updateCaveSpawns) take the nearest first and stand still for good at one that is
+        /// on already (IL), so the rest of the cave gets no cannibals. Its routines run all the same.
         private void StartSpawn(MonoBehaviour sm)
         {
             if (_alreadySpawned != null) _alreadySpawned.SetValue(sm, true);
             if (!sm.gameObject.activeInHierarchy) return;
-            sm.enabled = true;
             sm.StartCoroutine("doSpawn");
         }
 
@@ -1071,18 +1281,47 @@ namespace ForestOverlay.Game
             f.SetValue(ctrl, (int)f.GetValue(ctrl) + 1);
         }
 
-        private MonoBehaviour FindCaveSpawner(MonoBehaviour ctrl, Vector3 pos)
+        private IList CaveSpawners(MonoBehaviour ctrl)
         {
             FieldInfo lf = _ctrlType.GetField("allCaveSpawns", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            IList list = lf != null ? lf.GetValue(ctrl) as IList : null;
+            return lf != null ? lf.GetValue(ctrl) as IList : null;
+        }
+
+        /// The captured family's spawner in this world: at its place, and of several there the one with the
+        /// family's settings (the list's order follows the player). `taken`: the families found so far.
+        private MonoBehaviour FindCaveSpawner(MonoBehaviour ctrl, FamilyRecord f, Dictionary<int, MonoBehaviour> taken)
+        {
+            IList list = CaveSpawners(ctrl);
             if (list == null) return null;
+            MonoBehaviour best = null;
+            int bestSame = -1;
+            float bestAway = 0f;
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go == null || (go.transform.position - pos).sqrMagnitude > 4f) continue;
-                return go.GetComponent(_spawnType) as MonoBehaviour;
+                if (go == null) continue;
+                float away = (go.transform.position - f.Position).sqrMagnitude;
+                if (away > 4f) continue;
+                MonoBehaviour sm = go.GetComponent(_spawnType) as MonoBehaviour;
+                if (sm == null || taken.ContainsValue(sm)) continue;
+                int same = SameSettings(sm, f);
+                if (best != null && !FamilyRecord.Closer(same, away, bestSame, bestAway)) continue;
+                best = sm;
+                bestSame = same;
+                bestAway = away;
             }
-            return null;
+            return best;
+        }
+
+        private int SameSettings(MonoBehaviour sm, FamilyRecord f)
+        {
+            int same = 0;
+            for (int i = 0; i < _settings.Count; i++)
+            {
+                string captured = f.Setting(_settings[i].Name);
+                if (captured != null && captured == Convert.ToString(_settings[i].GetValue(sm), CultureInfo.InvariantCulture)) same++;
+            }
+            return same;
         }
 
         // ------------------------------------------------------------------
@@ -1171,7 +1410,9 @@ namespace ForestOverlay.Game
         {
             Transform t = c.Go.transform;
             t.rotation = Quaternion.Euler(0f, r.Yaw, 0f);
-            if (host != null && host.isActiveAndEnabled)
+            // Also at a spawner that is off (StartSpawn): the spawn's own routine still sets the place it rolled,
+            // every frame for a second; the later one wins.
+            if (host != null && host.gameObject.activeInHierarchy)
             {
                 IEnumerator routine = _fixPosition.Invoke(host, new object[] { t, at }) as IEnumerator;
                 if (routine != null) host.StartCoroutine(routine);

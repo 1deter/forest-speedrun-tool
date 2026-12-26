@@ -2860,6 +2860,27 @@ game" and the rebuild runs the setup itself; a family's members all
 spawn in the spawn routine's first frame (`spawnRegularMale` yields only
 after its loop): 0.08 s.
 
+**The setup's cave wait, and the surface while in a cave (IL, 2026-12-22,
+read for T-2518).** `setupFamilies` in a cave waits 3 s as its very first step,
+before every check (`setupBreak`, `startDelay`, `NoEnemies`): stopped there it
+has changed nothing. It then despawns everyone, destroys `allWorldSpawns`,
+switches every cave spawner off, sets the day's conditions and starts
+`updateSpawns`, which in a cave switches the cave spawners on again one by one
+and makes no surface family. `updateCaveSpawns` only touches spawners that are
+off, and its count stays at one that is on already, so `updatingCaves` can
+stay true with nothing left to do. `removeWorldMutants` despawns
+`activeWorldCannibals`, then destroys `allWorldSpawns` and zeroes the counters;
+no babies. A surface family's `checkSpawn` does nothing while the player is in
+a cave and spawns on the way out. Live, 2026-12-25 (v0.24.516's gate): 11
+surface cannibals of a replay's start stood in the player's cave game for 31 s,
+and still after the way out 12 s in.
+**Never switch a cave spawner on by hand** (IL, 2026-12-26, T-2602): both
+rounds (`updateSpawns` in a cave, `updateCaveSpawns`) take the nearest
+spawner first and move on only from one that is off, so at one that is on
+they stand still for good and the rest of the cave gets nobody (likely
+v0.24.518's gate, 0 cannibals in 4 of 4; not proved live). `doSpawn` runs on one that is off. A setup does
+not clear `alreadySpawned`: a cave family it sent away does not come back.
+
 ## A new game: the plane crash site, the opening skip and the start values (IL + bridge, 2026-12-09, T-0547)
 
 **The flow** (IL). `TitleScreen.OnNewGame(DifficultyModes)` (the

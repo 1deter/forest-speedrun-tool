@@ -131,7 +131,7 @@ def hold(r):
     r.shared("run_report").sending(r)
     r.window(*pages(r).BIG)
     frame = page(r, "hold")
-    r.read("Runs on: how far HOLD BACK RUNS stands under RUNS, in px", "one row, 20 to 60", (lambda v: v[1] - v[0] if None not in v else "")(below(r, frame, "Runs", "Hold back runs")), lambda v: 20 <= v <= 60)
+    r.read("Runs on: how far HOLD BACK RUNS stands under RUNS, in px", "the next row, 20 to 60, to 86 with the note of RUNS between", (lambda v: v[1] - v[0] if None not in v else "")(below(r, frame, "Runs", "Hold back runs")), lambda v: 20 <= v <= 86)
     r.g.run("tab close")
 
 

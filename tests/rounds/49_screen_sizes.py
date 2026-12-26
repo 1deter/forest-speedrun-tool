@@ -89,7 +89,7 @@ def gaps(r):
         row = sorted(top)
         steps = [round(b[0] - a[0] - a[2]) for a, b in zip(row, row[1:])]
         if name in SUBS:
-            r.read("%s: px between the words of its page row" % name, "26 each, 2 more or less", steps, lambda v, n=len(SUBS[name]): len(v) == n - 1 and all(24 <= x <= 28 for x in v))
+            r.read("%s: px between the words of its page row" % name, "28 each, 2 more or less: 26 between the words' boxes, each 2 wider than its letters", steps, lambda v, n=len(SUBS[name]): len(v) == n - 1 and all(26 <= x <= 30 for x in v))
         if name in NO_LINE:
             first = min([t[0].ink[1] for t in frame.texts() if t[0].ink[1] > 205] or [0])
             lines = [round(f.ink[1]) for f in frame.rows if f.kind == "fill" and f.alpha > m.M.SEEN and f.ink[3] <= 3 and f.ink[2] > 200 and 205 < f.ink[1] < first]
@@ -108,7 +108,13 @@ def labels(r):
     six.ride(r, SPOT)
     r.g.run("call " + lib(r).path(r, "CloseResults", "runresults"), "tab close")
     r.set("practicerun", "_showLines", "true")
-    s.show(r, SPOT)
+    mark = r.mark()
+    x.ends_with_step(r)
+    # the replay key plays the compared run, whose checkpoints are marked; a WATCH plays a file, which has no marks
+    r.g.run("call " + lib(r).path(r, "ToggleReplayCamera", "practicerun"))
+    r.until("the replay of the compared run", lambda: x.on(r), 60)
+    r.g.run("wait 0.5")
+    s.hold(r)
     r.undo("set static:UnityEngine.Time timeScale 1")
     r.g.run(*s.stand(r, 0.2))   # paused at the start: the checkpoints lie before him
     sizes = {}
@@ -116,6 +122,7 @@ def labels(r):
     many = int(x.get(r, "_markCount") or 0)
     texts = [t for t in (x.get(r, "_markText[%d].text" % i) for i in range(min(many, 5))) if t]
     names, shorts = [m.M.words(t) for t in texts], [m.M.words(m.M.short(t)) for t in texts]
+    print("the tool's own words:", [l[-300:] for l in r.said(mark).splitlines() if "Replay labels: checkpoint" in l][-2:])
     if not names:
         return r.stop("the line has no checkpoint labels to look for (%d marks)" % many)
     for size in (m.BIG, LARGE):
@@ -231,8 +238,14 @@ def new_install(r):
         h.close(r)
         r.g.run("tab close", "wait 6")   # notices go
         tag = "new-play-%d" % size[0]
-        frame = m.take(r, tag, 1)
-        extra = [t[0].text for t in frame.texts() if not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or t[0].text.strip().lower().startswith("v"))]
+        r.g.run("notice 5 round 49 measures")   # a text it can read: with none on screen no frame is written
+        frame = m.take(r, "new-measured-%d" % size[0], 1)
+        r.g.run("wait 6")
+        r.shot(tag)
+        texts = [m.M.words(t[0].text) for t in frame.texts()]
+        if not any("ROUND 49 MEASURES" in t for t in texts):
+            return r.stop("the notice the frame is known by was not read: %s" % texts[:3])
+        extra = [t[0].text for t in frame.texts() if "ROUND 49 MEASURES" not in m.M.words(t[0].text) and not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or t[0].text.strip().lower().startswith("v"))]
         r.read("the default look in play at %dx%d: texts beside the title line" % size, "none", extra, lambda v: v == [])
         if size == m.BIG:
             m.with_mock(r, "hud-default", tag, frame, "the default look in play")

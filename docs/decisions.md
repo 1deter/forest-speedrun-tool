@@ -3716,6 +3716,17 @@ questions; the author answered them on cards on 2026-12-21:
   without cannibals keeps the 1 s, and so does a player who was in a cave
   (loading a cave game back does not set the surface's cannibals up). Their own game takes about half a second
   more. No hit lands on them meanwhile.
+  Cannibals when a replay crosses a cave (T-2518): a cave start's setup that
+  still waits is dropped before the player's surface game comes back, and
+  finished first before a cave game does. A player in a cave gets rid of the
+  start's surface cannibals; their own are rebuilt only if the game still kept
+  them (the first 30 s in a cave), else the way out starts new ones, as the
+  game does.
+  In a cave (T-2602) a member of another kind stands in for a captured one
+  that did not come. After kills in the same world a Quick load still brings
+  back fewer: the game lowers a family with each kill. The rest of the
+  cave comes as in the game, so a cave family killed before WATCH comes back
+  when the start needed a Full load (I-1539).
 - **Nothing hurts the player while a load runs, nor while a spot waits for the
   first move** (T-2513, coordinator, 2026-12-25). Cannibals beside the
   player hit in the second between ESC and his own game, and between any load

@@ -41,7 +41,9 @@ namespace ForestOverlay.Tests
         public void AKeyActionIsNotFoundByMouse_AndTheRowKeepsItsWords()
         {
             Assert.DoesNotContain("mouse", RemapWords.Search("Jump", false, false, "Jump"));
-            Assert.Equal("Fire1", RemapWords.Row("Fire1", false, false, "Fire1"));
+            // the mouse words are searched only; the row's own words are its Table words (I-1557: Attack, not FIRE1)
+            Assert.Equal("Attack", RemapWords.Row("Fire1", false, false, "Fire1"));
+            Assert.Equal("Equip", RemapWords.Row("Equip", false, false, "Equip"));
         }
 
         [Fact]
@@ -66,6 +68,20 @@ namespace ForestOverlay.Tests
             Assert.True(RemapWords.Hidden(4, "Next Chapter"));
             Assert.False(RemapWords.Hidden(6, "Jump"));
             Assert.False(RemapWords.Hidden(-1, "Jump"));   // category unread: kept
+        }
+
+        // I-1557: the list showed FIRE1, ALTFIRE, MOUSE_X + / -, MOUSE_Y + / -
+        [Fact]
+        public void TheMouseAndAttackActionsHavePlainWords()
+        {
+            Assert.Equal("Attack", RemapWords.Row("Fire1", false, false, "Fire1"));
+            Assert.Equal("Block / alt fire", RemapWords.Row("AltFire", false, false, "AltFire"));
+            Assert.Equal("Look right", RemapWords.Row("Mouse X", true, false, "Mouse_X +"));
+            Assert.Equal("Look left", RemapWords.Row("Mouse X", true, true, "Mouse_X -"));
+            Assert.Equal("Look up", RemapWords.Row("Mouse Y", true, false, "Mouse_Y +"));
+            Assert.Equal("Look down", RemapWords.Row("Mouse Y", true, true, "Mouse_Y -"));
+            Assert.Contains("fire1", RemapWords.Search("Fire1", false, false, "Fire1"));
+            Assert.Contains("mouse click left button", RemapWords.Search("Fire1", false, false, "Fire1"));
         }
     }
 }

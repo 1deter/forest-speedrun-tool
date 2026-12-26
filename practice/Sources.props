@@ -192,6 +192,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/DialShow.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/NightSwap.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/RunLineRules.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SetupWait.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SlotSaveFlags.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedGraph.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpotUploadStatus.cs" />

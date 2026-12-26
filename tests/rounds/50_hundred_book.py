@@ -52,8 +52,8 @@ def sizes(r, m, frame):
     """The page row and the pitch of the item rows at 1920x1080, against docs/mocks/T-0712-lists.html."""
     row = {m.M.words(t[0].text): t[0] for t in frame.texts() if 165 < t[0].ink[1] < 205}
     a, b = row.get("ALL"), row.get("MISSING")
-    r.read("ALL, MISSING: px of their letters, px between them", "22, 22, 26 (2 more or less)", [round(a.size), round(b.size), round(b.ink[0] - a.ink[0] - a.ink[2])] if a and b else "",
-           lambda v: v[0] == v[1] and abs(v[0] - 22) <= 1 and abs(v[2] - 26) <= 2)
+    r.read("ALL, MISSING: px of their letters, px between them", "22, 22, 28 (2 more or less): 26 between the words' boxes, each 2 wider than its letters", [round(a.size), round(b.size), round(b.ink[0] - a.ink[0] - a.ink[2])] if a and b else "",
+           lambda v: v[0] == v[1] and abs(v[0] - 22) <= 1 and abs(v[2] - 28) <= 2)
     scale = float(get(r, "_view.Scale") or 0)
     at = {}
     for t, _ in frame.texts():

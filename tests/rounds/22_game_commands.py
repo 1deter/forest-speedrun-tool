@@ -207,8 +207,9 @@ def wrong(r):
     said = l.do(r, "listitems", wait=1.5)
     # one entry of the log may hold many lines: all up to the next entry count
     told = [t for e in re.findall(r"(?ms)Game console: listitems: (.*?)(?=^\[\w+ *:|\Z)", r.said(mark)) for t in e.splitlines() if t.strip()]
-    print("listitems:", len(told), "lines, the first:", told[:5])
-    r.read("`listitems`: what it answers, lines in the log", "its first line, over 50", [said[:60], len(told)], lambda v: v[0].upper().startswith("GAME LISTITEMS") and v[1] > 50)
+    items = re.findall(r"\S \[\d+\]", " ".join(told))   # the game writes them all on one line
+    print("listitems:", len(items), "items in", len(told), "lines, the first:", told[:2])
+    r.read("`listitems`: what it answers, items in the log", "its first line, over 50", [said[:60], len(items)], lambda v: v[0].upper().startswith("GAME LISTITEMS") and v[1] > 50)
 
 
 def off(r):

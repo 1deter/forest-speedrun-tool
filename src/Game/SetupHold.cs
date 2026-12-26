@@ -1,6 +1,9 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
+using ForestOverlay.Data;
 using HarmonyLib;
 using UnityEngine;
 
@@ -28,6 +31,11 @@ namespace ForestOverlay.Game
     // NotInACave); the rebuild's own run is the game's setup, so nothing
     // is lost. Release closes the window (the game's setup slipped
     // through, or the rebuild cannot run). Nothing changes outside it.
+    //
+    // A setup asked for in a cave first waits 3 s of game time and knows
+    // nothing of a restore begun meanwhile. setupFamilies' steps are handed
+    // on by Data/SetupWait, so a restore can end it in that wait
+    // (DropWaiting) or have it go on at once (Waiting, Hurry): T-2518.
     // ------------------------------------------------------------------
     public sealed class SetupHold
     {
@@ -68,11 +76,29 @@ namespace ForestOverlay.Game
             try
             {
                 _harmony = new Harmony(harmonyId + ".setuphold");
+                // Before its caller is patched: a small method, which Mono may copy into the caller it compiles.
+                PatchSteps(ctrl);
                 _harmony.Patch(start, new HarmonyMethod(typeof(SetupHold).GetMethod("StartPrefix", BindingFlags.Static | BindingFlags.NonPublic)));
                 Status = "hooked";
             }
             catch (Exception ex) { Status = "Harmony: " + ex.Message; }
             _log.LogInfo("SetupHold: " + Status + ".");
+        }
+
+        private void PatchSteps(Type ctrl)
+        {
+            string fault = "not found";
+            try
+            {
+                MethodInfo steps = ctrl.GetMethod("setupFamilies", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
+                if (steps != null && steps.ReturnType == typeof(IEnumerator))
+                {
+                    _harmony.Patch(steps, null, new HarmonyMethod(typeof(SetupHold).GetMethod("StepsPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
+                    return;
+                }
+            }
+            catch (Exception ex) { fault = "not patched - " + ex.Message; }
+            _log.LogWarning("SetupHold: mutantController.setupFamilies " + fault + ", a setup waiting in a cave cannot be stopped.");
         }
 
         public void Uninstall()
@@ -118,6 +144,24 @@ namespace ForestOverlay.Game
         public static void Release()
         {
             _armed = false;
+        }
+
+        /// The setups still in their cave wait never run: a surface restore builds its own families.
+        public static void DropWaiting()
+        {
+            int n = SetupWait.Drop(Time.frameCount);
+            if (n > 0 && _log != null) _log.LogInfo("SetupHold: " + n + " family setup(s) still waiting in the cave dropped, the restore builds its own.");
+        }
+
+        /// The setups still in their cave wait, added to `into`: a cave restore has them go on (Hurry).
+        public static void Waiting(List<SetupWait> into) { SetupWait.Waiting(Time.frameCount, into); }
+
+        private static readonly Func<float> GameTime = delegate { return Time.time; };
+        private static readonly Func<int> Frame = delegate { return Time.frameCount; };
+
+        private static void StepsPostfix(ref IEnumerator __result)
+        {
+            if (__result != null) __result = new SetupWait(__result, GameTime, Frame);
         }
 
         private static bool Holding()

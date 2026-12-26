@@ -362,10 +362,14 @@ namespace ForestOverlay.Modules
         // --- sample numbers (Edit HUD with no run, T-0743) ------------------------------
 
         private bool _sample;
+        private int _samplePlaces = -1;   // the Decimals the sample was written at
         private static readonly string[] SampleNames = { "PLANE", "CAVE 2", "KEYCARD", "SINKHOLE", "END" };
-        private static readonly string[] SampleTimes = { "0:40.10", "3:05.10", "6:41.00", "8:59.40", "11:20.90" };
-        private static readonly string[] SampleDeltas = { "-1.20", "+1.90", "-5.60", "", "" };
-        private static readonly string[] SampleSegments = { "0:40.10", "2:25.00", "3:35.90", "2:18.40", "2:21.50" };
+        // in seconds, written at the timer's Decimals as a run's are (I-1558: at 3 the sample kept two); NaN = no delta
+        private static readonly float[] SampleTimes = { 40.10f, 185.10f, 401.00f, 539.40f, 680.90f };
+        private static readonly float[] SampleDeltas = { -1.20f, 1.90f, -5.60f, float.NaN, float.NaN };
+        private static readonly float[] SampleSegments = { 40.10f, 145.00f, 215.90f, 138.40f, 141.50f };
+        // the lines' times (Previous segment a delta), then the words of Attempts, PB chance, Total playtime
+        private static readonly float[] SampleLineTimes = { -1.20f, 641.20f, 652.31f, 674.30f, 11.40f, 680.90f };
         private static readonly SplitColour[] SampleColours = { SplitColour.AheadGaining, SplitColour.BehindLosing, SplitColour.Gold, SplitColour.None, SplitColour.None };
         private static readonly string[] SampleLines = { "-1.20", "10:41.20", "10:52.31", "11:14.30", "0:11.40", "11:20.90", "4 (2 finished)", "38%", "2:14:05" };
         private static readonly GUIContent SampleText = new GUIContent("SAMPLE");
@@ -377,8 +381,11 @@ namespace ForestOverlay.Modules
         /// refresh writes over them (RefreshSplits clears _sample).
         private void FillSample()
         {
-            if (_sample) return;
+            int places = TimeDecimals.Value * 10 + DeltaPlaces;
+            if (_sample && _samplePlaces == places) return;
             _sample = true;
+            _samplePlaces = places;
+            int td = TimeDecimals.Value, dd = DeltaPlaces;
             int rows = SampleNames.Length;
             if (_rowColours.Length != rows)
             {
@@ -398,13 +405,15 @@ namespace ForestOverlay.Modules
                 _rowReached[r] = r < 3;
                 int c0 = r * ColCount;
                 for (int c = 0; c < ColCount; c++) _cells[c0 + c].text = "";
-                _cells[c0 + (int)Col.Delta].text = SampleDeltas[r];
-                _cells[c0 + (int)Col.SplitTime].text = SampleTimes[r];
-                _cells[c0 + (int)Col.SegmentTime].text = SampleSegments[r];
-                _cells[c0 + (int)Col.BestSegment].text = SampleSegments[r];
-                _cells[c0 + (int)Col.SegmentDelta].text = SampleDeltas[r];
+                _cells[c0 + (int)Col.Delta].text = _cellText.Delta(c0 + (int)Col.Delta, SampleDeltas[r], dd);
+                _cells[c0 + (int)Col.SplitTime].text = _cellText.Time(c0 + (int)Col.SplitTime, SampleTimes[r], td);
+                _cells[c0 + (int)Col.SegmentTime].text = _cellText.Time(c0 + (int)Col.SegmentTime, SampleSegments[r], td);
+                _cells[c0 + (int)Col.BestSegment].text = _cellText.Time(c0 + (int)Col.BestSegment, SampleSegments[r], td);
+                _cells[c0 + (int)Col.SegmentDelta].text = _cellText.Delta(c0 + (int)Col.SegmentDelta, SampleDeltas[r], dd);
             }
             for (int i = 0; i < LineCount && i < SampleLines.Length; i++) _lineValues[i].text = SampleLines[i];
+            _lineValues[(int)Line.Previous].text = _lineText.Delta(0, SampleLineTimes[0], dd);
+            for (int i = 1; i < SampleLineTimes.Length && i < LineCount; i++) _lineValues[i].text = _lineText.Time(i, SampleLineTimes[i], td);
             _lineLabels[(int)Line.Previous].text = "PREVIOUS SEGMENT";
             _catTitle.text = SampleTitle.text;
             _vsText.text = SampleVs.text;
