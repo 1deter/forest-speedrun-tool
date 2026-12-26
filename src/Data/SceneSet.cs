@@ -62,8 +62,12 @@ namespace ForestOverlay.Data
         }
 
         /// A mesh of level `own` is not drawn: whether that says no more than how far off he stands. `gone`: its object is
-        /// off, which no distance does. `now`: the level he is in for sure, -1 near a border.
+        /// off, and the distance does not switch that. `now`: the level he is in for sure, -1 near a border.
         public static bool OffByDistance(bool gone, int now, int own) { return !gone && now != own; }
+
+        /// A mesh the distance keeps from being drawn is part of its building all the same, for a replay that looks from
+        /// elsewhere: when its object is on and it was never read (`never`), or came back since it went (`back`).
+        public static bool IsThere(bool on, bool never, bool back) { return on && (never || back); }
 
         /// Of the levels the run has meshes of, the one for `level`: the finer first, it was never near enough
         /// for the other. `level` itself when it has none at all, or is past the last.

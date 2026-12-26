@@ -192,7 +192,7 @@ namespace ForestOverlay.Game
         private static void Fail(Exception e)
         {
             _failed = true;
-            if (_log != null) _log.LogWarning("Replay stones: the rest of the run goes without, " + e.GetType().Name + ": " + e.Message);
+            if (_log != null) _log.LogWarning("Replay stones: no more of them are recorded, " + e.GetType().Name + ": " + e.Message);
         }
 
         private static void Check(SceneSet set, float t)
@@ -235,7 +235,7 @@ namespace ForestOverlay.Game
                 bool seen = r != null && r.enabled && r.gameObject.activeInHierarchy;
                 if (one.Open[k] >= 0)
                 {
-                    if (!seen) { set.Loose.End(one.Open[k], t); one.Open[k] = -1; }
+                    if (!seen) { set.Loose.End(one.Open[k], t); one.Open[k] = -1; one.Ended = t; }
                     continue;
                 }
                 Mesh mesh = seen && near && one.F[k] != null ? one.F[k].sharedMesh : null;
@@ -253,7 +253,7 @@ namespace ForestOverlay.Game
         // When it came: as the other look of the same stone went, else with the run in the first round through all of them.
         private static float Since(SceneSet set, Item of, Vector3 p, float t)
         {
-            float since = _known < 2 ? 0f : t, gone = -1f;
+            float since = _known < 2 ? 0f : t, gone = of.Ended >= 0f && t - of.Ended <= SwapWithin && (of.P - p).sqrMagnitude <= SwapPlace ? of.Ended : -1f;
             for (int i = 0; i < Items.Count; i++)
             {
                 Item one = Items[i];

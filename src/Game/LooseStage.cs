@@ -30,6 +30,7 @@ namespace ForestOverlay.Game
         private Material[][] _worn;
         private GameObject _holder;
         private int _at;
+        private bool _begun;
 
         /// `meshes`, `worn`: of the run's lists as they are in this game; null for one it has not.
         public void Set(SceneSet scene, Mesh[] meshes, Material[][] worn)
@@ -91,12 +92,13 @@ namespace ForestOverlay.Game
         {
             LooseWatch.Look(WalkAFrame, int.MaxValue);
             List<LooseWatch.Item> all = LooseWatch.Items;
-            for (int n = System.Math.Min(ItemsAFrame, all.Count); n > 0 && all.Count > 0; n--)
+            for (int n = _begun ? System.Math.Min(ItemsAFrame, all.Count) : all.Count; n > 0 && all.Count > 0; n--)
             {
                 if (_at >= all.Count) _at = 0;
                 LooseWatch.Item one = all[_at];
                 if (one.Go == null) { LooseWatch.Drop(_at); continue; }
                 _at++;
+                _begun = true;
                 bool hide = one.Go.activeInHierarchy && (one.At.position - runner).sqrMagnitude <= HideWithin * HideWithin;
                 for (int i = 0; i < one.F.Length; i++)
                 {
@@ -133,6 +135,7 @@ namespace ForestOverlay.Game
             _meshes = null;
             _worn = null;
             _at = 0;
+            _begun = false;
         }
     }
 }

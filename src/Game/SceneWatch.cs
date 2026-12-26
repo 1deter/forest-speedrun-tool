@@ -102,6 +102,7 @@ namespace ForestOverlay.Game
             public int Level, Piece, Mesh, Material, Look, Keys, Moves, Mark, Shift;   // Moves: its keys since it last lay still
             public bool First, Still, Read;
             public bool Lent;            // the distance can switch off its whole object, not its renderer alone
+            public bool Off;             // its object was off since it was last drawn
             public Matrix4x4 World;
             public Vector3 P, S, Size, Middle;   // the last two of its mesh
             public int Slant;             // drawn slanted: the order of its sides (Data/SkewedPlace); 0 = square
@@ -112,7 +113,7 @@ namespace ForestOverlay.Game
             public void Clear()
             {
                 R = null; Go = null; At = null; Filter = null; Skin = null; Foam = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
-                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Lent = false; Wait = new OffWait(); KeyT = 0f;
+                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Lent = Off = false; Wait = new OffWait(); KeyT = 0f;
             }
         }
 
@@ -1077,23 +1078,31 @@ namespace ForestOverlay.Game
             bool end = one.Group != null && one.Group.None.Read(t, seen) && LevelNow(one.Group) < 0 && one.Group.Of.AtTheEnd(one.Group.Distance, LevelEdge);
             if (!seen)
             {
-                // The distance switches renderers: one whose object is off was taken away, however near a border he stands
-                // (a fire's unlit sticks, its border is at 10 m; T-2611).
+                // One whose object is off was taken away, however near a border he stands (a fire's unlit sticks, its border
+                // is at 10 m; T-2611), unless the distance switches that object itself.
                 bool gone = !there && !one.Lent;
+                one.Off = gone || one.Off && one.Look < 0;
+                if (gone && one.Look == Never && one.Group != null)
+                {
+                    // Not there yet: if it comes, it is from now on, and maybe while the distance has its renderer off.
+                    one.First = false;
+                    one.CameT = t;
+                    return false;
+                }
                 bool by = one.Group != null && SceneGroup.OffByDistance(gone, LevelNow(one.Group), one.Level);
                 if (!by)
                 {
                     bool news = one.Look >= 0 && !one.Wait.Waiting;
                     if (news && ReferenceEquals(one.Foam, null)) Switched(one.In, t);   // nothing comes in a foam's place
                     // One with no level by distance is off by the game's will.
-                    if (one.Look == Hidden || one.Group == null || gone && one.Look == Never) return Hide(set, one, t);
+                    if (one.Look == Hidden || one.Group == null) return Hide(set, one, t);
                     float from;
                     return one.Wait.Off(t, out from) ? Hide(set, one, Mathf.Max(from, one.KeyT)) : news;
                 }
                 // Past the last, or near its end with none of them drawn.
                 if (end || one.Group.Level == one.Group.Of.Far.Length) Drawn(set, one.Group, one.Group.Of.Far.Length, t);
                 if (one.Wait.Left() && one.Look >= 0) return Hide(set, one, t);
-                if (!there || one.Look != Never) return false;
+                if (!SceneGroup.IsThere(there, one.Look == Never, one.Look == Hidden && one.Off)) return false;
             }
             else
             {

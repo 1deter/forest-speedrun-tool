@@ -2699,8 +2699,8 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 Meaning: the loose stones and sticks near the runner (T-2612): that they go into the run, how many did, and why the recording stopped.
 Written by LooseWatch.cs, RunTimerModule.World.cs; info / warning.
 
+- warning `Replay stones: no more of them are recorded, <..>: <e.Message>`
 - info `Replay stones: the loose stones and sticks near the runner go into the run.`
-- warning `Replay stones: the rest of the run goes without, <..>: <e.Message>`
 - warning `Replay stones: the run holds no more of them, from <..> s on.`
 - info `Replay stones: the run recorded <done.Scene.Loose.Things.Count> loose stone(s) and stick(s).`
 

@@ -3985,8 +3985,8 @@ finish counts as a new best.
   kept its unlit sticks under the burning ones).
 - **Loose stones and sticks are the run's own** (T-2612, `Game/LooseWatch`, `Game/LooseStage`, `ns` and `nx`
   lines, `[Runs] RecordLooseStones`): the game rolls them round the player's body, so no replay can work out
-  where they lay. The run keeps those within 40 m of the runner (about 65 bytes each before packing, a few a
-  second on foot); further off a stone is a few pixels. In a replay they are bare copies, and the watcher's own
+  where they lay. The run keeps those within 40 m of the runner (about 70 bytes each before packing; how many a
+  second on foot is not measured yet); further off a stone is a few pixels. In a replay they are bare copies, and the watcher's own
   within 45 m of the runner lose their mesh meanwhile. They are found under the game's two pools by
   name, some a reading, never by a search of the scene. Runs of older builds show the watcher's own, as before.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
