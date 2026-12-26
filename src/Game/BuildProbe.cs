@@ -433,6 +433,8 @@ namespace ForestOverlay.Game
                 MeshFilter f = r is MeshRenderer ? r.GetComponent<MeshFilter>() : null;
                 Mesh mesh = skinned != null ? skinned.sharedMesh : f != null ? f.sharedMesh : null;
                 ParticleSystem dust = r.GetComponent<ParticleSystem>();
+                ParticleSystemRenderer puffs = r as ParticleSystemRenderer;
+                if (puffs != null && puffs.renderMode == ParticleSystemRenderMode.None) continue;   // the watcher's own foam in a replay
                 if (dust != null ? !dust.isPlaying : mesh == null) continue;
                 string worn = "";
                 Material[] mats = r.sharedMaterials;

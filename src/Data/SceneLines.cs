@@ -28,7 +28,7 @@ namespace ForestOverlay.Data
         private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _lag, _skyLine, _weather, _marks, _partKeys, _maps, _films, _clip;
         private readonly List<int> _clips = new List<int>();   // per held animator, its keys written
 
-        private int _sMeshes, _sLooks, _sThings, _sGroups, _sPieces, _sKeys, _sWay;
+        private int _sMeshes, _sLooks, _sThings, _sGroups, _sLevels, _sPieces, _sKeys, _sWay;
         private readonly List<int> _sWays = new List<int>();   // per building, its places written; -1 once its end is
         private readonly List<bool> _sWhole = new List<bool>();
 
@@ -304,6 +304,11 @@ namespace ForestOverlay.Data
                 for (int i = 0; i < g.Far.Length; i++) { if (i > 0) to.Append('+'); to.Short(g.Far[i], 2); }
                 to.End();
                 _sGroups++;
+            }
+            else if (_sLevels < set.Levels.Count)
+            {
+                LevelKey k = set.Levels[_sLevels++];
+                F(to.Append("nv|").Whole(k.Group), k.T).Append('|').Whole(k.Level).End();
             }
             else if (_sPieces < set.Pieces.Count)
             {

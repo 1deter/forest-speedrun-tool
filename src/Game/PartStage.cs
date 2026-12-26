@@ -883,7 +883,7 @@ namespace ForestOverlay.Game
                 root = from != null ? from.transform.root.gameObject : null;
             }
             // A building shown as the run drew it: its flames and lights are what is wanted of this one.
-            if (_scene.Covers(first.Track)) SceneStage.Bare(g);
+            if (_scene.Covers(first.Track)) _scene.Bare(g);
             for (int i = 0; s.Carried && i < s.For.Count; i++)
                 for (int k = 0; k < s.For.Count; k++)
                 {
@@ -1545,7 +1545,7 @@ namespace ForestOverlay.Game
                 if (copy && a.Copy == null)
                 {
                     a.Copy = CopyOf(a.Target, false);
-                    if (_scene.Covers(a.Track)) SceneStage.Bare(a.Copy);
+                    if (_scene.Covers(a.Track)) _scene.Bare(a.Copy);
                     if (ghost) AsGhost(a.Copy);
                     if (put) foreach (Transform one in a.Copy.GetComponentsInChildren<Transform>(true)) one.gameObject.layer = PartTable.BuiltLayer;
                 }

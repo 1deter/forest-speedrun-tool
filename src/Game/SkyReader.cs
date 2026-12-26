@@ -27,7 +27,7 @@ namespace ForestOverlay.Game
 
         private readonly ManualLogSource _log;
         private bool _bound;
-        private FieldInfo _instance, _time, _fog, _moon, _afs, _state, _type, _dim, _mat, _vClouds;
+        private FieldInfo _instance, _time, _sun, _fog, _moon, _afs, _state, _type, _dim, _mat, _vClouds;
         private MemberInfo _wind;
         private readonly FieldInfo[] _sway = new FieldInfo[3];
         private static readonly string[] SwayFields = { "domainTime_Wind", "domainTime_2ndBending", "domainTime_Grass" };
@@ -49,6 +49,7 @@ namespace ForestOverlay.Game
             {
                 _instance = atm.GetField("Instance", Any);
                 _time = Float(atm, "TimeOfDay");
+                _sun = Float(atm, "DelayedTimeOfDay");
                 _fog = Float(atm, "Visibility");
                 _moon = Float(atm, "MoonLightIntensity");
                 _wind = Member(atm, "WindIntensity");
@@ -65,6 +66,7 @@ namespace ForestOverlay.Game
             }
             string missing = "";
             if (_time == null) missing += " TimeOfDay";
+            if (_sun == null) missing += " DelayedTimeOfDay";
             if (_fog == null) missing += " Visibility";
             if (_moon == null) missing += " MoonLightIntensity";
             if (_wind == null) missing += " WindIntensity";
@@ -97,6 +99,7 @@ namespace ForestOverlay.Game
             if (atm != null)
             {
                 track.Read(t, SkyTrack.Clock, Get(_time, atm));
+                track.Read(t, SkyTrack.Sun, Get(_sun, atm));
                 track.Read(t, SkyTrack.Fog, Get(_fog, atm));
                 track.Read(t, SkyTrack.Moon, Get(_moon, atm));
                 track.Read(t, SkyTrack.Wind, Wind(atm));

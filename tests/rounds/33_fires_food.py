@@ -250,7 +250,7 @@ def rack(r):
 
     def hang(r):
         b.must(r, "DryingRackLite", *B)
-        put_on(r, B, "DryingRackLite")
+        put_on(r, B, "DryingRack")
         g.run("wait 2", home(r))
         return []
     sid = FOOD + "-rack"

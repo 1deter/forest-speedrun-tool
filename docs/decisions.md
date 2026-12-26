@@ -3818,6 +3818,9 @@ finish counts as a new best.
   sway of trees and bushes is three counters (IL), recorded and set. Terrain
   grass and clouds have no such value that can be set for sure; the game's
   two clocks are recorded so that they can come later.
+- **The sun has a line of its own** (T-2519): the game lets it trail the clock
+  by up to 5 degrees, so shadows drawn by the clock lay elsewhere. The light goes
+  by the recorded sun, moon and night by the clock. Older runs: the clock.
 - **The replay never makes the game's day turn.** The game acts on the time
   it finds (a new day, night's spawns, cannibals sent to sleep), so its clock
   stays in the part of the day the replay began in and only the light goes
@@ -3908,6 +3911,15 @@ finish counts as a new best.
   and draws none past the last one's distance, as the game does (T-2500; until
   then the coarsest stayed however far): the game's switches follow the
   watcher's body. A level the run never saw switched on is recorded as it hangs there.
+  Within 6 m of a border the distance does not decide, since the game switches metres late: there the run says
+  which level it drew (`nv` lines, T-2519), used in first person only; from any other
+  place, and in older runs, the distance alone.
+- **The foam round a raft or houseboat is not recorded for now** (T-2608, coordinator: smooth beats foam): with it v0.24.519's gate had 9
+  readings over 0.5 ms in 16 stretches of rowing, up to 2.2 ms, v0.24.518 had 1. That the foam is the cause is not shown; `SceneWatch.TakesFoam` switches it. As built,
+  and as the runs of that build still show it, it is recorded like a mesh (T-2519), by its
+  name (Foam, Splash): there as long as the game has it there, but each puff is
+  thrown anew. Foam that comes after the raft was first listed has
+  no level by distance and is taken at most 40 times a raft in a run (T-2604). After a jump it is made up as if 3 s old. Flames and smoke stay with the table.
 - **A slanted mesh** (turned under a stretched parent: a large raft's ropes) keeps
   its middle and its longest side where the game draws them, the thin ones not (T-2501, `Data/SkewedPlace`):
   a copy has a turn and a size only.

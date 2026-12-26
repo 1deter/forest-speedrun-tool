@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.519 - 2026-12-26
+
+- Fixed: Replays: the sun and the shadows stand where they stood in the run. New runs only.
+- Fixed: Replays: a building or an armour mannequin some metres away has the near or far look that the run showed. New runs only.
+
 ## v0.24.518 - 2026-12-26
 
 - Fixed: Leaving a replay with ESC while it loads, near or in a cave: your own cannibals come back and the replay's no longer stay in your game. This was the known fault of the last two versions. Known: cannibal babies aren't put back, and in a cave it can take up to 10 seconds, with some of them at other places than before.

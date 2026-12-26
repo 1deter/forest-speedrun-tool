@@ -7,6 +7,7 @@ findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = Resources.FindObject
 findall	src/Game/ActorReplica.cs	UnityEngine.Object[] all = setup != null ? Resources.FindObjectsOfTypeAll(setup) : new UnityEngine.Object[0];
 findall	src/Game/AssetIndex.cs	Object[] all = Resources.FindObjectsOfTypeAll(typeof(Mesh));
 findall	src/Game/AssetIndex.cs	all = Resources.FindObjectsOfTypeAll(typeof(Material));
+findall	src/Game/AssetIndex.cs	if (_particles == null) _particles = Resources.FindObjectsOfTypeAll(typeof(ParticleSystem));
 findall	src/Game/BagStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(Mesh));
 findall	src/Game/BodyLookCopy.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(T));
 findall	src/Game/BodyStage.cs	UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(t);

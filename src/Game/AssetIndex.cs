@@ -64,6 +64,35 @@ namespace ForestOverlay.Game
             return best;
         }
 
+        private List<ParticleSystem> _foams;
+        private Object[] _particles;
+
+        /// A raft's or houseboat's own particles of that name: from the prefabs the game builds with, else, by a
+        /// search, any that are loaded; null when there are none.
+        public ParticleSystem FoamOf(string name)
+        {
+            if (_foams == null)
+            {
+                _foams = new List<ParticleSystem>();
+                List<GameObject> built = new List<GameObject>();
+                BuildingPrefabs.All(built, new List<GameObject>());
+                for (int i = 0; i < built.Count; i++) if (SceneWatch.IsFloating(built[i].name)) _foams.AddRange(built[i].GetComponentsInChildren<ParticleSystem>(true));
+            }
+            for (int i = 0; i < _foams.Count; i++) if (HungState.Name(_foams[i].name) == name) return _foams[i];
+            if (_particles == null) _particles = Resources.FindObjectsOfTypeAll(typeof(ParticleSystem));
+            ParticleSystem best = null;
+            for (int i = 0; i < _particles.Length; i++)
+            {
+                ParticleSystem p = (ParticleSystem)_particles[i];
+                // Not a copy of the replay before, on its way out.
+                if (HungState.Name(p.name) != name || p.transform.root.name.StartsWith("ForestOverlay", System.StringComparison.Ordinal)) continue;
+                best = p;
+                if (!p.gameObject.scene.IsValid()) break;
+            }
+            if (best == null) Missing.Add(name);
+            return best;
+        }
+
         /// Null when one of them is not here.
         public Material[] Worn(string[] names)
         {

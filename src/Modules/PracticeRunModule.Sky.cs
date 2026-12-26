@@ -95,7 +95,7 @@ namespace ForestOverlay.Modules
                 _worldStage.Show(t, eye);
                 _burnStage.Show(t, eye);
                 _partStage.Show(t, eye);
-                _sceneStage.Show(t, eye);
+                _sceneStage.Show(t, eye, _camOn && _camView == ReplayView.FirstPerson);
                 _bushes.Show(src.Samples, t, ReplayCamera.PositionAt(src.Samples, t));
                 _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
             }
