@@ -96,6 +96,7 @@ namespace ForestOverlay.Game
             public string[] Skins;
             public Renderer Skin, CopySkin;
             public bool Ghost;            // the copy is of a piece not put in yet
+            public FlameAge Flames;       // of what stands for it here
             public Material SkinWas, Worn;
             public string Wears, SlideName;
             public int Slide = -1;
@@ -1268,6 +1269,7 @@ namespace ForestOverlay.Game
             a.Off.Clear();
             a.Dark.Clear();
             a.Shown = float.NaN;
+            a.Flames.Off();
         }
 
         // How it is found, before the first change.
@@ -1372,6 +1374,7 @@ namespace ForestOverlay.Game
             bool was = a.On;
             a.On = false;
             a.Shown = float.NaN;
+            a.Flames.Off();
             Draw(a);
             if (a.Copy != null) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; }
             if (a.Skin != null) a.Skin.sharedMaterial = a.SkinWas;
@@ -1558,9 +1561,26 @@ namespace ForestOverlay.Game
                 }
                 if (a.Copy != null && a.Copy.activeSelf != copy) a.Copy.SetActive(copy);
                 if (copy && a.Kind.Burns != null) BareCopy(a, Broken(a, t, false));
+                // Never the watcher's own thing: its flames are the game's.
+                Burn(a, copy ? a.Copy : live && want && a.By != null ? a.Target : null, t);
                 if (step < 2 || a.Skins == null) return;
                 if (a.Skins[0].EndsWith("[]", StringComparison.Ordinal)) Wear(a, SlideOf(a, step - 2), copy);
                 else if (step - 2 < a.Skins.Length) Wear(a, a.Skins[step - 2], copy);
+            }
+        }
+
+        // After a jump, and in a pause at once: flames and smoke as old as the run's (I-1564).
+        private static void Burn(Actor a, GameObject seen, float t)
+        {
+            if (seen == null || a.Kind.Burns == null || !seen.activeInHierarchy) { a.Flames.Off(); return; }
+            float lit = a.Track.OnFor(t);
+            if (!a.Flames.Wrong(ref lit, Time.deltaTime)) return;
+            ParticleSystem[] all = seen.GetComponentsInChildren<ParticleSystem>(false);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (!all[i].main.playOnAwake) continue;
+                all[i].Simulate(lit, false, true);
+                all[i].Play(false);
             }
         }
 

@@ -258,6 +258,55 @@ namespace ForestOverlay.Tests
             LiesAsInPlainPlay(g);
         }
 
+        // Stands 2.5 m from the bush's middle, walks 0.6 s towards it, stands: the round script's walk (I-1565).
+        // `leapt`: put there from far off 1.5 s before the walk, which the listener still feels.
+        private static List<RunSample> ShortWalk(bool leapt, float acceleration, float top)
+        {
+            List<RunSample> s = new List<RunSample>();
+            float x = 5.5f, v = 0f;
+            for (int i = 0; i <= 1700; i++)
+            {
+                float t = i * 0.01f;
+                v = t > 12f && t <= 12.6f ? System.Math.Min(top, v + acceleration * 0.01f) : System.Math.Max(0f, v - 0.3f);
+                x += v * 0.01f;
+                if (i % 5 == 0) s.Add(new RunSample { T = t, P = X(leapt && t < 10.5f ? -40f : x) });
+            }
+            return s;
+        }
+
+        [Theory]
+        [InlineData(false, 12f, 2.5f)]
+        [InlineData(false, 12f, 4f)]
+        [InlineData(false, 40f, 2.5f)]
+        [InlineData(true, 6f, 4f)]
+        [InlineData(true, 12f, 2.5f)]
+        [InlineData(true, 12f, 4f)]
+        public void AfterAPausedJumpToOneWhoWalkedInShortlyItLiesAsInTheRun(bool leapt, float acceleration, float top)
+        {
+            List<RunSample> s = ShortWalk(leapt, acceleration, top);
+            Game run = new Game(), jumped = new Game();
+            run.Samples.Clear();
+            run.Samples.AddRange(s);
+            jumped.Samples.Clear();
+            jumped.Samples.AddRange(s);
+            run.Play(16.1f);
+            jumped.Play(0.3f);
+            jumped.T = 14.6f;
+            jumped.Pause(0.5f, 0f);
+            jumped.Play(1.5f);
+            Assert.True(run.Angle > 3f, "it lies in the run: " + run.Angle);
+            Assert.InRange(jumped.Angle, run.Angle * 0.75f, run.Angle * 1.3f);
+        }
+
+        [Fact]
+        public void AStepOfLessThanThatIsNoWalk()
+        {
+            List<RunSample> s = new List<RunSample> { new RunSample { T = 0f, P = X(1f) }, new RunSample { T = 1f, P = X(1.2f) }, new RunSample { T = 9f, P = X(1.2f) } };
+            Vector3 way;
+            float speed;
+            Assert.False(BushWalk.CameIn(s, 9f, out way, out speed));
+        }
+
         [Fact]
         public void OneWhoStandsCameInAsTheyRan()
         {

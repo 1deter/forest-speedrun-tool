@@ -22,7 +22,10 @@ namespace ForestOverlay.Data
         public const float Settle = 0.1f;      // the game's seconds it stands unseen
         public const float HoldFor = 2f;       // the game's seconds a bush may still come round it (near views take 0.5 to 1)
         public const float Reach = 1.2f;       // metres: about where the runner came into the bush they stand in
+        public const float Least = 0.3f;       // metres: less is no walk
         public const float LookBack = 60f;     // seconds of the run
+        private const float Trails = 4f;       // seconds: a leap longer ago is out of the listener's speed
+        private const float Frame = 1f / 60f;
         public const float FullSpeed = 8f;     // the game's own: m/s that count as 1
         public const float MostSpeed = 1.5f;
         private const float Stride = 0.1f;
@@ -119,27 +122,47 @@ namespace ForestOverlay.Data
             return Step.Follow;
         }
 
-        /// How the run came to where it is at `t`: which way, and how fast by the game's measure. False = it was always there.
+        /// How the run came to where it is at `t`: which way, and how fast by the game's measure: what the runner's own
+        /// listener said as they came in, or at most since (I-1565: the first step of a short walk alone has hardly
+        /// any speed). False = it was always there.
         public static bool CameIn(IList<RunSample> samples, float t, out Vector3 way, out float speed)
         {
             way = Vector3.zero;
             speed = 0f;
             if (samples == null || samples.Count == 0) return false;
-            Vector3 here = ReplayCamera.PositionAt(samples, t), after = here;
-            float stop = Mathf.Max(samples[0].T, t - LookBack);
-            for (float u = t - Stride; u >= stop; u -= Stride)
+            Vector3 here = ReplayCamera.PositionAt(samples, t), from = here;
+            float stop = Mathf.Max(samples[0].T, t - LookBack), off = 0f, came = t;
+            for (float u = t - Stride; u >= stop && off <= Reach; u -= Stride)
             {
                 Vector3 q = ReplayCamera.PositionAt(samples, u);
                 float far = (here - q).magnitude;
-                if (far > Reach)
-                {
-                    way = (here - q) * (1f / far);
-                    speed = Mathf.Min((after - q).magnitude / Stride / FullSpeed, MostSpeed);
-                    return true;
-                }
-                after = q;
+                if (far <= off) continue;
+                off = far;
+                from = q;
+                came = u;
             }
-            return false;
+            if (off < Least) return false;
+            way = (here - from) * (1f / off);
+            speed = Mathf.Min(Listened(samples, came, t), MostSpeed);
+            return true;
+        }
+
+        // The game's touchBendingPlayerListener along the run's way (IL, tasks/notes/T-2153-answers.md): its speed trails
+        // the runner's, up twice as fast as down, and a leap stays in it for seconds. The most it says from `from` to `to`.
+        private static float Listened(IList<RunSample> samples, float from, float to)
+        {
+            float k = (1f - (float)System.Math.Exp(-20f * Frame)) * 0.75f, speed = 0f, most = 0f;
+            float u = Mathf.Max(samples[0].T, from - Trails);
+            Vector3 was = ReplayCamera.PositionAt(samples, u);
+            while ((u += Frame) <= to)
+            {
+                Vector3 p = ReplayCamera.PositionAt(samples, u);
+                float now = (p - was).magnitude / Frame / FullSpeed;
+                speed += (now - speed) * k * (now < speed ? 0.125f : 0.25f);
+                was = p;
+                if (u >= from && speed > most) most = speed;
+            }
+            return most;
         }
     }
 }
