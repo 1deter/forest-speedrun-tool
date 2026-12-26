@@ -70,10 +70,43 @@ Numbers per bush: degrees of lean (worked out from the model of `BushWalkTests.c
 | Thicket of three, he stands in it | 11.5, 1.6, 9.8 | 11.5, 13.8, 19.6 | 11.6, 1.6, 9.0 | 11.6, 22.7, 22.7 |
 | on out of it, 6 s | the timer at its end, 5.0, for all three | the same | the same | the same |
 
-- **The bush lies to the same side in every play of d58046b87, never upright where the run's lies.** The strength in the replay is 23 to 37 % less than the run's, and in the thicket and the far play the timer is 0.4 to 0.7 s less, so the sway is at another point (1.6 against 13.8 degrees).
+- **The bush lies to the same side in every play of d58046b87, never upright where the run's lies.** The strength in the replay is 23 to 37 % less than the run's, and in the thicket and the far play the timer is 0.4 to 0.7 s less, so the sway is at another point (1.6 against 13.8 degrees). One more play of the first two rows, where he stood 0.4 m inside the edge instead of short of it and the bush hardly leant: 2.1 degrees, 0.071 in the run, 1.2 (0.041) and 0.6 (0.022) in the replay.
 - **No worse than v0.24.519** in the plays both had: there the side was off in the far play, and the far jump left 9.6 of 22.5 degrees.
 - The thicket is the only place in this save with three bushes within 4.5 m (585, -661). Its first bush read timer 5.0, strength 1.149, in both: its sway was over already.
 - A first `far` play is void: he stopped at the trigger's edge and the run's bush was never touched.
 - The script's FAIL for "out of it" is its own mistake (it compares a strength that no longer counts), on both builds.
 - `bushes.jpg` (run left, replay right): the far play is alike in kind; the thicket's two pairs look past the bushes and show nothing of them.
 - Log: 0 `bushes stay upright`, 0 `not as expected`.
+
+**The thicket once more, for its pictures** (`thicket.jpg`, run left, replay right; he stands 1 m from its middle, then looks back at it): the bush before him lies alike in both, and stands again in both 6 s after he left. By numbers, in it: 9.8, 29.0 and 0 degrees in the run, 16.8, 23.9 and 13.4 in the replay (strength 0.992, 1.264 against 0.721, 0.814). The third had not been touched in the run yet; in the replay it keeps a finished sway (timer 5.0) after the jump. None upright that lies in the run.
+
+## T-2608.md 2, the cost by the base (`90 --alone --only cost`): FAIL against "worst under 0.5"
+
+Two runs a start; the table has the first run of each, average / worst ms.
+
+| | v0.24.519, one start | d58046b87, start 1 | d58046b87, start 2 |
+|---|---|---|---|
+| to the base | 0.175 / 0.475 | 0.162 / 0.405 | 0.172 / 0.393 |
+| base, standing | 0.201 / 0.356 | 0.186 / 0.335 | 0.193 / 0.365 |
+| base, walking | 0.206 / 0.354 | 0.190 / 0.327 | 0.249 / **0.784, 9 over** |
+| to the raft | 0.160 / 0.411 | 0.151 / 0.360 | 0.192 / 0.433 |
+| raft, standing | 0.127 / 0.217 | 0.125 / 0.175 | 0.139 / **0.577, 1 over** |
+| taking the oar | 0.148 / 0.353 | 0.145 / 0.317 | 0.143 / 0.293 |
+| rowing | 0.041 / 0.389 | 0.300 / **100.274, 1 over** | 0.042 / 0.315 |
+
+- The averages are those of v0.24.519, but for walking in start 2. Start 2's second run had 3 more slow ones (below).
+- **The 100 ms one** is a memory clean-up that fell into a reading ("a memory clean-up fell in it"); whether the recorder set it off is not known.
+- Start 2's 13 are all "nothing new", nearly all of it `pieces`, 0.50 to 0.78 ms. Start 1 had none of that kind, so it does not come every time. **Not settled whether it is new**: v0.24.519 was played for one start only (by mistake of mine at first, kept as the comparison). No other game ran; what else the PC did is not known.
+
+The lines, whole:
+
+    [Info   :ForestOverlay] Replay buildings: readings over 0.5 ms since the last time asked: 100.274 nothing new, 100.219 of it lists, a memory clean-up fell in it, tick 2060.
+    [Info   :ForestOverlay] Replay buildings: readings over 0.5 ms since the last time asked: 0.513 nothing new, 0.369 of it pieces, tick 727; 0.546 nothing new, 0.541 of it pieces, tick 735; 0.784 nothing new, 0.765 of it pieces, tick 786; 0.564 nothing new, 0.387 of it pieces, tick 791; 0.502 nothing new, 0.461 of it pieces, tick 815; 0.524 nothing new, 0.377 of it pieces, tick 950; 0.655 nothing new, 0.552 of it pieces, tick 984; 0.708 nothing new, 0.682 of it pieces, tick 1003; 0.578 nothing new, 0.398 of it pieces, tick 1015.
+    [Info   :ForestOverlay] Replay buildings: readings over 0.5 ms since the last time asked: 0.577 nothing new, 0.571 of it pieces, tick 1290.
+    [Info   :ForestOverlay] Replay buildings: readings over 0.5 ms since the last time asked: 0.544 nothing new, 0.387 of it pieces, tick 2385.
+    [Info   :ForestOverlay] Replay buildings: readings over 0.5 ms since the last time asked: 0.550 nothing new, 0.460 of it pieces, tick 2476; 0.551 nothing new, 0.404 of it pieces, tick 2482.
+
+## The PC afterwards
+
+v0.24.519's released files, denis's own config and patchers byte-equal to the start; saves as before, my `Slot1` removed after a compare; `runner.txt` lists the live site's line only; window 2560x1664, BorderlessWindowed true; game closed, my locks free, Steam runs. Nothing was sent.
+In every start of rounds 38 and 91 whose log was looked at, one or both of: I-0667's known exception, and a `NullReferenceException` in `FoundationArchitect.CreateStructure` as the start is put back with the script's cabin there; the second was not looked for on v0.24.519.
