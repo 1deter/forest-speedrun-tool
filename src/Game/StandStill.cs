@@ -281,7 +281,7 @@ namespace ForestOverlay.Game
             else
             {
                 late += Owe(_foods, FoodCalls, now) + Owe(_effigies, EffigyCalls, now);
-                PickupKeeper.LooseTimers(Loose);
+                PickupKeeper.LooseTimers(Loose, _began);
                 Owe(Loose, LooseCalls, now);
                 Loose.Clear();
                 LateCalls.Call[] waited = Calls.End();

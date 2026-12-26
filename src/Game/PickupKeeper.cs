@@ -855,13 +855,22 @@ namespace ForestOverlay.Game
             catch (Exception) { return true; }
         }
 
-        /// Every timer that DestroyMePrefix may put off, for the end of a replay.
-        public static void LooseTimers(List<MonoBehaviour> into)
+        /// Every timer that DestroyMePrefix may put off, at the end of a replay that began at `from`: that time counts for none of them.
+        public static void LooseTimers(List<MonoBehaviour> into, float from)
         {
             into.Clear();
             for (int i = 0; i < HungTimers.Count; i++) if (HungTimers[i] != null) into.Add(HungTimers[i]);
             foreach (KeyValuePair<int, TimerStart> kv in TimerStarts)
                 if (kv.Value.Comp != null && (float)_destroyDistance.GetValue(kv.Value.Comp) > 0f && LoosePickup(kv.Value.Comp) != null) into.Add(kv.Value.Comp);
+            // Their ages too: a capture writes them down.
+            for (int i = 0; i < into.Count; i++)
+            {
+                TimerStart s;
+                int id = into[i].GetInstanceID();
+                if (!TimerStarts.TryGetValue(id, out s)) continue;
+                s.At += Time.time - Mathf.Max(from, s.At);
+                TimerStarts[id] = s;
+            }
         }
 
         /// After a Quick load: each loose pickup that hangs under something has its whole minute
@@ -908,7 +917,7 @@ namespace ForestOverlay.Game
             if (_destroyAfterType == null || _useUnscaled == null) return;
             MonoBehaviour mb = r.GetComponent(_destroyAfterType) as MonoBehaviour;
             if (mb == null || (bool)_useUnscaled.GetValue(mb)) return;
-            if (!mb.IsInvoking(DestroyMe)) { p.Timer = DroppedPoses.TimerKind.Stopped; return; }
+            if (!StandStill.ToCome(mb, DestroyMe)) { p.Timer = DroppedPoses.TimerKind.Stopped; return; }
             TimerStart s;
             if (!TimerStarts.TryGetValue(mb.GetInstanceID(), out s)) return;
             p.Timer = DroppedPoses.TimerKind.Running;

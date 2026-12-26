@@ -122,14 +122,14 @@ namespace ForestOverlay.Tests
         }
 
         // A dropped stick's timer (T-2606): its first look `first`, then every ten seconds, with one replay from 100 to 200.
-        // As StandStill.PutOff and End do it. Returns when the game's own looks are let through, up to 300.
+        // As StandStill.PutOff and End do it. Returns when the game's own looks are let through, up to 350.
         private static List<float> Looks(float first)
         {
             LateCalls late = new LateCalls();
             object stick = new object();
             List<float> done = new List<float>();
             float next = first, again;   // -1 = the repeats are off
-            for (float t = 90f; t <= 300f; t++)
+            for (float t = 90f; t <= 350f; t++)
             {
                 if (t == 100f) late.Begin(t);
                 if (t == 200f)
@@ -151,15 +151,14 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(new[] { 204f, 214f }, Looks(104f).GetRange(0, 2));     // came at the beginning of the replay
             Assert.Equal(new[] { 255f, 265f }, Looks(155f).GetRange(0, 2));     // had 55 s left
-            Assert.Equal(new[] { 293f }, Looks(293f - 100f));
+            Assert.Equal(new[] { 299f, 309f }, Looks(199f).GetRange(0, 2));
             Assert.Equal(new[] { 95f, 205f, 215f }, Looks(95f).GetRange(0, 3)); // had looked before it
         }
 
         [Fact]
         public void ARepeatedCallStillToComeIsSetLater()
         {
-            Assert.Empty(Looks(230f));                                          // 130 s left at the beginning: 330
-            Assert.Equal(new[] { 299f }, Looks(199f));
+            Assert.Equal(new[] { 330f, 340f, 350f }, Looks(230f));              // 130 s left at the beginning
         }
 
         [Fact]
