@@ -13,7 +13,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class BushWalk
     {
-        public enum Step { Follow, Keep, Leave, Stand, Enter }
+        public enum Step { Follow, Keep, Leave, Stand, Enter, GoOn }
 
         public const float JumpFar = 3f;       // metres in one frame: no walk
         public const float JumpLong = 0.9f;    // seconds of the run in one frame (the Forward key: 1)
@@ -119,10 +119,12 @@ namespace ForestOverlay.Data
                 _holdTo = now + HoldFor;
                 return Step.Enter;
             }
-            // The listener's speed falls to nothing in a pause and grows slowly: the next bush is not to feel it.
-            if (_stood) _holdTo = now + HoldFor;
+            // The listener's speed falls to nothing in a pause and grows slowly: neither the next bush nor the time of
+            // one that still sways is to feel it.
+            if (!_stood) return Step.Follow;
+            _holdTo = now + HoldFor;
             _stood = false;
-            return Step.Follow;
+            return Step.GoOn;
         }
 
         /// How the run came into a bush it stands in at `t`, by the game's measure: which way and how fast its own listener
@@ -135,7 +137,12 @@ namespace ForestOverlay.Data
             if (samples == null || samples.Count == 0 || !Within(ReplayCamera.PositionAt(samples, t), middle, reach)) return false;
             float stop = Mathf.Max(samples[0].T, t - LookBack), came = t;
             while (came >= stop && Within(ReplayCamera.PositionAt(samples, came), middle, reach)) came -= Stride;
-            if (came < stop) return false;
+            if (came < stop)
+            {
+                // Less than a stride into the run it may still have been outside.
+                came = stop;
+                if (Within(ReplayCamera.PositionAt(samples, came), middle, reach)) return false;
+            }
             // It was outside at `came`. The listener is followed from earlier on; an earlier visit is not this one.
             Listener l = new Listener(samples, came);
             bool inside = false;
@@ -188,7 +195,7 @@ namespace ForestOverlay.Data
             {
                 _samples = samples;
                 T = Mathf.Max(samples[0].T, from - Trails);
-                _i = ReplayCamera.SampleIndex(samples, T);
+                _i = Mathf.Min(ReplayCamera.SampleIndex(samples, T), samples.Count - 1);
                 At = ReplayCamera.PositionAt(samples, T);
                 Way = Vector3.zero;
                 Speed = 0f;

@@ -114,6 +114,9 @@ namespace ForestOverlay.Game
                     _listener.enabled = true;
                     Settle();
                     break;
+                case BushWalk.Step.GoOn:
+                    _setSpeed(_listener, BushWalk.Listened(samples, t));
+                    break;
                 case BushWalk.Step.Enter:
                     // How it walks now; how it came into a bush is lent for that bush (BeforeStep).
                     _setSpeed(_listener, BushWalk.Listened(samples, t));

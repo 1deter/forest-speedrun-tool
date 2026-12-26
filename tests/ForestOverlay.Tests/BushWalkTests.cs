@@ -147,6 +147,7 @@ namespace ForestOverlay.Tests
                     case BushWalk.Step.Keep: break;
                     case BushWalk.Step.Leave: _listens = false; _at = -5000f; break;
                     case BushWalk.Step.Stand: _body = false; _listens = true; _at = p.x; if (Told && _left) _timer = Lasts; break;
+                    case BushWalk.Step.GoOn: _at = p.x; Speed = BushWalk.Listened(Samples, T); break;
                     case BushWalk.Step.Enter: _body = true; _at = p.x; Speed = BushWalk.Listened(Samples, T); break;
                     default: _at = p.x; break;
                 }
@@ -351,26 +352,48 @@ namespace ForestOverlay.Tests
         [InlineData(240f, true)]
         public void PausedAnywhereShortlyBeforeTheBushItBendsAsInTheRun(float fps, bool uneven)
         {
-            foreach (float speed in new[] { 2.5f, 4f, 8f })
+            foreach (float speed in new[] { 2.5f, 6f, 8f })
             {
-                List<RunSample> s = new Path(-4f).Wait(5f).Walk(12f, speed).Wait(8f).S;
-                float edge = 5f + 10.5f / speed;
-                Game run = new Game { Fps = fps, Uneven = uneven, Player = true };
-                run.Samples.Clear();
-                run.Samples.AddRange(s);
-                run.Play(edge + 4f);
-                for (float before = 0.01f; before < 0.6f; before += 0.013f)
+                foreach (float into in new[] { 0.3f, 0.6f, 1.5f })
                 {
-                    Game g = new Game { Fps = fps, Uneven = uneven };
-                    g.Samples.Clear();
-                    g.Samples.AddRange(s);
-                    g.Play(edge - before);
-                    g.Pause(1f, 0f);
-                    g.Play(4f + before);
-                    Assert.Equal(1, g.Entries);
-                    Assert.True(g.Angle > run.Angle * 0.7f && g.Angle < run.Angle * 1.3f, speed + " m/s, paused " + before + " s before: " + g.Angle + ", the run " + run.Angle);
+                    List<RunSample> s = new Path(-4f).Wait(5f).Walk(10.5f + into, speed).Wait(8f).S;
+                    float edge = 5f + 10.5f / speed;
+                    Game run = new Game { Fps = fps, Uneven = uneven, Player = true };
+                    run.Samples.Clear();
+                    run.Samples.AddRange(s);
+                    run.Play(edge + 4f);
+                    // From well before it comes in to well after.
+                    for (float before = -1f; before < 0.6f; before += 0.043f)
+                    {
+                        Game g = new Game { Fps = fps, Uneven = uneven };
+                        g.Samples.Clear();
+                        g.Samples.AddRange(s);
+                        g.Play(edge - before);
+                        g.Pause(1f, 0f);
+                        g.Play(4f + before);
+                        Assert.Equal(1, g.Entries);
+                        float off = System.Math.Max(0.6f, run.Angle * 0.12f);
+                        Assert.True(System.Math.Abs(g.Angle - run.Angle) <= off, speed + " m/s, " + into + " m in, paused " + before + " s before: " + g.Angle + ", the run " + run.Angle);
+                    }
                 }
             }
+        }
+
+        [Fact]
+        public void ARunThatBeginsJustOutsideTheBushCameInToo()
+        {
+            List<RunSample> s = new Path(6.3f).Wait(0.05f).Walk(1f, 5f).Wait(3f).S;    // the edge is at 6.5
+            Vector3 way;
+            float force, swayed;
+            Assert.True(BushWalk.CameIn(s, 2f, X(8f), 1.5f, out way, out force, out swayed));
+            Assert.Equal(1f, way.x, 2);
+            Assert.False(BushWalk.CameIn(new Path(6.7f).Wait(0.05f).Walk(1f, 5f).Wait(3f).S, 2f, X(8f), 1.5f, out way, out force, out swayed));
+        }
+
+        [Fact]
+        public void PastTheRunsEndTheListenerStands()
+        {
+            Assert.Equal(0f, BushWalk.Listened(new Path(0f).Walk(8f, 4f).S, 30f), 3);
         }
 
         // Out of it and back within seconds: the last time counts, and its side.
