@@ -13,3 +13,12 @@ Dev build of 847034e4d (reads v0.24.518), game copy 2, slot 5. Every `look` pict
 - **39, 4r:** 4ra, 4rc, 4rd, 4re right: neither his own water nor its clock moves while a replay is watched, nor by RESTART out of one. The run's own picture shows no rain that can be made out either, so 4rb proves little. 4rf FAIL was a script fault, mended: RESTART waits for the first move with the game's time stopped (timeScale 0 in the log), so nothing could fill.
 - **37, 2 not read, script fault, mended:** the fire stood 6 m from its plot, the step looked 5 m round it. The church again does not stand.
 - **40, 3r not read, script fault, mended:** after the revive the clock stands at 0 without the wait for the first move, and starts with the next step; the script only stepped when the wait was on. The revive itself: 0.0 m from the spot, in the cave.
+
+## Second plays
+- **40, 3r: all right with the mended script:** revived 0.0 m from the spot, the replay in Cave 5 all the time, no `taken from its path`. T-2297 has the evidence; of it only item 6 with a first death inside the run is left, by hand.
+- **39, 4r: all right:** the collector fills again in his own rain after RESTART out of the wet replay; streaks of rain against the sky in the run's and the replay's picture at full size. T-2150 confirmed.
+- **37, 2, with the fire found:**
+  - 2c FAIL: in the replay the fire's unlit stick (`StickHeld`) lies under the burning one, filed.
+  - 2d, seen: the fire's glow is there, its flames and smoke are not, though their renderers are (`P_FireMain`, `Smoke` in replay-lit.txt): I-1564 again, here too right after a paused jump. A grey stone at the lower left of the run's picture is not in the replay, filed with 31's two pale things.
+  - 2b not read, script fault, mended (the reply's number stands behind a quote mark, so rounds 27, 31, 36 never read theirs by it either). By the game's log: WATCH's longest frame 535 ms with buildings off, 486 ms with them on, another game running beside it: both over 300, the buildings add nothing.
+  - T-1588 stays open.

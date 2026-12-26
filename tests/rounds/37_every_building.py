@@ -86,7 +86,7 @@ def big(r):
     if not files:
         return r.stop("the run's file is not on disk")
     to = r.folder / "sizes.txt"
-    g.run('call %s.Sizes "%s" "%s"' % (PC, files[-1], to))
+    g.run('call %s Sizes "%s" "%s"' % (PC, files[-1], to))
     print("the run's file: %.0f KB; what it is made of:\n%s" % (files[-1].stat().st_size / 1024, to.read_text(encoding="utf-8") if to.exists() else "not said"))
     r.read("the parts of the file%s are told, by BuildProbe Sizes (log.txt has the table; the whole test's file was 1287 KB)" % "".join(" (without the %s)" % k for k in out["wrong"]), "3 lines or more",
            len(to.read_text(encoding="utf-8").splitlines()) if to.exists() else None, lambda v: v >= 3)
