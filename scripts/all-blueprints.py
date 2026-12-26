@@ -101,7 +101,8 @@ def things(text):
         if len(f) != 17:
             continue
         v = [float(x) for x in f[4:14]]
-        out.append(Thing(f[0], f[1], int(f[2]), f[3], tuple(v[:3]), tuple(v[3:7]), tuple(v[7:10]), int(f[14]), f[15], f[16]))
+        # a replay's particles are copies of the game's own (SceneStage.MakeFoam): the same thing under a copy's name
+        out.append(Thing(f[0], f[1].replace("(Clone)", "") if f[0] == "particles" else f[1], int(f[2]), f[3], tuple(v[:3]), tuple(v[3:7]), tuple(v[7:10]), int(f[14]), f[15], f[16]))
     return out
 
 

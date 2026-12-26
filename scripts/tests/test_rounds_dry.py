@@ -371,6 +371,16 @@ class Buildings(unittest.TestCase):
         self.assertIsNone(self.same("", ground), "nothing written in the run")
         self.assertIsNone(self.same(ground, ""))
 
+    def test_a_raft_s_foam(self):
+        """The run's is the game's own, the replay's a copy of it (T-2519)."""
+        raft = thing(0, "RaftBuilt(Clone)")
+        own = raft.replace(raft.split("|")[1], "RaftFoamFX").replace(raft.split("|")[0] + "|", "particles|", 1)
+        copy = own.replace("RaftFoamFX", "RaftFoamFX(Clone)")
+        self.assertNotEqual(own, copy)
+        self.assertIs(self.same(raft + own, raft + copy), True)
+        self.assertIs(self.same(raft + own, raft), False, "no foam in the replay")
+        self.assertIs(self.same(raft, raft + copy), False, "foam the run had not")
+
     def test_a_run_that_did_nothing(self):
         (self.folder / "run-a.txt").write_text(thing(0), encoding="utf-8")
         (self.folder / "run-b.txt").write_text(thing(0), encoding="utf-8")
