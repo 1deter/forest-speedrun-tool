@@ -371,6 +371,16 @@ class Buildings(unittest.TestCase):
         self.assertIsNone(self.same("", ground), "nothing written in the run")
         self.assertIsNone(self.same(ground, ""))
 
+    def test_a_raft_s_foam(self):
+        """The run's is the game's own, the replay's a copy of it (T-2519)."""
+        raft = thing(0, "RaftBuilt(Clone)")
+        own = raft.replace(raft.split("|")[1], "RaftFoamFX").replace(raft.split("|")[0] + "|", "particles|", 1)
+        copy = own.replace("RaftFoamFX", "RaftFoamFX(Clone)")
+        self.assertNotEqual(own, copy)
+        self.assertIs(self.same(raft + own, raft + copy), True)
+        self.assertIs(self.same(raft + own, raft), False, "no foam in the replay")
+        self.assertIs(self.same(raft, raft + copy), False, "foam the run had not")
+
     def test_a_run_that_did_nothing(self):
         (self.folder / "run-a.txt").write_text(thing(0), encoding="utf-8")
         (self.folder / "run-b.txt").write_text(thing(0), encoding="utf-8")
@@ -391,6 +401,38 @@ class Buildings(unittest.TestCase):
         self.assertTrue(self.b.came([], self.b.ALL.things(thing(0, "Ghost_LogCabin(Clone)")), ghost=True))
         self.assertFalse(self.b.came([], self.b.ALL.things(thing(0, "Ghost_LogCabin(Clone)"))))
         self.assertTrue(self.b.came(self.b.ALL.things(thing(0)), self.b.ALL.things(thing(0) + thing(1))))
+
+    def hung(self, ahead, follows=True):
+        """Where he stands after brought(r, 0, 0) with a blueprint that hangs `ahead` metres north of him."""
+        me = [0.0, -4.0]
+
+        def run(*lines, **how):
+            out = []
+            for l in lines:
+                if " Stand " in l:
+                    me[:] = [float(v) for v in re.search(r"Stand (\S+) (\S+)", l).groups()]
+                z = me[1] + ahead if follows else ahead
+                out.append(mock.Mock(error=None, lines=["x = (%.1f, 95.0, %.1f)  (Vector3)" % (me[0], z)]))
+            return out
+        r = mock.Mock(g=mock.Mock(run=run), shared=lambda name: mock.Mock(PLACE=re.compile(r"\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)")))
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.b.brought(r, 0, 0)
+        return me
+
+    def test_a_blueprint_that_hangs_elsewhere(self):
+        self.assertEqual(self.hung(6), [0, -4], "2 m off is near enough")
+        self.assertEqual(self.hung(18), [0, -18])
+        self.assertEqual(self.hung(18, follows=False), [0, -4], "it does not come with him: back where he stood")
+
+    def test_a_card_that_was_never_on(self):
+        for answers, want in (([False, False, True, True], True), ([False] * 9, None), ([True] * 9, None), ([None] * 9, None)):
+            left = list(answers)
+            self.b.shows, out = (lambda r, card: left.pop(0)), {}
+            self.lines.clear()
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.b.up_to((0, 0), "x", "near")(mock.Mock(shared=lambda name: mock.Mock(tilt=lambda pitch: ())), out)
+                self.b.told(self.r, out, ("near",), "a card")
+            self.assertEqual(self.lines, [want], answers)
 
 
 if __name__ == "__main__":

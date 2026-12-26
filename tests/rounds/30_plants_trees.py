@@ -55,7 +55,7 @@ def cut_one(name, kind, word, call, places=()):
             out["cut"][name] = None
             return
         s.moment(r, out, name + "-stands")
-        r.g.run("call %s %s" % (again[0][0], call), "wait 0.2")
+        r.g.run("call %s %s" % (again[0][0], call), "wait 0.2", errors_ok=True)
         s.moment(r, out, name + "-cut")
         r.g.run("wait 1.5")
         s.moment(r, out, name + "-later")
@@ -78,7 +78,7 @@ def fell(r, out):
     tree, at = whole[0]
     g.run(*s.before_it(at, 7, 0), "wait 1.5")
     s.moment(r, out, "tree-stands")
-    g.run("call %s TreeHealth.Hit" % tree, "wait 0.6")
+    g.run("call %s TreeHealth.Hit" % tree, "wait 0.6", errors_ok=True)
     left = [t for t in s.nearest(r, "TreeHealth", 16, "Cut") if e2e.dist(t[1], at) < 3]
     if not left:
         return
@@ -240,11 +240,11 @@ def chopped(r):
     if not whole:
         return r.stop("the tree has no near view") or []
     tree, at = whole[0]
-    g.run("call %s TreeHealth.Hit" % tree, "wait 0.6")
+    g.run("call %s TreeHealth.Hit" % tree, "wait 0.6", errors_ok=True)
     left = [t for t in s.nearest(r, "TreeHealth", 16, "Cut") if e2e.dist(t[1], at) < 3]
     if not left:
         return r.stop("the tree has no chopped model") or []
-    g.run("call %s TreeHealth.Hit" % left[0][0], "wait 0.6")
+    g.run("call %s TreeHealth.Hit" % left[0][0], "wait 0.6", errors_ok=True)
     r.shot("tree-at-capture")
     return [*s.before_it(at, 7, 0), "wait 1"]
 

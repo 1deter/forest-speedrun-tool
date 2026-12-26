@@ -156,14 +156,14 @@ def settings(r):
     l.answers(r, ("set timer backdrop 63", "TIMER BACKDROP 40% > 63%"))
     s = l.shows(r, "set timer backdrop 163")
     r.read("`set timer backdrop 163`: wrong words, may it run, why", "1 or more, False, 0 to 100", [int(s["faults"] or 0), s["runs"], s["hint"]], lambda v: v[0] > 0 and v[1] == "False" and "0 to 100" in v[2])
-    r.option("edit.timer.clock", 0)
-    offered = l.listed(r, "set timer clock ")
+    r.option("edit.timer.decimals", 0)
+    offered = l.listed(r, "set timer decimals ")
     now = [t for t, info in offered if info == "NOW"]
     other = next((t for t, info in offered if info != "NOW"), "")
-    r.read("`set timer clock `: choices, those marked NOW", "2 or more, one", [len(offered), now], lambda v: v[0] > 1 and len(v[1]) == 1)
+    r.read("`set timer decimals `: choices, those marked NOW", "2 or more, one", [len(offered), now], lambda v: v[0] > 1 and len(v[1]) == 1)
     if len(now) == 1 and other:
-        l.answers(r, ("set timer clock " + other, "%s > %s" % (now[0], other)))
-        back = [t for t, info in l.listed(r, "set timer clock ") if info == "NOW"]
+        l.answers(r, ("set timer decimals " + other, "%s > %s" % (now[0], other)))
+        back = [t for t, info in l.listed(r, "set timer decimals ") if info == "NOW"]
         r.read("the list after it: the choice marked NOW", other, back, lambda v: v == [other])
 
 

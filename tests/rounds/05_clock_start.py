@@ -103,9 +103,14 @@ def waits_with_state(r, f, sid, at, what, room=0.5):
            lambda v: v[0] <= f.LEVEL and v[1] <= room and v[2] == 0)
 
 
-def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None, start="event first-input"):
+def ends(text):
+    """The spot's end box 6 m wide, not 60: the rounds build and fight south of it, a runner standing there must not finish."""
+    return text.replace(" 3 60 60", " 3 60 6")
+
+
+def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None, start="event first-input", narrow=False):
     """A spot that starts on the first input, with a start state captured there. `prepare(r)`: just before the capture;
-    `health`: what he must still have right after it; start="manual": no wait after RESTART."""
+    `health`: what he must still have right after it; start="manual": no wait after RESTART; `narrow`: as in ends()."""
     f, g = first(r), r.g
     x, y, z = at
     if f.holding(g):
@@ -142,7 +147,8 @@ def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, abo
     to = e2e.CONFIG / "savestates" / "segments" / (sid + ".fosave")
     to.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, to)
-    e2e.segments(r.context(), f.spot(sid, x, y + above, z, start=start, more="restore  = load" if load else ""))
+    text = f.spot(sid, x, y + above, z, start=start, more="restore  = load" if load else "")
+    e2e.segments(r.context(), ends(text) if narrow else text)
 
 
 # --- step 4: attackers in the wait, lighter and axe after a Full load -------------------------------

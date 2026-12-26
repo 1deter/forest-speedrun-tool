@@ -95,7 +95,7 @@ def lab(r):
     if g.get(ME, "IsInEndgame") != "True":
         return r.stop("the test save does not stand in the endgame: this step needs such a save")
     at = here(r)
-    lib(r).clock(r).make_state(r, LAB, at, hands=True)
+    lib(r).clock(r).make_state(r, LAB, at, hands=True, narrow=True)
     left = devices(r, LAB, IN_LAB, 60, "the lab", state={"hands": True}, at=at)
     if left:
         r.by_hand("in the lab within 60 m of the save's place there is none of: %s. Move each once in a run, WATCH: at its moment" % ", ".join(row[0] for row in left))
@@ -117,7 +117,7 @@ def scene(r):
     if g.get(ME, "IsInEndgame") != "True":
         return r.stop("the test save does not stand in the endgame: this step needs such a save")
     at = here(r)
-    lib(r).clock(r).make_state(r, SCENE, at, hands=True)
+    lib(r).clock(r).make_state(r, SCENE, at, hands=True, narrow=True)
 
     def goodbye(r, out):
         m = re.search(r"(#-?\d+)", "\n".join(g.run("type PlayerGoodbyeTimmyAction all", errors_ok=True)[0].lines))
@@ -218,7 +218,7 @@ def dies_in_cave(r):
     lib(r).calm(r)
     r.set("deaths", "_choiceCfg.Value", "GameDeath")
     at = in_cave5(r)
-    lib(r).clock(r).make_state(r, DIES, at, hands=True)
+    lib(r).clock(r).make_state(r, DIES, at, hands=True, narrow=True)
     out = side(r).film(r, DIES, [(1.5, None, "cave-5"), (3, killed, "cave-2"), (0, ("wait 2",), "cave-2-later")], state={"hands": True}, at=at)
     shown(r, DIES, out, ("cave-5", "cave-2", "cave-2-later"), "Cave 5 before the death, Cave 2 from the wake-up on; no trees, no black ground")
 
@@ -231,7 +231,7 @@ def begins_in_2(r):
     killed(r, {})
     r.g.run("tp %.2f %.2f %.2f 37.8" % IN_CAVE2, "wait 1")
     at = here(r)
-    lib(r).clock(r).make_state(r, HANG, at, hands=True)
+    lib(r).clock(r).make_state(r, HANG, at, hands=True, narrow=True)
     out = side(r).film(r, HANG, [(1.5, None, "begins"), (3, walk_out_of_2, None), (0, ("wait 1",), "surface")], state={"hands": True}, at=at)
     shown(r, HANG, out, ("begins", "at-the-door", "outside", "surface"), "in Cave 2 from its first picture on, the surface after the door", captured=False)
     r.by_hand("a run that begins in Cave 2 on a save with no death yet and holds the first death: WATCH: in Cave 2 from its start on (this step's own state holds a death already)")
@@ -261,7 +261,7 @@ def revived(r):
     lib(r).calm(r)
     r.set("deaths", "_choiceCfg.Value", "ReviveAtSpot")
     at = in_cave5(r)
-    lib(r).clock(r).make_state(r, REVIVE, at, hands=True)
+    lib(r).clock(r).make_state(r, REVIVE, at, hands=True, narrow=True)
 
     def dies(r, out):
         r.cheats(GodMode=False, NoEnemies=True)
