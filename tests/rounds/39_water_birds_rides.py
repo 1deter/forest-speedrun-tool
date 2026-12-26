@@ -259,8 +259,8 @@ def rain(r):
     dries = s.number(g.run("get %s RainCollector._waterDryOutPerDay" % found[0][0], errors_ok=True)[0]) if found else None
     # It dries by that much a day from its own last stamp on, and nothing rained outside the replay.
     least = a[0] - dries * max(0, end - a[1]) if a and None not in (dries, end) else None
-    r.read("its water before, after; its clock, the game's", "no more water, %s at the least by its drying; its clock not past the game's" % ("%.3f" % least if least is not None else "not told"),
-           [a[0], after[0], after[1], end] if after and least is not None else None, lambda v: least - 0.002 <= v[1] <= v[0] and v[2] <= v[3] + 0.001)
+    r.read("its water before, after; its clock, the game's", "no more water, %s at the least by its drying; its clock not put back and not past the game's" % ("%.3f" % least if least is not None else "not told"),
+           [a[0], after[0], after[1], end] if after and least is not None else None, lambda v: least - 0.002 <= v[1] <= v[0] and a[1] - 0.001 <= v[2] <= v[3] + 0.001)
     if not after:
         return r.stop("no collector's water is told after RESTART: is it still there?")
     g.run("release all", "tab close")
@@ -269,14 +269,15 @@ def rain(r):
         pours()
         for _ in range(12):
             g.run("wait 5")
-            full = (water() or [0])[0] > after[0]
+            filled = water()
+            full = filled is not None and filled[0] > after[0]
             if full:
                 break
         if full:
             break
         print("not filling: water", water(), "raining", g.get(WEATHER.split(" ")[0], WEATHER.split(" ")[1] + ".Raining"), "held", g.get("static:ForestOverlay.Game.HeldSteps", "Held"))
     raining = g.get(WEATHER.split(" ")[0], WEATHER.split(" ")[1] + ".Raining")
-    r.read("in his own rain after that: does it fill again, does it rain, is it held as under a replay", "True, True, False", [str(full), raining, g.get("static:ForestOverlay.Game.HeldSteps", "Held")] if raining == "True" else None,
+    r.read("in his own rain after that: does it fill again, does it rain, is it held as under a replay", "True, True, False", [str(full), raining, g.get("static:ForestOverlay.Game.HeldSteps", "Held")] if raining == "True" and filled else None,
            lambda v: v == ["True", "True", "False"])
 
 
