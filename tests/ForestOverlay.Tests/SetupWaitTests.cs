@@ -111,6 +111,19 @@ namespace ForestOverlay.Tests
             Assert.Empty(open);
         }
 
+        private IEnumerator CaveHeldOpen() { yield return new object(); while (true) yield return null; }
+
+        [Fact]
+        public void AfterItsCaveWait_ItIsWaitedForWhileItSendsThemAway()
+        {
+            SetupWait w = new SetupWait(CaveHeldOpen(), delegate { return _time; }, delegate { return _frame; });
+            w.MoveNext();
+            Assert.True(Frame(w, 3.1f));   // the wait is over: from here on they go
+            Assert.False(w.Through);
+            Assert.True(Frame(w, 1.6f));
+            Assert.True(w.Through);
+        }
+
         [Fact]
         public void OneWhoseSceneIsGoneIsNotWaitedFor()
         {
