@@ -742,7 +742,7 @@ namespace ForestOverlay.Modules
                 // Before the capture force-unloads streaming: what is loaded as
                 // the player sees it.
                 case 10: p.Areas = AreaReport.Describe(); break;
-                case 11: _enemies.Capture(p.Enemies, p.Families, p.InCave, out p.EnemyNote); break;
+                case 11: _enemies.Capture(p.Enemies, p.Families, out p.EnemyNote); break;
                 case 12: _panels.Snapshot(p.Panels); break;
                 case 13:
                 {

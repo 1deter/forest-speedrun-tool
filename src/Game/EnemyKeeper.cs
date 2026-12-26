@@ -298,8 +298,7 @@ namespace ForestOverlay.Game
         // Capture
 
         /// Members (EnemyRecord) and their families (FamilyRecord).
-        /// `inCave`: with the cave families that came and have nobody left, so that the dead stay dead.
-        public void Capture(List<string> members, List<string> families, bool inCave, out string note)
+        public void Capture(List<string> members, List<string> families, out string note)
         {
             note = "";
             if (!Bind()) { note = "enemies: not bound (" + Status + ")"; return; }
@@ -329,17 +328,6 @@ namespace ForestOverlay.Game
                     members.Add(r.Encode());
                 }
                 note = live.Count + " cannibal(s) in " + index.Count + " famil" + (index.Count == 1 ? "y" : "ies");
-                if (!inCave) return;
-                int gone = 0;
-                IList caves = _alreadySpawned != null ? CaveSpawners(ctrl) : null;
-                for (int i = 0; caves != null && i < caves.Count; i++)
-                {
-                    MonoBehaviour sm = SpawnerOf(caves[i]);
-                    if (sm == null || index.ContainsKey(sm) || !(bool)_alreadySpawned.GetValue(sm) || AnyMember(sm)) continue;
-                    families.Add(RecordFamily(ctrl, sm, index.Count + gone).Encode());
-                    gone++;
-                }
-                if (gone > 0) note += ", " + gone + " cave famil" + (gone == 1 ? "y" : "ies") + " with nobody left";
             }
             catch (Exception ex) { note = "enemies: capture failed (" + ex.Message + ")"; }
         }
@@ -733,8 +721,6 @@ namespace ForestOverlay.Game
                 // anew, the old members despawned first.
                 List<EnemyRecord> want = new List<EnemyRecord>();
                 for (int k = 0; k < all.Count; k++) if (all[k].Family == f.Index) want.Add(all[k]);
-                // Nobody left at the capture: it has come, the game must not send it again.
-                if (want.Count == 0 && _alreadySpawned != null) _alreadySpawned.SetValue(sm, true);
                 if (!HasMembers(sm, want) && sm.gameObject.activeInHierarchy)
                 {
                     DespawnMembers(ctrl, sm);
@@ -761,7 +747,8 @@ namespace ForestOverlay.Game
         }
 
         /// The game's setup has just sent every cannibal away: a cave family it had spawned before counts as
-        /// spawned all the same, and would never come again in this world. The ones without a live member may.
+        /// spawned all the same, and would never come again in this world. The ones without a live member may; babies
+        /// the setup left behind go first, their family brings them again.
         public int LetCavesSpawnAgain()
         {
             int n = 0;
@@ -769,10 +756,12 @@ namespace ForestOverlay.Game
             {
                 MonoBehaviour ctrl = Bind() ? Controller() : null;
                 IList list = ctrl != null && _alreadySpawned != null ? CaveSpawners(ctrl) : null;
+                IList babies = _babies != null && ctrl != null ? _babies.GetValue(ctrl) as IList : null;
                 for (int i = 0; list != null && i < list.Count; i++)
                 {
                     MonoBehaviour sm = SpawnerOf(list[i]);
-                    if (sm == null || !(bool)_alreadySpawned.GetValue(sm) || AnyMember(sm)) continue;
+                    if (sm == null || !(bool)_alreadySpawned.GetValue(sm) || AnyGrownMember(sm, babies)) continue;
+                    DespawnMembers(ctrl, sm);
                     _alreadySpawned.SetValue(sm, false);
                     n++;
                 }
@@ -787,15 +776,25 @@ namespace ForestOverlay.Game
             return g != null ? g.GetComponent(_spawnType) as MonoBehaviour : null;
         }
 
-        private bool AnyMember(MonoBehaviour sm)
+        private bool AnyGrownMember(MonoBehaviour sm, IList babies)
         {
             IList list = _members.GetValue(sm) as IList;
             for (int i = 0; list != null && i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go != null && go.activeInHierarchy) return true;
+                if (IsMember(go, sm) && (babies == null || !babies.Contains(go))) return true;
             }
             return false;
+        }
+
+        /// A live member of this spawner. Its list keeps the ones the game sent away, and the pool hands the
+        /// same objects to other families.
+        private bool IsMember(GameObject go, MonoBehaviour sm)
+        {
+            if (go == null || !go.activeInHierarchy) return false;
+            Component setup = go.GetComponent(_typeSetup);
+            UnityEngine.Object own = setup != null ? _spawner.GetValue(setup) as UnityEngine.Object : null;
+            return own == null || own == sm;
         }
 
         /// The game may still be switching the cave spawners on, one a physics step (after InACave). Its
@@ -941,7 +940,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go == null || !go.activeInHierarchy) continue;
+                if (!IsMember(go, sm)) continue;
                 Cannibal c = Read(go);
                 if (c.Setup == null) continue;
                 EnemyRecord.Live k;
@@ -964,7 +963,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go != null && go.activeInHierarchy) live.Add(go);
+                if (IsMember(go, sm)) live.Add(go);
             }
             for (int i = 0; i < live.Count; i++)
                 ctrl.StartCoroutine((IEnumerator)_despawnGo.Invoke(ctrl, new object[] { live[i] }));
@@ -1047,7 +1046,7 @@ namespace ForestOverlay.Game
                     for (int i = 0; i < list.Count; i++)
                     {
                         GameObject go = list[i] as GameObject;
-                        if (go == null || !go.activeInHierarchy) continue;
+                        if (!IsMember(go, kv.Value)) continue;
                         Cannibal c = Read(go);
                         if (c.Setup == null) continue;
                         have.Add(c);
@@ -1199,7 +1198,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < list.Count; i++)
                 {
                     GameObject go = list[i] as GameObject;
-                    if (go == null || !go.activeInHierarchy) continue;
+                    if (!IsMember(go, kv.Value)) continue;
                     Cannibal c = Read(go);
                     if (c.Setup == null) continue;
                     EnemyRecord.Live k;
@@ -1259,7 +1258,7 @@ namespace ForestOverlay.Game
         /// within 130 m; start its members now, and mark it spawned so
         /// checkSpawn never repeats it. A spawner that is off stays off: the game's loops that switch the cave
         /// on (updateSpawns, updateCaveSpawns) take the nearest first and stand still for good at one that is
-        /// on already, so the rest of the cave got no cannibals (v0.24.518's gate). Its routines run all the same.
+        /// on already (IL), so the rest of the cave gets no cannibals. Its routines run all the same.
         private void StartSpawn(MonoBehaviour sm)
         {
             if (_alreadySpawned != null) _alreadySpawned.SetValue(sm, true);
@@ -1411,7 +1410,9 @@ namespace ForestOverlay.Game
         {
             Transform t = c.Go.transform;
             t.rotation = Quaternion.Euler(0f, r.Yaw, 0f);
-            if (host != null && host.isActiveAndEnabled)
+            // Also at a spawner that is off (StartSpawn): the spawn's own routine still sets the place it rolled,
+            // every frame for a second; the later one wins.
+            if (host != null && host.gameObject.activeInHierarchy)
             {
                 IEnumerator routine = _fixPosition.Invoke(host, new object[] { t, at }) as IEnumerator;
                 if (routine != null) host.StartCoroutine(routine);
