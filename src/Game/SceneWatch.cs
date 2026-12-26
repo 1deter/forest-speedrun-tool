@@ -49,6 +49,9 @@ namespace ForestOverlay.Game
         private const float StillFor = 0.5f;
         private const int NamesATick = 40, LastRoots = 60;
         private const float MadeReach = 15f;
+        // Off since v0.24.519's gate (T-2608): nine slow readings while a raft is rowed for v0.24.518's one, the cause unknown, and this was the
+        // one new thing asked of the game there. Runs that hold foam still show it.
+        private const bool TakesFoam = false;
         private const int MaxLateFoam = 40;       // a raft's own is a handful; splashes that come and go must not fill the run
         private const int MaxTold = 500;          // of a group whose levels some script draws side by side
         private const float ToldEvery = 0.2f;
@@ -79,7 +82,7 @@ namespace ForestOverlay.Game
             public float Hot, Sails, ListNext, StillT;   // until when its pieces, or only its place, are read at every reading
             public int Shift;                    // counts the times it stood otherwise than before
             public bool Moving, Known;           // Known: its first list is whole
-            public bool Floats;                  // has foam round it
+            public bool Floats;                  // has foam round it that is taken
             public int LateFoam;                 // of it, what came after its first list
         }
 
@@ -249,12 +252,17 @@ namespace ForestOverlay.Game
                 _first = FirstATick;
                 _lastT = t;
                 if (!_begun || _topsDue > 0f && Time.unscaledTime >= _topsDue) { _begun = true; _topsDue = 0f; ReadTops(); }
+                Step("roots");
                 Names();
                 LookMade(set, t);
                 LookWent(set, t);
+                Step("made and gone");
                 Look(set, t);
+                Step("sweep");
                 List(set, t);
+                Step("lists");
                 Pieces(set, t);
+                Step("pieces");
                 Ended();
             }
             catch (Exception e)
@@ -271,12 +279,16 @@ namespace ForestOverlay.Game
         private static double _spent, _worst;
         private static int _readings, _over;
         private static string _did, _slow = "", _late = "";   // what was new in this reading; the readings over 0.5 ms; foam that came late
+        private static string _step;              // the dearest step of this reading, what it took, and where the step now going began
+        private static double _stepMs, _stepFrom;
+        private static int _cleanUps;             // the memory's, before this reading
 
-        /// Since the last time it was asked.
+        /// Since the last time it was asked. The slow readings go to the log: the bridge cuts what a call gives back at 160 characters.
         public static string Spent()
         {
             string said = Things.Count + " buildings, " + Ones.Count + " meshes; " + _readings + " readings, " + (_spent / Math.Max(1, _readings)).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) +
-                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms" + (_slow.Length > 0 ? " (" + _slow + ")" : "") + "; sweep " + _reach.ToString("0") + " m" + _late;
+                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms; sweep " + _reach.ToString("0") + " m" + _late;
+            if (_slow.Length > 0 && _log != null) _log.LogInfo("Replay buildings: readings over 0.5 ms since the last time asked: " + _slow + ".");
             _slow = _late = "";
             _spent = _worst = 0;
             _readings = _over = 0;
@@ -295,11 +307,25 @@ namespace ForestOverlay.Game
 #endif
         }
 
+        /// A step of this reading is over.
+        [System.Diagnostics.Conditional("DEV")]
+        private static void Step(string name)
+        {
+#if DEV
+            double now = Watch.Elapsed.TotalMilliseconds;
+            if (now - _stepFrom > _stepMs) { _stepMs = now - _stepFrom; _step = name; }
+            _stepFrom = now;
+#endif
+        }
+
         [System.Diagnostics.Conditional("DEV")]
         private static void Began()
         {
 #if DEV
             _did = null;
+            _step = "";
+            _stepMs = _stepFrom = 0;
+            _cleanUps = GC.CollectionCount(0);
             Watch.Reset();
             Watch.Start();
 #endif
@@ -315,7 +341,8 @@ namespace ForestOverlay.Game
             _readings++;
             if (ms <= 0.5) return;
             _over++;
-            if (_slow.Length < 400) _slow += (_slow.Length > 0 ? "; " : "") + ms.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " " + (_did ?? "nothing new") + ", tick " + _tick;
+            if (_slow.Length < 1000) _slow += (_slow.Length > 0 ? "; " : "") + ms.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " " + (_did ?? "nothing new") +
+                                              ", " + _stepMs.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " of it " + _step + (GC.CollectionCount(0) != _cleanUps ? ", a memory clean-up fell in it" : "") + ", tick " + _tick;
 #endif
         }
 
@@ -663,7 +690,7 @@ namespace ForestOverlay.Game
             n.R = n.WayR = root.rotation;
             n.Kept = set.Begin(kind, from, made, p, TurnOf(n.R));
             if (n.Kept == null) return;
-            n.Floats = !ghost && IsFloating(kind);
+            n.Floats = TakesFoam && !ghost && IsFloating(kind);
             n.Hot = t + HotFor;
             n.StillT = t;
             Things.Add(n);

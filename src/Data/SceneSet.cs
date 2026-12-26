@@ -186,7 +186,7 @@ namespace ForestOverlay.Data
     // springs, a raft that sails) is a mesh that comes, goes, turns or wears
     // something else, so no kind needs a rule of its own. Flames, smoke,
     // lights and sounds are not in it (Data/PartSet, Data/SoundTrack). The
-    // foam round a raft is, like a mesh: it is there as long as the raft is (T-2519).
+    // foam round a raft can be, like a mesh, in runs of a build that took it (T-2519; SceneWatch.TakesFoam).
     //
     //   nm|<id>|<name>|<vertices>|<sx>|<sy>|<sz>                 a mesh
     //   nl|<id>|<material>+<material>|<layer>|<shadow>|<receives>   a look
