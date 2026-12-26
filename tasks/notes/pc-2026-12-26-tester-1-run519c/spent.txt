@@ -1,0 +1,80 @@
+# First start
+SPENT to the raft            10 buildings, 229 meshes; 170 readings, 0.031 ms each, worst 0.189 ms, 0 over 0.5 ms; sweep 50 m
+SPENT taking the oar         10 buildings, 229 meshes; 56 readings, 0.035 ms each, worst 0.181 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.037 ms each, worst 0.242 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 159 readings, 0.037 ms each, worst 0.229 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 98 readings, 0.038 ms each, worst 0.229 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 50 readings, 0.039 ms each, worst 0.276 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 163 readings, 0.038 ms each, worst 0.335 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 99 readings, 0.039 ms each, worst 0.264 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 50 readings, 0.038 ms each, worst 0.267 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 162 readings, 0.036 ms each, worst 0.218 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 100 readings, 0.038 ms each, worst 0.218 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.038 ms each, worst 0.225 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 163 readings, 0.038 ms each, worst 0.234 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 104 readings, 0.037 ms each, worst 0.221 ms, 0 over 0.5 ms; sweep 50 m
+SPENT letting go             10 buildings, 229 meshes; 47 readings, 0.028 ms each, worst 0.248 ms, 0 over 0.5 ms; sweep 50 m
+SPENT to the raft            10 buildings, 229 meshes; 188 readings, 0.031 ms each, worst 0.177 ms, 0 over 0.5 ms; sweep 50 m
+SPENT taking the oar         10 buildings, 229 meshes; 57 readings, 0.036 ms each, worst 0.195 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.037 ms each, worst 0.229 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 160 readings, 0.037 ms each, worst 0.239 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 99 readings, 0.037 ms each, worst 0.225 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.038 ms each, worst 0.227 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 167 readings, 0.038 ms each, worst 0.266 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 98 readings, 0.034 ms each, worst 0.231 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 50 readings, 0.040 ms each, worst 0.229 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 162 readings, 0.033 ms each, worst 0.225 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 99 readings, 0.033 ms each, worst 0.225 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 48 readings, 0.036 ms each, worst 0.229 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 159 readings, 0.034 ms each, worst 0.226 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 97 readings, 0.035 ms each, worst 0.229 ms, 0 over 0.5 ms; sweep 50 m
+SPENT letting go             10 buildings, 229 meshes; 46 readings, 0.022 ms each, worst 0.232 ms, 0 over 0.5 ms; sweep 50 m
+# Second start
+SPENT to the raft            10 buildings, 229 meshes; 170 readings, 0.032 ms each, worst 0.179 ms, 0 over 0.5 ms; sweep 50 m
+SPENT taking the oar         10 buildings, 229 meshes; 56 readings, 0.036 ms each, worst 0.244 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 50 readings, 0.036 ms each, worst 0.218 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 161 readings, 0.036 ms each, worst 0.213 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 98 readings, 0.038 ms each, worst 0.219 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.037 ms each, worst 0.226 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 161 readings, 0.036 ms each, worst 0.223 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 99 readings, 0.039 ms each, worst 0.224 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.038 ms each, worst 0.225 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 161 readings, 0.036 ms each, worst 0.227 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 103 readings, 0.037 ms each, worst 0.213 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.038 ms each, worst 0.235 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 161 readings, 0.038 ms each, worst 0.247 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 103 readings, 0.040 ms each, worst 0.247 ms, 0 over 0.5 ms; sweep 50 m
+SPENT letting go             10 buildings, 229 meshes; 47 readings, 0.023 ms each, worst 0.052 ms, 0 over 0.5 ms; sweep 50 m
+SPENT to the raft            10 buildings, 229 meshes; 190 readings, 0.030 ms each, worst 0.152 ms, 0 over 0.5 ms; sweep 50 m
+SPENT taking the oar         10 buildings, 229 meshes; 56 readings, 0.038 ms each, worst 0.218 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 55 readings, 0.039 ms each, worst 0.226 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 168 readings, 0.037 ms each, worst 0.267 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 105 readings, 0.036 ms each, worst 0.215 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 50 readings, 0.037 ms each, worst 0.240 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 163 readings, 0.037 ms each, worst 0.243 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 99 readings, 0.038 ms each, worst 0.243 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 54 readings, 0.042 ms each, worst 0.253 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 163 readings, 0.036 ms each, worst 0.215 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 98 readings, 0.038 ms each, worst 0.220 ms, 0 over 0.5 ms; sweep 50 m
+SPENT steering               10 buildings, 229 meshes; 49 readings, 0.040 ms each, worst 0.249 ms, 0 over 0.5 ms; sweep 50 m
+SPENT rowing                 10 buildings, 229 meshes; 162 readings, 0.036 ms each, worst 0.249 ms, 0 over 0.5 ms; sweep 50 m
+SPENT resting                10 buildings, 229 meshes; 97 readings, 1.078 ms each, worst 101.282 ms, 1 over 0.5 ms; sweep 50 m
+SPENT letting go             10 buildings, 229 meshes; 53 readings, 0.021 ms each, worst 0.218 ms, 0 over 0.5 ms; sweep 50 m
+# --only cost
+SPENT to the base            25 buildings, 2296 meshes; 152 readings, 0.145 ms each, worst 0.345 ms, 0 over 0.5 ms; sweep 50 m
+SPENT base, standing         25 buildings, 2296 meshes; 445 readings, 0.168 ms each, worst 0.335 ms, 0 over 0.5 ms; sweep 50 m
+SPENT base, walking          25 buildings, 2296 meshes; 441 readings, 0.173 ms each, worst 0.348 ms, 0 over 0.5 ms; sweep 50 m
+SPENT to the raft            26 buildings, 2315 meshes; 186 readings, 0.139 ms each, worst 0.328 ms, 0 over 0.5 ms; sweep 50 m
+SPENT raft, standing         26 buildings, 2315 meshes; 447 readings, 0.112 ms each, worst 0.205 ms, 0 over 0.5 ms; sweep 50 m
+SPENT raft, taking the oar   26 buildings, 2315 meshes; 56 readings, 0.131 ms each, worst 0.282 ms, 0 over 0.5 ms; sweep 50 m
+SPENT raft, rowing           26 buildings, 2315 meshes; 387 readings, 0.039 ms each, worst 0.274 ms, 0 over 0.5 ms; sweep 50 m
+SPENT to the base            26 buildings, 2334 meshes; 261 readings, 0.103 ms each, worst 0.325 ms, 0 over 0.5 ms; sweep 50 m
+SPENT base, standing         26 buildings, 2334 meshes; 447 readings, 0.187 ms each, worst 1.288 ms, 1 over 0.5 ms; sweep 50 m
+SPENT base, walking          26 buildings, 2334 meshes; 445 readings, 0.193 ms each, worst 0.387 ms, 0 over 0.5 ms; sweep 50 m
+SPENT to the raft            27 buildings, 2353 meshes; 179 readings, 0.079 ms each, worst 0.306 ms, 0 over 0.5 ms; sweep 50 m
+SPENT raft, standing         27 buildings, 2353 meshes; 443 readings, 0.025 ms each, worst 0.075 ms, 0 over 0.5 ms; sweep 50 m
+SPENT raft, taking the oar   27 buildings, 2353 meshes; 55 readings, 0.045 ms each, worst 0.235 ms, 0 over 0.5 ms; sweep 50 m
+SPENT raft, rowing           27 buildings, 2353 meshes; 387 readings, 0.029 ms each, worst 0.256 ms, 0 over 0.5 ms; sweep 50 m
+# The log's lines
+cost.log:[Info   :ForestOverlay] Replay buildings: readings over 0.5 ms since the last time asked: 1.288 nothing new, 1.272 of it pieces, tick 2656.
+rows2.log:[Info   :ForestOverlay] Replay buildings: readings over 0.5 ms since the last time asked: 101.282 nothing new, 101.246 of it lists, a memory clean-up fell in it, tick 3030.
