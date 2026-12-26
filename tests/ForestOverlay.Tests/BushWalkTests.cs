@@ -73,6 +73,9 @@ namespace ForestOverlay.Tests
             public float Now, Fixed, T, Speed, BushFrom = -1f;
             public int Entries;
             public float Reach = 1.5f;        // of the bush and the visitor
+            public float Fps = 60f;
+            public bool Uneven;               // every frame up to a tenth longer or shorter
+            private int _frames;
             public bool Player;               // the run itself: the player with their own listener, no visitor
             private const float Lasts = 5f;
             private float _acc, _at = -5000f, _old = -5000f, _scale = 1f;
@@ -97,7 +100,7 @@ namespace ForestOverlay.Tests
             // As the plugin: the replay's clock moves first, the game's time follows a frame later.
             public void Frame(bool plays, float stepped)
             {
-                float dt = _scale / 60f;
+                float real = (Uneven ? 1f + 0.1f * (float)System.Math.Sin(_frames++ * 2.4f) : 1f) / Fps, dt = _scale * real;
                 Now += dt;
                 _acc += dt;
                 while (_acc >= 0.02f)
@@ -134,7 +137,7 @@ namespace ForestOverlay.Tests
                     }
                 }
 
-                T += plays ? 1f / 60f : stepped;
+                T += plays ? real : stepped;
                 _scale = plays ? 1f : 0f;
                 Vector3 p = ReplayCamera.PositionAt(Samples, T);
                 if (Player) { _listens = true; _at = p.x; }
@@ -154,9 +157,9 @@ namespace ForestOverlay.Tests
                 _old = _at;
             }
 
-            public void Play(float seconds) { for (int i = 0; i < seconds * 60f; i++) Frame(true, 0f); }
+            public void Play(float seconds) { for (int i = 0; i < seconds * Fps; i++) Frame(true, 0f); }
 
-            public void Pause(float seconds, float step) { for (int i = 0; i < seconds * 60f; i++) Frame(false, step); }
+            public void Pause(float seconds, float step) { for (int i = 0; i < seconds * Fps; i++) Frame(false, step); }
         }
 
         private static float InPlainPlay()
@@ -283,9 +286,9 @@ namespace ForestOverlay.Tests
         }
 
         // The replay jumped while paused to 1.5 s before the end and played, against the run played through.
-        private static void LiesAsInTheRun(List<RunSample> s, float reach)
+        private static void LiesAsInTheRun(List<RunSample> s, float reach, float fps = 60f, bool uneven = false)
         {
-            Game run = new Game { Reach = reach, Player = true }, jumped = new Game { Reach = reach };
+            Game run = new Game { Reach = reach, Player = true, Fps = fps, Uneven = uneven }, jumped = new Game { Reach = reach, Fps = fps, Uneven = uneven };
             run.Samples.Clear();
             run.Samples.AddRange(s);
             jumped.Samples.Clear();
@@ -297,26 +300,31 @@ namespace ForestOverlay.Tests
             jumped.Pause(0.5f, 0f);
             jumped.Play(1.5f);
             Assert.Equal(run.Entries, jumped.Entries);
-            Assert.InRange(jumped.Angle, run.Angle - System.Math.Max(0.6f, run.Angle * 0.15f), run.Angle + System.Math.Max(0.6f, run.Angle * 0.15f));
+            // The game's listener smooths by frames, ours by 60 a second: at other rates they differ a little.
+            float off = System.Math.Max(0.6f, run.Angle * (fps == 60f ? 0.15f : 0.25f));
+            Assert.InRange(jumped.Angle, run.Angle - off, run.Angle + off);
         }
 
         // Every way in the reviews of T-2600 asked for, into bushes of three sizes: the bush's middle is at 8.
         [Theory]
-        [InlineData(1.2f)]
-        [InlineData(1.5f)]
-        [InlineData(2.1f)]
-        public void AfterAPausedJumpItLiesAsInTheRun(float reach)
+        [InlineData(1.2f, 60f, false)]
+        [InlineData(1.5f, 60f, false)]
+        [InlineData(2.1f, 60f, false)]
+        [InlineData(1.5f, 40f, true)]
+        [InlineData(1.5f, 100f, true)]
+        [InlineData(1.5f, 144f, false)]
+        public void AfterAPausedJumpItLiesAsInTheRun(float reach, float fps, bool uneven)
         {
             foreach (float walk in new[] { 2.5f, 4f, 8f })
             {
                 foreach (float into in new[] { 0.3f, 0.7f, 0.9f, 1.1f, 1.8f })
                 {
                     float edge = 8f - reach;
-                    LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(5f + into, walk).Wait(5f).S, reach);                                // straight in
+                    LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(5f + into, walk).Wait(5f).S, reach, fps, uneven);                                // straight in
                     foreach (float wait in new[] { 0.4f, 5f, 30f })
                     {
-                        LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(4.9f, walk).Wait(wait).Walk(0.1f + into, 2.5f).Wait(5f).S, reach);    // stops short, steps in
-                        LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(5.6f, walk).Wait(wait).Walk(into, 2.5f).Wait(5f).S, reach);           // stops inside, walks on
+                        LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(4.9f, walk).Wait(wait).Walk(0.1f + into, 2.5f).Wait(5f).S, reach, fps, uneven);    // stops short, steps in
+                        LiesAsInTheRun(new Path(edge - 5f).Wait(5f).Walk(5.6f, walk).Wait(wait).Walk(into, 2.5f).Wait(5f).S, reach, fps, uneven);           // stops inside, walks on
                     }
                 }
             }
@@ -329,6 +337,39 @@ namespace ForestOverlay.Tests
         {
             foreach (float into in new[] { 0.7f, 1.1f })
                 LiesAsInTheRun(new Path(-30f).Wait(5f).Leap(6f).Wait(before).Walk(0.5f + into, 2.5f).Wait(5f).S, 1.5f);
+        }
+
+        // The listener is followed in steps of its own, the game's frames are others.
+        [Theory]
+        [InlineData(30f, false)]
+        [InlineData(60f, false)]
+        [InlineData(60f, true)]
+        [InlineData(75f, false)]
+        [InlineData(100f, true)]
+        [InlineData(144f, false)]
+        [InlineData(240f, true)]
+        public void PausedAnywhereShortlyBeforeTheBushItBendsAsInTheRun(float fps, bool uneven)
+        {
+            foreach (float speed in new[] { 2.5f, 4f, 8f })
+            {
+                List<RunSample> s = new Path(-4f).Wait(5f).Walk(12f, speed).Wait(8f).S;
+                float edge = 5f + 10.5f / speed;
+                Game run = new Game { Fps = fps, Uneven = uneven, Player = true };
+                run.Samples.Clear();
+                run.Samples.AddRange(s);
+                run.Play(edge + 4f);
+                for (float before = 0.01f; before < 0.6f; before += 0.013f)
+                {
+                    Game g = new Game { Fps = fps, Uneven = uneven };
+                    g.Samples.Clear();
+                    g.Samples.AddRange(s);
+                    g.Play(edge - before);
+                    g.Pause(1f, 0f);
+                    g.Play(4f + before);
+                    Assert.Equal(1, g.Entries);
+                    Assert.True(g.Angle > run.Angle * 0.7f && g.Angle < run.Angle * 1.3f, speed + " m/s, paused " + before + " s before: " + g.Angle + ", the run " + run.Angle);
+                }
+            }
         }
 
         // Out of it and back within seconds: the last time counts, and its side.

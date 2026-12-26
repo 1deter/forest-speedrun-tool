@@ -83,7 +83,10 @@ namespace ForestOverlay.Data
             if (stands && _at == At.In)
             {
                 // No bush and no listener sees a move now: what was moved shows once the time runs.
+                // The listener's speed falls to nothing meanwhile: the first bush it meets then is not to feel that, also
+                // one it stepped into in the pause's first frame, before the physics saw it.
                 _stood = true;
+                _holdTo = now + HoldFor;
                 return Step.Keep;
             }
             float far = _stood ? StepFar : JumpFar;
@@ -144,7 +147,13 @@ namespace ForestOverlay.Data
                 way = l.Way;
                 speed = Mathf.Min(l.Speed, MostSpeed);
             }
-            return inside;
+            if (!inside)
+            {
+                // It came in since the last of these steps.
+                way = l.Way;
+                speed = Mathf.Min(l.Speed, MostSpeed);
+            }
+            return true;
         }
 
         /// What the runner's own listener said at `t`.
