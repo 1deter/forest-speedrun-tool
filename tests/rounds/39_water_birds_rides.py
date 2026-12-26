@@ -264,6 +264,8 @@ def rain(r):
     if not after:
         return r.stop("no collector's water is told after RESTART: is it still there?")
     g.run("release all", "tab close")
+    if x.first(r).holding(g):       # RESTART waits for the first move with the game's time stopped: nothing would rain into it
+        g.run("axis Vertical 1 0.3", "wait 0.5")
     full = False
     for _ in range(3):
         pours()
