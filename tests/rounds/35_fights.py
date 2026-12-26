@@ -259,7 +259,7 @@ def unhurt(r):
     r.undo("call %s %s.EndNoclip \"the step ended\"" % (e2e.PLUGIN, g.mod(v.VIEWS)), "wait 1")
     g.run("tab close", "call " + v.path(r, "ToggleNoclip"), "wait 0.6")
     if v.get(r, "NoclipOn") != "True":
-        return r.stop("noclip did not start")
+        return r.stop("noclip did not start: %s" % v.get(r, "_status"))
     r.cheats(GodMode=False, NoEnemies=False)
     health = lambda: float(g.get("player", "PlayerStats.Health") or "nan")
     was = health()

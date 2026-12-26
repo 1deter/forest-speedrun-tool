@@ -11,3 +11,16 @@ Dev build of 52120a08a (reads v0.24.516), game copy 2, slot 5, none with `--alon
 - **50, 1: all right.** T-0892, T-0899, T-0934 confirmed.
 - **18, 6: right in the pictures** (12 boxes hidden, the slabs back when off). T-1072 stays open: 6f, the lab, is by hand.
 - **1, 5s: all right**, closes nothing alone.
+- **33, whole again:** as last session; its mended lines pass now (1ga, 1e, 1pc, 2b, 2wc).
+  - **1a, FAIL a second time (I-1564): the fire built and lit in the run lies without flames and smoke in the replay** (4 missing: Smoke, P_FireMain, P_FireMain_Horizontal ...), seen in the picture. A paused jump came right before it, as before; the two lit before the run burn after the same kind of jump.
+  - 2cc: raw meat on a fire that is out reads Cooked 30 s on, as last time: the game's own doing, the line's expectation is doubtful.
+  - 3c: `enableEffigy.lightBool` False after the replay, still not read before it: not known to be a fault.
+- **31, whole:** first person far away, roof, water, cave, ESC right. T-1226 stays open (by hand).
+  - 1b proves less than it says, script fault, not mended: in FREE CAM the camera stays at the last place, so two of its three pairs show another place than the run's picture.
+  - 1a at 18.7 s: a small dark thing in the air in the run (a bird or leaf) is not in the replay. Seen in passing.
+  - 1t not read: no stick within 40 m of the rounds' place.
+  - 2a, FAIL: 1 of 17 plants and pickups round the cave door gone after ESC and the walk in and out. Played again, see below; the script now prints which.
+- **34, whole: no FAIL.** T-2271 confirmed. T-2270, T-2311 have evidence, stay open: the lit animal was a turtle, which shows no flames in the run either.
+  - 1, 1e: the bush in the replay stands upright round the camera (I-1565), so its flames are half hidden. At 5.9 s (1eb) the run has a tall flame above the bent bush, the replay a small one behind the leaves: not told apart from the known fault. T-2292 stays open.
+- **35, whole: no FAIL.** T-1152, T-1171, T-1413 confirmed. T-1176, T-1150, T-1352, T-1342, T-1151 stay open: by-hand lines (male and vags did not come, the boss, a skinned deer); in 1d no blood could be made out on the ones seen.
+  - 6 not read: noclip did not start. Played again, see below; the script now says the tool's reason.

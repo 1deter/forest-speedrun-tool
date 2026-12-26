@@ -190,6 +190,7 @@ def into_cave(r):
     d.through(r, inside=False)
     g.run("wait 10")
     after = look()
+    print("gone:", sorted(set(before) - set(after)), "new:", sorted(set(after) - set(before)))
     r.read("plants and pickups round the door that are gone after it", "0 of %d" % len(before), len(set(before) - set(after)), lambda v: v == 0)
     s.warned(r, mark)
     r.look("the entrance after it: its plants stand", r.shot("door-after"))
