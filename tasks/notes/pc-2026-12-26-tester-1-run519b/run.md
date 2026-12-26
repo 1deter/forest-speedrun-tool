@@ -19,3 +19,16 @@ Second start, two runs: **FAIL, 4 readings over 0.5 ms, in 2 of 8 stretches of r
     run 1, rowing 4: 169 readings, 0.064 ms each, worst 1.295 ms, 1 over 0.5 ms (1.295 nothing new, tick 1255)
 
 Again no `new foam` part in any line.
+
+The same round on v0.24.518 (Dev build of the tag, the same slot, base and places), two starts, `rows-518-1.txt`, `rows-518-2.txt`: 229 meshes there, 235 here.
+
+| Rowing, 5 s, 16 times each | v0.24.518 | 79dee1112 |
+|---|---|---|
+| Stretches with a reading over 0.5 ms | 1 | 6 |
+| Readings over 0.5 ms | 1 (1.066) | 9 (0.508 to 2.197) |
+| Usual reading | 0.035 to 0.043 ms | 0.039 to 0.065 ms |
+| Outside rowing | 1 (0.641, taking the oar) | none |
+
+So **new in this build in how often it happens; not quite absent before**. v0.24.518 names no cause in its lines. The cause is not known; that all nine say `nothing new` only rules out a new mesh or late foam in that reading.
+
+T-2604.md steps 2 to 4 and T-2519.md steps 7 and 8 wait for the raft to be mended.
