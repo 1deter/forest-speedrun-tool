@@ -558,7 +558,7 @@ Loose pickups that hang under something, a cut sapling's sticks, are at no root.
 left them out. Since T-2606 (built, not seen in game) a prefix on `destroyAfter.destroyMe` hides one and keeps it,
 as a taken pickup is kept, and the pickups step puts it back by the capture's list. That list goes by the exact place, to 0.1 m: one that
 was pushed after the capture, or settled by a hair, stayed away for good (I-1277, seen in game; that this was the cause is from the code). So since T-2609
-(not seen in game) they are in the `dropped` line too, with their id and `u`: a restore of the same world lays each back where it lay, hidden or not. When an
+(not seen in game) they are in the `dropped` line too, with their id and the tags `u,h` (`h`: hangs under a cut sapling): a restore of the same world lays each back where it lay, hidden or not. When an
 earlier capture, with the sapling standing, was restored in between, those sticks are gone and the sapling is cut again, by the restore or by hand; in a capture of another world (the game started again, a Full load) no id tells.
 There whatever stick lies or is kept hidden within 10 m and is not the capture's own takes the captured places, nearest first (`PickupKeeper.SettleSticks`); one left over is hidden, a new cut's destroyed. Those of a pool
 (greebles) are not, as the pool uses the same object again elsewhere; a hidden one of these may be one step of 0.1 m off. Their age is not
