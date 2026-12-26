@@ -239,10 +239,6 @@ def loaded(r):
 # --- step 3: a raft that floats -----------------------------------------------------------------------------------
 
 
-def foam(t):
-    return t.sort == "particles" and "RaftFoam" in t.mesh
-
-
 def raft(r):
     s, b, g = side(r), built(r), r.g
     x, y, z = SEA
@@ -312,8 +308,8 @@ def raft(r):
     print("the raft's health before the hit, after it, repaired:", hp)
     hit = len(hp) > 1 and None not in hp[:2] and hp[1] < hp[0]
     mended = hit and len(hp) > 2 and hp[2] is not None and hp[2] > hp[1]
-    r.read("the foam round the raft is among what the run drew once rowed", "yes", "yes" if any(foam(t) for t in b.of_run(r, "rowed") or []) else None, lambda v: v == "yes")
-    own = lambda t: t.sort != "skinned" and (t.mesh in out["made"] or foam(t)) and not re.search("BillBoard", t.mesh + t.mats)     # a key's picture comes and goes with where he stands
+    # The foam round it is particles, which no run holds since T-2608.
+    own = lambda t: t.sort != "skinned" and t.mesh in out["made"] and not re.search("BillBoard", t.mesh + t.mats)     # a key's picture comes and goes with where he stands
     b.same(r, out, [n for n in ("floats", "rowed", "raft-hit", "raft-mended") if n in out["lists"]], "a raft's own parts on the water: built, rowed %.0f m%s%s" % (went, ", hit" if hit else "", ", repaired" if mended else ""), only=own)
     s.beside(r, out, [n for n in ("floats", "rows", "rowed", "raft-hit", "raft-mended") if n in out["at"]], "one raft, under the runner while they row; hit it leans, no heap", crop=None)
     s.over(r, mark)

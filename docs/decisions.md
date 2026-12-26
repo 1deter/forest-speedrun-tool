@@ -3914,10 +3914,12 @@ finish counts as a new best.
   Within 6 m of a border the distance does not decide, since the game switches metres late: there the run says
   which level it drew (`nv` lines, T-2519), used in first person only; from any other
   place, and in older runs, the distance alone.
-- **The foam round a raft or houseboat is recorded like a mesh** (T-2519), by its
+- **The foam round a raft or houseboat is not recorded for now** (T-2608, coordinator: smooth beats foam): with it v0.24.519's gate had
+  readings of up to 2.2 ms while a raft was rowed. That the foam is the cause is not shown; `SceneWatch.TakesFoam` switches it. As built,
+  and as the runs of that build still show it, it is recorded like a mesh (T-2519), by its
   name (Foam, Splash): there as long as the game has it there, but each puff is
   thrown anew. Foam that comes after the raft was first listed has
-  no level by distance and is taken at most 40 times a raft in a run: reading them for each likely cost up to 1.8 ms a reading while rowing (T-2604). After a jump it is made up as if 3 s old. Flames and smoke stay with the table.
+  no level by distance and is taken at most 40 times a raft in a run (T-2604). After a jump it is made up as if 3 s old. Flames and smoke stay with the table.
 - **A slanted mesh** (turned under a stretched parent: a large raft's ropes) keeps
   its middle and its longest side where the game draws them, the thin ones not (T-2501, `Data/SkewedPlace`):
   a copy has a turn and a size only.
