@@ -1907,7 +1907,7 @@ namespace ForestOverlay.Modules
                 yield return null;
                 if (stale()) yield break;
                 all = true;
-                for (int i = 0; i < _setups.Count; i++) if (!_setups[i].Done) all = false;
+                for (int i = 0; i < _setups.Count; i++) if (!_setups[i].Through) all = false;
             }
             // It sent everyone away; the game now goes through the cave again, over some 3 s.
             int again = all ? _enemies.LetCavesSpawnAgain() : 0;

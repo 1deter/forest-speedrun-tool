@@ -1037,6 +1037,9 @@ namespace ForestOverlay.Game
                 yield return null;
             }
             float spawnWait = Time.realtimeSinceStartup - spawnStart;
+            int off = 0;   // cave spawners the game has not switched on yet: they can spawn nobody
+            for (int i = 0; cave && i < notStarted.Count; i++)
+                if (built[notStarted[i]] != null && !built[notStarted[i]].gameObject.activeInHierarchy) off++;
 
             int placed = 0, extra = 0, missing = 0, grounded = 0, unblocked = 0, sleepFamilies = 0, standIns = 0;
             StringBuilder others = new StringBuilder();
@@ -1045,6 +1048,7 @@ namespace ForestOverlay.Game
             List<Cannibal> sleepers = new List<Cannibal>();
             List<Vector3> sleepAt = new List<Vector3>();
             List<float> sleepYaw = new List<float>();
+            List<Vector3> lieAt = new List<Vector3>();   // where one still awake goes to sleep
             List<Watched> watched = new List<Watched>();
             foreach (KeyValuePair<int, MonoBehaviour> kv in built)
             {
@@ -1120,6 +1124,10 @@ namespace ForestOverlay.Game
                     if (want[i].Asleep)
                     {
                         sleepers.Add(have[match[i]]); sleepAt.Add(at); sleepYaw.Add(want[i].Yaw);
+                        // Never in the air: it would run about instead (Ground). One of the ceiling is set up there once it sleeps (KeepPlaces).
+                        lieAt.Add(hangs ? Ground(at) : at);
+                        // Where the game puts one of a cave as it goes to sleep: otherwise where it was spawned.
+                        if (cave) SetSleepPos(have[match[i]].Go, lieAt[lieAt.Count - 1]);
                         // The game decides sleep 5 s after a member is
                         // enabled; until then it is awake, sees the player
                         // and runs about (author, v0.24.21). Decide now.
@@ -1160,7 +1168,7 @@ namespace ForestOverlay.Game
                         go.transform.rotation = Quaternion.Euler(0f, sleepYaw[i], 0f);
                         slept++;
                     }
-                    else if (PutToSleep(go, sleepAt[i])) ordered++;
+                    else if (PutToSleep(go, lieAt[i])) ordered++;
                 }
             }
 
@@ -1173,6 +1181,7 @@ namespace ForestOverlay.Game
                  (sleepers.Count > 0 ? ", " + slept + " of " + sleepers.Count + " asleep on their spot" +
                                        (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") : "") +
                  (late > 0 ? ", " + late + " famil" + (late == 1 ? "y" : "ies") + " gone or not there yet, spawned in the wait" : "") +
+                 (off > 0 ? ", " + off + " with the spawner's object off" : "") +
                  (standIns > 0 ? ", " + standIns + " of another kind (" + others + ")" : "") +
                  (missing > 0 ? ", " + missing + " not spawned" : "") +
                  (extra > 0 ? ", " + extra + " extra despawned" : "") +
@@ -1241,16 +1250,17 @@ namespace ForestOverlay.Game
             float from = Core.RanClock.Now, ran = 0f;
             while (ran <= KeptPlace.For && watch == _watch && (stale == null || !stale()))
             {
-                for (int i = 0; i < all.Count; i++)
+                bool frozen = ReplayEnemies.Holding && !Restoring;   // a replay keeps them where they are
+                for (int i = 0; i < all.Count && !frozen; i++)
                 {
                     Watched w = all[i];
-                    if (w.Go == null || !w.Go.activeInHierarchy) continue;
+                    // Only while it is this family's: the pool hands the same objects on.
+                    if (!IsMember(w.Go, w.Spawner)) continue;
                     Transform t = w.Go.transform;
                     Vector3 off = t.position - w.At;
                     float up = off.y;
                     off.y = 0f;
-                    // Set back only while it is still this family's: the pool hands the same objects on.
-                    if (!w.Place.Step(ran, IsAsleep(w.Sleep), off.magnitude, up) || !IsMember(w.Go, w.Spawner)) continue;
+                    if (!w.Place.Step(ran, IsAsleep(w.Sleep), off.magnitude, up)) continue;
                     t.position = w.At;
                     t.rotation = w.Turn;
                 }
@@ -1504,6 +1514,19 @@ namespace ForestOverlay.Game
         private bool PutToSleep(GameObject go, Vector3 at)
         {
             if (go == null || !go.activeInHierarchy || _switchToSleep == null) return false;
+            SetSleepPos(go, at);
+            try
+            {
+                Component follower = go.GetComponent(_follower);
+                if (follower == null) return false;
+                _switchToSleep.Invoke(follower, null);
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        private void SetSleepPos(GameObject go, Vector3 at)
+        {
             try
             {
                 Component fsm = Fsm(go, "action_sleepingFSM");
@@ -1518,12 +1541,8 @@ namespace ForestOverlay.Game
                         v.GetType().GetProperty("Value").SetValue(v, at, null);
                     }
                 }
-                Component follower = go.GetComponent(_follower);
-                if (follower == null) return false;
-                _switchToSleep.Invoke(follower, null);
-                return true;
             }
-            catch (Exception) { return false; }
+            catch (Exception) { }
         }
 
         private void Place(MonoBehaviour host, Cannibal c, EnemyRecord r, Vector3 at)

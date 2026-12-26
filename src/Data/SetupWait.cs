@@ -20,6 +20,8 @@ namespace ForestOverlay.Data
     public sealed class SetupWait : IEnumerator
     {
         public const float Seconds = 3f;
+        /// Game time from its work's begin until the ones it sends away are gone (despawnGo: a second).
+        public const float Leaving = 1.5f;
 
         private static readonly List<SetupWait> Waits = new List<SetupWait>();
         private static readonly List<SetupWait> Running = new List<SetupWait>();   // begun, not at its end, the waiting ones too
@@ -28,7 +30,7 @@ namespace ForestOverlay.Data
         private readonly Func<float> _time;   // game time
         private readonly Func<int> _frame;
         private bool _begun, _waiting, _dropped, _hurried;
-        private float _since;
+        private float _since, _workedAt;
         private int _seen;
 
         public SetupWait(IEnumerator setup, Func<float> time, Func<int> frame)
@@ -43,6 +45,10 @@ namespace ForestOverlay.Data
         /// The setup has run to its end, or was dropped.
         public bool Done { get; private set; }
 
+        /// Nothing more goes because of it. It can stay open long after: it waits until no cannibal is left at
+        /// all, and one that came in that second (a rebuilt family's) holds it for as long as it lives.
+        public bool Through { get { return Done || (_begun && !_waiting && _time() - _workedAt >= Leaving); } }
+
         public bool MoveNext()
         {
             if (Done) return false;
@@ -53,11 +59,16 @@ namespace ForestOverlay.Data
                 if (!_hurried && _time() - _since < Seconds) return true;
                 _waiting = false;
                 Waits.Remove(this);
+                _workedAt = _time();
                 return Step();
             }
             bool first = !_begun;
             _begun = true;
-            if (first) Running.Add(this);
+            if (first)
+            {
+                Running.Add(this);
+                _workedAt = _time();
+            }
             if (!Step()) return false;
             if (!first || Current == null) return true;
             _waiting = true;
@@ -102,7 +113,7 @@ namespace ForestOverlay.Data
         public static void Unfinished(int frame, List<SetupWait> into)
         {
             Prune(frame);
-            for (int i = 0; i < Running.Count; i++) if (!Running[i]._dropped) into.Add(Running[i]);
+            for (int i = 0; i < Running.Count; i++) if (!Running[i]._dropped && !Running[i].Through) into.Add(Running[i]);
         }
 
         /// The rest of the wait is left out: it goes on in its next frame.

@@ -757,8 +757,13 @@ scenes that loaded, and a removal pass runs only when some came on.
   (a surface state: before the surface message, its own setup follows);
   `SavestateModule.SetupFirst` (a cave state: the setup goes on at once and the
   captured ones are placed after it, as a new world needs it once for its cave
-  spawners). For the player's own cave game after a replay
+  spawners; also one that is just sending them away, 1.5 s at most, and after
+  a Full load, T-2603). For the player's own cave game after a replay
   `EnemyKeeper.SurfaceFamiliesInCave` clears the start's surface families.
+- **A cave's cannibals are kept at their places for 20 s (T-2603).** The game
+  moves some of them high up as they fall asleep, seconds after they were put
+  back; `EnemyKeeper.KeepPlaces` (rules in `Data/KeptPlace`) sets those back at
+  once and lets go of one that wakes and walks.
 - **Weapon pieces and armour of before the load go (T-2511).** That late step
   adds every feather, tooth and glass again and never clears first, so each
   Quick load laid a set over the last; `Game/WeaponPieces` keeps the newest.

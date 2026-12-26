@@ -51,6 +51,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void One_that_climbs_is_left_alone()
+        {
+            KeptPlace woke = new KeptPlace(true);
+            woke.Step(1f, true, 0f, 0f);
+            for (int i = 0; i < 200; i++) Assert.False(woke.Step(2f + i * 0.02f, false, 6f, i * 0.05f));
+        }
+
+        [Fact]
         public void Woken_and_put_to_sleep_anew_it_is_still_not_lifted()
         {
             KeptPlace k = new KeptPlace(true);

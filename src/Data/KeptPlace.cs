@@ -14,18 +14,20 @@ namespace ForestOverlay.Data
     // whenever that is, so one look at a fixed moment can come too early.
     //
     // Asleep it cannot walk: away from its place it was moved. Awake it may
-    // go where it likes, but not straight up.
+    // go where it likes, but not metres up from one frame to the next.
     // ------------------------------------------------------------------
     public sealed class KeptPlace
     {
         /// Seconds of running time it is watched.
         public const float For = 20f;
         private const float Off = 1f;      // m: further off its place than this, asleep = moved
-        private const float Up = 5f;       // m over its place, and
-        private const float Beside = 8f;   // m beside it at most: lifted, asleep or not
+        private const float Up = 5f;       // m over its place,
+        private const float Beside = 8f;   // m beside it at most, and
+        private const float Jump = 3f;     // m up since the frame before: lifted, asleep or not
 
         private readonly bool _sleeper;
         private bool _rested, _left;
+        private float _up;
 
         /// How often it was set back, when first and last, the furthest up it was, asleep the first time.
         public int Times { get; private set; }
@@ -41,7 +43,8 @@ namespace ForestOverlay.Data
         public bool Step(float ran, bool asleep, float beside, float up)
         {
             if (ran > For) return false;
-            bool back = up > Up && beside < Beside;
+            bool back = up > Up && beside < Beside && up - _up > Jump;   // a climb takes many frames
+            _up = up;
             if (_sleeper && !_left)
             {
                 if (!asleep) _left = _rested;   // slept on its place and woke: its own way from here on
@@ -49,6 +52,7 @@ namespace ForestOverlay.Data
                 else _rested = true;
             }
             if (!back) return false;
+            _up = 0f;
             if (Times == 0) { First = ran; FirstAsleep = asleep; }
             Times++;
             Last = ran;

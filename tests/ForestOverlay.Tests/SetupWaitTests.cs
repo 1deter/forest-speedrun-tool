@@ -90,6 +90,27 @@ namespace ForestOverlay.Tests
             Assert.Empty(waits);
         }
 
+        // The game's loop: it waits until no cannibal is left, also for ones that came after it began.
+        private IEnumerator HeldOpen() { while (true) yield return null; }
+
+        [Fact]
+        public void HeldOpenByNewCannibals_NobodyWaitsForIt()
+        {
+            SetupWait w = new SetupWait(HeldOpen(), delegate { return _time; }, delegate { return _frame; });
+            w.MoveNext();
+            List<SetupWait> open = new List<SetupWait>();
+            SetupWait.Unfinished(_frame, open);
+            Assert.Equal(new[] { w }, open);   // the old ones are still going
+            Assert.True(Frame(w, 1f));
+            Assert.False(w.Through);
+            Assert.True(Frame(w, 0.6f));
+            Assert.True(w.Through);
+            Assert.False(w.Done);
+            open.Clear();
+            SetupWait.Unfinished(_frame, open);
+            Assert.Empty(open);
+        }
+
         [Fact]
         public void OneWhoseSceneIsGoneIsNotWaitedFor()
         {
