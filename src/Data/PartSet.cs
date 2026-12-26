@@ -178,6 +178,16 @@ namespace ForestOverlay.Data
             while (i > 0 && Steps[i].T > t) i--;
             return i >= 0 ? (int)Math.Round(Steps[i].V) : 0;
         }
+
+        /// For how long it has been on at `t`, 0 = it is off. On at the first step already: since before it was followed.
+        public float OnFor(float t)
+        {
+            int i = Steps.Count - 1;
+            while (i > 0 && Steps[i].T > t) i--;
+            if (i < 0 || Math.Round(Steps[i].V) <= 0) return 0f;
+            while (i > 0 && Math.Round(Steps[i - 1].V) > 0) i--;
+            return i == 0 ? float.PositiveInfinity : Math.Max(0f, t - Steps[i].T);
+        }
     }
 
     // ------------------------------------------------------------------

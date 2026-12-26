@@ -26,6 +26,9 @@ namespace ForestOverlay.Data
             return Plan.Leave;
         }
 
+        /// A check that finds the player this far off destroys the copy; nearer, it looks again later.
+        public static bool Goes(float distance, float reach) { return distance > reach; }
+
         /// Seconds from now to the next check of a copy `age` seconds old.
         /// Repeating: the first check before `destroyTime`, then the next
         /// 10 s step (a full step when exactly on one, as that check ran).

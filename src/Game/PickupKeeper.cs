@@ -40,6 +40,7 @@ namespace ForestOverlay.Game
             public GameObject Target;
             public string Key;
             public int At;              // Now() when it was taken
+            public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
         }
 
         // A pickup a restore put back, and when it was gone: a capture made
@@ -110,7 +111,14 @@ namespace ForestOverlay.Game
         private static int _timerPruneAt = 256;
         private static Type _destroyAfterType;
         private static FieldInfo _destroyTime, _destroyDistance, _useUnscaled;
-        private const string DestroyMe = "destroyMe";
+        internal const string DestroyMe = "destroyMe";
+
+        // T-2606: the timers of loose pickups that hang under something (a cut
+        // sapling's sticks). MirrorRoots knows only what lies at the scene's root,
+        // so these are kept hidden when their timer would destroy them.
+        private static readonly List<MonoBehaviour> HungTimers = new List<MonoBehaviour>();
+        private static Type _pickUpType;
+        private static int _clearedAway;        // of those the last Restore put back, by the timer
 
         // T-0418: copies a restore made again, by their own instance id ->
         // the captured id they stand for, so the next restore of that
@@ -153,6 +161,7 @@ namespace ForestOverlay.Game
             _coopAnimalType = GameBridge.FindGameType("CoopAnimal");
             if (pickUp == null || _uniqueIdType == null) { Status = "PickUp type not found"; _log.LogWarning("PickupKeeper: " + Status); return; }
 
+            _pickUpType = pickUp;
             BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             _itemId = pickUp.GetField("_itemId", inst);
             _destroyTarget = pickUp.GetField("_destroyTarget", inst);
@@ -211,6 +220,9 @@ namespace ForestOverlay.Game
                     _harmony.Patch(daStart, null,
                         new HarmonyMethod(typeof(PickupKeeper).GetMethod("DestroyAfterStartPostfix", BindingFlags.Static | BindingFlags.NonPublic)));
                     Status += ", despawn timers watched";
+                    MethodInfo goes = _destroyAfterType.GetMethod(DestroyMe, inst, null, Type.EmptyTypes, null);
+                    if (goes != null) _harmony.Patch(goes, new HarmonyMethod(typeof(PickupKeeper).GetMethod("DestroyMePrefix", BindingFlags.Static | BindingFlags.NonPublic)));
+                    else _log.LogWarning("PickupKeeper: destroyAfter.destroyMe not found; a cut sapling's sticks the game clears away stay gone.");
                 }
                 else _log.LogWarning("PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.");
             }
@@ -228,6 +240,7 @@ namespace ForestOverlay.Game
             TakenList.Clear();
             PutBacks.Clear();
             TimerStarts.Clear();
+            HungTimers.Clear();
             RemadeFrom.Clear();
             TimerCopies.Clear();
             TimerPoses.Clear();
@@ -436,6 +449,7 @@ namespace ForestOverlay.Game
         /// Returns how many came back.
         public int Restore(HashSet<string> present)
         {
+            _clearedAway = 0;
             int restored = 0, now = TakenList.Count > 0 ? Now() : -1;
             for (int i = TakenList.Count - 1; i >= 0; i--)
             {
@@ -449,6 +463,7 @@ namespace ForestOverlay.Game
                     _disable.SetValue(t.Pickup, false);
                     t.Target.SetActive(true);
                     restored++;
+                    if (t.ByTimer) _clearedAway++;
                     PutBackPickup b;
                     int id = t.Pickup.GetInstanceID();
                     if (!PutBacks.TryGetValue(id, out b)) PutBacks[id] = b = new PutBackPickup { Gone = new TakenSpans() };
@@ -784,8 +799,12 @@ namespace ForestOverlay.Game
             try
             {
                 MonoBehaviour mb = __instance as MonoBehaviour;
-                if (mb == null || mb.transform.parent != null) return;
-                if ((bool)_useUnscaled.GetValue(mb)) return;
+                if (mb == null || (bool)_useUnscaled.GetValue(mb)) return;
+                if (mb.transform.parent != null)
+                {
+                    if ((float)_destroyDistance.GetValue(mb) > 0f && LoosePickup(mb) != null) HungTimers.Add(mb);
+                    return;
+                }
                 TimerStart s;
                 s.Comp = mb;
                 s.At = Time.time;
@@ -795,8 +814,92 @@ namespace ForestOverlay.Game
             catch (Exception) { }
         }
 
+        /// The pickup this timer would destroy; null when it is another thing's (an effect), or the save's.
+        private static Component LoosePickup(MonoBehaviour timer)
+        {
+            if (_pickUpType == null || _destroyTarget == null) return null;
+            Component c = timer.GetComponentInChildren(_pickUpType, true);
+            if (c == null) return null;
+            GameObject target = _destroyTarget.GetValue(c) as GameObject;
+            return (target == null ? c.gameObject : target) == timer.gameObject ? c : null;
+        }
+
+        // The game's timer on a loose pickup (game-notes *A dropped copy's despawn timer*): from
+        // the first minute on, every ten seconds, it goes if the player is some way off. Never throws into the game.
+        //   under a replay  nothing goes: the watcher's body stands at the start, the run's runner may
+        //                   stand beside it (T-2606). What went in the run is in the run (Game/WorldWatch).
+        //   else            one that hangs under something is hidden, not destroyed, as a taken one is.
+        private static bool DestroyMePrefix(MonoBehaviour __instance)
+        {
+            try
+            {
+                float reach = (float)_destroyDistance.GetValue(__instance);
+                if (reach <= 0f || (bool)_useUnscaled.GetValue(__instance)) return true;
+                Component pickup = LoosePickup(__instance);
+                if (pickup == null) return true;
+                if (StandStill.PutOff(__instance, DestroyMe, DespawnTimer.Interval)) return false;
+                GameObject target = __instance.gameObject;
+                if (!Armed || target.transform.parent == null || !target.activeInHierarchy || HasIdentifier(target)) return true;
+                Transform player = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Transform") as Transform;
+                if (player == null || !DespawnTimer.Goes((player.position - target.transform.position).magnitude, reach)) return true;
+                Taken t = new Taken();
+                t.Pickup = pickup;
+                t.Target = target;
+                t.Key = KeyFor(pickup, target);
+                t.At = Now();
+                t.ByTimer = true;
+                target.SetActive(false);        // ends the timer too
+                TakenList.Add(t);
+                return false;
+            }
+            catch (Exception) { return true; }
+        }
+
+        /// Every timer that DestroyMePrefix may put off, at the end of a replay that began at `from`: that time counts for none of them.
+        public static void LooseTimers(List<MonoBehaviour> into, float from)
+        {
+            into.Clear();
+            for (int i = 0; i < HungTimers.Count; i++) if (HungTimers[i] != null) into.Add(HungTimers[i]);
+            foreach (KeyValuePair<int, TimerStart> kv in TimerStarts)
+                if (kv.Value.Comp != null && (float)_destroyDistance.GetValue(kv.Value.Comp) > 0f && LoosePickup(kv.Value.Comp) != null) into.Add(kv.Value.Comp);
+            // Their ages too: a capture writes them down.
+            for (int i = 0; i < into.Count; i++)
+            {
+                TimerStart s;
+                int id = into[i].GetInstanceID();
+                if (!TimerStarts.TryGetValue(id, out s)) continue;
+                s.At += Time.time - Mathf.Max(from, s.At);
+                TimerStarts[id] = s;
+            }
+        }
+
+        /// After a Quick load: each loose pickup that hangs under something has its whole minute
+        /// again. Its age at the capture is not known, and the next look could come at any of the
+        /// ten seconds after it: gone at the start of one run, there in the next, or in its replay.
+        public static void RenewHung()
+        {
+            int n = 0;
+            for (int i = HungTimers.Count - 1; i >= 0; i--)
+            {
+                MonoBehaviour mb = HungTimers[i];
+                if (mb == null) { HungTimers.RemoveAt(i); continue; }
+                if (!mb.gameObject.activeInHierarchy) continue;
+                try
+                {
+                    StandStill.ForgetCalls(mb);
+                    mb.CancelInvoke(DestroyMe);
+                    mb.InvokeRepeating(DestroyMe, (float)_destroyTime.GetValue(mb), DespawnTimer.Interval);
+                    n++;
+                }
+                catch (Exception) { }
+            }
+            if (n > 0) _log.LogInfo("PickupKeeper: " + n + " stick(s) of cut saplings and the like lie for a minute again, " + _clearedAway + " of them put back after the game had cleared them away.");
+            _clearedAway = 0;
+        }
+
         private static void PruneTimerStarts()
         {
+            for (int i = HungTimers.Count - 1; i >= 0; i--) if (HungTimers[i] == null) HungTimers.RemoveAt(i);
             DeadTimerKeys.Clear();
             foreach (KeyValuePair<int, TimerStart> kv in TimerStarts)
                 if (kv.Value.Comp == null) DeadTimerKeys.Add(kv.Key);
@@ -814,7 +917,7 @@ namespace ForestOverlay.Game
             if (_destroyAfterType == null || _useUnscaled == null) return;
             MonoBehaviour mb = r.GetComponent(_destroyAfterType) as MonoBehaviour;
             if (mb == null || (bool)_useUnscaled.GetValue(mb)) return;
-            if (!mb.IsInvoking(DestroyMe)) { p.Timer = DroppedPoses.TimerKind.Stopped; return; }
+            if (!StandStill.ToCome(mb, DestroyMe)) { p.Timer = DroppedPoses.TimerKind.Stopped; return; }
             TimerStart s;
             if (!TimerStarts.TryGetValue(mb.GetInstanceID(), out s)) return;
             p.Timer = DroppedPoses.TimerKind.Running;
@@ -922,6 +1025,7 @@ namespace ForestOverlay.Game
                     {
                         MonoBehaviour mb = go.GetComponent(_destroyAfterType) as MonoBehaviour;
                         if (mb == null || (bool)_useUnscaled.GetValue(mb)) continue;
+                        StandStill.ForgetCalls(mb);
                         mb.CancelInvoke(DestroyMe);
                         if (plan != DespawnTimer.Plan.Stop)
                         {

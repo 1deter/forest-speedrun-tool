@@ -3517,6 +3517,9 @@ only near the runner. **Build choices of the thread, open to change:**
   start on. Which of its parts are seen is kept as well, so a molotov breaks
   and a flare burns out. Its sounds come from the sound recording alone.
   Pieces of bodies are bodies.
+- **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
+  builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
+  For 4 s after a break the recorder looks for new pickups within 15 m, at most ten times a second and only when the roots' number changed.
 - **Effects run on the replay's clock** (`Data/PropPlay`): a pause holds a
   blast, slow speed slows it, a jump on the bar shows the moment it lands
   in. A sound starts only when the replay plays over it, never on a jump.
@@ -3726,7 +3729,10 @@ questions; the author answered them on cards on 2026-12-21:
   that did not come. After kills in the same world a Quick load still brings
   back fewer: the game lowers a family with each kill. The rest of the
   cave comes as in the game, so a cave family killed before WATCH comes back
-  when the start needed a Full load (I-1539).
+  when the start needed a Full load (I-1539). For 20 s after they are put back
+  the cave's cannibals are kept at their captured places against the game,
+  which moves some of them high up as they fall asleep (T-2603); one that
+  wakes and walks is let go.
 - **Nothing hurts the player while a load runs, nor while a spot waits for the
   first move** (T-2513, coordinator, 2026-12-25). Cannibals beside the
   player hit in the second between ESC and his own game, and between any load
@@ -4025,6 +4031,10 @@ finish counts as a new best.
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
+- **The game's timer takes no loose stick or stone while a replay plays** (T-2606): it goes by how far the
+  watcher's body is, which stays at the start, while the run's runner may stand beside them. What it took in
+  the run is written down (a `wm` line) and goes in the replay at that moment. What hangs under a cut sapling comes back with a
+  Quick load and has its whole minute again: the capture does not know its age, and a run and its replay should begin alike. Builders' call.
 - **Bushes give way to the replay's runner through the game's own code** (T-2153,
   I-1193): nothing is recorded, so old runs have it too. An object with a small trigger
   and the game's `touchBendingPlayerListener` goes where the runner went
@@ -4034,7 +4044,14 @@ finish counts as a new best.
   2 s a bush that comes up round it still gets that, as near views take up to a second
   (lent for the physics step alone: a bush that lies goes by the speed of every frame). A bush it jumped out of
   is told that its five seconds of swaying are over (T-2295): it draws a new visitor only then. Paused, a bush
-  stays as it is until the replay plays: letting the world run for it would show.
+  stays as it is until the replay plays: letting the world run for it would show. For a bush it comes
+  into right after a jump, the bush's own trigger says when the run came into it, and the game's listener worked out over
+  the recorded way from then on says which way, how fast, and how far the bush has settled since (T-2600, I-1565). The way alone cannot
+  say it: one who stops before a bush and one who stops inside it leave the same one. Shown in a model of the listener
+  and the bush (`BushWalkTests`), not measured in game.
+- **The flames of a fire's or an effigy's stand-in are as old as the run's** (T-2601, I-1564): switched on after
+  a jump they grow by the game's time, and paused none passes (read from the code, not measured). `Data/FlameAge` compares the
+  two and has them made that old at once. The watcher's own fires are never touched.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 

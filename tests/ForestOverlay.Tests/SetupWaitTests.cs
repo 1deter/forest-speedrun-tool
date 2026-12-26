@@ -74,14 +74,54 @@ namespace ForestOverlay.Tests
             SetupWait w = Of(true);
             w.MoveNext();
             List<SetupWait> waits = new List<SetupWait>();
-            SetupWait.Waiting(_frame, waits);
+            SetupWait.Unfinished(_frame, waits);
             Assert.Equal(new[] { w }, waits);
             w.Hurry();
             Assert.True(Frame(w, 0f));
             Assert.Equal(new[] { "sent away" }, _did);
             Assert.False(w.Done);
+            waits.Clear();
+            SetupWait.Unfinished(_frame, waits);   // at it: a restore waits for its end
+            Assert.Equal(new[] { w }, waits);
             Assert.False(Frame(w, 0f));
             Assert.True(w.Done);
+            waits.Clear();
+            SetupWait.Unfinished(_frame, waits);
+            Assert.Empty(waits);
+        }
+
+        // The game's loop: it waits until no cannibal is left, also for ones that came after it began.
+        private IEnumerator HeldOpen() { while (true) yield return null; }
+
+        [Fact]
+        public void HeldOpenByNewCannibals_NobodyWaitsForIt()
+        {
+            SetupWait w = new SetupWait(HeldOpen(), delegate { return _time; }, delegate { return _frame; });
+            w.MoveNext();
+            List<SetupWait> open = new List<SetupWait>();
+            SetupWait.Unfinished(_frame, open);
+            Assert.Equal(new[] { w }, open);   // the old ones are still going
+            Assert.True(Frame(w, 1f));
+            Assert.False(w.Through);
+            Assert.True(Frame(w, 0.6f));
+            Assert.True(w.Through);
+            Assert.False(w.Done);
+            open.Clear();
+            SetupWait.Unfinished(_frame, open);
+            Assert.Empty(open);
+        }
+
+        private IEnumerator CaveHeldOpen() { yield return new object(); while (true) yield return null; }
+
+        [Fact]
+        public void AfterItsCaveWait_ItIsWaitedForWhileItSendsThemAway()
+        {
+            SetupWait w = new SetupWait(CaveHeldOpen(), delegate { return _time; }, delegate { return _frame; });
+            w.MoveNext();
+            Assert.True(Frame(w, 3.1f));   // the wait is over: from here on they go
+            Assert.False(w.Through);
+            Assert.True(Frame(w, 1.6f));
+            Assert.True(w.Through);
         }
 
         [Fact]
@@ -91,7 +131,7 @@ namespace ForestOverlay.Tests
             w.MoveNext();
             _frame += 50;
             List<SetupWait> waits = new List<SetupWait>();
-            SetupWait.Waiting(_frame, waits);
+            SetupWait.Unfinished(_frame, waits);
             Assert.Empty(waits);
         }
     }

@@ -121,6 +121,58 @@ namespace ForestOverlay.Tests
             Assert.False(late.Waits(steak, "CookMe"));
         }
 
+        // A dropped stick's timer (T-2606): its first look `first`, then every ten seconds, with one replay from 100 to 200.
+        // As StandStill.PutOff and End do it. Returns when the game's own looks are let through, up to 350.
+        private static List<float> Looks(float first)
+        {
+            LateCalls late = new LateCalls();
+            object stick = new object();
+            List<float> done = new List<float>();
+            float next = first, again;   // -1 = the repeats are off
+            for (float t = 90f; t <= 350f; t++)
+            {
+                if (t == 100f) late.Begin(t);
+                if (t == 200f)
+                {
+                    if (next >= 0f) late.Owes(stick, "destroyMe", t);
+                    LateCalls.Call[] waited = late.End();
+                    Assert.True(waited.Length <= 1);
+                    if (waited.Length == 1) { Assert.Equal(10f, waited[0].Every); next = t + waited[0].After; }
+                }
+                if (next != t) continue;
+                if (late.Comes(stick, "destroyMe", t, out again, 10f)) { done.Add(t); next = t + 10f; }
+                else next = again > 0f ? t + again : -1f;
+            }
+            return done;
+        }
+
+        [Fact]
+        public void ARepeatedCallLosesOnlyTheReplaysTime()
+        {
+            Assert.Equal(new[] { 204f, 214f }, Looks(104f).GetRange(0, 2));     // came at the beginning of the replay
+            Assert.Equal(new[] { 255f, 265f }, Looks(155f).GetRange(0, 2));     // had 55 s left
+            Assert.Equal(new[] { 299f, 309f }, Looks(199f).GetRange(0, 2));
+            Assert.Equal(new[] { 95f, 205f, 215f }, Looks(95f).GetRange(0, 3)); // had looked before it
+        }
+
+        [Fact]
+        public void ARepeatedCallStillToComeIsSetLater()
+        {
+            Assert.Equal(new[] { 330f, 340f, 350f }, Looks(230f));              // 130 s left at the beginning
+        }
+
+        [Fact]
+        public void ACallSetAnewUnderAReplayIsNotBroughtBackAtItsEnd()
+        {
+            LateCalls late = new LateCalls();
+            object stick = new object();
+            float again;
+            late.Begin(100f);
+            Assert.False(late.Comes(stick, "destroyMe", 104f, out again, 10f));
+            late.Forget(stick);
+            Assert.Empty(late.End());
+        }
+
         [Fact]
         public void NothingIsPutOffWithoutAReplay()
         {
