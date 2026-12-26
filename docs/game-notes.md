@@ -3925,7 +3925,7 @@ world - each is cut again: `DespawnCurrent` if its view is up, then the
 LOD object laid aside, inactive (destroyed, as the game's cut does, when no
 restore is armed). Scene bush
 objects are there as soon as the load ends (`Nature_Spawned` is in
-`ForestMain_v08`). A sapling cut at capture drops its two sticks again after the re-cut (T-0067: `MyCut` instantiated at the burst pose; the ones taken before the capture are removed 3.5 s later).
+`ForestMain_v08`). A sapling cut at capture drops its two sticks again after the re-cut (T-0067: `MyCut` instantiated at the burst pose; the ones taken before the capture are removed 3.5 s later, or at once where the capture lists that place's sticks, T-2609).
 
 **Half-chopped trees and sapling sticks, rebuilt by hand** (bridge,
 2026-10-18, T-0067). The cut model's children `1`..`4` each hold a

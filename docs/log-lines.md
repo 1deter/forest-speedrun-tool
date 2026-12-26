@@ -1675,7 +1675,7 @@ Written by NatureKeeper.cs; info / warning.
 - warning `NatureKeeper: TreeCutChunk.Fake<..> is not a GameObject; the chunk's look was not set.`
 - warning `NatureKeeper: chopping trees again failed: <ex.Message>`
 - warning `NatureKeeper: keeping a bush failed: <ex.Message>` (x2)
-- warning `NatureKeeper: matching a cut sapling's sticks failed: <ex.Message>`
+- warning `NatureKeeper: matching cut saplings' sticks failed: <ex.Message>`
 - warning `NatureKeeper: of <all> bush(es) a restore put back <lost> are gone again, <unseen> near stand with no view (<first>).`
 
 ## `Network`

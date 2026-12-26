@@ -559,8 +559,8 @@ left them out. Since T-2606 (built, not seen in game) a prefix on `destroyAfter.
 as a taken pickup is kept, and the pickups step puts it back by the capture's list. That list goes by the exact place, to 0.1 m: one that
 was pushed after the capture, or settled by a hair, stayed away for good (I-1277, seen in game; that this was the cause is from the code). So since T-2609
 (not seen in game) they are in the `dropped` line too, with their id and `u`: a restore of the same world lays each back where it lay, hidden or not. When an
-earlier capture, with the sapling standing, was restored in between, those sticks are gone and the sapling is cut again: its new sticks are laid where the captured ones lay and stand for them
-from then on (`PickupKeeper.NewSticks`), and none is dropped for one that is still there. Those of a pool
+earlier capture, with the sapling standing, was restored in between, those sticks are gone and the sapling is cut again, by the restore or by hand; in a capture of another world (the game started again, a Full load) no id tells.
+There whatever stick lies or is kept hidden within 10 m and is not the capture's own takes the captured places, nearest first (`PickupKeeper.SettleSticks`); one left over is hidden, a new cut's destroyed. Those of a pool
 (greebles) are not, as the pool uses the same object again elsewhere; a hidden one of these may be one step of 0.1 m off. Their age is not
 in the capture: after every Quick load each has its whole 60 s again (`PickupKeeper.RenewHung`). While a replay
 plays no loose pickup's timer takes anything (`StandStill.PutOff`); after it each has the time it had left at WATCH.
@@ -673,7 +673,7 @@ frame or the two after it:
 | +1 | the wreck's own `Start`s; the captured surface families set up (`SetupHold` keeps the game's roll out until 1.5 s); they spawn the frame after, ~20 ms for 18, the old ones go 1 s on |
 | +2 | one search of the world's pickups for every removal: spears, limbs, logs, sapling sticks |
 | 1.5 s | the old wreck goes (its twin's nav cut and grass must be in first, WreckNav / WreckClearing); wreck pickups taken before the capture go, from the same search |
-| 3.5 s | only when a restore cut saplings again (another world's file, or an older restore had put them back): their sticks, once they lie (one search) |
+| 3.5 s | only when a restore cut saplings again (another world's file, or an older restore had put them back): their sticks, once they lie (one search); not for saplings whose captured sticks the file lists (T-2609): those are laid at once |
 | ~1 s after the story scene is back | its taken pickups go, from the same search plus that scene's own |
 
 Gone from play: the "not at capture" listing, the body candidates and the

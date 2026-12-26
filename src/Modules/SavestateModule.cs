@@ -1236,7 +1236,6 @@ namespace ForestOverlay.Modules
                 // T-0418: after the pickups step (put-back copies shown again),
                 // each recorded copy's despawn timer as it stood at the capture.
                 int timers = PickupKeeper.ResumeTimers(r.Ok);
-                if (r.Ok) PickupKeeper.RenewHung();
                 RestoreGarbage.Mark("pickups");
 
                 // The serializer restores the IsInCaves flag but not what
@@ -1364,6 +1363,7 @@ namespace ForestOverlay.Modules
                 // Trees chopped and bushes cut since are outside what an
                 // in-place LoadNow puts back (NatureKeeper); a slot's too.
                 string natureNote = r.Ok ? _nature.Restore(file != null ? file.Bushes : "", file != null ? file.CutBushes : null, file != null ? file.Chopped : null) : "";
+                if (r.Ok) PickupKeeper.RenewHung();   // the ones a cut sapling got back too
                 RestoreGarbage.Mark("nature");
                 // The nature guide's ticks: the save's list is back, the
                 // entries are not (NatureGuideKeeper).

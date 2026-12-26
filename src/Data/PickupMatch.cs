@@ -123,6 +123,39 @@ namespace ForestOverlay.Data
             return r;
         }
 
+        /// Which of the places `gone` each of `have` takes (an index, -1 none): one of the same item, nearest
+        /// first by the ground (a new stick still hangs in the air), within `reach`; those marked `last`
+        /// only what the others leave.
+        public static int[] TakePlaces(IList<Entry> gone, IList<Entry> have, IList<bool> last, float reach)
+        {
+            int[] place = new int[have.Count];
+            for (int i = 0; i < place.Length; i++) place[i] = -1;
+            bool[] taken = new bool[gone.Count];
+            for (int pass = 0; pass < 2; pass++)
+                while (true)
+                {
+                    int bestHave = -1, bestGone = -1;
+                    float least = reach * reach;
+                    for (int h = 0; h < have.Count; h++)
+                    {
+                        if (place[h] >= 0 || last[h] != (pass == 1)) continue;
+                        for (int g = 0; g < gone.Count; g++)
+                        {
+                            if (taken[g] || gone[g].Id != have[h].Id) continue;
+                            float dx = gone[g].Position.x - have[h].Position.x, dz = gone[g].Position.z - have[h].Position.z, d = dx * dx + dz * dz;
+                            if (d > least) continue;
+                            least = d;
+                            bestHave = h;
+                            bestGone = g;
+                        }
+                    }
+                    if (bestHave < 0) break;
+                    place[bestHave] = bestGone;
+                    taken[bestGone] = true;
+                }
+            return place;
+        }
+
         /// Whether the capture's list has this key or one a step beside it: a place is written to
         /// 0.1 m, and one that settled by a millimetre can read as the next step.
         public static bool ListedBeside(ICollection<string> captured, string key)

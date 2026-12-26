@@ -103,28 +103,6 @@ namespace ForestOverlay.Data
             return ids;
         }
 
-        /// A sapling is cut again at `at` and drops `count` sticks: which of the captured ones that are
-        /// no longer there (`free`) they stand for, nearest first.
-        public static List<int> StandFor(Dictionary<int, Pose> free, float x, float z, float reach, int count)
-        {
-            List<int> ids = new List<int>();
-            while (ids.Count < count)
-            {
-                int best = 0;
-                float least = reach * reach;
-                foreach (KeyValuePair<int, Pose> kv in free)
-                {
-                    float dx = kv.Value.X - x, dz = kv.Value.Z - z, d = dx * dx + dz * dz;
-                    if (d > least || ids.Contains(kv.Key)) continue;
-                    least = d;
-                    best = kv.Key;
-                }
-                if (best == 0) break;
-                ids.Add(best);
-            }
-            return ids;
-        }
-
         /// Instance id -> pose. A part that does not parse is skipped; never null.
         public static Dictionary<int, Pose> Parse(string line)
         {

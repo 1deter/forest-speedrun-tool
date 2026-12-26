@@ -60,16 +60,6 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void NewSticksStandForTheNearestThatAreGone()
-        {
-            var free = new Dictionary<int, DroppedPoses.Pose> { { -1, P(57, 14f) }, { -2, P(57, 11f) }, { -3, P(57, 30f) } };
-            Assert.Equal(new[] { -2, -1 }, DroppedPoses.StandFor(free, 10f, -4f, 10f, 2));
-            Assert.Equal(new[] { -2 }, DroppedPoses.StandFor(free, 10f, -4f, 10f, 1));
-            Assert.Equal(new[] { -2, -1 }, DroppedPoses.StandFor(free, 10f, -4f, 10f, 5));
-            Assert.Empty(DroppedPoses.StandFor(new Dictionary<int, DroppedPoses.Pose>(), 10f, -4f, 10f, 2));
-        }
-
-        [Fact]
         public void DiffersAtThresholds()
         {
             DroppedPoses.Pose p = P(1, 10f);
