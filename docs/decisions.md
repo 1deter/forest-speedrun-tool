@@ -3916,8 +3916,8 @@ finish counts as a new best.
   place, and in older runs, the distance alone.
 - **The foam round a raft or houseboat is recorded like a mesh** (T-2519), by its
   name (Foam, Splash): there as long as the game has it there, but each puff is
-  thrown anew. Only what is there when the raft is first listed: a splash that comes later is left
-  out, as looking for it likely cost up to 1.8 ms a reading while rowing (T-2604). After a jump it is made up as if 3 s old. Flames and smoke stay with the table.
+  thrown anew. Foam that comes after the raft was first listed has
+  no level by distance: reading them for each likely cost up to 1.8 ms a reading while rowing (T-2604). After a jump it is made up as if 3 s old. Flames and smoke stay with the table.
 - **A slanted mesh** (turned under a stretched parent: a large raft's ropes) keeps
   its middle and its longest side where the game draws them, the thin ones not (T-2501, `Data/SkewedPlace`):
   a copy has a turn and a size only.
