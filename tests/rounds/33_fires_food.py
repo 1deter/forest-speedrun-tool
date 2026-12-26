@@ -233,7 +233,9 @@ def cold(r):
     food_state(r, sid, out_fire)
     first = foods(r, A)
     print("on the fire that is out:", first)
-    g.run("wait 60")
+    g.run("wait 30")
+    alone = foods(r, A)     # the game cooks what lies there by its own time, fire or no fire (tester-2, 2026-12-26)
+    g.run("wait 30")
     before = foods(r, A)
     again(r, sid)
     now = foods(r, A)
@@ -241,7 +243,8 @@ def cold(r):
     print("before the RESTART:", before)
     r.by_hand("T-2296.md 12's rest: a cooked piece on a fire that is out does not burn; light the fire, wait, RESTART: raw again, not cooked at once")
     g.run("wait 30")
-    r.read("30 s on, still out: its state", "the same still", foods(r, A)[0][1] if first and foods(r, A) else None, lambda v: v == first[0][1])
+    late = foods(r, A)
+    r.read("30 s on, still out: its state", "as 30 s after the capture without a RESTART: %s" % (alone[0][1] if alone else "not read"), late[0][1] if alone and late else None, lambda v: v == alone[0][1])
 
 
 def rack(r):
@@ -301,6 +304,10 @@ def pot(r):
 # --- step 3: an own effigy ----------------------------------------------------------------------------------
 
 
+def said_true(block):
+    return not block.error and re.search(r"returned True", "\n".join(block.lines)) is not None
+
+
 def effigy(r):
     """T-2151: a small effigy burns 600 s of its own; ten minutes with replays on count only outside them."""
     s, b, g = side(r), built(r), r.g
@@ -314,6 +321,9 @@ def effigy(r):
     if not there():
         return r.stop("the effigy is not there")
     h = there()[0]
+    # lightBool says False at a small effigy that burns (docs/game-notes.md, Lit since the capture); its own end is what is waited for
+    burns = lambda: g.run("call %s enableEffigy.IsInvoking die" % h, errors_ok=True)[0]
+    lit_before = said_true(burns())
     age = lambda: s.number(g.run("get %s enableEffigy.timer._startTime" % h)[0])
     now = lambda: s.number(g.run(NOW)[0])
     clock, began, first = time.time(), age(), now()
@@ -325,7 +335,7 @@ def effigy(r):
     outside = time.time() - clock - 100
     print("the effigy's start and the game's time, before and after:", began, first, ended, last)
     r.read("a replay of 100 s: how much older the lit effigy grew in it by its own timer, s", "%.0f at the most, what passed outside the 100 s" % outside, round((last - ended) - (first - began), 1) if None not in (began, first, ended, last) else None, lambda v: -1 <= v <= outside + 1)
-    r.read("after it: does it burn on", "True", g.get(h, "enableEffigy.lightBool"), lambda v: v == "True")
+    r.read("after it: does it burn on", "True", str(said_true(burns())) if lit_before else None, lambda v: v == "True")
     r.by_hand("the same effigy left alone: it burns out about 600 s after it was built, the replay's time not counted")
 
 

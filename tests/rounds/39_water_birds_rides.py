@@ -230,23 +230,47 @@ def rain(r):
     more = lambda: (water() or z or dry)[0]
     r.until("it fills on after the replay", lambda: more() > (z or dry)[0], 90)
     g.run("call %s.AllOff" % WEATHER, "set %s.Raining false" % WEATHER, "wait 1")
-    s.film(r, WET, [(1.5, lambda r, out: pours(), None), (70, ("wait 0.5",), "end")])
+    out = s.film(r, WET, [(1.5, lambda r, out: pours(), None), (40, None, "rains"), (70, ("wait 0.5",), "end")])
     g.run("call %s.AllOff" % WEATHER, "set %s.Raining false" % WEATHER, "wait 2")
-    a = water()
+    day = lambda: s.number(g.run("get static:TheForest.Utils.Scene Clock.ElapsedGameTime", errors_ok=True)[0])
+    first = day()
+    g.run("wait 20")
+    begun, began = day(), time.time()
+    a_second = (begun - first) / 20 if None not in (first, begun) else None
     mark = r.mark()
     x.watch(r, WET)
+    a, watched = water(), time.time()
     g.run("wait 62", timeout=100)
-    r.look("the run's rain falls in the replay", r.shot("wet-run"))
     z = water()
     on = "Replay camera: on" in r.said(mark)
+    s.hold(r)
+    s.beside(r, out, ("rains",), "the run's rain falls in the replay as it did", tag="wet", crop=None)
+    watched = time.time() - watched
     g.run("restart " + WET, "wait 2", timeout=200)
     r.until("RESTART leaves the replay", lambda: not x.on(r), 15)
-    after = water()
-    r.read("a wet run watched, RESTART while it rains there: the water and its clock before, at 62 s, after", "the same three times", [a, z, after] if on and a and z and after else None, lambda v: v[0] == v[1] == v[2])
+    after, end = water(), day()
+    outside = time.time() - began - watched
+    r.read("a wet run watched for 62 s: the collector's water and its clock, at its start and end", "the same", [a, z] if on and a and z else None, lambda v: v[0] == v[1])
+    # The collector dries by the game's own clock, stamped once a minute: that clock must not have run on with the replay.
+    most = a_second * (outside + 5) if a_second else None
+    r.read("RESTART while it rains there: days the watcher's own clock went on since before WATCH (%.0f s of it outside the replay)" % outside, "%.4f at the most" % most if most else "what passed outside",
+           round(end - begun, 4) if most and end is not None else None, lambda v: 0 <= v <= most)
+    r.read("its water before, after; its clock, the game's", "no more water, its clock not past the game's", [a[0], after[0], after[1], end] if a and after and end is not None else None, lambda v: v[1] <= v[0] and v[2] <= v[3] + 0.001)
     g.run("release all", "tab close")
-    pours()
-    r.until("it fills again in his own rain", lambda: more() > (after or dry)[0], 90)
-    r.read("and in his own rain after that: more water than before", "more", [after[0], water()[0]] if after and water() else None, lambda v: v[1] > v[0])
+    full = False
+    for _ in range(3):
+        pours()
+        for _ in range(12):
+            g.run("wait 5")
+            full = more() > (after or dry)[0]
+            if full:
+                break
+        if full:
+            break
+        print("not filling: water", water(), "raining", g.get(WEATHER.split(" ")[0], WEATHER.split(" ")[1] + ".Raining"), "held", g.get("static:ForestOverlay.Game.HeldSteps", "Held"))
+    raining = g.get(WEATHER.split(" ")[0], WEATHER.split(" ")[1] + ".Raining")
+    r.read("in his own rain after that: does it fill again, does it rain, is it held as under a replay", "True, True, False", [str(full), raining, g.get("static:ForestOverlay.Game.HeldSteps", "Held")] if raining == "True" else None,
+           lambda v: v == ["True", "True", "False"])
 
 
 STEPS = [

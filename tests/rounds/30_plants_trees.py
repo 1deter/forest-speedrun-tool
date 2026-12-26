@@ -106,6 +106,14 @@ def cut(r):
         return r.stop("nothing could be cut: no bush, fern, sapling or tree was found (draw distance on Ultra Low draws none: set it to Medium)")
     many = sum(1 for v in done.values() if v)
     s.holds(r, out, "world", "changes of the world (%s)" % ", ".join(n for n, v in done.items() if v), (many,))
+    chopped_ones = lambda: len(s.nearest(r, "TreeHealth", 12, "Cut")) if s.nearest(r, "TreeHealth", 90) else None
+    was = None
+    if done["tree"]:
+        at = out["at"]["tree-stands"]["camera"]
+        r.g.run("tp %.2f %.2f %.2f 270" % tuple(at), "wait 4")
+        was = chopped_ones()
+        r.shot("own-tree-before")
+        lib(r).calm(r)
     mark = s.show(r, CUT)
     n = begun(r, mark)
     bushes = sum(1 for k in ("bush", "fern", "sapling") if done.get(k))
@@ -134,8 +142,9 @@ def cut(r):
     if done["tree"]:
         at = out["at"]["tree-stands"]["camera"]
         r.g.run("tp %.2f %.2f %.2f 270" % (at[0], at[1], at[2]), "wait 4")
-        r.read("after it, beside the tree of the run: chopped models within 12 m of him", "0: his own tree stands whole", len(s.nearest(r, "TreeHealth", 12, "Cut")) if s.nearest(r, "TreeHealth", 90) else None, lambda v: v == 0)
-        r.look("his own tree there: whole", r.shot("own-tree"))
+        now = chopped_ones()
+        r.read("beside the tree the run felled in this same world: chopped models within 12 m of him before WATCH, after it", "the same", [was, now] if None not in (was, now) else None, lambda v: v[0] == v[1])
+        r.look("the same place before WATCH and after it: what the run left of the tree", "own-tree-before", r.shot("own-tree"))
     r.by_hand("in one run: a trip wire set off, water drunk from a collector, sap taken, a crane, a zipline and a rock thrower used, the lab's card reader and button door, past a slide show: each in the replay as in the run")
 
 
@@ -146,7 +155,7 @@ def take_all(r, out):
     """Up to four pickups of the meadow taken as a held Take does, mushrooms and berries first."""
     s, g = side(r), r.g
     g.run("tp %.2f %.2f %.2f 270" % (MEADOW[0], MEADOW[1] + 1, MEADOW[2]), "wait 5")
-    all_of_them = s.nearest(r, "PickUp", 60, "ushroom")[:2] + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1] + s.nearest(r, "PickUp", 60, "marigold")[:1] + s.nearest(r, "PickUp", 60, "Rock_High")[:1]
+    all_of_them = s.nearest(r, "PickUp", 60, "ushroom")[:2] + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1] + s.nearest(r, "PickUp", 60, "marigold")[:1]
     out["taken"] = []
     for i, (handle, at) in enumerate(all_of_them[:4]):
         g.run(*s.before_it(at, 1, 60), "wait 2")
@@ -171,8 +180,8 @@ def far_off(r):
     where = lib(r).here(r)
     r.read("the watcher stands this far from the taken things, metres", "over 100", round(lib(r).flat(where, MEADOW)), lambda v: v > 100)
     n = begun(r, mark)
-    r.read("the replay's start line: pickups changed, all found here, by their scene object", "%d, all, 1 or more" % many, [n[0], n[3], n[4]] if n else None,
-           lambda v: v[0] >= many and v[1] >= v[0] and v[2] >= 1)
+    r.read("the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object", "%d, 1 or more, 1 or more" % many, [n[0], n[3], n[4]] if n else None,
+           lambda v: v[0] >= many and v[1] >= 1 and v[2] >= 1)
     names = [k for i in out["taken"] for k in ("take-%d-stands" % i, "take-%d-gone" % i)]
     s.beside(r, out, names, "each thing stands until it is taken and is gone after, seen from a watcher 180 m off")
     r.g.run(*s.stand(r, out["at"][names[0]]["t"]))

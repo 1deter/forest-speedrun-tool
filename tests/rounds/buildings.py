@@ -37,22 +37,23 @@ def clean(r):
     r.g.run("restart " + CLEAN, "wait 3", timeout=300)
 
 
-def put(r, kind, x, z, back=6, finish=True):
+def put(r, kind, x, z, back=6, finish=True, reach=6):
     """A building of the kind at (x, z), finished; he stands `back` metres south of it, looking at it. "" or what went wrong:
-    what is drawn there before and after says whether one stands, the calls alone do not."""
-    empty = listed(r, "plot-before", x, z, 8)
+    what is drawn there before and after says whether one stands, the calls alone do not. `reach`: how far from (x, z) its
+    blueprint is looked for to finish it, more than half the width of a large one."""
+    empty = listed(r, "plot-before", x, z, reach + 2)
     if empty is None:
         return "what is drawn at the plot is not told"
     b = r.g.run(probe("Stand", x, z - 4, 0), "wait 0.5", probe("Make", kind), "wait 0.5", probe("Aim", x, z, 2), "wait 0.2", errors_ok=True, timeout=120)
     if "nothing to aim" in said(b[-2]):
         brought(r, x, z)
-    placed = r.g.run(probe("Place"), probe("Stand", x, z - back, 0), "wait 1.1", *([probe("Build", x, z, 6), "wait 1.5"] if finish else []), errors_ok=True, timeout=120)
+    placed = r.g.run(probe("Place"), probe("Stand", x, z - back, 0), "wait 1.1", *([probe("Build", x, z, reach), "wait 1.5"] if finish else []), errors_ok=True, timeout=120)
     b += placed
     bad = [a.error or said(a) for a in b if a.cmd.startswith("call ") and (a.error or said(a).startswith("FAIL"))]
     if bad:
         r.g.run(probe("Away"), errors_ok=True)
-    elif not came(empty, listed(r, "plot-after", x, z, 8), ghost=not finish):
-        bad = ["nothing of it stands there (%s)" % said(placed[0])]
+    elif not came(empty, listed(r, "plot-after", x, z, reach + 2), ghost=not finish):
+        bad = ["nothing of it stands there (%s)" % "; ".join(said(a) for a in placed if re.search(r" (Place|Build)( |$)", a.cmd))]
     return "; ".join(bad)
 
 
@@ -129,13 +130,14 @@ def lit(r, x, z):
 # --- the game's cards at a building (docs/game-notes.md, What the HUD shows at a building) -----------------
 
 
-COUNT, LOGS = "BuildingIngredientsFollow", "HolderWidgets[2]"
+COUNT, LOGS = "BuildingIngredientsFollow", ["HolderWidgets[%d]" % i for i in range(8)]
 
 
 def shows(r, card):
-    """Is the game's own card on: the count over a blueprint, a log holder's. None when it is not told."""
-    b = r.g.run("get static:TheForest.Utils.Scene HudGui.%s.gameObject.activeInHierarchy" % card, errors_ok=True)[0]
-    return None if b.error or not b.lines else e2e.parse_value(b.lines[0]) == "True"
+    """Is the game's own card on: the count over a blueprint, a holder's (one of the list). None when it is not told."""
+    b = r.g.run(*["get static:TheForest.Utils.Scene HudGui.%s.gameObject.activeInHierarchy" % c for c in ([card] if isinstance(card, str) else card)], errors_ok=True)
+    on = [e2e.parse_value(a.lines[0]) == "True" for a in b if a.lines and not a.error]
+    return any(on) if on else None
 
 
 def up_to(at, card, name, backs=(3, 2.5, 2, 1.6, 1.2)):
@@ -166,8 +168,8 @@ def told(r, out, names, what):
 
 
 def still(t):
-    """No creature and no leaf in the wind."""
-    return bool(MADE.search(t.root)) or not LIVES.search(t.root)
+    """No creature and no leaf in the wind; a fire of the game's pool is one of the things to see."""
+    return bool(MADE.search(t.root)) or not LIVES.search(t.root) or t.root == "Pooling" and bool(re.search("fire|flame|smoke", t.mesh, re.I))
 
 
 def listed(r, name, x, z, radius):
@@ -226,11 +228,14 @@ def wrong(r, out, name, tag="replay", only=None):
     now = (listed if bare else drawn)(r, "%s-%s" % (tag, name), *kept["at"])
     if now is None:
         return None
+    # What the lists leave out by its root in the run (a tree of the game's pool) stands in the replay under one of ours.
+    loose = [t for t in ALL.things(file.read_text(encoding="utf-8")) if not still(t)]
+    was_there = lambda d: d[0] == "too much" and any((t.sort, t.mesh, t.verts) == (d[1].sort, d[1].mesh, d[1].verts) and e2e.dist(t.p, d[1].p) < 0.5 for t in loose)
     if only:
         then, now = [t for t in then if only(t)], [t for t in now if only(t)]
         if not then:
             return None
-    return [d for d in ALL.differences(then, now) if d[0] in WRONG and not ALL.cleared(d)]
+    return [d for d in ALL.differences(then, now) if d[0] in WRONG and not ALL.cleared(d) and not was_there(d)]
 
 
 def same(r, out, names, what, base=None, tag="replay", only=None):

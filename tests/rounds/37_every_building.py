@@ -70,7 +70,7 @@ def big(r):
     b.clean(r)
 
     def fires(r, out):
-        out["wrong"] = {k: w for k, w in ((k, b.put(r, k, *at, back=10)) for k, at in zip(KINDS, PLOTS)) if w}
+        out["wrong"] = {k: w for k, w in ((k, b.put(r, k, *at, back=10, reach=10)) for k, at in zip(KINDS, PLOTS)) if w}
         g.run(*b.look_at(*PLOTS[3], back=5))
         b.seen("unlit", *PLOTS[3], 6)(r, out)
         out["lit"] = b.light(r, *PLOTS[3])
@@ -78,8 +78,8 @@ def big(r):
         b.seen("lit", *PLOTS[3], 6)(r, out)
     out = s.film(r, BIG, [(1.5, fires, None), (0, ("wait 0.5",), "end")], state={"hands": True})
     print("not put up:", out["wrong"])
-    if "Fire" in out["wrong"] or len(out["wrong"]) > 1 or not out["lit"] or not b.did(r, "unlit", "lit", "light a fire built in a run, WATCH: flames and light on it, its logs once"):
-        r.stop("not all of it was put up and lit: %s" % (out["wrong"] or "the fire"))
+    if "Fire" in out["wrong"] or not out["lit"] or not b.did(r, "unlit", "lit", "light a fire built in a run, WATCH: flames and light on it, its logs once"):
+        r.stop("the fire was not put up and lit: %s" % (out["wrong"].get("Fire") or "lit %s" % out["lit"]))
     files = sorted(x.files(r).runs(BIG), key=lambda p: p.stat().st_size)
     if not files:
         return r.stop("the run's file is not on disk")

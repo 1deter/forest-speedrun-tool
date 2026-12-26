@@ -250,16 +250,28 @@ def unhurt(r):
     x.calm(r)
     v = r.shared("18_views")
     awake(r)
-    call(r, "male", 4)
-    call(r, "male", 5)
-    g.run("wait 2")
+    g.run("wait 3")     # the families were kept out until now
+    for i in range(5):
+        call(r, "male", 4 + i % 2)
+        g.run("wait 3")
+        if len(bodies(r)) > 1:
+            break
+        print("cannibals after call %d: %d" % (i + 1, len(bodies(r))), "NoEnemies", g.get("static:Cheats", "NoEnemies"))
     if not bodies(r):
-        return r.stop("no cannibal came")
+        return r.stop("no cannibal came in five calls (log.txt has each)")
     r.shot("skin-before")
     r.undo("call %s %s.EndNoclip \"the step ended\"" % (e2e.PLUGIN, g.mod(v.VIEWS)), "wait 1")
-    g.run("tab close", "call " + v.path(r, "ToggleNoclip"), "wait 0.6")
+    mark = r.mark()
+    for _ in range(3):
+        g.run("tab close", "call " + v.path(r, "ToggleNoclip"), "wait 0.6")
+        for _ in range(5):      # asked for while a replay's own game still comes back, it starts by itself after that
+            if v.get(r, "NoclipOn") == "True":
+                break
+            g.run("wait 1")
+        if v.get(r, "NoclipOn") == "True":
+            break
     if v.get(r, "NoclipOn") != "True":
-        return r.stop("noclip did not start: %s" % v.get(r, "_status"))
+        return r.stop("noclip did not start in three tries: %s; %s" % (v.get(r, "_status"), [l.split("]", 1)[-1].strip() for l in r.said(mark).splitlines() if "Noclip:" in l][-3:]))
     r.cheats(GodMode=False, NoEnemies=False)
     health = lambda: float(g.get("player", "PlayerStats.Health") or "nan")
     was = health()
