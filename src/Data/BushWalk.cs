@@ -13,7 +13,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public sealed class BushWalk
     {
-        public enum Step { Follow, Keep, Leave, Stand, Enter, GoOn }
+        public enum Step { Follow, Keep, Leave, Stand, Enter, Halt, GoOn }
 
         public const float JumpFar = 3f;       // metres in one frame: no walk
         public const float JumpLong = 0.9f;    // seconds of the run in one frame (the Forward key: 1)
@@ -89,6 +89,7 @@ namespace ForestOverlay.Data
                 _holdTo = now + HoldFor;
                 return Step.Keep;
             }
+            bool halts = t == _t;
             float far = _stood ? StepFar : JumpFar;
             bool jump = _at != At.Out && (t < _t - 0.001f || t - _t > (_stood ? StepLong : JumpLong) || (p - _p).sqrMagnitude > far * far);
             _t = t;
@@ -118,6 +119,14 @@ namespace ForestOverlay.Data
                 _at = At.In;
                 _holdTo = now + HoldFor;
                 return Step.Enter;
+            }
+            if (halts)
+            {
+                // The replay stands and the game's time runs (1.5 s after a far jump, ReplayPace): a bush has swayed as far
+                // as in the run by then, and goes on with the replay.
+                _stood = true;
+                _holdTo = now + HoldFor;
+                return Step.Halt;
             }
             // The listener's speed falls to nothing in a pause and grows slowly: neither the next bush nor the time of
             // one that still sways is to feel it.

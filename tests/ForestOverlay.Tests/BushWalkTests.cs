@@ -28,7 +28,7 @@ namespace ForestOverlay.Tests
             Assert.False(w.Held);
             Assert.Equal(BushWalk.Step.Enter, w.Next(t, p, 0.5f, 0.5f));
             Assert.True(w.Held);
-            Assert.Equal(BushWalk.Step.Follow, w.Next(t, p, 0.52f, 0.52f));
+            Assert.Equal(BushWalk.Step.Follow, w.Next(t + 0.001f, p, 0.52f, 0.52f));
             return w;
         }
 
@@ -98,7 +98,7 @@ namespace ForestOverlay.Tests
             }
 
             // As the plugin: the replay's clock moves first, the game's time follows a frame later.
-            public void Frame(bool plays, float stepped)
+            public void Frame(bool plays, float stepped, bool runs = false)
             {
                 float real = (Uneven ? 1f + 0.1f * (float)System.Math.Sin(_frames++ * 2.4f) : 1f) / Fps, dt = _scale * real;
                 Now += dt;
@@ -138,7 +138,7 @@ namespace ForestOverlay.Tests
                 }
 
                 T += plays ? real : stepped;
-                _scale = plays ? 1f : 0f;
+                _scale = plays || runs ? 1f : 0f;
                 Vector3 p = ReplayCamera.PositionAt(Samples, T);
                 // Their own listener was at work long before the run: no leap from far away in it.
                 if (Player) { if (!_listens) _old = p.x; _listens = true; _at = p.x; }
@@ -147,6 +147,7 @@ namespace ForestOverlay.Tests
                     case BushWalk.Step.Keep: break;
                     case BushWalk.Step.Leave: _listens = false; _at = -5000f; break;
                     case BushWalk.Step.Stand: _body = false; _listens = true; _at = p.x; if (Told && _left) _timer = Lasts; break;
+                    case BushWalk.Step.Halt: _at = p.x; Speed = 0f; break;
                     case BushWalk.Step.GoOn: _at = p.x; Speed = BushWalk.Listened(Samples, T); break;
                     case BushWalk.Step.Enter: _body = true; _at = p.x; Speed = BushWalk.Listened(Samples, T); break;
                     default: _at = p.x; break;
@@ -160,6 +161,9 @@ namespace ForestOverlay.Tests
             }
 
             public void Play(float seconds) { for (int i = 0; i < seconds * Fps; i++) Frame(true, 0f); }
+
+            /// Paused, and the game's time runs on: after a jump of over 30 m.
+            public void Settle(float seconds) { for (int i = 0; i < seconds * Fps; i++) Frame(false, 0f, true); }
 
             public void Pause(float seconds, float step) { for (int i = 0; i < seconds * Fps; i++) Frame(false, step); }
         }
@@ -388,6 +392,41 @@ namespace ForestOverlay.Tests
             Assert.True(BushWalk.CameIn(s, 2f, X(8f), 1.5f, out way, out force, out swayed));
             Assert.Equal(1f, way.x, 2);
             Assert.False(BushWalk.CameIn(new Path(6.7f).Wait(0.05f).Walk(1f, 5f).Wait(3f).S, 2f, X(8f), 1.5f, out way, out force, out swayed));
+        }
+
+        [Theory]
+        [InlineData(40f, true)]
+        [InlineData(60f, false)]
+        [InlineData(144f, true)]
+        public void AfterAFarPausedJumpTheSwayingWaitsForPlay(float fps, bool uneven)
+        {
+            foreach (float speed in new[] { 2.5f, 6f, 8f })
+            {
+                foreach (float into in new[] { 0.3f, 1f, 1.5f })
+                {
+                    List<RunSample> s = new Path(-4f).Wait(5f).Walk(10.5f + into, speed).Wait(8f).S;
+                    float edge = 5f + 10.5f / speed;
+                    Game run = new Game { Fps = fps, Uneven = uneven, Player = true };
+                    run.Samples.Clear();
+                    run.Samples.AddRange(s);
+                    run.Play(edge + 4f);
+                    for (float after = -1f; after < 2f; after += 0.131f)
+                    {
+                        Game g = new Game { Fps = fps, Uneven = uneven };
+                        g.Samples.Clear();
+                        g.Samples.AddRange(s);
+                        g.Play(0.3f);
+                        g.Pause(0.3f, 0f);
+                        g.T = edge + after;
+                        g.Settle(1.5f);
+                        g.Pause(0.5f, 0f);
+                        g.Play(4f - after);
+                        Assert.Equal(1, g.Entries);
+                        float off = System.Math.Max(0.6f, run.Angle * 0.12f);
+                        Assert.True(System.Math.Abs(g.Angle - run.Angle) <= off, speed + " m/s, " + into + " m in, put there " + after + " s after: " + g.Angle + ", the run " + run.Angle);
+                    }
+                }
+            }
         }
 
         [Fact]
