@@ -250,13 +250,22 @@ namespace ForestOverlay.Modules
             float lh = _dd.ListHeight;
             if (repaint && lh > 0f)
             {
-                // its rows are the mock's 30 to the page's 37: the black reaches the edge of a page row it cuts (I-1612)
+                // the list's rows are 30 px to the page's 37, so its edge lands in the middle of a page row: the
+                // black reaches that row's own edge, a list row or a slider row (I-1612)
                 float lt = _dd.ListTop(row), top = lt, bottom = lt + lh;
                 for (int i = 0; i < n; i++)
                 {
                     Rect px;
                     if (i == _row || !OptionMenus.RowOf(i, out px)) continue;
                     OptionRows.CoverWhole(px.y / k, px.yMax / k, lt, lt + lh, ref top, ref bottom);
+                }
+                for (int i = 0; i < OptionMenus.SliderCount; i++)
+                {
+                    Rect bar, box;
+                    if (!OptionMenus.SliderShown(i) || !OptionMenus.SliderBar(i, out bar)) continue;
+                    float y0 = bar.y, y1 = bar.yMax;   // the bar is thin: the box (the row's height) when there is one
+                    if (OptionMenus.SliderBox(i, out box)) { y0 = Mathf.Min(y0, box.y); y1 = Mathf.Max(y1, box.yMax); }
+                    OptionRows.CoverWhole(y0 / k, y1 / k, lt, lt + lh, ref top, ref bottom);
                 }
                 MenuRows.Fill(new Rect(row.x - 8f, top, row.width + 8f, bottom - top), ListBack);
             }
