@@ -144,7 +144,7 @@ namespace ForestOverlay.Game
         // bird controller's birdPrefabs (else one of its own birds serves, they
         // are made once and only switched on and off), a goose's is its
         // controller's `goose`. The recorder knows both controllers; a search (15 to 25 ms
-        // each, and it was made for every kind: T-2619) only for a kind they have not, once a replay.
+        // each, and it was made for every kind: T-2630) only for a kind they have not, once a replay.
         private static UnityEngine.Object[] _birds, _geese;
 
         private static GameObject AirPrefab(string name)

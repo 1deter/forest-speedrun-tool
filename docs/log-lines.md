@@ -563,7 +563,7 @@ Written by AttemptStore.cs; warning.
 
 ## `CrateKeeper`
 
-Meaning: A crate broken since a capture cannot be put back by a Quick load (T-2620): the game's members were not found, or the copy of one failed as it broke.
+Meaning: A crate broken since a capture cannot be put back by a Quick load (T-2631): the game's members were not found, or the copy of one failed as it broke.
 Written by CrateKeeper.cs; warning.
 
 - warning `CrateKeeper: BreakCrate's members not found; a broken crate stays broken after a Quick load.`

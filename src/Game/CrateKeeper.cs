@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // The world's crates after a Quick load (T-2620).
+    // The world's crates after a Quick load (T-2631).
     //
     // WHY (PC, 2026-12-27): a crate broken since the capture stayed broken. It
     // is a scene object with the same script as a stalagmite (BreakCrate):
