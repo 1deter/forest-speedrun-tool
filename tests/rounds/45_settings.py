@@ -41,7 +41,7 @@ def adding(r):
     """The action list open, as a click on + leaves it."""
     opened(r, "open settings key remaps")
     r.undo("call " + path(r, CONTROLS, "CancelAdd"))
-    r.g.run("set %s null" % path(r, CONTROLS, "_filterShown"), "set %s true" % path(r, CONTROLS, "_picking"), "wait 0.5")
+    r.g.run('set %s ""' % path(r, CONTROLS, "_filter"), "set %s null" % path(r, CONTROLS, "_filterShown"), "set %s true" % path(r, CONTROLS, "_picking"), "wait 0.5")
     if int(get(r, CONTROLS, "_shown.Count") or 0) < 5:
         r.stop("the list of actions did not open")
 
@@ -121,7 +121,7 @@ def wheel_jump(r):
         return r.stop("the input overlay has no Space")
     lit = lambda: get(r, "inputs", "_cells[%d].Down" % space)
     before, seen = lit(), []
-    turning = threading.Thread(target=lambda: r.real("wheel", 0, 80, 120, 0.05))
+    turning = threading.Thread(target=lambda: r.real("wheel", 0, 400, 120, 0.01))   # a notch a frame: Space is lit in a notch's own frame only
     turning.start()
     while turning.is_alive() and "True" not in seen and len(seen) < 60:
         seen.append(lit())
@@ -271,7 +271,10 @@ def wheel_pages(r):
         one = int(get(r, module, field + ".First") or 0)
         tag = "wheel-" + module
         frame = m.take(r, tag)
-        r.read("%s at 1024x768, one notch: its first row before, now" % line[5:].upper(), "whole rows on", [top, one], lambda v: v[1] > v[0])
+        if get(r, module, field + ".Scrolls") == "False":     # the 100% list fits the page since T-0752
+            r.read("%s at 1024x768 fits its page, one notch: its first row before, now" % line[5:].upper(), "it stays", [top, one], lambda v: v == [0, 0])
+        else:
+            r.read("%s at 1024x768, one notch: its first row before, now" % line[5:].upper(), "whole rows on", [top, one], lambda v: v[1] > v[0])
         r.look("%s one notch on: the group's band stuck at the top, no half row, a bar at the right%s" % (line[5:].upper(), m.judge(r, tag, frame, line[5:].upper() + " one notch on")), tag)
 
 
