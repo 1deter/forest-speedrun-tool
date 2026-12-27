@@ -4063,7 +4063,8 @@ finish counts as a new best.
   two and has them made that old at once. The watcher's own fires are never touched.
 - **What the run built where another building broke is never shown by the watcher's own first one** (T-2613, I-1564): a part's
   owner must be of the same kind of building, not only of the same name and place (every fire's script is on a "Trigger"), and
-  one of the same kind gets a stand-in of its own (`SceneSet.TookPlace`). A repair, or what a load puts back, is the same building.
+  one of the same kind gets a stand-in of its own (`SceneSet.TookPlace`); the run keeps a line for each kind in one place
+  (`PartSet.Find`). A repair, or what a load puts back, is the same building.
 
 ## Every kind in replays and spot states (project thread, 2026-12-22)
 

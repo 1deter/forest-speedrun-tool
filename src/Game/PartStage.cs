@@ -87,6 +87,8 @@ namespace ForestOverlay.Game
             public StandIn By;
             public int Logs = -1;         // the run's building of recorded logs it is, or is part of
             public int Thing = -1;        // the run's building it is part of (SceneStage)
+            private string _plain;
+            public string Plain { get { return _plain ?? (_plain = PartSet.Plain(Track.Path)); } }
             public bool Anew;             // of a building the run put up where one like it broke: that one stands here, not it
             public Actor Next;            // on a raft that went on, the same part followed again: from there on that one says
             public float Reach = 0.5f;    // how far from there the one a load brings back can stand
@@ -386,6 +388,8 @@ namespace ForestOverlay.Game
             Component best = null, named = null;
             float at = Reach * Reach;
             int names = 0;
+            // A building that never moved is where it stood, or not here: one of its kind elsewhere is not it.
+            bool moves = !a.Kind.Built || a.Kind.Ridden || a.Thing < 0 || _scene.Sails(a.Thing);
             for (int i = 0; i < all.Count; i++)
             {
                 Component c = all[i];
@@ -393,18 +397,13 @@ namespace ForestOverlay.Game
                 float d = (c.transform.position - a.Track.P).sqrMagnitude;
                 if (d < at && PropSet.KindOf(c.name) == called && (!a.Kind.Built || SameBuilding(a, c))) { at = d; best = c; }
                 // A lift's own place moves with it: its scene path then.
-                if (best == null && names < 2 && c.name == Last(a.Track.Path) && TransformPath.Of(c.transform) == a.Track.Path) { named = c; names++; }
+                if (moves && best == null && names < 2 && c.name == Last(a.Track.Path) && TransformPath.Of(c.transform) == a.Track.Path) { named = c; names++; }
             }
             return best != null ? best : names == 1 ? named : null;
         }
 
-        // Of the same kind of building as the run's. The script's own name does not say: every built fire's is on a "Trigger",
-        // and where one broke in the run another kind can stand (I-1564). What carries it here or there, a raft, is no matter.
-        private static bool SameBuilding(Actor a, Component here)
-        {
-            string run = Plain(a.Track.Path), own = Plain(TransformPath.Of(here.transform));
-            return run == own || run.EndsWith("/" + own, StringComparison.Ordinal) || own.EndsWith("/" + run, StringComparison.Ordinal);
-        }
+        // Where one kind of building broke in the run another can stand, while here the first is back (I-1564).
+        private static bool SameBuilding(Actor a, Component here) { return PartSet.SameKind(a.Plain, PartSet.Plain(TransformPath.Of(here.transform))); }
 
         // The outer logs of a gate that stands the other way here are further off than the
         // gate beside it may be. Of one leaf the log nearest its hinge knows whose they all
@@ -754,24 +753,16 @@ namespace ForestOverlay.Game
         /// in the prefab's own.
         private Component PrefabOf(Actor a)
         {
-            string path = Plain(a.Track.Path);
+            string path = a.Plain;
             UnityEngine.Object[] all = Loaded(a.Kind.Type);
             for (int i = 0; i < all.Length; i++)
             {
                 Component c = all[i] as Component;
                 if (c == null || c.gameObject.scene.IsValid()) continue;
-                string own = Plain(TransformPath.Of(c.transform));
+                string own = PartSet.Plain(TransformPath.Of(c.transform));
                 if (path == own || path.EndsWith("/" + own, StringComparison.Ordinal)) return c;
             }
             return null;
-        }
-
-        // "Fire(Clone)/Lit" -> "Fire/Lit"
-        private static string Plain(string path)
-        {
-            string[] p = path.Split('/');
-            for (int i = 0; i < p.Length; i++) p[i] = PropSet.KindOf(p[i]);
-            return string.Join("/", p);
         }
 
         private void Stand(Actor first)
@@ -819,7 +810,7 @@ namespace ForestOverlay.Game
                 if (a.By != null || a.Logs >= 0 || a.Track.Sort == PartTrack.Piece || (a.Owner == null) == live) continue;
                 if (a.Kind.Type != first.Kind.Type && (live || !a.Kind.Built)) continue;
                 // Another kind of building that stood in the same place before or after.
-                if (!live && a.Kind.Built && ("/" + Plain(a.Track.Path) + "/").IndexOf("/" + PropSet.KindOf(root.name) + "/", StringComparison.Ordinal) < 0) continue;
+                if (!live && a.Kind.Built && ("/" + a.Plain + "/").IndexOf("/" + PropSet.KindOf(root.name) + "/", StringComparison.Ordinal) < 0) continue;
                 // What is steered goes whole: a log held where the hit found it would stay behind.
                 if (first.Kind.Ridden && Hit(a)) continue;
                 if (!theirs.TryGetValue(a.Kind.Type, out its))
@@ -1000,9 +991,9 @@ namespace ForestOverlay.Game
         // One of these was steered in the run: its own stand-in shows where it goes, a hit one beside it would be a second.
         private bool Rowed(Actor hit)
         {
-            string top = Plain(hit.Track.Path).Split('/')[0];
+            string top = hit.Plain.Split('/')[0];
             for (int i = 0; i < _actors.Count; i++)
-                if (_actors[i].Kind.Ridden && Plain(_actors[i].Track.Path).Split('/')[0] == top) return true;
+                if (_actors[i].Kind.Ridden && _actors[i].Plain.Split('/')[0] == top) return true;
             return false;
         }
 

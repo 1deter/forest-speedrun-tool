@@ -487,7 +487,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < Things.Count; i++)
             {
                 SceneThing o = Things[i];
-                if (i == thing || o.ByHand && o.From > n.Until + AtOnce || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
+                if (i == thing || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
                 if (!o.Way.At(o.From, out p, out r)) p = o.P;
                 float d = (p - last).sqrMagnitude, way = OffWay(thing, i, p);
                 if (way <= OnWay * OnWay && way < d) d = way;

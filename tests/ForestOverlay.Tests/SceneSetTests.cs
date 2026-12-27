@@ -165,7 +165,7 @@ namespace ForestOverlay.Tests
             Assert.True(s.GoneBefore("Fire", Vector3.zero, 19f, 0.3f));
             Assert.False(s.GoneBefore("Fire", Vector3.zero, 9f, 0.3f));
             Assert.False(s.GoneBefore("FireRockPit", Vector3.zero, 19f, 0.3f));
-            Assert.False(s.Stands(old.Id, 32f, 0.5f));    // the old one's flames stay out
+            Assert.True(s.Stands(old.Id, 32f, 0.5f));     // within 5 cm the run keeps one track for both of a kind, and it goes on
             Assert.Equal(again.Id, s.ThingAt("Fire", Vector3.zero, 33f, 40f));
         }
 
@@ -180,7 +180,7 @@ namespace ForestOverlay.Tests
             Assert.False(s.TookPlace(repaired.Id, 0.3f));
             Assert.True(s.Stands(old.Id, 11f, 0.5f));
             s.Gone(repaired, 20f);
-            SceneThing loaded = s.Begin("Fire", 25f, false, Vector3.zero, Turn.None);
+            SceneThing loaded = s.Begin("Fire", 25f, true, Vector3.zero, Turn.None);
             Assert.False(s.TookPlace(loaded.Id, 0.3f));
             Assert.True(s.Stands(old.Id, 26f, 0.5f));
         }
