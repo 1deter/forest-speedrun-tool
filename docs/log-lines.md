@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-359 prefixes from 1960 log calls.
+360 prefixes from 1964 log calls.
 
 ## `ActionRecorder`
 
@@ -560,6 +560,16 @@ Meaning: Pinning (P on a picked attempt) could not be saved.
 Written by AttemptStore.cs; warning.
 
 - warning `Could not write the pinned attempts of <anchorLabel>: <ex.Message>`
+
+## `CrateKeeper`
+
+Meaning: A crate broken since a capture cannot be put back by a Quick load (T-2631): the game's members were not found, or the copy of one failed as it broke.
+Written by CrateKeeper.cs; warning.
+
+- warning `CrateKeeper: BreakCrate's members not found; a broken crate stays broken after a Quick load.`
+- warning `CrateKeeper: a broken crate stays broken after a Quick load, <..>: <e.Message>`
+- warning `CrateKeeper: a crate that broke was not kept, <..>: <e.Message>`
+- warning `CrateKeeper: a crate that was hit was not read, <..>: <e.Message>`
 
 ## `Cursor`
 
@@ -2698,7 +2708,7 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 
 ## `Replay start`
 
-Meaning: Where the long frames of a WATCH go (T-2614), once per WATCH, 1.5 s after the camera is on: the three longest of 50 ms or more, each with its frame number (the one `Spikes` gives), what WATCH was at, how the frame splits into scripts, physics, drawing and waiting, and the parts timed in it, the dearest first. "not timed" = the rest: the game (its loader while `the start loads`), drawing, what of ours has no lap, and a step that had waited for this frame. "(memory clean-up)" behind a part = one fell in it. "physics" holds the scripts that run before ours, too. A WATCH that was cancelled or refused writes it as well when it had such a frame, a cancelled one once the start's load has ended. No line = no such frame.
+Meaning: Where the long frames of a WATCH go (T-2614), once per WATCH, 1.5 s after the camera is on: the three longest of 50 ms or more, each with its frame number (the one `Spikes` gives), what WATCH was at, how the frame splits into scripts, physics, drawing and waiting, and the parts timed in it, the dearest first. "not timed" = the rest: the game (its loader while `the start loads`), drawing, what of ours has no lap, and a step that had waited for this frame. "(memory clean-up)" behind a part = one fell in it. "before the click" = what that frame had done when WATCH was asked for, a bridge command's own work too; a frame's clean-ups are counted from the end of drawing before it to its own, so that stretch is in (T-2633). "physics" holds the scripts that run before ours, too. A WATCH that was cancelled or refused writes it as well when it had such a frame, a cancelled one once the start's load has ended. No line = no such frame.
 Written by WatchCost.cs; info.
 
 - info `Replay start: <Frames.Count> frame(s) of <..> ms or more, the longest first, ms: <..>.`

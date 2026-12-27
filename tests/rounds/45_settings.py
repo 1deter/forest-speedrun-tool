@@ -152,7 +152,7 @@ def press(r, *scans):
 
 def clicked(r, name, text, open_now):
     """A field opened by a real click on the one row that says `text`. Set open over the bridge it takes no letters: these two
-    read keys only in the menu's own window, and Unity hands a window keys only once it was clicked (I-1609)."""
+    read keys only in the menu's own window, and Unity hands a window keys only once it was clicked (I-1281)."""
     found = [t[0].ink for t in pages(r).take(r, name).texts() if t[0].text.strip().lower() == text.lower()]
     if len(found) != 1:
         return r.stop("%d rows say '%s', one was looked for" % (len(found), text))

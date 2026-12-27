@@ -1082,6 +1082,7 @@ admin.MapDelete("/allowed", (string kind, string text) =>
 // Categories: any admin (author, 2026-10-02: one role at this size).
 admin.MapGet("/categories", () => Results.Json(new { list = categories.AdminList(), lastSync = categories.LastSync(),
     features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, toggle = f.Toggle, def = f.Default }),
+    moves = RunCategory.Moves.Select(m => new { key = m.Key, rule = m.Rule, detects = m.Detects }),
     spawns = PlaneSites.ByName().Select(i => new { marker = PlaneSites.All[i].Marker, name = PlaneSites.All[i].Name }) }));
 admin.MapPut("/categories/{id}", async (HttpContext c, string id) =>
 {

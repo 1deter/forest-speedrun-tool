@@ -136,6 +136,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
         antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
+        // moves: the moderators' ticks ("" = undecided) and the written banned move that may mean it; moveRules: the banned ones in words.
+        moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key) }).ToList(),
+        moveRules = c.MoveRules(),
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
     };
@@ -255,7 +258,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             string id = (string)cat["id"] ?? "", name = ((string)cat["name"] ?? "").Trim();
             string rules = ((string)cat["rules"] ?? "").Replace("\r\n", "\n").Trim();
             bool coop = name.Contains("co-op", StringComparison.OrdinalIgnoreCase) || name.Contains("coop", StringComparison.OrdinalIgnoreCase);
-            string mp = coop ? "yes" : "no";
+            string mp = coop ? "yes" : SeveralPlayers(cat["players"]) ? "any" : "no";
             JsonObject values = null;
             if (cat["variables"]?["data"] is JsonArray vars)
                 foreach (var v in vars)
@@ -270,12 +273,20 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             {
                 string label = ((string)value?["label"] ?? valueId).Trim();
                 var (d, c) = GameOf(label, "");
+                // The value's own rules, unless they only name the difficulty the category has already ("Peaceful difficulty").
+                string own = ((string)value?["rules"] ?? "").Replace("\r\n", "\n").Trim();
+                bool saysMore = own.Length > 0 && !own.Trim('.').Equals(label + " difficulty", StringComparison.OrdinalIgnoreCase);
                 // A subcategory that is not a game setting (Any% Bombs) leaves the game open.
-                list.Add(new Seed(id + "/" + valueId, name + " - " + label, rules, d, c, mp));
+                list.Add(new Seed(id + "/" + valueId, name + " - " + label, saysMore ? (rules + "\n" + own).Trim() : rules, d, c, mp));
             }
         }
         return list;
     }
+
+    /// speedrun.com's `players` ({ type: exactly / up-to, value }): more than one may play
+    /// (Bathrobe% and Shark% take up to 4, and neither is a co-op category).
+    private static bool SeveralPlayers(JsonNode players) =>
+        players?["value"] is JsonValue v && v.TryGetValue(out int n) && n > 1;
 
     /// The difficulty and Creative a label names: Peaceful / Normal /
     /// Hardmode / Creative; anything else is any.
@@ -321,10 +332,15 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// input, end-button). Creative stays open in the seed (speedrun.com gives these no
     /// difficulty), but Bathrobe% and Shark% default to it (`difficulty
     /// default = creative`, T-0695; author 2026-12-13): the others stay allowed.
+    /// Every category that is not co-op starts as the game's own new game
+    /// (decisions.md *Answers 2026-12-09*); VR% cannot be started by the tool
+    /// yet, so it keeps "by hand" and reads as not runnable in the game.
     public static void ApplyOfficial(RunCategory c)
     {
         string n = (c.Name ?? "").Trim();
         string head = n.Split(new[] { " - " }, StringSplitOptions.None)[0].Trim();
+        if (c.Multiplayer != "yes" && c.Spot.Length == 0 && !head.StartsWith("VR", StringComparison.OrdinalIgnoreCase))
+            c.Start = RunCategory.StartNewGame;
         if (string.Equals(head, "Bathrobe%", StringComparison.OrdinalIgnoreCase))
         { c.Clock = RunCategory.ClockControl; c.EndEvent = "clothing-30"; }
         else if (string.Equals(head, "Shark%", StringComparison.OrdinalIgnoreCase))
@@ -378,18 +394,20 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                 // Same text from speedrun.com, but a draft nobody has edited
                 // (no version by anyone but the sync) picks up the clock / end /
                 // requires / default difficulty the rules name (T-0645: Bathrobe%,
-                // Shark%, 100% drafts made before the seeds knew them; T-0695).
+                // Shark%, 100% drafts made before the seeds knew them; T-0695),
+                // the new-game start and the players (T-2620).
                 // An admin-edited one keeps its settings.
                 bool plain = !_store.Exists("SELECT 1 FROM category_versions WHERE id = $id AND by != $u", ("$id", row.Id), ("$u", SyncUser));
                 if (plain && row.PendingName == null)
                 {
                     var o = Read(row.Text);
                     string before = o.Format();
+                    o.Multiplayer = s.Multiplayer;
                     ApplyOfficial(o);
                     if (o.Format() != before)
                     {
                         Put(o, SyncUser, s.Name, s.Rules);
-                        done.Add("start / end / difficulty rules set: " + o.Name);
+                        done.Add("set up from speedrun.com: " + o.Name);
                     }
                 }
                 continue;
@@ -404,6 +422,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                 c.Rules.AddRange(SplitRules(s.Rules));
                 c.Banned.Clear();
                 c.Banned.AddRange(BannedOf(c.Rules));
+                c.Multiplayer = s.Multiplayer;
                 ApplyOfficial(c);
                 Put(c, SyncUser, s.Name, s.Rules, true);
                 done.Add("followed speedrun.com: " + s.Name);
