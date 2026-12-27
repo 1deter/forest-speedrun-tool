@@ -171,6 +171,7 @@ def ten_fires(r):
 
 
 def base(r):
+    built(r).clean(r)     # step 4's start state, taken before the whole test covers the ground it stands on
     t, _ = whole_test(r, frames=True)
     if t is None:
         return
