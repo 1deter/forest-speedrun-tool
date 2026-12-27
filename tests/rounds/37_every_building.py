@@ -96,7 +96,7 @@ def big(r):
         g.run("wait 1", s.SPIKES)
         x.watch(r, BIG)
         g.run("wait 1.5")
-        took[on] = s.stutter("\n".join(g.run(s.SPIKES)[0].lines))
+        took[on] = s.longest(r)
         x.leave(r)
         g.run("wait 2")
     large = [k for k in KINDS[:3] if k not in out["wrong"]]      # a fire alone says nothing about a large base

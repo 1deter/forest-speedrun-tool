@@ -27,8 +27,7 @@ STOPS = [(1.5, None, "start"), (3, (at(MEADOW), "wait 5"), "180-m"), (0, (at(PLA
 
 
 def longest(r):
-    s = side(r)
-    return s.stutter("\n".join(r.g.run(s.SPIKES)[0].lines))
+    return side(r).longest(r)
 
 
 def far(r):

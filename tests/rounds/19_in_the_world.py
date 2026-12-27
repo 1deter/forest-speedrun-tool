@@ -241,6 +241,7 @@ def real_zone(r):
     if not x.paused_menu(r):
         r.stop("the game's own menu did not open")
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
+    r.undo("tab close", "wait 0.5")     # first: the game's menu closed under an open overlay would open into it the next time
     # OVERLAY of that menu, as its click does: only from there does a mode close the game's menu too (T-0809)
     r.g.run("call %s" % at(r, "mainwindow", "_pauseEntry.OpenByHotkey"), "wait 1")
     if get(r, "mainwindow", "_pauseEntry.OverlayOpen") != "True":
