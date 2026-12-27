@@ -776,6 +776,7 @@ namespace ForestOverlay.Modules
         // --- held reports and the offer -------------------------------------------------
 
         private readonly List<ProblemMeta> _held = new List<ProblemMeta>();
+        private bool _heldPruned;   // once a start, before anything is offered to send (T-2616)
         private float _heldChecked;   // 0 = read the held reports again now (set by whatever changes them)
         private float _heldListed;    // the next cheap look: the zips counted, their metas read only when the count moved
         private const float HeldListGap = 60f;
@@ -793,7 +794,7 @@ namespace ForestOverlay.Modules
         // the overlay's idle garbage. A slow cheap count catches a hand edit.
         private void TickHeld(float now)
         {
-            if (_heldChecked == 0f) { _heldChecked = 1f; _heldListed = now + HeldListGap; ReadHeld(); }
+            if (_heldChecked == 0f) { _heldChecked = 1f; _heldListed = now + HeldListGap; if (_heldPruned) ReadHeld(); else { _heldPruned = true; PruneHeld(); } }
             else if (now >= _heldListed)
             {
                 _heldListed = now + HeldListGap;

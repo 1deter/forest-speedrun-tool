@@ -58,12 +58,27 @@ namespace ForestOverlay.Data
             return ProblemOutcome.RetryLater;
         }
 
+        /// The game's own line at every start of its exe while Steam cannot be
+        /// reached: nothing of ours, and nothing to mend (author, 2026-12-27,
+        /// T-2616). Only this one: any other Steam error is reported.
+        private const string SteamUnreachable = "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed";
+
+        /// A held report that says nothing else (made before T-2616).
+        private static bool OnlySteamUnreachable(ProblemMeta m)
+        {
+            List<ProblemEntry> all = m.Entries();
+            for (int i = 0; i < all.Count; i++)
+                if (all[i].Summary == null || all[i].Summary.IndexOf(SteamUnreachable, StringComparison.Ordinal) < 0) return false;
+            return true;
+        }
+
         /// True for a log line that is a problem: an ERROR / FATAL line of
         /// our own source, or one of the Unity errors UnityErrorLog writes
         /// into our log ("Unity: [Error] ...", "[Exception]", "[Assert]").
         public static bool IsProblem(string level, string source, string pluginSource, string text)
         {
             if (string.IsNullOrEmpty(text)) return false;
+            if (text.StartsWith(SteamUnreachable, StringComparison.Ordinal)) return false;
             if (text.StartsWith("Unity: [Error]", StringComparison.Ordinal) ||
                 text.StartsWith("Unity: [Exception]", StringComparison.Ordinal) ||
                 text.StartsWith("Unity: [Assert]", StringComparison.Ordinal)) return source == pluginSource;
@@ -424,7 +439,7 @@ namespace ForestOverlay.Data
             return total;
         }
 
-        /// The held reports to delete: older than HeldDays, then each problem
+        /// The held reports to delete: those of SteamUnreachable, older than HeldDays, then each problem
         /// beyond UploadsPerProblem (oldest first), then the oldest beyond HeldMax.
         public static List<string> HeldToDelete(List<ProblemMeta> held, DateTime nowUtc)
         {
@@ -434,7 +449,7 @@ namespace ForestOverlay.Data
             List<ProblemMeta> keep = new List<ProblemMeta>();
             for (int i = 0; i < sorted.Count; i++)
             {
-                if (nowUtc - sorted[i].CreatedUtc > TimeSpan.FromDays(HeldDays)) delete.Add(sorted[i].File);
+                if (nowUtc - sorted[i].CreatedUtc > TimeSpan.FromDays(HeldDays) || OnlySteamUnreachable(sorted[i])) delete.Add(sorted[i].File);
                 else keep.Add(sorted[i]);
             }
             // Per problem: the newest UploadsPerProblem stay.

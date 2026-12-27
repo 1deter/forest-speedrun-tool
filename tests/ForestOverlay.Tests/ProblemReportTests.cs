@@ -140,6 +140,32 @@ namespace ForestOverlay.Tests
             Assert.False(ProblemRules.IsProblem("Warning", "ForestOverlay", "ForestOverlay", "Unity: [Log] hello"));
         }
 
+        // T-2616: the game's own line when Steam cannot be reached.
+        private const string NoSteam = "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation";
+
+        [Theory]
+        [InlineData(NoSteam, false)]
+        [InlineData("Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed - 3 more times since the last line", false)]
+        [InlineData("Unity: [Exception] InvalidOperationException: Steamworks is not initialized.", true)]
+        [InlineData("Unity: [Error] [Steamworks.NET] Packsize Test returned false", true)]
+        [InlineData("Unity: [Error] something else, then [Steamworks.NET] SteamAPI_Init() failed", true)]
+        public void OnlySteamNotReachedIsNoProblem(string line, bool problem)
+        {
+            Assert.Equal(problem, ProblemRules.IsProblem("Warning", "ForestOverlay", "ForestOverlay", line));
+        }
+
+        [Fact]
+        public void HeldReportsOfSteamNotReachedAreDropped()
+        {
+            DateTime now = new DateTime(2026, 12, 27);
+            List<ProblemMeta> held = new List<ProblemMeta> { Held("steam", "a", now), Held("other", "b", now), Held("both", "a", now), Held("bare", "c", now) };
+            held[0].Summary = ProblemRules.Summary("UNITY", NoSteam);
+            held[1].Summary = "UNITY Unity: [Error] d3d11: failed";
+            held[2].Problems.Add(new ProblemEntry("a", 1, held[0].Summary));
+            held[2].Problems.Add(new ProblemEntry("b", 1, held[1].Summary));
+            Assert.Equal(new string[] { "steam" }, ProblemRules.HeldToDelete(held, now).ToArray());
+        }
+
         [Fact]
         public void TheSummaryIsOneLineAtMost200AndPercentEncoded()
         {

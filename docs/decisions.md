@@ -1375,6 +1375,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   next launch. One bundle = one zip (each problem's file + one shared
   copy of the logs) and one Discord post listing each problem with its
   count; the site's cap counts bundles.
+  **Not reported** (author, 2026-12-27, T-2616): the game's own
+  `[Steamworks.NET] SteamAPI_Init() failed`, logged when its exe starts and
+  Steam can't be reached. Held reports of only that are dropped. Any other
+  Steam error is still reported.
 - **A death reload in a run ends the attempt** (author, T-0552): in a
   run started from a run spot, Reload save on death ends the attempt -
   reloading the save is starting the run from scratch, a new attempt.
