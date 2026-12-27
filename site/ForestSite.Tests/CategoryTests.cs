@@ -31,7 +31,7 @@ public sealed class CategoryTests : IDisposable
 
     private Categories New() => new(_store, () => _now++);
 
-    // A trimmed real answer (2026-10-02) of /games/w6j5341j/categories?embed=variables.
+    // The real answer (2026-12-27, links left out) of /games/w6j5341j/categories?embed=variables.
     private static List<Categories.Seed> RealSeeds() =>
         Categories.Seeds(JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "speedrun-categories.json"))));
 
@@ -105,7 +105,52 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal("creative", cats.Current(RunCategory.Slug("Bathrobe%")).DefaultDifficulty);
         Assert.Equal("", cats.Current(RunCategory.Slug("100%")).DefaultDifficulty);
         Assert.Equal("", cats.Current(shark).DefaultDifficulty);
-        Assert.Equal(2, done.Count(d => d.StartsWith("start / end / difficulty rules set")));
+        Assert.Equal(2, done.Count(d => d.StartsWith("set up from speedrun.com")));
+        Assert.Empty(cats.Apply(seeds));
+    }
+
+    [Fact]
+    public void Drafts_StartAsANewGame_WithSpeedruncomsPlayers()
+    {
+        var drafts = RealSeeds().Select(Categories.Draft).ToList();
+        // Co-op has no start by the tool yet, VR% neither; every other category is ready to publish.
+        Assert.All(drafts, d => Assert.Equal(d.Multiplayer != "yes" && !d.Name.StartsWith("VR%"), d.StartsAsNewGame));
+        Assert.Equal(8, drafts.Count(d => d.Multiplayer == "yes"));
+        Assert.Equal(2, drafts.Count(d => d.Name.StartsWith("VR%")));
+        // Up to 4 players on speedrun.com without being co-op categories: either is fine.
+        Assert.Equal(new[] { "Bathrobe%", "Shark%" }, drafts.Where(d => d.Multiplayer == "any").Select(d => d.Name).OrderBy(n => n).ToArray());
+        Assert.Equal("no", drafts.Single(d => d.Name == "100%").Multiplayer);
+    }
+
+    [Fact]
+    public void Seeds_ASubcategorysOwnRules_OnlyWhenTheySayMoreThanTheDifficulty()
+    {
+        Assert.DoesNotContain(RealSeeds(), s => new[] { "Peaceful", "Normal", "Hardmode", "Creative" }.Any(d => s.Rules.Contains(d + " difficulty", StringComparison.OrdinalIgnoreCase)));
+        var json = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "speedrun-categories.json")));
+        var values = json["data"][0]["variables"]["data"][0]["values"]["values"];
+        values["qke8j34q"]["rules"] = "-Bombs are allowed";
+        var seeds = Categories.Seeds(json);
+        Assert.EndsWith("-No explosives glitch\n-Bombs are allowed", seeds.Single(s => s.Name.EndsWith("Any% Bombs")).Rules);
+        Assert.EndsWith("-No explosives glitch", seeds.Single(s => s.Name == "Any% (No Explosive Glitch) - Normal").Rules);
+    }
+
+    [Fact]
+    public void Sync_OldDrafts_PickUpTheStartAndPlayers_EditedKeepTheirs()
+    {
+        var cats = New();
+        var seeds = RealSeeds();
+        cats.Apply(seeds);
+        string normal = RunCategory.Slug("Any% (No Explosive Glitch) - Normal"), shark = RunCategory.Slug("Shark%"), robe = RunCategory.Slug("Bathrobe%");
+        foreach (var (id, by) in new[] { (normal, Categories.SyncUser), (shark, Categories.SyncUser), (robe, "maks") })
+        {
+            var c = cats.Current(id);
+            c.Start = RunCategory.StartByHand; c.Multiplayer = "no";
+            Assert.Null(cats.Save(id, c.Format(), by).error);
+        }
+        Assert.Equal(2, cats.Apply(seeds).Count);
+        Assert.True(cats.Current(normal).StartsAsNewGame);
+        Assert.Equal((true, "any", "draft"), (cats.Current(shark).StartsAsNewGame, cats.Current(shark).Multiplayer, cats.Current(shark).Status));
+        Assert.Equal((false, "no"), (cats.Current(robe).StartsAsNewGame, cats.Current(robe).Multiplayer));   // a moderator's
         Assert.Empty(cats.Apply(seeds));
     }
 

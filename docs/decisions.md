@@ -4830,3 +4830,55 @@ hut the run built. The thread's pick, for the author to change after a look:
 - **The small grey mark at the game's default** under the brightness and
   contrast sliders stays as built (the author, same message: "i think just
   keep it"; I-0340).
+
+## The moderators' feedback, interim (speedrun.com, 2026-12-23 / 25; passed on by the author, 2026-12-27)
+
+What the speedrun.com admin and one verifier of the game answered so far. More
+moderators may still write, so nothing here is the game's ruling yet; *settled*
+means settled between the author and the admin.
+
+- **Runs with the tool on speedrun.com** (admin): generally yes, as long as a
+  run is as hard to fake as with the base game; no test period needed. The
+  tool must stay optional. *His opinion, not the moderators' decision.*
+- **The vault door's freeze** (admin, author): not changed in runs, as every
+  old run would have to be retimed; the background load is the practice
+  tool's only. *Settled.* So since T-2210; T-0868 is closed.
+- **The plane crash opening at x3** (admin): fine, it is before the timer.
+  *His opinion; nothing to change.*
+- **Fewer processor cores** (admin): fine if it changes no timing and nothing
+  else in the game, to be tested. *Open:* only the frame rate has been
+  measured with it on (T-0797); the comparison is T-2621.
+- **One key to one other key** (admin): fine, remaps are used already.
+- **Sending a run to speedrun.com from the game** (admin): fine if it is the
+  same as sending it on the website.
+- **Restart on death** (admin): unsure at first, later in favour; the verifier
+  has no problem with it. *Open:* they describe it as a jump back to the save
+  with no load, which is the practice tool's Quick load. In an official run a
+  death ends the attempt and the tool starts a whole new game (a real load and
+  the opening, *Answers 2026-12-10*). The load leak's fix is a separate one,
+  on in both files.
+- **A ghost during a run** (admin against, would reconsider; verifier for
+  it): *open*, and nothing changes: *No ghost, line or other drawing in
+  official runs* (author, 2026-12-11) stands.
+- **Other mods** (admin): assumes none, as always. The tool reports any other
+  mod as a problem already.
+- **A run played offline** (admin): watched like any other run, the codes only
+  an extra check. As built: it reads "Partly checked", never a problem, and a
+  moderator's approval puts it on the board.
+- **Replays beside the video** (verifier): replays as the only proof would
+  shut out most viewers and make verifying more work; video and replay
+  together would be a good check; maybe a vote. *Open.* As built: the video
+  stays the proof, and a run's page plays its route in the browser.
+- **The categories are set up from speedrun.com by themselves, and the
+  moderators look them over** (author, admin). *Settled.* T-2620.
+- **The rules are ticks** (author's proposal, the admin agreed): a moderator
+  ticks per category what is allowed, and one tick gives both the rule in
+  plain words ("No bomb boosts") and the detection in a run. Easy to copy
+  between categories, as many are alike (admin). *Settled.* T-2619.
+- **A detected move is a hint, never a rejection** (author, admin): a rough
+  sieve; the moderators watch the run as always, and the detection is
+  adjusted as they find false or missing hints. *Settled*, and as built.
+- **Not answered:** which moves are banned in which category (the admin: too
+  many to go through; they stay undecided until a moderator ticks them),
+  whether the on-screen code is needed in every category, and fixes that only
+  shorten loads or remove stutter in general.
