@@ -8,13 +8,13 @@ Dev build of 62069f42d (v0.24.524's code, calls itself v0.24.523), game copy 2, 
 - One finding, in the list of ideas: a list on the game's Options opened by a click ends in the middle of a row (shots/2026-12-27-options-list-cuts-row.jpg).
 - **Not played: 16 steps 1 2, and the new mouse steps 15 `1m` and 16 `2m`.** 1m and 2m have never run: a stop there may be the script's.
 
-Confirmed, 19: T-0786 T-0812 T-0906 T-0904 T-0911 T-0865 T-1343 T-1400 T-0780 T-0801 T-0879 T-0998 T-0744 T-0588 T-0699 T-0997 T-1042 T-0927 T-0942, and T-1049: 20.
+Confirmed, 20: T-0786 T-0812 T-0906 T-0904 T-0911 T-0865 T-1343 T-1400 T-0780 T-0801 T-0879 T-0998 T-0744 T-0588 T-0699 T-0997 T-1042 T-0927 T-0942 T-1049.
 
 Left open although the script says "closes":
 - T-0954: the run file's GENERAL and a linked speedrun.com account were not seen.
 - T-0782: a new zone offering a box only, a list that opened upward and shrinks while typing.
 - T-0985: the BY line under a title needs an online spot (round 17).
-- T-0960 T-0963 T-0964: only checked for whether this session's list names them; it does not. Their pictures 2b to 2r were right.
+- T-0960: not on this session's list; its pictures 2b to 2r were right with the practice file, the run file was not seen.
 - T-0307: the import view is gone from Practice, to be closed as gone.
 
 ## Next
