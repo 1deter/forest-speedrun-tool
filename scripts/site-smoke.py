@@ -440,6 +440,14 @@ def check_compare(base, headed):
             problems = compare_problems(before, after, marked)
             if marked[0] != shown:
                 problems.append("paused at frame %d with the picture of frame %d" % (marked[0], shown))
+            # Paused, then the page shown again with an older picture up (a hidden page's): it is put right (T-1353).
+            for f in page.frames:
+                if "youtube-nocookie" in f.url:
+                    f.evaluate("() => { picture = Math.max(0, picture - 0.3); }")
+            page.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+            page.wait_for_timeout(800)
+            if int(videos()[0]["picture"] * 60) != frame() or videos()[0]["state"] != 2:
+                problems.append("shown again while paused: frame %d, the picture of frame %d" % (frame(), int(videos()[0]["picture"] * 60)))
             # Stepped while playing: the frame said is the one on screen.
             page.keyboard.press("Space")
             until("the videos did not play on", lambda v: all(x["state"] == 1 for x in v))

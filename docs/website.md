@@ -1192,6 +1192,9 @@ played next to each other. Site only, no plugin change.
   them up again). Once paused, each video is put on the frame its number says:
   a hidden page's picture was 8 to 12 frames older after a plain pause (seen on
   the PC with YouTube, T-1353), and *Set* would note a frame not on screen.
+  A seek within the frame already shown draws nothing in a hidden page (7 to 25
+  frames off on the PC, 27 Dec), so when the page shows again while paused, each
+  paused video goes one frame off and back, as a step and its step back.
   Not one stopped in its own controls, nor one that ended. The holds that keep
   the two together never do this. SYNCING shows on a wait over a second. A video refused or not answering
   leaves the other one usable. It runs on a 50 ms

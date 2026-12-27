@@ -548,6 +548,21 @@ function comparePage() {
   }
   /// Paused on the frame it is at. Not one that has ended: a seek would start it again.
   function rest(i) { const p = S[i].player; if (p.state === 0) p.pause(); else p.place(middle(S[i], p.now())); }
+  /// A page shown again: a video paused while it was hidden can keep an older picture, 7 to 25 frames
+  /// off its number, and a seek within the frame it is on draws none (T-1353). A step does: so each
+  /// paused one goes a frame off and back, as a step and its step back. Not one the viewer moved meanwhile.
+  const REDRAW_MS = 120;
+  function redraw(i) {
+    const s = S[i], p = s.player;
+    if (p.state !== 2 || p.playing) return;
+    const f = Math.max(0, cmpFrame(s, p.now())), to = (f + 0.5) / s.fps, off = (f > 0 ? f - 0.5 : f + 1.5) / s.fps;
+    p.place(off);
+    setTimeout(() => { if (p.state !== 1 && p.time === off) p.place(to); }, REDRAW_MS);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || sync.mode !== "paused") return;
+    setTimeout(() => { if (!document.hidden && sync.mode === "paused") live().forEach(redraw); }, REDRAW_MS);
+  });
 
   /// Every video to run time R of these refs, then on playing when `play`.
   function put(R, r, play) {
