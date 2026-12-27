@@ -1156,6 +1156,20 @@ class Played(unittest.TestCase):
         self.assertIn("PROBLEM  the window is not back", text)
         self.assertEqual(code, 1)
 
+    def test_a_clean_up_that_breaks_does_not_keep_the_window_size(self):
+        self.window.return_value.back.return_value = ["the window is not back"]
+        with mock.patch.object(P.round_site.Settings, "back", side_effect=OSError("no")), self.assertRaises(OSError):
+            self.play()
+        self.window.return_value.back.assert_called_once_with(True)
+
+    def test_who_plays_in_the_other_install(self):
+        L = self.locks
+        L.LOCK_MAX = {"game": 1}
+        for info, stale, wanted in ((None, None, False), ({"pid": 1}, None, True), ({"pid": 1}, "its process is gone", False)):
+            L.lock_info.return_value, L.lock_stale.return_value = info, stale
+            self.assertEqual(P.plays_in("game"), wanted)
+        self.assertFalse(P.plays_in("odd"))
+
     def test_no_round_on_settings_that_send(self):
         self.settings.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = true\n")
         self.assertIn("SendProblems is on", self.refused())

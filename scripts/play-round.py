@@ -561,6 +561,13 @@ def answers(game):
         return False
 
 
+def plays_in(name):
+    """Whether something plays in the install with this game lock now: a killed round leaves its lock behind."""
+    L = e2e.shared_locks()
+    info = L.lock_info(name) if name in L.LOCK_MAX else None
+    return bool(info) and not L.lock_stale(name, info)
+
+
 def play_all(mod, steps, a, folder, say):
     """The steps in one or two starts of the game (PRACTICE), inside the round's own website when it has one."""
     apart = getattr(mod, "PRACTICE", ())
@@ -574,7 +581,8 @@ def play_all(mod, steps, a, folder, say):
         if a.keep_open:
             raise e2e.Abort("this round puts the config back once the game is closed: not with --keep-open")
     settings = round_site.Settings(closed, say)
-    size = unity_prefs.SavedWindow(closed, say, e2e.G.lock_name(str(e2e.GAME_ROOT)))
+    size = unity_prefs.SavedWindow(closed, say, e2e.G.lock_name(str(e2e.GAME_ROOT)),
+                                   plays_in)
     try:
         if hasattr(mod, "SITE"):
             say("starting the round's local website ...")
@@ -586,12 +594,20 @@ def play_all(mod, steps, a, folder, say):
                 played |= got[1]
                 problems += got[2]
     finally:
-        if ready:
-            problems += ready.close()
         shut = False
-        with contextlib.suppress(e2e.Fail, e2e.Abort):
-            shut = "game: not running" in LoggedGame().call("status")
-        problems += settings.back(shut) + size.back(shut)
+        try:
+            try:
+                if ready:
+                    problems += ready.close()
+            finally:
+                with contextlib.suppress(e2e.Fail, e2e.Abort):
+                    shut = "game: not running" in LoggedGame().call("status")
+                problems += settings.back(shut)
+            except BaseException:      # the report is not reached: said here
+                for p in size.back(shut):
+                    say("PROBLEM  " + p)
+                raise
+            problems += size.back(shut)
     return lines, played, problems
 
 

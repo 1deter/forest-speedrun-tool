@@ -98,19 +98,34 @@ def keep(path, file=None, key=Key):
 class SavedWindow:
     """The window size the game saves (Unity's own values, "Screenmanager ..."), kept around a round and written back once
     the game is closed: a game that ends in a step with a size of its own saves that one. The file outlives a round that is
-    killed; the next one takes it up. Each install has its file, the values are shared: while another round has one, that
-    holds the size from before both."""
+    killed; the next one takes it up. Each install has its file, the values are shared: while a round plays in another
+    install (`plays(name)`), its file holds the size from before both. A file that isn't used is named with its size."""
     PATH, NAMES, FILE = "Software\\SKS\\TheForest", "Screenmanager ", "forest-window-before-%s.json"
 
-    def __init__(self, closed, say, install, key=Key, folder=None):
+    def __init__(self, closed, say, install, plays=lambda name: False, key=Key, folder=None):
         self.key, self.want = key, {}
         folder = Path(folder or Path.home())
         self.file = folder / (self.FILE % install)
-        if not closed or (key is Key and os.name != "nt"):
-            return      # an open game keeps its size: each step puts back what it changed
+        if not closed:      # an open game keeps its size: each step puts back what it changed
+            if self.file.exists():
+                say("a round before this one left the game's saved window size in %s: it goes back when a round starts with the game closed" % self.file)
+            return
+        if key is Key and os.name != "nt":
+            return
         try:
-            own = self._kept(self.file)
-            others = [v for v in (self._kept(f) for f in sorted(folder.glob(self.FILE % "*")) if f != self.file) if v]
+            own, others = {}, []
+            for f in sorted(folder.glob(self.FILE % "*")):
+                values, old = self._kept(f)
+                name = f.name[len(self.FILE.split("%s")[0]):-len(self.FILE.split("%s")[1])]
+                if f == self.file and values and not old:
+                    own = values
+                elif f != self.file and values and plays(name):
+                    others.append(values)
+                else:
+                    say("%s, left by a round that was cut off, is not used%s: it holds %s; set the game's resolution by hand if that is the right one"
+                        % (f, " (over %d hours old)" % OLD_HOURS if old else "", self._words(values)))
+                    if f == self.file:
+                        os.replace(str(f), str(f.with_suffix(".old")))
             with key(self.PATH) as k:
                 now = self._size(k)
                 self.want = own or (others[0] if others else now)
@@ -128,13 +143,17 @@ class SavedWindow:
 
     @staticmethod
     def _kept(file):
-        """What a file holds; nothing when it is old (the size may have been changed since) or can't be read."""
+        """(what a file holds, {} when it can't be read; whether it is so old that the size may have been changed since)."""
         try:
-            if time.time() - file.stat().st_mtime > OLD_HOURS * 3600:
-                return {}
-            return {n: (t, bytes.fromhex(d)) for n, (t, d) in json.loads(file.read_text(encoding="utf-8")).items()}
+            old = time.time() - file.stat().st_mtime > OLD_HOURS * 3600
+            return {n: (t, bytes.fromhex(d)) for n, (t, d) in json.loads(file.read_text(encoding="utf-8")).items()}, old
         except (OSError, ValueError, TypeError, AttributeError):
-            return {}
+            return {}, False
+
+    @staticmethod
+    def _words(values):
+        side = {k: next((int.from_bytes(d, "little") for n, (_, d) in values.items() if k in n), None) for k in ("Width", "Height")}
+        return "%sx%s" % (side["Width"], side["Height"]) if None not in side.values() else "nothing that can be read"
 
     def _size(self, k):
         return {n: k.read(n) for n in k.names() if n.startswith(self.NAMES)}
@@ -156,7 +175,8 @@ class SavedWindow:
                     self._write(k)
                 if wrong():
                     raise OSError("it did not take")
-            self.file.unlink()
+            if closed:      # an open one may still save another size as it closes
+                self.file.unlink()
         except OSError as e:
-            return ["the game's saved window size is not back (%s); it is in %s" % (e, self.file)]
+            return ["the game's saved window size (%s) is not back (%s); it is in %s" % (self._words(self.want), e, self.file)]
         return []

@@ -59,8 +59,8 @@ class Window(unittest.TestCase):
     def dword(n):
         return 4, struct.pack("<I", n)
 
-    def round(self, install="game-2", closed=True):
-        return U.SavedWindow(closed, self.said.append, install, self.store, self.dir.name)
+    def round(self, install="game-2", closed=True, plays=()):
+        return U.SavedWindow(closed, self.said.append, install, lambda name: name in plays, self.store, self.dir.name)
 
     def small(self):
         self.store.values.update({self.W: self.dword(1920), self.H: self.dword(1080), "Fov": (4, b"\1" * 8)})
@@ -93,13 +93,36 @@ class Window(unittest.TestCase):
         self.small()
         self.assertIn("goes back when", w.back(False)[0])
         self.assertEqual((self.size(), len(self.files())), ((1920, 1080), 1))
+        self.round(closed=False)
+        self.assertIn("left the game's saved window size", self.said[-1])
+
+    def test_a_game_left_open_as_found_may_still_save_another(self):
+        w = self.round()
+        self.assertEqual(w.back(False), [])
+        self.small()        # as it closes
+        self.round()
+        self.assertEqual(self.size(), (2560, 1664))
 
     def test_beside_another_round(self):
         first = self.round("game")
         self.small()                       # its step's size, as the other install's round starts
-        second = self.round("game-2")
+        second = self.round("game-2", plays=("game",))
         self.assertEqual(first.back(True) + second.back(True), [])
         self.assertEqual((self.size(), self.files()), ((2560, 1664), []))
+
+    def test_a_file_left_in_the_other_install_is_only_named(self):
+        self.round("game")
+        self.store.values[self.W] = self.dword(3000)      # chosen since
+        self.assertEqual(self.round("game-2").back(True), [])
+        self.assertEqual(self.size(), (3000, 1664))
+        self.assertIn("2560x1664", self.said[0])
+
+    def test_an_unreadable_file_is_named_and_kept_aside(self):
+        name = U.SavedWindow.FILE % "game-2"
+        (Path(self.dir.name) / name).write_text("{")
+        self.assertEqual(self.round().back(True), [])
+        self.assertIn("nothing that can be read", self.said[0])
+        self.assertEqual(self.files(), [name.replace(".json", ".old")])
 
     def test_an_old_file_is_no_truth(self):
         self.round()
@@ -108,6 +131,7 @@ class Window(unittest.TestCase):
         os.utime(str(Path(self.dir.name) / self.files()[0]), (old, old))
         self.assertEqual(self.round().back(True), [])
         self.assertEqual(self.size(), (1920, 1080))
+        self.assertIn("over 24 hours old): it holds 2560x1664", self.said[0])
 
     def test_what_cannot_be_done_is_said(self):
         w = self.round()
