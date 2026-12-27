@@ -63,6 +63,27 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, s.Count);
         }
 
+        // T-2633: a WATCH without a start has it all in the click's own frame.
+        [Fact]
+        public void What_came_before_the_click_does_not_say_what_the_action_was_at()
+        {
+            SlowFrames s = new SlowFrames();
+            s.Begin("before the start", 100);
+            s.Before(100, "before the click", 120, 1);
+            s.Stage = "the camera goes on";
+            s.Add(100, 100, "arms", 34, 0);
+            s.Stage = "playing";
+            s.Add(100, 100, "the bar", 6, 0);
+            Assert.True(s.Close(100, 317f, 1));
+            Assert.Equal("317 ms (frame 100, the camera goes on, 1 memory clean-up(s)): before the click 120 (memory clean-up), arms 34, the bar 6, not timed 157", s.Describe());
+
+            s.Begin("before the start", 200);
+            s.Before(200, "before the click", 60, 0);
+            s.Stage = "the start loads";
+            Assert.True(s.Close(200, 80f, 0));
+            Assert.StartsWith("80 ms (frame 200, the start loads): before the click 60,", s.Describe());
+        }
+
         [Fact]
         public void A_frame_nothing_was_timed_in_is_told_whole()
         {

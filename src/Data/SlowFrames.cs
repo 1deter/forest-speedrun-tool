@@ -21,6 +21,7 @@ namespace ForestOverlay.Data
             public float Ms;
             public string Stage = "", Phases = "";
             public int CleanUps;
+            public bool Open;   // only Before told of it: its stage is still to come
             public readonly List<string> Names = new List<string>();
             public readonly List<double> Took = new List<double>();
             public readonly List<int> Cleaned = new List<int>();
@@ -50,7 +51,19 @@ namespace ForestOverlay.Data
         public void Add(int frame, int began, string name, double ms, int cleanUps)
         {
             if (began != frame) return;
+            Part(At(frame), name, ms, cleanUps);
+        }
+
+        /// What the frame had done before the action began in it. It says nothing of what the action is at.
+        public void Before(int frame, string name, double ms, int cleanUps)
+        {
             Frame f = At(frame);
+            Part(f, name, ms, cleanUps);
+            f.Open = true;
+        }
+
+        private static void Part(Frame f, string name, double ms, int cleanUps)
+        {
             int i = f.Names.IndexOf(name);
             if (i < 0)
             {
@@ -66,12 +79,17 @@ namespace ForestOverlay.Data
         // The bucket of a frame, the one before it still kept.
         private Frame At(int frame)
         {
-            if (_now.Number == frame) return _now;
+            if (_now.Number == frame)
+            {
+                if (_now.Open) { _now.Open = false; _now.Stage = Stage; }
+                return _now;
+            }
             Frame f = _before;
             _before = _now;
             _now = f;
             f.Number = frame;
             f.Stage = Stage;
+            f.Open = false;
             f.Names.Clear();
             f.Took.Clear();
             f.Cleaned.Clear();
@@ -89,7 +107,7 @@ namespace ForestOverlay.Data
             f.Number = frame;
             f.Ms = ms;
             f.CleanUps = cleanUps;
-            f.Stage = from != null ? from.Stage : Stage;
+            f.Stage = from != null && !from.Open ? from.Stage : Stage;
             if (from != null)
             {
                 f.Names.AddRange(from.Names);
