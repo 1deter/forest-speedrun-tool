@@ -1,6 +1,6 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-27, after tester-2's thirteenth session and the website's round 51: 348 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-27, after tester-2's thirteenth session and the website's round 51: 347 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Played on 27 December, 20 closed, but for this, which comes before session 2:
 
 4. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it (the task is on another branch as this is written).
 
-A stop in 1m or 2m may be the script's. Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985. T-0307 (an import page that is gone from the tool) waits to be closed as gone.
+A stop in 1m or 2m may be the script's. Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
 
 ## Session 2: menus, then round 22
 

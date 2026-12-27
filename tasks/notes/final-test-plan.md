@@ -279,7 +279,7 @@ An empty spot file first, then a list with long names; 1920x1080 and 1024x768.
 3. **Timing unticked, restart a timed spot**
    See: it says why no clock runs. Closes T-0821.
 4. **Import a .foseg, click it**
-   See: the editor opens, the view closes. Closes T-0307.
+   Gone: the import page left the tool in 0963e76b4; T-0307 is closed as gone.
 5. **Long names: list, title, EDIT, TIMES at both sizes**
    See: nothing runs over anything, dividers thin. Closes T-0985 T-0988 T-0942 T-0927 T-1049.
 
