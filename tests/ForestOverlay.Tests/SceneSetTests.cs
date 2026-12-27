@@ -149,6 +149,42 @@ namespace ForestOverlay.Tests
             Assert.True(s.Stands(beside.Id, 41f, 0.5f));
         }
 
+        // T-2613: a fire built where one from before the run broke is another fire, of its own kind or not.
+        [Fact]
+        public void WhatIsBuiltWhereOneBrokeIsNotThatOne()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
+            s.Gone(old, 10f);
+            SceneThing pit = s.Begin("FireRockPit", 19f, true, Vector3.zero, Turn.None), again = s.Begin("Fire", 30f, true, Vector3.zero, Turn.None), off = s.Begin("Fire", 31f, true, new Vector3(3, 0, 0), Turn.None);
+            pit.ByHand = again.ByHand = off.ByHand = true;
+            Assert.False(s.TookPlace(pit.Id, 0.3f));      // its kind tells them apart
+            Assert.True(s.TookPlace(again.Id, 0.3f));
+            Assert.False(s.TookPlace(off.Id, 0.3f));
+            Assert.False(s.TookPlace(old.Id, 0.3f));
+            Assert.True(s.GoneBefore("Fire", Vector3.zero, 19f, 0.3f));
+            Assert.False(s.GoneBefore("Fire", Vector3.zero, 9f, 0.3f));
+            Assert.False(s.GoneBefore("FireRockPit", Vector3.zero, 19f, 0.3f));
+            Assert.False(s.Stands(old.Id, 32f, 0.5f));    // the old one's flames stay out
+            Assert.Equal(again.Id, s.ThingAt("Fire", Vector3.zero, 33f, 40f));
+        }
+
+        [Fact]
+        public void ARepairIsTheSameBuildingAndSoIsOneALoadBringsBack()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
+            s.Gone(old, 10f);
+            SceneThing repaired = s.Begin("Fire", 10.2f, true, Vector3.zero, Turn.None);
+            repaired.ByHand = true;
+            Assert.False(s.TookPlace(repaired.Id, 0.3f));
+            Assert.True(s.Stands(old.Id, 11f, 0.5f));
+            s.Gone(repaired, 20f);
+            SceneThing loaded = s.Begin("Fire", 25f, false, Vector3.zero, Turn.None);
+            Assert.False(s.TookPlace(loaded.Id, 0.3f));
+            Assert.True(s.Stands(old.Id, 26f, 0.5f));
+        }
+
         // I-0890: a broken fire stood there again from its break on, not from the load on.
         [Fact]
         public void ABrokenBuildingIsBackWithTheLoadAndNotBefore()

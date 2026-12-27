@@ -34,6 +34,7 @@ namespace ForestOverlay.Data
         public float Until = float.MaxValue;   // when it was gone
         public bool New;              // put up in the run: not there before From
         public bool Whole;            // all it had when it was met was read
+        public bool ByHand;           // for a replay: the runner built it, no load brought it back
         public Vector3 P;
         public Turn R = Turn.None;
         public readonly MovePath Way = new MovePath(0.01f, 0.999996f);   // once it moves (a raft)
@@ -454,6 +455,25 @@ namespace ForestOverlay.Data
         /// within `reach` of where it last was, or anywhere on the way it went: a load puts it back where it was saved.
         public bool Stands(int thing, float t, float reach) { return Standing(thing, t, reach) >= 0; }
 
+        /// The runner built it where one like it had stood before the run and was gone by then (not just then: a repair).
+        /// What stands there in the world the run began in is that other one.
+        public bool TookPlace(int thing, float reach)
+        {
+            SceneThing n = Things[thing];
+            return n.ByHand && GoneBefore(n.Name, n.P, n.From, reach);
+        }
+
+        /// One of that name stood there before the run and was gone by t.
+        public bool GoneBefore(string name, Vector3 p, float t, float reach)
+        {
+            for (int i = 0; i < Things.Count; i++)
+            {
+                SceneThing o = Things[i];
+                if (!o.New && o.Name == name && o.Until < t - AtOnce && (o.P - p).sqrMagnitude <= reach * reach) return true;
+            }
+            return false;
+        }
+
         /// The one that stands there then: itself, or the one a load has put up in its place; -1 for none.
         private int Standing(int thing, float t, float reach)
         {
@@ -467,7 +487,7 @@ namespace ForestOverlay.Data
             for (int i = 0; i < Things.Count; i++)
             {
                 SceneThing o = Things[i];
-                if (i == thing || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
+                if (i == thing || o.ByHand && o.From > n.Until + AtOnce || o.Name != n.Name || o.From < n.Until - AtOnce || t < o.From || t >= o.Until) continue;
                 if (!o.Way.At(o.From, out p, out r)) p = o.P;
                 float d = (p - last).sqrMagnitude, way = OffWay(thing, i, p);
                 if (way <= OnWay * OnWay && way < d) d = way;
