@@ -121,6 +121,7 @@ class SavedWindow:
                     own = values
                 elif f != self.file and values and plays(name):
                     others.append(values)
+                    say("the other install (%s) is in use: the window size kept there, %s, goes back at the end" % (name, self._words(values)))
                 else:
                     say("%s, left by a round that was cut off, is not used%s: it holds %s; set the game's resolution by hand if that is the right one"
                         % (f, " (over %d hours old)" % OLD_HOURS if old else "", self._words(values)))

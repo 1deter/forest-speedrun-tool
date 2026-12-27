@@ -603,11 +603,11 @@ def play_all(mod, steps, a, folder, say):
                 with contextlib.suppress(e2e.Fail, e2e.Abort):
                     shut = "game: not running" in LoggedGame().call("status")
                 problems += settings.back(shut)
-            except BaseException:      # the report is not reached: said here
-                for p in size.back(shut):
-                    say("PROBLEM  " + p)
-                raise
-            problems += size.back(shut)
+        except BaseException:      # the report is not reached: said here
+            for p in size.back(shut):
+                say("PROBLEM  " + p)
+            raise
+        problems += size.back(shut)
     return lines, played, problems
 
 
