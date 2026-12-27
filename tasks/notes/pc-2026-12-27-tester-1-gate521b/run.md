@@ -19,3 +19,21 @@ All: 1936 readings, **0.014 ms each** (limit 0.1), worst **0.051 ms**, 0 over 0.
 - `78 stones, 299 in the pools; 394 readings, 0.015 ms each, worst 0.035 ms, 0 over 0.5 ms`
 
 With `_recordStones` off: 0 readings.
+
+A third start, the same way: 419 stones, 1946 readings, 0.014 ms each, worst 0.045 ms, 0 over 0.5 ms, 617 m.
+
+## T-2611.md step 10, the file's size: no limit given; the stones are 6 KB of a 72 s run
+
+| Play | with the stones | without |
+|---|---|---|
+| in the cave, 178 m, 67 stones | 234510 bytes (73.8 s) | 228974 (71.3 s) |
+| surface, 620 m, 416 stones | 38490 (71.7 s) | 77085 (72.1 s) |
+| surface, 617 m, 419 stones | 64477 (71.9 s) | 33102 (72.1 s) |
+
+Two runs side by side say nothing of the stones: the animals and creatures that happened to be near weigh far more (the third pair's first file has 161 `cb` lines, 48 KB, and three times the `xk` lines; its second has no `cb`).
+So the stones' own lines (`ns`, `nx`) were taken out of the third pair's first file and both packed again with `tools/RunUnpack`: **64225 bytes with, 58121 without: 6104 bytes, about 10%**, 814 lines, 33030 of 734982 bytes unpacked. About 15 bytes a stone.
+
+## T-2613: a fire replay left by the real ESC: PASS
+
+`94 --alone --only esc` (`FireRockPit` where the first `Fire` broke), one real key press. `ESC left: True`, the game's own menu did not open with it. The own first fire: lit, one, 59 particles before WATCH and 70 after leaving; by eye the same fire in the same place, flames and all (`fire-real-esc.jpg`, second row).
+Round it the glassy outline of the run's second fire (the comparison drawing, `ForestOverlay_ReplayBuildings`), as after the replay's own toggle; gone after the next RESTART. The five paused jumps and the six pictures played at x1 are right too.
