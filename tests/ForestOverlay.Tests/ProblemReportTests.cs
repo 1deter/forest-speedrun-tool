@@ -163,7 +163,8 @@ namespace ForestOverlay.Tests
             held[1].Summary = "UNITY Unity: [Error] d3d11: failed";
             held[2].Problems.Add(new ProblemEntry("a", 1, held[0].Summary));
             held[2].Problems.Add(new ProblemEntry("b", 1, held[1].Summary));
-            Assert.Equal(new string[] { "steam" }, ProblemRules.HeldToDelete(held, now).ToArray());
+            Assert.Equal(new string[] { "steam" }, ProblemRules.HeldOnlySteamUnreachable(held).ToArray());
+            Assert.Empty(ProblemRules.HeldToDelete(held, now));   // age and number alone
         }
 
         [Fact]

@@ -544,7 +544,7 @@ namespace ForestOverlay.Modules
         /// reads the held zips; their problems are renumbered, the logs of the newest kept).
         private void StartMerge()
         {
-            ReadHeld();
+            DropSteamHeld();
             if (_held.Count == 0) { _mergePending.Value = false; return; }
             Job j = new Job();
             j.ToSend = true;
@@ -776,7 +776,6 @@ namespace ForestOverlay.Modules
         // --- held reports and the offer -------------------------------------------------
 
         private readonly List<ProblemMeta> _held = new List<ProblemMeta>();
-        private bool _heldPruned;   // once a start, before anything is offered to send (T-2616)
         private float _heldChecked;   // 0 = read the held reports again now (set by whatever changes them)
         private float _heldListed;    // the next cheap look: the zips counted, their metas read only when the count moved
         private const float HeldListGap = 60f;
@@ -794,7 +793,7 @@ namespace ForestOverlay.Modules
         // the overlay's idle garbage. A slow cheap count catches a hand edit.
         private void TickHeld(float now)
         {
-            if (_heldChecked == 0f) { _heldChecked = 1f; _heldListed = now + HeldListGap; if (_heldPruned) ReadHeld(); else { _heldPruned = true; PruneHeld(); } }
+            if (_heldChecked == 0f) { _heldChecked = 1f; _heldListed = now + HeldListGap; DropSteamHeld(); }
             else if (now >= _heldListed)
             {
                 _heldListed = now + HeldListGap;
@@ -852,6 +851,19 @@ namespace ForestOverlay.Modules
                 try { m.CreatedUtc = File.GetLastWriteTimeUtc(zipPath); } catch (Exception) { m.CreatedUtc = DateTime.UtcNow; }
             }
             return m;
+        }
+
+        /// Reads the held reports without those that say only that Steam could
+        /// not be reached (T-2616). StartMerge does it before its worker reads
+        /// the zips, so none is taken from under it.
+        private void DropSteamHeld()
+        {
+            ReadHeld();
+            List<string> gone = ProblemRules.HeldOnlySteamUnreachable(_held);
+            if (gone.Count == 0) return;
+            for (int i = 0; i < gone.Count; i++) DeleteReport(gone[i]);
+            Ctx.Log.LogInfo("Problems: " + gone.Count + " held report(s) dropped, Steam could not be reached.");
+            ReadHeld();
         }
 
         private void PruneHeld()

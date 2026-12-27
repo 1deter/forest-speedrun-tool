@@ -63,13 +63,18 @@ namespace ForestOverlay.Data
         /// T-2616). Only this one: any other Steam error is reported.
         private const string SteamUnreachable = "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed";
 
-        /// A held report that says nothing else (made before T-2616).
-        private static bool OnlySteamUnreachable(ProblemMeta m)
+        /// The held reports that say nothing else (made before T-2616).
+        public static List<string> HeldOnlySteamUnreachable(List<ProblemMeta> held)
         {
-            List<ProblemEntry> all = m.Entries();
-            for (int i = 0; i < all.Count; i++)
-                if (all[i].Summary == null || all[i].Summary.IndexOf(SteamUnreachable, StringComparison.Ordinal) < 0) return false;
-            return true;
+            List<string> found = new List<string>();
+            for (int i = 0; i < held.Count; i++)
+            {
+                List<ProblemEntry> all = held[i].Entries();
+                int k = 0;
+                while (k < all.Count && all[k].Summary != null && all[k].Summary.IndexOf(SteamUnreachable, StringComparison.Ordinal) >= 0) k++;
+                if (k == all.Count) found.Add(held[i].File);
+            }
+            return found;
         }
 
         /// True for a log line that is a problem: an ERROR / FATAL line of
@@ -439,7 +444,7 @@ namespace ForestOverlay.Data
             return total;
         }
 
-        /// The held reports to delete: those of SteamUnreachable, older than HeldDays, then each problem
+        /// The held reports to delete: older than HeldDays, then each problem
         /// beyond UploadsPerProblem (oldest first), then the oldest beyond HeldMax.
         public static List<string> HeldToDelete(List<ProblemMeta> held, DateTime nowUtc)
         {
@@ -449,7 +454,7 @@ namespace ForestOverlay.Data
             List<ProblemMeta> keep = new List<ProblemMeta>();
             for (int i = 0; i < sorted.Count; i++)
             {
-                if (nowUtc - sorted[i].CreatedUtc > TimeSpan.FromDays(HeldDays) || OnlySteamUnreachable(sorted[i])) delete.Add(sorted[i].File);
+                if (nowUtc - sorted[i].CreatedUtc > TimeSpan.FromDays(HeldDays)) delete.Add(sorted[i].File);
                 else keep.Add(sorted[i]);
             }
             // Per problem: the newest UploadsPerProblem stay.
