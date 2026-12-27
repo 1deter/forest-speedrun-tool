@@ -168,7 +168,9 @@ def told(r, out, names, what):
 
 
 def still(t):
-    """No creature and no leaf in the wind; a fire of the game's pool is one of the things to see."""
+    """No creature, no leaf in the wind and no glint of a pickup (it comes and goes; a building's icon stays); a fire of the game's pool is one of the things to see."""
+    if "FlareGunSheen" in t.mats or "Sheen" in t.mats and not MADE.search(t.root):
+        return False
     return bool(MADE.search(t.root)) or not LIVES.search(t.root) or t.root == "Pooling" and bool(re.search("fire|flame|smoke", t.mesh, re.I))
 
 
