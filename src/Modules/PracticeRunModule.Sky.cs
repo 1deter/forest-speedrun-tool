@@ -52,19 +52,25 @@ namespace ForestOverlay.Modules
             EndReplaySky();
             if (src == null || MenuClose.Multiplayer()) return;
             PutBack("own fires and food", _stand.Begin);   // before the first rain; whatever of the world is shown, the game's time runs
+            WatchCost.Lap("own fires and food held");
             _dialFor = src;
             _dialShow.Set(src);
             if (!_replayWorldCfg.Value) return;
             _skyFor = src;
             try { _skyStage.Begin(src.Sky); }
             catch (System.Exception e) { SkyFailed(e); }
+            WatchCost.Lap("dial and sky");
             _worldFor = src;
             try
             {
                 _worldStage.Set(src.World, src.Props);
+                WatchCost.Lap("trees and pickups");
                 _burnStage.Set(src.World);
+                WatchCost.Lap("burning plants");
                 if (_replayBuildingSceneCfg.Value) _sceneStage.Set(src, _replayPromptsCfg.Value);
+                WatchCost.Lap("buildings");
                 _partStage.Set(src);
+                WatchCost.Lap("moving parts");
             }
             catch (System.Exception e) { WorldFailed(e); }
         }
@@ -88,16 +94,22 @@ namespace ForestOverlay.Modules
                 try { _skyStage.Show(src.Sky, t); }
                 catch (System.Exception e) { SkyFailed(e); }
             }
+            WatchCost.Lap("dial and sky shown");
             if (!ReferenceEquals(_worldFor, src)) return;
             UnityEngine.Vector3 eye = _replayCam.Camera != null ? _replayCam.Camera.transform.position : PlayerPosition();
             try
             {
                 _worldStage.Show(t, eye);
+                WatchCost.Lap("trees and pickups shown");
                 _burnStage.Show(t, eye);
+                WatchCost.Lap("burning plants shown");
                 _partStage.Show(t, eye);
+                WatchCost.Lap("moving parts shown");
                 UnityEngine.Vector3 runner = ReplayCamera.PositionAt(src.Samples, t);
                 _sceneStage.Show(t, eye, _camOn && _camView == ReplayView.FirstPerson, runner);
+                WatchCost.Lap("buildings shown");
                 _bushes.Show(src.Samples, t, runner);
+                WatchCost.Lap("bushes shown");
                 _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
             }
             catch (System.Exception e) { WorldFailed(e); }

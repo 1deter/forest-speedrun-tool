@@ -169,12 +169,12 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-27 (project mode: merge thread, batch 65; v0.24.521 pre-release, .442-.521
-  wait for the promote):** released a cut sapling's sticks after a RESTART (T-2609), the
-  first break's cost (T-2610), fires and loose stones in replays (T-2611 to T-2613), round
-  scripts (T-2201). Open: T-2608.md 2 missed its limit. Not played: T-2609.md 7 (I-1278);
-  T-2131.md, T-2129.md, T-2127.md, T-2125.md, T-2122.md, T-2120.md sessions 2 and 3;
-  T-2510.md 1, 3 to 6, 8, 13 to 15; a gamepad on the sliders. Known: cave cannibals
+- **2026-12-27 (project mode: merge thread, batch 66; v0.24.522 pre-release, .442-.522
+  wait for the promote):** released the typed line's whole keys and solid panel (T-2133,
+  T-2615), a log line for WATCH's longest frames (T-2614), round scripts (T-2201). Open:
+  T-1588 (300 ms), T-2608.md 2, I-1279. Not played: T-2609.md 7 (I-1278); T-2134.md
+  session 2; T-2131.md, T-2129.md, T-2127.md, T-2125.md, T-2122.md, T-2120.md sessions 2
+  and 3; T-2510.md 1, 3 to 6, 8, 13 to 15; a gamepad on the sliders. Known: cave cannibals
   (I-1539, I-1601, I-1603); arrow keys on the game's sliders (T-1039); I-1261, I-1262,
   I-1265, I-1268, I-1269, I-1520, I-1530, I-1531, I-1535, I-1538; I-1236, I-1240 to
   I-1244, I-1246, I-1351, I-1352, I-1233, I-0427, I-1171, I-1204, I-0667, I-0850, I-0875,

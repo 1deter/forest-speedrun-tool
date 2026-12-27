@@ -40,6 +40,7 @@ namespace ForestOverlay.Game
         public static void StepFrom()
         {
             _stepFrom = Clock.Elapsed.TotalMilliseconds;
+            WatchCost.From();
         }
 
         private static bool On { get { return _on && Counting; } }
@@ -67,6 +68,7 @@ namespace ForestOverlay.Game
             if (now - _stepFrom >= SlowMs)
                 Slow.Append(Slow.Length > 0 ? ", " : "").Append(step).Append(' ').Append((int)(now - _stepFrom + 0.5));
             _stepFrom = now;
+            WatchCost.Lap(step);
             if (!On) return;
             Steps.Mark(step, MainBytesEver);
         }

@@ -373,7 +373,7 @@ def drag(r):
         if up:
             r.stop("the button was up before the picture was taken")
         r.read("%s dragged right, the button still down: its value before, now" % label, "higher now", [first, then], lambda v: v[1] > v[0])
-        r.look("%s: the PREVIEW as the drag begins, and further right with the button still down: it follows" % label, name + "-pressed", name + "-held", crop=(0.55, 0.1, 1, 0.95))
+        r.look("%s: the PREVIEW as the drag begins, and further right with the button still down: it follows" % label, name + "-pressed", name + "-held", crop=(0.55, 0.1, 1, 0.95) if n == LINES else (0.2, 0.1, 0.65, 0.95))
 
 
 LEFT = {"T-0763": "WORLD beside its mock (round 53)", "T-0824": "the trigger samples: WORLD has no PREVIEW since the filter moved out (author, 2026-12-22), close it as gone"}

@@ -389,6 +389,13 @@ class Buildings(unittest.TestCase):
         self.assertIs(self.same(ground + pooled, ground + pooled + ours), False, "a copy beside the pool's own")
         self.assertIs(self.same(ground, ground + ours), False, "nothing stood there in the run")
 
+    def test_a_glint(self):
+        """A pickup's glint comes and goes; a building's own icon has to be there."""
+        ground = thing(9, "Ground")
+        for root, right in (("FlareGun_PickUp(Clone)", True), ("LogCabinBuilt(Clone)", False)):
+            glint = thing(0, root).replace("|wood|", "|BillBoardDoorLockSheen|")
+            self.assertIs(self.same(ground + glint, ground), right, root)
+
     def test_a_run_that_did_nothing(self):
         (self.folder / "run-a.txt").write_text(thing(0), encoding="utf-8")
         (self.folder / "run-b.txt").write_text(thing(0), encoding="utf-8")

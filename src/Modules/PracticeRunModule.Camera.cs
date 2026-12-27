@@ -151,10 +151,13 @@ namespace ForestOverlay.Modules
                 if (_timer.Segment == null) { CamRefused("No timed segment - Go to one in the Practice tab first.", "no timed spot, go to one first"); return; }
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", NoComparisonRun); return; }
             }
+            WatchCost.Stage("the camera goes on");
+            WatchCost.From();
             CloseGameViews();
             if (!Ctx.Player.Found) { CamRefused("No player yet.", "no player yet"); return; }
             Camera cam = Camera.main;
             if (cam == null) { CamRefused("No main camera.", "no camera yet"); return; }
+            WatchCost.Lap("inventory and book closed");
             // The arms' copy is made before the camera is flown (its offset from the head is read off the live view camera).
             _watchTake = take;
             _armsFailed = false;
@@ -162,6 +165,7 @@ namespace ForestOverlay.Modules
             _orbit.Forget();
             if (_camView == ReplayView.ThirdPerson) _camView = PlayerView;   // every replay opens in first person (or the free cam)
             if (_camView == ReplayView.FirstPerson || FigureLook) EnsureArms(Watched);
+            WatchCost.Lap("the arms' copy");
             if (!_replayCam.Begin(cam))
             {
                 _watchTake = false;
@@ -195,10 +199,14 @@ namespace ForestOverlay.Modules
             _timer.MarkSplitsDirty();
             Ctx.Practice.Mark("replay camera");
             StartReplayKeys(src);   // the input overlay plays the run's keys
+            WatchCost.Lap("camera and keys");
             StartReplayActors(src);
+            WatchCost.Lap("enemies and animals");
             StartReplaySky(src);
+            WatchCost.From();
             WorldPace.Settle();   // the start's last pieces come in on game time
             StartReplayProps(src);
+            WatchCost.Lap("sounds");
             SetCamStatus("");
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
                             src.Looks.Count + " look sample(s), " + (src.BodyLag != null ? src.BodyLag.Keys.Count : 0) + " body place(s), " + (src.Screen != null ? src.Screen.Keys.Count : 0) + " screen change(s), " + src.Samples.Count + " position(s), view " +
@@ -216,7 +224,9 @@ namespace ForestOverlay.Modules
             // The pause menu alone (the finish screen's WATCH pressed in it): a start state's restore
             // closed it already, a replay in the world as it is did not (T-1295).
             if (MenuClose.PauseMenuOpen()) Ctx.Log.LogInfo("Replay camera: " + MenuClose.IfOpen() + ".");
+            WatchCost.Lap("windows closed");
             TickReplayCamera();
+            WatchCost.Playing();
         }
 
         private void EndReplayCamera(string why) { EndReplayCamera(why, ReplayEnd.PutBack); }
@@ -225,6 +235,7 @@ namespace ForestOverlay.Modules
         {
             if (!_camOn) return;
             _camOn = false;
+            WatchCost.Left();
             WorldPace.Release();   // first: what follows may wait in game time
             bool loaded = !_replayCam.Active || ReplayEnemies.Restores != _camRestores;
             _worldFollows = false;
@@ -319,6 +330,7 @@ namespace ForestOverlay.Modules
                 _clock.Switch(ReplayCamera.EndOf(src));
                 _clockRunsFrom = Time.frameCount + 2;   // new copies: the same long frame as at the start
                 _camSnap = true;
+                WatchCost.From();
                 StartReplayKeys(src);
                 StartReplayActors(src);
                 StartReplaySky(src);
@@ -362,12 +374,16 @@ namespace ForestOverlay.Modules
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
                 _keysCache.Seek(src.Keys, _clock.T);   // every frame: the input overlay reads it
             }
+            WatchCost.From();
             HoldUnharmed();
             FollowWorld(src);
+            WatchCost.Lap("caves and lab as in the run");
             HideRunner();
             if (GameHudLines.Hide()) Ctx.Log.LogInfo("Replay camera: the game's bottom-left lines off screen.");
             HeldSounds.Hold(Ctx.Player.Transform, Ctx.Log);
             if (PromptStage.HideGame()) Ctx.Log.LogInfo("Replay camera: the game's own key prompts hidden.");
+
+            WatchCost.Lap("the player hidden");
 
             GhostPose g;
             if (!ReplayCamera.PoseAt(src, _clock.T, _ghostYaw, out g)) return;
@@ -401,13 +417,18 @@ namespace ForestOverlay.Modules
             }
             _camSnap = false;
             _screenFx.Show(_replayCam.Camera, screen, ViewNow(src, screen));
+            WatchCost.Lap("camera and arms placed");
             LendFarViews();
+            WatchCost.Lap("far views");
 
             TickReplayActors(src, _clock.T);
+            WatchCost.Lap("enemies and animals shown");
             TickReplaySky(src, _clock.T);
             TickReplayProps(src, _clock.T, played);
+            WatchCost.Lap("sounds shown");
             UpdateLines();
             UpdateReplay();
+            WatchCost.Lap("run lines");
             RefreshCameraText();
         }
 

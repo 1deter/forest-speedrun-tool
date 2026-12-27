@@ -94,9 +94,11 @@ def big(r):
     for on in ("false", "true"):
         r.set("practicerun", "_replayBuildingsCfg.Value", on)
         g.run("wait 1", s.SPIKES)
+        mark = r.log.mark()
         x.watch(r, BIG)
-        g.run("wait 1.5")
+        g.run("wait 2.5")
         took[on] = s.longest(r)
+        print("buildings %s: %s" % (on, "; ".join(l.split("]", 1)[-1].strip() for l in r.said(mark).splitlines() if "Replay start:" in l) or "no 'Replay start:' line"))   # T-2614
         x.leave(r)
         g.run("wait 2")
     large = [k for k in KINDS[:3] if k not in out["wrong"]]      # a fire alone says nothing about a large base

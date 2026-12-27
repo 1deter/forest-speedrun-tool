@@ -17,6 +17,8 @@ FROST = "%s Stats.FrostScript.coverage" % ME
 PREFERENCE = "static:PlayerPreferences"
 LENS = "%s MainCam.fieldOfView" % ME
 MEATS = "%s ItemDecayMachine._commands" % ME
+ARROW = "static:TheForest.UI.VirtualCursor Instance._position"
+AWAY = ((960, 880), (960, 200), (300, 540), (1600, 540))     # over the bag, the first with no thing there is taken
 TOGGLE_BAG = "call %s Inventory.ToggleInventory" % ME
 
 
@@ -103,34 +105,85 @@ def bag(r):
     g.run(TOGGLE_BAG, "wait 1")
 
 
+def pointed(r, x, y, seconds=0.25):
+    """The bag's own arrow put there (y from the bottom), then what lies under it: (item, on the mat), None for nothing.
+    The game locks the system's pointer in the bag and draws a sprite where VirtualCursor says (tasks/notes/pc-2026-12-22zn-tester2):
+    a pointer set by Windows goes nowhere there."""
+    b = r.g.run("set %s.x %.0f" % (ARROW, x), "set %s.y %.0f" % (ARROW, y), "wait %.2f" % seconds,
+                *["get static:ForestOverlay.Game.MenuWatch Over." + f for f in ("enabled", "_itemId", "_isCraft")], errors_ok=True)[-3:]
+    on, item, mat = (side(r).value(v) for v in b)
+    return (item, mat == "True") if on == "True" else None
+
+
+def away(r):
+    if not any(pointed(r, *at) is None for at in AWAY):
+        r.stop("the arrow finds no empty place over the bag")
+
+
+def hover(r, item, mat=False):
+    """The arrow on the middle of one of the item's things in the bag, or a little beside it; False when none is under it."""
+    s, g = side(r), r.g
+    here = [h for h, _ in s.nearest(r, "InventoryItemView", 5000, most=400)]
+    kinds = g.run(*[q for h in here for q in ("get %s InventoryItemView._itemId" % h, "get %s InventoryItemView._isCraft" % h)], errors_ok=True) if here else []
+    ours = [h for k, h in enumerate(here) if s.value(kinds[2 * k]) == str(item) and (s.value(kinds[2 * k + 1]) == "True") == mat]
+    for h in ours[:3]:
+        c = [s.number(v) for v in g.run(*["get %s InventoryItemView._renderers[0]._renderer.bounds.center.%s" % (h, a) for a in "xyz"], errors_ok=True)]
+        if None in c:
+            continue
+        found = re.search(r"\((-?[\d.]+), (-?[\d.]+), ", "\n".join(g.run('call %s InventoryCam.WorldToScreenPoint "%.4f,%.4f,%.4f"' % (ME, *c), errors_ok=True)[0].lines))
+        if not found:
+            continue
+        x, y = float(found.group(1)), float(found.group(2))
+        for dx, dy in [(0, 0)] + [(a * n, b * n) for n in (12, 30) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]:
+            if pointed(r, x + dx, y + dy) == (str(item), mat):
+                g.run("wait 0.5")     # the card comes 0.2 s after the arrow
+                return True
+    return False
+
+
 def mouse(r):
-    """The real mouse over the open bag: cards, the cursor, the mat."""
+    """The arrow over the open bag: cards, the mat, the lit cog; the real mouse moves it too."""
     s, x = side(r), lib(r)
     r.window(1920, 1080)
-    names = []
+    things = (s.STICK, s.ROCK, s.CLOTH, s.BOOZE, s.MEAT)
 
-    def over(at, px, py):
-        name = "card%d" % (len(names) + 1)
-        names.append(name)
+    def cards(r, out):
+        where = lambda: s.number(r.g.run("get %s.x" % ARROW, errors_ok=True)[0])
+        away(r)
+        a = where()
+        r.real("move", 0, 10, 4, 0, 0.02)
+        r.g.run("wait 0.3")
+        b = where()
+        r.read("the real mouse moved right over the open bag: px the arrow went", "right", round(b - a, 1) if None not in (a, b) else None, lambda v: v > 2)
+        away(r)
+        s.moment(r, out, "nothing")
+        out["over"], out["cards"] = [], []
+        for item in things:
+            if hover(r, item):
+                out["over"].append(s.NAMES[item])
+                out["cards"].append(s.value(r.g.run("get static:TheForest.Utils.Scene HudGui._inventoryItemInfoView._root.activeInHierarchy", errors_ok=True)[0]))
+                s.moment(r, out, "card-" + s.NAMES[item])
 
-        def go(r, out):
-            r.real("hover", 0, px, py)
-            r.g.run("wait 0.6")
-        return (at, go, name)
-
-    def put(px, py, button):
-        def go(r, out):
-            r.real("click", 0, px, py, button, 0.08)
-            r.g.run("wait 0.8")
-        return go
-    spots = ((960, 540), (700, 420), (1220, 420), (700, 700), (1220, 700), (480, 560), (1440, 560))
-    acts = [(1.5, bag_open, None)] + [over(3.5 + 3 * i, *p) for i, p in enumerate(spots)]
-    acts += [(26, put(700, 420, "right"), "mat1"), (30, put(700, 700, "right"), "mat2"), (34, bag_shut, None)]
-    out = s.film(r, MOUSE, acts, state={"hands": True, "prepare": packed})
+    def mat(r, out):
+        out["mat"], out["laid"] = [], []
+        for item in (s.CLOTH, s.BOOZE):
+            if not hover(r, item):
+                break
+            r.g.run("press Combine", "wait 0.6")
+            out["mat"].append(s.number(r.g.run("get %s Inventory._craftingCog.Ingredients.Count" % ME, errors_ok=True)[0]))
+            if hover(r, item, mat=True):     # on the mat now: REMOVE and the like beside it
+                out["laid"].append(s.NAMES[item])
+                s.moment(r, out, "mat-" + s.NAMES[item])
+        away(r)
+        s.moment(r, out, "mat-away")
+    out = s.film(r, MOUSE, [(1.5, bag_open, None), (3.5, cards, None), (0, mat, None), (0, bag_shut, None), (0, ("wait 1",), "end")], state={"hands": True, "prepare": packed})
+    r.read("the arrow lay on these of the bag, each with its card on the screen", "stick, rock, cloth, booze, meat; True each", [out["over"], out["cards"]] if out["over"] else None,
+           lambda v: len(v[0]) == len(things) and set(v[1]) == {"True"})
+    r.read("kinds on the mat after cloth, after booze; the arrow lay on these there", "1, 2; cloth, booze", [out["mat"], out["laid"]] if out["mat"] else None, lambda v: v == [[1, 2], ["cloth", "booze"]])
     s.holds(r, out, "cards", "state(s), piece(s), change(s) of the item cards", (1, 1, 1))
     mark = s.show(r, MOUSE)
-    s.beside(r, out, names[:4], "the item lit, its card and the cursor at the same place with the same words (over nothing: an arrow, no card)", crop=None)
-    s.beside(r, out, names[4:] + ["mat1", "mat2"], "the same; then what lies on the mat, with its hints and the cog", crop=None)
+    s.beside(r, out, ["nothing"] + [n for n in out["at"] if n.startswith("card-")], "over nothing an arrow, no card; then each item lit, its card and the arrow at the same place with the same words", crop=None)
+    s.beside(r, out, [n for n in out["at"] if n.startswith("mat-")], "what lies on the mat, with its hints beside the arrow; at last the cog", crop=None)
     s.over(r, mark)
     r.by_hand("in a run with a stash or tray opened in the bag, an item made and an upgraded weapon hovered: the replay shows the same cards")
 

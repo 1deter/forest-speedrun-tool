@@ -349,7 +349,7 @@ def typing(r):
            lambda v: len(set(v[0]) & set(LETTERS)) >= 5 and v[1] < 0.05)
     r.look("the line with those letters: no bag, no other menu behind it", r.shot("typed-letters"))
     n = len(text)
-    r.real("key", 0, BACK, 1.2)
+    r.real("typed", 0, BACK, 1.2)
     r.g.run("wait 0.3")
     left = l.get(r, "_s.Edit.Text")
     r.read("BACKSPACE held 1.2 s: letters before, after", "it repeats: 3 or more gone", [n, 0 if left == l.NOTHING else len(left)], lambda v: v[0] - v[1] >= 3)
@@ -414,13 +414,14 @@ def in_modes(r):
     sid = "e2e-r20-run"
     x.run_of(r, sid, state=False)
     x.watch(r, sid)
-    r.g.run("wait 1")
+    r.set("practicerun", "_clock.SpeedIndex", "0")     # the run is 1.3 s long: at its end it pauses by itself
+    r.g.run(*["set %s %s._clock.%s" % (e2e.PLUGIN, r.g.mod("practicerun"), v) for v in ("T 0", "Paused false")])
     paused = lambda: get(r, "practicerun", "_clock.Paused")
     was = paused()
     key(r, SLASH)
     r.real("key", 0, "39", 0.05)   # SPACE pauses a replay
     r.g.run("wait 0.4")
-    r.read("a replay, `/`, SPACE: is the line open, the replay's pause before, after", "True, no change", [str(l.is_open(r)), was, paused()], lambda v: v[0] == "True" and v[1] == v[2] != "")
+    r.read("a replay, `/`, SPACE: is the line open, the replay's pause before, after", "True, False, False", [str(l.is_open(r)), was, paused()], lambda v: v == ["True", "False", "False"])
     l.close(r)
     x.leave(r)
 
