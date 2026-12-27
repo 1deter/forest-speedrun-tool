@@ -24,8 +24,9 @@ Round 39 step 2 made copies of birds and of 8 geese, but no bird can be made out
 (new, in this branch) looks for the nearest bird or goose and looks at it: birds on the ground at 640, -660 (`night-and-birds.jpg`), geese in flight (`geese.jpg`).
 Each bird stands in the replay as in the run, and the nearest goose in all three pairs.
 
-- **The geese farther off are missing in the replay** (the run's pictures have 3 to 5 more). The recorder takes animals from 40 m on inwards (`AnimalIn`); by the
-  bridge's list the others were 45 m or more from the player in the second and third pair. For the first pair that is my reading of the same list, not measured at the moment itself. v0.24.523 was not compared.
+- **The geese farther off are missing in the replay** (the run's pictures have 3 to 5 more). Likely its reach, not proved: it takes an animal
+  from 40 m on inwards and lets it go at 50 (`AnimalIn`, `AnimalOut`, not changed here). By the bridge's lists the next goose was about 42 m off as the first place was taken; for the second and third
+  picture I calculate about 56 and 50 m from its speed (14 m a second, away from him). As he arrived there it was about 34 and 26 m off, so it may have been taken for a moment. v0.24.523 was not compared.
 - **"N as large as M" does not hold: 14 copies for 19 actors, 9 for 10, 11 for 16.** By the code (`ActorCast`) that is as meant: a kind gets as many copies as were there at once, and
   one that can't be made is named with `Not shown`. No line had it. The list's words want mending.
 
