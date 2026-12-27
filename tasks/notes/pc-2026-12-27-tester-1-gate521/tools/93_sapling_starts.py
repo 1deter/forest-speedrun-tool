@@ -67,7 +67,7 @@ def sap(r, only_take=False):
                "2, 0.05 at the most, %s" % had, got, lambda v: all(n == 2 and d <= 0.05 and b == had for n, d, b in v))
         all_ = r.shared("buildings").listed(r, shot + "-drawn", first[0][0], first[0][2], 4) or []
         r.read(what + ": stick meshes drawn within 0.6 m of each captured place", "1 or more each",
-               [len([t for t in all_ if "stick" in t.mesh.lower() and e2e.dist(t.p, q) < 0.6]) for q in first], lambda v: min(v) >= 1)
+               [len([t for t in all_ if "stickpickup" in t.mats.lower() and e2e.dist(t.p, q) < 0.6]) for q in first], lambda v: min(v) >= 1)
         q = first[0]
         g.run("tp %.2f %.2f %.2f 270" % (q[0] + 0.7, me[1] + 0.1, q[2]), *s.tilt(70), "wait 1")
         r.look(what + ": a stick at his feet", r.shot(shot))
@@ -132,9 +132,9 @@ def sap(r, only_take=False):
     restart_a("5")
     cut()
     for _ in range(2):
-        for h, p in lie()[:1]:
+        for h, p in s.nearest(r, "PickUp", 14, "_Cut(Clone)/Stick")[:1]:
             g.run(*s.before_it(p, 1, 60), "wait 1.5", "call %s PickUp.GrabEnter" % h, "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
-    now = told("5 both picked up", lie())
+    now = told("5 both picked up", s.nearest(r, "PickUp", 14, "_Cut(Clone)/Stick"))
     r.read("5 both picked up: sticks left, in the bag", "0, %s" % (had + 2), [len(now), s.many(r, STICK)], lambda v: v == [0, had + 2])
     right("5 cut anew, both picked up", "b5")
     if only_take:

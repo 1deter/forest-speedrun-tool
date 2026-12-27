@@ -90,10 +90,25 @@ def again(sid, second, away):
         s.over(r, mark)
         look_down(r)
         g.run("wait 2")
+        def there(what):
+            """What stands or is drawn at the plot in the player's own game."""
+            for t in b.listed(r, what, A[0], A[1] - 2, 3) or []:
+                print("THERE", what, t.sort, t.mesh, t.mats, [round(v, 2) for v in t.p], t.root)
+            for l in g.run("find Ghost_", errors_ok=True)[0].lines[:8]:
+                print("THERE", what, "ghost:", l)
+        there("after 3 s")
         after = [b.lit(r, *A), len(b.of(r, "Fire2", *A)), parts(r, A)]
         r.read("the own first fire before WATCH and after leaving: lit, how many, particles", "True, 1, some both times", [before, after],
                lambda v: all(q[0] == "True" and q[1] == 1 and q[2] > 0 for q in v))
         r.look("the own first fire before WATCH, after", "before-watch", r.shot("after-watch"))
+        g.run("wait 15")
+        there("after 18 s")
+        g.run("select " + sid, "restart " + sid, "wait 1", timeout=300)
+        if f.holding(g):
+            f.move(g)
+        look_down(r)
+        there("after RESTART")
+        r.look("18 s after leaving, after one more RESTART", "after-watch", r.shot("after-restart"))
     return step
 
 
