@@ -1,0 +1,5 @@
+mesh|default|4117|StickHeld|635.9672|99.1445|-741.1695|0.2523|-0.0597|-0.0068|0.9658|2|2|2|21|0|FireBuilt(Clone)
+mesh|default|9994|burntLog|636.027|99.096|-741.265|0.0997|0.1537|-0.0912|0.9788|0.0376|0.0462|0.0376|16|0|FireBuilt(Clone)
+mesh|default|4117|GhostClear|635.9705|99.1443|-741.1713|0.2522|-0.0597|-0.0067|0.9658|2|2|2|21|0|ForestOverlay_ReplayBuildings
+mesh|default|9994|GhostClear|636.0303|99.0958|-741.2668|0.0997|0.1537|-0.0912|0.9788|0.0376|0.0462|0.0376|16|0|ForestOverlay_ReplayBuildings
+mesh|FireBuild_LOD2|4836|GhostClear+GhostClear+GhostClear|635.9832|99.2389|-741.1149|0.106|0|-0.0825|0.9909|1|1|1|13|0|ForestOverlay_ReplayBuildings
