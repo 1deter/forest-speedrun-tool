@@ -3,8 +3,9 @@
 
     python scripts/e2e.py                  # every journey in tests/e2e/, in name order
     python scripts/e2e.py restart timed    # only journeys whose name contains one of these
-    python scripts/e2e.py --smoke          # the post-release smoke: the journeys marked SMOKE
-    python scripts/e2e.py --smoke --release v0.24.N   # from the release skill, on the tag's Dev build
+    python scripts/e2e.py --main           # in the main install: without --main only a test copy is played
+    python scripts/e2e.py --main --smoke          # the post-release smoke: the journeys marked SMOKE
+    python scripts/e2e.py --main --smoke --release v0.24.N   # from the release skill, on the tag's Dev build
     python scripts/e2e.py --list           # what there is
     python scripts/e2e.py --evidence       # record each passed journey's tasks (tasks.py evidence --by e2e)
     python scripts/e2e.py --by lane-2 --wait 1800   # the game lock's holder; wait for another driver
@@ -160,6 +161,10 @@ class Game:
 
     def call(self, tool, args=None, timeout=900):
         """One MCP tool; its text. An error result raises Fail."""
+        if tool == "game" and (args or {}).get("action") == "launch":
+            why = G.unfit_settings(str(GAME_ROOT))
+            if why:
+                raise Abort("the game is not started: " + why)
         try:
             r = subprocess.run(["dotnet", str(CLI_DLL), "--call", tool, json.dumps(args or {})],
                                capture_output=True, text=True, encoding="utf-8", timeout=timeout)
@@ -735,6 +740,7 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--by", default="e2e", help="the game lock's holder (T-0508): the lane's worker, e.g. main")
     ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait while another driver holds the game")
+    ap.add_argument("--main", action="store_true", help="play in the main install, not a test copy")
     a = ap.parse_args(argv)
     if a.update:
         print("e2e: cannot start - " + UPDATE_REFUSED)
@@ -753,6 +759,10 @@ def main(argv=None):
     if not journeys:
         print("e2e: no journey matches")
         return 2
+    why = refusal(a.main)
+    if why:
+        print("e2e: cannot start - " + why)
+        return 2
     L = shared_locks()
     lock = G.lock_name(str(GAME_ROOT))
     try:
@@ -765,6 +775,11 @@ def main(argv=None):
     finally:
         if took:
             L.release_lock(lock, a.by)
+
+
+def refusal(main):
+    """Why no test may run here (T-2617): not the install that was meant, or settings that send. None = go on."""
+    return G.wrong_install(str(GAME_ROOT), main) or G.unfit_settings(str(GAME_ROOT))
 
 
 def shared_locks():

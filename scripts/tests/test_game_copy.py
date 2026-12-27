@@ -81,6 +81,34 @@ class Which(Base):
         self.assertIn("game-2", loop.LOCK_NAMES)
 
 
+class MayPlay(Base):
+    """T-2617: which install and which settings a test may start."""
+
+    def test_the_install(self):
+        self.assertIn("add --main", G.wrong_install(self.game))
+        self.assertIsNone(G.wrong_install(self.game, main=True))
+        put(self.dest, G.COPY_MARKER, "2")
+        self.assertIsNone(G.wrong_install(self.dest))
+        self.assertIn("copy 2", G.wrong_install(self.dest, main=True))
+
+    def test_the_settings(self):
+        bridge = "[Diagnostics]\nTestBridge = true\n"
+        self.assertEqual(G.settings_faults(C.CONFIG), [])             # a copy's own
+        self.assertEqual(G.settings_faults("\ufeff" + bridge), [])    # every send is off until asked for
+        self.assertEqual(len(G.settings_faults(None)), 1)
+        self.assertEqual(G.settings_faults(None, bridge=False), [])
+        self.assertEqual(G.settings_faults("[Other]\nTestBridge = true\n"), ["[Diagnostics] TestBridge is off"])
+        for key in ("SendProblems", "SpeedrunSend", "SendRuns", "SendRunAttempts"):
+            faults = G.settings_faults(bridge + "[Site]\n# %s = false\n%s = True\nUrl = https://forest.deter.cloud\nToken = abc\n" % (key, key))
+            self.assertEqual(len(faults), 1, key)
+            self.assertIn(key + " is on", faults[0])
+            self.assertNotIn("abc", faults[0])
+        own = bridge + "[Site]\nSendRuns = true\nSendRunAttempts = true\nUrl = http://127.0.0.1:5099\n"
+        self.assertEqual(G.settings_faults(own), [])                  # a round's own website
+        self.assertEqual(len(G.settings_faults(own + "SendProblems = true\n")), 1)
+        self.assertEqual(len(G.settings_faults(own.replace("127.0.0.1", "127.0.0.1.example.com"))), 2)
+
+
 class Make(Base):
     def test_copies_the_game_but_no_token_log_or_upload(self):
         before = tree(self.game)

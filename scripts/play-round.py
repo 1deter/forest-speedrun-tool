@@ -4,6 +4,7 @@
     python scripts/play-round.py 5                 # deploy, start, load, play, put everything back, close
     python scripts/play-round.py 5 --alone         # its real-input and timed steps (no other game may run)
     python scripts/play-round.py 5 --only 3 7      # some steps
+    python scripts/play-round.py 5 --main          # in the main install: without --main only a test copy is played
     python scripts/play-round.py 5 --list          # the steps and the tasks they close, no game needed
     python scripts/play-round.py 5 --by tester-2 --wait 1800    # the game lock's holder; wait for it
 
@@ -715,6 +716,7 @@ def main(argv=None):
     ap.add_argument("--slot", type=int, help="the save slot (default: this checkout's, .forest-root, else 1)")
     ap.add_argument("--by", default="round", help="the holder of the game's lock, e.g. tester-2")
     ap.add_argument("--wait", type=float, default=0.0, help="seconds to wait for the locks")
+    ap.add_argument("--main", action="store_true", help="play in the main install, not a test copy")
     a = ap.parse_args(argv)
     try:
         mod = find_round(a.number)
@@ -728,6 +730,10 @@ def main(argv=None):
     steps = [s for s in mod.STEPS if s[4] == a.alone and (not a.only or s[0] in a.only)]
     if not steps:
         print("round: no such step here (--list names them; the real-input ones need --alone)")
+        return 2
+    why = e2e.refusal(a.main)
+    if why:
+        print("round: cannot start - " + why)
         return 2
 
     L = e2e.shared_locks()

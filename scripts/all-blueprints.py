@@ -577,10 +577,15 @@ def main(argv=None):
     ap.add_argument("--reach", type=int, default=240, help="how far from the middle, metres")
     ap.add_argument("--compare", metavar="FOLDER", help="only the report, from an earlier run's folder")
     ap.add_argument("--by", default="all-blueprints", help="the game lock's holder")
+    ap.add_argument("--main", action="store_true", help="play in the main install, not a test copy")
     a = ap.parse_args(argv)
     if a.compare:
         print(report(Path(a.compare)))
         return 0
+    why = e2e.refusal(a.main)
+    if why:
+        print("all-blueprints: cannot start - " + why)
+        return 2
     locks = e2e.shared_locks()
     lock = e2e.G.lock_name(str(e2e.GAME_ROOT))
     try:

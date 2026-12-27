@@ -1076,6 +1076,10 @@ class Played(unittest.TestCase):
             d.mkdir(parents=True)
         (root / "saves" / "0" / "SinglePlayer" / "Slot1" / "__RESUME__").write_text("save")
         (root / "cfg").write_text("[Upload]\nEnabled = true\n")
+        self.settings = settings = root / "BepInEx" / "config" / "com.deter.forestoverlay.cfg"   # what starting the game looks at
+        settings.parent.mkdir(parents=True)
+        settings.write_text("[Diagnostics]\nTestBridge = true\n")
+        (root / "forest-test-copy.txt").write_text("2")
         for name, value in (("CONFIG", config), ("BRIDGE", config / "bridge"), ("LOG", root / "log.txt"), ("CFG", root / "cfg"),
                             ("SAVES", root / "saves"), ("REPORTS", root / "reports"), ("SLOT", 1), ("GAME_ROOT", root),
                             ("ensure_cli", lambda: None), ("git_status", lambda: ""), ("CRASH_BASELINE", set())):
@@ -1122,11 +1126,33 @@ class Played(unittest.TestCase):
         self.assertLess(len(text.splitlines()), 80)
         self.assertEqual(self.deployed, ["both"])
 
+    def refused(self, *args):
+        """Plays, which must be refused before a lock, a deploy or a start; what it said."""
+        with mock.patch.object(E, "ensure_cli", side_effect=AssertionError("it went on")):
+            game, text, code = self.play(args=args)
+        self.assertEqual(code, 2, text)
+        self.assertEqual((self.deployed, self.locks.take.call_count), ([], 0))
+        self.assertIn("cannot start", text)
+        return text
+
+    def test_the_main_install_only_by_name(self):
+        """T-2617: on 2026-12-27 a round fell back to the author's install, unseen."""
+        self.assertIn("leave --main out", self.refused("--main"))      # a copy, and the main install asked for
+        (self.root / E.G.COPY_MARKER).unlink()
+        self.assertIn("add --main", self.refused())
+        self.assertEqual(self.play(args=["--main"])[2], 0)
+
+    def test_no_round_on_settings_that_send(self):
+        self.settings.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = true\n")
+        self.assertIn("SendProblems is on", self.refused())
+        self.settings.unlink()
+        self.assertIn("no settings file", self.refused())
+
     def test_the_alone_block(self):
         self.play()
         game, text, code = self.play(args=["--alone"])
         self.assertEqual(code, 0, text)
-        self.assertEqual([c.args[0] for c in self.locks.take.call_args_list][-2:], ["alone", "game"])
+        self.assertEqual([c.args[0] for c in self.locks.take.call_args_list][-2:], ["alone", "game-2"])
         self.assertRegex(self.verdict(text, "T-1348"), r"^closes +T-1348$")
         self.assertRegex(self.verdict(text, "T-1355"), r"^open +T-1355: this round never shows a start captured on a rope")
         self.assertRegex(self.verdict(text, "T-1271"), r"^closes +T-1271 if .*3se is done by hand")

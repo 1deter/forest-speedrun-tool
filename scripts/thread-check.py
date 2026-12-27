@@ -203,7 +203,7 @@ def merge_gates(handoff, released, texts):
                    "(what was confirmed, what waits for the game, what is parked; the old one to "
                    "docs/session-log.md)" % (handoff, released))
     if released and not smoke_seen(released, texts):
-        out.append("v%s has no post-release smoke line - the game tester runs `e2e.py --smoke --release v%s` on "
+        out.append("v%s has no post-release smoke line - the game tester runs `e2e.py --main --smoke --release v%s` on "
                    "the tag's Dev build and its note is merged before the next bump (the loop held the release "
                    "lock for this)" % (released, released))
     return out

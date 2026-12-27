@@ -155,6 +155,23 @@ class Update(unittest.TestCase):
         self.assertIn("scripts/deploy.ps1", out.getvalue())
 
 
+class NotTestSettings(unittest.TestCase):
+    """T-2617: nothing starts the game on settings that send, the launch in the middle of a run included."""
+
+    def test_a_launch_is_refused(self):
+        with tempfile.TemporaryDirectory() as root, mock.patch.object(E, "GAME_ROOT", Path(root)), \
+                mock.patch.object(E.subprocess, "run") as run:
+            path = Path(root) / "BepInEx" / "config" / "com.deter.forestoverlay.cfg"
+            path.parent.mkdir(parents=True)
+            path.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = true\n")
+            with self.assertRaisesRegex(E.Abort, "SendProblems is on"):
+                E.Game().call("game", {"action": "launch", "via": "exe"})
+            run.assert_not_called()
+            path.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = false\n")
+            run.return_value = mock.Mock(stdout='{"content": [{"type": "text", "text": "started"}]}', stderr="")
+            self.assertEqual(E.Game().call("game", {"action": "launch"}), "started")
+
+
 class Values(unittest.TestCase):
     def test_bool_and_string(self):
         self.assertEqual(E.parse_value("X._enabled.Value = True  (Boolean)"), "True")
