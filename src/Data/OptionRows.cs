@@ -209,5 +209,15 @@ namespace ForestOverlay.Data
             const string Prefix = "Option - ";
             return objectName.StartsWith(Prefix) ? objectName.Substring(Prefix.Length) : objectName;
         }
+
+        /// An open list's black, grown to cover whole the page rows it lies over (I-1612): a row it covers in
+        /// part (its words cut in half under the list's edge) is covered to its own edge. `top`, `bottom`: the
+        /// black so far; called once per page row, other than the list's own.
+        public static void CoverWhole(float rowTop, float rowBottom, float listTop, float listBottom, ref float top, ref float bottom)
+        {
+            if (rowTop >= listBottom || rowBottom <= listTop) return;   // not under the list
+            if (rowTop < top) top = rowTop;
+            if (rowBottom > bottom) bottom = rowBottom;
+        }
     }
 }

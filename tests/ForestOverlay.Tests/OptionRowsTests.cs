@@ -257,5 +257,20 @@ namespace ForestOverlay.Tests
             Assert.True(OptionRows.EscOurs(false, false, false, 48, 50));     // 2 frames after: still ours
             Assert.False(OptionRows.EscOurs(false, false, false, 47, 50));    // 3 frames after: the game's
         }
+
+        [Fact]
+        public void AListsBlackCoversWholeThePageRowItCuts()
+        {
+            // I-1612 at 1920x1080: RESOLUTION's three choices (42 each) ended over FIELD OF VIEW's upper half
+            float top = 155f, bottom = 281f;
+            OptionRows.CoverWhole(110f, 145f, 155f, 281f, ref top, ref bottom);   // the row above: untouched
+            OptionRows.CoverWhole(165f, 200f, 155f, 281f, ref top, ref bottom);   // wholly under: no change
+            OptionRows.CoverWhole(268f, 303f, 155f, 281f, ref top, ref bottom);   // cut: to its own edge
+            OptionRows.CoverWhole(320f, 355f, 155f, 281f, ref top, ref bottom);   // V-SYNC below: untouched
+            Assert.Equal(155f, top);
+            Assert.Equal(303f, bottom);
+            OptionRows.CoverWhole(140f, 175f, 155f, 281f, ref top, ref bottom);   // an upward list's cut row
+            Assert.Equal(140f, top);
+        }
     }
 }
