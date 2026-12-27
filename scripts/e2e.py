@@ -161,7 +161,7 @@ class Game:
 
     def call(self, tool, args=None, timeout=900):
         """One MCP tool; its text. An error result raises Fail."""
-        if tool == "game" and (args or {}).get("action") == "launch":
+        if tool == "game" and (args or {}).get("action") in ("launch", "restart"):   # before a restart closes it
             why = G.unfit_settings(str(GAME_ROOT))
             if why:
                 raise Abort("the game is not started: " + why)

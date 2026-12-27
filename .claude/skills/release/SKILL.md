@@ -105,7 +105,7 @@ build; the author's install ends each release on the Release asset (step 5).
 
 7. **Confirm in game**: a plugin task is `confirmed` by in-game evidence
    from someone other than its maker (router rule 10): the e2e suite
-   (`python scripts/e2e.py --evidence` records its journeys' tasks
+   (`python scripts/e2e.py --evidence`, `--main` too in the main install, records its journeys' tasks
    `--by e2e`) or `forest-tester` on the released tag's Dev build (tag checked out, game closed, `scripts/deploy.ps1`; the shipped DLL itself is step 5a's log check) (`tasks.py evidence T-n
    "..." --by forest-tester`). Something only a tester can check: a
    `needs: tester` task with a `qa` line, then `qa_todo from_tasks`

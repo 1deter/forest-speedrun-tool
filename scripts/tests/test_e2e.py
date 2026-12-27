@@ -166,6 +166,8 @@ class NotTestSettings(unittest.TestCase):
             path.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = true\n")
             with self.assertRaisesRegex(E.Abort, "SendProblems is on"):
                 E.Game().call("game", {"action": "launch", "via": "exe"})
+            with self.assertRaisesRegex(E.Abort, "SendProblems is on"):
+                E.Game().call("game", {"action": "restart"})   # the launch journey, the game already open
             run.assert_not_called()
             path.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = false\n")
             run.return_value = mock.Mock(stdout='{"content": [{"type": "text", "text": "started"}]}', stderr="")

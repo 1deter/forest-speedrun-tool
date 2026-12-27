@@ -388,7 +388,8 @@ and `deploy.ps1` of that checkout. Run `use` by itself and read its answer (neve
 piped, never chained with `;`): refused, the checkout still drives the main
 install. So `play-round.py`, `e2e.py` and `all-blueprints.py` play only a copy;
 the main install needs `--main`. And no script starts a game whose settings have
-the test bridge off, problem reports or speedrun.com sends on, or runs / attempts
+the test bridge off (but for the run-file-only parity drives and the GcHammer
+rig, which need none), problem reports or speedrun.com sends on, or runs / attempts
 sent to a website that is not local (T-2617: a round that fell back to the main
 install sent a real report, 2026-12-27). The `game launch` tool by hand checks
 nothing: a released build is looked at on the author's own settings with it. Then:
