@@ -16,6 +16,19 @@ namespace ForestOverlay.Tests
             return AttemptFormat.Parse(AttemptFormat.Write(a).Split('\n')).Parts;
         }
 
+        // T-2613: every built fire's script is on a "Trigger".
+        [Fact]
+        public void Another_kind_of_building_in_the_same_place_has_its_own_track()
+        {
+            PartSet s = new PartSet();
+            PartTrack old = s.Begin(0f, PartTrack.Switch, "Fire2", "FlamesAll", "Fire(Clone)/Trigger", Here, Turn.None);
+            Assert.Null(s.Find(PartTrack.Switch, "Fire2", "FlamesAll", "FireRockPit(Clone)/Trigger", Here));
+            Assert.Same(old, s.Find(PartTrack.Switch, "Fire2", "FlamesAll", "Fire(Clone)/Trigger", Here));
+            Assert.Same(old, s.Find(PartTrack.Switch, "Fire2", "FlamesAll", "Raft(Clone)/Fire(Clone)/Trigger", Here));
+            Assert.Same(old, s.Find(PartTrack.Switch, "Fire2", "FlamesAll", null, Here));
+            Assert.False(PartSet.SameKind("Fire/Trigger", "CampFire/Trigger"));
+        }
+
         [Fact]
         public void Every_sort_goes_through_the_file()
         {
@@ -77,9 +90,9 @@ namespace ForestOverlay.Tests
             PartSet s = new PartSet();
             PartTrack on = s.Begin(1f, PartTrack.Switch, "TreesapSource", "_fillRenderer", "A", Here, Turn.None);
             PartTrack size = s.Begin(1f, PartTrack.Size, "TreesapSource", "_fillRenderer", "A", Here, Turn.None);
-            Assert.Same(on, s.Find(PartTrack.Switch, "TreesapSource", "_fillRenderer", Here));
-            Assert.Same(size, s.Find(PartTrack.Size, "TreesapSource", "_fillRenderer", Here));
-            Assert.Null(s.Find(PartTrack.Move, "TreesapSource", "_fillRenderer", Here));
+            Assert.Same(on, s.Find(PartTrack.Switch, "TreesapSource", "_fillRenderer", null, Here));
+            Assert.Same(size, s.Find(PartTrack.Size, "TreesapSource", "_fillRenderer", null, Here));
+            Assert.Null(s.Find(PartTrack.Move, "TreesapSource", "_fillRenderer", null, Here));
         }
 
         [Fact]
@@ -148,9 +161,9 @@ namespace ForestOverlay.Tests
             PartSet s = new PartSet();
             PartTrack door = s.Begin(1f, PartTrack.Share, "Door", "_alpha", "", Here, Turn.None);
             s.Begin(1f, PartTrack.Piece, "Crate", "Cut1:0", "", Here, Turn.None);
-            Assert.Same(door, s.Find(PartTrack.Share, "Door", "_alpha", Here));
-            Assert.Null(s.Find(PartTrack.Share, "Door", "_alpha", new Vector3(9f, 2f, 3f)));
-            Assert.Null(s.Find(PartTrack.Piece, "Crate", "Cut1:0", Here));
+            Assert.Same(door, s.Find(PartTrack.Share, "Door", "_alpha", null, Here));
+            Assert.Null(s.Find(PartTrack.Share, "Door", "_alpha", null, new Vector3(9f, 2f, 3f)));
+            Assert.Null(s.Find(PartTrack.Piece, "Crate", "Cut1:0", null, Here));
         }
 
         [Fact]

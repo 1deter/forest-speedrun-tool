@@ -164,6 +164,7 @@ namespace ForestOverlay.Game
                 int thing = _set.ThingAt(null, b.P, b.T, SamePlace, b.State == RunBuilding.Built);
                 _covered[i] = Covered(thing);
                 if (_covered[i]) taken.Add(thing);
+                if (thing >= 0 && b.State == RunBuilding.Built) _set.MarkBuilt(thing);
             }
             for (int i = 0; i < _covered.Length; i++)
             {
@@ -388,10 +389,22 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        /// It is not the one that stood there as the run began, however alike (SceneSet.TookPlace).
+        public bool TookPlace(int thing, float reach) { return _set != null && thing >= 0 && _set.TookPlace(thing, reach); }
+
+        /// This stands here since before the run, and in the run it was gone by the time that one was built in its place.
+        public bool GoneBefore(GameObject here, RunBuilding built)
+        {
+            return _set != null && _set.GoneBefore(HungState.Name(PropSet.KindOf(here.name)), built.P, built.T, SamePlace);
+        }
+
         public bool Sails(int thing) { return _set != null && thing >= 0 && _set.Sails(thing); }
 
         /// That building stands at t, or one a load brought back does (SceneSet.Stands).
         public bool Stands(int thing, float t, float reach) { return _set == null || thing < 0 || _set.Stands(thing, t, reach); }
+
+        /// See SceneSet.GoesOn.
+        public bool GoesOn(int thing, float t, float reach, float since) { return _set == null || thing < 0 || _set.GoesOn(thing, t, reach, since); }
 
         /// When the last of a building goes that was broken at t (SceneSet.OverAt).
         public float OverAt(int thing, float t) { return _set != null ? _set.OverAt(thing, t) : t + SceneSet.EmptyFor; }

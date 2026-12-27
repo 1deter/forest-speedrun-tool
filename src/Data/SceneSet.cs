@@ -34,6 +34,7 @@ namespace ForestOverlay.Data
         public float Until = float.MaxValue;   // when it was gone
         public bool New;              // put up in the run: not there before From
         public bool Whole;            // all it had when it was met was read
+        public bool ByHand;           // for a replay: the runner built it, no load brought it back
         public Vector3 P;
         public Turn R = Turn.None;
         public readonly MovePath Way = new MovePath(0.01f, 0.999996f);   // once it moves (a raft)
@@ -453,6 +454,45 @@ namespace ForestOverlay.Data
         /// It stands at t: until its end, and again once a load has put up another in its place,
         /// within `reach` of where it last was, or anywhere on the way it went: a load puts it back where it was saved.
         public bool Stands(int thing, float t, float reach) { return Standing(thing, t, reach) >= 0; }
+
+        /// The runner built it: not so when one like it went there just then, a repair.
+        public void MarkBuilt(int thing)
+        {
+            SceneThing n = Things[thing];
+            for (int i = 0; i < Things.Count; i++)
+            {
+                SceneThing o = Things[i];
+                if (i != thing && o.Name == n.Name && System.Math.Abs(o.Until - n.From) <= AtOnce && (o.P - n.P).sqrMagnitude <= 0.25f) return;
+            }
+            n.ByHand = true;
+        }
+
+        /// What was switched on at `since` on that building is on at t still: it stands, or a load or a repair put it back.
+        /// Another the runner built there since has only what was switched on since.
+        public bool GoesOn(int thing, float t, float reach, float since)
+        {
+            int now = Standing(thing, t, reach);
+            return now >= 0 && (now == thing || !Things[now].ByHand || since >= Things[now].From - AtOnce);
+        }
+
+        /// The runner built it where one like it had stood before the run and was gone by then.
+        /// What stands there in the world the run began in is that other one.
+        public bool TookPlace(int thing, float reach)
+        {
+            SceneThing n = Things[thing];
+            return n.ByHand && GoneBefore(n.Name, n.P, n.From, reach);
+        }
+
+        /// One of that name stood there before the run and was gone by t.
+        public bool GoneBefore(string name, Vector3 p, float t, float reach)
+        {
+            for (int i = 0; i < Things.Count; i++)
+            {
+                SceneThing o = Things[i];
+                if (!o.New && o.Name == name && o.Until < t - AtOnce && (o.P - p).sqrMagnitude <= reach * reach) return true;
+            }
+            return false;
+        }
 
         /// The one that stands there then: itself, or the one a load has put up in its place; -1 for none.
         private int Standing(int thing, float t, float reach)
