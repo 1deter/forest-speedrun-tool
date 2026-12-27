@@ -43,7 +43,7 @@ namespace ForestOverlay.Game
             public GameObject Target;
             public string Key;
             public int At;              // Now() when it was hidden, by a taking or by a restore
-            public int Went = -1;       // Now() when it was really taken, for one a restore hid again too; -1: never was
+            public bool Spare;          // never taken: a stick a restore had too many of (SettleSticks)
             public bool OwnFlag;        // the game's own "hide it" flag was on already (T-2634)
             public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
             public bool AtCapture;      // the capture being restored has this very one (MirrorRoots)
@@ -305,7 +305,7 @@ namespace ForestOverlay.Game
                 t.Pickup = pickup;
                 t.Target = target;
                 t.Key = KeyFor(pickup, target);
-                t.At = t.Went = Now();
+                t.At = Now();
                 t.OwnFlag = own;
                 TakenList.Add(t);
             }
@@ -332,7 +332,7 @@ namespace ForestOverlay.Game
                 t.Pickup = pickup;
                 t.Target = target;
                 t.Key = key;
-                t.At = t.Went = Now();
+                t.At = Now();
                 t.OwnFlag = _fakeOwn;
                 TakenList.Add(t);
             }
@@ -452,12 +452,7 @@ namespace ForestOverlay.Game
                 {
                     int before = TakenList.Count;
                     _clearOut.Invoke(again[i].Pickup, new object[] { false });   // ClearOutPrefix keeps it
-                    if (TakenList.Count > before)
-                    {
-                        Taken t = TakenList[TakenList.Count - 1];
-                        t.Key = again[i].Key;
-                        t.Went = again[i].Gone.GoneFrom(mark);
-                    }
+                    if (TakenList.Count > before) TakenList[TakenList.Count - 1].Key = again[i].Key;
                     n++;
                 }
                 catch (Exception ex)
@@ -487,7 +482,9 @@ namespace ForestOverlay.Game
                 if ((t.OwnFlag && t.Target.activeSelf) || UsedElsewhere(t)) { TakenList.RemoveAt(i); continue; }
                 // A capture lists by place; one that was pushed since, or lies a hair off, is known by its own id.
                 // One taken since this capture may read a step beside its place (T-2634); one gone before it stays gone.
-                bool since = TakenSpans.Since(t.Went, _captureMark);
+                PutBackPickup known;
+                TakenSpans spans = PutBacks.TryGetValue(t.Pickup.GetInstanceID(), out known) ? known.Gone : null;
+                bool since = !t.ByTimer && !t.Spare && TakenSpans.TakenSince(spans, t.At, _captureMark);
                 bool exact = present == null || t.AtCapture || present.Contains(t.Key);
                 if (!exact && !((t.ByTimer || since) && PickupMatch.ListedBeside(present, t.Key)))
                 {
@@ -1261,6 +1258,7 @@ namespace ForestOverlay.Game
                     t.Target = l.Stick;
                     t.Key = KeyFor(l.Pickup, l.Stick);
                     t.At = now;
+                    t.Spare = true;
                     l.Stick.SetActive(false);
                     TakenList.Add(t);
                     continue;
