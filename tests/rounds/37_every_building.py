@@ -71,11 +71,13 @@ def big(r):
 
     def fires(r, out):
         out["wrong"] = {k: w for k, w in ((k, b.put(r, k, *at, back=10, reach=10)) for k, at in zip(KINDS, PLOTS)) if w}
-        g.run(*b.look_at(*PLOTS[3], back=5))
-        b.seen("unlit", *PLOTS[3], 6)(r, out)
-        out["lit"] = b.light(r, *PLOTS[3])
+        stands = b.of(r, "Fire2", *PLOTS[3], within=10)     # it may stand some metres off its plot
+        at = (stands[0][1][0], stands[0][1][2]) if stands else PLOTS[3]
+        g.run(*b.look_at(*at, back=5))
+        b.seen("unlit", *at, 6)(r, out)
+        out["lit"] = b.light(r, *at)
         g.run("wait 2")
-        b.seen("lit", *PLOTS[3], 6)(r, out)
+        b.seen("lit", *at, 6)(r, out)
     out = s.film(r, BIG, [(1.5, fires, None), (0, ("wait 0.5",), "end")], state={"hands": True})
     print("not put up:", out["wrong"])
     if "Fire" in out["wrong"] or not out["lit"] or not b.did(r, "unlit", "lit", "light a fire built in a run, WATCH: flames and light on it, its logs once"):
@@ -84,7 +86,7 @@ def big(r):
     if not files:
         return r.stop("the run's file is not on disk")
     to = r.folder / "sizes.txt"
-    g.run('call %s.Sizes "%s" "%s"' % (PC, files[-1], to))
+    g.run('call %s Sizes "%s" "%s"' % (PC, files[-1], to))
     print("the run's file: %.0f KB; what it is made of:\n%s" % (files[-1].stat().st_size / 1024, to.read_text(encoding="utf-8") if to.exists() else "not said"))
     r.read("the parts of the file%s are told, by BuildProbe Sizes (log.txt has the table; the whole test's file was 1287 KB)" % "".join(" (without the %s)" % k for k in out["wrong"]), "3 lines or more",
            len(to.read_text(encoding="utf-8").splitlines()) if to.exists() else None, lambda v: v >= 3)

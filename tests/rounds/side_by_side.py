@@ -253,7 +253,7 @@ def over(r, mark):
 
 def stutter(text):
     """The longest frame a Spikes answer tells of, ms; None when it says nothing."""
-    m = re.search(r"returned (\d+) frame", text)
+    m = re.search(r"(?:returned \"?|Spikes: )(\d+) frame", text)
     if not m:
         return None
     return max([float(n) for n in re.findall(r"([\d.]+) ms \(", text)] or [0.0])

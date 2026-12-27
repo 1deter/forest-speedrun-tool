@@ -108,9 +108,9 @@ def call(r, kind, x, z, method, *args, within=5):
     return not r.g.run("call %s %s.%s%s" % (found[0][0], kind, method, "".join(" " + a for a in args)), errors_ok=True)[0].error
 
 
-def light(r, x, z):
+def light(r, x, z, within=5):
     """A fire or an effigy there lit by the game's own calls."""
-    return call(r, "Fire2", x, z, "Burn") or call(r, "enableEffigy", x, z, "receiveLightFire")
+    return call(r, "Fire2", x, z, "Burn", within=within) or call(r, "enableEffigy", x, z, "receiveLightFire", within=within)
 
 
 def smash(r, x, z, kind="BuildingHealth", within=5):
@@ -247,7 +247,7 @@ def wrong(r, out, name, tag="replay", only=None):
         then, now = [t for t in then if only(t)], [t for t in now if only(t)]
         if not then:
             return None
-    return [d for d in ALL.differences(then, now) if d[0] in WRONG and not ALL.cleared(d) and not was_there(d)]
+    return [d for d in ALL.differences(then, now) if d[0] in WRONG and not was_there(d)]
 
 
 def same(r, out, names, what, base=None, tag="replay", only=None):

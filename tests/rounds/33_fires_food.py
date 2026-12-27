@@ -314,6 +314,8 @@ def effigy(r):
     b.clean(r)
     lib(r).run_of(r, "e2e-r33-bare", state=False)
     b.must(r, "EffigySmall", *B)
+    for one in b.of(r, "enableEffigy", *B)[:1]:      # receiveLightFire does nothing on a script that is off, as it is until he stands in reach (IL)
+        g.run("set %s enableEffigy.enabled true" % one[0])
     if not b.call(r, "enableEffigy", *B, "receiveLightFire"):
         return r.stop("the effigy has nothing to light")
     g.run("wait 2")
