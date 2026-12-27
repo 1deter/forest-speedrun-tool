@@ -27,7 +27,10 @@ namespace ForestOverlay.Game
     // pickup before the game's own ClearOut runs, so the game takes its
     // own "disable" branch instead of destroying it, and remembers it.
     // Restore() re-enables the ones the savestate had. Pickups that DO
-    // carry an identifier are left to the serializer.
+    // carry an identifier are left to the serializer. One that has the flag
+    // already is hidden by the game itself, and nobody shows it again: it is
+    // remembered too. A pool's object may have it from an earlier taking,
+    // OnSpawned doesn't reset it (T-2634).
     //
     // Armed only once savestates are in use this session (practice), so
     // normal play never keeps hidden objects around.
@@ -40,6 +43,7 @@ namespace ForestOverlay.Game
             public GameObject Target;
             public string Key;
             public int At;              // Now() when it was taken
+            public bool OwnFlag;        // the game's own "hide it" flag was on already (T-2634)
             public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
             public bool AtCapture;      // the capture being restored has this very one (MirrorRoots)
         }
@@ -267,6 +271,7 @@ namespace ForestOverlay.Game
         private static Component _fakePickup;
         private static GameObject _fakeTarget;
         private static string _fakeKey;
+        private static bool _fakeOwn;
 
         // Never throws into the game; never skips the original.
         private static void ClearOutPrefix(object __instance, bool fakeDrop)
@@ -276,7 +281,7 @@ namespace ForestOverlay.Game
             if (!Armed) return;
             try
             {
-                if ((bool)_disable.GetValue(__instance)) return;              // the game already hides it
+                bool own = (bool)_disable.GetValue(__instance);               // the game hides this one itself
                 if (_infinite != null && (bool)_infinite.GetValue(__instance)) return;
 
                 GameObject target = _destroyTarget.GetValue(__instance) as GameObject;
@@ -291,6 +296,7 @@ namespace ForestOverlay.Game
                     _fakePickup = pickup;
                     _fakeTarget = target;
                     _fakeKey = KeyFor(pickup, target);
+                    _fakeOwn = own;
                     return;
                 }
 
@@ -299,6 +305,7 @@ namespace ForestOverlay.Game
                 t.Target = target;
                 t.Key = KeyFor(pickup, target);
                 t.At = Now();
+                t.OwnFlag = own;
                 TakenList.Add(t);
             }
             catch (Exception) { }
@@ -317,7 +324,7 @@ namespace ForestOverlay.Game
             {
                 if (target != null && target.activeSelf)
                 {
-                    _disable.SetValue(pickup, false);                         // DoFakeDrop kept it: not taken
+                    _disable.SetValue(pickup, _fakeOwn);                      // DoFakeDrop kept it: not taken
                     return;
                 }
                 Taken t = new Taken();
@@ -325,6 +332,7 @@ namespace ForestOverlay.Game
                 t.Target = target;
                 t.Key = key;
                 t.At = Now();
+                t.OwnFlag = _fakeOwn;
                 TakenList.Add(t);
             }
             catch (Exception) { }
@@ -462,13 +470,23 @@ namespace ForestOverlay.Game
         public int Restore(HashSet<string> present)
         {
             _clearedAway = 0;
+            int away = 0;
+            string first = "";
             int restored = 0, now = TakenList.Count > 0 ? Now() : -1;
             for (int i = TakenList.Count - 1; i >= 0; i--)
             {
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); continue; }   // scene changed
+                // The game showed it again meanwhile: nothing of it is ours to put back.
+                if (t.OwnFlag && t.Target.activeSelf) { TakenList.RemoveAt(i); continue; }
                 // A capture lists by place; one that was pushed since, or lies a hair off, is known by its own id.
-                if (present != null && !t.AtCapture && !present.Contains(t.Key) && !(t.ByTimer && PickupMatch.ListedBeside(present, t.Key))) continue;
+                // One taken since this capture may read a step beside its place (T-2634); one gone before it stays gone.
+                bool since = _captureMark >= 0 && t.At > _captureMark;
+                if (present != null && !t.AtCapture && !present.Contains(t.Key) && !((t.ByTimer || since) && PickupMatch.ListedBeside(present, t.Key)))
+                {
+                    if (since && !t.ByTimer && ++away == 1) first = t.Key + ", nearest of its kind in the capture " + PickupMatch.NearestListed(present, t.Key);
+                    continue;
+                }
 
                 try
                 {
@@ -481,6 +499,7 @@ namespace ForestOverlay.Game
                 }
                 TakenList.RemoveAt(i);
             }
+            if (away > 0) _log.LogInfo("PickupKeeper: " + away + " pickup(s) taken since the capture stay away, not in its list: " + first + (away > 1 ? ", ..." : "") + ".");
             TakeAgain(present, _captureMark);
             return restored;
         }
@@ -488,7 +507,7 @@ namespace ForestOverlay.Game
         private static void ShowAgain(Taken t, int now)
         {
             if (_used != null) _used.SetValue(t.Pickup, false, null);
-            _disable.SetValue(t.Pickup, false);
+            _disable.SetValue(t.Pickup, t.OwnFlag);
             t.Target.SetActive(true);
             if (t.ByTimer) _clearedAway++;
             PutBackPickup b;

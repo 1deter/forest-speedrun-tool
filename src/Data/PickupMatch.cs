@@ -169,6 +169,21 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// How far the nearest captured pickup of this key's item lies, for a log line: "0.3 m", or "none".
+        public static string NearestListed(ICollection<string> captured, string key)
+        {
+            Entry e, c;
+            float least = -1f;
+            if (TryParse(key, out e))
+                foreach (string k in captured)
+                {
+                    if (!TryParse(k, out c) || c.Id != e.Id) continue;
+                    float d = Vector3.Distance(c.Position, e.Position);
+                    if (least < 0f || d < least) least = d;
+                }
+            return least < 0f ? "none" : least.ToString("0.0", CultureInfo.InvariantCulture) + " m";
+        }
+
         /// Whether any captured pickup, of any item, sits within `within`
         /// of `position` (a greeble slot that re-rolled its item on a load).
         public static bool SpotTaken(IList<Entry> captured, Vector3 position, float within)

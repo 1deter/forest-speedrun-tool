@@ -3627,6 +3627,8 @@ marks a missing or inactive instance `Destroyed` and hands the object to
 `GreeblePlugin.Destroy`. Taken sticks came back after leaving and
 returning (regrowth), and a teleport into a cave reset the zones.
 `PickUp.OnSpawned` resets `Used` but not `_disableInsteadOfDestroy`.
+So an object we once hid at a taking and the pool gave out again still has it
+on; `PickupKeeper` passed such a one over until T-2634.
 
 **The ground sticks and small rocks are random per spawn (IL + bridge,
 2026-10-01).** Most loose sticks (`Stick_Greeble_0N`) and small rocks
