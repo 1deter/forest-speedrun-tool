@@ -520,7 +520,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
     s.setAttribute("aria-label", name);
     moves[m.key] = s;
     return el("tr", null, el("td", null, name, el("div", { class: "sub" }, m.detects),
-      now.written ? el("div", { class: "sub" }, "Written below: " + now.written) : null), el("td", null, s));
+      now.written ? el("div", { class: "sub" }, "Other banned moves has \"" + now.written + "\". If that is this move, answer here and delete the line.") : null), el("td", null, s));
   });
   /// What a run may use, as Copy from takes it: the checks, the overlay features with their caps, the moves.
   const settings = () => ({ antisplice: anti.checked, amber: amber.checked, logcap: logcap.value.trim() ? parseInt(logcap.value, 10) : 0,
@@ -597,8 +597,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
     field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
     field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
     field("Start hash", startHash, "The SHA-256 of the run spot's start state. Only attempts that start from it count; with none set, no attempt counts."),
-    el("h3", null, "What a run may use"),
-    field("Copy from", from, "Fills in the checks, the overlay features and the moves below from another category. Saved with Save."),
+    field("Copy from", from, "Replaces the checks, the overlay features with their caps, and the Undecided / Allowed / Banned answers below with another category's. Nothing is kept until Save."),
     el("h3", null, "Checks"),
     el("label", { class: "check" }, anti, " Anti-splice codes on screen, and the recording's timing checked"),
     el("label", { class: "check" }, amber, " Accept attempts checked by the video's codes only (offline, gaps)"),
@@ -609,7 +608,8 @@ function categoryEditor(x, data, spots, onChange, copy) {
     field("Item caps (when Item caps is forced on)", caps.box,
       "Type part of an item's name and pick it from the game's items (as the game's Inventory tab does); it starts at the game's own cap. Logs have the log cap above."),
     el("h3", null, "Moves the tool detects"),
-    el("p", { class: "sub" }, "Banned: added to the rules, and pointed out on a run's page when detected. The run is never rejected for it."),
+    el("p", { class: "sub" }, "Banned: added to the rules, and pointed out on a run's page when detected. Allowed: not pointed out. " +
+      "Undecided: pointed out only when a line under Other banned moves seems to name it. A run is never rejected for a detected move."),
     el("div", { class: "tablewrap" }, el("table", { class: "admin" }, el("tbody", null, moveRows))),
     field("Other banned moves (one per line)", banned, "In words, for what the tool can't detect."),
     field("Rules (one per line)", rules),

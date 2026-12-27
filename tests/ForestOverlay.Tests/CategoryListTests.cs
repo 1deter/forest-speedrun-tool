@@ -81,6 +81,8 @@ namespace ForestOverlay.Tests
             Assert.Equal(new[] { "One.", "Two.", "No bomb boosts" }, CategoryList.Rules(own).ToArray());
             own.Rules.Add("-Three");
             Assert.Equal("-No bomb boosts", CategoryList.Rules(own)[3]);
+            own.Banned.Add("Bomb boosts");   // written there too: the panel shows no Banned beside rule lines
+            Assert.Contains("-No bomb boosts", CategoryList.Rules(own));
             RunCategory none = NewGame();
             none.SetMove("bomb-boost", RunCategory.MoveBanned);
             Assert.Contains("No bomb boosts.", CategoryList.Rules(none));

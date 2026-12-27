@@ -276,12 +276,13 @@ namespace ForestOverlay.Data
         }
 
         /// The rules of the banned moves ("No bomb boosts"), without the ones
-        /// the written rules or banned moves say in the same words.
+        /// the written rules say in the same words. A written banned move does
+        /// not count: the game's rules panel shows the rule lines alone.
         public List<string> MoveRules()
         {
             List<string> list = new List<string>();
             for (int i = 0; i < Moves.Length; i++)
-                if (MovePolicy(Moves[i].Key) == MoveBanned && !Says(Banned, Moves[i].Stem) && !Says(Rules, "no " + Moves[i].Stem)) list.Add(Moves[i].Rule);
+                if (MovePolicy(Moves[i].Key) == MoveBanned && !Says(Rules, "no " + Moves[i].Stem)) list.Add(Moves[i].Rule);
             return list;
         }
 
