@@ -146,6 +146,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: restoring the start state of '" + spot.Id + "' before playing, from " +
                             (_fromTitle ? "the title screen" : _before.Cave.Describe()) + ".");
             _startLoaded = true;
+            PrepareReplayHud(take ? _watchRun : compared);
             WatchCost.Stage("the start loads");
             _ownRestore = true;
             try
@@ -561,6 +562,7 @@ namespace ForestOverlay.Modules
         /// `then`: what goes on after it (a Go); `arm` false: that arms, not this.
         private void PutRunnerBack(System.Action then, bool arm)
         {
+            _hudNext.Clear();   // of a WATCH that came to nothing
             if (!_placeKept) { if (then != null) then(); return; }
             _placeKept = false;
             SavestateFile own = OwnGoesBack ? _own : null;

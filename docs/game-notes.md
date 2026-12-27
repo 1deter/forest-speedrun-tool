@@ -3572,7 +3572,9 @@ hitch` lines (205 / 204 ms in the log; the author's longer session:
 ~380 / ~255).
 - Each `FindObjectOfType` / `FindObjectsOfType` walks the scene: 20-25 ms
   in ForestMain whatever the type (`type <T>` timings; `CoopTreeId` 8628
-  objects 37-41 ms, `LOD_Trees` 12570 55 ms). In the continuation:
+  objects 37-41 ms, `LOD_Trees` 12570 55 ms); in a large base 16-18 ms for a
+  type with few (PC, 2026-12-27). A script's `Awake` comes before any search
+  gives it, so `Game/WakeNotes` lists them without one (T-2616). In the continuation:
   NatureKeeper 93 ms (the tree manager twice, `TreeLodGrid`, every
   `CoopTreeId`), Megan's `setupGirlMutant` 25, the `ElevatorSystem`s 24,
   the nature guide's `TickOffSystem` 26 - 168 of the 216 ms; in the start

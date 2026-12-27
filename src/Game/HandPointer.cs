@@ -34,7 +34,7 @@ namespace ForestOverlay.Game
             if (!f.IsStatic)
             {
                 Component own = ((Component)hud).GetComponentInChildren(type, true);
-                of = own != null ? own : UnityEngine.Object.FindObjectOfType(type);
+                of = own != null ? own : WakeNotes.One(type);
                 if (of as UnityEngine.Object == null) return "not found: a VirtualCursor";
             }
             _hand = f.GetValue(of) as Texture;

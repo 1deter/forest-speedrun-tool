@@ -44,7 +44,8 @@ namespace ForestOverlay.Modules
         private readonly PauseShow _pauseShow = new PauseShow();   // the blur and the cursor of the pause menu (T-1670)
         private readonly SignStage _signs = new SignStage();   // the game's icons over buildings (T-1551)
         private Attempt _signsFor;
-        private readonly UiStage _hud = new UiStage();   // the count over a blueprint, the HUD's icons (T-1520)
+        private UiStage _hud = new UiStage();       // the count over a blueprint, the HUD's icons (T-1520)
+        private UiStage _hudNext = new UiStage();   // the same for the run whose start is about to load (T-2616)
         private Attempt _hudFor;
         private ConfigEntry<bool> _replayBookCfg;
         private readonly BookStage _book = new BookStage();
@@ -65,6 +66,22 @@ namespace ForestOverlay.Modules
                 "Replays: WATCH shows the survival book as the runner had it: open in first person, opening and closing in the hand in every view.");
             _replayBagCfg = ctx.Config.Bind("Runs", "ReplayInventory", true,
                 "Replays: WATCH shows the inventory as the runner had it open, in first person. The watcher's own is not touched.");
+        }
+
+        // The HUD's copies (some 70 ms with a pause menu) before the start loads: the game keeps its HUD in a Quick
+        // load, and the frame the replay begins in is long as it is (T-2616). After a Full load they are made as ever.
+        private void PrepareReplayHud(Attempt src)
+        {
+            _hudNext.Clear();
+            if (_fromTitle || src == null || !_replayPromptsCfg.Value || src.Ui == null || !src.Ui.HasAny(true)) return;
+            WatchCost.From();
+            try { _hudNext.Set(src.Ui, true, Ctx.Log); }
+            catch (System.Exception e)
+            {
+                _hudNext.Clear();
+                Ctx.Log.LogInfo("Replay cards: made as the replay begins, not before it, " + e.GetType().Name + ": " + e.Message);
+            }
+            WatchCost.Lap("HUD and pause menu, before the load");
         }
 
         /// WATCH started, or it switched to another run.
@@ -103,10 +120,16 @@ namespace ForestOverlay.Modules
             if (_replayPromptsCfg.Value && src.Ui != null && src.Ui.HasAny(true))
             {
                 _hudFor = src;
-                try { _hud.Set(src.Ui, true, Ctx.Log); }
+                try
+                {
+                    if (_hudNext.StillGood(src.Ui)) { UiStage made = _hudNext; _hudNext = _hud; _hud = made; }
+                    else _hud.Set(src.Ui, true, Ctx.Log);
+                }
                 catch (System.Exception e) { StopReplayHud("setting it up failed", e); }
+                WatchCost.Lap("HUD cards");
                 if (src.Menus != null && _hud.Has(UiTrack.Pause)) _pauseShow.Set(src.Menus, _replayCam.Camera, Ctx.Log);
             }
+            _hudNext.Clear();
             WatchCost.Lap("HUD and pause menu");
             if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
             {

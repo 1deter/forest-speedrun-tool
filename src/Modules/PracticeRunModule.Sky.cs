@@ -32,6 +32,8 @@ namespace ForestOverlay.Modules
             _replayWorldCfg = ctx.Config.Bind("Runs", "ReplayWorld", true,
                 "Replays: WATCH shows the time of day, the weather and the wind of the run, and what it took, cut and chopped. All is put back when it ends.");
             _skyStage = new SkyStage(ctx.Log);
+            NoteWakes(ctx);
+            NavGather.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _stand = new StandStill();
             _stand.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _bushes = new BushVisitor(ctx.Log);
@@ -45,6 +47,21 @@ namespace ForestOverlay.Modules
             _dialShow = new DialShow(ctx.Log);
             WorldPace.Released = EndReplaySky;
             InitFarViews(ctx);
+        }
+
+        // What a WATCH and a restore ask the world for, noted as it wakes instead (T-2616).
+        private static void NoteWakes(Core.ModuleContext ctx)
+        {
+            System.Collections.Generic.List<System.Type> types = new System.Collections.Generic.List<System.Type>(), enabled = new System.Collections.Generic.List<System.Type>();
+            System.Collections.Generic.List<PartKind> kinds = PartTable.All();
+            for (int i = 0; i < kinds.Count; i++) if (!types.Contains(kinds[i].Type)) types.Add(kinds[i].Type);
+            foreach (string name in new[] { "GreebleZone", "GreebleZonesManager", "TheForest.Items.World.PickUp", WorldWatch.ClothingType, "LOD_Base", "animalHealth", "lb_BirdController", "gooseController", "TheForest.UI.VirtualCursor" })
+            {
+                System.Type t = PartTable.FindType(name);
+                if (t != null && !types.Contains(t)) types.Add(t);
+                if (t != null && name == "GreebleZone") enabled.Add(t);   // its OnEnable sets up its data (IL, game-notes *Greebles*)
+            }
+            WakeNotes.Install(OverlayPlugin.PluginGuid, types, enabled, ctx.Log);
         }
 
         private void StartReplaySky(Attempt src)

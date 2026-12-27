@@ -82,7 +82,29 @@ namespace ForestOverlay.Game
 
         private readonly LooseStage _loose = new LooseStage();   // the stones and sticks on the ground, of the same meshes
 
-        public SceneStage(ManualLogSource log) { _log = log; }
+        private AssetIndex _assets;
+
+        public SceneStage(ManualLogSource log)
+        {
+            _log = log;
+            NavGather.Hiders.Add(MeshesOn);
+            NavGather.Hiders.Add(_loose.MeshesOn);
+        }
+
+        // For the game's way-finding (Game/NavGather), within one call of it.
+        private void MeshesOn(bool on)
+        {
+            foreach (KeyValuePair<MeshFilter, Mesh> one in _was) LooseStage.MeshOn(one.Key, one.Value, on);
+        }
+
+        /// The names read for this replay, once, for the stage that is set after this one; null when this one read none.
+        public AssetIndex TakeAssets()
+        {
+            AssetIndex a = _assets;
+            _assets = null;
+            if (a != null) a.Missing.Clear();
+            return a;
+        }
 
         // --- the start and the end ----------------------------------------------------------
 
@@ -96,7 +118,7 @@ namespace ForestOverlay.Game
             _pictures = prompts && run.Prompts != null && run.Prompts.Pictures.Count > 0;
             _set = run.Scene;
             _set.ByPiece(out _start, out _order);
-            AssetIndex assets = new AssetIndex();
+            AssetIndex assets = _assets = new AssetIndex();
             _worn = new Material[_set.Looks.Count][];
             for (int i = 0; i < _worn.Length; i++) _worn[i] = assets.Worn(_set.Looks[i].Materials);
             Mesh[] meshes = _meshes = new Mesh[_set.Meshes.Count];
@@ -349,6 +371,7 @@ namespace ForestOverlay.Game
             _meshes = new Mesh[0];
             _foams = new ParticleSystem[0];
             _covered = new bool[0];
+            _assets = null;
             _start = _order = null;
             _set = null;
             _run = null;

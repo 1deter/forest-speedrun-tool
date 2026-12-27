@@ -378,7 +378,7 @@ namespace ForestOverlay.Game
             {
                 // None of the run's plants is here: any other of the world tells as well.
                 _searched = true;
-                UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_fire);
+                UnityEngine.Object[] all = WakeNotes.All(_fire);
                 for (int i = 0; i < all.Length; i++) Learn(all[i] as Component);
                 _prefabs.TryGetValue(name, out from);
             }

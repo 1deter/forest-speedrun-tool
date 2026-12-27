@@ -353,14 +353,19 @@ namespace ForestOverlay.Game
             }
             Transform found = Named(all, kind);
             if (found != null) return found;
+            if (Models.TryGetValue(kind, out found) && found != null) return found;
             // Else anywhere in memory: about 25 ms, at most once as a replay is set up.
             if (memory == null) memory = Resources.FindObjectsOfTypeAll(_widget);
             all.Clear();
             string bare = Unnumbered(kind);
             for (int i = 0; i < memory.Length && bare.Length > 0; i++)
                 for (Transform t = ((Component)memory[i]).transform.parent; t != null; t = t.parent) if (Unnumbered(t.name) == bare) { all.Add(t); break; }
-            return Named(all, kind);
+            found = Named(all, kind);
+            if (found != null && !found.gameObject.scene.IsValid()) Models[kind] = found;   // an asset is the same for every replay
+            return found;
         }
+
+        private static readonly Dictionary<string, Transform> Models = new Dictionary<string, Transform>();
 
         // By its whole name, else by what follows the number the grid sorts by, which the game may have put there.
         private static Transform Named(List<Transform> all, string kind)

@@ -172,7 +172,7 @@ namespace ForestOverlay.Game
                 return debris > 0 ? "stalagmites: " + debris + " debris removed" : "";
 
             int whole = 0, again = 0, killed = 0;
-            UnityEngine.Object[] zones = UnityEngine.Object.FindObjectsOfType(_zone);
+            UnityEngine.Object[] zones = WakeNotes.All(_zone);
             List<Component> respawn = new List<Component>();
             for (int i = 0; i < zones.Length; i++)
             {

@@ -56,6 +56,8 @@ namespace ForestOverlay.Game
             public Transform Body;
             public Camera Cam;
             public PromptTrack Follow;   // how it follows; null = it does not
+            public GameObject Model;     // the game's own, and the camera that draws it
+            public Camera Eye;
             public float Alpha = 1f;     // of all of it
             public bool Moved;           // pieces changed and are not put in their places yet
             public readonly List<Piece> Pieces = new List<Piece>();   // parents first
@@ -71,7 +73,8 @@ namespace ForestOverlay.Game
         private readonly object[] _one = new object[1];
         private UiTrack _set;
         private ManualLogSource _log;
-        private bool _saidPicture;
+        private bool _saidPicture, _left;    // _left: not every card the run has could be made
+        private object _hud;         // the one they are copies of
         private readonly Dictionary<Component, Transform> _boxes = new Dictionary<Component, Transform>();   // copies in the ghost tint row, with the game's own
 
         /// The cards over the inventory, or with `world` those at a building. Nothing said when the run holds none.
@@ -81,7 +84,8 @@ namespace ForestOverlay.Game
             if (set == null || !set.HasAny(world)) return;
             _log = log;
             Bind();
-            object hud = UiWatch.Hud();
+            _left = false;
+            object hud = _hud = UiWatch.Hud();
             if (hud as UnityEngine.Object == null || UiWatch.WidgetType == null || _panel == null)
             {
                 log.LogWarning("Replay cards: not shown, not found in the game: its interface.");
@@ -93,9 +97,9 @@ namespace ForestOverlay.Game
                 if (i == UiTrack.Cursor || UiTrack.InWorld(i) != world || !set.Has(i)) continue;
                 GameObject root = UiTrack.Placed(i) ? UiWatch.RootAt(hud, set.WhereOf(i)) : UiWatch.RootOf(hud, i);
                 Camera eye = root != null ? UiWatch.EyeOf(hud, i) : null;
-                if (eye == null) { said += " card " + i + " is not in the game;"; continue; }
+                if (eye == null) { _left = true; said += " card " + i + " is not in the game;"; continue; }
                 Component follow = UiTrack.Follows(i) ? PromptWatch.FollowOn(root) : null;
-                if (UiTrack.Follows(i) && follow == null) { said += " card " + i + " does not follow anything;"; continue; }
+                if (UiTrack.Follows(i) && follow == null) { _left = true; said += " card " + i + " does not follow anything;"; continue; }
                 int missing;
                 Card c;
                 int had = _cards.Count;
@@ -103,6 +107,7 @@ namespace ForestOverlay.Game
                 catch (Exception e)
                 {
                     if (i < UiTrack.Lines) throw;
+                    _left = true;
                     // The others are shown without them.
                     while (_cards.Count > had)
                     {
@@ -119,6 +124,39 @@ namespace ForestOverlay.Game
             log.LogInfo("Replay cards:" + said + " " + _pictures.Count + " item picture(s), " + set.States.Count + " state(s) in " + set.Count + " change(s).");
         }
 
+        /// Set for this run before its start was loaded (T-2616): the cards are still copies of the HUD that is there,
+        /// and stand where it has them now. False = Set is needed.
+        public bool StillGood(UiTrack set)
+        {
+            if (set == null || !ReferenceEquals(_set, set) || _left || !ReferenceEquals(_hud, UiWatch.Hud()) || _hud as UnityEngine.Object == null) return false;
+            for (int i = 0; i < _cards.Count; i++) if (_cards[i].Root == null || _cards[i].Model == null || _cards[i].Eye == null) return false;
+            for (int i = 0; i < _cards.Count; i++)
+            {
+                Stand(_cards[i]);
+                Place(_cards[i]);
+            }
+            return true;
+        }
+
+        // Turned and sized as the game's own.
+        private static void Stand(Card c)
+        {
+            c.Body.localRotation = Quaternion.Inverse(c.Eye.transform.rotation) * c.Model.transform.rotation;   // the mat's cog stands turned
+            c.Body.localScale = c.Model.transform.lossyScale;
+        }
+
+        // Seen as by the game's own camera, and where it is for one that stays there.
+        private static void Place(Card c)
+        {
+            c.Cam.CopyFrom(c.Eye);
+            c.Cam.transform.localPosition = Vector3.zero;
+            c.Cam.transform.localRotation = Quaternion.identity;
+            if (c.Of != UiTrack.Item && c.Of != UiTrack.Clothes && !UiTrack.InWorld(c.Of)) c.Cam.depth -= 0.5f;   // the cursor's copy has the same camera and lies over it
+            c.Cam.enabled = true;   // with its object
+            if (c.Follow == null && UiTrack.InWorld(c.Of))
+                c.Body.localPosition = Quaternion.Inverse(c.Eye.transform.rotation) * ((c.Of == UiTrack.Lines ? GameHudLines.Home(c.Model.transform) : c.Model.transform.position) - c.Eye.transform.position);
+        }
+
         /// The card is there to be shown.
         public bool Has(int card)
         {
@@ -130,6 +168,8 @@ namespace ForestOverlay.Game
         {
             Card c = new Card();
             c.Of = of;
+            c.Model = model;
+            c.Eye = eye;
             c.Root = new GameObject("ForestOverlay_Card" + of);
             _cards.Add(c);   // so that Clear takes it when the rest fails
             c.Root.SetActive(false);
@@ -153,8 +193,7 @@ namespace ForestOverlay.Game
             go.name = "ForestOverlay_CardCopy";
             c.Root.AddComponent(_panel);
             c.Body = go.transform;
-            c.Body.localRotation = Quaternion.Inverse(eye.transform.rotation) * model.transform.rotation;   // the mat's cog stands turned
-            c.Body.localScale = model.transform.lossyScale;
+            Stand(c);
 
             List<Component> found = new List<Component>();
             List<uint> paths = new List<uint>();
@@ -171,17 +210,12 @@ namespace ForestOverlay.Game
             GameObject look = new GameObject("ForestOverlay_CardCamera");
             look.transform.SetParent(c.Root.transform, false);
             c.Cam = look.AddComponent<Camera>();
-            c.Cam.CopyFrom(eye);
-            c.Cam.transform.localPosition = Vector3.zero;
-            c.Cam.transform.localRotation = Quaternion.identity;
-            if (of != UiTrack.Item && of != UiTrack.Clothes && !UiTrack.InWorld(of)) c.Cam.depth -= 0.5f;   // the cursor's copy has the same camera and lies over it
-            c.Cam.enabled = true;   // with its object
             if (follow != null)
             {
                 c.Follow = new PromptTrack();
                 PromptWatch.FollowScreen(follow, c.Follow);
             }
-            else if (UiTrack.InWorld(of)) c.Body.localPosition = Quaternion.Inverse(eye.transform.rotation) * ((of == UiTrack.Lines ? GameHudLines.Home(model.transform) : model.transform.position) - eye.transform.position);
+            Place(c);
             return c;
         }
 
@@ -599,6 +633,7 @@ namespace ForestOverlay.Game
             _boxes.Clear();
             _pictures.Clear();
             _set = null;
+            _hud = null;
             _saidPicture = false;
         }
     }

@@ -165,7 +165,7 @@ namespace ForestOverlay.Game
             if (!Resolve()) return "";
             try
             {
-                UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_type);
+                UnityEngine.Object[] all = WakeNotes.All(_type);
                 List<AnimalStates.Entry> list = new List<AnimalStates.Entry>();
                 for (int i = 0; i < all.Length; i++)
                 {
@@ -299,7 +299,7 @@ namespace ForestOverlay.Game
                 zones = AnimalSpawns.FormatZones(zoneStates);
 
                 List<object> pools = ReadPools();
-                UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_type);
+                UnityEngine.Object[] all = WakeNotes.All(_type);
                 List<AnimalSpawns.Pose> list2 = new List<AnimalSpawns.Pose>();
                 for (int i = 0; i < all.Length; i++)
                 {
@@ -378,7 +378,7 @@ namespace ForestOverlay.Game
         /// root under the id it stands for).
         private Dictionary<int, Component> LiveMap(out List<Component> raw)
         {
-            if (_found == null) _found = UnityEngine.Object.FindObjectsOfType(_type);
+            if (_found == null) _found = WakeNotes.All(_type);
             UnityEngine.Object[] all = _found;
             Dictionary<int, Component> live = new Dictionary<int, Component>();
             raw = new List<Component>();

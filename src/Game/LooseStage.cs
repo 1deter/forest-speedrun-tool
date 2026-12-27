@@ -120,6 +120,19 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// For the game's way-finding (Game/NavGather), within one call of it.
+        public void MeshesOn(bool on)
+        {
+            foreach (KeyValuePair<MeshFilter, Mesh> one in _was) MeshOn(one.Key, one.Value, on);
+        }
+
+        internal static void MeshOn(MeshFilter of, Mesh own, bool on)
+        {
+            if (of == null) return;
+            if (on) { if (of.sharedMesh == null) of.sharedMesh = own; }
+            else if (ReferenceEquals(of.sharedMesh, own)) of.sharedMesh = null;
+        }
+
         /// The watcher's own are drawn again, every copy is gone.
         public void Clear()
         {

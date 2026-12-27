@@ -58,10 +58,10 @@ namespace ForestOverlay.Game
 
         /// Every model of the run, made before it plays. The watcher's own are hidden from here on:
         /// a stand-in copied from a live raft must not have them.
-        public void Make()
+        public void Make(AssetIndex assets)
         {
             if (_all.Count == 0) return;
-            AssetIndex assets = new AssetIndex();
+            if (assets == null) assets = new AssetIndex();
             for (int i = 0; i < _all.Count; i++)
             {
                 KeyList<ClipKey> keys = _all[i].Track.Clips;

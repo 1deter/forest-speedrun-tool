@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-357 prefixes from 1953 log calls.
+359 prefixes from 1959 log calls.
 
 ## `ActionRecorder`
 
@@ -2485,6 +2485,7 @@ Written by BagStage.cs, PromptWatch.cs, UiStage.cs, UiWatch.cs, PracticeRunModul
 - warning `Replay cards: the pause menu is off until the next load, a reading failed: <..>: <e.Message>`
 - info `Replay cards: watching <_pieces> piece(s), <Extra.Count> part(s) of the HUD found by what they stand on<..>.`
 - warning `Replay cards: a building's count and keys and the lines at the bottom left are not shown, <what>: <..>: <e.Message>`
+- info `Replay cards: made as the replay begins, not before it, <..>: <e.Message>`
 - info `Replay cards: the run recorded <done.Ui.States.Count> state(s) of <done.Ui.Widgets.Count> piece(s), <done.Ui.Count> change(s).`
 
 ## `Replay dial`
@@ -3965,6 +3966,23 @@ Written by DebugViewModule.cs; info.
 - info `Views filter: panel closed (<..>).`
 - info `Views filter: panel closed (the UI is hidden).`
 - info `Views filter: shading <..>`
+
+## `Wake notes`
+
+Meaning: At the game's start (T-2616): how many kinds of the game's scripts WATCH and a restore need are listed as they wake instead of searched for, and which are still searched for. `off` = everything is searched for as before.
+Written by WakeNotes.cs; info / warning.
+
+- info `Wake notes: <Noted.Count> kind(s) of the game's scripts are noted as they wake, by <hooks> hook(s) in <..> ms; still searched for: <..>.`
+- warning `Wake notes: off, WATCH and a restore search the world as before, <..>: <e.Message>`
+
+## `Way-finding`
+
+Meaning: The game's reading of the meshes for its paths (T-2617): `failed` names what stood there without a mesh, at most five times a session; `not shown to it` = the hook could not be set, the game reads a replay's world as before.
+Written by NavGather.cs; warning.
+
+- warning `Way-finding: a replay's hidden buildings are not shown to it, <..>: <e.Message>`
+- warning `Way-finding: a replay's hidden buildings are not shown to it, RecastMeshGatherer.CollectRecastMeshObjs not found.`
+- warning `Way-finding: the game's reading of the meshes failed: <what>.`
 
 ## `Weapon upgrades`
 

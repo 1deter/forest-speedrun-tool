@@ -154,6 +154,8 @@ namespace ForestOverlay.Game
         private readonly List<GameObject> _objects = new List<GameObject>();
         private readonly List<StandIn> _standIns = new List<StandIn>();
         private readonly Dictionary<Type, UnityEngine.Object[]> _loaded = new Dictionary<Type, UnityEngine.Object[]>();
+        private readonly Dictionary<Type, List<UnityEngine.Object>> _prefabs = new Dictionary<Type, List<UnityEngine.Object>>();
+        private List<GameObject> _built;     // the game's finished buildings and its blueprints
         private readonly List<Transform> _bodies = new List<Transform>();
         private BuildingMaterials _ghosts;   // the look of a piece not put in yet
         private readonly List<Renderer> _read = new List<Renderer>();
@@ -201,6 +203,7 @@ namespace ForestOverlay.Game
         public void Set(Attempt run)
         {
             Clear();
+            AssetIndex assets = _scene.TakeAssets();
             PartSet set = run != null ? run.Parts : null;
             bool still = set == null || set.Empty;
             if (run == null || still && run.Buildings.Count == 0) return;
@@ -232,7 +235,7 @@ namespace ForestOverlay.Game
                 if (!_owners.TryGetValue(kind.Owner, out all))
                 {
                     _owners[kind.Owner] = all = new List<Component>();
-                    UnityEngine.Object[] found = UnityEngine.Object.FindObjectsOfType(kind.Type);
+                    UnityEngine.Object[] found = WakeNotes.All(kind.Type);
                     for (int k = 0; k < found.Length; k++) all.Add(found[k] as Component);
                 }
                 if (t.Sort == PartTrack.Hung && _scene.Covers(t)) continue;
@@ -249,8 +252,9 @@ namespace ForestOverlay.Game
                 a.Skins = PartTable.Materials(t.Owner, a.Member);
                 a.Reach = kind.Ridden || _scene.Sails(a.Thing) ? 30f : 0.5f;
             }
+            WatchCost.Lap("moving parts found");
             Together();
-            _hung.Make();
+            _hung.Make(assets);
             for (int i = 0; i < _actors.Count; i++)
                 if (_actors[i].Kind.Built) _actors[i].Logs = LogsOf(_actors[i]);
             for (int i = 0; i < _actors.Count; i++) if (_actors[i].Logs >= 0 && _actors[i].Owner != null) Cover(_actors[i]);
@@ -339,6 +343,8 @@ namespace ForestOverlay.Game
             _logs = new Vector3[0][];
             _standIns.Clear();
             _loaded.Clear();
+            _prefabs.Clear();
+            _built = null;
             _actors.Clear();
             _broken.Clear();
             _owners.Clear();
@@ -753,9 +759,13 @@ namespace ForestOverlay.Game
         /// in the prefab's own.
         private Component PrefabOf(Actor a)
         {
-            string path = a.Plain;
-            UnityEngine.Object[] all = Loaded(a.Kind.Type);
-            for (int i = 0; i < all.Length; i++)
+            Component of = PrefabIn(BuiltFrom(a.Kind.Type), a.Plain);
+            return of != null ? of : PrefabIn(Loaded(a.Kind.Type), a.Plain);
+        }
+
+        private static Component PrefabIn(IList<UnityEngine.Object> all, string path)
+        {
+            for (int i = 0; i < all.Count; i++)
             {
                 Component c = all[i] as Component;
                 if (c == null || c.gameObject.scene.IsValid()) continue;
@@ -763,6 +773,21 @@ namespace ForestOverlay.Game
                 if (path == own || path.EndsWith("/" + own, StringComparison.Ordinal)) return c;
             }
             return null;
+        }
+
+        // Those of a type in what the game builds with, which it holds itself: the search of all that is loaded takes some 25 ms.
+        private List<UnityEngine.Object> BuiltFrom(Type t)
+        {
+            List<UnityEngine.Object> all;
+            if (_prefabs.TryGetValue(t, out all)) return all;
+            if (_built == null) BuildingPrefabs.All(_built = new List<GameObject>(), _built);
+            _prefabs[t] = all = new List<UnityEngine.Object>();
+            for (int i = 0; i < _built.Count; i++)
+            {
+                Component[] of = _built[i] != null ? _built[i].GetComponentsInChildren(t, true) : new Component[0];
+                for (int k = 0; k < of.Length; k++) all.Add(of[k]);
+            }
+            return all;
         }
 
         private void Stand(Actor first)
@@ -1109,9 +1134,13 @@ namespace ForestOverlay.Game
             a.Target = SourceOf(a, a.Owner);
             if (a.Target != null) return true;
             // Its owner is not here (its cave is not loaded, or the run made it): another of its kind has the same pieces.
-            UnityEngine.Object[] any = Loaded(a.Kind.Type);
             string name = PropSet.KindOf(Last(a.Track.Path));
-            for (int i = 0; i < any.Length && a.Target == null; i++)
+            return SourceIn(a, BuiltFrom(a.Kind.Type), name) || SourceIn(a, Loaded(a.Kind.Type), name);
+        }
+
+        private bool SourceIn(Actor a, IList<UnityEngine.Object> any, string name)
+        {
+            for (int i = 0; i < any.Count && a.Target == null; i++)
             {
                 Component c = any[i] as Component;
                 if (c != null && (a.Prefab != null || PropSet.KindOf(c.name) == name)) a.Target = SourceOf(a, c);

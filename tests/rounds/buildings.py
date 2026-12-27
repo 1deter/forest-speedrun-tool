@@ -31,10 +31,21 @@ def clean(r):
     y = x.calm(r)
     if not getattr(r, "clean_state", False):
         f = x.first(r)
+        # A second play in the same start of the game finds the first one's buildings: taken as they stand, each fire of this
+        # play would be put up in the last one's (likely round 37's 2c, 2026-12-27). The save loaded again takes them away.
+        if left(r):
+            e2e.load_slot(r.context(), e2e.SLOT)
+            y = x.calm(r)
+            print("the save was loaded again: buildings of an earlier play stood at the plots; now there:", left(r))
         x.clock(r).make_state(r, CLEAN, (f.X, y, f.Z), hands=True, start="manual")
         r.clean_state = True
         return
     r.g.run("restart " + CLEAN, "wait 3", timeout=300)
+
+
+def left(r):
+    """What is built round the plots now, by its roots' names; [] for none."""
+    return sorted({t.root for t in listed(r, "plots-before", 636, -712, 45) or [] if MADE.search(t.root) and "ForestOverlay" not in t.root})
 
 
 def put(r, kind, x, z, back=6, finish=True, reach=6):
