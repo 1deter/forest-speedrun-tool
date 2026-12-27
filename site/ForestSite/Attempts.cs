@@ -1282,22 +1282,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public sealed record MoveNote(string Kind, string Label, long RealMs, string Detail, bool HasPos, double X, double Y, double Z,
                                   string MaybeBanned);
 
-    // Words that name each kind in a category's banned moves (speedrun.com's
-    // rule text: "No bomb boosting", "The explosives glitch"). The labels:
-    // RunAudit.MoveLabel (shared with the plugin's Runs tab).
-    private static readonly Dictionary<string, string[]> MoveWords = new()
-    {
-        ["bomb-boost"] = new[] { "bomb", "explosi", "knockback" },
-        ["huge-speed"] = Array.Empty<string>(),
-        ["cave-force-load"] = new[] { "cave" },
-        ["fall-damage-cancel"] = new[] { "fall damage", "fall-damage", "fall cancel", "slide cancel" },
-        ["lift"] = new[] { "log boost", "logboost", "log-boost", "wall boost", "depenetrat" },
-        ["clip"] = new[] { "clip" },
-    };
-
     /// The moves the game saw, in plain words, each with the category's
-    /// banned move it may be (by the words the rule uses) - a lead for the
-    /// verifier to check on the video. Never part of the verdict
+    /// rule it may break - a lead for the verifier to check on the video. The
+    /// moderators' tick decides (RunCategory.Moves: banned = its rule, allowed
+    /// = none); with none, the banned move whose words name it, if any. The
+    /// labels: RunAudit.MoveLabel (shared with the plugin's Runs tab). Never part of the verdict
     /// (docs/run-mode.md: a move is never an automatic reject).
     public static List<MoveNote> MoveNotes(IEnumerable<AttemptChain.MoveInfo> moves, RunCategory category)
     {
@@ -1306,10 +1295,12 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         foreach (var m in moves)
         {
             string label = RunAudit.MoveLabel(m.Kind);
-            string[] words = MoveWords.TryGetValue(m.Kind, out var w) ? w : Array.Empty<string>();
-            string banned = null;
-            if (category != null)
-                banned = category.Banned.FirstOrDefault(b => words.Any(w => b.Contains(w, StringComparison.OrdinalIgnoreCase)));
+            string banned = category?.MovePolicy(m.Kind) switch
+            {
+                RunCategory.MoveBanned => RunCategory.FindMove(m.Kind).Rule,
+                "" => category.BannedTextFor(m.Kind),
+                _ => null,
+            };
             list.Add(new MoveNote(m.Kind, label, m.RealMs, m.Detail, m.HasPos, m.X, m.Y, m.Z, banned));
         }
         return list;

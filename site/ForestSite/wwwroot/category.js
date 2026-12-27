@@ -104,7 +104,9 @@ function rulesBand(title, c, { spawn = "", end = "" } = {}) {
     return found.map(l => l.replace(re, ""));
   };
   const starts = take(/^time starts\b[\s:,]*/i), ends = take(/^time ends\b[\s:,]*/i), not = take(/^no\s+/i);
-  for (const m of c.banned) if (!not.some(n => n.toLowerCase().includes(m.toLowerCase()))) not.push(m);
+  const add = m => { if (!not.some(n => n.toLowerCase().includes(m.toLowerCase()))) not.push(m); };
+  c.banned.forEach(add);
+  for (const r of c.moveRules || []) add(r.replace(/^No /, ""));   // the moves the moderators ticked as banned
   const list = items => items.map(t => el("div", null, capital(t)));
   const rows = [
     ["Time starts", starts.length ? list(starts) : c.start !== "newgame" ? null : c.clock === "control" ? "First control after the plane crash" : "First input after the plane crash"],

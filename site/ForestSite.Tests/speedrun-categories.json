@@ -4,6 +4,10 @@
    "id": "xk9jypgd",
    "name": "Any% (No Explosive Glitch)",
    "type": "per-game",
+   "players": {
+    "type": "exactly",
+    "value": 1
+   },
    "rules": "-Time starts when player movement occurs\n\n-Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\n\n-No developer mode\n\n-No third party software (cheat engine ect.)\n\n-No Coop\n\n-No explosives glitch",
    "miscellaneous": false,
    "variables": {
@@ -18,19 +22,55 @@
       "values": {
        "values": {
         "gq72r5p1": {
-         "label": "Peaceful"
+         "label": "Peaceful",
+         "rules": "Peaceful difficulty"
         },
         "21g92n6q": {
-         "label": "Normal"
+         "label": "Normal",
+         "rules": "Normal difficulty"
         },
         "jqzgxn2l": {
-         "label": "Hardmode"
+         "label": "Hardmode",
+         "rules": "Hardmode difficulty"
         },
         "klrxy3ol": {
-         "label": "Creative"
+         "label": "Creative",
+         "rules": "Creative difficulty"
         },
         "qke8j34q": {
-         "label": "Any% Bombs"
+         "label": "Any% Bombs",
+         "rules": ""
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "wk6y8qrd",
+   "name": "Any%",
+   "type": "per-game",
+   "players": {
+    "type": "exactly",
+    "value": 1
+   },
+   "rules": "-Time starts when player movement occurs\n\n-Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\n\n-No developer mode\n\n-No third party software (cheat engine ect.)\n\n-No Coop",
+   "miscellaneous": false,
+   "variables": {
+    "data": [
+     {
+      "id": "789vez5n",
+      "name": "Any%",
+      "is-subcategory": true,
+      "scope": {
+       "type": "full-game"
+      },
+      "values": {
+       "values": {
+        "q75gjor1": {
+         "label": "Creative",
+         "rules": ""
         }
        }
       }
@@ -42,6 +82,10 @@
    "id": "z273pmod",
    "name": "Co-op Any%",
    "type": "per-game",
+   "players": {
+    "type": "up-to",
+    "value": 5
+   },
    "rules": "-Limit 5 players\n\n-Time starts first player starts moving, However you may wait for the final player to load to start the run\n\n-Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\n\n-No developer mode\n\n-No third party software (cheat engine ect.)",
    "miscellaneous": false,
    "variables": {
@@ -56,16 +100,20 @@
       "values": {
        "values": {
         "gq72r5y1": {
-         "label": "Peaceful"
+         "label": "Peaceful",
+         "rules": "Peaceful Difficulty"
         },
         "21g92nmq": {
-         "label": "Normal"
+         "label": "Normal",
+         "rules": "Normal Difficulty"
         },
         "jqzgxnml": {
-         "label": "Hardmode"
+         "label": "Hardmode",
+         "rules": "Hardmode Difficulty"
         },
         "klrxy32l": {
-         "label": "Creative"
+         "label": "Creative",
+         "rules": "Creative Difficulty"
         }
        }
       }
@@ -77,6 +125,10 @@
    "id": "02q88072",
    "name": "Any% Glitchless",
    "type": "per-game",
+   "players": {
+    "type": "exactly",
+    "value": 1
+   },
    "rules": "-No OOB\n\n-No clipping through walls (including if you stay in bounds i.e.: entering Sahara)\n\n-No Coop\n\n-No third party software (cheat engine ect.)\n\n-Time starts when player movement occurs\n\n-Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\n\n-No developer mode",
    "miscellaneous": false,
    "variables": {
@@ -91,16 +143,98 @@
       "values": {
        "values": {
         "21d632jq": {
-         "label": "Peaceful"
+         "label": "Peaceful",
+         "rules": null
         },
         "5q84dgkl": {
-         "label": "Normal"
+         "label": "Normal",
+         "rules": null
         },
         "4qy7jn7q": {
-         "label": "Hardmode"
+         "label": "Hardmode",
+         "rules": null
         },
         "mlnez5dl": {
-         "label": "Creative"
+         "label": "Creative",
+         "rules": null
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "9kvy5zjk",
+   "name": "Coop Glitchless any%",
+   "type": "per-game",
+   "players": {
+    "type": "up-to",
+    "value": 5
+   },
+   "rules": "-No OOB\n\n-No clipping through walls (including if you stay in bounds i.e.: entering Sahara)\n\n-Limit 5 players\n\n-Time starts first player starts moving, However you may wait for the final player to load to start the run\n\n-Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\n\n-No developer mode",
+   "miscellaneous": false,
+   "variables": {
+    "data": [
+     {
+      "id": "e8mm95w8",
+      "name": "Coop Glitchless",
+      "is-subcategory": true,
+      "scope": {
+       "type": "full-game"
+      },
+      "values": {
+       "values": {
+        "mln3v2nq": {
+         "label": "Peaceful",
+         "rules": null
+        },
+        "5q8zvm6q": {
+         "label": "Normal",
+         "rules": null
+        },
+        "4qy426dq": {
+         "label": "Hardmode",
+         "rules": null
+        },
+        "21dd8mg1": {
+         "label": "Creative",
+         "rules": null
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "xk9nrmv2",
+   "name": "VR%",
+   "type": "per-game",
+   "players": {
+    "type": "exactly",
+    "value": 1
+   },
+   "rules": "-Time starts when player movement occurs\n\n-Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\n\n-No developer mode\n\n-Must use a VR headset, any that work with the game are accepted\n\n-No third party software (cheat engine ect.)",
+   "miscellaneous": false,
+   "variables": {
+    "data": [
+     {
+      "id": "38doy9zl",
+      "name": "VR",
+      "is-subcategory": true,
+      "scope": {
+       "type": "full-game"
+      },
+      "values": {
+       "values": {
+        "jqz08p41": {
+         "label": "Creative",
+         "rules": null
+        },
+        "klr5vp01": {
+         "label": "Normal",
+         "rules": null
         }
        }
       }
@@ -112,8 +246,71 @@
    "id": "q25xy8gk",
    "name": "Bathrobe%",
    "type": "per-game",
+   "players": {
+    "type": "up-to",
+    "value": 4
+   },
    "rules": "Time starts at player control\r\nTime ends when Bathrobe is equipped\r\nRunner can choose any difficulty",
    "miscellaneous": true,
+   "variables": {
+    "data": []
+   }
+  },
+  {
+   "id": "xk9pqwxd",
+   "name": "Shark%",
+   "type": "per-game",
+   "players": {
+    "type": "up-to",
+    "value": 4
+   },
+   "rules": "Time starts at player control\r\nTime ends when shark ragdolls.\r\nRunner chooses difficulty.",
+   "miscellaneous": true,
+   "variables": {
+    "data": []
+   }
+  },
+  {
+   "id": "q25woog2",
+   "name": "Inbounds%",
+   "type": "per-game",
+   "players": {
+    "type": "exactly",
+    "value": 1
+   },
+   "rules": "-Player must stay inbounds - No out-of-bounds.\n\n-Time starts when player movement occurs\n\n-Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\n\n-No developer mode\n\n-No third party software (cheat engine ect.)",
+   "miscellaneous": true,
+   "variables": {
+    "data": [
+     {
+      "id": "9l75v0z8",
+      "name": "Inbounds%",
+      "is-subcategory": true,
+      "scope": {
+       "type": "full-game"
+      },
+      "values": {
+       "values": {
+        "5q8990r1": {
+         "label": "Creative",
+         "rules": null
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "zdn5qzed",
+   "name": "100%",
+   "type": "per-game",
+   "players": {
+    "type": "up-to",
+    "value": 1
+   },
+   "rules": "- Normal or Hardmode\n\n- Crashing the plane\n\n- Must collect all story items, all unique items, flashlight (non-unique) and cooking pot (non-unique)\n\n- Survival Book / Nature Guide Completed\n\n- Passenger Manifest Completed\n\n- To Do List Completed - Pending bugginess, but required at this point.",
+   "miscellaneous": false,
    "variables": {
     "data": []
    }
