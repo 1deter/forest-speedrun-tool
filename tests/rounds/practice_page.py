@@ -55,6 +55,17 @@ def tint(shown, text):
     return [int(c) for c in found[0].color] + [round(found[0].alpha * 100)] if found else None
 
 
+def hovered(r, text, name):
+    """The frame `name` with the real mouse on the text (ALONE steps, 1920x1080)."""
+    found = [t[0].ink for t in frame(r, name + "-before").texts() if pages_words(t[0].text) == pages_words(text)]
+    if not found:
+        return r.stop("%s is not on the page" % text)
+    x, y, w, h = found[0]
+    r.real("hover", 0.3, int(x + w / 2), int(y + h / 2))
+    r.g.run("wait 1")
+    return frame(r, name)
+
+
 def pages_words(text):
     return re.sub(r"\s+", " ", text).strip().upper()
 
