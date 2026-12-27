@@ -1,0 +1,3 @@
+518:[Warning:ForestOverlay] Unity: [Error] Destroying GameObjects immediately is not permitted during physics trigger/contact, animation event callbacks or OnValidate. You must use Destroy instead.
+719:[Warning:ForestOverlay] Unity: [Error] Destroying GameObjects immediately is not permitted during physics trigger/contact, animation event callbacks or OnValidate. You must use Destroy instead. - 3 more times since the last line
+1009:[Warning:ForestOverlay] Unity: [Error] Destroying GameObjects immediately is not permitted during physics trigger/contact, animation event callbacks or OnValidate. You must use Destroy instead. - 2 more times since the last line
