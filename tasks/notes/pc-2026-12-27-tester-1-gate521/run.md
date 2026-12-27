@@ -58,3 +58,4 @@ The last start's log (`94 --only rock`) has none. **The logs of the other seven 
 ## The PC afterwards
 
 v0.24.520's released files, denis's own config and patchers byte-equal to the start, the saves unchanged, `runner.txt` lists the live site's line only, BorderlessWindowed true, game closed, all locks free, Steam runs. Nothing was sent.
+Window size 2560x1664 in the real registry, set and read back through WMI; a plain `reg query` from here shows this app's private copy (1920x1080).
