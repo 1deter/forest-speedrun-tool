@@ -16,13 +16,17 @@ namespace ForestOverlay.Game
     // is a scene object with the same script as a stalagmite (BreakCrate):
     // ExplosionReal puts the prefab `Broken` in its place and destroys it (IL).
     // The save does not hold it, and BreakableKeeper is for the pool's
-    // stalagmites alone. A Full load always has them whole.
+    // stalagmites alone. A Full load should have them whole (not tried yet).
     //
     // WHAT: as Game/PanelKeeper does for panels. Just before a crate breaks, a
     // copy of it is laid by under an inactive holder, where nothing of it
     // wakes. A Quick load of a capture made before the break puts the copy in
     // the crate's place and removes what the break left. One made
-    // while it was broken leaves it so, and breaks one put back since.
+    // while it was broken leaves it so, and breaks one put back since, unless
+    // its cave has gone and come back meanwhile: the scene brings a whole one.
+    //
+    // A crate hit without breaking holds less than it did: what its script's own
+    // numbers were before the first hit is noted, and the copy gets them.
     // ------------------------------------------------------------------
     public sealed class CrateKeeper
     {
@@ -38,6 +42,7 @@ namespace ForestOverlay.Game
             public string Left;                // the name of what the break left
             public int Broke;                  // PickupKeeper.Now()
             public TakenSpans Gone;            // its earlier breaks that a restore undid
+            public object[] Unhurt;            // Numbers before the first hit; null = none seen
         }
 
         private sealed class Back
@@ -49,6 +54,8 @@ namespace ForestOverlay.Game
         private static readonly List<Kept> Broken = new List<Kept>();
         private static readonly Dictionary<int, Back> Backs = new Dictionary<int, Back>();
         private static readonly HashSet<int> Copied = new HashSet<int>();   // broken twice before it is gone: one copy
+        private static readonly Dictionary<int, object[]> Hurt = new Dictionary<int, object[]>();   // crate -> its numbers before the first hit
+        private static readonly List<FieldInfo> Numbers = new List<FieldInfo>();
         private static ManualLogSource _log;
         private static GameObject _holder;
         private static FieldInfo _left;
@@ -66,6 +73,13 @@ namespace ForestOverlay.Game
             {
                 _harmony = new Harmony(harmonyId + ".crates");
                 _harmony.Patch(breaks, new HarmonyMethod(typeof(CrateKeeper).GetMethod("Breaks", BindingFlags.Static | BindingFlags.NonPublic)));
+                Numbers.Clear();
+                FieldInfo[] fields = crate.GetFields(inst | BindingFlags.DeclaredOnly);
+                for (int i = 0; i < fields.Length; i++)
+                    if (fields[i].FieldType == typeof(int) || fields[i].FieldType == typeof(float)) Numbers.Add(fields[i]);
+                MethodInfo[] all = crate.GetMethods(inst | BindingFlags.DeclaredOnly);
+                for (int i = 0; i < all.Length; i++)
+                    if (all[i].Name == "Hit") _harmony.Patch(all[i], new HarmonyMethod(typeof(CrateKeeper).GetMethod("Hits", BindingFlags.Static | BindingFlags.NonPublic)));
             }
             catch (Exception e) { log.LogWarning("CrateKeeper: a broken crate stays broken after a Quick load, " + e.GetType().Name + ": " + e.Message); }
         }
@@ -85,6 +99,7 @@ namespace ForestOverlay.Game
         {
             Backs.Clear();
             Copied.Clear();
+            Hurt.Clear();
             for (int i = Broken.Count - 1; i >= 0; i--) if (Broken[i].Spare == null) Broken.RemoveAt(i);
         }
 
@@ -99,6 +114,21 @@ namespace ForestOverlay.Game
                 Keep(c);
             }
             catch (Exception e) { _log.LogWarning("CrateKeeper: a crate that broke was not kept, " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        // Before the game counts a hit. Never throws into the game.
+        private static void Hits(object __instance)
+        {
+            if (!PickupKeeper.Armed) return;
+            try
+            {
+                Component c = __instance as Component;
+                if (c == null || Hurt.ContainsKey(c.GetInstanceID()) || c.transform.root.name == "Pooling") return;
+                object[] now = new object[Numbers.Count];
+                for (int i = 0; i < now.Length; i++) now[i] = Numbers[i].GetValue(c);
+                Hurt[c.GetInstanceID()] = now;
+            }
+            catch (Exception e) { _log.LogWarning("CrateKeeper: a crate that was hit was not read, " + e.GetType().Name + ": " + e.Message); }
         }
 
         private static bool Keep(Component crate)
@@ -123,6 +153,7 @@ namespace ForestOverlay.Game
             k.At = t.position;
             k.Left = left != null ? left.name + "(Clone)" : null;
             k.Broke = PickupKeeper.Now();
+            if (Hurt.TryGetValue(crate.GetInstanceID(), out k.Unhurt)) Hurt.Remove(crate.GetInstanceID());
             Back back;
             if (Backs.TryGetValue(crate.GetInstanceID(), out back))
             {
@@ -177,6 +208,7 @@ namespace ForestOverlay.Game
                 Component crate = k.Spare.GetComponent(_left.DeclaringType);
                 if (crate != null)
                 {
+                    for (int n = 0; k.Unhurt != null && n < k.Unhurt.Length; n++) Numbers[n].SetValue(crate, k.Unhurt[n]);
                     Back b = new Back();
                     b.Crate = crate;
                     b.Gone = k.Gone ?? new TakenSpans();

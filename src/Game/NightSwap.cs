@@ -103,8 +103,12 @@ namespace ForestOverlay.Game
             _dark = clock != null ? clock.GetField("Dark", Any) : null;
             if (_dark != null && (!_dark.IsStatic || _dark.FieldType != typeof(bool))) _dark = null;
             if (_dark == null) missing += " Clock.Dark";
-            if (!Patch("TheForestAtmosphere", "Moon")) missing += " TheForestAtmosphere.Update";
-            if (_dark != null && !Patch("ImageEffectOptimizer", "Dark")) missing += " ImageEffectOptimizer.Update";
+            try
+            {
+                if (!Patch("TheForestAtmosphere", "Moon")) missing += " TheForestAtmosphere.Update";
+                if (_dark != null && !Patch("ImageEffectOptimizer", "Dark")) missing += " ImageEffectOptimizer.Update";
+            }
+            catch (Exception e) { missing += " a hook, " + e.GetType().Name + ": " + e.Message; }
             if (missing.Length > 0) _log.LogWarning("Replay sky: a night may look too dark, not found:" + missing + ".");
         }
 

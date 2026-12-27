@@ -80,7 +80,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   after a Full load), a later break's debris removed. A scene's crates (the
   same script, not in the save) broken since come back from a copy each, as
   the panels do (`Game/CrateKeeper`, T-2631; not yet seen in game), in the
-  same start of the game; a Full load has them whole. **Enemies**:
+  same loaded world; a Full load should have them whole. **Enemies**:
   capture writes `families` / `enemies`; after a Quick load on the
   surface and after a Full load, `EnemyKeeper.Rebuild` runs the game's
   `startSetupFamilies`, builds each captured family and places every
