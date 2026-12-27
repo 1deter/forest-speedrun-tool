@@ -324,6 +324,7 @@ class Dry(unittest.TestCase):
             db.close()
             self.assertEqual(m.rows(mock.Mock(site=mock.Mock(data=root))), [1012.5])
         self.assertEqual([m.unmatched([960, 1000, 1045], rows) for rows in ([1000], [998, 1003, 1040], [])], [2, 0, 3])
+        self.assertEqual([m.worst(got) for got in ((0, []), (2, [12, 30]), (70, [12]), (70, [12, 80]), None)], [0.0, 30, None, 80, None])
         r = mock.MagicMock()
         r.shared.return_value = mock.Mock(SPIKES="call x Spikes", SPIKED=r'(?:returned "?|Spikes: )(\d+) frame')
         for line, want in (("Spikes: 2 frame(s) of 150 ms or more: 980 ms (frame 5), 1010 ms (frame 9: Load)", [980, 1010]), ("Spikes: 0 frame(s) of 10 ms or more", []),

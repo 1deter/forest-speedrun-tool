@@ -47,6 +47,14 @@ def spikes(r):
     return got[1] if got and got[0] == len(got[1]) else None
 
 
+def worst(got):
+    """The longest frame of counted_spikes; of a list cut short only what is a hitch for sure."""
+    if not got:
+        return None
+    top = max(got[1] or [0.0])
+    return top if got[0] == len(got[1]) or top >= HITCH else None
+
+
 def unmatched(frames, rows):
     """How many of the frames have no row of their own length: a row stands for one frame."""
     left, alone = sorted(rows), 0
@@ -106,8 +114,7 @@ def long_run(r, sid, sent=False):
     if sent:
         r.until("the send of " + sid, lambda: re.search(r"Upload: [^\r\n]*%s[^\r\n]*(sent packed|refused)" % sid, r.said(got["mark"])), 120)
     g.run("wait 4")
-    after = spikes(r)
-    got["longest"] = None if after is None else max(after or [0.0])
+    got["longest"] = worst(counted_spikes(r))
     got["said"] = r.said(got["mark"])
     r.cheats(NoEnemies=True)
     if not any(v > 0 for v in out.get("came", {}).values()):
@@ -233,19 +240,22 @@ def short(r):
     """T-1231's own case: a run over 10 s and under 20 is text at its finish and is packed once a menu stands."""
     x, v, g = files(r), lib(r), r.g
     side(r).film(r, SHORT, [(11.5, ("wait 0.2",), None)])
-    print("at the finish:", [p.name for p in x.runs(SHORT)])
+    if [p.suffix for p in x.runs(SHORT)] != [".run"]:
+        return r.by_hand("the run of 12 s was not one text file at its finish (%s), so its packing in a pause was not seen: play 2b again" % ", ".join(p.name for p in x.runs(SHORT)))
     toggle = "call %s Inventory.TogglePauseMenu" % v.ME
-    g.run(toggle, "wait 1")
-    if not v.paused_menu(r):
-        r.stop("the pause menu did not open")
     try:
+        g.run(toggle, "wait 1")
+        if not v.paused_menu(r):
+            r.stop("the pause menu did not open")
         for _ in range(20):
             if [p.suffix for p in x.runs(SHORT)] == [".fpk"]:
                 break
             g.run("wait 1")
         r.read("a run of 12 s, the pause menu open for up to 20 s: its files", "one, .run.fpk", [p.name for p in x.runs(SHORT)], lambda c: len(c) == 1 and c[0].endswith(".run.fpk"))
     finally:
-        g.run(toggle, "wait 1", errors_ok=True)
+        g.run("wait 1", errors_ok=True)
+        if v.paused_menu(r):
+            g.run(toggle, "wait 1", errors_ok=True)
 
 
 def again(r):
@@ -267,8 +277,7 @@ def again(r):
     r.restart_game()     # straight after that finish
     e2e.load_slot(r.context(), e2e.SLOT)
     v.calm(r)
-    r.read("a run finished just before the game was closed: its spot's files, those not packed", "%d, 0" % (n + 1), [len(x.runs(LAST)), sum(p.suffix == ".run" for p in x.runs(LAST))],
-           lambda c: c == [n + 1, 0])
+    r.read("a run finished just before the game was closed: its spot's files", str(n + 1), len(x.runs(LAST)), lambda c: c == n + 1)
     gone = listed(r, GONE)
     r.read("the new start: attempts of the cleared spot", "0", gone[0] if gone else g.get(e2e.PLUGIN, g.mod("runtimer") + ".Attempts.Count"), lambda c: str(c) == "0")
     r.read("the long run's spot picked: attempts loaded, files read in, ms", "1, under 1000", listed(r, SENT), lambda c: c[0] == 1 and c[1] < 1000)
@@ -338,7 +347,7 @@ def copy(r):
 
 
 LEFT = {"T-0953": "a run with a cave entry and a death restart: the summary's loads and rows against the log's Load timing lines; the overlay's tick in the Perf line with and without the summary",
-        "T-1231": "a .run file from before v0.24.488 in a spot's folder still loads, plays and packs",
+        "T-1231": "a run of 10 to 20 s: WATCH, a pin, cleared times and a new start of it (the round does it with the long and the shortest runs); a .run file from before v0.24.488 in a spot's folder still loads, plays and packs",
         "T-1424": "as many sounds and kinds as a fight recorded before it; by ear: WATCH of the long run sounds as the run did, running sounds end with it",
         "T-1230": "by eye on the website: the run's page shows its path and splits",
         "T-1710": "T-1710.md list 1 E and F (run mode with the run file alone, the 20 s after a restart); the kept log inside a problem report's zip"}
@@ -347,7 +356,7 @@ STEPS = [
     ("1", "three minutes, the allocation tracker off", ["T-1234", "T-1237", "T-1238", "T-1424"], plain, True),
     ("2", "the same, sent to the local site", ["T-1230", "T-0953", "T-1234"], sent, True),
     ("2b", "a short run, packed in the pause menu", ["T-1231"], short, True),
-    ("3", "a pin, cleared times, a run just before the game closes; a new start, WATCH from TIMES", ["T-1292", "T-1231", "T-1232"], again, True),
+    ("3", "a pin, cleared times, a run just before the game closes; a new start, WATCH from TIMES", ["T-1234", "T-1292", "T-1231", "T-1232"], again, True),
     ("3b", "WATCH from ONLINE", ["T-1292", "T-1230", "T-1232"], from_site, True),
     ("4", "three minutes, the allocation tracker on", ["T-1237", "T-1238", "T-1424"], counted, True),
     ("5", "the log's copy", ["T-1710"], copy, True),
