@@ -740,6 +740,8 @@ A save with drawings and tapes missing, a second with many done.
 
 ### Round 51. The website, on the runs recorded above
 
+Played 27 December on a local copy at v0.24.524: 14 of 17 closed; T-1353, T-0037 and T-0096 are left (next-tester-sessions.md).
+
 Local site with this test's runs, in a browser at 1920 and 390 px wide; closes none of the tasks counted here.
 
 1. **Runs, a category's board, a spot, a run, the search, Back**

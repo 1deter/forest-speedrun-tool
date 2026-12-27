@@ -58,7 +58,7 @@ Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictur
 
 ## Not in these four, and closing much
 
-- Round 51 (the website, 17 tasks) needs no game: the local site, a browser and runs. A cloud thread can play what the site's test fixtures hold; T-1597, T-1430 and T-1182 want real runs.
+- Round 51 (the website) was played on 27 December on a local copy, 14 of its 17 tasks closed. Left: T-1353 (COMPARE with two real YouTube videos, also in a hidden tab: after a pause the picture is the frame the number says), T-0037 (the same page, for denis's eyes), T-0096 (the map no longer draws the crash site; since the redesign a run's page names its spawn in words, commit ad2a21103: close it as replaced, if denis agrees).
 - Rounds 7, 42 and 43 (22 tasks) have no script. 7 (10 tasks, one run of 3 minutes, PC alone) is the one worth writing next.
 
 # The 33 tasks not worth a game test
