@@ -7,3 +7,8 @@ Dev build of f190d01a0 (reads v0.24.520), game copy 2, slot 5, no other game run
 - **18 `--alone`, 10: all right**, T-1001 confirmed. The sheet's crop missed REPLAY's preview (it stands further left), mended; judged from the full pictures.
 - **20 `--alone`:** 13 read right, 3 pictures right; **1kd FAIL**, a script fault: Windows' SendInput never repeats a held key, a keyboard does. `sendinput.py typed` sends the repeats now.
 - **21 `--alone`:** 3 read right; **4kd FAIL**, a script fault: the replay lasts 1.3 s and had paused itself at its end before P was pressed. It runs at a tenth of the speed now. Round 20's 1mc had the same hole (it passed, but proved nothing), mended too.
+- **37, 2, alone on the PC, two limits missed:**
+  - 2b FAIL: WATCH's longest frame 550 ms with buildings off, 424 ms with them on (535 and 486 before, with another game running). So the other game was not the cause, nor are the buildings: over 300 with them off too. T-1588 stays open.
+  - 2c FAIL: the unlit stick under the burning one again (I-1606), nothing else.
+  - 2d: the fire has its flames and its glow in the replay this time, right after a paused jump (I-1564 not seen here).
+- **38, 2b: all right**, 2ba by hand. **38, 2l:** the FAIL of 2la is only the glint of the flare gun's pickup (`BillBoardFlareGunSheen`), which comes and goes; the gun itself is there. The script leaves glints out now; run over this play's own lists it finds nothing. Pictures right. T-2293, T-2294 confirmed; T-1624, T-1891 need 1t.
