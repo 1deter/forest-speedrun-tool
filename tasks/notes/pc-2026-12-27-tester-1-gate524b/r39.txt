@@ -1,0 +1,27 @@
+round 39, water, birds and rides: 1 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     2a   30 s among birds and 30 s at the lake with geese: the run's record, actors | want 1 or more | read [19]
+pass     2b   30 s among birds and 30 s at the lake with geese: the replay's copies by kind, birds | want one or more | read {'lb_crow ': 1, 'lb_blueBird ': 1}
+pass     2c   30 s among birds and 30 s at the lake with geese: the replay's copies by kind, geese | want one or more | read {'gooseGo ': 8}
+look     2d   30 s among birds and 30 s at the lake with geese: each where it was in the run, of the same size and kind; none of the watcher's own (each pair: the run, then the replay in first person) | picture 2d-run-birds-1, 2d-replay-birds-1, 2d-run-birds-2, 2d-replay-birds-2, 2d-run-birds-3, 2d-replay-birds-3, 2d-run-geese-1, 2d-replay-geese-1, 2d-run-geese-2, 2d-replay-geese-2, 2d-run-geese-3, 2d-replay-geese-3
+pass     2e   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     2f   the log: reading birds, geese | want True, True | read ['True', 'True']
+pass     2g   the same once more in this launch: the run's record, actors | want 1 or more | read [10]
+pass     2h   the same once more in this launch: the replay's copies by kind, birds | want one or more | read {'lb_blueBird ': 3, 'lb_redBird ': 1, 'lb_crow ': 2, 'lb_sparrow ': 2}
+by hand  2i   the same once more in this launch: no copy of geese in the replay; was one within 40 m in the run's pictures? If yes it is a fault, else play the step again at another time of day
+look     2j   the same once more in this launch: each where it was in the run, of the same size and kind; none of the watcher's own (each pair: the run, then the replay in first person) | picture 2j-run-birds-1, 2j-replay-birds-1, 2j-run-birds-2, 2j-replay-birds-2, 2j-run-birds-3, 2j-replay-birds-3, 2j-run-geese-1, 2j-replay-geese-1, 2j-run-geese-2, 2j-replay-geese-2, 2j-run-geese-3, 2j-replay-geese-3
+pass     2k   warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  2l   motion blur on in the game's options, own birds near, WATCH: no smear or hole where one of your own is hidden (T-2331.md 5)
+note: the plugin's config changed: +ReplayKeepsOwnGame = true
+
+round 39 at v0.24.523: 8 pass, 2 look, 2 by hand
+open     T-1255: step 1 not played, step 1s not played
+closes   T-1258 if the pictures of 2d, 2j are right and 2i, 2l is done by hand
+open     T-2331: this round never shows motion blur: by hand
+open     T-1214: step 3 not played, this round never shows the raft: round 38's step 3
+open     T-1367: step 4 not played
+open     T-2150: step 4r not played
+PROBLEM  the settings are not as found and the game is open: they go back when the next round starts with it closed
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round39-20261227-223705\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round39-20261227-223705\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round39-20261227-223705\log.txt

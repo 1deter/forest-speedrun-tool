@@ -1,0 +1,37 @@
+round 37, every kind of building: 1 step(s)
+a round before this one was cut off: the settings file it kept goes back once a round starts with the game closed
+a round before this one left the game's saved window size in C:\Users\user\forest-window-before-game.json: it goes back when a round starts with the game closed
+pass     2a   the parts of the file (without the Church) are told, by BuildProbe Sizes (log.txt has the table; the whole test's file was 1287 KB) | want 3 lines or more | read 69
+FAIL     2b   WATCH's longest frame, ms, with LeafShelter, Tower and the fire: buildings off, on | want each under 300 (round 32) | read [317.0, 210.0]
+pass     2c   a fire built and lit in the run: meshes, flames and lights that differ from the run at unlit, lit (log.txt names them) | want 0 each | read [0, 0]
+look     2d   the flames and the light stand on the fire, its logs once (each pair: the run, then the replay in first person) | picture 2d-run-unlit, 2d-replay-unlit, 2d-run-lit, 2d-replay-lit
+pass     2e   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+round 37 at v0.24.523: 3 pass, 1 FAIL, 1 look
+open     T-1586: step 1 not played
+open     T-1588: 2b FAIL, step 2b not played, step 3 not played (--alone), this round never shows 8 beside round 33's; 22 is round 33's step 1p; 4 on water: by hand
+open     T-1890: step 4 not played (--alone), this round never shows 32 against the build 624ae72d1: not done, lit is measured against unlit
+PROBLEM  git status changed during the suite:
+?? tests/rounds/98_birds_seen.py
+
+PROBLEM  the settings are not as found and the game is open: they go back when the next round starts with it closed
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round37-20261227-224201\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round37-20261227-224201\log.txt
+still to play, no other game open: python scripts/play-round.py 37 --alone (3, 4)
+round 37, every kind of building: 1 step(s)
+a round before this one was cut off: the settings file it kept goes back once a round starts with the game closed
+a round before this one left the game's saved window size in C:\Users\user\forest-window-before-game.json: it goes back when a round starts with the game closed
+pass     2a   the parts of the file (without the Church) are told, by BuildProbe Sizes (log.txt has the table; the whole test's file was 1287 KB) | want 3 lines or more | read 69
+pass     2b   WATCH's longest frame, ms, with LeafShelter, Tower and the fire: buildings off, on | want each under 300 (round 32) | read [219.0, 206.0]
+pass     2c   a fire built and lit in the run: meshes, flames and lights that differ from the run at unlit, lit (log.txt names them) | want 0 each | read [0, 0]
+look     2d   the flames and the light stand on the fire, its logs once (each pair: the run, then the replay in first person) | picture 2d-run-unlit, 2d-replay-unlit, 2d-run-lit, 2d-replay-lit
+pass     2e   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+round 37 at v0.24.523: 4 pass, 1 look
+open     T-1586: step 1 not played
+open     T-1588: step 2b not played, step 3 not played (--alone), this round never shows 8 beside round 33's; 22 is round 33's step 1p; 4 on water: by hand
+open     T-1890: step 4 not played (--alone), this round never shows 32 against the build 624ae72d1: not done, lit is measured against unlit
+PROBLEM  the settings are not as found and the game is open: they go back when the next round starts with it closed
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round37-20261227-224529\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round37-20261227-224529\log.txt
+still to play, no other game open: python scripts/play-round.py 37 --alone (3, 4)
