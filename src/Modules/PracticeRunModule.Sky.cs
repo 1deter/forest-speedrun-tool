@@ -32,6 +32,8 @@ namespace ForestOverlay.Modules
             _replayWorldCfg = ctx.Config.Bind("Runs", "ReplayWorld", true,
                 "Replays: WATCH shows the time of day, the weather and the wind of the run, and what it took, cut and chopped. All is put back when it ends.");
             _skyStage = new SkyStage(ctx.Log);
+            WakeNotes.Install(OverlayPlugin.PluginGuid, ctx.Log);
+            NavGather.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _stand = new StandStill();
             _stand.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _bushes = new BushVisitor(ctx.Log);

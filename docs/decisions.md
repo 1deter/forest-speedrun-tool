@@ -4040,6 +4040,12 @@ finish counts as a new best.
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
+- **WATCH's longest frame is made shorter, not spread out** (T-2616; the author: one larger hitch beats
+  a stream of small ones). What the start asks the world for is noted as it wakes (`Game/WakeNotes`), kinds without
+  an `Awake` are searched for as before; the pause menu and HUD are copied before a Quick load, which keeps the
+  game's own, and only looked over after it. Thread's call, not yet measured in game.
+- **The game's way-finding reads the watcher's hidden buildings with their meshes on** (T-2617, `Game/NavGather`):
+  a replay hides them by taking the mesh off, and a tile worked out meanwhile would miss them after the replay.
 - **The game's timer takes no loose stick or stone while a replay plays** (T-2606): it goes by how far the
   watcher's body is, which stays at the start, while the run's runner may stand beside them. What it took in
   the run is written down (a `wm` line) and goes in the replay at that moment. What hangs under a cut sapling comes back with a

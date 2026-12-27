@@ -270,6 +270,7 @@ namespace ForestOverlay.Modules
             ReleaseWorld();
             WorldPace.Release();
             EndReplayProps();   // a sound that runs on would play for good
+            _hudNext.Clear();
             if (_arms != null && _arms.Fx != null) _arms.Fx.Quiet();
         }
 
@@ -280,6 +281,8 @@ namespace ForestOverlay.Modules
             _farViews.Uninstall();
             _farCells.Uninstall();
             _stand.Uninstall();
+            WakeNotes.Uninstall();
+            NavGather.Uninstall();
             _bushes.Remove();
             DestroyArms();
             ShutdownRecorder();

@@ -271,7 +271,7 @@ namespace ForestOverlay.Game
         {
             Finish();
             int count = 0;
-            UnityEngine.Object[] found = UnityEngine.Object.FindObjectsOfType(_all.DeclaringType);
+            UnityEngine.Object[] found = WakeNotes.All(_all.DeclaringType);
             for (int i = 0; i < found.Length; i++)
             {
                 Zones z;

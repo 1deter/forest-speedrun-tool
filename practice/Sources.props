@@ -109,6 +109,9 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SkyStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HeldSteps.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/StandStill.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/WakeNotes.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/NavGather.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/WakeHooks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BushVisitor.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/FlameAge.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
