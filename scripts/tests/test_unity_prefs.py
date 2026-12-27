@@ -141,7 +141,14 @@ class Window(unittest.TestCase):
         self.assertIn("is not back", w.back(True)[0])
         self.assertEqual(len(self.files()), 1)
         self.store = Store({"Fov": FOV})
-        self.assertEqual(self.round("game").back(True), [])
+        self.assertIn("could not be kept", self.round("game").back(True)[0])
+
+    def test_full_screen_is_not_the_authors_either(self):
+        name = "Screenmanager Is Fullscreen mode_h3"
+        self.store.values[name] = self.dword(0)
+        self.assertEqual(self.round().back(True), [])
+        self.store.values[name] = self.dword(1)
+        self.assertIn("was 2560x1664 full screen before", self.round().back(True)[0])
 
 
 class Prefs(unittest.TestCase):

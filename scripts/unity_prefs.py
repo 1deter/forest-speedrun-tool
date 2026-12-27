@@ -104,15 +104,17 @@ class SavedWindow:
     it closes, also after the round beside it has ended) would be kept as the right one: a size that is not HOME is said
     at the start and is a problem at the end. It is never changed to HOME by itself: it may have been chosen."""
     PATH, NAMES, FILE = "Software\\SKS\\TheForest", "Screenmanager ", "forest-window-before-%s.json"
-    HOME = "2560x1664"      # the author's own size on the test PC: change it here when they do
+    HOME = "2560x1664"      # the author's own size on the test PC, in a window: change it here when they do
 
     def __init__(self, closed, say, install, plays=lambda name: False, key=Key, folder=None):
-        self.key, self.want = key, {}
+        self.key, self.want, self.unkept = key, {}, []
         folder = Path(folder or Path.home())
         self.file = folder / (self.FILE % install)
         if not closed:      # an open game keeps its size: each step puts back what it changed
             if self.file.exists():
                 say("a round before this one left the game's saved window size in %s: it goes back when a round starts with the game closed" % self.file)
+            else:
+                say("the game is open, so this round does not keep the game's saved window size: look at it afterwards")
             return
         if key is Key and os.name != "nt":
             return
@@ -145,8 +147,8 @@ class SavedWindow:
             if self._lost():
                 say("LOOK  " + self._lost())
         except OSError as e:
-            self.want = {}
-            say("the game's saved window size could not be kept (%s): look at it after the round" % e)
+            self.want, self.unkept = {}, ["the game's saved window size could not be kept (%s): look at it" % e]
+            say(self.unkept[0])
 
     @staticmethod
     def _kept(file):
@@ -164,7 +166,8 @@ class SavedWindow:
 
     def _lost(self):
         """What to say when the size kept is not the author's, else ""."""
-        found = self._words(self.want)
+        full = any("fullscreen" in n.lower() and any(d) for n, (_, d) in self.want.items())
+        found = self._words(self.want) + (" full screen" if full else "")
         return "" if found == self.HOME else ("the game's saved window size was %s before this round, not the author's %s: it was lost before, and the round puts "
                                               "back what it found; set the game's resolution by hand" % (found, self.HOME))
 
@@ -178,7 +181,7 @@ class SavedWindow:
     def back(self, closed):
         """The problems. An open game would save its own size over it as it closes, so then the file waits."""
         if not self.want:
-            return []
+            return self.unkept
         try:
             with self.key(self.PATH) as k:
                 wrong = lambda: [n for n, v in self.want.items() if self._size(k).get(n) != v]

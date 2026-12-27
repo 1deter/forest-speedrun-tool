@@ -47,12 +47,12 @@ def spikes(r):
     return got[1] if got and got[0] == len(got[1]) else None
 
 
-def worst(got):
-    """The longest frame of counted_spikes; of a list cut short only what is a hitch for sure."""
+def worst(got, limit):
+    """The longest frame of counted_spikes. The game keeps the first 64, so a list cut short proves only that `limit` was reached."""
     if not got:
         return None
     top = max(got[1] or [0.0])
-    return top if got[0] == len(got[1]) or top >= HITCH else None
+    return top if got[0] == len(got[1]) or top >= limit else None
 
 
 def unmatched(frames, rows):
@@ -114,7 +114,8 @@ def long_run(r, sid, sent=False):
     if sent:
         r.until("the send of " + sid, lambda: re.search(r"Upload: [^\r\n]*%s[^\r\n]*(sent packed|refused)" % sid, r.said(got["mark"])), 120)
     g.run("wait 4")
-    got["longest"] = worst(counted_spikes(r))
+    got["after"] = counted_spikes(r)
+    got["longest"] = worst(got["after"], HITCH)
     got["said"] = r.said(got["mark"])
     r.cheats(NoEnemies=True)
     if not any(v > 0 for v in out.get("came", {}).values()):
@@ -206,7 +207,7 @@ def sent(r):
     if before is None:
         r.by_hand("step 1 measured no finish in this play, so the send's frames have nothing to stand beside: play 1 and 2 together")
     else:
-        r.read("the longest frame from the finish to 4 s after the send, ms; without a send it was %.0f" % before, "%.0f at the most" % (before + MORE), got["longest"], lambda v: v <= before + MORE)
+        r.read("the longest frame from the finish to 4 s after the send, ms; without a send it was %.0f" % before, "%.0f at the most" % (before + MORE), worst(got["after"], before + MORE + 1), lambda v: v <= before + MORE)
     m = re.findall(r"Upload: performance summary of '[^']*': (\d+) hitch", said)   # the last one is the long run's
     kept, long_ones = rows(r), got["in_run"]
     print("hitches: the log's summary %s, the site's rows %s, frames of the run over %d ms %s" % (m, kept, FREEZE, long_ones))
@@ -240,6 +241,8 @@ def short(r):
     """T-1231's own case: a run over 10 s and under 20 is text at its finish and is packed once a menu stands."""
     x, v, g = files(r), lib(r), r.g
     side(r).film(r, SHORT, [(11.5, ("wait 0.2",), None)])
+    if len(x.runs(SHORT)) != 1:
+        r.stop("the run of 12 s left %d files at its finish" % len(x.runs(SHORT)))
     if [p.suffix for p in x.runs(SHORT)] != [".run"]:
         return r.by_hand("the run of 12 s was not one text file at its finish (%s), so its packing in a pause was not seen: play 2b again" % ", ".join(p.name for p in x.runs(SHORT)))
     toggle = "call %s Inventory.TogglePauseMenu" % v.ME
