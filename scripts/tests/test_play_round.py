@@ -1086,6 +1086,10 @@ class Played(unittest.TestCase):
             p = mock.patch.object(E, name, value)
             p.start()
             self.addCleanup(p.stop)
+        self.window = mock.Mock(**{"return_value.back.return_value": []})   # never this PC's own registry
+        p = mock.patch.object(P.unity_prefs, "SavedWindow", self.window)
+        p.start()
+        self.addCleanup(p.stop)
         self.deployed, self.clock, self.game = [], 1000.0, None   # a clock that only sleep moves: a wait costs no real time
         locks = mock.Mock(LoopError=type("LoopError", (Exception,), {}))
         locks.take.return_value, locks.lock_info.return_value = True, None
@@ -1141,6 +1145,16 @@ class Played(unittest.TestCase):
         (self.root / E.G.COPY_MARKER).unlink()
         self.assertIn("add --main", self.refused())
         self.assertEqual(self.play(args=["--main"])[2], 0)
+
+    def test_the_saved_window_size_goes_back_with_the_game_closed(self):
+        self.play()
+        self.assertEqual((self.window.call_args[0][0], self.window.call_args[0][2]), (True, "game-2"))
+        self.window.return_value.back.assert_called_once_with(True)
+        self.window.return_value.back.return_value = ["the window is not back"]
+        text, code = self.play("frozen")[1:]      # stopped early: put back all the same, and a problem is said
+        self.assertEqual(self.window.return_value.back.call_count, 2)
+        self.assertIn("PROBLEM  the window is not back", text)
+        self.assertEqual(code, 1)
 
     def test_no_round_on_settings_that_send(self):
         self.settings.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = true\n")

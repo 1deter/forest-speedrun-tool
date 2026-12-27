@@ -31,6 +31,9 @@ class Store:
     def names(self):
         return list(self.values)
 
+    def read(self, name):
+        return self.values[name]
+
     def all(self):
         return dict(self.values)
 
@@ -40,6 +43,80 @@ class Store:
 
     def delete(self, name):
         del self.values[name]
+
+
+class Window(unittest.TestCase):
+    """T-2201: rounds on the copy left 1920x1080 saved instead of the author's size (2026-12-27)."""
+    W, H = "Screenmanager Resolution Width_h1", "Screenmanager Resolution Height_h2"
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.said = []
+        self.store = Store({self.W: self.dword(2560), self.H: self.dword(1664), "Fov": FOV})
+
+    @staticmethod
+    def dword(n):
+        return 4, struct.pack("<I", n)
+
+    def round(self, install="game-2", closed=True):
+        return U.SavedWindow(closed, self.said.append, install, self.store, self.dir.name)
+
+    def small(self):
+        self.store.values.update({self.W: self.dword(1920), self.H: self.dword(1080), "Fov": (4, b"\1" * 8)})
+
+    def size(self):
+        return struct.unpack("<II", self.store.values[self.W][1] + self.store.values[self.H][1])
+
+    def files(self):
+        return sorted(p.name for p in Path(self.dir.name).iterdir())
+
+    def test_the_size_comes_back_and_nothing_else(self):
+        w = self.round()
+        self.small()
+        self.assertEqual(w.back(True), [])
+        self.assertEqual((self.size(), self.store.values["Fov"], self.files(), self.said), ((2560, 1664), (4, b"\1" * 8), [], []))
+
+    def test_a_killed_round_is_put_right_by_the_next(self):
+        self.round()
+        self.small()
+        w = self.round()
+        self.assertEqual(self.size(), (2560, 1664))      # before the game starts
+        self.assertIn("cut off", self.said[0])
+        self.small()
+        self.assertEqual(w.back(True), [])
+        self.assertEqual((self.size(), self.files()), ((2560, 1664), []))
+
+    def test_an_open_game_waits(self):
+        w = self.round()
+        self.assertEqual(self.round("game", closed=False).back(False), [])     # found open: nothing kept, nothing written
+        self.small()
+        self.assertIn("goes back when", w.back(False)[0])
+        self.assertEqual((self.size(), len(self.files())), ((1920, 1080), 1))
+
+    def test_beside_another_round(self):
+        first = self.round("game")
+        self.small()                       # its step's size, as the other install's round starts
+        second = self.round("game-2")
+        self.assertEqual(first.back(True) + second.back(True), [])
+        self.assertEqual((self.size(), self.files()), ((2560, 1664), []))
+
+    def test_an_old_file_is_no_truth(self):
+        self.round()
+        self.small()
+        old = time.time() - (U.OLD_HOURS + 1) * 3600
+        os.utime(str(Path(self.dir.name) / self.files()[0]), (old, old))
+        self.assertEqual(self.round().back(True), [])
+        self.assertEqual(self.size(), (1920, 1080))
+
+    def test_what_cannot_be_done_is_said(self):
+        w = self.round()
+        self.small()
+        self.store.deaf = (self.W,)
+        self.assertIn("is not back", w.back(True)[0])
+        self.assertEqual(len(self.files()), 1)
+        self.store = Store({"Fov": FOV})
+        self.assertEqual(self.round("game").back(True), [])
 
 
 class Prefs(unittest.TestCase):

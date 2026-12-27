@@ -522,7 +522,9 @@ line of rounds 8 to 41, 44 to 50 and 52 and looks up each overlay member they na
 for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file and the HUD profiles are copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
-(`<config>.round-kept`) for the next one, which puts it back and says so. A
+(`<config>.round-kept`) for the next one, which puts it back and says so. The
+window size the game saves in the registry goes the same way, kept in the home
+folder (`forest-window-before-game.json`, `...-game-2.json`; T-2201). A
 round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.

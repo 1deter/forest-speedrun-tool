@@ -54,6 +54,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e2e  # noqa: E402
 import round_site  # noqa: E402
+import unity_prefs  # noqa: E402
 
 ROUNDS = e2e.ROOT / "tests" / "rounds"
 PASS, FAIL, LOOK, NOT_READ, BY_HAND = "pass", "FAIL", "look", "NOT READ", "by hand"
@@ -573,6 +574,7 @@ def play_all(mod, steps, a, folder, say):
         if a.keep_open:
             raise e2e.Abort("this round puts the config back once the game is closed: not with --keep-open")
     settings = round_site.Settings(closed, say)
+    size = unity_prefs.SavedWindow(closed, say, e2e.G.lock_name(str(e2e.GAME_ROOT)))
     try:
         if hasattr(mod, "SITE"):
             say("starting the round's local website ...")
@@ -589,7 +591,7 @@ def play_all(mod, steps, a, folder, say):
         shut = False
         with contextlib.suppress(e2e.Fail, e2e.Abort):
             shut = "game: not running" in LoggedGame().call("status")
-        problems += settings.back(shut)
+        problems += settings.back(shut) + size.back(shut)
     return lines, played, problems
 
 
