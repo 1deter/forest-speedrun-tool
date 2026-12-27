@@ -206,7 +206,11 @@ def profiles(r):
         """The list opened from the foot, one click on the word."""
         h.to(r, "list")
         if h.hud(r, "_profileDd.IsOpen") != "True":
-            h.click(r, m.take(r, tag + "-foot"), active())
+            foot, name = m.take(r, tag + "-foot"), active()
+            # a long name is cut on its row ("NEW PROFILERIG C..."): the row's text is then the name's start
+            shown = [t[0].text.strip() for t in foot.texts()]
+            cut = [s for s in shown if s[-1:] == "\u2026" or s.endswith("...")]
+            h.click(r, foot, next((s for s in cut if name.upper().startswith(s.rstrip(".\u2026").strip().upper())), name))
         r.read("%s: the profiles' list, opened by one click on the name at the foot" % word, "open", h.hud(r, "_profileDd.IsOpen"), lambda v: v == "True")
         return h.click(r, m.take(r, tag), word, wait=wait)
 
