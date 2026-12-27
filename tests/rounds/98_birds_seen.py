@@ -61,4 +61,42 @@ def seen(r):
     s.over(r, mark)
 
 
-STEPS = [("1", "birds and geese looked at", ["T-2630"], seen, False)]
+def sky(r):
+    """What lights and sounds now: the clock, the moon's strength, how much of the picture is lit, the night's and the day's sounds."""
+    s = s39(r).side(r)
+    a = [r.g.get(s.ATMOSPHERE, "Instance." + n) for n in ("TimeOfDay", "MoonLightIntensity")]
+    said = {}
+    for n in ("NightTimeSfx", "DayTimeSfx"):
+        l = "\n".join(r.g.run("get static:TheForest.Utils.Scene Clock.%s.activeSelf" % n, errors_ok=True)[0].lines)
+        m = re.search(r"= (True|False)", l)
+        said[n] = m.group(1) if m else l[:90]
+    turn = "\n".join(r.g.run("get static:TheForest.Utils.Scene Atmosphere.Moon.transform.rotation", errors_ok=True)[0].lines)[:140]
+    return {"time": a[0], "moon": a[1], "sounds": said, "turn": turn}
+
+
+def night(r):
+    """A night run watched by day, then by night: the watcher's own sky, light and sounds after it as before it."""
+    s = s39(r).side(r)
+    s.film(r, "e2e-r98-night", [(1.5, None, "night"), (4, ("axis Vertical 1 0.5", "wait 1"), "night-on")], state={"hands": True}, day=95)
+    for own in (30, 95):
+        r.g.run("set %s Instance.TimeOfDay %d" % (s.ATMOSPHERE, own), "wait 3")
+        x = s39(r).lib(r)
+        before = sky(r)
+        r.shot("own%d-before" % own)
+        mark = s.show(r, "e2e-r98-night")
+        r.g.run("wait 1")
+        inside = sky(r)
+        r.shot("own%d-replay" % own)
+        s.over(r, mark)
+        r.g.run("wait 3")
+        after = sky(r)
+        r.shot("own%d-after" % own)
+        print("sky, own time %d:\n before %s\n replay %s\n after  %s" % (own, before, inside, after))
+        r.read("own time %d: night's and day's sounds before, in the replay, after" % own, "after as before",
+               [before["sounds"], inside["sounds"], after["sounds"]], lambda v: v[0] == v[2])
+        r.read("own time %d: the clock before and after" % own, "within 3", [float(before["time"]), float(after["time"])], lambda v: abs(v[0] - v[1]) < 3)
+        r.look("own time %d: before, in the night's replay, after" % own, "own%d-before" % own, "own%d-replay" % own, "own%d-after" % own)
+
+
+STEPS = [("2", "a night run, the watcher's own day and night after it", ["T-2630"], night, False),
+         ("1", "birds and geese looked at", ["T-2630"], seen, False)]
