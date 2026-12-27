@@ -184,6 +184,9 @@ def key_clicks(r):
     h.click(r, m.take(r, "x-default"), "DEFAULT KEYS", wait=0.8)
     frame = m.take(r, "x-sure")
     r.read("DEFAULT KEYS, one click: SURE?, the keys", "asks, nothing changed", [len(h.spots(frame, "SURE?")), letter in re.split(r"\s*,\s*", keys())], lambda v: v == [1, False])
+    # SURE? lapses after 3 s (SecondClick.Seconds), the frame and its picture took longer: asked anew, then clicked at once
+    r.g.run("wait 3.2")
+    h.click(r, m.take(r, "x-again"), "DEFAULT KEYS", wait=0.3)
     h.click(r, frame, "SURE?")
     r.read("SURE? clicked: the keys", "as before", keys() == whole, lambda v: v is True)
     h.click(r, m.take(r, "x-add"), "ADD KEY")

@@ -242,6 +242,9 @@ def profiles(r):
         r.read("DELETE, one click: profiles, SURE? shows", "%d, yes" % (left + 1), [names(), len(h.spots(frame, "SURE?"))], lambda v, left=left: v == [str(left + 1), 1])
         if active() != name:
             return r.stop("another profile came into use: nothing more is deleted")
+        # SURE? lapses after 3 s, the frame and its picture took longer: asked anew, then clicked at once
+        r.g.run("wait 3.2")
+        h.click(r, m.take(r, "p-again-%d" % left), "DELETE", wait=0.5)
         h.click(r, frame, "SURE?")
         r.read("SURE? clicked: profiles", str(left), names(), lambda v, left=left: v == str(left))
     if active() != first:
