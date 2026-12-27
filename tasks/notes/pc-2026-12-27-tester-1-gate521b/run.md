@@ -37,3 +37,30 @@ So the stones' own lines (`ns`, `nx`) were taken out of the third pair's first f
 
 `94 --alone --only esc` (`FireRockPit` where the first `Fire` broke), one real key press. `ESC left: True`, the game's own menu did not open with it. The own first fire: lit, one, 59 particles before WATCH and 70 after leaving; by eye the same fire in the same place, flames and all (`fire-real-esc.jpg`, second row).
 Round it the glassy outline of the run's second fire (the comparison drawing, `ForestOverlay_ReplayBuildings`), as after the replay's own toggle; gone after the next RESTART. The five paused jumps and the six pictures played at x1 are right too.
+
+## T-2611.md step 7, nothing left behind: PASS
+
+`95 --alone --only own`. Three stones dropped out of the bag by the game's own `PlayerInventory.FakeDrop` (one taken from the bag for each), WATCH of a run made at the same place, five seconds in, then out.
+
+| Out by | Own three after it | Picked up |
+|---|---|---|
+| real ESC key | 3, each 0.00 m from its place, drawn | 3 in the bag, 0 left |
+| GO to another spot (2 plays) | 3, each 0.00 m, drawn | 3 in the bag, 0 left, both |
+| the replay's end, then the replay's own toggle | 3, each 0.00 m, drawn | 3 in the bag, 0 left |
+
+- In the replay none of the three is there; the run's own stones and sticks are drawn. After it as many rocks and sticks are drawn within 25 m as before (3 and 3).
+- By eye the same three in the same places, with the game's own icons (`own-stones.jpg`: a row each for ESC, GO, END; before, in the replay, after).
+- The stones are new objects after a replay (new handles), so they are compared by place. The first full play compared handles and said FAIL six times: the script's fault, the drawn lists and pictures of that play show all three back too.
+- In the second play GO's pick-up said FAIL (2 in the bag): the player's feet had pushed the third 2.1 m off, out of my script's reach; it was in the list. Searched wider, GO was played twice more: 3 and 3.
+- The replay's end holds the last picture; it does not leave by itself. The toggle left it.
+
+## Every start's log: 0 exceptions in all eight
+
+No `[Error`, no `[Fatal`, no `no more of them are recorded`. The only warnings: Steam not running (`SteamAPI_Init() failed`, Steam was closed on purpose), the dead site address, two known start-up lines.
+The problem reports the plugin put aside were that same Steam line: the first was read whole, the later two by their summary. All held, none sent, gone with the clean-up.
+
+## The PC afterwards
+
+v0.24.520's files, denis's config folder and patchers byte-equal to the start, the test save unchanged, `runner.txt` untouched, window 2560x1664 borderless (read through WMI), game closed, all locks free, Steam started again. My copy of the config is deleted. Nothing was sent.
+
+**All of session 1 of T-2131.md has been played with this. Left: its sessions 2 and 3.**

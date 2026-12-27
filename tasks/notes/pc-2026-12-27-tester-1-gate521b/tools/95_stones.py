@@ -1,6 +1,7 @@
 """T-2611.md steps 6, 7 and 10: what loose stones cost, the file with and without them, the player's own three after a replay.
 play-round.py 95 --alone --slot 5"""
 import math
+import os
 import re
 import shutil
 
@@ -73,7 +74,7 @@ def own(r):
     out = s.film(r, sid, [(1.0, ("wait 20",), None), (0, ("wait 0.5",), "end")], state={"hands": True}, at=PLAIN)
     print("OWN run", out["said"])
     e2e.segments(r.context(), f.spot(spot, PLAIN[0], PLAIN[1] + 0.1, PLAIN[2], start="manual"))
-    for way in ("ESC", "GO", "END"):
+    for way in os.environ.get("R95_WAYS", "ESC GO END").split():
         g.run("tab close", "select " + sid, "restart " + sid, "wait 1", timeout=300)
         if f.holding(g):
             f.move(g)
@@ -88,24 +89,26 @@ def own(r):
             g.run("tp %.2f %.2f %.2f 270" % (a[0], a[1] + 0.05, a[2] + 0.8 * i), "wait 0.4", "call %s Inventory.FakeDrop %d null" % (s.ME, s.ROCK), "wait 0.3",
                   "call %s Inventory.RemoveItem %d 1 false true" % (s.ME, s.ROCK), "wait 0.5")
         g.run("wait 3")
-        mine = [(h, p) for h, p in s.nearest(r, "PickUp", 12) if h not in had]
+        mine = [(h, p) for h, p in s.nearest(r, "PickUp", 12) if h not in had and x.flat(p, a) < 5]
         print("OWN", way, "bag", n, "->", s.many(r, s.ROCK), "mine", mine)
         if len(mine) < 3:
             r.stop("three stones could not be dropped: %s" % mine)
         me = x.here(r)
         mid = [sum(p[i] for _, p in mine) / len(mine) for i in range(3)]
-        look = ("tp %.2f %.2f %.2f 270" % (mid[0] + 2.2, me[1] + 0.05, mid[2]),) + s.tilt(45) + ("wait 1",)
+        look = ("tp %.2f %.2f %.2f 270" % (mid[0] + 3.0, me[1] + 0.05, mid[2]),) + s.tilt(45) + ("wait 1",)
 
         def state(name):
             """Each own stone: there, on, meshes drawn within 0.4 m; and all that is drawn within 25 m, by mesh."""
             all_ = b.listed(r, name, mid[0], mid[2], 25) or []
-            near = {h: p for h, p in s.nearest(r, "PickUp", 40)}
-            each = [[h in near, round(e2e.dist(near[h], p), 2) if h in near else None,
-                     len([t for t in all_ if math.hypot(t.p[0] - p[0], t.p[2] - p[2]) < 0.4 and re.search("rock|stone", t.mesh, re.I)])] for h, p in mine]
-            loose = len([t for t in all_ if re.search("rock|stone|stick", t.mesh, re.I)])
+            near = [p for _, p in s.nearest(r, "PickUp", 40)]   # by place: leaving a replay makes the pickups anew, with new handles
+            each = [[min([round(e2e.dist(q, p), 2) for q in near] or [99]),
+                     len([t for t in all_ if math.hypot(t.p[0] - p[0], t.p[2] - p[2]) < 0.8 and "RockHiglight" in t.mats])] for p in places]
+            loose = len([t for t in all_ if re.search("RockHiglight|stick", str(t.mats) + t.root, re.I)])
             print("OWN", way, name, each, "rocks and sticks drawn within 25 m", loose, "pickups within 40 m", len(near), flush=True)
             return each, loose
         g.run(*look)
+        g.run("wait 2")
+        places = [p for h, p in s.nearest(r, "PickUp", 12) if h in [q for q, _ in mine]]   # where they lie now: he may have pushed one
         r.shot(way + "-before")
         before = state(way + "-1before")
         mark = s.show(r, sid)
@@ -132,12 +135,18 @@ def own(r):
         g.run(*look)
         after = state(way + "-3after")
         r.shot(way + "-after")
-        r.read("%s: each own stone [there, moved m, meshes drawn]; rocks and sticks drawn within 25 m" % way, "as before %s" % (before,), after,
-               lambda v: all(q[0] and q[1] < 0.1 and q[2] >= 1 for q in v[0]) and v[1] >= before[1])
-        for h, p in mine:
+        r.read("%s: each own stone [m from its place, meshes drawn]; rocks and sticks drawn within 25 m" % way, "as before %s" % (before,), after,
+               lambda v: len(v[0]) == 3 and all(q[0] < 0.1 and q[1] >= 1 for q in v[0]) and v[1] >= before[1])
+        def left():
+            return [(h, p) for h, p in s.nearest(r, "PickUp", 20, "Rock_Dynamic")]   # dropped ones only; his feet may push one a few metres
+        for _ in range(5):
+            now = left()
+            if not now:
+                break
+            h, p = now[0]
             g.run(*s.before_it(p, 1, 60), "wait 1.2", "call %s PickUp.GrabEnter" % h, "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
-        left = {h for h, _ in s.nearest(r, "PickUp", 20)}
-        r.read("%s: picked up: stones in the bag, own ones left" % way, "3, 0", [s.many(r, s.ROCK), len([h for h, _ in mine if h in left])], lambda v: v == [3, 0])
+            print("OWN", way, "took at", e2e.fmt(p), "bag", s.many(r, s.ROCK), flush=True)
+        r.read("%s: picked up: stones in the bag, own ones left" % way, "3, 0", [s.many(r, s.ROCK), len(left())], lambda v: v == [3, 0])
         r.look("%s: before WATCH, in the replay, after" % way, way + "-before", way + "-replay", way + "-after")
 
 
