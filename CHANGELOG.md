@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.522 - 2026-12-27
+
+- Fixed: Typed line: a key you type out whole is the one you get. `rebind replay pause p` binds P; it used to take PAUSE.
+- Fixed: Typed line: over a menu page its panel is solid, so the page's words no longer show through it.
+- Changed: The log has one line for each WATCH that names what its longest frames were made of, to find where the short stop at its start comes from.
+
 ## v0.24.521 - 2026-12-27
 
 - Fixed: After you cut a sapling at a spot, every RESTART puts its loose sticks back where they lay in the start, also after a new game start. Capture an older start anew for this.
