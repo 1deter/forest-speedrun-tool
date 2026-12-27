@@ -506,6 +506,25 @@ class OwnSize(unittest.TestCase):
                 self.play("2560x1664", **how)
         self.assertEqual(self.picked[-1], "2560x1664", "nothing took: the old one is picked again")
 
+    def test_a_reading_that_fails(self):
+        o, seen = P.load_file(P.ROUNDS / "41_game_options.py", "rounds_41_fails"), []
+        o.row, o.items = (lambda r, *w: 1), (lambda r, i: {"1920x1080": 0, "2560x1664": 1})
+        o.pick = lambda r, i, n: seen.append(n)
+        o.value = mock.Mock(side_effect=["2560x1664", RuntimeError("no answer")])
+        r = mock.Mock()
+        r.g.get.side_effect = lambda path, field: {"width": "2560", "height": "1664"}[field]
+        with self.assertRaises(RuntimeError):
+            o.own_size(r, 1920, 1080)
+        self.assertEqual(seen, [0, 1], "the old size is picked again all the same")
+
+    def test_options_shut_when_the_size_is_refused(self):
+        o = P.load_file(P.ROUNDS / "41_game_options.py", "rounds_41_shut")
+        o.open_options, o.pages, o.shut = mock.Mock(), mock.Mock(return_value=mock.Mock(BIG=(1920, 1080))), mock.Mock()
+        o.own_size = mock.Mock(side_effect=P.NotRead("x"))
+        with self.assertRaises(P.NotRead):
+            o.sliders(mock.Mock())
+        o.shut.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -288,10 +288,14 @@ def own_size(r, width, height):
         pick(r, row(r, "Resolution"), found[old])
         if size() != old:
             r.stop("the window is %s after RESOLUTION's %s was picked again" % (size(), old))
-    pick(r, i, found[want])
-    if value(r, i).lower().replace(" ", "") != want or size() != want:
-        now = size()
-        back()
+    now = ""
+    try:
+        pick(r, i, found[want])
+        now = size() if value(r, i).lower().replace(" ", "") == want else "%s, the row another" % size()
+    finally:
+        if now != want:     # also when a reading failed
+            back()
+    if now != want:
         r.stop("%s picked in RESOLUTION: the window is %s" % (want, now))
     return back
 
@@ -299,16 +303,16 @@ def own_size(r, width, height):
 def sliders(r):
     """T-1294, T-1038, T-0789 with the real mouse."""
     open_options(r, "display")
-    back = own_size(r, *pages(r).BIG)
     try:
-        bars(r)
-    finally:
+        back = own_size(r, *pages(r).BIG)
         try:
+            bars(r)
+        finally:
             if not is_open(r):
                 open_options(r, "display")
             back()
-        finally:
-            shut(r)
+    finally:
+        shut(r)
 
 
 def bars(r):

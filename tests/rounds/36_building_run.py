@@ -285,7 +285,7 @@ def many(r):
     # a number, no verdict: one pair, never by turns, and a whole run (its timer, body, enemies) against none. The limit
     # of 0.1 ms a frame is the building recorder's alone (decisions.md): round 37 step 3 measures it, on and off by turns
     ms = [got.get("still-ms"), got.get("recorded-ms")]
-    print("beside 20 buildings, ms a frame without a run, in a whole run: %s" % ("not read" if None in ms else "%.2f, %.2f" % tuple(ms)))
+    r.by_hand("frames beside 20 buildings, a number to note, no limit: %s" % ("not read" if None in ms else "%.2f ms without a run, %.2f in a whole one (0.08 to 0.33 more in earlier plays)" % tuple(ms)))
     files = sorted(lib(r).files(r).runs(HOUSE + "-many"), key=lambda p: p.stat().st_size)
     print("the run's file, KB:", round(files[-1].stat().st_size / 1024) if files else "none")
     g.run(s.SPIKES)
@@ -305,4 +305,4 @@ STEPS = [
     ("5", "the house over a hut, near and far", ["T-1551"], house, False),
     ("5m", "frames beside 20 buildings", ["T-1551"], many, True),
 ]
-LEFT = {"T-1580": "a gate with two leaves, a real victim: by hand", "T-1585": "a gate with two leaves: by hand", "T-1552": "a stew and real things on the racks: by hand", "T-1551": "an older run: by hand; step 10's comparison with v0.24.499: not done, round 37 step 3 measures the recorder on against off"}
+LEFT = {"T-1580": "a gate with two leaves, a real victim: by hand", "T-1585": "a gate with two leaves: by hand", "T-1552": "a stew and real things on the racks: by hand", "T-1551": "an older run: by hand; step 10's comparison with v0.24.499: not done, round 37 step 3 measures the building recorder on against off, the house icons' own cost is measured nowhere"}
