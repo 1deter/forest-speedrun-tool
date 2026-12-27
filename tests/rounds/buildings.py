@@ -28,13 +28,14 @@ def side(r):
 def clean(r):
     """The world without what earlier steps of this play put up: a start state taken before the first of them, put back."""
     x = r.shared("replays")
-    y = x.calm(r)
     if not getattr(r, "clean_state", False):
-        f = x.first(r)
+        y, f = x.calm(r), x.first(r)
         x.clock(r).make_state(r, CLEAN, (f.X, y, f.Z), hands=True, start="manual")
         r.clean_state = True
         return
+    r.cheats(GodMode=True, NoEnemies=True)
     r.g.run("restart " + CLEAN, "wait 3", timeout=300)
+    x.calm(r)     # after the way back: a building of an earlier step may cover the ground it looks at
 
 
 def put(r, kind, x, z, back=6, finish=True, reach=6):
