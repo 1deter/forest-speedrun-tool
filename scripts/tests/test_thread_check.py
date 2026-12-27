@@ -166,7 +166,7 @@ class Upkeep(unittest.TestCase):
         out = C.merge_gates("0.24.459", "0.24.465", ["post-release smoke v0.24.46 (Dev build): PASS"])
         self.assertEqual(len(out), 2)
         self.assertIn("Where we are", out[0])
-        self.assertIn("e2e.py --smoke --release v0.24.465", out[1])
+        self.assertIn("e2e.py --main --smoke --release v0.24.465", out[1])
         self.assertEqual(C.merge_gates(None, None, []), [])
 
     def test_live_unchecked_is_built_site_work_on_main(self):

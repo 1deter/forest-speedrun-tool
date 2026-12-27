@@ -58,12 +58,32 @@ namespace ForestOverlay.Data
             return ProblemOutcome.RetryLater;
         }
 
+        /// The game's own line at every start of its exe while Steam cannot be
+        /// reached: nothing of ours, and nothing to mend (author, 2026-12-27,
+        /// T-2136). Only this one: any other Steam error is reported.
+        private const string SteamUnreachable = "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed";
+
+        /// The held reports that say nothing else (made before T-2136).
+        public static List<string> HeldOnlySteamUnreachable(List<ProblemMeta> held)
+        {
+            List<string> found = new List<string>();
+            for (int i = 0; i < held.Count; i++)
+            {
+                List<ProblemEntry> all = held[i].Entries();
+                int k = 0;
+                while (k < all.Count && all[k].Summary != null && all[k].Summary.IndexOf(SteamUnreachable, StringComparison.Ordinal) >= 0) k++;
+                if (k == all.Count) found.Add(held[i].File);
+            }
+            return found;
+        }
+
         /// True for a log line that is a problem: an ERROR / FATAL line of
         /// our own source, or one of the Unity errors UnityErrorLog writes
         /// into our log ("Unity: [Error] ...", "[Exception]", "[Assert]").
         public static bool IsProblem(string level, string source, string pluginSource, string text)
         {
             if (string.IsNullOrEmpty(text)) return false;
+            if (text.StartsWith(SteamUnreachable, StringComparison.Ordinal)) return false;
             if (text.StartsWith("Unity: [Error]", StringComparison.Ordinal) ||
                 text.StartsWith("Unity: [Exception]", StringComparison.Ordinal) ||
                 text.StartsWith("Unity: [Assert]", StringComparison.Ordinal)) return source == pluginSource;

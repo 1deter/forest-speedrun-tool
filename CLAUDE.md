@@ -98,7 +98,7 @@ python scripts/build-mcp.py                      # the bridge MCP server (.mcp.j
 python scripts/tasks.py list --open             # open work; next / start / set / evidence; ideas: inbox add / list / promote
 python scripts/session-start.py                 # where things stand (--baseline forces local tests)
 python scripts/lint.py                          # the lints (CI + git hooks)
-python scripts/e2e.py [--smoke] [names]         # the in-game e2e suite (~3 min)
+python scripts/e2e.py [--main] [--smoke] [names] # the in-game e2e suite (~3 min)
 python scripts/bump.py 0.24.N "New: ..." "Fixed: ..." # release bump (-f notes.md)
 ```
 

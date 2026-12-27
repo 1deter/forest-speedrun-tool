@@ -391,6 +391,7 @@ class Locks(unittest.TestCase):
         spec.loader.exec_module(E)
         journey = type("J", (), {"ID": "smoke", "NAME": "smoke", "SMOKE": True})
         E.load_journeys = lambda: [journey]
+        E.refusal = lambda main: None    # the install and its settings are test_play_round's and test_game_copy's
         E.suite = lambda a, journeys: self.fail("the suite ran while the game was held")
         L.take_lock("game", "forest-tester")
         self.assertEqual(E.main(["--smoke"]), 2)

@@ -15,6 +15,7 @@ import time
 
 ROOT = os.environ.get("FOREST_ROOT", r"C:\Program Files (x86)\Steam\steamapps\common\The Forest")
 WT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(WT, "scripts"))
 spec = importlib.util.spec_from_file_location("lw", WT + r"\scripts\launch-with-args.py")
 lw = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lw)
@@ -24,6 +25,11 @@ target = int(sys.argv[2])
 max_min = float(sys.argv[3]) if len(sys.argv) > 3 else 600
 EV = os.path.join(ROOT, "BepInEx", "config", "GcHammer", "events.txt")
 OUT = os.path.join(os.getcwd(), "rig-%s.jsonl" % label)
+
+from game_root import unfit_settings  # noqa: E402
+why = unfit_settings(ROOT, bridge=False)
+if why:
+    sys.exit("not started: " + why)
 
 
 def crash_dirs():

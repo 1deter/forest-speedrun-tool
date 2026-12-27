@@ -83,8 +83,10 @@ build; the author's install ends each release on the Release asset (step 5).
    version and no exception, F7 on a spot with a start state; its note on
    each released task reads "post-release smoke v0.24.N (Dev build)"):
    ```bash
-   python scripts/e2e.py --smoke --release v0.24.N --by main; python scripts/loop.py lock release release --by main
+   python scripts/e2e.py --main --smoke --release v0.24.N --by main; python scripts/loop.py lock release release --by main
    ```
+   It refuses to start on settings that send or have no test bridge
+   (T-2137): put the test settings in first, the author's back after.
    Afterwards put the Release DLL back (`update_game` again or
    `deploy.ps1 -Release`), so the install is what runners have.
    (`--by` as in step 1: the smoke takes the game lock for its run - a
@@ -103,7 +105,7 @@ build; the author's install ends each release on the Release asset (step 5).
 
 7. **Confirm in game**: a plugin task is `confirmed` by in-game evidence
    from someone other than its maker (router rule 10): the e2e suite
-   (`python scripts/e2e.py --evidence` records its journeys' tasks
+   (`python scripts/e2e.py --evidence`, `--main` too in the main install, records its journeys' tasks
    `--by e2e`) or `forest-tester` on the released tag's Dev build (tag checked out, game closed, `scripts/deploy.ps1`; the shipped DLL itself is step 5a's log check) (`tasks.py evidence T-n
    "..." --by forest-tester`). Something only a tester can check: a
    `needs: tester` task with a `qa` line, then `qa_todo from_tasks`
