@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-355 prefixes from 1945 log calls.
+356 prefixes from 1952 log calls.
 
 ## `ActionRecorder`
 
@@ -1675,6 +1675,7 @@ Written by NatureKeeper.cs; info / warning.
 - warning `NatureKeeper: TreeCutChunk.Fake<..> is not a GameObject; the chunk's look was not set.`
 - warning `NatureKeeper: chopping trees again failed: <ex.Message>`
 - warning `NatureKeeper: keeping a bush failed: <ex.Message>` (x2)
+- warning `NatureKeeper: matching cut saplings' sticks failed: <ex.Message>`
 - warning `NatureKeeper: of <all> bush(es) a restore put back <lost> are gone again, <unseen> near stand with no view (<first>).`
 
 ## `Network`
@@ -1986,7 +1987,7 @@ Written by PickupKeeper.cs; info / warning.
 - warning `PickupKeeper: <Status>` (x2)
 - info `PickupKeeper: <Status>.`
 - info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
-- info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away.`
+- info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away, <away> not at this capture stay away.`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
@@ -2693,14 +2694,26 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
 
+## `Replay stones`
+
+Meaning: the loose stones and sticks near the runner (T-2612): that they go into the run, how many did, and why the recording stopped.
+Written by LooseWatch.cs, RunTimerModule.World.cs; info / warning.
+
+- warning `Replay stones: no more of them are recorded, <..>: <e.Message>`
+- info `Replay stones: the loose stones and sticks near the runner go into the run.`
+- warning `Replay stones: the run holds no more of them, from <..> s on.`
+- info `Replay stones: the run recorded <done.Scene.Loose.Things.Count> loose stone(s) and stick(s).`
+
 ## `Replay things`
 
 Meaning: Which of the game's ways to throw, shoot, drop or tear off a thing the run recorder hears of (once at the start; a name after "not found" is left out of replays), and the first one it failed to follow (T-1195).
 Written by ThrowWatch.cs; info / warning.
 
-- info `Replay things: <Breaks.Count> building(s) broke, <_fell> loose thing(s) fell from them; looking for them took <..> ms at the most in a frame.`
+- info `Replay things: <Breaks.Count> building(s) broke, <_fell> loose thing(s) fell from them; looking for them took <ms> ms at the most in a frame.`
 - info `Replay things: <Status>.`
+- warning `Replay things: getting ready failed, <..>: <e.Message>`
 - warning `Replay things: one could not be followed (the first): <..>: <e.Message>`
+- info `Replay things: ready for a run in <..> ms.`
 
 ## `Replay world`
 

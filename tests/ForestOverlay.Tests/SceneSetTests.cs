@@ -149,6 +149,63 @@ namespace ForestOverlay.Tests
             Assert.True(s.Stands(beside.Id, 41f, 0.5f));
         }
 
+        // T-2613: a fire built where one from before the run broke is another fire, of its own kind or not.
+        [Fact]
+        public void WhatIsBuiltWhereOneBrokeIsNotThatOne()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
+            s.Gone(old, 10f);
+            SceneThing pit = s.Begin("FireRockPit", 19f, true, Vector3.zero, Turn.None), again = s.Begin("Fire", 30f, true, Vector3.zero, Turn.None), off = s.Begin("Fire", 31f, true, new Vector3(3, 0, 0), Turn.None);
+            s.MarkBuilt(pit.Id);
+            s.MarkBuilt(again.Id);
+            s.MarkBuilt(off.Id);
+            Assert.False(s.TookPlace(pit.Id, 0.3f));      // its kind tells them apart
+            Assert.True(s.TookPlace(again.Id, 0.3f));
+            Assert.False(s.TookPlace(off.Id, 0.3f));
+            Assert.False(s.TookPlace(old.Id, 0.3f));
+            Assert.True(s.GoneBefore("Fire", Vector3.zero, 19f, 0.3f));
+            Assert.False(s.GoneBefore("Fire", Vector3.zero, 9f, 0.3f));
+            Assert.False(s.GoneBefore("FireRockPit", Vector3.zero, 19f, 0.3f));
+            Assert.True(s.Stands(old.Id, 32f, 0.5f));     // within 5 cm the run keeps one track for both of a kind, and it goes on
+            Assert.Equal(again.Id, s.ThingAt("Fire", Vector3.zero, 33f, 40f));
+        }
+
+        // The run says of the first only that it was lit, never that it went out as it broke.
+        [Theory]
+        [InlineData(0.03f, true)]     // one track for both
+        [InlineData(0.15f, false)]    // one each: this is the first one's
+        public void TheFirstOnesFlamesDoNotComeBackWithTheSecondFire(float off, bool shared)
+        {
+            SceneSet s = new SceneSet();
+            SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
+            PartTrack flames = new PartTrack(PartTrack.Switch);
+            flames.AddStep(0f, 1);
+            s.Gone(old, 10f);
+            s.MarkBuilt(s.Begin("Fire", 20f, true, new Vector3(off, 0, 0), Turn.None).Id);
+            if (shared) { flames.AddStep(29.9f, 0); flames.AddStep(30f, 1); }
+            float[] at = { 5f, 15f, 25f, 35f };
+            bool[] on = { true, false, false, shared };
+            for (int i = 0; i < at.Length; i++) Assert.Equal(on[i], flames.StepAt(at[i]) > 0 && s.GoesOn(old.Id, at[i], 0.5f, flames.SteppedAt(at[i])));
+        }
+
+        [Fact]
+        public void ARepairIsTheSameBuildingAndSoIsOneALoadBringsBack()
+        {
+            SceneSet s = new SceneSet();
+            SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
+            s.Gone(old, 10f);
+            SceneThing repaired = s.Begin("Fire", 10.2f, true, Vector3.zero, Turn.None);
+            s.MarkBuilt(repaired.Id);
+            Assert.True(s.GoesOn(old.Id, 11f, 0.5f, 3f));
+            Assert.False(s.TookPlace(repaired.Id, 0.3f));
+            Assert.True(s.Stands(old.Id, 11f, 0.5f));
+            s.Gone(repaired, 20f);
+            SceneThing loaded = s.Begin("Fire", 25f, true, Vector3.zero, Turn.None);
+            Assert.False(s.TookPlace(loaded.Id, 0.3f));
+            Assert.True(s.Stands(old.Id, 26f, 0.5f));
+        }
+
         // I-0890: a broken fire stood there again from its break on, not from the load on.
         [Fact]
         public void ABrokenBuildingIsBackWithTheLoadAndNotBefore()
@@ -405,6 +462,27 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, SceneGroup.Known(0, new[] { false, false, true }));
             Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
         }
+
+        // A fire's border is at 10 m: lit from 5 m, its unlit sticks stayed in the replay (T-2611).
+        [Theory]
+        [InlineData(5, true, false)]
+        [InlineData(5, false, true)]
+        [InlineData(3, false, false)]
+        [InlineData(25, true, false)]
+        [InlineData(25, false, true)]
+        public void AMeshWhoseObjectIsOffIsGoneHoweverNearABorderHeStands(double distance, bool gone, bool byDistance)
+        {
+            SceneGroup fire = new SceneGroup { Far = new[] { 10f, 40f } };
+            Assert.Equal(byDistance, SceneGroup.OffByDistance(gone, fire.Sure((float)distance, 6f), 0));
+        }
+
+        // A fire lit from 5 m: the burning wood of its far look comes on out of sight.
+        [Theory]
+        [InlineData(true, true, false, true)]
+        [InlineData(true, false, true, true)]       // it went out again: the unlit sticks are back
+        [InlineData(false, true, false, false)]
+        [InlineData(true, false, false, false)]     // in the run already, or off by itself
+        public void WhatComesInAnotherLevelIsThere(bool on, bool never, bool back, bool there) { Assert.Equal(there, SceneGroup.IsThere(on, never, back)); }
 
         // The game switches a building's looks a moment after the runner has crossed the border.
         [Fact]

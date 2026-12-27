@@ -80,6 +80,8 @@ namespace ForestOverlay.Game
         private float _last, _lookNext;
         private int _lookAt;
 
+        private readonly LooseStage _loose = new LooseStage();   // the stones and sticks on the ground, of the same meshes
+
         public SceneStage(ManualLogSource log) { _log = log; }
 
         // --- the start and the end ----------------------------------------------------------
@@ -162,6 +164,7 @@ namespace ForestOverlay.Game
                 int thing = _set.ThingAt(null, b.P, b.T, SamePlace, b.State == RunBuilding.Built);
                 _covered[i] = Covered(thing);
                 if (_covered[i]) taken.Add(thing);
+                if (thing >= 0 && b.State == RunBuilding.Built) _set.MarkBuilt(thing);
             }
             for (int i = 0; i < _covered.Length; i++)
             {
@@ -173,6 +176,7 @@ namespace ForestOverlay.Game
                     if (_things[k] != null && SceneWatch.IsBlueprint(_things[k].Of.Name) && _things[k].Of.From <= b.T && _things[k].Until > b.T && (_things[k].Of.P - b.P).sqrMagnitude <= AnyKind * AnyKind) _things[k].Until = b.T;
             }
             FindOwn();
+            _loose.Set(_set, _meshes, _worn);
             _last = float.MinValue;
             _log.LogInfo("Replay buildings: " + things + " of the run's " + _things.Length + " building(s) with " + _shown.Length + " mesh(es) made in " +
                          ((Time.realtimeSinceStartup - began) * 1000f).ToString("0") + " ms, " + _own.Count + " that stand here are not drawn meanwhile.");
@@ -319,6 +323,7 @@ namespace ForestOverlay.Game
         /// The watcher's own are drawn again, every copy is gone.
         public void Clear()
         {
+            _loose.Clear();
             foreach (KeyValuePair<MeshFilter, Mesh> one in _was) if (one.Key != null && one.Key.sharedMesh == null) one.Key.sharedMesh = one.Value;
             _was.Clear();
             foreach (KeyValuePair<SkinnedMeshRenderer, Skin> one in _skinWas)
@@ -384,10 +389,22 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        /// It is not the one that stood there as the run began, however alike (SceneSet.TookPlace).
+        public bool TookPlace(int thing, float reach) { return _set != null && thing >= 0 && _set.TookPlace(thing, reach); }
+
+        /// This stands here since before the run, and in the run it was gone by the time that one was built in its place.
+        public bool GoneBefore(GameObject here, RunBuilding built)
+        {
+            return _set != null && _set.GoneBefore(HungState.Name(PropSet.KindOf(here.name)), built.P, built.T, SamePlace);
+        }
+
         public bool Sails(int thing) { return _set != null && thing >= 0 && _set.Sails(thing); }
 
         /// That building stands at t, or one a load brought back does (SceneSet.Stands).
         public bool Stands(int thing, float t, float reach) { return _set == null || thing < 0 || _set.Stands(thing, t, reach); }
+
+        /// See SceneSet.GoesOn.
+        public bool GoesOn(int thing, float t, float reach, float since) { return _set == null || thing < 0 || _set.GoesOn(thing, t, reach, since); }
 
         /// When the last of a building goes that was broken at t (SceneSet.OverAt).
         public float OverAt(int thing, float t) { return _set != null ? _set.OverAt(thing, t) : t + SceneSet.EmptyFor; }
@@ -562,10 +579,11 @@ namespace ForestOverlay.Game
 
         // --- playing -----------------------------------------------------------------------------
 
-        /// `runner`: seen from the runner's own eyes.
-        public void Show(float t, Vector3 eye, bool runner)
+        /// `runner`: seen from the runner's own eyes. `at`: where the runner is.
+        public void Show(float t, Vector3 eye, bool runner, Vector3 at)
         {
             if (_set == null) return;
+            _loose.Show(t, at);
             // One of the watcher's own a moment: something came to it, or was switched on.
             if (_own.Count > 0 && Time.realtimeSinceStartup >= _lookNext)
             {

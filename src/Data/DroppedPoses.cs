@@ -12,7 +12,8 @@ namespace ForestOverlay.Data
     /// optional 4th segment of comma tags (T-0418): `p` (a copy of the item's
     /// own drop prefab, re-made when it is gone), `t<age>` (its despawn timer
     /// ran, `age` game seconds old), `s` (it has one, not running) or `u`
-    /// (not readable at the capture). Unknown tags are ignored. Pure.
+    /// (not readable at the capture). Unknown tags are ignored. Since T-2609 also
+    /// the loose sticks under a cut sapling, no roots: always `u,h`. Pure.
     public static class DroppedPoses
     {
         /// What the capture knew of a copy's despawn timer.
@@ -29,6 +30,7 @@ namespace ForestOverlay.Data
             public int Item;
             public float X, Y, Z, Qx, Qy, Qz, Qw;
             public bool Remake;
+            public bool Hangs;      // `h`: no root, under a cut sapling (T-2609)
             public TimerKind Timer;
             public float Age;
         }
@@ -59,6 +61,7 @@ namespace ForestOverlay.Data
             if (p.Timer == TimerKind.Running) s += (s.Length > 0 ? "," : "") + "t" + F(p.Age);
             else if (p.Timer == TimerKind.Stopped) s += (s.Length > 0 ? "," : "") + "s";
             else if (p.Timer == TimerKind.Unread) s += (s.Length > 0 ? "," : "") + "u";
+            if (p.Hangs) s += (s.Length > 0 ? "," : "") + "h";
             return s;
         }
 
@@ -69,6 +72,7 @@ namespace ForestOverlay.Data
             {
                 string t = tags[i].Trim();
                 if (t == "p") p.Remake = true;
+                else if (t == "h") p.Hangs = true;
                 else if (t == "u") { p.Timer = TimerKind.Unread; p.Age = 0f; }
                 else if (t == "s") { p.Timer = TimerKind.Stopped; p.Age = 0f; }
                 else if (t.Length > 1 && t[0] == 't')

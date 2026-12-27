@@ -38,7 +38,7 @@ namespace ForestOverlay.Modules
             _worldStage = new WorldStage(ctx.Log);
             _burnStage = new BurnStage(ctx.Log, _worldStage);
             _replayBuildingSceneCfg = ctx.Config.Bind("Runs", "ReplayBuildingScene", true,
-                "Replays: WATCH shows the buildings near the runner mesh by mesh as the run drew them. Off = the older way, from models of what was built and used. Needs ReplayWorld.");
+                "Replays: WATCH shows the buildings near the runner mesh by mesh as the run drew them, and the loose stones and sticks on the ground where the run had them. Off = the older way, from models of what was built and used. Needs ReplayWorld.");
             _sceneStage = new SceneStage(ctx.Log);
             _partStage = new PartStage(ctx.Log, _buildings, _sceneStage);
             _buildings.Covered = _sceneStage.Covers;
@@ -95,8 +95,9 @@ namespace ForestOverlay.Modules
                 _worldStage.Show(t, eye);
                 _burnStage.Show(t, eye);
                 _partStage.Show(t, eye);
-                _sceneStage.Show(t, eye, _camOn && _camView == ReplayView.FirstPerson);
-                _bushes.Show(src.Samples, t, ReplayCamera.PositionAt(src.Samples, t));
+                UnityEngine.Vector3 runner = ReplayCamera.PositionAt(src.Samples, t);
+                _sceneStage.Show(t, eye, _camOn && _camView == ReplayView.FirstPerson, runner);
+                _bushes.Show(src.Samples, t, runner);
                 _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
             }
             catch (System.Exception e) { WorldFailed(e); }

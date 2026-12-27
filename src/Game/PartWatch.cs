@@ -524,7 +524,7 @@ namespace ForestOverlay.Game
                 if (look != null) s.Key = PartTable.Key(member, look, n);
             }
             Vector3 p = at.P;
-            PartTrack found = set.Find(sort, f.Kind.Owner, s.Key, p);
+            PartTrack found = set.Find(sort, f.Kind.Owner, s.Key, f.Kind.Built ? f.Path : null, p);
             s.Track = found ?? set.Begin(s.LastT, sort, f.Kind.Owner, s.Key, f.Kind.OnPlayer && own ? TransformPath.Of(s.At) : f.Path, p, Of(at.R));
             if (s.Track == null) s.Done = true;
             return s.Track;
@@ -671,7 +671,7 @@ namespace ForestOverlay.Game
                 // Met before in this run, perhaps as another object (a load): what it held then is
                 // what the run knows, and what grew or went since comes in now.
                 s.Met = true;
-                if (s.Track == null && (s.Track = set.Find(s.Sort, f.Kind.Owner, s.Key, s.P)) != null)
+                if (s.Track == null && (s.Track = set.Find(s.Sort, f.Kind.Owner, s.Key, f.Kind.Built ? f.Path : null, s.P)) != null)
                 {
                     Turn r = s.Track.R;
                     s.P = s.Track.P;

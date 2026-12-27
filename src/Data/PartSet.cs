@@ -179,6 +179,14 @@ namespace ForestOverlay.Data
             return i >= 0 ? (int)Math.Round(Steps[i].V) : 0;
         }
 
+        /// When it last changed before t.
+        public float SteppedAt(float t)
+        {
+            int i = Steps.Count - 1;
+            while (i > 0 && Steps[i].T > t) i--;
+            return i >= 0 ? Steps[i].T : From;
+        }
+
         /// For how long it has been on at `t`, 0 = it is off. On at the first step already: since before it was followed.
         public float OnFor(float t)
         {
@@ -230,15 +238,31 @@ namespace ForestOverlay.Data
             return n;
         }
 
-        /// The same part, met again in this run; null when it is new.
-        public PartTrack Find(string sort, string owner, string key, Vector3 p)
+        /// The same part, met again in this run; null when it is new. `path`: of a building's script, null when it is none:
+        /// another kind of building in the same place is another one.
+        public PartTrack Find(string sort, string owner, string key, string path, Vector3 p)
         {
             for (int i = Parts.Count - 1; i >= 0; i--)
             {
                 PartTrack n = Parts[i];
-                if (n.Sort == sort && sort != PartTrack.Piece && n.Until == float.MaxValue && n.Key == key && n.Owner == owner && (n.P - p).sqrMagnitude < 0.0025f) return n;
+                if (n.Sort == sort && sort != PartTrack.Piece && n.Until == float.MaxValue && n.Key == key && n.Owner == owner && (n.P - p).sqrMagnitude < 0.0025f && (path == null || n.Path == path || SameKind(Plain(n.Path), Plain(path)))) return n;
             }
             return null;
+        }
+
+        // "Fire(Clone)/Lit" -> "Fire/Lit"
+        public static string Plain(string path)
+        {
+            string[] p = path.Split('/');
+            for (int i = 0; i < p.Length; i++) p[i] = PropSet.KindOf(p[i]);
+            return string.Join("/", p);
+        }
+
+        /// Two plain paths of a building's script: of the same kind of building? Its own name does not say, every built fire's
+        /// is on a "Trigger". What carries one of them, a raft, is no matter.
+        public static bool SameKind(string a, string b)
+        {
+            return a == b || a.EndsWith("/" + b, StringComparison.Ordinal) || b.EndsWith("/" + a, StringComparison.Ordinal);
         }
 
         public void End()

@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.521 - 2026-12-27
+
+- Fixed: After you cut a sapling at a spot, every RESTART puts its loose sticks back where they lay in the start, also after a new game start. Capture an older start anew for this.
+- Fixed: Replays: a fire lit in the run no longer shows its unlit sticks among the burning ones. New runs only.
+- Fixed: Replays: a fire lit where another one broke earlier in the run has its flames. New runs only.
+- Fixed: Replays: the loose stones and sticks on the ground are the run's, not yours. Yours are back when you leave. New runs only; a run's file grows by about a tenth.
+- Changed: What recording a run's first broken building needs is made ready before the run, so that it should cost less time in the run.
+
 ## v0.24.520 - 2026-12-26
 
 - Fixed: A RESTART in a cave: the cannibals stay where they were in the start. Some used to end up on the land above the cave. The same after you leave a replay.

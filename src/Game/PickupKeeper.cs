@@ -41,6 +41,7 @@ namespace ForestOverlay.Game
             public string Key;
             public int At;              // Now() when it was taken
             public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
+            public bool AtCapture;      // the capture being restored has this very one (MirrorRoots)
         }
 
         // A pickup a restore put back, and when it was gone: a capture made
@@ -114,10 +115,19 @@ namespace ForestOverlay.Game
         internal const string DestroyMe = "destroyMe";
 
         // T-2606: the timers of loose pickups that hang under something (a cut
-        // sapling's sticks). MirrorRoots knows only what lies at the scene's root,
-        // so these are kept hidden when their timer would destroy them.
+        // sapling's sticks). What lies at the scene's root MirrorRoots makes again;
+        // these are kept hidden when their timer would destroy them.
         private static readonly List<MonoBehaviour> HungTimers = new List<MonoBehaviour>();
         private static Type _pickUpType;
+        // T-2609: the capture being restored, its sticks under cut saplings: those that are nowhere
+        // any more (all, for a capture from another world), all of their places, the ones there by their
+        // own ids, and the cut models this restore made (SettleSticks).
+        private static readonly Dictionary<int, DroppedPoses.Pose> GoneSticks = new Dictionary<int, DroppedPoses.Pose>();
+        private static readonly List<Vector3> StickPlaces = new List<Vector3>();
+        private static readonly HashSet<int> OwnSticks = new HashSet<int>();
+        private static readonly List<GameObject> NewCuts = new List<GameObject>();
+        private static bool _ownWorld;
+        private const float SticksNear = 10f;   // of the cut, pushed ones too
         private static int _clearedAway;        // of those the last Restore put back, by the timer
 
         // T-0418: copies a restore made again, by their own instance id ->
@@ -242,6 +252,7 @@ namespace ForestOverlay.Game
             TimerStarts.Clear();
             HungTimers.Clear();
             RemadeFrom.Clear();
+            ForgetSticks();
             TimerCopies.Clear();
             TimerPoses.Clear();
             TimerReshown.Clear();
@@ -455,23 +466,13 @@ namespace ForestOverlay.Game
             {
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); continue; }   // scene changed
-                if (present != null && !present.Contains(t.Key)) continue;
+                // A capture lists by place; one that was pushed since, or lies a hair off, is known by its own id.
+                if (present != null && !t.AtCapture && !present.Contains(t.Key) && !(t.ByTimer && PickupMatch.ListedBeside(present, t.Key))) continue;
 
                 try
                 {
-                    if (_used != null) _used.SetValue(t.Pickup, false, null);
-                    _disable.SetValue(t.Pickup, false);
-                    t.Target.SetActive(true);
+                    ShowAgain(t, now);
                     restored++;
-                    if (t.ByTimer) _clearedAway++;
-                    PutBackPickup b;
-                    int id = t.Pickup.GetInstanceID();
-                    if (!PutBacks.TryGetValue(id, out b)) PutBacks[id] = b = new PutBackPickup { Gone = new TakenSpans() };
-                    b.Pickup = t.Pickup;
-                    b.Target = t.Target;
-                    b.Key = t.Key;
-                    b.Position = t.Target.transform.position;
-                    if (t.At >= 0) b.Gone.Add(t.At, now);
                 }
                 catch (Exception ex)
                 {
@@ -481,6 +482,22 @@ namespace ForestOverlay.Game
             }
             TakeAgain(present, _captureMark);
             return restored;
+        }
+
+        private static void ShowAgain(Taken t, int now)
+        {
+            if (_used != null) _used.SetValue(t.Pickup, false, null);
+            _disable.SetValue(t.Pickup, false);
+            t.Target.SetActive(true);
+            if (t.ByTimer) _clearedAway++;
+            PutBackPickup b;
+            int id = t.Pickup.GetInstanceID();
+            if (!PutBacks.TryGetValue(id, out b)) PutBacks[id] = b = new PutBackPickup { Gone = new TakenSpans() };
+            b.Pickup = t.Pickup;
+            b.Target = t.Target;
+            b.Key = t.Key;
+            b.Position = t.Target.transform.position;
+            if (t.At >= 0) b.Gone.Add(t.At, now);
         }
 
         /// Every loaded world pickup without an identifier, keyed for a
@@ -839,7 +856,7 @@ namespace ForestOverlay.Game
                 if (pickup == null) return true;
                 if (StandStill.PutOff(__instance, DestroyMe, DespawnTimer.Interval)) return false;
                 GameObject target = __instance.gameObject;
-                if (!Armed || target.transform.parent == null || !target.activeInHierarchy || HasIdentifier(target)) return true;
+                if (!Armed || target.transform.parent == null || !target.activeSelf || HasIdentifier(target)) return true;
                 Transform player = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Transform") as Transform;
                 if (player == null || !DespawnTimer.Goes((player.position - target.transform.position).magnitude, reach)) return true;
                 Taken t = new Taken();
@@ -893,7 +910,9 @@ namespace ForestOverlay.Game
                 }
                 catch (Exception) { }
             }
-            if (n > 0) _log.LogInfo("PickupKeeper: " + n + " stick(s) of cut saplings and the like lie for a minute again, " + _clearedAway + " of them put back after the game had cleared them away.");
+            int away = 0;
+            for (int i = 0; i < TakenList.Count; i++) if (TakenList[i].ByTimer) away++;
+            if (n + away > 0) _log.LogInfo("PickupKeeper: " + n + " stick(s) of cut saplings and the like lie for a minute again, " + _clearedAway + " of them put back after the game had cleared them away, " + away + " not at this capture stay away.");
             _clearedAway = 0;
         }
 
@@ -1011,7 +1030,9 @@ namespace ForestOverlay.Game
         {
             int n = 0;
             RestoredMark = apply ? _captureMark : -1;
+            if (!apply) ForgetSticks();
             _captureMark = -1;
+            for (int i = 0; i < TakenList.Count; i++) TakenList[i].AtCapture = false;   // of that restore alone
             try
             {
                 if (!apply || _destroyAfterType == null || _destroyTime == null || _destroyDistance == null || _useUnscaled == null) return 0;
@@ -1102,6 +1123,7 @@ namespace ForestOverlay.Game
                         list.Add(new KeyValuePair<int, DroppedPoses.Pose>(rid, p));
                     }
                 }
+                AddHung(list);
                 return DroppedPoses.Format(list);
             }
             catch (Exception ex)
@@ -1110,6 +1132,158 @@ namespace ForestOverlay.Game
                 return "";
             }
         }
+
+        // A cut sapling's sticks lie at no root; known by their ids all the same, as somebody walks
+        // into them or their timer hides them after the capture (I-1277). A pool's own (greebles) not:
+        // the pool uses the same object again elsewhere. Their age is not kept (RenewHung).
+        private static void AddHung(List<KeyValuePair<int, DroppedPoses.Pose>> list)
+        {
+            for (int i = 0; i < HungTimers.Count; i++)
+            {
+                MonoBehaviour mb = HungTimers[i];
+                if (mb == null || !Hung(mb.gameObject) || !mb.gameObject.activeInHierarchy) continue;
+                Component pickup = LoosePickup(mb);
+                if (pickup == null || HasIdentifier(mb.gameObject)) continue;
+                DroppedPoses.Pose p = new DroppedPoses.Pose();
+                try { p.Item = (int)_itemId.GetValue(pickup); } catch (Exception) { }
+                Vector3 pos = mb.transform.position;
+                Quaternion q = mb.transform.rotation;
+                p.X = pos.x; p.Y = pos.y; p.Z = pos.z;
+                p.Qx = q.x; p.Qy = q.y; p.Qz = q.z; p.Qw = q.w;
+                p.Timer = DroppedPoses.TimerKind.Unread;
+                p.Hangs = true;
+                list.Add(new KeyValuePair<int, DroppedPoses.Pose>(CapturedId(mb.gameObject), p));
+            }
+        }
+
+        /// A restore cut a sapling again; its new cut model drops new sticks (SettleSticks).
+        public static void NewCut(GameObject cut) { if (cut != null && StickPlaces.Count > 0) NewCuts.Add(cut); }
+
+        private struct Loose
+        {
+            public Component Pickup;
+            public GameObject Stick;
+            public Taken Hidden;    // null: it lies there
+            public bool New;        // of a cut this restore made
+        }
+
+        /// Once a restore has its saplings standing or cut. A captured stick is nowhere any more when an earlier
+        /// capture, with the sapling standing, was restored since; and in a capture from another world (the game
+        /// started again, a Full load) no id tells. So whatever lies or is kept hidden there and is not the
+        /// capture's own takes those places, nearest first, one that lies there before a hidden one, and in the same
+        /// world stands for the captured one from then on. What is left over there goes: hidden, as another capture
+        /// may have it; a new cut's destroyed. Returns how many new cuts were settled. A capture
+        /// that lists no such sticks (one from before T-2609 too) says nothing: SavestateModule removes by its list.
+        public static int SettleSticks()
+        {
+            if (StickPlaces.Count == 0) { ForgetSticks(); return 0; }
+            List<Loose> all = new List<Loose>();
+            int settled = 0;
+            for (int i = 0; i < NewCuts.Count; i++)
+            {
+                if (!NearSticks(NewCuts[i].transform.position)) continue;
+                settled++;
+                Component[] timers = NewCuts[i].GetComponentsInChildren(_destroyAfterType, true);
+                for (int k = 0; k < timers.Length; k++) AddLoose(all, timers[k] as MonoBehaviour, true);
+            }
+            for (int i = 0; i < HungTimers.Count; i++)
+                if (HungTimers[i] != null && !OwnSticks.Contains(HungTimers[i].gameObject.GetInstanceID())) AddLoose(all, HungTimers[i], false);
+
+            List<PickupMatch.Entry> gone = new List<PickupMatch.Entry>(), have = new List<PickupMatch.Entry>();
+            List<int> ids = new List<int>();
+            List<bool> last = new List<bool>();
+            foreach (KeyValuePair<int, DroppedPoses.Pose> kv in GoneSticks)
+            {
+                PickupMatch.Entry e;
+                e.Id = kv.Value.Item;
+                e.Position = new Vector3(kv.Value.X, kv.Value.Y, kv.Value.Z);
+                gone.Add(e);
+                ids.Add(kv.Key);
+            }
+            for (int i = 0; i < all.Count; i++)
+            {
+                PickupMatch.Entry e;
+                e.Id = 0;
+                try { e.Id = (int)_itemId.GetValue(all[i].Pickup); } catch (Exception) { }
+                e.Position = all[i].Stick.transform.position;
+                have.Add(e);
+                last.Add(all[i].Hidden != null);
+            }
+            int[] place = PickupMatch.TakePlaces(gone, have, last, SticksNear);
+            int now = all.Count > 0 ? Now() : -1;
+            for (int i = 0; i < all.Count; i++)
+            {
+                Loose l = all[i];
+                if (place[i] < 0)
+                {
+                    if (l.Hidden != null) continue;
+                    if (l.New) { UnityEngine.Object.Destroy(l.Stick); continue; }
+                    if (!NearSticks(l.Stick.transform.position)) continue;
+                    Taken t = new Taken();
+                    t.Pickup = l.Pickup;
+                    t.Target = l.Stick;
+                    t.Key = KeyFor(l.Pickup, l.Stick);
+                    t.At = now;
+                    l.Stick.SetActive(false);
+                    TakenList.Add(t);
+                    continue;
+                }
+                PutBack(l.Stick.transform, GoneSticks[ids[place[i]]]);
+                if (l.Hidden != null)
+                {
+                    l.Hidden.Key = KeyFor(l.Pickup, l.Stick);
+                    ShowAgain(l.Hidden, now);
+                    TakenList.Remove(l.Hidden);
+                }
+                if (!_ownWorld) continue;
+                Remade rm = new Remade();
+                rm.Copy = l.Stick;
+                rm.CapturedId = ids[place[i]];
+                RemadeFrom[l.Stick.GetInstanceID()] = rm;
+            }
+            ForgetSticks();
+            return settled;
+        }
+
+        private static void AddLoose(List<Loose> all, MonoBehaviour timer, bool isNew)
+        {
+            if (timer == null || !Hung(timer.gameObject) || HasIdentifier(timer.gameObject)) return;
+            Loose l = new Loose();
+            l.Pickup = LoosePickup(timer);
+            l.Stick = timer.gameObject;
+            l.New = isNew;
+            if (l.Pickup == null) return;
+            for (int i = 0; i < TakenList.Count && l.Hidden == null; i++) if (ReferenceEquals(TakenList[i].Target, l.Stick)) l.Hidden = TakenList[i];
+            if (l.Hidden == null && !l.Stick.activeSelf) return;
+            all.Add(l);
+        }
+
+        private static bool NearSticks(Vector3 at)
+        {
+            for (int i = 0; i < StickPlaces.Count; i++)
+            {
+                Vector3 off = StickPlaces[i] - at;
+                if (off.x * off.x + off.z * off.z <= SticksNear * SticksNear) return true;
+            }
+            return false;
+        }
+
+        /// That restore is over.
+        public static void ForgetSticks()
+        {
+            GoneSticks.Clear();
+            StickPlaces.Clear();
+            OwnSticks.Clear();
+            NewCuts.Clear();
+        }
+
+        private static bool IsTaken(GameObject g)
+        {
+            for (int i = 0; i < TakenList.Count; i++) if (ReferenceEquals(TakenList[i].Target, g)) return true;
+            return false;
+        }
+
+        private static bool Hung(GameObject g) { return g.transform.parent != null && g.transform.root.name != "Pooling"; }
 
         private static bool PutBack(Transform t, DroppedPoses.Pose p)
         {
@@ -1170,6 +1344,7 @@ namespace ForestOverlay.Game
             TimerPoses.Clear();
             TimerReshown.Clear();
             TimerSeen.Clear();
+            ForgetSticks();
             if (_destroyTarget == null || _itemId == null || _uniqueIdType == null) return res;
             Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
             if (pickUp == null) return res;
@@ -1178,6 +1353,15 @@ namespace ForestOverlay.Game
             Dictionary<int, DroppedPoses.Pose> poses = null;
             if (threshold < 0 && threshold != SpawnMark.Unknown && !string.IsNullOrEmpty(dropped)) poses = DroppedPoses.Parse(dropped);
             if (poses != null && poses.Count == 0) poses = null;
+            _ownWorld = poses != null;
+            Dictionary<int, DroppedPoses.Pose> listed = poses ?? (threshold == SpawnMark.Unknown ? null : DroppedPoses.Parse(dropped));
+            if (listed != null)
+                foreach (KeyValuePair<int, DroppedPoses.Pose> kv in listed)
+                {
+                    if (!kv.Value.Hangs) continue;
+                    GoneSticks[kv.Key] = kv.Value;
+                    StickPlaces.Add(new Vector3(kv.Value.X, kv.Value.Y, kv.Value.Z));
+                }
 
             // Copies made again that are gone since (a Full load, a despawn).
             if (RemadeFrom.Count > 0)
@@ -1202,7 +1386,7 @@ namespace ForestOverlay.Game
                 for (int t = 0; t < TakenList.Count; t++)
                 {
                     Taken tk = TakenList[t];
-                    if (tk.Target == null || tk.Pickup == null || tk.Target.transform.parent != null) continue;
+                    if (tk.Target == null || tk.Pickup == null || (tk.Target.transform.parent != null && !Hung(tk.Target))) continue;
                     DroppedPoses.Pose p;
                     int cid;
                     if (!PoseOf(poses, tk.Target, out p, out cid)) continue;
@@ -1210,8 +1394,21 @@ namespace ForestOverlay.Game
                     {
                         if (PutBack(tk.Target.transform, p)) res.Moved++;
                         tk.Key = KeyFor(tk.Pickup, tk.Target);
+                        tk.AtCapture = true;
                     }
                     catch (Exception) { }
+                }
+                // The ones under a cut sapling that still lie there, pushed since.
+                for (int i = 0; i < HungTimers.Count; i++)
+                {
+                    DroppedPoses.Pose p;
+                    int cid;
+                    MonoBehaviour mb = HungTimers[i];
+                    if (mb == null || !Hung(mb.gameObject) || !PoseOf(poses, mb.gameObject, out p, out cid)) continue;
+                    if (!mb.gameObject.activeSelf && !IsTaken(mb.gameObject)) continue;
+                    if (!GoneSticks.Remove(cid)) continue;   // another one stands for it already
+                    OwnSticks.Add(mb.gameObject.GetInstanceID());
+                    if (mb.gameObject.activeSelf && PutBack(mb.transform, p)) res.Moved++;
                 }
             }
 

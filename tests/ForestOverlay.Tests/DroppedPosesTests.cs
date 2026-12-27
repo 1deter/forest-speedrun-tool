@@ -46,6 +46,20 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ASticksHangsTagSurvivesARoundTrip()
+        {
+            DroppedPoses.Pose p = P(57, 10f);
+            p.Timer = DroppedPoses.TimerKind.Unread;
+            p.Hangs = true;
+            string line = DroppedPoses.Format(new List<KeyValuePair<int, DroppedPoses.Pose>> { new KeyValuePair<int, DroppedPoses.Pose>(-9, p) });
+            Assert.EndsWith("@u,h", line);
+            var back = DroppedPoses.Parse(line);
+            Assert.True(back[-9].Hangs);
+            Assert.Equal(DroppedPoses.TimerKind.Unread, back[-9].Timer);
+            Assert.Empty(DroppedPoses.ToRemake(back, null));
+        }
+
+        [Fact]
         public void DiffersAtThresholds()
         {
             DroppedPoses.Pose p = P(1, 10f);

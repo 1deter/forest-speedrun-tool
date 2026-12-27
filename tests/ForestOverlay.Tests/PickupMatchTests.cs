@@ -138,6 +138,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void SticksTakeTheNearestPlacesHiddenOnesLast()
+        {
+            List<PickupMatch.Entry> gone = Keys("57@10,75,0", "57@12,75,0");
+            Assert.Equal(new[] { 1, 0 }, PickupMatch.TakePlaces(gone, Keys("57@12.5,78,0", "57@13,78,0"), new[] { false, false }, 10f));
+            Assert.Equal(new[] { -1, 0, 1 }, PickupMatch.TakePlaces(gone, Keys("57@12,75,0", "57@10,75,0", "57@18,75,0"), new[] { true, false, false }, 10f));
+            Assert.Equal(new[] { 0, 1 }, PickupMatch.TakePlaces(gone, Keys("57@10,75,0", "57@12,75,0"), new[] { true, false }, 10f));
+            Assert.Equal(new[] { -1, -1 }, PickupMatch.TakePlaces(gone, Keys("53@10,75,0", "57@30,75,0"), new[] { false, false }, 10f));
+        }
+
+        [Fact]
+        public void AStickThatSettledByAHairIsStillListed()
+        {
+            string[] list = { "57@450.2,75.0,-0.1" };
+            Assert.True(PickupMatch.ListedBeside(list, SavestateFile.PickupKey(57, 450.251f, 74.949f, -0.04f)));
+            Assert.True(PickupMatch.ListedBeside(list, "57@450.2,75.0,-0.1"));
+            Assert.False(PickupMatch.ListedBeside(list, "57@450.4,75.0,-0.1"));
+            Assert.False(PickupMatch.ListedBeside(list, "53@450.2,75.0,-0.1"));
+            Assert.False(PickupMatch.ListedBeside(list, "junk"));
+        }
+
+        [Fact]
         public void ALayerRockCannotStealAZoneRocksEntry()
         {
             // T-0532: the capture has one Rock at 100 m; live has a layer Rock

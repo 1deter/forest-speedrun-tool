@@ -359,10 +359,11 @@ def drag(r):
         if not tracks:
             return r.stop("the slider of %s was not found on the page" % label)
         x, y, w, h = max(tracks, key=lambda t: t[2])
-        hold = threading.Thread(target=lambda: r.real("click", 0, int(x + w * 0.3), int(y + h / 2), "left", 5))
+        hold = threading.Thread(target=lambda: r.real("click", 0, int(x + w * 0.3), int(y + h / 2), "left", 8))
         hold.start()
         r.g.run("wait 1")
         first = read()
+        r.shot(name + "-pressed")     # the value the drag begins at, not the page's own before it
         r.real("move", 0, 8, int(w * 0.06), 0, 0.05)
         r.g.run("wait 0.5")
         then = read()
@@ -372,7 +373,7 @@ def drag(r):
         if up:
             r.stop("the button was up before the picture was taken")
         r.read("%s dragged right, the button still down: its value before, now" % label, "higher now", [first, then], lambda v: v[1] > v[0])
-        r.look("%s: the PREVIEW before, and with the button still down: it follows" % label, name + "-before", name + "-held", crop=(0.55, 0.1, 1, 0.95))
+        r.look("%s: the PREVIEW as the drag begins, and further right with the button still down: it follows" % label, name + "-pressed", name + "-held", crop=(0.55, 0.1, 1, 0.95))
 
 
 LEFT = {"T-0763": "WORLD beside its mock (round 53)", "T-0824": "the trigger samples: WORLD has no PREVIEW since the filter moved out (author, 2026-12-22), close it as gone"}
