@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-359 prefixes from 1960 log calls.
+360 prefixes from 1963 log calls.
 
 ## `ActionRecorder`
 
@@ -560,6 +560,15 @@ Meaning: Pinning (P on a picked attempt) could not be saved.
 Written by AttemptStore.cs; warning.
 
 - warning `Could not write the pinned attempts of <anchorLabel>: <ex.Message>`
+
+## `CrateKeeper`
+
+Meaning: A crate broken since a capture cannot be put back by a Quick load (T-2620): the game's members were not found, or the copy of one failed as it broke.
+Written by CrateKeeper.cs; warning.
+
+- warning `CrateKeeper: BreakCrate's members not found; a broken crate stays broken after a Quick load.`
+- warning `CrateKeeper: a broken crate stays broken after a Quick load, <..>: <e.Message>`
+- warning `CrateKeeper: a crate that broke was not kept, <..>: <e.Message>`
 
 ## `Cursor`
 

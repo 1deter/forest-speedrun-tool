@@ -92,8 +92,9 @@ namespace ForestOverlay.Game
             return c != null ? c.gameObject : o as GameObject;
         }
 
-        // Once, at the first replay.
-        private void Install()
+        /// Once, as the game starts and not in the first replay's long frame: its "dial and sky" took 29 to 32 ms that later ones had not
+        /// (PC, 2026-12-27), likely this (T-2619). Until a replay is on the hooks only look at _on.
+        public void Install()
         {
             if (_harmony != null) return;
             _harmony = new Harmony(OverlayPlugin.PluginGuid + ".nightswap");

@@ -13,6 +13,7 @@ ALL = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ALL)
 probe, said = ALL.probe, ALL.said
 CLEAN = "e2e-clean"
+COMPARED = "ForestOverlay_ReplayBuildings"    # in the live world the compared run's buildings, as blueprints: no part of the run that is recorded (round 37 played twice, 2026-12-27)
 LIVES = re.compile(r"mutant|animal|deer|rabbit|lizard|raccoon|boar|squirrel|turtle|tortoise|goose|bird|seagull|fish|butterfly|leaf|leaves|Go\(Clone\)|^lb_|^Feather|^Pooling$", re.I)
 MADE = re.compile(r"[Bb]uilt|^Ghost_|Trap_|HouseBoat|EffigyHead|ForestOverlay")     # LeafHutBuilt, Ghost_RabbitTrap: a building for all its name
 WRONG = ("missing", "too much", "moved", "turned", "size")
@@ -181,7 +182,7 @@ def listed(r, name, x, z, radius):
     r.g.run(probe("Drawn", x, z, radius, to))
     if not to.exists():
         return None
-    return [t for t in ALL.things(to.read_text(encoding="utf-8")) if still(t)]
+    return [t for t in ALL.things(to.read_text(encoding="utf-8")) if still(t) and not (t.root == COMPARED and name.startswith(("run-", "plot-")))]
 
 
 def drawn(r, name, x, z, radius):
@@ -203,7 +204,7 @@ def seen(name, x, z, radius=7, picture=True):
 def of_run(r, name):
     """The run's list of that moment; None when there is none."""
     file = r.folder / ("run-%s.txt" % name)
-    return [t for t in ALL.things(file.read_text(encoding="utf-8")) if still(t)] or None if file.exists() else None
+    return [t for t in ALL.things(file.read_text(encoding="utf-8")) if still(t) and t.root != COMPARED] or None if file.exists() else None
 
 
 def did(r, one, two, what):

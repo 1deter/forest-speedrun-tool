@@ -480,6 +480,27 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// The birds' controller and the flocks', without a search but the one a level: for a replay's copies (T-2619).
+        public void AirControllers(out object birds, out UnityEngine.Object[] geese)
+        {
+            if (!_bound) Bind();
+            BindAir();
+            object t = _tracker != null ? _tracker() : null;
+            birds = (t as UnityEngine.Object) != null && _birdCtrl != null ? _birdCtrl(t) : null;
+            geese = null;
+            if (_gooseCtrlType == null) return;
+            HookScenes();
+            FindGeese();
+            geese = _gooseCtrls;
+        }
+
+        private void HookScenes()
+        {
+            if (_sceneHooked) return;
+            _sceneHooked = true;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
         private void FindGeese()
         {
             int scenes = _levelLoads;
@@ -533,11 +554,7 @@ namespace ForestOverlay.Game
             try
             {
                 if (_geese == null) return;
-                if (!_sceneHooked)
-                {
-                    _sceneHooked = true;
-                    UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
-                }
+                HookScenes();
                 FindGeese();
                 for (int i = 0; i < _gooseCtrls.Length; i++)
                 {
@@ -601,11 +618,7 @@ namespace ForestOverlay.Game
                     // nothing (gotcha 11): once, and again only after a whole level loaded
                     // (counted by the scene event, so also between runs, when this reader
                     // is not asked), never on a timer. None found = no geese until then.
-                    if (!_sceneHooked)
-                    {
-                        _sceneHooked = true;
-                        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
-                    }
+                    HookScenes();
                     FindGeese();
                     for (int i = 0; i < _gooseCtrls.Length; i++)
                         if (_gooseCtrls[i] != null) cands = Candidates(_geese(_gooseCtrls[i]) as IList, player, inSq, cands);

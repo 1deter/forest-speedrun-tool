@@ -77,7 +77,10 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   cave stalagmites are put back as captured (`broken` header,
   `Game/BreakableKeeper`, T-0273; game-notes *Breakable stalagmites*):
   broken since -> whole, broken at capture -> broken again (in place and
-  after a Full load), a later break's debris removed. **Enemies**:
+  after a Full load), a later break's debris removed. A scene's crates (the
+  same script, not in the save) broken since come back from a copy each, as
+  the panels do (`Game/CrateKeeper`, T-2620; not yet seen in game), in the
+  same start of the game; a Full load has them whole. **Enemies**:
   capture writes `families` / `enemies`; after a Quick load on the
   surface and after a Full load, `EnemyKeeper.Rebuild` runs the game's
   `startSetupFamilies`, builds each captured family and places every
