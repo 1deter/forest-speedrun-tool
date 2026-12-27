@@ -17,6 +17,8 @@ Played on 27 December, 20 closed, but for this, which comes before session 2:
 2. `15 --alone --only 1m` (new, never played). T-0821 T-0884 T-0898 T-0936 T-1410.
 3. `16 --alone --only 2m` (new, never played). T-0828 T-0925.
 
+4. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it (the task is on another branch as this is written).
+
 A stop in 1m or 2m may be the script's. Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985. T-0307 (an import page that is gone from the tool) waits to be closed as gone.
 
 ## Session 2: menus, then round 22

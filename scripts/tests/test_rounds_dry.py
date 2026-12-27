@@ -340,6 +340,17 @@ class Dry(unittest.TestCase):
             r.said.return_value = line + "\n"
             self.assertEqual(m.spikes(r), want)
 
+    def test_what_an_open_list_cuts(self):
+        """Round 41, 1m (T-2635): a row of the page is under the list's black whole or not at all."""
+        m, F = P.find_round(41), P.load_file(P.ROUNDS / "pages.py", "pages_for_lists").M.Frame
+        line = lambda kind, x, y, w, h, rgb, text="": "\t".join(map(str, [kind] + [x, y, w, h] * 2 + [0, 0, 1920, 1080, 16, "--l", *rgb, 1, text]))
+        rows = [line("text", 500, 200 + 50 * i, 90, 20, (255, 255, 255), t) for i, t in enumerate(("1920X1080", "WINDOWED", "OFF", "60", "ON"))]
+        frame = lambda *more: F("\n".join(["screen\t1920\t1080\tclip", *rows, *more, ""]))
+        for bottom, want in ((330, (["WINDOWED", "OFF"], [])), (360, (["WINDOWED", "OFF"], ["60"])), (380, (["WINDOWED", "OFF", "60"], []))):
+            self.assertEqual(m.under(frame(), frame(line("fill", 480, 240, 300, bottom - 240, (7.9, 7.9, 7.9))), "1920X1080"), want)
+        self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
+        self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
+
     def test_what_a_page_has_by_design(self):
         """pages.judge drops the entries named as `fine` and no other."""
         spec = importlib.util.spec_from_file_location("pages_alone", str(E.ROOT / "tests" / "rounds" / "pages.py"))
