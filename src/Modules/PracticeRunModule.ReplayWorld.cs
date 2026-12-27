@@ -423,6 +423,7 @@ namespace ForestOverlay.Modules
             _watchPending = false;
             if (error == SavestateModule.GameLeft)
             {
+                _hudNext.Clear();
                 _placeKept = false;
                 Ctx.Log.LogInfo("Replay camera: not started - " + error + ".");
                 return;
@@ -430,6 +431,7 @@ namespace ForestOverlay.Modules
             if (PlayerRef.AtTitleScreen)
             {
                 // The load from the title did not happen: never a camera over the title's scene.
+                _hudNext.Clear();
                 _placeKept = false;
                 Ctx.Log.LogWarning("Replay camera: not started - still at the title screen (" + (error ?? "no load") + ").");
                 CamRefused("Load a game first.", "load a game first");

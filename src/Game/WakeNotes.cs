@@ -34,8 +34,23 @@ namespace ForestOverlay.Game
         private static readonly Predicate<MonoBehaviour> Gone = delegate(MonoBehaviour one) { return one == null; };
         private static Harmony _harmony;
 
-        /// Once, before a world is loaded. `enabled`: of these OnEnable will do where there is no Awake.
-        public static void Install(string harmonyId, List<Type> types, List<Type> enabled, ManualLogSource log)
+        /// All that a WATCH and a restore ask the world for. Once, before a world is loaded.
+        public static void Install(string harmonyId, ManualLogSource log)
+        {
+            List<Type> types = new List<Type>(), enabled = new List<Type>();
+            List<PartKind> kinds = PartTable.All();
+            for (int i = 0; i < kinds.Count; i++) if (!types.Contains(kinds[i].Type)) types.Add(kinds[i].Type);
+            foreach (string name in new[] { "GreebleZone", "GreebleZonesManager", "TheForest.Items.World.PickUp", WorldWatch.ClothingType, "LOD_Base", "animalHealth", "lb_BirdController", "gooseController", "TheForest.UI.VirtualCursor" })
+            {
+                Type t = PartTable.FindType(name);
+                if (t != null && !types.Contains(t)) types.Add(t);
+                if (t != null && name == "GreebleZone") enabled.Add(t);   // its OnEnable sets up its data (IL, game-notes *Greebles*)
+            }
+            Install(harmonyId, types, enabled, log);
+        }
+
+        /// `enabled`: of these OnEnable will do where there is no Awake.
+        private static void Install(string harmonyId, List<Type> types, List<Type> enabled, ManualLogSource log)
         {
             Uninstall();
             string searched = "";
