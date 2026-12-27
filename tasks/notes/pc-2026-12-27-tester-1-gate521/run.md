@@ -28,3 +28,7 @@ Dev build of 9df17347e (calls itself v0.24.520), both files, main install, slot 
 - 2d by eye: flames at the same place as in the run, unlit before. In the replay a thin yellow wire diamond stands round the fire, not in the run's picture; what draws it was not looked into.
 - **2b FAIL, limit 300 ms: 537 ms with buildings off, 422 ms with them on** (before: 550, 535, 486). The larger one is with the buildings off.
 - The log: `Replay stones: the run recorded 105 loose stone(s) and stick(s).`
+
+## 2. T-2613.md steps 1 to 3
+
+**Step 1, round 33 `--only 1`: PASS.** The third fire, lit where the first was broken: 0 differences at all five moments (4 missing before). By eye the flames as in the run, gone after it broke (`round33-third-fire.jpg`: left the run, right the replay). The watcher's other fire burns after it.
