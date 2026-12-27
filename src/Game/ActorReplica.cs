@@ -147,14 +147,14 @@ namespace ForestOverlay.Game
         private static GameObject AirPrefab(string name)
         {
             Type birds = GameBridge.FindGameType("lb_BirdController");
-            UnityEngine.Object[] all = birds != null ? UnityEngine.Object.FindObjectsOfType(birds) : new UnityEngine.Object[0];
+            UnityEngine.Object[] all = birds != null ? WakeNotes.All(birds) : new UnityEngine.Object[0];
             for (int i = 0; i < all.Length; i++)
             {
                 GameObject hit = Named(Member(all[i], "birdPrefabs") as GameObject[], name) ?? Named(Member(all[i], "myBirds") as GameObject[], name);
                 if (hit != null) return hit;
             }
             Type geese = GameBridge.FindGameType("gooseController");
-            all = geese != null ? UnityEngine.Object.FindObjectsOfType(geese) : new UnityEngine.Object[0];
+            all = geese != null ? WakeNotes.All(geese) : new UnityEngine.Object[0];
             for (int i = 0; i < all.Length; i++)
             {
                 GameObject goose = Member(all[i], "goose") as GameObject;

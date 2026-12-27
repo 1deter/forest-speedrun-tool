@@ -1076,12 +1076,20 @@ class Played(unittest.TestCase):
             d.mkdir(parents=True)
         (root / "saves" / "0" / "SinglePlayer" / "Slot1" / "__RESUME__").write_text("save")
         (root / "cfg").write_text("[Upload]\nEnabled = true\n")
+        self.settings = settings = root / "BepInEx" / "config" / "com.deter.forestoverlay.cfg"   # what starting the game looks at
+        settings.parent.mkdir(parents=True)
+        settings.write_text("[Diagnostics]\nTestBridge = true\n")
+        (root / "forest-test-copy.txt").write_text("2")
         for name, value in (("CONFIG", config), ("BRIDGE", config / "bridge"), ("LOG", root / "log.txt"), ("CFG", root / "cfg"),
                             ("SAVES", root / "saves"), ("REPORTS", root / "reports"), ("SLOT", 1), ("GAME_ROOT", root),
                             ("ensure_cli", lambda: None), ("git_status", lambda: ""), ("CRASH_BASELINE", set())):
             p = mock.patch.object(E, name, value)
             p.start()
             self.addCleanup(p.stop)
+        self.window = mock.Mock(**{"return_value.back.return_value": []})   # never this PC's own registry
+        p = mock.patch.object(P.unity_prefs, "SavedWindow", self.window)
+        p.start()
+        self.addCleanup(p.stop)
         self.deployed, self.clock, self.game = [], 1000.0, None   # a clock that only sleep moves: a wait costs no real time
         locks = mock.Mock(LoopError=type("LoopError", (Exception,), {}))
         locks.take.return_value, locks.lock_info.return_value = True, None
@@ -1122,11 +1130,57 @@ class Played(unittest.TestCase):
         self.assertLess(len(text.splitlines()), 80)
         self.assertEqual(self.deployed, ["both"])
 
+    def refused(self, *args):
+        """Plays, which must be refused before a lock, a deploy or a start; what it said."""
+        with mock.patch.object(E, "ensure_cli", side_effect=AssertionError("it went on")):
+            game, text, code = self.play(args=args)
+        self.assertEqual(code, 2, text)
+        self.assertEqual((self.deployed, self.locks.take.call_count), ([], 0))
+        self.assertIn("cannot start", text)
+        return text
+
+    def test_the_main_install_only_by_name(self):
+        """T-2137: on 2026-12-27 a round fell back to the author's install, unseen."""
+        self.assertIn("leave --main out", self.refused("--main"))      # a copy, and the main install asked for
+        (self.root / E.G.COPY_MARKER).unlink()
+        self.assertIn("add --main", self.refused())
+        self.assertEqual(self.play(args=["--main"])[2], 0)
+
+    def test_the_saved_window_size_goes_back_with_the_game_closed(self):
+        self.play()
+        self.assertEqual((self.window.call_args[0][0], self.window.call_args[0][2]), (True, "game-2"))
+        self.window.return_value.back.assert_called_once_with(True)
+        self.window.return_value.back.return_value = ["the window is not back"]
+        text, code = self.play("frozen")[1:]      # stopped early: put back all the same, and a problem is said
+        self.assertEqual(self.window.return_value.back.call_count, 2)
+        self.assertIn("PROBLEM  the window is not back", text)
+        self.assertEqual(code, 1)
+
+    def test_a_clean_up_that_breaks_does_not_keep_the_window_size(self):
+        self.window.return_value.back.return_value = ["the window is not back"]
+        with mock.patch.object(P.round_site.Settings, "back", side_effect=OSError("no")), self.assertRaises(OSError):
+            self.play()
+        self.window.return_value.back.assert_called_once_with(True)
+
+    def test_who_plays_in_the_other_install(self):
+        L = self.locks
+        L.LOCK_MAX = {"game": 1}
+        for info, stale, wanted in ((None, None, False), ({"pid": 1}, None, True), ({"pid": 1}, "its process is gone", False)):
+            L.lock_info.return_value, L.lock_stale.return_value = info, stale
+            self.assertEqual(P.plays_in("game"), wanted)
+        self.assertFalse(P.plays_in("odd"))
+
+    def test_no_round_on_settings_that_send(self):
+        self.settings.write_text("[Diagnostics]\nTestBridge = true\n[Site]\nSendProblems = true\n")
+        self.assertIn("SendProblems is on", self.refused())
+        self.settings.unlink()
+        self.assertIn("no settings file", self.refused())
+
     def test_the_alone_block(self):
         self.play()
         game, text, code = self.play(args=["--alone"])
         self.assertEqual(code, 0, text)
-        self.assertEqual([c.args[0] for c in self.locks.take.call_args_list][-2:], ["alone", "game"])
+        self.assertEqual([c.args[0] for c in self.locks.take.call_args_list][-2:], ["alone", "game-2"])
         self.assertRegex(self.verdict(text, "T-1348"), r"^closes +T-1348$")
         self.assertRegex(self.verdict(text, "T-1355"), r"^open +T-1355: this round never shows a start captured on a rope")
         self.assertRegex(self.verdict(text, "T-1271"), r"^closes +T-1271 if .*3se is done by hand")

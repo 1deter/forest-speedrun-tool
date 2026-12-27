@@ -249,7 +249,7 @@ namespace ForestOverlay.Game
         private void AddPickups(Type t)
         {
             if (t == null) return;
-            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(t);
+            UnityEngine.Object[] all = WakeNotes.All(t);
             for (int i = 0; i < all.Length; i++)
             {
                 Component c = all[i] as Component;
@@ -262,14 +262,13 @@ namespace ForestOverlay.Game
         }
 
         // The scene objects near what was taken whose near view is one pickup and nothing else.
-        // One search of the whole world (25 to 40 ms): at the start, and again after a
-        // scene came or went while something is still missing.
+        // At the start, and again after a scene came or went while something is still missing.
         private void ReadPlaced()
         {
             _placed.Clear();
             _placedAt = SceneCache.SceneEvents;
             if (_lodBase == null || _high == null || _view == null || _taken.Empty) return;
-            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_lodBase);
+            UnityEngine.Object[] all = WakeNotes.All(_lodBase);
             for (int i = 0; i < all.Length; i++)
             {
                 Component lod = all[i] as Component;

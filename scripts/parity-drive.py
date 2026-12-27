@@ -123,6 +123,8 @@ import subprocess
 import sys
 import time
 
+from game_root import settings_faults
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_GAME = r"C:\Program Files (x86)\Steam\steamapps\common\The Forest"
@@ -1042,12 +1044,18 @@ def main(argv=None):
             print("parity-drive: tool %s needs [Deaths] OnDeath = %s, QuickLoadSkipMenu = %s (the cfg has %s, %s)"
                   % ((args.path,) + want + have))
             return 2
-    cfg_before = None
     if p12 and args.side == "tool":
         sends = [k for k in ("SendRuns", "SendRunAttempts") if cfg_value(g.cfg_text(), "Site", k) != "false"]
         if sends:
             print("parity-drive: tool P12 starts run mode attempts - turn [Site] %s off first (rule 13)" % " and ".join(sends))
             return 2
+    if args.side == "tool":
+        faults = settings_faults(g.cfg_text(), bridge=bool(args.preset or args.select))
+        if faults:
+            print("parity-drive: these are not test settings: %s" % "; ".join(faults))
+            return 2
+    cfg_before = None
+    if p12 and args.side == "tool":
         cfg_before = g.cfg_raw()
         g.write_cfg(p12_values)
         print("  cfg: %s" % ", ".join("[%s] %s = %s" % (k[0], k[1], v) for k, v in sorted(p12_values.items())))

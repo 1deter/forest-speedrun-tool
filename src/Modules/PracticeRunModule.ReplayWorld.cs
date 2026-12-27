@@ -146,6 +146,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: restoring the start state of '" + spot.Id + "' before playing, from " +
                             (_fromTitle ? "the title screen" : _before.Cave.Describe()) + ".");
             _startLoaded = true;
+            PrepareReplayHud(take ? _watchRun : compared);
             WatchCost.Stage("the start loads");
             _ownRestore = true;
             try
@@ -422,6 +423,7 @@ namespace ForestOverlay.Modules
             _watchPending = false;
             if (error == SavestateModule.GameLeft)
             {
+                _hudNext.Clear();
                 _placeKept = false;
                 Ctx.Log.LogInfo("Replay camera: not started - " + error + ".");
                 return;
@@ -429,6 +431,7 @@ namespace ForestOverlay.Modules
             if (PlayerRef.AtTitleScreen)
             {
                 // The load from the title did not happen: never a camera over the title's scene.
+                _hudNext.Clear();
                 _placeKept = false;
                 Ctx.Log.LogWarning("Replay camera: not started - still at the title screen (" + (error ?? "no load") + ").");
                 CamRefused("Load a game first.", "load a game first");
@@ -561,6 +564,7 @@ namespace ForestOverlay.Modules
         /// `then`: what goes on after it (a Go); `arm` false: that arms, not this.
         private void PutRunnerBack(System.Action then, bool arm)
         {
+            _hudNext.Clear();   // of a WATCH that came to nothing
             if (!_placeKept) { if (then != null) then(); return; }
             _placeKept = false;
             SavestateFile own = OwnGoesBack ? _own : null;

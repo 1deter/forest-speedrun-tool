@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.523 - 2026-12-27
+
+- Changed: The short stop when WATCH starts is about half as long in a large base: 0.2 to 0.3 seconds, it was 0.4 to 0.5. At a spot without a start state it changes little so far.
+- Fixed: Replays: an error in the log when a replay hid your own buildings while the game looked for paths.
+- Fixed: Starting the game without Steam no longer makes a problem report.
+
 ## v0.24.522 - 2026-12-27
 
 - Fixed: Typed line: a key you type out whole is the one you get. `rebind replay pause p` binds P; it used to take PAUSE.

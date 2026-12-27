@@ -1,0 +1,6 @@
+particles|Smoke|0|mat_particleSmokeVertlit+none|636.3229|100.6325|-740.9077|0|0|0|1|1|1|1|1|0|ForestOverlay_Part
+particles|P_FireMain_Horizontal|0|Fire_TopDown+none|636.0961|99.7101|-741.0209|0|0|0|1|1|1|1|21|0|ForestOverlay_Part
+particles|P_FireMain|0|Fire_Small+none|636.2175|99.8835|-741.0071|0|0|0|1|1|1|1|21|0|ForestOverlay_Part
+mesh|default|4117|BurningStick|635.9673|99.1445|-741.1693|0.2527|-0.0597|-0.0075|0.9657|2|2|2|21|0|ForestOverlay_Building
+mesh|default|9994|burntLog|636.0274|99.0959|-741.2646|0.0994|0.1539|-0.0918|0.9788|0.0376|0.0462|0.0376|16|0|ForestOverlay_Building
+light|Light|0||636.1262|100.168|-741.0601|0|0|0|1|1|1|1|0|0|ForestOverlay_Part

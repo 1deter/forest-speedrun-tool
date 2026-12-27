@@ -309,23 +309,32 @@ namespace ForestOverlay.Game
             if (_byName == null)
             {
                 _byName = new Dictionary<string, Type>();
-                Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
-                for (int i = 0; i < all.Length; i++)
-                {
-                    Type[] types;
-                    try
-                    {
-                        string of = all[i].GetName().Name;
-                        if (!of.StartsWith("Assembly-CSharp", StringComparison.Ordinal) && !of.StartsWith("Assembly-UnityScript", StringComparison.Ordinal)) continue;
-                        types = all[i].GetTypes();
-                    }
-                    catch (ReflectionTypeLoadException e) { types = e.Types; }
-                    catch (Exception) { continue; }
-                    for (int k = 0; k < types.Length; k++)
-                        if (types[k] != null && !types[k].IsNested && !_byName.ContainsKey(types[k].Name)) _byName[types[k].Name] = types[k];
-                }
+                List<Type> types = GameTypes();
+                for (int k = 0; k < types.Count; k++)
+                    if (!types[k].IsNested && !_byName.ContainsKey(types[k].Name)) _byName[types[k].Name] = types[k];
             }
             return _byName.TryGetValue(name, out t) ? t : null;
+        }
+
+        /// Every type of the game's own code, read anew at each call.
+        public static List<Type> GameTypes()
+        {
+            List<Type> found = new List<Type>();
+            Assembly[] all = AppDomain.CurrentDomain.GetAssemblies();
+            for (int i = 0; i < all.Length; i++)
+            {
+                Type[] types;
+                try
+                {
+                    string of = all[i].GetName().Name;
+                    if (!of.StartsWith("Assembly-CSharp", StringComparison.Ordinal) && !of.StartsWith("Assembly-UnityScript", StringComparison.Ordinal)) continue;
+                    types = all[i].GetTypes();
+                }
+                catch (ReflectionTypeLoadException e) { types = e.Types; }
+                catch (Exception) { continue; }
+                for (int k = 0; k < types.Length; k++) if (types[k] != null) found.Add(types[k]);
+            }
+            return found;
         }
 
         // --- a member's objects ---------------------------------------------------

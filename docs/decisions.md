@@ -1375,6 +1375,10 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   next launch. One bundle = one zip (each problem's file + one shared
   copy of the logs) and one Discord post listing each problem with its
   count; the site's cap counts bundles.
+  **Not reported** (author, 2026-12-27, T-2136): the game's own
+  `[Steamworks.NET] SteamAPI_Init() failed`, logged when its exe starts and
+  Steam can't be reached. Held reports of only that are dropped. Any other
+  Steam error is still reported.
 - **A death reload in a run ends the attempt** (author, T-0552): in a
   run started from a run spot, Reload save on death ends the attempt -
   reloading the save is starting the run from scratch, a new attempt.
@@ -4040,6 +4044,12 @@ finish counts as a new best.
   something walks into, the tree sap's and the cannibal counts' next turn, which a
   replay can use up without effect, the red man's appearances once he was set off, the turtles'
   number, a body burning in a holder, `Fire` (its fuel isn't saved) and `FireStand` (none should stand in a loaded game).
+- **WATCH's longest frame is made shorter, not spread out** (T-2616; the author: one larger hitch beats
+  a stream of small ones). What the start asks the world for is noted as it wakes (`Game/WakeNotes`), kinds without
+  an `Awake` are searched for as before; the pause menu and HUD are copied before a Quick load, which keeps the
+  game's own, and only looked over after it. Thread's call, not yet measured in game.
+- **The game's way-finding reads the watcher's hidden buildings with their meshes on** (T-2617, `Game/NavGather`):
+  a replay hides them by taking the mesh off, and a tile worked out meanwhile would miss them after the replay.
 - **The game's timer takes no loose stick or stone while a replay plays** (T-2606): it goes by how far the
   watcher's body is, which stays at the start, while the run's runner may stand beside them. What it took in
   the run is written down (a `wm` line) and goes in the replay at that moment. What hangs under a cut sapling comes back with a

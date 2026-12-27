@@ -134,7 +134,7 @@ writes a whole history to a file; reactions shown), `qa_post`
 **pings the people it names** - write `@username` / `@displayname` and it
 becomes a real mention for anyone `qa_read` has seen, kept in
 `%LOCALAPPDATA%\ForestOverlay\qa-discord-users.txt`; @everyone / roles
-never - author, 2026-10-01: "ping the members you are mentioning"), `qa_download` (a message's attachments to
+never - author, 2026-10-01: "ping the members you are mentioning"), `qa_download` (a message's attachments, from another channel with `channel` as in `qa_read`, to
 `Downloads\qa-reports\<user>\`, lists a zip, `extract`; read a report
 zip with `python scripts/read-report.py <zip>` before opening its logs). A message
 the author **forwards** (how maks's feedback arrived) has no content of
@@ -384,7 +384,15 @@ config (their site token): the copy's own has the bridge on, every send off
 and a dead website address. It writes `.forest-root` (git-ignored: the copy's
 folder, the save slot) in the worktree, and that file beats `FOREST_ROOT` for
 the MCP server, `bridge.sh`, `e2e.py`, `sendinput.py`, `launch-with-args.py`
-and `deploy.ps1` of that checkout. Then:
+and `deploy.ps1` of that checkout. Run `use` by itself and read its answer (never
+piped, never chained with `;`): refused, the checkout still drives the main
+install. So `play-round.py`, `e2e.py` and `all-blueprints.py` play only a copy;
+the main install needs `--main`. And no script starts a game whose settings have
+the test bridge off (but for the run-file-only parity drives and the GcHammer
+rig, which need none), problem reports or speedrun.com sends on, or runs / attempts
+sent to a website that is not local (T-2137: a round that fell back to the main
+install sent a real report, 2026-12-27). The `game launch` tool by hand checks
+nothing: a released build is looked at on the author's own settings with it. Then:
 
 - **Own to each game:** plugin, config, bridge folder, logs, crash folders,
   screenshots; the lock (`game` / `game-2`, docs/areas/workflow.md *Shared
@@ -467,7 +475,7 @@ file in `tests/e2e/` (`NAME`, `SMOKE`, `TASKS`, `run(t)`; helpers in
 `e2e.py`), driven through the MCP server's own code (`forest-bridge-mcp
 --call <tool> <json>`, built into `tools/BridgeMcp/bin/cli` - a copy no
 running server locks). It drives the Dev build (T-0472). `python
-scripts/e2e.py` (~3 min), `restores tabs` for some, `--smoke --release
+scripts/e2e.py` (~3 min; `--main` in the main install), `restores tabs` for some, `--main --smoke --release
 vX` after a release on the Dev build of the released commit (deployed
 with `scripts/deploy.ps1`; the release skill), `--evidence` records
 passed journeys' `TASKS` `--by e2e`. `--update` (install the release,
@@ -489,13 +497,13 @@ the config file is written back as found. The report:
 what this deploy allows (T-0721): with the practice file, that Start and a
 run spot's Restart (`tests/e2e/states/normal.fosave`) begin no official
 run; with the run file alone (`deploy.ps1 -NoPractice`, then `python
-scripts/e2e.py launch runmode`), a real new-game run and its integrity,
+scripts/e2e.py --main launch runmode`), a real new-game run and its integrity,
 on the first new-game category of the site it points at. A new journey: copy one, keep every wait bounded, run it alone
 first (`python scripts/e2e.py <name>`).
 
 ### The rounds of the test plan (`scripts/play-round.py`, T-2201)
 
-`python scripts/play-round.py 5 --by tester-2` plays a round of
+`python scripts/play-round.py 5 --by tester-2` (`--main` in the main install) plays a round of
 `tasks/notes/final-test-plan.md` that has a script in `tests/rounds/`: it
 deploys and starts the game when it is closed (from its exe, on the test
 save in the folder 0 only), loads the slot, plays the steps, puts everything
@@ -514,7 +522,9 @@ line of rounds 8 to 41, 44 to 50 and 52 and looks up each overlay member they na
 for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file and the HUD profiles are copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
-(`<config>.round-kept`) for the next one, which puts it back and says so. A
+(`<config>.round-kept`) for the next one, which puts it back and says so. The
+window size the game saves in the registry goes the same way, kept in the home
+folder (`forest-window-before-game.json`, `...-game-2.json`; T-2201). A
 round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.

@@ -262,6 +262,10 @@ def same(r, out, names, what, base=None, tag="replay", only=None):
         d = wrong(r, out, name, tag, only)
         got[name] = None if d is None or known is None else ALL.news(known, d)
         print("%s: %s" % (name, ALL.line_of(got[name]) if got[name] else got[name]))
+        for t in sorted({d[1] for d in (got[name] or [])[:12]}):    # where, whose, and all of its kind in both lists: missing, or a second one in the run?
+            lists = [of_run(r, name) or [], [u for u in ALL.things((r.folder / ("%s-%s.txt" % (tag, name))).read_text(encoding="utf-8")) if still(u)]]
+            print("  %s, %d vertices, under %s at %.2f %.2f %.2f; all of it: run %s, replay %s" % (
+                (t.mesh, t.verts, t.root) + t.p + tuple(["%s at %.2f %.2f %.2f" % ((u.root,) + u.p) for u in l if (u.mesh, u.verts) == (t.mesh, t.verts)] for l in lists)))
     values = [len(v) if v is not None else None for v in got.values()]
     r.read("%s: meshes, flames and lights that differ from the run at %s (log.txt names them)" % (what, ", ".join(got)), "0 each", values if None not in values else None,
            lambda v: v != [] and set(v) == {0})

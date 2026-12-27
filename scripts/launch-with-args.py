@@ -8,7 +8,8 @@ launcher's Play button - what the bridge MCP server's `game launch` does
 then runs on the main thread, so the Frame line (Game/FrameTimer) times the
 render thread's work inside each camera (T-0199, docs/game-notes.md *The
 main camera's draw calls*). Close the game first (`game close`); after it,
-the bridge answers as usual. The game root: scripts/game_root.py.
+the bridge answers as usual. Not started on settings that send or have no
+bridge (T-2137). The game root: scripts/game_root.py.
 """
 import ctypes
 import ctypes.wintypes as wt
@@ -17,7 +18,7 @@ import subprocess
 import sys
 import time
 
-from game_root import game_root
+from game_root import game_root, unfit_settings
 
 ROOT = game_root()
 ENUM = ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
@@ -61,6 +62,10 @@ def main():
     exe = os.path.join(ROOT, "TheForest.exe")
     if not os.path.isfile(exe):
         print("no " + exe)
+        return 1
+    why = unfit_settings(ROOT)
+    if why:
+        print("not started: " + why)
         return 1
     p = subprocess.Popen([exe] + args, cwd=ROOT)
     deadline = time.time() + 120

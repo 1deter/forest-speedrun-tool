@@ -112,7 +112,7 @@ namespace ForestOverlay.Game
         {
             if (_zone == null || _seed == null) return null;
             List<string> list = new List<string>();
-            UnityEngine.Object[] zones = UnityEngine.Object.FindObjectsOfType(_zone);
+            UnityEngine.Object[] zones = WakeNotes.All(_zone);
             for (int i = 0; i < zones.Length; i++)
             {
                 Component z = zones[i] as Component;
@@ -154,7 +154,7 @@ namespace ForestOverlay.Game
         {
             int set = 0;
             matched = 0;
-            UnityEngine.Object[] zones = UnityEngine.Object.FindObjectsOfType(_zone);
+            UnityEngine.Object[] zones = WakeNotes.All(_zone);
             for (int i = 0; i < zones.Length; i++)
             {
                 Component z = zones[i] as Component;
@@ -187,7 +187,7 @@ namespace ForestOverlay.Game
         {
             if (_zone == null || _spawn == null) return;
             _lent = new Dictionary<int, LentZone>();
-            UnityEngine.Object[] zones = UnityEngine.Object.FindObjectsOfType(_zone);
+            UnityEngine.Object[] zones = WakeNotes.All(_zone);
             for (int i = 0; i < zones.Length; i++)
             {
                 Component z = zones[i] as Component;

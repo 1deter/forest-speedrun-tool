@@ -178,8 +178,10 @@ class Spot(unittest.TestCase):
             def running(self):
                 return False
 
+            cfg = "[Diagnostics]\nTestBridge = true\n"
+
             def cfg_text(self):
-                return ""
+                return self.cfg
 
             def write_anchor(self, text):
                 calls.append("anchor %r" % (text,))
@@ -200,10 +202,14 @@ class Spot(unittest.TestCase):
             import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()):
                 code = D.main(["P1", "--side", "tool", "--preset", "x.fosave", "--game-root", HERE])
+                before = list(calls)
+                FakeGame.cfg += "[Site]\nSendProblems = true\n"   # T-2137: a game that sends is never started
+                sends = D.main(["P1", "--side", "tool", "--preset", "x.fosave", "--game-root", HERE])
         finally:
             D._load, D.Game, D.os.path.isfile = old
         self.assertEqual(code, 1)
         self.assertNotIn("remove_spot", calls)
+        self.assertEqual((sends, calls), (2, before))
 
     def test_cfg_value(self):
         cfg = "[General]\nOnDeath = no\n\n[Deaths]\n## text\n# Default value: GameDeath\nOnDeath = ReloadSave\n"

@@ -115,6 +115,7 @@ namespace ForestOverlay.BridgeMcp
                     "from it.",
                 Schema = Tools.Schema(
                     Tools.P("message_id", "string", "The message holding the attachments.", true),
+                    Tools.P("channel", "string", "The message's channel, as in qa_read (default: the QA channel)."),
                     Tools.P("extract", "boolean", "Unpack zips into a folder beside them.")),
                 Run = Download,
             });
@@ -624,8 +625,9 @@ namespace ForestOverlay.BridgeMcp
         private async Task<ToolResult> Download(Args a, CancellationToken ct)
         {
             string id = a.Need("message_id");
+            string channel = ChannelArg(a);
             using HttpResponseMessage res = await Send(() =>
-                new HttpRequestMessage(HttpMethod.Get, Api + "/channels/" + _channel + "/messages/" + Id(id)), ct);
+                new HttpRequestMessage(HttpMethod.Get, Api + "/channels/" + channel + "/messages/" + Id(id)), ct);
             JsonNode m = await Json(res, ct);
             JsonArray att = m["attachments"] as JsonArray;
             if ((att == null || att.Count == 0) && m["message_snapshots"] is JsonArray snaps)   // a forwarded message's files

@@ -544,7 +544,7 @@ namespace ForestOverlay.Modules
         /// reads the held zips; their problems are renumbered, the logs of the newest kept).
         private void StartMerge()
         {
-            ReadHeld();
+            DropSteamHeld();
             if (_held.Count == 0) { _mergePending.Value = false; return; }
             Job j = new Job();
             j.ToSend = true;
@@ -793,7 +793,7 @@ namespace ForestOverlay.Modules
         // the overlay's idle garbage. A slow cheap count catches a hand edit.
         private void TickHeld(float now)
         {
-            if (_heldChecked == 0f) { _heldChecked = 1f; _heldListed = now + HeldListGap; ReadHeld(); }
+            if (_heldChecked == 0f) { _heldChecked = 1f; _heldListed = now + HeldListGap; DropSteamHeld(); }
             else if (now >= _heldListed)
             {
                 _heldListed = now + HeldListGap;
@@ -851,6 +851,19 @@ namespace ForestOverlay.Modules
                 try { m.CreatedUtc = File.GetLastWriteTimeUtc(zipPath); } catch (Exception) { m.CreatedUtc = DateTime.UtcNow; }
             }
             return m;
+        }
+
+        /// Reads the held reports without those that say only that Steam could
+        /// not be reached (T-2136). StartMerge does it before its worker reads
+        /// the zips, so none is taken from under it.
+        private void DropSteamHeld()
+        {
+            ReadHeld();
+            List<string> gone = ProblemRules.HeldOnlySteamUnreachable(_held);
+            if (gone.Count == 0) return;
+            for (int i = 0; i < gone.Count; i++) DeleteReport(gone[i]);
+            Ctx.Log.LogInfo("Problems: " + gone.Count + " held report(s) dropped, Steam could not be reached.");
+            ReadHeld();
         }
 
         private void PruneHeld()
