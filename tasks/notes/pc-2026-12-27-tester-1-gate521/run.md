@@ -21,3 +21,10 @@ Dev build of 9df17347e (calls itself v0.24.520), both files, main install, slot 
 - The case "both picked up" was void: the save's bag was full (20), the game took none. Played again below.
 - In the pictures the sticks are hidden in the tall grass. The counts are active pickups.
 - Seen besides, after the game start the log says `8 not at this capture stay away` (other saplings' sticks round there). Not looked into.
+
+## 3. Round 37 `--only 2` (T-2611.md 1): PASS but for 2b, which is not new
+
+- **2c PASS**: 0 at `unlit`, 0 at `lit`. No `StickHeld` in `replay-lit.txt` (0; the run 0; both have 1 each at `unlit`).
+- 2d by eye: flames at the same place as in the run, unlit before. In the replay a thin yellow wire diamond stands round the fire, not in the run's picture; what draws it was not looked into.
+- **2b FAIL, limit 300 ms: 537 ms with buildings off, 422 ms with them on** (before: 550, 535, 486). The larger one is with the buildings off.
+- The log: `Replay stones: the run recorded 105 loose stone(s) and stick(s).`
