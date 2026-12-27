@@ -46,6 +46,9 @@ namespace ForestOverlay.Data
         public string NoMatch;
         /// A Word's fault, or a Pick's in place of the list's own test; null when it is fine.
         public Func<string, string> Check;
+        /// A Word that is a whole one of its own (a key name, free or not): typed, it is not swapped for a
+        /// longer row that begins with it (I-1607). Null: Check's null says it.
+        public Func<string, bool> IsName;
 
         public CommandArg() { }
         public CommandArg(string name, ArgKind kind) { Name = name; Kind = kind; }

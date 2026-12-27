@@ -31,7 +31,7 @@ namespace ForestOverlay.Modules
                 {
                     return new List<CommandArg>
                     {
-                        new CommandArg("key", ArgKind.Word) { Hint = "F6, or shift+f6", Values = FreeKeys, Check = KeyFault },
+                        new CommandArg("key", ArgKind.Word) { Hint = "F6, or shift+f6", Values = FreeKeys, Check = KeyFault, IsName = KeyName },
                         new CommandArg("command", ArgKind.Line),
                     };
                 },
@@ -140,6 +140,14 @@ namespace ForestOverlay.Modules
             }
             _allKeys = keys.ToArray();
             _keyWords = new KeyWords(names.ToArray(), codes.ToArray());
+        }
+
+        // a key's name, taken or not: `bind p` keeps P and says who has it
+        private bool KeyName(string text)
+        {
+            ReadKeys();
+            int held, key;
+            return _keyWords.TryRead(text, out held, out key);
         }
 
         private string KeyFault(string text)

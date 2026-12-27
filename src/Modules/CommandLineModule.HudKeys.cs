@@ -27,7 +27,7 @@ namespace ForestOverlay.Modules
                     return new List<CommandArg>
                     {
                         new CommandArg("action", ArgKind.Pick) { Values = RowNames },
-                        new CommandArg("key", ArgKind.Word) { Hint = "F6, shift+f6, none or default", Values = KeysToGive, Check = RebindFault },
+                        new CommandArg("key", ArgKind.Word) { Hint = "F6, shift+f6, none or default", Values = KeysToGive, Check = RebindFault, IsName = KeyName },
                     };
                 },
                 Run = Rebind,
