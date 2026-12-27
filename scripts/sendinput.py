@@ -10,6 +10,7 @@ refuses otherwise, so it never types into another window.
   python scripts/sendinput.py wheel <delay_s> <steps> <delta> <interval_s>   (120 = one notch up)
   python scripts/sendinput.py key   <delay_s> <scancode hex> <hold_s> [repeats] [gap_s]   (W = 11; the arrows and their
                                               like with E0 before: Down = E050, Up = E048)
+  python scripts/sendinput.py typed <delay_s> <scancode hex> <hold_s>   (held with a keyboard's own repeats, for text)
   python scripts/sendinput.py click <delay_s> <x> <y> [left|right] [hold_s]
   python scripts/sendinput.py hover <delay_s> <x> <y>
 
@@ -153,7 +154,7 @@ def point_at(x, y):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key", "click", "hover"):
+    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key", "typed", "click", "hover"):
         print(__doc__)
         return 2
     mode, a = argv[0], argv[1:]
@@ -183,6 +184,14 @@ def main(argv):
             sent += mouse(0, 0, 0, down)
             time.sleep(float(a[4]) if len(a) > 4 else 0.05)
             sent += mouse(0, 0, 0, up)
+    elif mode == "typed":
+        scan, end = int(a[1], 16), time.time() + float(a[2])
+        sent += key(scan, False)
+        time.sleep(min(0.5, float(a[2])))
+        while time.time() < end:
+            sent += key(scan, False)   # a keyboard repeats a held key itself, SendInput does not
+            time.sleep(0.033)
+        sent += key(scan, True)
     else:
         scan, hold = int(a[1], 16), float(a[2])
         reps = int(a[3]) if len(a) > 3 else 1

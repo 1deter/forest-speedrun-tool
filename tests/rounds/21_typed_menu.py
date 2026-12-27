@@ -313,7 +313,7 @@ def keys(r):
     said = l.do(r, "rebind replay pause p")
     x.run_of(r, RUN, state=False)
     x.watch(r, RUN)
-    r.g.run("wait 0.7")
+    r.g.run(*["set %s %s._clock.%s" % (e2e.PLUGIN, r.g.mod("practicerun"), v) for v in ("SpeedIndex 0", "T 0", "Paused false")])   # the run is 1.3 s long: at its end it pauses by itself
     paused = lambda: get(r, "practicerun", "_clock.Paused")
     seen = [paused()]
     t.key(r, "19")
