@@ -165,20 +165,21 @@ def mouse(r):
                 s.moment(r, out, "card-" + s.NAMES[item])
 
     def mat(r, out):
-        out["mat"] = []
+        out["mat"], out["laid"] = [], []
         for item in (s.CLOTH, s.BOOZE):
             if not hover(r, item):
                 break
             r.g.run("press Combine", "wait 0.6")
             out["mat"].append(s.number(r.g.run("get %s Inventory._craftingCog.Ingredients.Count" % ME, errors_ok=True)[0]))
             if hover(r, item, mat=True):     # on the mat now: REMOVE and the like beside it
+                out["laid"].append(s.NAMES[item])
                 s.moment(r, out, "mat-" + s.NAMES[item])
         away(r)
         s.moment(r, out, "mat-away")
     out = s.film(r, MOUSE, [(1.5, bag_open, None), (3.5, cards, None), (0, mat, None), (0, bag_shut, None), (0, ("wait 1",), "end")], state={"hands": True, "prepare": packed})
     r.read("the arrow lay on these of the bag, each with its card on the screen", "stick, rock, cloth, booze, meat; True each", [out["over"], out["cards"]] if out["over"] else None,
            lambda v: len(v[0]) == len(things) and set(v[1]) == {"True"})
-    r.read("kinds on the mat after cloth, after booze", "1, 2", out["mat"] or None, lambda v: v == [1, 2])
+    r.read("kinds on the mat after cloth, after booze; the arrow lay on these there", "1, 2; cloth, booze", [out["mat"], out["laid"]] if out["mat"] else None, lambda v: v == [[1, 2], ["cloth", "booze"]])
     s.holds(r, out, "cards", "state(s), piece(s), change(s) of the item cards", (1, 1, 1))
     mark = s.show(r, MOUSE)
     s.beside(r, out, ["nothing"] + [n for n in out["at"] if n.startswith("card-")], "over nothing an arrow, no card; then each item lit, its card and the arrow at the same place with the same words", crop=None)
