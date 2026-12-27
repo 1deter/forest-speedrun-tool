@@ -2,6 +2,7 @@
 play-round.py 95 --alone --slot 5"""
 import math
 import re
+import shutil
 
 import e2e
 
@@ -50,6 +51,7 @@ def cost(r):
         said = re.findall(r"Replay (?:stones|buildings)[^\r\n]*", r.said(mark))
         print("SAID", on, said, flush=True)
         f = x.files(r).runs(sid)[-1]
+        shutil.copy(str(f), str(r.folder / (on + ".run.fpk")))   # the clean-up takes the run away
         size[on] = (f.name, f.stat().st_size, out["at"]["end"]["t"], out["way"])
         print("FILE", on, size[on], flush=True)
         if on == "true":
@@ -81,8 +83,10 @@ def own(r):
             g.run("call %s Inventory.RemoveItem %d %d false true" % (s.ME, s.ROCK, n), errors_ok=True)
         g.run(s.add(s.ROCK, 3), "wait 0.5")
         had = {h for h, _ in s.nearest(r, "PickUp", 12)}
-        for _ in range(3):
-            g.run("call %s Inventory.DropItem %d" % (s.ME, s.ROCK), "wait 0.8", errors_ok=True)
+        a = x.here(r)
+        for i in range(3):   # the game's own drop out of the bag, each 0.8 m beside the last
+            g.run("tp %.2f %.2f %.2f 270" % (a[0], a[1] + 0.05, a[2] + 0.8 * i), "wait 0.4", "call %s Inventory.FakeDrop %d null" % (s.ME, s.ROCK), "wait 0.3",
+                  "call %s Inventory.RemoveItem %d 1 false true" % (s.ME, s.ROCK), "wait 0.5")
         g.run("wait 3")
         mine = [(h, p) for h, p in s.nearest(r, "PickUp", 12) if h not in had]
         print("OWN", way, "bag", n, "->", s.many(r, s.ROCK), "mine", mine)
