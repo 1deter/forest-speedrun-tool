@@ -196,5 +196,5 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
   redesign (T-0025) released in v0.24.288, its in-game QA next; bot
   paused (decisions.md *Knowledge bot*); harness: docs/harness.md *Status
-  log* (T-0016 Stage B blocked until 2026-10-14); nothing is published yet
-  (all categories drafts, no community run spot). Older: docs/session-log.md.
+  log* (T-0016 Stage B blocked until 2026-10-14); two test categories are
+  public, the rest drafts, no community run spot. Older: docs/session-log.md.
