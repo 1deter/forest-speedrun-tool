@@ -27,8 +27,7 @@ STOPS = [(1.5, None, "start"), (3, (at(MEADOW), "wait 5"), "180-m"), (0, (at(PLA
 
 
 def longest(r):
-    s = side(r)
-    return s.stutter("\n".join(r.g.run(s.SPIKES)[0].lines))
+    return side(r).longest(r)
 
 
 def far(r):
@@ -44,14 +43,14 @@ def far(r):
             g.run(*s.stand(r, 0.5))   # from the start each time: a jump over the whole way, the replay paused
             g.run("wait 1", s.SPIKES, *s.stand(r, out["at"][name]["t"]))
             g.run("wait 2")
-            took = longest(r)
             if sight == "Free":     # the free camera stays where it was: let go again beside the runner
                 s.view(r, "FirstPerson")
                 g.run("wait 0.5")
                 s.view(r, "Free")
                 g.run("wait 1")
-            print("%s, a paused jump to %s: the longest frame %s ms" % (sight, name, took))
             shots += ["run-" + name, r.shot("%s-%s" % (sight.lower(), name))]
+            # after the picture: a long list is read from the log, which takes seconds
+            print("%s, a paused jump to %s: the longest frame %s ms, the picture's own among them" % (sight, name, longest(r)))
         r.look("%s, 2 s after a paused jump there: trees, bushes, the berry bush, rocks and small plants as in the run (each pair: the run, then the replay)" % sight, *shots)
     r.read("paused through all of it: is the replay still paused", "True", lib(r).get(r, "_clock.Paused"), lambda v: v == "True")
     s.view(r, "FirstPerson")

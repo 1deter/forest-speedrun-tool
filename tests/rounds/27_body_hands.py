@@ -63,7 +63,7 @@ def measured(r, out):
     r.g.run("wait 1", s.SPIKES)
     r.g.run("call player CoopPlayerVariations.UpdateSkinVariation false true false false", "wait 0.4", "call %s Stats.GotCleanReal" % ME, "wait 0.4",
             "call %s Stats.GotBloody" % ME, "wait 0.4", "call %s Stats.GotCleanReal" % ME, "wait 0.4")
-    out["longest"] = s.stutter("\n".join(r.g.run(s.SPIKES)[0].lines))
+    out["longest"] = s.longest(r)
 
 
 def body(r):

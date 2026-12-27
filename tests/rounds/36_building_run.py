@@ -273,7 +273,7 @@ def many(r):
     def stood(name):
         def act(r, out):
             g.run(b.ALL.probe("Stand", 618, -704, 180), "wait 3", s.SPIKES, "wait 10")
-            out[name] = s.stutter("\n".join(g.run(s.SPIKES)[0].lines))
+            out[name] = s.longest(r)
             a = g.run("get static:UnityEngine.Time frameCount", "get static:UnityEngine.Time realtimeSinceStartup", "wait 10", "get static:UnityEngine.Time frameCount", "get static:UnityEngine.Time realtimeSinceStartup")
             n = [s.number(v) for v in (a[0], a[1], a[3], a[4])]
             out[name + "-ms"] = round(1000 * (n[3] - n[1]) / (n[2] - n[0]), 2) if None not in n and n[2] > n[0] else None
@@ -289,7 +289,7 @@ def many(r):
     g.run(s.SPIKES)
     lib(r).watch(r, HOUSE + "-many")
     g.run("wait 1.5")
-    r.read("WATCH beside them: its longest frame, ms", "under 300 (round 32)", s.stutter("\n".join(g.run(s.SPIKES)[0].lines)), lambda v: v < 300)
+    r.read("WATCH beside them: its longest frame, ms", "under 300 (round 32)", s.longest(r), lambda v: v < 300)
     lib(r).leave(r)
     print("longest frames:", got)
 

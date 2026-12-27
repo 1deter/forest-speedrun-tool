@@ -268,12 +268,13 @@ def revived(r):
         r.g.run(KILL, "wait 6", timeout=60)
         r.cheats(GodMode=True, NoEnemies=True)
         r.read("On death = revive: metres from the spot, in the cave", "under 5, True", [round(e2e.dist(here(r), at), 1), cave(r).in_cave(r)], lambda v: v[0] < 5 and v[1] is True)
-        # Where the clock waits for a first move again, the revive ended the attempt: the run on disk begins with that move.
-        out["anew"] = lib(r).first(r).holding(r.g)
+        # The clock at 0, waiting for a first move or not (the revive only teleports): the attempt ended, the run on disk begins with the next move.
+        clock = lambda: side(r).number(r.g.run(side(r).elapsed(r))[0])
+        out["anew"] = lib(r).first(r).holding(r.g) or not clock()
         if out["anew"]:
             out["at"].pop("alive", None)
             r.g.run("axis Vertical 1 0.3", "wait 1.5")
-        if lib(r).first(r).holding(r.g):
+        if lib(r).first(r).holding(r.g) or not clock():
             r.stop("the first steps after the revive did not start the clock: no run to watch")
     out = side(r).film(r, REVIVE, [(1.5, None, "alive"), (3, dies, "revived"), (0, ("wait 2",), "later")], state={"hands": True}, at=at)
     print("the revive began a new attempt:", out["anew"])

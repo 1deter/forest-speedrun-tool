@@ -9,6 +9,7 @@ import e2e
 ME = "static:TheForest.Utils.LocalPlayer"
 ATMOSPHERE = "static:TheForestAtmosphere"
 SPIKES = "call static:ForestOverlay.Game.FrameTimer Spikes"
+SPIKED = r"(?:returned \"?|Spikes: )(\d+) frame"
 
 # The game's item ids the rounds use: id, a part of the game's own name for it (named() proves them once a play).
 AXE, STICK, ROCK, ROPE, CLOTH, BOOZE, SAP, FEATHER = 80, 57, 53, 54, 33, 37, 104, 42
@@ -252,11 +253,23 @@ def over(r, mark):
 
 
 def stutter(text):
-    """The longest frame a Spikes answer tells of, ms; None when it says nothing."""
-    m = re.search(r"returned (\d+) frame", text)
-    if not m:
+    """The longest frame a Spikes answer tells of, ms; None when it says nothing or does not name every frame it counts."""
+    m = re.search(SPIKED, text)
+    named = [float(n) for n in re.findall(r"([\d.]+) ms \(frame", text)]
+    if not m or len(named) < int(m.group(1)):
         return None
-    return max([float(n) for n in re.findall(r"([\d.]+) ms \(", text)] or [0.0])
+    return max(named or [0.0])
+
+
+def longest(r):
+    """The longest frame since the last Spikes, ms. The bridge cuts a long reply short: then the log's own line is read."""
+    mark = r.log.mark()
+    reply = "\n".join(r.g.run(SPIKES)[0].lines)
+    took, m = stutter(reply), re.search(SPIKED, reply)
+    if took is None and m:
+        whole = [l for l in re.findall(r"Spikes: [^\r\n]*", r.said(mark)) if re.search(SPIKED, l) and re.search(SPIKED, l).group(1) == m.group(1)]
+        took = stutter(whole[-1]) if whole else None
+    return took
 
 
 # --- things made for a run ----------------------------------------------------------------------------

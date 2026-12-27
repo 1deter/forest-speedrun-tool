@@ -205,7 +205,8 @@ def stands(before, now):
 
 
 def cleared(d):
-    """A loose stone or bone that went: the game's own `destroyAfter` takes them, a minute old and 20 m from the player."""
+    """A loose stone or bone of the player's own world that went: the game's own `destroyAfter` takes them, a minute old and
+    20 m from the player. Never an excuse for a replay: that timer takes nothing under one (T-2606)."""
     return d[0] == "missing" and re.search(r"(_Dynamic|_PickUp)\(Clone\)", d[1].root) is not None
 
 

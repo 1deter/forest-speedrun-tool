@@ -443,5 +443,24 @@ class Buildings(unittest.TestCase):
             self.assertEqual(self.lines, [want], answers)
 
 
+class Frames(unittest.TestCase):
+    """side_by_side.longest: the bridge cuts a reply at 160 characters, the log has it whole."""
+
+    def longest(self, frames, logged=True, lost=0):
+        s = P.load_file(P.ROUNDS / "side_by_side.py", "rounds_side_test")
+        text = "%d frame(s) of 25 ms or more" % (len(frames) + lost) + "".join("%s%d ms (frame %d)" % (", " if i else ": ", v, i) for i, v in enumerate(frames))
+        text += ", %d more not kept" % lost if lost else ""
+        r = mock.Mock(said=lambda mark: "[Info   :x] Spikes: 1 frame(s) of 25 ms or more: 9 ms (frame 1)\n" + ("[Info   :x] Spikes: %s\n" % text if logged else ""))
+        r.g.run.return_value = [mock.Mock(lines=['Spikes() returned "%s"' % (text if len(text) <= 160 else text[:157] + "...")])]
+        return s.longest(r)
+
+    def test_the_longest(self):
+        self.assertEqual(self.longest([]), 0)
+        self.assertEqual(self.longest([30, 535]), 535)
+        self.assertEqual(self.longest([30] * 40 + [535]), 535, "past the cut")
+        self.assertIsNone(self.longest([30] * 40 + [535], logged=False))
+        self.assertIsNone(self.longest([30] * 64, lost=3), "some frames were not kept")
+
+
 if __name__ == "__main__":
     unittest.main()
