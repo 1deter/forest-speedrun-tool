@@ -288,7 +288,8 @@ def wheel_pages(r):
         frame = m.take(r, tag)
         fits = "100%" in line and get(r, module, "_tabScrolls") == "False"     # since T-0752
         if fits:
-            r.read("%s at 1024x768 fits its page, one notch: its first row before, now" % line[5:].upper(), "it stays", [top, one], lambda v: v == [0, 0])
+            r.read("%s at 1024x768 is laid out to fit its page (T-0752), one notch: its first row before, now" % line[5:].upper(), "it stays", [top, one], lambda v: v == [0, 0])
+            r.by_hand("the 100% list scrolling: only a runner's own list, longer than the shipped one, does; no window size makes the shipped one scroll")
         else:
             r.read("%s at 1024x768, one notch: its first row before, now" % line[5:].upper(), "whole rows on", [top, one], lambda v: v[1] > v[0])
         r.look("%s one notch on: the group's band %s, no half row%s%s" % (line[5:].upper(), "at the top" if fits else "stuck at the top", "" if fits else ", a bar at the right", m.judge(r, tag, frame, line[5:].upper() + " one notch on")), tag)
@@ -373,7 +374,7 @@ def saved(r):
     r.read("`set no blood on the screen %s`: the answer, the setting now" % word, word, [said, shown(r, "game.noblood").lower()], lambda v, word=word: v[1] == word)
 
 
-LEFT = {"T-0774": "the lists of the changelog, Runs and Edit HUD in this one play", "T-0775": "the changelog and the spot list",
+LEFT = {"T-0774": "the lists of the changelog, Runs and Edit HUD in this one play", "T-0775": "the changelog, the spot list, and a runner's own 100% list too long for its page",
         "T-0512": "the live reply box, F2 and F7 with a list open", "T-1005": "the caret's blink", "T-0956": "the Views pages beside their mocks (round 18)"}
 
 STEPS = [
