@@ -74,6 +74,7 @@ namespace ForestOverlay.Game
             _sky = new SkyReader(log);
             _keeper = new WeatherKeeper(log);
             _night = new NightSwap(log);
+            _night.Install();
         }
 
         public bool On { get { return _on; } }

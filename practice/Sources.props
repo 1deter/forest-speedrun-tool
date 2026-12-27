@@ -77,6 +77,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/BookPages.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BossHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BreakableKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/CrateKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/CrateRule.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BuildMode.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ColdReset.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ElevatorKeeper.cs" />

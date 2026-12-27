@@ -92,8 +92,9 @@ namespace ForestOverlay.Game
             return c != null ? c.gameObject : o as GameObject;
         }
 
-        // Once, at the first replay.
-        private void Install()
+        /// Once, as the game starts and not in the first replay's long frame: its "dial and sky" took 29 to 32 ms that later ones had not
+        /// (PC, 2026-12-27), likely this (T-2630). Until a replay is on the hooks only look at _on.
+        public void Install()
         {
             if (_harmony != null) return;
             _harmony = new Harmony(OverlayPlugin.PluginGuid + ".nightswap");
@@ -102,8 +103,12 @@ namespace ForestOverlay.Game
             _dark = clock != null ? clock.GetField("Dark", Any) : null;
             if (_dark != null && (!_dark.IsStatic || _dark.FieldType != typeof(bool))) _dark = null;
             if (_dark == null) missing += " Clock.Dark";
-            if (!Patch("TheForestAtmosphere", "Moon")) missing += " TheForestAtmosphere.Update";
-            if (_dark != null && !Patch("ImageEffectOptimizer", "Dark")) missing += " ImageEffectOptimizer.Update";
+            try
+            {
+                if (!Patch("TheForestAtmosphere", "Moon")) missing += " TheForestAtmosphere.Update";
+                if (_dark != null && !Patch("ImageEffectOptimizer", "Dark")) missing += " ImageEffectOptimizer.Update";
+            }
+            catch (Exception e) { missing += " a hook, " + e.GetType().Name + ": " + e.Message; }
             if (missing.Length > 0) _log.LogWarning("Replay sky: a night may look too dark, not found:" + missing + ".");
         }
 
