@@ -1,0 +1,4 @@
+round 36 step 5m, first play:
+[Info   :ForestOverlay] Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 324 ms (frame 74432, the camera goes on, scripts 9, physics 294, drawing 21, waiting 0): HUD cards 34, the arms' copy 34, buildings 21, enemies and animals 19, camera and arms placed 7, icons over buildings 7, dial and sky shown 4, far views 3, own fires and food held 3, bushes shown 2, the player hidden 2, small parts 12, not timed 177.
+second play, a new start:
+[Info   :ForestOverlay] Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 317 ms (frame 75050, the camera goes on, scripts 8, physics 288, drawing 20, waiting 0): the arms' copy 34, HUD cards 33, buildings 22, enemies and animals 18, camera and arms placed 7, icons over buildings 7, dial and sky shown 4, far views 3, the player hidden 3, own fires and food held 3, enemies and animals shown 2, small parts 13, not timed 168.
