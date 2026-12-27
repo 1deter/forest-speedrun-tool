@@ -472,11 +472,14 @@ prefix keeps it and a postfix decides: when the game cleared the pickup
 copy) it is kept like a taken one; when the pickup itself became the
 dropped item (`DoFakeDrop` true: a `Rock_Dynamic` picked up again at the
 max) it stays active and the postfix puts `_disableInsteadOfDestroy` back
-to false (live: the dynamic rock moved 0.8 m, kept count unchanged, flag
+to what it was (live: the dynamic rock moved 0.8 m, kept count unchanged, flag
 false). A Quick load removes the dropped `*_Dynamic` copy made after the
 capture (T-0411): the file's `spawned` line holds the instance id at the
 capture, and scene-root items with a lower id are destroyed (game-notes
-*Dropped copies and instance ids*). A file without the line, or an
+*Dropped copies and instance ids*). A pickup that has the
+flag on already is kept as well, and one taken since the capture is found a step
+(0.1 m) beside its listed place too, in the same world only (T-2634, not yet
+seen in game). A file without the line, or an
 unreadable one, removes nothing; a file of another world removes every
 runtime-made root item. A Full load clears them with the scene; since T-0422 it makes the captured copies again at their poses after the hold, despawn timers resumed a frame later. A root
 with `CoopAnimal` (a live rabbit, lizard or bird) is never removed

@@ -28,8 +28,8 @@ namespace ForestOverlay.Game
     // own "disable" branch instead of destroying it, and remembers it.
     // Restore() re-enables the ones the savestate had. Pickups that DO
     // carry an identifier are left to the serializer. One that has the flag
-    // already is hidden by the game itself, and nobody shows it again: it is
-    // remembered too. A pool's object may have it from an earlier taking,
+    // already is hidden by the game itself: it is remembered too, else
+    // Restore() knows nothing of it. A pool's object may have it from an earlier taking,
     // OnSpawned doesn't reset it (T-2634).
     //
     // Armed only once savestates are in use this session (practice), so
@@ -42,7 +42,8 @@ namespace ForestOverlay.Game
             public Component Pickup;
             public GameObject Target;
             public string Key;
-            public int At;              // Now() when it was taken
+            public int At;              // Now() when it was hidden, by a taking or by a restore
+            public int Went = -1;       // Now() when it was really taken, for one a restore hid again too; -1: never was
             public bool OwnFlag;        // the game's own "hide it" flag was on already (T-2634)
             public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
             public bool AtCapture;      // the capture being restored has this very one (MirrorRoots)
@@ -304,7 +305,7 @@ namespace ForestOverlay.Game
                 t.Pickup = pickup;
                 t.Target = target;
                 t.Key = KeyFor(pickup, target);
-                t.At = Now();
+                t.At = t.Went = Now();
                 t.OwnFlag = own;
                 TakenList.Add(t);
             }
@@ -331,7 +332,7 @@ namespace ForestOverlay.Game
                 t.Pickup = pickup;
                 t.Target = target;
                 t.Key = key;
-                t.At = Now();
+                t.At = t.Went = Now();
                 t.OwnFlag = _fakeOwn;
                 TakenList.Add(t);
             }
@@ -451,7 +452,12 @@ namespace ForestOverlay.Game
                 {
                     int before = TakenList.Count;
                     _clearOut.Invoke(again[i].Pickup, new object[] { false });   // ClearOutPrefix keeps it
-                    if (TakenList.Count > before) TakenList[TakenList.Count - 1].Key = again[i].Key;
+                    if (TakenList.Count > before)
+                    {
+                        Taken t = TakenList[TakenList.Count - 1];
+                        t.Key = again[i].Key;
+                        t.Went = again[i].Gone.GoneFrom(mark);
+                    }
                     n++;
                 }
                 catch (Exception ex)
@@ -470,21 +476,22 @@ namespace ForestOverlay.Game
         public int Restore(HashSet<string> present)
         {
             _clearedAway = 0;
-            int away = 0;
+            int away = 0, beside = 0;
             string first = "";
             int restored = 0, now = TakenList.Count > 0 ? Now() : -1;
             for (int i = TakenList.Count - 1; i >= 0; i--)
             {
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); continue; }   // scene changed
-                // The game showed it again meanwhile: nothing of it is ours to put back.
-                if (t.OwnFlag && t.Target.activeSelf) { TakenList.RemoveAt(i); continue; }
+                // The game showed it again meanwhile, or its pool gave it out elsewhere: nothing of it is ours to put back.
+                if ((t.OwnFlag && t.Target.activeSelf) || UsedElsewhere(t)) { TakenList.RemoveAt(i); continue; }
                 // A capture lists by place; one that was pushed since, or lies a hair off, is known by its own id.
                 // One taken since this capture may read a step beside its place (T-2634); one gone before it stays gone.
-                bool since = _captureMark >= 0 && t.At > _captureMark;
-                if (present != null && !t.AtCapture && !present.Contains(t.Key) && !((t.ByTimer || since) && PickupMatch.ListedBeside(present, t.Key)))
+                bool since = TakenSpans.Since(t.Went, _captureMark);
+                bool exact = present == null || t.AtCapture || present.Contains(t.Key);
+                if (!exact && !((t.ByTimer || since) && PickupMatch.ListedBeside(present, t.Key)))
                 {
-                    if (since && !t.ByTimer && ++away == 1) first = t.Key + ", nearest of its kind in the capture " + PickupMatch.NearestListed(present, t.Key);
+                    if (since && ++away == 1) first = t.Key + ", nearest of its kind in the capture " + PickupMatch.NearestListed(present, t.Key);
                     continue;
                 }
 
@@ -492,6 +499,7 @@ namespace ForestOverlay.Game
                 {
                     ShowAgain(t, now);
                     restored++;
+                    if (!exact && !t.ByTimer) beside++;
                 }
                 catch (Exception ex)
                 {
@@ -499,9 +507,18 @@ namespace ForestOverlay.Game
                 }
                 TakenList.RemoveAt(i);
             }
+            if (beside > 0) _log.LogInfo("PickupKeeper: " + beside + " pickup(s) put back that read a step (0.1 m) beside their place in the capture's list.");
             if (away > 0) _log.LogInfo("PickupKeeper: " + away + " pickup(s) taken since the capture stay away, not in its list: " + first + (away > 1 ? ", ..." : "") + ".");
             TakeAgain(present, _captureMark);
             return restored;
+        }
+
+        // A pool's object lies where it was hidden until the pool gives it out again.
+        private static bool UsedElsewhere(Taken t)
+        {
+            PickupMatch.Entry e;
+            return !t.AtCapture && t.Target.transform.root.name == "Pooling" && PickupMatch.TryParse(t.Key, out e) &&
+                   (t.Target.transform.position - e.Position).sqrMagnitude > MatchNear * MatchNear;
         }
 
         private static void ShowAgain(Taken t, int now)

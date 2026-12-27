@@ -177,7 +177,8 @@ namespace ForestOverlay.Data
             if (TryParse(key, out e))
                 foreach (string k in captured)
                 {
-                    if (!TryParse(k, out c) || c.Id != e.Id) continue;
+                    // Its kind first: thousands of keys, nearly all of another.
+                    if (string.CompareOrdinal(k, 0, key, 0, key.IndexOf('@') + 1) != 0 || !TryParse(k, out c)) continue;
                     float d = Vector3.Distance(c.Position, e.Position);
                     if (least < 0f || d < least) least = d;
                 }

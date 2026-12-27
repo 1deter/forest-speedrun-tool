@@ -22,10 +22,20 @@ namespace ForestOverlay.Data
         /// Whether it was gone at a capture with this mark.
         public bool Covers(int mark)
         {
-            for (int i = 0; i < _from.Count; i++)
-                if (_from[i] <= mark && mark < _to[i]) return true;
-            return false;
+            return GoneFrom(mark) >= 0;
         }
+
+        /// When it went, for one that was gone at a capture with this mark; -1: it was there.
+        public int GoneFrom(int mark)
+        {
+            for (int i = 0; i < _from.Count; i++)
+                if (_from[i] <= mark && mark < _to[i]) return _from[i];
+            return -1;
+        }
+
+        /// Whether a thing that is gone went after the capture with this mark. `went`: when it was taken,
+        /// not when a restore took it away again; -1 for one that never was. No mark (-1): not known, so no.
+        public static bool Since(int went, int mark) { return mark >= 0 && went > mark; }
 
         /// A runtime object's instance id as a rising number (each new one
         /// is lower than the last); -1 for one that is no mark.

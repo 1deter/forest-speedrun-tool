@@ -5,6 +5,23 @@ namespace ForestOverlay.Tests
 {
     public class TakenSpansTests
     {
+        // T-2634: a restore that takes a thing again hides it now; it went long before.
+        [Fact]
+        public void One_taken_again_by_a_restore_went_when_it_was_taken()
+        {
+            const int a = 10, taken = 20, b = 30, loadA = 40;
+            Assert.True(TakenSpans.Since(taken, a));
+            TakenSpans s = new TakenSpans();
+            s.Add(taken, loadA);
+            int went = s.GoneFrom(b);                      // load B: taken again
+            Assert.Equal(taken, went);
+            Assert.False(TakenSpans.Since(went, b));       // load B once more: gone at it
+            Assert.True(TakenSpans.Since(went, a));        // load A: comes back
+            Assert.Equal(-1, s.GoneFrom(a));
+            Assert.False(TakenSpans.Since(-1, a));         // a restore's own spare
+            Assert.False(TakenSpans.Since(taken, -1));     // another world's file
+        }
+
         [Fact]
         public void GoneOnlyAtCapturesBetweenTheTakingAndThePuttingBack()
         {
