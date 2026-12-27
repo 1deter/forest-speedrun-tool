@@ -26,7 +26,7 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static bool _on, _playing;
         private static long _last;
-        private static int _lastFrame, _cleanUps, _cleanUpsAtTick;
+        private static int _lastFrame, _cleanUps, _cleanUpsAtTick, _beganIn;
         private static float _until;
 
         public static void Begin(ManualLogSource log)
@@ -35,8 +35,10 @@ namespace ForestOverlay.Game
             _on = true;
             _playing = false;
             _until = Time.realtimeSinceStartup + AtMost;
-            _cleanUpsAtTick = GC.CollectionCount(0);
-            Frames.Begin("before the start", Time.frameCount);
+            _beganIn = Time.frameCount;
+            Frames.Begin("before the start", _beganIn);
+            // What the frame did before the click, the game's own and a bridge command's (as Game/FrameTimer reads its start).
+            Frames.Add(_beganIn, _beganIn, "before the click", Math.Max(0f, Time.realtimeSinceStartup - Time.unscaledTime) * 1000.0, GC.CollectionCount(0) - _cleanUpsAtTick);
             From();
         }
 
@@ -74,8 +76,10 @@ namespace ForestOverlay.Game
         /// Every frame, from the module's Tick: how long the frame before was.
         public static void Tick()
         {
-            if (!_on) return;
             int cleanUps = GC.CollectionCount(0), frame = Time.frameCount - 1;
+            if (!_on) { _cleanUpsAtTick = cleanUps; return; }
+            // The click came earlier in this very frame: what was cleaned up since the last tick is this frame's to tell, one frame on.
+            if (frame < _beganIn) return;
             if (Frames.Close(frame, Time.unscaledDeltaTime * 1000f, cleanUps - _cleanUpsAtTick))
             {
                 float wait, physics, scripts, render;

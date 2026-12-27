@@ -152,7 +152,7 @@ namespace ForestOverlay.Modules
                 if (_timer.ReferenceAttempt == null || _timer.ReferenceAttempt.Samples.Count < 2) { CamRefused("No comparison run to watch - finish a run of this segment first (or pick another Compare to).", NoComparisonRun); return; }
             }
             WatchCost.Stage("the camera goes on");
-            WatchCost.From();
+            WatchCost.Lap("before the camera");
             CloseGameViews();
             if (!Ctx.Player.Found) { CamRefused("No player yet.", "no player yet"); return; }
             Camera cam = Camera.main;
@@ -203,7 +203,7 @@ namespace ForestOverlay.Modules
             StartReplayActors(src);
             WatchCost.Lap("enemies and animals");
             StartReplaySky(src);
-            WatchCost.From();
+            WatchCost.Lap("the world, the rest");
             WorldPace.Settle();   // the start's last pieces come in on game time
             StartReplayProps(src);
             WatchCost.Lap("sounds");
@@ -311,6 +311,7 @@ namespace ForestOverlay.Modules
         private void TickReplayCamera()
         {
             if (!_camOn) return;
+            WatchCost.From();
             if (!_replayCam.Active) { EndReplayCamera(NoticeRules.EndCameraChanged, ReplayEnd.Stay); return; }
             // A restore under the replay ends it as it begins (OnRestoreDuringReplay); this is the
             // same end for one that got past that: no cave switch after it, no way back to the
@@ -374,7 +375,7 @@ namespace ForestOverlay.Modules
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet
                 _keysCache.Seek(src.Keys, _clock.T);   // every frame: the input overlay reads it
             }
-            WatchCost.From();
+            WatchCost.Lap("keys and clock held");
             HoldUnharmed();
             FollowWorld(src);
             WatchCost.Lap("caves and lab as in the run");
@@ -430,6 +431,7 @@ namespace ForestOverlay.Modules
             UpdateReplay();
             WatchCost.Lap("run lines");
             RefreshCameraText();
+            WatchCost.Lap("the bar");
         }
 
         // As the run zoomed, on top of the watcher's own field of view (Data/ScreenFxTrack.ViewFor); 0 = as it is.
