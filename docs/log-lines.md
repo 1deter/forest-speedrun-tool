@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-357 prefixes from 1953 log calls.
+357 prefixes from 1954 log calls.
 
 ## `ActionRecorder`
 
@@ -2135,6 +2135,7 @@ Written by ProblemReportModule.cs; info / warning.
 - info `Problems: <..> of the last session were not sent - due in a minute<..>`
 - info `Problems: <..><summary> (<..>; sent in <..> min or when the game closes).`
 - warning `Problems: <drop.Count> oldest unsent report(s) dropped - at most <ProblemRules.PendingMaxFiles> files / <..> MB wait to send (told once; later drops are silent).`
+- info `Problems: <gone.Count> held report(s) dropped, Steam could not be reached.`
 - info `Problems: <gone.Count> old held report(s) dropped.`
 - warning `Problems: <name> not sent: <..>; retry in <..> s.`
 - warning `Problems: <name> refused - <why> (moved to problems/refused).`
