@@ -740,7 +740,7 @@ A save with drawings and tapes missing, a second with many done.
 
 ### Round 51. The website, on the runs recorded above
 
-Played 27 December on a local copy at v0.24.524: 14 of 17 closed, T-0096 replaced by the redesign; T-1353 and T-0037 are left (next-tester-sessions.md).
+Played 27 December on a local copy at v0.24.524: 14 of 17 closed, T-0096 dropped as replaced by the redesign (the coordinator's call, not denis's word); T-1353 and T-0037 are left (next-tester-sessions.md).
 
 Local site with this test's runs, in a browser at 1920 and 390 px wide; closes none of the tasks counted here.
 

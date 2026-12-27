@@ -11,7 +11,7 @@ NAME = "a long run"
 FILES = "both"
 SITE = {}
 
-PLAIN, SENT, COUNTED, GONE, LAST = ("e2e-r7-" + n for n in ("plain", "sent", "counted", "gone", "last"))
+PLAIN, SENT, COUNTED, GONE, LAST, SHORT = ("e2e-r7-" + n for n in ("plain", "sent", "counted", "gone", "last", "short"))
 TIMER = "static:ForestOverlay.Game.FrameTimer"
 TRACKER = "static:ForestOverlay.Game.AllocationTracker"
 HITCH = 50          # ms: a frame a player sees (docs/log-lines.md, the Perf line's own limit)
@@ -32,13 +32,31 @@ def files(r):
     return r.shared("files")
 
 
-def spikes(r):
-    """Every frame over FrameTimer.SpikeMs since the last call, ms; None when the log's line doesn't name them all."""
+def counted_spikes(r):
+    """(how many, the ones named, ms) of the frames over FrameTimer.SpikeMs since the last call, by the log's own line; None without it."""
     s, mark = side(r), r.mark()
     r.g.run(s.SPIKES)
     line = [l for l in re.findall(r"Spikes: [^\r\n]*", r.said(mark)) if re.search(s.SPIKED, l)]
     named = [float(n) for n in re.findall(r"([\d.]+) ms \(frame", line[-1])] if line else []
-    return named if line and len(named) == int(re.search(s.SPIKED, line[-1]).group(1)) else None
+    return (int(re.search(s.SPIKED, line[-1]).group(1)), named) if line else None
+
+
+def spikes(r):
+    """Every one of those frames, ms; None when the log's line doesn't name them all."""
+    got = counted_spikes(r)
+    return got[1] if got and got[0] == len(got[1]) else None
+
+
+def unmatched(frames, rows):
+    """How many of the frames have no row of their own length: a row stands for one frame."""
+    left, alone = sorted(rows), 0
+    for ms in sorted(frames):
+        near = [row for row in left if abs(row - ms) <= max(5, 0.05 * ms)]
+        if near:
+            left.remove(near[0])
+        else:
+            alone += 1
+    return alone
 
 
 def over(r, ms):
@@ -86,7 +104,7 @@ def long_run(r, sid, sent=False):
     out = s.film(r, sid, acts, state={"hands": True}, armed=fights.called)
     got["files"] = [p.name for p in x.runs(sid)]
     if sent:
-        r.until("the send of " + sid, lambda: re.search(r"Upload: [^\r\n]*(sent packed|refused)", r.said(got["mark"])), 120)
+        r.until("the send of " + sid, lambda: re.search(r"Upload: [^\r\n]*%s[^\r\n]*(sent packed|refused)" % sid, r.said(got["mark"])), 120)
     g.run("wait 4")
     after = spikes(r)
     got["longest"] = None if after is None else max(after or [0.0])
@@ -103,7 +121,7 @@ def long_run(r, sid, sent=False):
 def finish(r, got, tracker):
     """What a finish says of itself, and what it leaves."""
     r.read("the longest frame from the finish to 4 s after it, ms", "under %d" % HITCH, got["longest"], lambda v: v < HITCH)
-    r.read("the run's files as its card stands", "one, .run.fpk", got["files"], lambda v: len(v) == 1 and v[0].endswith(".run.fpk"))
+    r.read("the run's files right after its finish, no menu opened", "one, .run.fpk", got["files"], lambda v: len(v) == 1 and v[0].endswith(".run.fpk"))
     said = got["said"]
     # The first steps of a spot may end an older run with a line of its own: the long one's is looked for by its length.
     ran = [l for l in re.findall(r"Run memory: [^\r\n]*", said) if float(re.match(r"Run memory: ([\d.]+)", l).group(1)) > 170]
@@ -126,7 +144,7 @@ def plain(r):
     finish(r, got, False)
     r.kept = got["longest"]
     sounds = side(r).recorded(out, "sounds")
-    r.read("the run's record: sounds, kinds", "20 or more, 5 or more", sounds[:2], lambda v: len(v) == 2 and v[0] >= 20 and v[1] >= 5)
+    r.read("the run's record: sounds, kinds", "5 or more, 3 or more, as round 29 asks", sounds[:2], lambda v: len(v) == 2 and v[0] >= 5 and v[1] >= 3)
     watching = re.findall(r"Replay sounds: [^\r\n]*watching the game's sounds[^\r\n]*", e2e.LOG.read_text(encoding="utf-8", errors="replace"))
     r.read("the log's line on the sounds it watches: calls left to reflection", "it names none", watching[-1].split("watching the game's sounds")[1].strip(" .") or "none" if watching else None,
            lambda v: v == "none")
@@ -165,24 +183,29 @@ def rows(r):
             db.close()
 
 
+def on_site(r):
+    code, text = r.site.http("GET", "/api/spots/" + SENT, admin=True)
+    return code == 200 and '"duration":' in text
+
+
 def sent(r):
     r.shared("run_report").sending(r)
     _, got = long_run(r, SENT, sent=True)
     said = got["said"]
-    m = re.search(r"Upload: \S+ sent packed, (\d+) KB as (\d+) KB", said)
+    m = re.search(r"Upload: \S*%s\S* sent packed, (\d+) KB as (\d+) KB" % SENT, said)
     r.read("the send, in the log: KB of text, KB sent", "sent packed, an eighth or less", [int(m.group(1)), int(m.group(2))] if m else None, lambda v: v[0] >= 8 * v[1] > 0)
-    code, text = r.site.http("GET", "/api/spots/" + SENT, admin=True)
-    r.read("the run's spot on the local site", "200, with a run", [code, '"duration":' in text], lambda v: v == [200, True])
+    r.read("the run's spot on the local site, with a run", "True", on_site(r), lambda v: v is True)
     before = getattr(r, "kept", None)
     if before is None:
         r.by_hand("step 1 measured no finish in this play, so the send's frames have nothing to stand beside: play 1 and 2 together")
     else:
         r.read("the longest frame from the finish to 4 s after the send, ms; without a send it was %.0f" % before, "%.0f at the most" % (before + MORE), got["longest"], lambda v: v <= before + MORE)
-    m = re.search(r"Upload: performance summary of '[^']*%s[^']*': (\d+) hitch" % SENT, said) or re.search(r"Upload: performance summary of '[^']*': (\d+) hitch", said)
+    m = re.findall(r"Upload: performance summary of '[^']*': (\d+) hitch", said)   # the last one is the long run's
     kept, long_ones = rows(r), got["in_run"]
-    print("hitches: the log's summary %s, the site's rows %s, frames of the run over %d ms %s" % (m and m.group(1), kept, FREEZE, long_ones))
+    print("hitches: the log's summary %s, the site's rows %s, frames of the run over %d ms %s" % (m, kept, FREEZE, long_ones))
+    r.read("hitches of the run: in the log's summary, on the site", "the same number", [int(m[-1]), len(kept)] if m and kept is not None else None, lambda v: v[0] == v[1])
     r.read("frames of %d ms and more in the run (the pictures' freezes): how many, how many of them have no row on the site" % FREEZE, "%d or more, 0" % len(MOMENTS),
-           [len(long_ones), sum(not any(abs(row - ms) <= max(5, 0.05 * ms) for row in kept) for ms in long_ones)] if kept is not None and long_ones is not None else None,
+           [len(long_ones), unmatched(long_ones, kept)] if kept is not None and long_ones is not None else None,
            lambda v: v[0] >= len(MOMENTS) and v[1] == 0)
 
 
@@ -204,6 +227,25 @@ def listed(r, sid):
     r.g.run("tab close", "select " + sid, "wait 1")
     m = re.findall(r"Loaded (\d+) attempt\(s\) for %s\b[^\r\n]*files read in (\d+) ms" % re.escape(sid), r.said(mark))
     return [int(v) for v in m[-1]] if m else None
+
+
+def short(r):
+    """T-1231's own case: a run over 10 s and under 20 is text at its finish and is packed once a menu stands."""
+    x, v, g = files(r), lib(r), r.g
+    side(r).film(r, SHORT, [(11.5, ("wait 0.2",), None)])
+    print("at the finish:", [p.name for p in x.runs(SHORT)])
+    toggle = "call %s Inventory.TogglePauseMenu" % v.ME
+    g.run(toggle, "wait 1")
+    if not v.paused_menu(r):
+        r.stop("the pause menu did not open")
+    try:
+        for _ in range(20):
+            if [p.suffix for p in x.runs(SHORT)] == [".fpk"]:
+                break
+            g.run("wait 1")
+        r.read("a run of 12 s, the pause menu open for up to 20 s: its files", "one, .run.fpk", [p.name for p in x.runs(SHORT)], lambda c: len(c) == 1 and c[0].endswith(".run.fpk"))
+    finally:
+        g.run(toggle, "wait 1", errors_ok=True)
 
 
 def again(r):
@@ -245,6 +287,8 @@ def from_site(r):
     if not out:
         r.shared("run_report").sending(r)
         out = long_run(r, SENT, sent=True)[0]
+    if not on_site(r):
+        r.stop("the long run is not on the local site: step 3 alone does not send it; play 2 and 3b together")
     if not e2e.in_game(r.g):
         e2e.load_slot(r.context(), e2e.SLOT)
     v.calm(r)
@@ -257,8 +301,6 @@ def from_site(r):
     page.top(r, int(run))
     v.ends_with_step(r)
     r.watched = r.mark()
-    over(r, 10)
-    r.undo("set %s SpikeMs 25" % TIMER)
     asked = len(r.site.asked)
     p.call(r, "WatchOnline")
     r.until("the replay of the website's run", lambda: v.on(r), 90)
@@ -277,8 +319,8 @@ def copy(r):
     r.undo("set %s SpikeMs %s" % (TIMER, g.get(TIMER, "SpikeMs")))
     over(r, 7)
     g.run("tab close", "wait 5", side(r).SPIKES, "wait 40", timeout=90)
-    slow = spikes(r)
-    r.read("40 s of standing still: frames of 7 ms and more (a hitch every 2 s would be 20)", "under 10", None if slow is None else len(slow), lambda v: v < 10)
+    slow = counted_spikes(r)
+    r.read("40 s of standing still: frames of 7 ms and more (a hitch every 2 s would be 20)", "under 10", slow and slow[0], lambda v: v < 10)
     logs, both = e2e.CONFIG / "logs", {}
 
     def read():
@@ -295,13 +337,16 @@ def copy(r):
         r.by_hand("the lines the copy has not are in this play's own output: all of them must be what the game says as it quits")
 
 
-LEFT = {"T-1424": "by ear: WATCH of the long run sounds as the run did, running sounds end with it",
+LEFT = {"T-0953": "a run with a cave entry and a death restart: the summary's loads and rows against the log's Load timing lines; the overlay's tick in the Perf line with and without the summary",
+        "T-1231": "a .run file from before v0.24.488 in a spot's folder still loads, plays and packs",
+        "T-1424": "as many sounds and kinds as a fight recorded before it; by ear: WATCH of the long run sounds as the run did, running sounds end with it",
         "T-1230": "by eye on the website: the run's page shows its path and splits",
-        "T-1710": "the kept log inside a problem report's zip"}
+        "T-1710": "T-1710.md list 1 E and F (run mode with the run file alone, the 20 s after a restart); the kept log inside a problem report's zip"}
 
 STEPS = [
     ("1", "three minutes, the allocation tracker off", ["T-1234", "T-1237", "T-1238", "T-1424"], plain, True),
     ("2", "the same, sent to the local site", ["T-1230", "T-0953", "T-1234"], sent, True),
+    ("2b", "a short run, packed in the pause menu", ["T-1231"], short, True),
     ("3", "a pin, cleared times, a run just before the game closes; a new start, WATCH from TIMES", ["T-1292", "T-1231", "T-1232"], again, True),
     ("3b", "WATCH from ONLINE", ["T-1292", "T-1230", "T-1232"], from_site, True),
     ("4", "three minutes, the allocation tracker on", ["T-1237", "T-1238", "T-1424"], counted, True),
