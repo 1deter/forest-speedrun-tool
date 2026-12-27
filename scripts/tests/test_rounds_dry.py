@@ -208,7 +208,7 @@ class DryRound(P.Round):
 
 class Site:
     url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
-    slow, spots, times, runs, down = 0, {}, {}, {}, False
+    slow, spots, times, runs, down, data = 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
 
     @staticmethod
     def http(method, path, body=None, admin=False):
@@ -283,7 +283,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(8, 41), 41, *range(44, 51), 52, 54]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -294,10 +294,62 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 41), 41, *range(44, 51), 54]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
+
+    def test_the_long_runs_own_numbers(self):
+        """Round 7: a finish's log lines, the site's hitches and Spikes as they are really written."""
+        m, r = P.find_round(7), mock.MagicMock()
+        judged = lambda: [(c[0][2], c[0][2] is not None and bool(c[0][3](c[0][2]))) for c in r.read.call_args_list]
+        run = "[Info   :Forest] Run memory: 181.2 s, heap 310.0 to 420.5 of 900.0 MB, GC x1 at 90.2 s%s.\n"
+        end = "Finish memory: heap 420.5 of 900.0 MB; the run 0.2 ms%s, the rest 0.1 ms%s; heap 420.6 of 900.0 MB\nFinish memory, the 2 s after: upload 0.4 ms%s\n"
+        off = run % "" + end % ("", "", "")
+        on = run % "; 212 KB/s, sounds 3.1" + end % (" 12 KB", " 1 KB", " 40 KB (Byte[] 40)")
+        for said, tracker, want in ((off, False, True), (on, True, True), (on, False, False), (off, True, False)):
+            r.reset_mock()
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.finish(r, {"longest": 12.0, "files": ["a.run.fpk"], "said": "Run memory: 2.0 s, heap 1.0 to 1.0 of 2.0 MB, GC x0.\n" + said}, tracker)
+            self.assertEqual([v[0] for v in judged()][2], [1, 1, 1])
+            self.assertEqual([v[1] for v in judged()], [True, True, True, want])
+        r.reset_mock()
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.finish(r, {"longest": None, "files": ["a.run"], "said": ""}, False)
+        self.assertEqual([v[1] for v in judged()], [False, False, False])
+        with tempfile.TemporaryDirectory() as root:
+            db = m.sqlite3.connect(os.path.join(root, "forest.db"))
+            db.executescript("CREATE TABLE perf_summaries (id INTEGER, kind TEXT); CREATE TABLE perf_hitches (summary_id INTEGER, length_ms REAL);"
+                             "INSERT INTO perf_summaries VALUES (1, 'run'), (2, 'run'), (3, 'attempt'); INSERT INTO perf_hitches VALUES (1, 9), (2, 1012.5), (3, 7);")
+            db.close()
+            self.assertEqual(m.rows(mock.Mock(site=mock.Mock(data=root))), [1012.5])
+        self.assertEqual([m.unmatched([960, 1000, 1045], rows) for rows in ([1000], [998, 1003, 1040], [])], [2, 0, 3])
+        self.assertEqual([m.worst(got, 50) for got in ((0, []), (2, [12, 30]), (70, [12]), (70, [12, 80]), None)], [0.0, 30, None, 80, None])
+        r = mock.MagicMock(kept=40.0)
+        r.site.http.return_value = 200, '"duration":'
+        for after, want in (((2, [12, 52]), 52), ((70, [12, 52]), None), ((70, [12, 60]), 60)):   # 55 is the most: a cut list is no pass
+            r.reset_mock()
+            with mock.patch.object(m, "long_run", lambda *a, after=after, **k: (None, {"said": "", "in_run": [], "after": after, "longest": 1.0})), \
+                    mock.patch.object(m, "rows", lambda r: []), contextlib.redirect_stdout(io.StringIO()):
+                m.sent(r)
+            self.assertEqual([c[0][2] for c in r.read.call_args_list if "after the send" in c[0][0]], [want])
+        r = mock.MagicMock()
+        r.shared.return_value = mock.Mock(SPIKES="call x Spikes", SPIKED=r'(?:returned "?|Spikes: )(\d+) frame')
+        for line, want in (("Spikes: 2 frame(s) of 150 ms or more: 980 ms (frame 5), 1010 ms (frame 9: Load)", [980, 1010]), ("Spikes: 0 frame(s) of 10 ms or more", []),
+                           ("Spikes: 70 frame(s) of 10 ms or more: 12 ms (frame 5), 69 more not kept", None), ("", None)):
+            r.said.return_value = line + "\n"
+            self.assertEqual(m.spikes(r), want)
+
+    def test_what_an_open_list_cuts(self):
+        """Round 41, 1m (T-2635): a row of the page is under the list's black whole or not at all."""
+        m, F = P.find_round(41), P.load_file(P.ROUNDS / "pages.py", "pages_for_lists").M.Frame
+        line = lambda kind, x, y, w, h, rgb, text="": "\t".join(map(str, [kind] + [x, y, w, h] * 2 + [0, 0, 1920, 1080, 16, "--l", *rgb, 1, text]))
+        rows = [line("text", 500, 200 + 50 * i, 90, 20, (255, 255, 255), t) for i, t in enumerate(("1920X1080", "WINDOWED", "OFF", "60", "ON"))]
+        frame = lambda *more: F("\n".join(["screen\t1920\t1080\tclip", *rows, *more, ""]))
+        for bottom, want in ((330, (["WINDOWED", "OFF"], [])), (360, (["WINDOWED", "OFF"], ["60"])), (380, (["WINDOWED", "OFF", "60"], []))):
+            self.assertEqual(m.under(frame(), frame(line("fill", 480, 240, 300, bottom - 240, (7.9, 7.9, 7.9))), "1920X1080"), want)
+        self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
+        self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
 
     def test_what_a_page_has_by_design(self):
         """pages.judge drops the entries named as `fine` and no other."""

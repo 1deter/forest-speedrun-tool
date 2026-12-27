@@ -131,8 +131,11 @@ def pick(r, i, choice):
 
 
 def open_list(r, i):
-    k = int(r.g.get("static:UnityEngine.Screen", "height") or 1080) / 1080.0
-    r.g.run("call %s %d %.4f" % (mod(r, "OpenRow"), i, k), "wait 0.4")
+    height = r.g.get("static:UnityEngine.Screen", "height") or "1080"
+    k = re.search(r"returned ([\d.]+)", "\n".join(r.g.run("call static:ForestOverlay.Data.MenuFrame Scale " + height)[0].lines))   # as the page itself does
+    if not k:
+        return r.stop("the menu's own scale could not be read")
+    r.g.run("call %s %d %s" % (mod(r, "OpenRow"), i, k.group(1)), "wait 0.4")
     if of(r, "_dd.IsOpen") != "True":
         r.stop("the list of row %d did not open" % i)
 
@@ -193,6 +196,74 @@ def lists(r):
         r.look("%s's list opens in its own row, over the rows below, nothing shows through" % " ".join(words), r.shot(tag), crop=(0, 0.15, 0.5, 1))
         r.g.run("call static:ForestOverlay.Core.Dropdown CloseAll", "wait 0.3")
     shut(r)
+
+
+def under(before, after, own):
+    """What an open list does to the rows of the page: (texts and bars it covers whole, those it cuts), from the page's frame
+    without the list and with it; None when its black is not in the frame. `own`: the text the click was on."""
+    black = [f.ink for f in after.rows if f.kind == "fill" and all(abs(c - 8) <= 1 for c in f.color) and f.ink[2] > 200 * after.h / 1080.0]
+    if not black:
+        return None
+    x, top, w, h = max(black, key=lambda b: b[3])
+    whole, cut = [], []
+    for name, (tx, ty, tw, th) in [(t[0].text.strip(), t[0].ink) for t in before.texts()] + [("a slider's bar", b) for b in tracks(before)]:
+        if name == own or tx >= x + w or tx + tw <= x or ty + th <= top + 1 or ty >= top + h - 1:
+            continue
+        (whole if ty >= top - 1 and ty + th <= top + h + 1 else cut).append(name)
+    return whole, cut
+
+
+def list_clicks(r):
+    """T-0588, T-0699 with the real mouse, in the pause menu: a click opens a list, ESC shuts the list alone, a two-choice flips."""
+    r.window(*pages(r).BIG)
+    if not e2e.in_game(r.g):
+        e2e.load_slot(r.context(), e2e.SLOT)
+    r.undo("call static:ForestOverlay.Core.Dropdown CloseAll")
+    open_options(r, "display")
+
+    def press(name, wanted):
+        frame = pages(r).take(r, name, ROWS["display"])
+        found = [t[0] for t in frame.texts() if wanted(t[0].text.strip().upper())]
+        if len(found) != 1:
+            r.stop("%d texts of %s to click" % (len(found), name))
+            return frame, ""
+        x, y, w, h = found[0].ink
+        r.real("click", 0.3, round(x + w / 2), round(y + h / 2), "left", 0.1)
+        r.g.run("wait 0.6")
+        return frame, found[0].text.strip()
+
+    def uncut(what, name, clicked):
+        """T-2635: a row of the page is under the list's black whole or not at all."""
+        got = under(clicked[0], pages(r).take(r, name, 1), clicked[1])
+        r.read("%s's open list: rows of the page it covers whole, rows it cuts" % what, "1 or more, none", [len(got[0]), got[1]] if got and (got[0] or got[1]) else None,
+               lambda v: v[0] >= 1 and v[1] == [])
+    clicked = press("click-resolution", lambda t: re.match(r"^\d+X\d+$", t))
+    r.read("a real click on RESOLUTION's value: its list", "open", of(r, "_dd.IsOpen"), lambda v: v == "True")
+    uncut("RESOLUTION", "click-list", clicked)
+    r.look("the list opened by the click, whole in its row; no row of the page half under its edge", r.shot("click-list"), crop=(0, 0.15, 0.5, 1))
+    r.real("key", 0.2, ESC, 0.05)
+    r.g.run("wait 0.8")
+    r.read("a real ESC: the list, the Options page, the overlay's menu", "False, True, False", [of(r, "_dd.IsOpen")] + panels(r)[1:], lambda v: v == ["False", "True", "False"])
+    r.look("after ESC: the Options page as before, alone", r.shot("click-esc"))
+    mode = value(r, mode_row(r)).upper()
+    clicked = press("click-mode", lambda t: t == mode)
+    r.read("a real click on WINDOW MODE's value: its list", "open", of(r, "_dd.IsOpen"), lambda v: v == "True")
+    uncut("WINDOW MODE", "mode-list", clicked)
+    r.look("WINDOW MODE's list: no row of the page half under its edge", r.shot("mode-list"), crop=(0, 0.15, 0.5, 1))
+    r.real("key", 0.2, ESC, 0.05)
+    r.g.run("wait 0.8")
+    i = row(r, "sync")
+    old = value(r, i)
+    was = re.search(r"returned (\d+)", "\n".join(r.g.run("call %s Index %d" % (O, i))[0].lines))
+    other = "ON" if old.upper() == "OFF" else "OFF"
+    try:
+        for name, want in (("click-flip", other), ("click-flip-back", old.upper())):
+            press(name, lambda t, want=want: t == want)
+            r.read("V-SYNC, a real click on %s: its value, a list open" % want, "%s, False" % want, [value(r, i).upper(), of(r, "_dd.IsOpen")], lambda v, want=want: v == [want, "False"])
+    finally:
+        if was and value(r, i) != old:   # stopped between the two clicks
+            pick(r, i, int(was.group(1)))
+        shut(r)
 
 
 # --- 2 window mode, sliders ------------------------------------------------------------------------------
@@ -419,7 +490,36 @@ def tint(r):
         r.look("the tint's list (%s): both cubes in each choice, as bright as the closed row's, no field to type in" % where, r.shot("tint-" + where), crop=RIGHT)
         r.g.run("call static:ForestOverlay.Core.Dropdown CloseAll", "wait 0.3")
         shut(r)
-    r.by_hand("GHOST OPACITY dragged to its middle and its end: the second cube of row and list follows it")
+
+
+def opacity(r):
+    """GHOST OPACITY by the real mouse: the second cube of the row and of the list follows it."""
+    r.window(*pages(r).BIG)
+    r.undo("call static:ForestOverlay.Core.Dropdown CloseAll")
+    title(r)
+    open_options(r, "gameplay")
+    n = [i for i in range(int(r.g.get(O, "SliderCount") or 0)) if r.g.get(O, "Sliders[%d].Spec.Key" % i).strip('"') == "Ghost Opacity"]
+    frame = pages(r).take(r, "opacity-page", ROWS["gameplay"])
+    bar = [b for b in tracks(frame) if b[0] > frame.w / 2]   # INTERFACE's only slider; the row's name is the game's own text, not in the frame
+    if not n or not bar:
+        return r.stop("GHOST OPACITY's row or its bar is not drawn")
+    old = float(r.g.get(PREFS, "GhostTintOpacity"))
+    x, y, w, h = bar[0]
+    try:
+        seen_at = []
+        for name, at in (("start", x + 1), ("middle", x + w / 2), ("end", x + w - 1)):
+            r.real("click", 0.3, round(at), round(y + h / 2), "left", 0.1)
+            r.g.run("wait 0.5")
+            seen_at.append(round(float(r.g.get(PREFS, "GhostTintOpacity")), 2))
+            r.shot("opacity-" + name)
+            open_list(r, row(r, "Ghost", "Tint"))
+            r.look("GHOST OPACITY at its %s: the second cube of the row (first picture) and of each choice (second) as strong as it says" % name,
+                   "opacity-" + name, r.shot("opacity-list-" + name), crop=RIGHT)
+            r.g.run("call static:ForestOverlay.Core.Dropdown CloseAll", "wait 0.3")
+        r.read("GHOST OPACITY's bar pressed at its start, middle and end: the opacity", "it grows each time", seen_at, lambda v: v[0] < v[1] < v[2])
+    finally:
+        r.g.run("call %s SetSlider %d %.4f test" % (O, n[0], max(0.0, min(1.0, (old - 0.0784) / 0.6716))), "wait 0.5", "set %s GhostTintOpacity %.4f" % (PREFS, old))
+        shut(r)
 
 
 # --- 4 the title -----------------------------------------------------------------------------------------
@@ -568,5 +668,7 @@ STEPS = [
     ("2k", "sliders by the mouse at the title", ["T-0789", "T-1294", "T-1038"], sliders_title, True),
     ("4k", "the freecam over the title's Options", ["T-1650"], title_flying, True),
     ("2p", "sliders by the mouse in the pause menu", ["T-1294", "T-1038"], sliders_paused, True),
+    ("3m", "the ghost's opacity by the mouse", ["T-0997", "T-1042"], opacity, True),
+    ("1m", "lists and a two-choice row by the mouse", ["T-0588", "T-0699"], list_clicks, True),
     ("5k", "ESC with a real key", ["T-0744"], pause_esc, True),
 ]

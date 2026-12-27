@@ -1,20 +1,25 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-27, after tester-2's twelfth session: 382 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-27, after tester-2's thirteenth session and the website's round 51: 348 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
-| 1 | Settings, the game's Options, Practice | 21 | 9 |
+| 1, what is left | Practice | 9 | - |
 | 2 | Edit HUD, features off, 100%, ONLINE, the run file; round 22 last | 16 | 5, and T-1443 |
 | 3 | By hand and by ear: replays | - | 20, and 3 by ear (T-1196 T-1296 T-2292) |
 | 4 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
 
 ## Session 1: menus
 
-1. `44` whole. T-0782 T-0786 T-0812 T-0865 T-0904 T-0906 T-0911 T-0954 T-1343 T-1400. Its step 1 failed on 25 December only for the title's menu behind the box ONLINE, mended since.
-2. `41 --only 1 1b 3 3b 5`, then `41 --alone --only 5k`. T-0588 T-0699 T-0744 T-0780 T-0801 T-0879. Step 1 failed only for the numbers' column, mended since. With the mouse, 3b's line: T-0997 T-1042.
-3. `15 --only 1 3 4 5`. T-0927 T-0942 T-0985. They waited for the split names at 1024x768 (mended in v0.24.515). With the mouse on a key hint and on the grey TIMES: T-0821 T-0884 T-0898 T-0936 T-1410.
-4. `16 --only 1 2`. T-0762 T-0896. With the mouse on the grey TIMES: T-0828 T-0925.
+Played on 27 December, 20 closed, but for this, which comes before session 2:
+
+1. `16 --only 1 2`. T-0762 T-0896.
+2. `15 --alone --only 1m` (new, never played). T-0821 T-0884 T-0898 T-0936 T-1410.
+3. `16 --alone --only 2m` (new, never played). T-0828 T-0925.
+
+4. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it (the task is on another branch as this is written).
+
+A stop in 1m or 2m may be the script's. Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985. T-0307 (an import page that is gone from the tool) waits to be closed as gone.
 
 ## Session 2: menus, then round 22
 
@@ -58,8 +63,9 @@ Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictur
 
 ## Not in these four, and closing much
 
-- Round 51 (the website) was played on 27 December on a local copy, 14 of its 17 tasks closed. Left: T-1353 (COMPARE with two real YouTube videos, also in a hidden tab: after a pause the picture is the frame the number says), T-0037 (the same page, for denis's eyes), T-0096 (the map no longer draws the crash site; since the redesign a run's page names its spawn in words, commit ad2a21103: close it as replaced, if denis agrees).
-- Rounds 7, 42 and 43 (22 tasks) have no script. 7 (10 tasks, one run of 3 minutes, PC alone) is the one worth writing next.
+- Round 51 (the website) was played on 27 December on a local copy, 14 of its 17 tasks closed, T-0096 dropped as replaced by the redesign (ad2a21103; the coordinator's call, not denis's word). Left: T-1353 (COMPARE with two real YouTube videos, also in a hidden tab: after a pause the picture is the frame the number says), T-0037 (the same page, for denis's eyes).
+- `7 --alone` (10 tasks, new, never played; about 25 minutes, PC alone, nothing to do meanwhile): T-1232 T-1234 T-1237 T-1238 T-1292. In part T-0953 T-1230 T-1231 T-1424 T-1710: the last lines say what is missing.
+- Rounds 42 and 43 (12 tasks) have no script.
 
 # The 33 tasks not worth a game test
 
