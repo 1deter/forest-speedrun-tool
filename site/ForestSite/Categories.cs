@@ -136,6 +136,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
         antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
+        // moves: the moderators' ticks ("" = undecided) and the written banned move that may mean it; moveRules: the banned ones in words.
+        moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key) }).ToList(),
+        moveRules = c.MoveRules(),
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
     };

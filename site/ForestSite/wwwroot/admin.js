@@ -355,6 +355,7 @@ function categoryText(c) {
   for (const f of c.features) lines.push("feature " + f.key + " = " + f.policy);
   if (c.logcap > 0) lines.push("logcap = " + c.logcap);
   for (const k of c.caps || []) lines.push("cap " + one(k.name).replace(/=/g, "").trim() + " = " + k.cap);
+  for (const m of c.moves || []) if (m.policy) lines.push("move " + m.key + " = " + m.policy);
   for (const b of c.banned) if (b.trim()) lines.push("banned = " + one(b.trim()));
   for (const r of c.rules) lines.push("rule = " + one(r));
   if (c.src) lines.push("src = " + c.src);
@@ -389,7 +390,11 @@ function categoriesView(data, spots) {
   function toggle(x) {
     const ed = editors.get(x.id);
     if (ed && ed.dirty()) { bar.blocked(); return; }   // closing would drop its changes
-    if (ed) editors.delete(x.id); else editors.set(x.id, categoryEditor(x, data.features, spots, refresh, data.spawns || []));
+    if (ed) editors.delete(x.id); else editors.set(x.id, categoryEditor(x, data, spots, refresh, {
+      others: list.filter(o => o.id !== x.id),
+      // What another category allows: its open form's answers, saved or not, else the saved ones.
+      settings: id => { const o = editors.get(id); return o ? o.settings() : list.find(c => c.id === id).category; },
+    }));
     render();
   }
   function render() {
@@ -447,7 +452,7 @@ function categoriesView(data, spots) {
     const id = slug(name.trim());
     if (list.some(x => x.id === id)) { sync.say("A category with that id exists: " + id); return; }
     const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", clock: "first-input", end: "", spot: "", spawn: "", antisplice: true,
-      amber: true, banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
+      amber: true, moves: [], banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
     adminCall("PUT", "/categories/" + id, categoryText(c)).then(again("categories"), e => sync.say("Failed: " + e.message));
   }
 
@@ -465,8 +470,9 @@ function categoriesView(data, spots) {
 
 /// One category's form. It does not save itself: the page's unsaved-changes bar calls collect()
 /// (the category to PUT, or null with the reason under the form); onChange runs on every edit.
-function categoryEditor(x, features, spots, onChange, spawns) {
-  const c = x.category;
+/// `copy`: the other categories and what each allows, for Copy from.
+function categoryEditor(x, data, spots, onChange, copy) {
+  const c = x.category, features = data.features, spawns = data.spawns || [];
   const stop = e => e.stopPropagation();
   const field = (label, input, hint) => el("label", { class: "field" }, el("span", null, label), input, hint ? el("span", { class: "sub" }, hint) : null);
   const select = (value, options) => {
@@ -505,6 +511,32 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     return el("tr", null, el("td", null, f.label, f.def !== "locked" ? el("span", { class: "sub" }, " (default: " + POLICY_LABEL[f.def].toLowerCase() + ")") : null), el("td", null, s));
   });
 
+  // The moves the tool detects: one answer is the rule in words and the detection.
+  const moves = {};
+  const moveRows = data.moves.map(m => {
+    const now = c.moves.find(y => y.key === m.key) || {};
+    const s = select(now.policy || "", [["", "Undecided"], ["allowed", "Allowed"], ["banned", "Banned"]]);
+    const name = capital(m.rule.replace(/^No /, ""));   // the rule's own words: "Bomb boosts"
+    s.setAttribute("aria-label", name);
+    moves[m.key] = s;
+    return el("tr", null, el("td", null, name, el("div", { class: "sub" }, m.detects),
+      now.written ? el("div", { class: "sub" }, "Written below: " + now.written) : null), el("td", null, s));
+  });
+  /// What a run may use, as Copy from takes it: the checks, the overlay features with their caps, the moves.
+  const settings = () => ({ antisplice: anti.checked, amber: amber.checked, logcap: logcap.value.trim() ? parseInt(logcap.value, 10) : 0,
+    caps: caps.list.map(k => ({ name: k.name, cap: k.cap })), features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
+    moves: data.moves.map(m => ({ key: m.key, policy: moves[m.key].value })) });
+  const from = select("", [["", "Pick a category"], ...copy.others.map(o => [o.id, o.name])]);
+  from.addEventListener("change", () => {
+    if (!from.value) return;
+    const s = copy.settings(from.value);
+    anti.checked = s.antisplice; amber.checked = s.amber;
+    logcap.value = s.logcap > 0 ? s.logcap : "";
+    caps.set(s.caps);
+    for (const f of s.features) if (policies[f.key]) policies[f.key].value = f.policy;
+    for (const m of s.moves) if (moves[m.key]) moves[m.key].value = m.policy;
+  });
+
   const msg = el("div", { class: "rowmsg" });
   const say = t => { msg.textContent = t; };
   function collect() {
@@ -513,6 +545,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
       start: start.value, clock: clock.value, end: end.value.trim(), requires: requires.value, defaultDifficulty: defDiff.value, spot: spot.value, startHash: startHash.value.trim().toLowerCase(), spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
       banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
       features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
+      moves: data.moves.map(m => ({ key: m.key, policy: moves[m.key].value })),
     };
     if (!out.name) { say("A name, please."); return null; }
     const lc = logcap.value.trim() ? parseInt(logcap.value, 10) : 0;
@@ -526,7 +559,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   }
   // What the form says now, compared with what it opened with.
   const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, requires.value, defDiff.value, spot.value, startHash.value, spawn.value,
-    anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value)]);
+    anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value), data.moves.map(m => moves[m.key].value)]);
 
   let changed = null;
   if (x.changed) {
@@ -564,6 +597,8 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
     field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
     field("Start hash", startHash, "The SHA-256 of the run spot's start state. Only attempts that start from it count; with none set, no attempt counts."),
+    el("h3", null, "What a run may use"),
+    field("Copy from", from, "Fills in the checks, the overlay features and the moves below from another category. Saved with Save."),
     el("h3", null, "Checks"),
     el("label", { class: "check" }, anti, " Anti-splice codes on screen, and the recording's timing checked"),
     el("label", { class: "check" }, amber, " Accept attempts checked by the video's codes only (offline, gaps)"),
@@ -573,7 +608,10 @@ function categoryEditor(x, features, spots, onChange, spawns) {
     field("Log cap (when Logs in the inventory is forced on)", logcap, "How many logs everyone's inventory holds; empty = 5."),
     field("Item caps (when Item caps is forced on)", caps.box,
       "Type part of an item's name and pick it from the game's items (as the game's Inventory tab does); it starts at the game's own cap. Logs have the log cap above."),
-    field("Banned moves (one per line)", banned, "Shown on every attempt's page. Detecting them automatically comes later."),
+    el("h3", null, "Moves the tool detects"),
+    el("p", { class: "sub" }, "Banned: added to the rules, and pointed out on a run's page when detected. The run is never rejected for it."),
+    el("div", { class: "tablewrap" }, el("table", { class: "admin" }, el("tbody", null, moveRows))),
+    field("Other banned moves (one per line)", banned, "In words, for what the tool can't detect."),
     field("Rules (one per line)", rules),
     c.src ? el("p", { class: "sub" }, "From speedrun.com (" + c.src + "). Last saved by " + x.by + ", " + date(x.at) + ".") : el("p", { class: "sub" }, "Last saved by " + x.by + ", " + date(x.at) + "."),
     msg,
@@ -582,7 +620,7 @@ function categoryEditor(x, features, spots, onChange, spawns) {
   // The caps picker adds and removes by click / Enter, the rest by input / change.
   for (const ev of ["input", "change", "click", "keyup"]) node.addEventListener(ev, () => onChange());
   // saved(): a save went through, so a retry after a later editor fails does not save it again.
-  return { node, dirty: () => state() !== loaded, saved: () => { loaded = state(); }, collect, say, name: () => name.value.trim() || x.name };
+  return { node, dirty: () => state() !== loaded, saved: () => { loaded = state(); }, collect, settings, say, name: () => name.value.trim() || x.name };
 }
 
 // The game's item list (wwwroot/items.json, read from the game's database):
@@ -656,7 +694,9 @@ function itemCapsPicker(initial) {
   gameItems().then(all => { items = all; query.disabled = false; query.placeholder = "Find an item to cap (e.g. rock)"; renderRows(); },
     e => { query.placeholder = "The item list did not load"; msg.textContent = "The game's item list did not load (" + e.message + ") - reload the page."; });
   renderRows();
-  return { box: el("div", { class: "cappicker" }, rows, el("div", { class: "capsearch" }, query, hints), msg), list };
+  /// Another category's caps in place of these.
+  function set(caps) { list.splice(0, list.length, ...caps.map(k => ({ name: k.name, cap: k.cap }))); renderRows(); }
+  return { box: el("div", { class: "cappicker" }, rows, el("div", { class: "capsearch" }, query, hints), msg), list, set };
 }
 
 // --- the activity log ------------------------------------------------------------------

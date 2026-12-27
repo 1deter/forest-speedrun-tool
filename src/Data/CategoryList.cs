@@ -55,7 +55,17 @@ namespace ForestOverlay.Data
             if (c == null) return r;
             if (c.Rules.Count > 0)
             {
-                for (int i = 0; i < c.Rules.Count; i++) if (c.Rules[i].Trim().Length > 0) r.Add(c.Rules[i].Trim());
+                // A ticked move is a rule too; "-" where the moderators' own lines have it.
+                bool dash = false;
+                for (int i = 0; i < c.Rules.Count; i++)
+                {
+                    string line = c.Rules[i].Trim();
+                    if (line.Length == 0) continue;
+                    r.Add(line);
+                    if (line[0] == '-') dash = true;
+                }
+                List<string> moves = c.MoveRules();
+                for (int i = 0; i < moves.Count; i++) r.Add(dash ? "-" + moves[i] : moves[i]);
                 return r;
             }
             bool coop = c.Multiplayer == "yes";
@@ -67,6 +77,8 @@ namespace ForestOverlay.Data
             string setup = SetupLine(c);
             if (setup.Length > 0) r.Add(setup);
             if (c.Banned.Count > 0) r.Add("Banned: " + string.Join("; ", c.Banned.ToArray()) + ".");
+            List<string> ticked = c.MoveRules();
+            for (int i = 0; i < ticked.Count; i++) r.Add(ticked[i] + ".");
             return r;
         }
 

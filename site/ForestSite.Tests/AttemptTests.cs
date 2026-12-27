@@ -542,6 +542,18 @@ public sealed class AttemptTests : IDisposable
         Assert.Null(Attempts.MoveNotes(new[] { new AttemptChain.MoveInfo { RealMs = 8, Kind = "clip", Detail = "d" } }, cat)[0].MaybeBanned);
     }
 
+    [Fact]
+    public void MoveNotes_TheModeratorsTickDecides()
+    {
+        var cat = RunCategory.Parse("[category]\nid = any\nname = Any%\nmove bomb-boost = banned\nmove clip = allowed\nbanned = Clipping\nbanned = Cave skips\n").Single();
+        string Note(string kind) => Attempts.MoveNotes(new[] { new AttemptChain.MoveInfo { RealMs = 1, Kind = kind, Detail = "d" } }, cat)[0].MaybeBanned;
+        Assert.Equal("No bomb boosts", Note("bomb-boost"));       // no written rule names it
+        Assert.Null(Note("clip"));                                // allowed, whatever the words say
+        Assert.Equal("Cave skips", Note("cave-force-load"));      // undecided: the words, as before
+        Assert.Null(Note("lift"));
+        Assert.Null(Note("huge-speed"));
+    }
+
     // --- what ran: the report ------------------------------------------------
 
     private static string Report(Action<RunReport> change = null)

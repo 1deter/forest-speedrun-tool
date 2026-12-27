@@ -110,6 +110,28 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void Moves_NoneTickedOnADraft_KeptAndServedOnceSaved()
+    {
+        var cats = New();
+        cats.Apply(RealSeeds());
+        Assert.All(cats.All(), c => Assert.All(RunCategory.Moves, m => Assert.Equal("", c.MovePolicy(m.Key))));   // the moderators' to decide
+        string id = RunCategory.Slug("Any% (No Explosive Glitch) - Normal");
+        var view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(cats.Current(id)));
+        Assert.Equal(("", "Explosives glitch"), (view["moves"][0]["policy"].GetValue<string>(), view["moves"][0]["written"].GetValue<string>()));
+
+        var c = cats.Current(id);
+        c.Status = "published";
+        c.SetMove("bomb-boost", RunCategory.MoveBanned);
+        Assert.Null(cats.Save(id, c.Format(), "maks").error);
+        Assert.Contains("move bomb-boost = banned\n", cats.PublishedText());
+        view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(cats.Current(id)));
+        Assert.Equal("No bomb boosts", view["moveRules"][0].GetValue<string>());
+        // speedrun.com's new rules taken: the ticks stay.
+        cats.Apply(RealSeeds().Select(s => s with { Rules = s.Rules + "\n-New rule" }).ToList());
+        Assert.Equal(RunCategory.MoveBanned, cats.AcceptSource(id, "maks").MovePolicy("bomb-boost"));
+    }
+
+    [Fact]
     public void Drafts_StartAsANewGame_WithSpeedruncomsPlayers()
     {
         var drafts = RealSeeds().Select(Categories.Draft).ToList();

@@ -767,9 +767,18 @@ Decided with the author (2026-10-02):
 - **One role**: any admin edits categories, every save in the activity
   log (author: "i'll leave it up to you"; 5-10 active runners - admin /
   moderator / verifier roles are not worth it yet).
-- **Banned moves are text** for now, shown on the attempt page; seeded
-  from speedrun.com's "No ..." rule lines. The tech is researched
-  (2026-10-03, *Banned moves: detection* below); detection not built yet.
+- **The moves the tool detects are answers, not text** (T-2619; decisions.md
+  *The moderators' feedback, interim*): per category *undecided*, *allowed* or
+  *banned* (`RunCategory.Moves` / `MovePolicy`; a `move <kind> = banned |
+  allowed` line, none while undecided; every draft starts undecided, only a
+  moderator answers). Banned gives the rule in words (`MoveRules`, "No bomb
+  boosts") on the board, the run's page and in the game's rules, and the
+  detected move is pointed out on the run's page; allowed is not pointed out.
+  /admin's *Copy from* fills in the checks, overlay features, caps and moves
+  of another category. An older plugin skips the `move` lines.
+- **Other banned moves are text** (what the tool can't detect, e.g. OOB),
+  seeded from speedrun.com's "No ..." rule lines. While a move is undecided,
+  a text whose words name it is the hint (`BannedTextFor`).
 - **Reload save on death** is the runner's own choice, no category's:
   it changes nothing a category rules on, so no category sets or forbids
   it (author, 2026-12-13, T-0759; the `reload` feature is gone). **Later** (author): the check that both reload paths
@@ -909,9 +918,9 @@ than the table's plan:
   always (practice too) and, during an attempt, a `move|ms|kind|x|y|z|text`
   line folded into the chain (`Data/AttemptChain`), listed in the Runs tab.
   **Never a flag** - the attempt stays valid; the site lists the moves on
-  the attempt page (*Moves the game saw*), each with the category's banned
-  move it may be (`Attempts.MoveNotes`: bomb / explosi / knockback in the
-  rule's words), and leaves the verdict alone.
+  the attempt page (*Moves the game saw*), each with the category's rule it
+  may break (`Attempts.MoveNotes`: the moderators' answer for the move, else
+  a banned text whose words name it), and leaves the verdict alone.
 - **Live checks (v0.24.227, bridge, 288 fps)**: silent for a plain
   knockback (154 pushes), a 3 s pause with no knockback, a 3-push pause
   (below the line), a 1,050 m fall, death by explosion + Reload save on

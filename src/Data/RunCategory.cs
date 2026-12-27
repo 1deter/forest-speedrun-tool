@@ -74,7 +74,12 @@ namespace ForestOverlay.Data
     //   logcap = 10                   the log cap when "logs" is forced on (1-99)
     //   cap Rock = 50                 an item cap (the game's item name) when
     //                                 "itemcaps" is forced on (1-9999)
-    //   banned = The explosives glitch
+    //   move bomb-boost = banned     allowed / banned, one line per move the
+    //                                 tool detects and a moderator decided on
+    //                                 (T-2619; no line: undecided). Banned:
+    //                                 its rule is shown and a detected one is
+    //                                 pointed out to the moderator
+    //   banned = The explosives glitch  any other banned move, in words
     //   rule = -Time starts when player movement occurs
     //   src = xk9jypgd/abc123         speedrun.com category / subcategory value
     // ------------------------------------------------------------------
@@ -121,6 +126,44 @@ namespace ForestOverlay.Data
             new Feature("replaycam", "Replay camera", false, Locked, "replay camera"),
             new Feature("bridge", "Test bridge (dev tool)", false, Locked, "test bridge"),
         };
+
+        public const string MoveBanned = "banned";
+
+        /// A move the tool detects (Data/MoveDetector's kinds, by value: the
+        /// site does not link it) as a moderator's tick: one answer gives the
+        /// rule in words and the detection (author with the speedrun.com
+        /// admin, 2026-12-23). A detected move is never a verdict.
+        public sealed class Move
+        {
+            public readonly string Key;       // the detector's kind
+            public readonly string Rule;      // the rule in words when banned
+            public readonly string Detects;   // what the tool sees, for the moderators
+            public readonly string Stem;      // a written rule holding this says it already
+            public readonly string[] Words;   // words that name it in a written rule (a hint only)
+
+            public Move(string key, string rule, string detects, string stem, params string[] words)
+            {
+                Key = key; Rule = rule; Detects = detects; Stem = stem; Words = words;
+            }
+        }
+
+        /// Every move with a tick, in the order /admin shows them. Huge speed
+        /// has none: it is a number, not a move.
+        public static readonly Move[] Moves =
+        {
+            new Move("bomb-boost", "No bomb boosts", "The game paused while an explosion throws the player.", "bomb boost", "bomb", "explosi", "knockback"),
+            new Move("cave-force-load", "No cave force loads", "A cave loaded from outside, by cutting its entrance's animation short.", "cave force load", "cave"),
+            new Move("fall-damage-cancel", "No fall damage cancels", "A landing fast enough to hurt that did no damage.", "fall damage cancel", "fall damage", "fall-damage", "fall cancel", "slide cancel"),
+            new Move("lift", "No log or wall boosts", "The player lifted or launched by something they built.", "log or wall boost", "log boost", "logboost", "log-boost", "wall boost", "depenetrat"),
+            new Move("clip", "No clipping through walls", "The player on the other side of a solid after an axe smash or beside something they built.", "clipping through walls", "clip"),
+        };
+
+        public static Move FindMove(string key)
+        {
+            for (int i = 0; i < Moves.Length; i++)
+                if (Moves[i].Key == key) return Moves[i];
+            return null;
+        }
 
         public static Feature FindFeature(string key)
         {
@@ -213,6 +256,53 @@ namespace ForestOverlay.Data
         public readonly List<string> Banned = new List<string>();
         public readonly List<string> Rules = new List<string>();
         private readonly Dictionary<string, string> _features = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> _moves = new Dictionary<string, string>();
+
+        /// A move's answer: MoveBanned, Allowed, or "" - no moderator decided.
+        public string MovePolicy(string key)
+        {
+            string v;
+            return _moves.TryGetValue(key ?? "", out v) ? v : "";
+        }
+
+        /// "" (undecided) takes the answer back. False for an unknown move or value.
+        public bool SetMove(string key, string value)
+        {
+            if (FindMove(key) == null) return false;
+            if (string.IsNullOrEmpty(value)) { _moves.Remove(key); return true; }
+            if (value != Allowed && value != MoveBanned) return false;
+            _moves[key] = value;
+            return true;
+        }
+
+        /// The rules of the banned moves ("No bomb boosts"), without the ones
+        /// the written rules or banned moves say in the same words.
+        public List<string> MoveRules()
+        {
+            List<string> list = new List<string>();
+            for (int i = 0; i < Moves.Length; i++)
+                if (MovePolicy(Moves[i].Key) == MoveBanned && !Says(Banned, Moves[i].Stem) && !Says(Rules, "no " + Moves[i].Stem)) list.Add(Moves[i].Rule);
+            return list;
+        }
+
+        private static bool Says(List<string> lines, string words)
+        {
+            for (int i = 0; i < lines.Count; i++)
+                if (lines[i].IndexOf(words, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
+
+        /// The written banned move that may mean `key` (by its words), or
+        /// null: a hint for a move nobody decided on.
+        public string BannedTextFor(string key)
+        {
+            Move m = FindMove(key);
+            if (m == null) return null;
+            for (int i = 0; i < Banned.Count; i++)
+                for (int j = 0; j < m.Words.Length; j++)
+                    if (Banned[i].IndexOf(m.Words[j], StringComparison.OrdinalIgnoreCase) >= 0) return Banned[i];
+            return null;
+        }
 
         /// locked / allowed / forced (a feature not listed: its default).
         public string Policy(string key)
@@ -402,6 +492,11 @@ namespace ForestOverlay.Data
                     c.SetPolicy(key.Substring(8).Trim(), value.Trim());
                     continue;
                 }
+                if (key.StartsWith("move "))
+                {
+                    c.SetMove(key.Substring(5).Trim(), value.Trim());
+                    continue;
+                }
                 if (key.StartsWith("cap "))
                 {
                     int cap;
@@ -516,6 +611,8 @@ namespace ForestOverlay.Data
             if (LogCap > 0) Line(sb, "logcap", LogCap.ToString(CultureInfo.InvariantCulture));
             for (int i = 0; i < ItemCaps.Count; i++)
                 Line(sb, "cap " + ItemName(ItemCaps[i].Key), ItemCaps[i].Value.ToString(CultureInfo.InvariantCulture));
+            for (int i = 0; i < Moves.Length; i++)
+                if (MovePolicy(Moves[i].Key).Length > 0) Line(sb, "move " + Moves[i].Key, MovePolicy(Moves[i].Key));
             for (int i = 0; i < Banned.Count; i++) Line(sb, "banned", Banned[i]);
             for (int i = 0; i < Rules.Count; i++) Line(sb, "rule", Rules[i]);
             if (Source.Length > 0) Line(sb, "src", Source);

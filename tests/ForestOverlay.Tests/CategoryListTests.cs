@@ -76,6 +76,15 @@ namespace ForestOverlay.Tests
             own.Rules.Add("Two.");
             Assert.Equal(new[] { "One.", "Two." }, CategoryList.Rules(own).ToArray());
 
+            // A move the moderators ticked as banned is a rule, written as theirs are.
+            own.SetMove("bomb-boost", RunCategory.MoveBanned);
+            Assert.Equal(new[] { "One.", "Two.", "No bomb boosts" }, CategoryList.Rules(own).ToArray());
+            own.Rules.Add("-Three");
+            Assert.Equal("-No bomb boosts", CategoryList.Rules(own)[3]);
+            RunCategory none = NewGame();
+            none.SetMove("bomb-boost", RunCategory.MoveBanned);
+            Assert.Contains("No bomb boosts.", CategoryList.Rules(none));
+
             var r = CategoryList.Rules(NewGame());
             Assert.Equal("The clock starts on the first input.", r[0]);
             Assert.Contains("end panel", r[1]);
