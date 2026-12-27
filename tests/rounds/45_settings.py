@@ -286,7 +286,7 @@ def wheel_pages(r):
         one = int(get(r, module, field + ".First") or 0)
         tag = "wheel-" + module
         frame = m.take(r, tag)
-        fits = "100%" in line and get(r, module, field + ".Scrolls") == "False"     # since T-0752
+        fits = "100%" in line and get(r, module, "_tabScrolls") == "False"     # since T-0752
         if fits:
             r.read("%s at 1024x768 fits its page, one notch: its first row before, now" % line[5:].upper(), "it stays", [top, one], lambda v: v == [0, 0])
         else:

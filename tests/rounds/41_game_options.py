@@ -258,10 +258,60 @@ def slider(r):
     return [x, y, x + w, y + h / 2]
 
 
+def items(r, i):
+    """{a choice's text: its number} of row i's list, which is shut again."""
+    open_list(r, i)
+    out = {}
+    for n in range(min(int(of(r, "_dd._pick.Count") or 0), 60)):
+        m = re.search(r"returned (\d+)", "\n".join(r.g.run("call %s %d" % (mod(r, "_dd._pick.ItemOfRow"), n))[0].lines))
+        if m:
+            out[of(r, "_dd._pick._upper[%s]" % m.group(1)).lower().replace(" ", "")] = int(m.group(1))
+    r.g.run("call static:ForestOverlay.Core.Dropdown CloseAll", "wait 0.3")
+    return out
+
+
+def own_size(r, width, height):
+    """The window's size picked in the game's own RESOLUTION list, DISPLAY being open; gives back what picks the old one. Set over
+    the bridge it would not last: the first change on the page makes the game apply its own RESOLUTION, and the press that
+    made it stands on another row then (I-1610)."""
+    want, i = "%dx%d" % (width, height), row(r, "Resolution")
+    old = value(r, i).lower().replace(" ", "")
+    if old == want:
+        r.window(width, height)     # the game's own is that one already
+        return lambda: None
+    found = items(r, i)
+    if want not in found or old not in found:
+        return r.stop("RESOLUTION's list has no %s: %s" % (want if want not in found else old or "value", ", ".join(found) or "nothing")) or (lambda: None)
+    size = lambda: "x".join(r.g.get("static:UnityEngine.Screen", n) for n in ("width", "height"))
+
+    def back():
+        pick(r, row(r, "Resolution"), found[old])
+        if size() != old:
+            r.stop("the window is %s after RESOLUTION's %s was picked again" % (size(), old))
+    pick(r, i, found[want])
+    if value(r, i).lower().replace(" ", "") != want or size() != want:
+        now = size()
+        back()
+        r.stop("%s picked in RESOLUTION: the window is %s" % (want, now))
+    return back
+
+
 def sliders(r):
     """T-1294, T-1038, T-0789 with the real mouse."""
-    r.window(*pages(r).BIG)
     open_options(r, "display")
+    back = own_size(r, *pages(r).BIG)
+    try:
+        bars(r)
+    finally:
+        try:
+            if not is_open(r):
+                open_options(r, "display")
+            back()
+        finally:
+            shut(r)
+
+
+def bars(r):
     old = fov(r)
     if not 60 <= old <= 95:
         return r.stop("the field of view reads %s" % old)
@@ -278,7 +328,6 @@ def sliders(r):
     finally:
         r.g.run("set %s Fov %.3f" % (PREFS, old))
         reset_fov(r, old)
-        shut(r)
 
 
 def reset_fov(r, old):

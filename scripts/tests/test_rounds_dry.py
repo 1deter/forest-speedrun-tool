@@ -469,5 +469,43 @@ class Frames(unittest.TestCase):
         self.assertIsNone(self.longest([30] * 64, lost=3), "some frames were not kept")
 
 
+class OwnSize(unittest.TestCase):
+    """Round 41's own_size: the size picked in the game's RESOLUTION list, the old one picked again (I-1610)."""
+
+    def play(self, was, offers=("1024x768", "1920x1080", "2560x1664"), deaf=False):
+        o = P.load_file(P.ROUNDS / "41_game_options.py", "rounds_41_size")
+        self.at, self.picked = {"row": was, "screen": was}, []
+
+        def pick(r, i, n):
+            self.picked.append(offers[n])
+            self.at["row"] = offers[n]
+            if not deaf:
+                self.at["screen"] = offers[n]
+        o.row, o.value, o.pick = (lambda r, *w: 1), (lambda r, i: self.at["row"]), pick
+        o.items = lambda r, i: {t: n for n, t in enumerate(offers)}
+        r = mock.Mock()
+        r.g.get.side_effect = lambda path, field: self.at["screen"].split("x")[field == "height"]
+        r.stop.side_effect = P.NotRead
+        return r, o.own_size(r, 1920, 1080)
+
+    def test_there_and_back(self):
+        _, back = self.play("2560x1664")
+        self.assertEqual(self.at, {"row": "1920x1080", "screen": "1920x1080"})
+        back()
+        self.assertEqual((self.at["screen"], self.picked), ("2560x1664", ["1920x1080", "2560x1664"]))
+
+    def test_the_games_own_already(self):
+        r, back = self.play("1920x1080")
+        r.window.assert_called_once_with(1920, 1080)
+        back()
+        self.assertEqual(self.picked, [])
+
+    def test_what_stops_it(self):
+        for how in ({"offers": ("1024x768", "2560x1664")}, {"offers": ("1920x1080",)}, {"deaf": True}):
+            with self.assertRaises(P.NotRead):
+                self.play("2560x1664", **how)
+        self.assertEqual(self.picked[-1], "2560x1664", "nothing took: the old one is picked again")
+
+
 if __name__ == "__main__":
     unittest.main()
