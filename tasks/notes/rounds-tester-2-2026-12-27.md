@@ -16,3 +16,13 @@ Dev build of f190d01a0 (reads v0.24.520), game copy 2, slot 5, no other game run
 - **21 `--alone` again, 4kd FAIL, real this time:** `rebind replay pause p` and ENTER binds the PAUSE key instead of P (the log: `REPLAY PAUSE  SPACE > PAUSE`): the line offers free keys only, P is not free, ENTER takes the first name that begins with it. Filed. The step is right as it is.
 - **23 `--alone`: all right**; 4ke by hand, so T-2199 stays open. Seen: the page's bright words shine faintly through the typed line's panel, filed.
 - **24 `--alone`: all right**; 2e, 1ma by hand, so T-1143, T-0974, T-0978 stay open.
+- **26 `--alone`: all right** (2 read, 1 picture). T-0903 confirmed.
+- **28 `--alone`, 1m: proves nothing yet, probably a script fault, not mended.** The record has 47 changes of the item cards, but in every one of the 18 pictures, run and replay, the arrow stands on the empty mat: no item lit, no card, nothing on the mat. Run and replay are the same, but the cards were never on screen. The step must take its picture while the pointer is on the item. T-1281 stays open.
+
+Stopped here on the coordinator's word, the PC goes to the release test.
+
+## What is left
+1. `28 --alone` once its pointer stays on the items.
+2. `--alone`, one at a time: 32, 36, 37, 41, 45, 46, 47, 48, 49, 50, then 22 last (the registry copy first).
+3. `21 --alone` once `rebind ... p` takes P (I-1607).
+4. By hand: 4dc of 1, 1kj and 2kf of 20, 4ke of 21, 4ke of 23, 2e and 1ma of 24, 2ba of 38, 1me of 28.
