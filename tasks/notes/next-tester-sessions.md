@@ -1,20 +1,23 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-27, after tester-2's twelfth session: 382 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-27, after tester-2's thirteenth session and the website's round 51: 348 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
-| 1 | Settings, the game's Options, Practice | 21 | 9 |
+| 1, what is left | Practice | 9 | - |
 | 2 | Edit HUD, features off, 100%, ONLINE, the run file; round 22 last | 16 | 5, and T-1443 |
 | 3 | By hand and by ear: replays | - | 20, and 3 by ear (T-1196 T-1296 T-2292) |
 | 4 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
 
 ## Session 1: menus
 
-1. `44` whole. T-0782 T-0786 T-0812 T-0865 T-0904 T-0906 T-0911 T-0954 T-1343 T-1400. Its step 1 failed on 25 December only for the title's menu behind the box ONLINE, mended since.
-2. `41 --only 1 1b 3 3b 5`, then `41 --alone --only 5k`. T-0588 T-0699 T-0744 T-0780 T-0801 T-0879. Step 1 failed only for the numbers' column, mended since. With the mouse, 3b's line: T-0997 T-1042.
-3. `15 --only 1 3 4 5`. T-0927 T-0942 T-0985. They waited for the split names at 1024x768 (mended in v0.24.515). With the mouse on a key hint and on the grey TIMES: T-0821 T-0884 T-0898 T-0936 T-1410.
-4. `16 --only 1 2`. T-0762 T-0896. With the mouse on the grey TIMES: T-0828 T-0925.
+Played on 27 December, 20 closed, but for this, which comes before session 2:
+
+1. `16 --only 1 2`. T-0762 T-0896.
+2. `15 --alone --only 1m` (new, never played). T-0821 T-0884 T-0898 T-0936 T-1410.
+3. `16 --alone --only 2m` (new, never played). T-0828 T-0925.
+
+A stop in 1m or 2m may be the script's. Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985. T-0307 (an import page that is gone from the tool) waits to be closed as gone.
 
 ## Session 2: menus, then round 22
 

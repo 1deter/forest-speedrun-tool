@@ -51,7 +51,6 @@ def none_yet(r):
         r.read("no spots, %s: upright lines on the page" % where, "one", m.M.column_lines(page), lambda v: len(v) == 1)
         r.look("no spots, %s: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key" % where, r.shot("empty-" + where.split()[-1]))
     r.g.run("tab close")
-    r.by_hand("the empty page: every key hint is white, gold only with the mouse on it, cap and word together")
 
 
 def other_empties(r):
@@ -113,7 +112,6 @@ def timing_off(r):
     r.g.run("tab close", "restart " + PLAIN, "wait 1", timeout=200)
     r.read("RESTART with Timing off: what the timer says", "Timing is off", r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".Status").strip('"'), lambda v: v == "Timing is off")
     r.look("after that RESTART: no clock, nothing half shown", r.shot("restart-off"))
-    r.by_hand("Settings > GENERAL, untick Timing; Practice with a timed spot, the mouse on the grey TIMES: 'Timing is off - Settings > GENERAL'")
 
 
 def long_names(r):
@@ -138,7 +136,27 @@ def long_names(r):
         r.read(what + ": the word IMPORT", "nowhere", [t for t in shown if "IMPORT" in t.upper()], lambda v: v == [])
 
 
-LEFT = {"T-0307": "an import: the page has no import view any more, close it as gone if no line of step 5 found the word",
+def pointed(r):
+    """The mouse lines of steps 1 and 4 with a real mouse."""
+    p, m, f = lib(r), r.shared("pages"), r.load("08_first_move")
+    empty(r)
+    world(r)
+    r.window(*m.BIG)
+    m.typed(r, "open practice local")
+    p.hovered(r, "NEW SPOT HERE", "hint-hover")
+    r.look("the empty page: every key hint white; the second picture, the mouse on NEW SPOT HERE: cap and word gold together, no other hint", "hint-hover-before", "hint-hover")
+    y = f.ground(r.g, f.X, f.Z)
+    e2e.segments(r.context(), f.spot(PLAIN, f.X, y + 0.1, f.Z))
+    r.option("features.Timing", "off")
+    p.show(r, PLAIN)
+    shown = p.hovered(r, "TIMES", "times-hover")
+    r.read("Timing off, the mouse on the grey TIMES: the hint", "Timing is off - Settings > GENERAL", [t for t in p.texts(shown) if "timing is off" in t.lower()],
+           lambda v: v == ["Timing is off - Settings > GENERAL"])
+    r.look("the hint stands by the grey TIMES, whole, over nothing it hides", "times-hover")
+
+
+LEFT = {"T-0985": "the BY line under a title: it needs a website spot (round 17)",
+        "T-0307": "an import: the page has no import view any more, close it as gone if no line of step 5 found the word",
         "T-1049": "the first-start box at 1024x768 (round 44)", "T-0988": "the online list's line (round 17)", "T-0826": "the online page's empty lines (round 17)"}
 
 STEPS = [
@@ -147,4 +165,5 @@ STEPS = [
     ("3", "one page on Views, a checkpoint with no state", ["T-1410"], other_empties, False),
     ("4", "Timing off", ["T-0821"], timing_off, False),
     ("5", "long names at both sizes", ["T-0985", "T-0988", "T-0942", "T-0927", "T-1049", "T-0307", "T-0898"], long_names, False),
+    ("1m", "the mouse on a key hint and on the grey TIMES", ["T-0936", "T-1410", "T-0884", "T-0898", "T-0821"], pointed, True),
 ]

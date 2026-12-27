@@ -524,7 +524,9 @@ The settings file and the HUD profiles are copied before the round's first chang
 once the game is closed; a round that was killed leaves the copy
 (`<config>.round-kept`) for the next one, which puts it back and says so. The
 window size the game saves in the registry goes the same way, kept in the home
-folder (`forest-window-before-game.json`, `...-game-2.json`; T-2201). A
+folder (`forest-window-before-game.json`, `...-game-2.json`; T-2201). A size that
+is not the author's 2560x1664 when a round starts is said there and is a PROBLEM at the
+end: something before the round lost it, and the round puts back what it found. A
 round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
