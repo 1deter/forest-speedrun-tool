@@ -448,6 +448,14 @@ def check_compare(base, headed):
             page.wait_for_timeout(800)
             if int(videos()[0]["picture"] * 60) != frame() or videos()[0]["state"] != 2:
                 problems.append("shown again while paused: frame %d, the picture of frame %d" % (frame(), int(videos()[0]["picture"] * 60)))
+            # ... and a step while it draws again wins: one frame on, number and picture (checker, T-1353).
+            was = frame()
+            page.evaluate("() => document.dispatchEvent(new Event('visibilitychange'))")
+            page.wait_for_timeout(180)
+            page.locator(".cfacts .steps button").nth(2).click()   # A: +1
+            page.wait_for_timeout(800)
+            if frame() != was + 1 or int(videos()[0]["picture"] * 60) != was + 1:
+                problems.append("stepped while drawing again: frame %d, then %d, the picture of frame %d" % (was, frame(), int(videos()[0]["picture"] * 60)))
             # Stepped while playing: the frame said is the one on screen.
             page.keyboard.press("Space")
             until("the videos did not play on", lambda v: all(x["state"] == 1 for x in v))

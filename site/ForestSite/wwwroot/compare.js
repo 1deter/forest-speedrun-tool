@@ -69,7 +69,7 @@ class YtPlayer {
   }
   reset() {
     this.state = -1; this.time = 0; this.at = performance.now(); this.rate = 1; this.duration = 0;
-    this.heard = false; this.up = false; this.error = null; this.silent = false; this.hold = 0;
+    this.heard = false; this.up = false; this.error = null; this.silent = false; this.hold = 0; this.moves = 0;
     this.first = 0; this.cueing = false; this.cueUntil = 0;
     // When it was asked to stand still at `time`, 0 = not. Until the next play the clock does
     // not run on, whatever answers to earlier commands still come in.
@@ -155,10 +155,18 @@ class YtPlayer {
   now() { return this.state === 1 && !this.placed ? this.time + (performance.now() - this.at) / 1000 * this.rate : this.time; }
   seek(t) {
     t = Math.max(0, this.duration > 0 ? Math.min(t, this.duration) : t);
-    this.time = t; this.at = performance.now(); this.hold = this.at + 600;
+    this.time = t; this.at = performance.now(); this.hold = this.at + 600; this.moves++;
     this.cmd("seekTo", t, true);
   }
-  play() { this.uncue(); this.placed = 0; this.cmd("playVideo"); }
+  play() { this.uncue(); this.placed = 0; this.moves++; this.cmd("playVideo"); }
+  /// Draws its picture again, its time and number unchanged: a frame off and back (T-1353). The
+  /// player's own time reports wait meanwhile. Not when it was moved or played in between.
+  redraw(off, ms) {
+    const t = this.time, moves = this.moves;
+    this.hold = performance.now() + 600 + ms;
+    this.cmd("seekTo", off, true);
+    setTimeout(() => { if (this.frame && this.moves === moves) { this.cmd("seekTo", t, true); this.hold = performance.now() + 600; } }, ms);
+  }
   pause() { this.uncue(); this.cmd("pauseVideo"); }
   /// Paused at t. A video that never played starts when it is sought, hence the second pause.
   place(t) { this.pause(); this.seek(t); this.placed = performance.now(); if (this.state !== 2) this.cmd("pauseVideo"); }
@@ -550,19 +558,19 @@ function comparePage() {
   function rest(i) { const p = S[i].player; if (p.state === 0) p.pause(); else p.place(middle(S[i], p.now())); }
   /// A page shown again: a video paused while it was hidden can keep an older picture, 7 to 25 frames
   /// off its number, and a seek within the frame it is on draws none (T-1353). A step does: so each
-  /// paused one goes a frame off and back, as a step and its step back. Not one the viewer moved meanwhile.
+  /// paused one goes a frame off and back to the same time, its number never moving. One ended is left.
   const REDRAW_MS = 120;
   function redraw(i) {
-    const s = S[i], p = s.player;
-    if (p.state !== 2 || p.playing) return;
-    const f = Math.max(0, cmpFrame(s, p.now())), to = (f + 0.5) / s.fps, off = (f > 0 ? f - 0.5 : f + 1.5) / s.fps;
-    p.place(off);
-    setTimeout(() => { if (p.state !== 1 && p.time === off) p.place(to); }, REDRAW_MS);
+    const s = S[i], p = s.player, t = p.now();
+    if (p.state === 2 && !p.playing) p.redraw(t >= 1 / s.fps ? t - 1 / s.fps : t + 1 / s.fps, REDRAW_MS);
   }
-  document.addEventListener("visibilitychange", () => {
+  let shownTimer = 0;
+  function onShown() {
     if (document.hidden || sync.mode !== "paused") return;
-    setTimeout(() => { if (!document.hidden && sync.mode === "paused") live().forEach(redraw); }, REDRAW_MS);
-  });
+    clearTimeout(shownTimer);
+    shownTimer = setTimeout(() => { if (!document.hidden && sync.mode === "paused") live().forEach(redraw); }, REDRAW_MS);
+  }
+  document.addEventListener("visibilitychange", onShown);
 
   /// Every video to run time R of these refs, then on playing when `play`.
   function put(R, r, play) {
@@ -822,6 +830,7 @@ function comparePage() {
     window.removeEventListener("message", onMessage);
     document.removeEventListener("keydown", onKey);
     document.removeEventListener("click", onClick);
+    document.removeEventListener("visibilitychange", onShown); clearTimeout(shownTimer);
     for (const s of S) s.player.dispose();
   };
 }
