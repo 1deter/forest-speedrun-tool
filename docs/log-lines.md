@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-356 prefixes from 1952 log calls.
+357 prefixes from 1953 log calls.
 
 ## `ActionRecorder`
 
@@ -2693,6 +2693,13 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 - warning `Replay sounds: stopped, a frame failed: <..>: <e.Message>`
 - warning `Replay sounds: <SoundWatch.Failed> sound(s) of the run could not be read (the first: <SoundWatch.FirstFailure>).`
 - info `Replay sounds: the run recorded <done.Sounds.Sounds.Count> sound(s) of <done.Sounds.Names.Count> kinds.`
+
+## `Replay start`
+
+Meaning: Where the long frames of a WATCH go (T-2614), once per WATCH, 1.5 s after the camera is on: the three longest of 50 ms or more, each with its frame number (the one `Spikes` gives), what WATCH was at, how the frame splits into scripts, physics, drawing and waiting, and the parts timed in it, the dearest first. "not timed" = the rest: the game, drawing, and what of ours has no lap. "(memory clean-up)" behind a part = one fell in it. The step of a load that waited for frames (`the loader's frames`) counts from its last frame's start, whatever ran there. None = no such frame, or the replay did not start.
+Written by WatchCost.cs; info.
+
+- info `Replay start: <Frames.Count> frame(s) of <..> ms or more, the longest first, ms: <..>.`
 
 ## `Replay stones`
 

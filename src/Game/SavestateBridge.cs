@@ -658,9 +658,11 @@ namespace ForestOverlay.Game
             Stopwatch total = Stopwatch.StartNew();
             // Main-thread work only, the frames' cost (not the waits).
             Stopwatch work = Stopwatch.StartNew();
+            WatchCost.From();
 
             bool unloaded = ForceUnloadStreaming(true, true, lean);
             work.Stop();
+            WatchCost.Lap("streaming unload for the capture");
             yield return null;
             if (!light)
             {
@@ -688,6 +690,7 @@ namespace ForestOverlay.Game
 
             work.Start();
             Stopwatch serialize = Stopwatch.StartNew();
+            WatchCost.From();
             r.SerializedAt = Time.realtimeSinceStartup;
             RideTools.HeldGlider glider = null;
             try
@@ -739,6 +742,7 @@ namespace ForestOverlay.Game
                 if (back.Length > 0) _log.LogInfo("Savestate capture: glider dropped for the save, " + back + ".");
             }
             serialize.Stop();
+            WatchCost.Lap("the own game written");
 
             r.Level = SceneManager.GetActiveScene().name;
             r.Difficulty = DifficultyName();

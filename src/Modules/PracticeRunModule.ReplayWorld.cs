@@ -100,6 +100,7 @@ namespace ForestOverlay.Modules
             _camAskedTake = take;
             if (WatchLoading) { CamRefused("Still loading the spot's start.", "still loading the spot's start"); return true; }
             if (GivingBack) { CamRefused("Your game is still coming back.", "your game is still coming back"); return false; }
+            WatchCost.Begin(Ctx.Log);
             _replayOfComparison = !take;
             if (_watchPending) { _watchPending = false; _placeKept = false; }   // that load never finished: its place is stale
 
@@ -128,6 +129,7 @@ namespace ForestOverlay.Modules
             List<int> hands = _placeKept || atTitle ? null : _practice.HandsNow();
             if (!CanRestoreFor(take)) { PutRunnerBack(); return false; }
             KeepPlace(atTitle, hands);
+            WatchCost.Lap("place, bag and hands kept");
             int seq = ++_watchSeq;
             _watchPending = true;
             _watchCancelled = false;
@@ -144,6 +146,7 @@ namespace ForestOverlay.Modules
             Ctx.Log.LogInfo("Replay camera: restoring the start state of '" + spot.Id + "' before playing, from " +
                             (_fromTitle ? "the title screen" : _before.Cave.Describe()) + ".");
             _startLoaded = true;
+            WatchCost.Stage("the start loads");
             _ownRestore = true;
             try
             {

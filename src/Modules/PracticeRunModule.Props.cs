@@ -78,24 +78,28 @@ namespace ForestOverlay.Modules
                 try { _props.Set(src.Props, Ctx.Log); }
                 catch (System.Exception e) { StopReplayProps("setting them up failed", e); }
             }
+            WatchCost.Lap("things");
             if (_replayActorsCfg.Value && src.Bodies != null && !src.Bodies.Empty)
             {
                 _bodiesFor = src;
                 try { _bodies.Set(src.Bodies, Ctx.Log); }
                 catch (System.Exception e) { StopReplayBodies("setting them up failed", e); }
             }
+            WatchCost.Lap("bodies");
             if (_replayPromptsCfg.Value && src.Prompts != null && !src.Prompts.Empty)
             {
                 _promptsFor = src;
                 try { _prompts.Set(src.Prompts, Ctx.Log); }
                 catch (System.Exception e) { StopReplayPrompts("setting them up failed", e); }
             }
+            WatchCost.Lap("key prompts");
             if (_replayPromptsCfg.Value && src.Signs != null)
             {
                 _signsFor = src;
                 try { _signs.Set(src.Signs, Ctx.Log); }
                 catch (System.Exception e) { StopReplaySigns("setting them up failed", e); }
             }
+            WatchCost.Lap("icons over buildings");
             if (_replayPromptsCfg.Value && src.Ui != null && src.Ui.HasAny(true))
             {
                 _hudFor = src;
@@ -103,18 +107,21 @@ namespace ForestOverlay.Modules
                 catch (System.Exception e) { StopReplayHud("setting it up failed", e); }
                 if (src.Menus != null && _hud.Has(UiTrack.Pause)) _pauseShow.Set(src.Menus, _replayCam.Camera, Ctx.Log);
             }
+            WatchCost.Lap("HUD and pause menu");
             if (_replayBookCfg.Value && src.Menus != null && !src.Menus.Empty)
             {
                 _bookFor = src;
                 try { _book.Set(src.Menus, src.Ui, Ctx.Log); }
                 catch (System.Exception e) { StopReplayBook("setting it up failed", e); }
             }
+            WatchCost.Lap("book");
             if (_replayBagCfg.Value && src.Bag != null && !src.Bag.Empty)
             {
                 _bagFor = src;
                 try { _bag.Set(src.Bag, src.Menus, src.Ui, Ctx.Log); }
                 catch (System.Exception e) { StopReplayBag("setting it up failed", e); }
             }
+            WatchCost.Lap("inventory");
             if (_replaySoundsCfg.Value && src.Sounds != null && !src.Sounds.Empty)
             {
                 _soundsFor = src;
@@ -133,22 +140,26 @@ namespace ForestOverlay.Modules
                 try { _props.Show(t, played); }
                 catch (System.Exception e) { StopReplayProps("a frame failed", e); }
             }
+            WatchCost.Lap("things shown");
             if (ReferenceEquals(_bodiesFor, src))
             {
                 Transform cam = _replayCam.Camera != null ? _replayCam.Camera.transform : null;
                 try { _bodies.Show(t, cam != null ? cam.position : PlayerPosition()); }
                 catch (System.Exception e) { StopReplayBodies("a frame failed", e); }
             }
+            WatchCost.Lap("bodies shown");
             if (ReferenceEquals(_promptsFor, src))
             {
                 try { _prompts.Show(t, eyes, _replayCam.Camera); }
                 catch (System.Exception e) { StopReplayPrompts("a frame failed", e); }
             }
+            WatchCost.Lap("key prompts shown");
             if (ReferenceEquals(_signsFor, src))
             {
                 try { _signs.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
                 catch (System.Exception e) { StopReplaySigns("a frame failed", e); }
             }
+            WatchCost.Lap("icons over buildings shown");
             if (ReferenceEquals(_hudFor, src))
             {
                 try
@@ -160,17 +171,20 @@ namespace ForestOverlay.Modules
                 }
                 catch (System.Exception e) { StopReplayHud("a frame failed", e); }
             }
+            WatchCost.Lap("HUD and pause menu shown");
             if (ReferenceEquals(_bookFor, src))
             {
                 try { _book.Show(t, _camView == ReplayView.FirstPerson, _replayCam.Camera); }
                 catch (System.Exception e) { StopReplayBook("a frame failed", e); }
             }
+            WatchCost.Lap("book shown");
             if (ReferenceEquals(_bagFor, src))
             {
                 _screenFx.BagBlood = _bag.Blood;
                 try { _bag.Show(t, _camView == ReplayView.FirstPerson); }
                 catch (System.Exception e) { StopReplayBag("a frame failed", e); }
             }
+            WatchCost.Lap("inventory shown");
             if (!ReferenceEquals(_soundsFor, src)) return;
             try { _sounds.Show(t, played); }
             catch (System.Exception e)

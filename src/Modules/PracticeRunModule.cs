@@ -332,6 +332,8 @@ namespace ForestOverlay.Modules
         // the same frame.
         public override void Tick()
         {
+            WatchCost.Tick();
+            if (!_camOn && !_watchPending) WatchCost.End();   // refused or cancelled
             BuildEventLine();
             FlushLineOptions();
             TickOnlineSwitch();
