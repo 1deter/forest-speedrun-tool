@@ -409,7 +409,7 @@ namespace ForestOverlay.Modules
         private const float Top = 170f, BarW = 860f, PadX = 22f, PromptW = 30f, InputH = 62f, HintH = 38f, RowH = 36f, HeadH = 30f, MoreH = 26f, KeysH = 44f, ListFoot = 8f, Gap = 30f;
         private const int InputSize = 28, RowSize = 20, SideSize = 17, SmallSize = 15;
 
-        // the mock's own colours
+        // the mock's own colours; Solid is not the mock's: the panel over the menu, where the page's words showed through 0.88 (I-1608)
         private static readonly Color Back = new Color(0f, 0f, 0f, 0.88f), Solid = Color.black, LineCol = new Color(0.169f, 0.169f, 0.169f, 1f), Grey = new Color(0.541f, 0.541f, 0.541f, 1f),
                                       Dim = new Color(0.788f, 0.788f, 0.788f, 1f), GhostCol = new Color(0.561f, 0.561f, 0.561f, 1f), Red = new Color(1f, 0.416f, 0.353f, 1f);
 

@@ -548,7 +548,6 @@ namespace ForestOverlay.Tests
             Assert.Equal("paint size", SettingNames.Apart(names, 0, "PAINT"));
             Assert.Equal("fov", SettingNames.Apart(names, 2, "PAINT"));
         }
-    
 
         [Fact]
         public void AWholeKeyIsNotSwappedForALongerRow()
@@ -571,6 +570,15 @@ namespace ForestOverlay.Tests
             Typed(s, "rebind pa");   // not a key by itself: the row is taken as before
             Assert.Equal(0, s.Sel);
             Assert.Equal("rebind Pause", s.Enter().Trim());
+
+            // `bind p` with P taken: the check refuses it, but P is still the key typed, and its fault shows
+            key.Check = t => string.Equals(t, "p", System.StringComparison.OrdinalIgnoreCase) ? "P has Restart" : null;
+            key.IsName = t => System.Array.Exists(keys, k => string.Equals(k, t, System.StringComparison.OrdinalIgnoreCase));
+            s.Open();
+            Typed(s, "rebind p");
+            Assert.Equal(-1, s.Sel);
+            Assert.Null(s.Enter());
+            Assert.Equal("rebind p", s.Edit.Text.Trim());
         }
-}
+    }
 }

@@ -320,7 +320,9 @@ namespace ForestOverlay.Data
         {
             if (r.At < 1 || r.At > r.Defs.Count || string.Equals(row.Replace("\"", ""), typed, StringComparison.OrdinalIgnoreCase)) return false;
             CommandArg a = r.Defs[r.At - 1];
-            return a.Kind == ArgKind.Word && a.Check != null && a.Check(typed) == null;
+            if (a.Kind != ArgKind.Word) return false;
+            if (a.IsName != null) return a.IsName(typed);
+            return a.Check != null && a.Check(typed) == null;
         }
 
         private static readonly Comparison<CommandFault> ByStart = delegate(CommandFault a, CommandFault b) { return a.Start.CompareTo(b.Start); };
