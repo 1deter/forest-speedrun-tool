@@ -164,7 +164,7 @@ namespace ForestOverlay.Game
                 int thing = _set.ThingAt(null, b.P, b.T, SamePlace, b.State == RunBuilding.Built);
                 _covered[i] = Covered(thing);
                 if (_covered[i]) taken.Add(thing);
-                if (thing >= 0 && b.State == RunBuilding.Built) _set.Things[thing].ByHand = true;
+                if (thing >= 0 && b.State == RunBuilding.Built) _set.MarkBuilt(thing);
             }
             for (int i = 0; i < _covered.Length; i++)
             {
@@ -402,6 +402,9 @@ namespace ForestOverlay.Game
 
         /// That building stands at t, or one a load brought back does (SceneSet.Stands).
         public bool Stands(int thing, float t, float reach) { return _set == null || thing < 0 || _set.Stands(thing, t, reach); }
+
+        /// See SceneSet.GoesOn.
+        public bool GoesOn(int thing, float t, float reach, float since) { return _set == null || thing < 0 || _set.GoesOn(thing, t, reach, since); }
 
         /// When the last of a building goes that was broken at t (SceneSet.OverAt).
         public float OverAt(int thing, float t) { return _set != null ? _set.OverAt(thing, t) : t + SceneSet.EmptyFor; }

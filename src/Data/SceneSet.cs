@@ -455,7 +455,27 @@ namespace ForestOverlay.Data
         /// within `reach` of where it last was, or anywhere on the way it went: a load puts it back where it was saved.
         public bool Stands(int thing, float t, float reach) { return Standing(thing, t, reach) >= 0; }
 
-        /// The runner built it where one like it had stood before the run and was gone by then (not just then: a repair).
+        /// The runner built it: not so when one like it went there just then, a repair.
+        public void MarkBuilt(int thing)
+        {
+            SceneThing n = Things[thing];
+            for (int i = 0; i < Things.Count; i++)
+            {
+                SceneThing o = Things[i];
+                if (i != thing && o.Name == n.Name && System.Math.Abs(o.Until - n.From) <= AtOnce && (o.P - n.P).sqrMagnitude <= 0.25f) return;
+            }
+            n.ByHand = true;
+        }
+
+        /// What was switched on at `since` on that building is on at t still: it stands, or a load or a repair put it back.
+        /// Another the runner built there since has only what was switched on since.
+        public bool GoesOn(int thing, float t, float reach, float since)
+        {
+            int now = Standing(thing, t, reach);
+            return now >= 0 && (now == thing || !Things[now].ByHand || since >= Things[now].From - AtOnce);
+        }
+
+        /// The runner built it where one like it had stood before the run and was gone by then.
         /// What stands there in the world the run began in is that other one.
         public bool TookPlace(int thing, float reach)
         {

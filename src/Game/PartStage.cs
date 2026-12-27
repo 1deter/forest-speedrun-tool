@@ -1451,7 +1451,7 @@ namespace ForestOverlay.Game
         // What it hangs on is no more: a fire is broken while it burns, and nothing says that it went out.
         private bool Ended(Actor a, float t)
         {
-            if (!_scene.Stands(a.Thing, t, a.Reach)) return true;
+            if (!_scene.GoesOn(a.Thing, t, a.Reach, a.Track.SteppedAt(t))) return true;
             return Broken(a, t, true);
         }
 

@@ -179,6 +179,14 @@ namespace ForestOverlay.Data
             return i >= 0 ? (int)Math.Round(Steps[i].V) : 0;
         }
 
+        /// When it last changed before t.
+        public float SteppedAt(float t)
+        {
+            int i = Steps.Count - 1;
+            while (i > 0 && Steps[i].T > t) i--;
+            return i >= 0 ? Steps[i].T : From;
+        }
+
         /// For how long it has been on at `t`, 0 = it is off. On at the first step already: since before it was followed.
         public float OnFor(float t)
         {

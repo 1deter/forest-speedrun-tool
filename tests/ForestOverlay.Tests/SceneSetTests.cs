@@ -157,7 +157,9 @@ namespace ForestOverlay.Tests
             SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
             s.Gone(old, 10f);
             SceneThing pit = s.Begin("FireRockPit", 19f, true, Vector3.zero, Turn.None), again = s.Begin("Fire", 30f, true, Vector3.zero, Turn.None), off = s.Begin("Fire", 31f, true, new Vector3(3, 0, 0), Turn.None);
-            pit.ByHand = again.ByHand = off.ByHand = true;
+            s.MarkBuilt(pit.Id);
+            s.MarkBuilt(again.Id);
+            s.MarkBuilt(off.Id);
             Assert.False(s.TookPlace(pit.Id, 0.3f));      // its kind tells them apart
             Assert.True(s.TookPlace(again.Id, 0.3f));
             Assert.False(s.TookPlace(off.Id, 0.3f));
@@ -169,6 +171,24 @@ namespace ForestOverlay.Tests
             Assert.Equal(again.Id, s.ThingAt("Fire", Vector3.zero, 33f, 40f));
         }
 
+        // The run says of the first only that it was lit, never that it went out as it broke.
+        [Theory]
+        [InlineData(0.03f, true)]     // one track for both
+        [InlineData(0.15f, false)]    // one each: this is the first one's
+        public void TheFirstOnesFlamesDoNotComeBackWithTheSecondFire(float off, bool shared)
+        {
+            SceneSet s = new SceneSet();
+            SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
+            PartTrack flames = new PartTrack(PartTrack.Switch);
+            flames.AddStep(0f, 1);
+            s.Gone(old, 10f);
+            s.MarkBuilt(s.Begin("Fire", 20f, true, new Vector3(off, 0, 0), Turn.None).Id);
+            if (shared) { flames.AddStep(29.9f, 0); flames.AddStep(30f, 1); }
+            float[] at = { 5f, 15f, 25f, 35f };
+            bool[] on = { true, false, false, shared };
+            for (int i = 0; i < at.Length; i++) Assert.Equal(on[i], flames.StepAt(at[i]) > 0 && s.GoesOn(old.Id, at[i], 0.5f, flames.SteppedAt(at[i])));
+        }
+
         [Fact]
         public void ARepairIsTheSameBuildingAndSoIsOneALoadBringsBack()
         {
@@ -176,7 +196,8 @@ namespace ForestOverlay.Tests
             SceneThing old = s.Begin("Fire", 0f, false, Vector3.zero, Turn.None);
             s.Gone(old, 10f);
             SceneThing repaired = s.Begin("Fire", 10.2f, true, Vector3.zero, Turn.None);
-            repaired.ByHand = true;
+            s.MarkBuilt(repaired.Id);
+            Assert.True(s.GoesOn(old.Id, 11f, 0.5f, 3f));
             Assert.False(s.TookPlace(repaired.Id, 0.3f));
             Assert.True(s.Stands(old.Id, 11f, 0.5f));
             s.Gone(repaired, 20f);
