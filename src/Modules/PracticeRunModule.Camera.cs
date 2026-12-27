@@ -157,6 +157,7 @@ namespace ForestOverlay.Modules
             if (!Ctx.Player.Found) { CamRefused("No player yet.", "no player yet"); return; }
             Camera cam = Camera.main;
             if (cam == null) { CamRefused("No main camera.", "no camera yet"); return; }
+            WatchCost.Lap("inventory and book closed");
             // The arms' copy is made before the camera is flown (its offset from the head is read off the live view camera).
             _watchTake = take;
             _armsFailed = false;
@@ -202,6 +203,7 @@ namespace ForestOverlay.Modules
             StartReplayActors(src);
             WatchCost.Lap("enemies and animals");
             StartReplaySky(src);
+            WatchCost.From();
             WorldPace.Settle();   // the start's last pieces come in on game time
             StartReplayProps(src);
             WatchCost.Lap("sounds");
@@ -328,6 +330,7 @@ namespace ForestOverlay.Modules
                 _clock.Switch(ReplayCamera.EndOf(src));
                 _clockRunsFrom = Time.frameCount + 2;   // new copies: the same long frame as at the start
                 _camSnap = true;
+                WatchCost.From();
                 StartReplayKeys(src);
                 StartReplayActors(src);
                 StartReplaySky(src);

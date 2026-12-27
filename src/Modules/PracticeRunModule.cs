@@ -243,6 +243,7 @@ namespace ForestOverlay.Modules
 
         public override void Failed()
         {
+            WatchCost.End();   // no Tick of this module ends it any more
             // The replay goes first and whole: the camera, the live enemies and the runner's body are
             // held by parts that run on without this module (T-1360).
             if (_wallsWait)   // not on yet: the triggers would stay off for good
@@ -274,6 +275,7 @@ namespace ForestOverlay.Modules
 
         public override void Shutdown()
         {
+            WatchCost.End();
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
             _farViews.Uninstall();
             _farCells.Uninstall();

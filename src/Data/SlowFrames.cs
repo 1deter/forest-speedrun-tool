@@ -28,14 +28,16 @@ namespace ForestOverlay.Data
 
         private Frame _now = new Frame(), _before = new Frame();
         private readonly List<Frame> _long = new List<Frame>();   // the longest first
-        private int _count;
+        private int _count, _first;
 
         public string Stage = "";
         /// How many frames of LongMs or more there were.
         public int Count { get { return _count; } }
 
-        public void Begin(string stage)
+        /// `frame`: the one the action began in; those before it are none of its.
+        public void Begin(string stage, int frame)
         {
+            _first = frame;
             _now = new Frame();
             _before = new Frame();
             _long.Clear();
@@ -43,9 +45,11 @@ namespace ForestOverlay.Data
             Stage = stage;
         }
 
-        /// `cleanUps`: memory clean-ups that fell in it.
-        public void Add(int frame, string name, double ms, int cleanUps)
+        /// `began`: the frame its time runs from. One that waited for another frame says nothing of this one: what ran
+        /// here before it is anybody's. `cleanUps`: memory clean-ups that fell in it.
+        public void Add(int frame, int began, string name, double ms, int cleanUps)
         {
+            if (began != frame) return;
             Frame f = At(frame);
             int i = f.Names.IndexOf(name);
             if (i < 0)
@@ -77,7 +81,7 @@ namespace ForestOverlay.Data
         /// That frame took this long; true when it is one of the longest so far (ask for its phases then: Phases).
         public bool Close(int frame, float ms, int cleanUps)
         {
-            if (ms < LongMs) return false;
+            if (ms < LongMs || frame < _first) return false;
             _count++;
             if (_long.Count == Kept && ms <= _long[Kept - 1].Ms) return false;
             Frame from = _now.Number == frame ? _now : _before.Number == frame ? _before : null;

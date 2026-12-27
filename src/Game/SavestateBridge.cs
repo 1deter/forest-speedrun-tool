@@ -754,6 +754,7 @@ namespace ForestOverlay.Game
             {
                 ForceUnloadStreaming(false, false);
                 work.Stop();
+                WatchCost.Lap("streaming back after the capture");
                 yield return new WaitForSeconds(0.3f);
                 work.Start();
             }
@@ -847,6 +848,7 @@ namespace ForestOverlay.Game
             string handsNote = EquipReady ? StashChanged(KeepHandsIfHeld) : "";
             if (!EquipReady && !skipStep) StashHands();
             KeepHandsIfHeld = null;
+            WatchCost.Lap("hands put away");
 
             // Putting the lighter away is an animated routine
             // (LighterControler.StashLighterRoutine): it locks the left-hand
@@ -869,6 +871,7 @@ namespace ForestOverlay.Game
             if (unloadStreaming)
             {
                 unloaded = ForceUnloadStreaming(true, true, PerfPatches.RestoreSkipStreamingSweep);
+                WatchCost.Lap("streaming unload for the load");
                 // Greeble zones and scene unloads take a few frames.
                 yield return new WaitForSeconds(0.25f);
             }
@@ -907,6 +910,7 @@ namespace ForestOverlay.Game
                 catch (Exception ex) { _log.LogWarning("Savestate restore: removing items made since the capture failed: " + ex.Message); }
             }
             Dictionary<int, int> spawnedCounts = mirror.ItemCounts;
+            WatchCost.Lap("what the save lacks deleted");
             if (deleted + rebuilt + spawned + mirror.Thrown + mirror.Moved + mirror.Remade > 0) yield return null;   // let Destroy land before the loader looks
             RestoreGarbage.Mark("delete step");
 
@@ -982,7 +986,9 @@ namespace ForestOverlay.Game
             if (unloaded)
             {
                 ForceUnloadStreaming(false, false);
+                WatchCost.Lap("streaming back");
                 yield return null;
+                WatchCost.From();
             }
 
             // The build HUD's tally from the blueprints now standing.

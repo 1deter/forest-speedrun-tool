@@ -2696,7 +2696,7 @@ Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.
 
 ## `Replay start`
 
-Meaning: Where the long frames of a WATCH go (T-2614), once per WATCH, 1.5 s after the camera is on: the three longest of 50 ms or more, each with its frame number (the one `Spikes` gives), what WATCH was at, how the frame splits into scripts, physics, drawing and waiting, and the parts timed in it, the dearest first. "not timed" = the rest: the game, drawing, and what of ours has no lap. "(memory clean-up)" behind a part = one fell in it. The step of a load that waited for frames (`the loader's frames`) counts from its last frame's start, whatever ran there. None = no such frame, or the replay did not start.
+Meaning: Where the long frames of a WATCH go (T-2614), once per WATCH, 1.5 s after the camera is on: the three longest of 50 ms or more, each with its frame number (the one `Spikes` gives), what WATCH was at, how the frame splits into scripts, physics, drawing and waiting, and the parts timed in it, the dearest first. "not timed" = the rest: the game (its loader while `the start loads`), drawing, what of ours has no lap, and a step that had waited for this frame. "(memory clean-up)" behind a part = one fell in it. "physics" holds the scripts that run before ours, too. A WATCH that was cancelled or refused writes it as well when it had such a frame, a cancelled one once the start's load has ended. No line = no such frame.
 Written by WatchCost.cs; info.
 
 - info `Replay start: <Frames.Count> frame(s) of <..> ms or more, the longest first, ms: <..>.`
