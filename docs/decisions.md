@@ -4062,7 +4062,8 @@ finish counts as a new best.
   a jump they grow by the game's time, and paused none passes (read from the code, not measured). `Data/FlameAge` compares the
   two and has them made that old at once. The watcher's own fires are never touched.
 - **What the run built where another building broke is not that one** (T-2613, I-1564; two of one kind within 5 cm do share
-  one line, and the first shows both, with only what was switched on since the second was built): a part's
+  one line, and the first shows both, with only what was switched on since the second was built,
+  unless a load put that one back): a part's
   owner must be of the same kind of building, not only of the same name and place (every fire's script is on a "Trigger"), and
   one of the same kind gets a stand-in of its own (`SceneSet.TookPlace`); the run keeps a line for each kind in one place
   (`PartSet.Find`). A repair, or what a load puts back, is the same building.
