@@ -248,7 +248,18 @@ namespace ForestOverlay.Modules
             // that would run off the screen's bottom opens upward over the rows above (I-0207)
             _dd.CoverBottom = Screen.height / k;
             float lh = _dd.ListHeight;
-            if (repaint && lh > 0f) MenuRows.Fill(new Rect(row.x - 8f, _dd.ListTop(row), row.width + 8f, lh), ListBack);
+            if (repaint && lh > 0f)
+            {
+                // its rows are the mock's 30 to the page's 37: the black reaches the edge of a page row it cuts (I-1612)
+                float lt = _dd.ListTop(row), top = lt, bottom = lt + lh;
+                for (int i = 0; i < n; i++)
+                {
+                    Rect px;
+                    if (i == _row || !OptionMenus.RowOf(i, out px)) continue;
+                    OptionRows.CoverWhole(px.y / k, px.yMax / k, lt, lt + lh, ref top, ref bottom);
+                }
+                MenuRows.Fill(new Rect(row.x - 8f, top, row.width + 8f, bottom - top), ListBack);
+            }
             int picked = _dd.Draw(row, OptionMenus.Index(_row), "");
             if (picked >= 0) Picked(picked);
             else if (!_dd.IsOpen) _row = -1;
