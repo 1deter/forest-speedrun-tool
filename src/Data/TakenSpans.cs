@@ -27,6 +27,14 @@ namespace ForestOverlay.Data
             return false;
         }
 
+        /// Whether a thing hidden now was there at the capture with this mark: hidden after it (`hidden`, the last
+        /// time, by a taking or a restore's), and in none of its earlier spans (null: never put back) at it.
+        /// No mark (-1): not known, so no.
+        public static bool TakenSince(TakenSpans before, int hidden, int mark)
+        {
+            return mark >= 0 && hidden > mark && (before == null || !before.Covers(mark));
+        }
+
         /// A runtime object's instance id as a rising number (each new one
         /// is lower than the last); -1 for one that is no mark.
         public static int OfInstanceId(int id)
