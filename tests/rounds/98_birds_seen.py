@@ -94,7 +94,7 @@ def night(r):
         print("sky, own time %d:\n before %s\n replay %s\n after  %s" % (own, before, inside, after))
         r.read("own time %d: night's and day's sounds before, in the replay, after" % own, "after as before",
                [before["sounds"], inside["sounds"], after["sounds"]], lambda v: v[0] == v[2])
-        r.read("own time %d: the clock before and after" % own, "within 3", [float(before["time"]), float(after["time"])], lambda v: abs(v[0] - v[1]) < 3)
+        r.read("own time %d: the clock before and after (a night's runs twice as fast)" % own, "within 6", [float(before["time"]), float(after["time"])], lambda v: 0 <= v[1] - v[0] < 6)
         r.look("own time %d: before, in the night's replay, after" % own, "own%d-before" % own, "own%d-replay" % own, "own%d-after" % own)
 
 
