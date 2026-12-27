@@ -14,3 +14,5 @@ Dev build of f190d01a0 (reads v0.24.520), game copy 2, slot 5, no other game run
 - **38, 2b: all right**, 2ba by hand. **38, 2l:** the FAIL of 2la is only the glint of the flare gun's pickup (`BillBoardFlareGunSheen`), which comes and goes; the gun itself is there. The script leaves glints out now; run over this play's own lists it finds nothing. Pictures right. T-2293, T-2294 confirmed; T-1624, T-1891 need 1t.
 - **20 `--alone`, 1k and 1m again with the mended steps: all right** (1kd: 7 letters, then 0). T-1441 stays open for 1kj, by hand.
 - **21 `--alone` again, 4kd FAIL, real this time:** `rebind replay pause p` and ENTER binds the PAUSE key instead of P (the log: `REPLAY PAUSE  SPACE > PAUSE`): the line offers free keys only, P is not free, ENTER takes the first name that begins with it. Filed. The step is right as it is.
+- **23 `--alone`: all right**; 4ke by hand, so T-2199 stays open. Seen: the page's bright words shine faintly through the typed line's panel, filed.
+- **24 `--alone`: all right**; 2e, 1ma by hand, so T-1143, T-0974, T-0978 stay open.
