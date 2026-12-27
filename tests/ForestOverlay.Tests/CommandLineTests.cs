@@ -548,5 +548,29 @@ namespace ForestOverlay.Tests
             Assert.Equal("paint size", SettingNames.Apart(names, 0, "PAINT"));
             Assert.Equal("fov", SettingNames.Apart(names, 2, "PAINT"));
         }
-    }
+    
+
+        [Fact]
+        public void AWholeKeyIsNotSwappedForALongerRow()
+        {
+            // I-1607: `rebind replay pause p` bound PAUSE, the first offered key that begins with P
+            string[] keys = { "Pause", "PageUp", "P", "F6" };
+            CommandArg key = new CommandArg("key", ArgKind.Word)
+            {
+                Values = () => new List<CommandValue> { new CommandValue("Pause", ""), new CommandValue("PageUp", "") },
+                Check = t => System.Array.Exists(keys, k => string.Equals(k, t, System.StringComparison.OrdinalIgnoreCase)) ? null : "A key name",
+            };
+            CommandDef def = new CommandDef { Name = "rebind", Args = w => new List<CommandArg> { key }, Run = a => CommandOutcome.Quiet };
+            CommandSession s = new CommandSession(() => new CommandReader(new List<CommandDef> { def }, null));
+            s.Open();
+            Typed(s, "rebind p");
+            Assert.Equal(-1, s.Sel);
+            Assert.Equal("rebind p", s.Enter().Trim());
+
+            s.Open();
+            Typed(s, "rebind pa");   // not a key by itself: the row is taken as before
+            Assert.Equal(0, s.Sel);
+            Assert.Equal("rebind Pause", s.Enter().Trim());
+        }
+}
 }

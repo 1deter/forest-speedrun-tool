@@ -286,7 +286,7 @@ namespace ForestOverlay.Data
                 CommandRow r = Rows[0];
                 string name = r.Group == RowGroup.Found ? r.Label.Substring(r.Label.IndexOf(' ') + 1) : r.Label;
                 string typed = v.Substring(last.RepStart, last.RepEnd - last.RepStart).Replace("\"", "");
-                if (name.Replace("\"", "").StartsWith(typed, StringComparison.OrdinalIgnoreCase)) Sel = 0;
+                if (name.Replace("\"", "").StartsWith(typed, StringComparison.OrdinalIgnoreCase) && !StandsAlone(cur, typed, name)) Sel = 0;
             }
 
             if (_needs.Length == 0)
@@ -312,6 +312,15 @@ namespace ForestOverlay.Data
                 for (int i = 0; i < _reads.Count; i++) { if (!_reads[i].Empty) CanRun = true; if (_reads[i].Missing != null) missing = true; }
                 if (missing) CanRun = false;
             }
+        }
+
+        // A word that is right as it is (`p`, a key) is not swapped for a longer row (`PAUSE`) that begins
+        // with it: the rows of a word are offers, not the only words it takes (I-1607).
+        private static bool StandsAlone(CommandRead r, string typed, string row)
+        {
+            if (r.At < 1 || r.At > r.Defs.Count || string.Equals(row.Replace("\"", ""), typed, StringComparison.OrdinalIgnoreCase)) return false;
+            CommandArg a = r.Defs[r.At - 1];
+            return a.Kind == ArgKind.Word && a.Check != null && a.Check(typed) == null;
         }
 
         private static readonly Comparison<CommandFault> ByStart = delegate(CommandFault a, CommandFault b) { return a.Start.CompareTo(b.Start); };
