@@ -150,6 +150,19 @@ def press(r, *scans):
     r.g.run("wait 0.3")
 
 
+def clicked(r, name, text, open_now):
+    """A field opened by a real click on the one row that says `text`. Set open over the bridge it takes no letters: these two
+    read keys only in the menu's own window, and Unity hands a window keys only once it was clicked (I-1609)."""
+    found = [t[0].ink for t in pages(r).take(r, name).texts() if t[0].text.strip().lower() == text.lower()]
+    if len(found) != 1:
+        return r.stop("%d rows say '%s', one was looked for" % (len(found), text))
+    x, y, w, h = found[0]
+    r.real("click", 0.3, round(x + w / 2), round(y + h / 2), "left", 0.05)
+    r.g.run("wait 0.4")
+    if open_now() != "True":
+        r.stop("the click on '%s' did not open the field" % text)
+
+
 def select_all(r):
     m = pages(r)
     r.window(*m.BIG)
@@ -167,7 +180,7 @@ def select_all(r):
     r.g.run("call %s" % path(r, "settings", "CancelEdit"), "wait 0.3")
     # the search over the spots
     opened(r, "open practice local")
-    r.g.run("set %s true" % path(r, "practice", "_finding"), "wait 0.4")
+    clicked(r, "search", "Find or create", lambda: get(r, "practice", "_finding"))
     press(r, N, M)
     before = get(r, "practice", "_filter")
     ctrl(r, A)
@@ -176,7 +189,9 @@ def select_all(r):
     r.read("the search over the spots: typed, after Ctrl+A and Backspace its letters", "nm, 0", [before, get(r, "practice", "_filter.Length")], lambda v: v[0].lower() == "nm" and v[1] == "0")
     r.g.run("set %s false" % path(r, "practice", "_finding"), "wait 0.2")
     # the remaps' filter
-    adding(r)
+    opened(r, "open settings key remaps")
+    r.undo("call " + path(r, CONTROLS, "CancelAdd"))
+    clicked(r, "remaps-plus", "+", lambda: get(r, CONTROLS, "_picking"))
     press(r, N, M)
     before = get(r, CONTROLS, "_filter")
     ctrl(r, A)
@@ -271,11 +286,12 @@ def wheel_pages(r):
         one = int(get(r, module, field + ".First") or 0)
         tag = "wheel-" + module
         frame = m.take(r, tag)
-        if get(r, module, field + ".Scrolls") == "False":     # the 100% list fits the page since T-0752
+        fits = "100%" in line and get(r, module, field + ".Scrolls") == "False"     # since T-0752
+        if fits:
             r.read("%s at 1024x768 fits its page, one notch: its first row before, now" % line[5:].upper(), "it stays", [top, one], lambda v: v == [0, 0])
         else:
             r.read("%s at 1024x768, one notch: its first row before, now" % line[5:].upper(), "whole rows on", [top, one], lambda v: v[1] > v[0])
-        r.look("%s one notch on: the group's band stuck at the top, no half row, a bar at the right%s" % (line[5:].upper(), m.judge(r, tag, frame, line[5:].upper() + " one notch on")), tag)
+        r.look("%s one notch on: the group's band %s, no half row%s%s" % (line[5:].upper(), "at the top" if fits else "stuck at the top", "" if fits else ", a bar at the right", m.judge(r, tag, frame, line[5:].upper() + " one notch on")), tag)
 
 
 # --- 5 the other pages -----------------------------------------------------------------------------------
