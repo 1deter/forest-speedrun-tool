@@ -3925,7 +3925,7 @@ world - each is cut again: `DespawnCurrent` if its view is up, then the
 LOD object laid aside, inactive (destroyed, as the game's cut does, when no
 restore is armed). Scene bush
 objects are there as soon as the load ends (`Nature_Spawned` is in
-`ForestMain_v08`). A sapling cut at capture drops its two sticks again after the re-cut (T-0067: `MyCut` instantiated at the burst pose; the ones taken before the capture are removed 3.5 s later).
+`ForestMain_v08`). A sapling cut at capture drops its two sticks again after the re-cut (T-0067: `MyCut` instantiated at the burst pose; the ones taken before the capture are removed 3.5 s later, or at once where the capture lists that place's sticks, T-2609).
 
 **Half-chopped trees and sapling sticks, rebuilt by hand** (bridge,
 2026-10-18, T-0067). The cut model's children `1`..`4` each hold a
@@ -7490,7 +7490,7 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   horizontal distance from `PlayerCamLocation.PlayerLoc` with its own
   `_levels[i].VisibleDistance` (5 m hysteresis) - **not** LOD_Manager's
   ranges. 963 toggles (lakes, boulders, cliffs). So within 5 m of a border what is drawn
-  depends on where he came from: an armour mannequin (border at 10 m) showed its near look to a
+  depends on where he came from (a fire's borders are at 10 and 40 m, read live 2026-12-24): an armour mannequin (border at 10 m) showed its near look to a
   runner 10 m off (round 36, 2026-12-25). Changing a
   `VisibleDistance` takes effect within a second (checked both ways).
 - **What goes by the player's BODY, not by `PlayerLoc`** (IL, and seen live

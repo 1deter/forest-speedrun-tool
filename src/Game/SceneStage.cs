@@ -80,6 +80,8 @@ namespace ForestOverlay.Game
         private float _last, _lookNext;
         private int _lookAt;
 
+        private readonly LooseStage _loose = new LooseStage();   // the stones and sticks on the ground, of the same meshes
+
         public SceneStage(ManualLogSource log) { _log = log; }
 
         // --- the start and the end ----------------------------------------------------------
@@ -173,6 +175,7 @@ namespace ForestOverlay.Game
                     if (_things[k] != null && SceneWatch.IsBlueprint(_things[k].Of.Name) && _things[k].Of.From <= b.T && _things[k].Until > b.T && (_things[k].Of.P - b.P).sqrMagnitude <= AnyKind * AnyKind) _things[k].Until = b.T;
             }
             FindOwn();
+            _loose.Set(_set, _meshes, _worn);
             _last = float.MinValue;
             _log.LogInfo("Replay buildings: " + things + " of the run's " + _things.Length + " building(s) with " + _shown.Length + " mesh(es) made in " +
                          ((Time.realtimeSinceStartup - began) * 1000f).ToString("0") + " ms, " + _own.Count + " that stand here are not drawn meanwhile.");
@@ -319,6 +322,7 @@ namespace ForestOverlay.Game
         /// The watcher's own are drawn again, every copy is gone.
         public void Clear()
         {
+            _loose.Clear();
             foreach (KeyValuePair<MeshFilter, Mesh> one in _was) if (one.Key != null && one.Key.sharedMesh == null) one.Key.sharedMesh = one.Value;
             _was.Clear();
             foreach (KeyValuePair<SkinnedMeshRenderer, Skin> one in _skinWas)
@@ -562,10 +566,11 @@ namespace ForestOverlay.Game
 
         // --- playing -----------------------------------------------------------------------------
 
-        /// `runner`: seen from the runner's own eyes.
-        public void Show(float t, Vector3 eye, bool runner)
+        /// `runner`: seen from the runner's own eyes. `at`: where the runner is.
+        public void Show(float t, Vector3 eye, bool runner, Vector3 at)
         {
             if (_set == null) return;
+            _loose.Show(t, at);
             // One of the watcher's own a moment: something came to it, or was switched on.
             if (_own.Count > 0 && Time.realtimeSinceStartup >= _lookNext)
             {

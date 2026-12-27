@@ -406,6 +406,27 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, SceneGroup.Known(0, new[] { false }));
         }
 
+        // A fire's border is at 10 m: lit from 5 m, its unlit sticks stayed in the replay (T-2611).
+        [Theory]
+        [InlineData(5, true, false)]
+        [InlineData(5, false, true)]
+        [InlineData(3, false, false)]
+        [InlineData(25, true, false)]
+        [InlineData(25, false, true)]
+        public void AMeshWhoseObjectIsOffIsGoneHoweverNearABorderHeStands(double distance, bool gone, bool byDistance)
+        {
+            SceneGroup fire = new SceneGroup { Far = new[] { 10f, 40f } };
+            Assert.Equal(byDistance, SceneGroup.OffByDistance(gone, fire.Sure((float)distance, 6f), 0));
+        }
+
+        // A fire lit from 5 m: the burning wood of its far look comes on out of sight.
+        [Theory]
+        [InlineData(true, true, false, true)]
+        [InlineData(true, false, true, true)]       // it went out again: the unlit sticks are back
+        [InlineData(false, true, false, false)]
+        [InlineData(true, false, false, false)]     // in the run already, or off by itself
+        public void WhatComesInAnotherLevelIsThere(bool on, bool never, bool back, bool there) { Assert.Equal(there, SceneGroup.IsThere(on, never, back)); }
+
         // The game switches a building's looks a moment after the runner has crossed the border.
         [Fact]
         public void AMeshIsOffOnceItHasStayedOff()

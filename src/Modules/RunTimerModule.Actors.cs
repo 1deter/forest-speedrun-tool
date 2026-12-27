@@ -149,6 +149,7 @@ namespace ForestOverlay.Modules
             SoundWatch.Recording = running;
             BodyWatch.Recording = running;
             SignWatch.Recording = running;
+            if (!running) ThrowWatch.Prepare(Ctx.Player);
             if (!running || BreakWatch.Pending.Count == 0) return;
             for (int i = 0; i < BreakWatch.Pending.Count; i++)
             {

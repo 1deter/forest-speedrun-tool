@@ -101,6 +101,8 @@ namespace ForestOverlay.Game
             public Group Group;
             public int Level, Piece, Mesh, Material, Look, Keys, Moves, Mark, Shift;   // Moves: its keys since it last lay still
             public bool First, Still, Read;
+            public bool Lent;            // the distance can switch off its whole object, not its renderer alone
+            public bool Off;             // its object was off since it was last drawn
             public Matrix4x4 World;
             public Vector3 P, S, Size, Middle;   // the last two of its mesh
             public int Slant;             // drawn slanted: the order of its sides (Data/SkewedPlace); 0 = square
@@ -111,7 +113,7 @@ namespace ForestOverlay.Game
             public void Clear()
             {
                 R = null; Go = null; At = null; Filter = null; Skin = null; Foam = null; Bones = null; LastBones = null; Turns = null; In = null; Group = null;
-                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Wait = new OffWait(); KeyT = 0f;
+                Piece = -1; Look = Never; Keys = Moves = 0; Mesh = 0; Material = 0; Level = 0; First = false; Still = false; Read = false; Lent = Off = false; Wait = new OffWait(); KeyT = 0f;
             }
         }
 
@@ -150,6 +152,7 @@ namespace ForestOverlay.Game
         private static float _topsDue;            // after a load
         private static bool _begun, _warm;
         private static readonly Dictionary<Renderer, KeyValuePair<Group, int>> Levels = new Dictionary<Renderer, KeyValuePair<Group, int>>();
+        private static readonly List<Transform> Lent = new List<Transform>();   // whole objects those scripts switch
         private static readonly Collider[] Sweep = new Collider[MaxSweep], Hits = new Collider[128];
         private static int _swept, _sweepAt, _tick, _next, _nextList, _first;
         private static int _hand;                 // the blueprint in the runner's hands, as last asked
@@ -500,18 +503,24 @@ namespace ForestOverlay.Game
             _topAt = -1;
         }
 
-        // Compiled, and gone through once with a small building that nobody sees.
-        private static void Warm()
+        /// Every method of these now, not each at its first call in a run.
+        internal static void Compile(Type[] all)
         {
-            float began = Time.realtimeSinceStartup;
-            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
-                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>), typeof(KeyList<LevelKey>) };
             for (int i = 0; i < all.Length; i++)
             {
                 MethodInfo[] methods = all[i].GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
                 for (int k = 0; k < methods.Length; k++)
                     if (!methods[k].IsAbstract && !methods[k].ContainsGenericParameters) methods[k].MethodHandle.GetFunctionPointer();
             }
+        }
+
+        // Compiled, and gone through once with a small building that nobody sees.
+        private static void Warm()
+        {
+            float began = Time.realtimeSinceStartup;
+            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
+                           typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>), typeof(KeyList<LevelKey>) };
+            Compile(all);
             Reset();
             GameObject root = new GameObject("Ghost_Warm(Clone)"), one = new GameObject("a"), two = new GameObject("b"), bone = new GameObject("c");
             Mesh mesh = new Mesh();
@@ -821,6 +830,7 @@ namespace ForestOverlay.Game
                 if (first) n.Waiting++;
                 KeyValuePair<Group, int> level;
                 if (Levels.TryGetValue(r, out level)) { one.Group = level.Key; one.Level = level.Value; }
+                for (int w = 0; one.Group != null && !one.Lent && w < Lent.Count; w++) one.Lent = one.At.IsChildOf(Lent[w]);
                 Ones[id] = one;
                 n.Ones.Add(one);
                 Asked.Add(id);
@@ -843,6 +853,7 @@ namespace ForestOverlay.Game
             n.Known = true;
             n.Kept.Whole |= n.Waiting == 0;
             Levels.Clear();
+            Lent.Clear();
             Below.Clear();
         }
 
@@ -862,6 +873,7 @@ namespace ForestOverlay.Game
         private static void ReadLevels(SceneSet set, Thing n)
         {
             Levels.Clear();
+            Lent.Clear();
             Component[] all = _toggle != null ? n.Root.GetComponentsInChildren(_toggle, true) : new Component[0];
             for (int i = 0; i < all.Length; i++)
             {
@@ -891,6 +903,8 @@ namespace ForestOverlay.Game
                 Group g = GroupOf(n, all[i], 1);
                 g.Of.Far[0] = (float)far;
                 foreach (object o in held) TakeLevel(o, g, 0);
+                held = PartTable.Read(all[i], "Components") as IEnumerable;
+                if (held != null) foreach (object o in held) if (o is Transform) TakeLevel(o, g, 0);
             }
             // Unity's own: its levels are all switched on, only the finest is one to draw.
             LODGroup[] own = n.Root.GetComponentsInChildren<LODGroup>(true);
@@ -922,6 +936,8 @@ namespace ForestOverlay.Game
             Renderer r = o as Renderer;
             GameObject go = o as GameObject;
             if (go != null) r = go.GetComponent<Renderer>();
+            Transform whole = go != null ? go.transform : o as Transform;
+            if (whole != null) Lent.Add(whole);
             if (r == null) return;
             KeyValuePair<Group, int> known;
             if (Levels.TryGetValue(r, out known) && ReferenceEquals(known.Key, g) && known.Value != level) Levels[r] = new KeyValuePair<Group, int>(null, 0);
@@ -1062,7 +1078,18 @@ namespace ForestOverlay.Game
             bool end = one.Group != null && one.Group.None.Read(t, seen) && LevelNow(one.Group) < 0 && one.Group.Of.AtTheEnd(one.Group.Distance, LevelEdge);
             if (!seen)
             {
-                bool by = one.Group != null && LevelNow(one.Group) != one.Level;   // off by the distance alone
+                // One whose object is off was taken away, however near a border he stands (a fire's unlit sticks, its border
+                // is at 10 m; T-2611), unless the distance switches that object itself.
+                bool gone = !there && !one.Lent;
+                one.Off = gone || one.Off && one.Look < 0;
+                if (gone && one.Look == Never && one.Group != null)
+                {
+                    // Not there yet: if it comes, it is from now on, and maybe while the distance has its renderer off.
+                    one.First = false;
+                    one.CameT = t;
+                    return false;
+                }
+                bool by = one.Group != null && SceneGroup.OffByDistance(gone, LevelNow(one.Group), one.Level);
                 if (!by)
                 {
                     bool news = one.Look >= 0 && !one.Wait.Waiting;
@@ -1075,7 +1102,7 @@ namespace ForestOverlay.Game
                 // Past the last, or near its end with none of them drawn.
                 if (end || one.Group.Level == one.Group.Of.Far.Length) Drawn(set, one.Group, one.Group.Of.Far.Length, t);
                 if (one.Wait.Left() && one.Look >= 0) return Hide(set, one, t);
-                if (!there || one.Look != Never) return false;
+                if (!SceneGroup.IsThere(there, one.Look == Never, one.Look == Hidden && one.Off)) return false;
             }
             else
             {
@@ -1192,6 +1219,10 @@ namespace ForestOverlay.Game
             one.Keys++;
             return true;
         }
+
+        /// For Game/LooseWatch, whose stones and sticks are drawn with the same lists.
+        internal static int MeshOfRun(SceneSet set, Mesh mesh) { return Listed(set, mesh, mesh.GetInstanceID()); }
+        internal static int LookOfRun(SceneSet set, Renderer r) { return Worn(set, r, r.gameObject); }
 
         private static int Listed(SceneSet set, Mesh mesh, int id)
         {

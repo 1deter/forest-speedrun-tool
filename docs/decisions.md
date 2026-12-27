@@ -3966,7 +3966,8 @@ finish counts as a new best.
   by the names of the scene's roots, forty at each reading of a run's first seconds and again
   after a load, and among the last roots just after something was put up.
 - **The first reading's work is done before the run** (`SceneWatch.Prepare`):
-  the methods are compiled and gone through once as the player is first there.
+  the methods are compiled and gone through once as the player is first there. So is the look for what falls
+  from a broken building (`ThrowWatch.Prepare`, T-2610): the first break after each game start took 0.6 to 0.83 ms, later ones 0.1.
 - **Loose stones and bones gone after a replay are the game's doing**
   (game-notes *A dropped copy's despawn timer*: a minute old and the player
   over 20 m away): an effigy that burnt out drops them, and the test looks again minutes later.
@@ -3979,11 +3980,19 @@ finish counts as a new best.
   replay had no wall until it came. Only meshes with a level by distance wait; one of those off for less
   than a second (a log taken and put straight back) never goes. If its level is left while it waits, it
   went only if it was on in that level: else the runner turned back before the game had switched. A new object that takes the place of one
-  switched off came at that moment (as at a repair).
+  switched off came at that moment (as at a repair). One whose whole object is off went, also near
+  a border, unless the game's distance script lists that object itself (T-2611: a fire lit from 5 m off, its border is at 10 m,
+  kept its unlit sticks under the burning ones).
+- **Loose stones and sticks are the run's own** (T-2612, `Game/LooseWatch`, `Game/LooseStage`, `ns` and `nx`
+  lines, `[Runs] RecordLooseStones`): the game rolls them round the player's body, so no replay can work out
+  where they lay. The run keeps those within 40 m of the runner (about 70 bytes each before packing; how many a
+  second on foot is not measured yet); further off a stone is a few pixels. In a replay they are bare copies, and the watcher's own
+  within 45 m of the runner lose their mesh meanwhile. They are found under the game's two pools by
+  name, some a reading, never by a search of the scene. Runs of older builds show the watcher's own, as before.
 - **Far things look as they did beside the runner** (T-1226, `Game/FarViews`,
   `[Runs] ReplayFarViews`): the game's `PlayerLoc` is lent the replay camera's
   place each frame. The watcher's body does not go along (each step cost 81 to
-  136 ms), so loose stones on open ground stay out. Two more scripts go by the body and are
+  136 ms), so loose stones on open ground come from the run (T-2612). Two more scripts go by the body and are
   handed the camera's place as well (T-2010, `Game/FarCells`, same switch): which cells are
   asked for plants, rocks and trees at all (from 480 m on there were none), and how far large
   trees are drawn (from about 400 m on there were none). After the replay the places it went

@@ -28,7 +28,7 @@ namespace ForestOverlay.Data
         private int _fxParts, _fxKeys, _names, _lookParts, _looks, _skin, _upgrades, _screen, _lag, _skyLine, _weather, _marks, _partKeys, _maps, _films, _clip;
         private readonly List<int> _clips = new List<int>();   // per held animator, its keys written
 
-        private int _sMeshes, _sLooks, _sThings, _sGroups, _sLevels, _sPieces, _sKeys, _sWay;
+        private int _sMeshes, _sLooks, _sThings, _sGroups, _sLevels, _sPieces, _sKeys, _sWay, _sLoose, _sEnds;
         private readonly List<int> _sWays = new List<int>();   // per building, its places written; -1 once its end is
         private readonly List<bool> _sWhole = new List<bool>();
 
@@ -317,6 +317,18 @@ namespace ForestOverlay.Data
                 _sPieces++;
             }
             else if (_sKeys < set.Keys.Count) SceneKeyLine(to, set.Keys[_sKeys++]);
+            else if (_sLoose < set.Loose.Things.Count)
+            {
+                LooseThing n = set.Loose.Things[_sLoose];
+                F(to.Append("ns|").Whole(_sLoose).Append('|').Whole(n.Mesh).Append('|').Whole(n.Look), n.From);
+                Sized(Turned(V(to, n.P), n.R), n.S).End();
+                _sLoose++;
+            }
+            else if (_sEnds < set.Loose.Ends.Count)
+            {
+                LooseEnd e = set.Loose.Ends[_sEnds++];
+                F(to.Append("nx|").Whole(e.Id), e.T).End();
+            }
             else
             {
                 for (; _sWay < set.Things.Count; _sWay++)
@@ -353,8 +365,7 @@ namespace ForestOverlay.Data
             F(to.Append("nk|").Whole(k.Piece), k.T).Append('|').Whole(k.Look);
             if (k.Look >= 0)
             {
-                Turned(V(to, k.P), k.R).Append('|').Short(k.S.x, 4);
-                if (Mathf.Abs(k.S.x - k.S.y) > 0.00005f || Mathf.Abs(k.S.x - k.S.z) > 0.00005f) to.Append('+').Short(k.S.y, 4).Append('+').Short(k.S.z, 4);
+                Sized(Turned(V(to, k.P), k.R), k.S);
                 for (int i = 0; k.Bones != null && i < k.Bones.Length; i++)
                 {
                     to.Append(i == 0 ? '|' : '+');
@@ -364,6 +375,13 @@ namespace ForestOverlay.Data
                 }
             }
             to.End();
+        }
+
+        private static RunText Sized(RunText to, Vector3 s)
+        {
+            to.Append('|').Short(s.x, 4);
+            if (Mathf.Abs(s.x - s.y) > 0.00005f || Mathf.Abs(s.x - s.z) > 0.00005f) to.Append('+').Short(s.y, 4).Append('+').Short(s.z, 4);
+            return to;
         }
 
         // The largest of the four is left out and always meant positive: a tenth of a degree at worst.
