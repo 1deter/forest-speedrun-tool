@@ -459,8 +459,7 @@ def opacity(r):
     open_options(r, "gameplay")
     n = [i for i in range(int(r.g.get(O, "SliderCount") or 0)) if r.g.get(O, "Sliders[%d].Spec.Key" % i).strip('"') == "Ghost Opacity"]
     frame = pages(r).take(r, "opacity-page", ROWS["gameplay"])
-    words = [t[0].ink for t in frame.texts() if "OPACITY" in t[0].text.upper()]
-    bar = [b for b in tracks(frame) if words and abs(b[1] - words[0][1] - words[0][3] / 2) < 14]
+    bar = [b for b in tracks(frame) if b[0] > frame.w / 2]   # INTERFACE's only slider; the row's name is the game's own text, not in the frame
     if not n or not bar:
         return r.stop("GHOST OPACITY's row or its bar is not drawn")
     old = float(r.g.get(PREFS, "GhostTintOpacity"))
