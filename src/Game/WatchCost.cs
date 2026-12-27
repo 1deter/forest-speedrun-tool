@@ -26,7 +26,7 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static bool _on, _playing;
         private static long _last;
-        private static int _lastFrame, _cleanUps, _cleanUpsAtTick;
+        private static int _lastFrame, _cleanUps;
         private static float _until;
 
         public static void Begin(ManualLogSource log)
@@ -35,8 +35,10 @@ namespace ForestOverlay.Game
             _on = true;
             _playing = false;
             _until = Time.realtimeSinceStartup + AtMost;
-            _cleanUpsAtTick = GC.CollectionCount(0);
-            Frames.Begin("before the start", Time.frameCount);
+            int frame = Time.frameCount;
+            Frames.Begin("before the start", frame);
+            // What the frame did before the click, the game's own and a bridge command's (as Game/FrameTimer reads its start).
+            Frames.Before(frame, "before the click", Math.Max(0f, Time.realtimeSinceStartup - Time.unscaledTime) * 1000.0, GC.CollectionCount(0) - FrameTimer.CleanUpsAtEnd);
             From();
         }
 
@@ -75,8 +77,8 @@ namespace ForestOverlay.Game
         public static void Tick()
         {
             if (!_on) return;
-            int cleanUps = GC.CollectionCount(0), frame = Time.frameCount - 1;
-            if (Frames.Close(frame, Time.unscaledDeltaTime * 1000f, cleanUps - _cleanUpsAtTick))
+            int frame = Time.frameCount - 1;
+            if (Frames.Close(frame, Time.unscaledDeltaTime * 1000f, FrameTimer.CleanUpsInLast))
             {
                 float wait, physics, scripts, render;
                 bool step;
@@ -84,7 +86,6 @@ namespace ForestOverlay.Game
                 if (FrameTimer.Timeline.LastPhases(Stopwatch.Frequency, out wait, out physics, out scripts, out render, out step))
                     Frames.Phases(frame, "scripts " + scripts.ToString("0") + ", physics " + physics.ToString("0") + ", drawing " + render.ToString("0") + ", waiting " + wait.ToString("0"));
             }
-            _cleanUpsAtTick = cleanUps;
             if (Time.realtimeSinceStartup >= _until) End();
         }
 

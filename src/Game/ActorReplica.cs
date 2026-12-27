@@ -143,21 +143,48 @@ namespace ForestOverlay.Game
         // Birds and geese are in no pool (T-1258): a bird's prefab is in the
         // bird controller's birdPrefabs (else one of its own birds serves, they
         // are made once and only switched on and off), a goose's is its
-        // controller's `goose`.
+        // controller's `goose`. The recorder knows both controllers; a search (15 to 25 ms
+        // each, and it was made for every kind: T-2630) only for a kind they have not, once a replay.
+        private static UnityEngine.Object[] _birds, _geese;
+
         private static GameObject AirPrefab(string name)
         {
-            Type birds = GameBridge.FindGameType("lb_BirdController");
-            UnityEngine.Object[] all = birds != null ? WakeNotes.All(birds) : new UnityEngine.Object[0];
-            for (int i = 0; i < all.Length; i++)
+            if (ActorReader.Last != null)
             {
-                GameObject hit = Named(Member(all[i], "birdPrefabs") as GameObject[], name) ?? Named(Member(all[i], "myBirds") as GameObject[], name);
+                object birds = null;
+                UnityEngine.Object[] geese = null;
+                try { ActorReader.Last.AirControllers(out birds, out geese); }
+                catch (Exception) { }   // searched for below
+                GameObject known = BirdOf(birds, name) ?? GooseOf(geese, name);
+                if (known != null) return known;
+            }
+            if (_birds == null) _birds = Search("lb_BirdController");
+            for (int i = 0; i < _birds.Length; i++)
+            {
+                GameObject hit = BirdOf(_birds[i], name);
                 if (hit != null) return hit;
             }
-            Type geese = GameBridge.FindGameType("gooseController");
-            all = geese != null ? WakeNotes.All(geese) : new UnityEngine.Object[0];
-            for (int i = 0; i < all.Length; i++)
+            if (_geese == null) _geese = Search("gooseController");
+            return GooseOf(_geese, name);
+        }
+
+        private static UnityEngine.Object[] Search(string type)
+        {
+            Type t = GameBridge.FindGameType(type);
+            return t != null ? WakeNotes.All(t) : new UnityEngine.Object[0];
+        }
+
+        private static GameObject BirdOf(object controller, string name)
+        {
+            if (controller as UnityEngine.Object == null) return null;
+            return Named(Member(controller, "birdPrefabs") as GameObject[], name) ?? Named(Member(controller, "myBirds") as GameObject[], name);
+        }
+
+        private static GameObject GooseOf(UnityEngine.Object[] controllers, string name)
+        {
+            for (int i = 0; controllers != null && i < controllers.Length; i++)
             {
-                GameObject goose = Member(all[i], "goose") as GameObject;
+                GameObject goose = controllers[i] != null ? Member(controllers[i], "goose") as GameObject : null;
                 if (goose != null && Same(goose.name, name)) return goose;
             }
             return null;
@@ -205,6 +232,7 @@ namespace ForestOverlay.Game
         public static void Forget()
         {
             Prefabs.Clear();
+            _birds = _geese = null;
             Materials.Clear();
             _materialsRead = false;
         }

@@ -40,6 +40,48 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Moves_UndecidedUntilTicked_RoundTrip_AndGiveTheRule()
+        {
+            RunCategory c = new RunCategory { Id = "any", Name = "Any%" };
+            Assert.DoesNotContain("move ", c.Format());                 // nothing decided: not written
+            Assert.Equal("", c.MovePolicy("bomb-boost"));
+            Assert.Empty(c.MoveRules());
+            Assert.True(c.SetMove("bomb-boost", RunCategory.MoveBanned));
+            Assert.True(c.SetMove("clip", RunCategory.Allowed));
+            Assert.True(c.SetMove("lift", RunCategory.MoveBanned));
+            Assert.True(c.SetMove("lift", ""));                         // taken back
+            Assert.False(c.SetMove("huge-speed", RunCategory.MoveBanned));   // a number, not a move
+            Assert.False(c.SetMove("clip", RunCategory.Forced));
+
+            RunCategory b = RunCategory.Parse(c.Format() + "move from-a-newer-site = banned\nmove cave-force-load = maybe\n")[0];
+            Assert.Equal(("banned", "allowed", "", ""), (b.MovePolicy("bomb-boost"), b.MovePolicy("clip"), b.MovePolicy("lift"), b.MovePolicy("cave-force-load")));
+            Assert.Equal(c.Format(), b.Format());
+            Assert.Equal(new[] { "No bomb boosts" }, b.MoveRules().ToArray());
+
+            // Said already in the same words: not twice.
+            b.SetMove("clip", RunCategory.MoveBanned);
+            b.Rules.Add("-No clipping through walls (including if you stay in bounds)");
+            Assert.Equal(new[] { "No bomb boosts" }, b.MoveRules().ToArray());
+            b.Banned.Add("The explosives glitch");                      // may be the same move, not the same words
+            Assert.Equal(new[] { "No bomb boosts" }, b.MoveRules().ToArray());
+            Assert.Equal("The explosives glitch", b.BannedTextFor("bomb-boost"));
+            Assert.Null(b.BannedTextFor("lift"));
+        }
+
+        // The keys are the detector's kinds (the site links the category's file, not the detector).
+        [Fact]
+        public void Moves_AreTheDetectorsKinds()
+        {
+            Assert.Equal(new[] { MoveDetector.BombBoost, MoveDetector.CaveForceLoad, MoveDetector.FallDamageCancel, MoveDetector.LiftKind, MoveDetector.ClipKind },
+                         System.Array.ConvertAll(RunCategory.Moves, m => m.Key));
+            foreach (RunCategory.Move m in RunCategory.Moves)
+            {
+                Assert.NotEqual(m.Key, RunAudit.MoveLabel(m.Key));
+                Assert.Contains(m.Stem, m.Rule.ToLowerInvariant());
+            }
+        }
+
+        [Fact]
         public void Parse_SkipsBadIds_UnknownValuesFallBack()
         {
             List<RunCategory> list = RunCategory.Parse("[category]\nid = Bad Id\n\n[category]\nid = ok\ndifficulty = nightmare\nfeature godmode = sometimes\nfuture = x\n");

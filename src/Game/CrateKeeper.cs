@@ -1,0 +1,225 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using HarmonyLib;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // The world's crates after a Quick load (T-2631).
+    //
+    // WHY (PC, 2026-12-27): a crate broken since the capture stayed broken. It
+    // is a scene object with the same script as a stalagmite (BreakCrate):
+    // ExplosionReal puts the prefab `Broken` in its place and destroys it (IL).
+    // The save does not hold it, and BreakableKeeper is for the pool's
+    // stalagmites alone. A Full load should have them whole (not tried yet).
+    //
+    // WHAT: as Game/PanelKeeper does for panels. Just before a crate breaks, a
+    // copy of it is laid by under an inactive holder, where nothing of it
+    // wakes. A Quick load of a capture made before the break puts the copy in
+    // the crate's place and removes what the break left. One made
+    // while it was broken leaves it so, and breaks one put back since, unless
+    // its cave has gone and come back meanwhile: the scene brings a whole one.
+    //
+    // A crate hit without breaking holds less than it did: what its script's own
+    // numbers were before the first hit is noted, and the copy gets them.
+    // ------------------------------------------------------------------
+    public sealed class CrateKeeper
+    {
+        private const float LeftNear = 0.5f;   // what a break leaves comes where the crate stood
+
+        private sealed class Kept
+        {
+            public GameObject Spare;
+            public Transform Parent;
+            public bool HadParent;             // and it is gone: its scene unloaded
+            public Vector3 P, S, At;
+            public Quaternion Q;
+            public string Left;                // the name of what the break left
+            public int Broke;                  // PickupKeeper.Now()
+            public TakenSpans Gone;            // its earlier breaks that a restore undid
+            public object[] Unhurt;            // Numbers before the first hit; null = none seen
+        }
+
+        private sealed class Back
+        {
+            public Component Crate;
+            public TakenSpans Gone;
+        }
+
+        private static readonly List<Kept> Broken = new List<Kept>();
+        private static readonly Dictionary<int, Back> Backs = new Dictionary<int, Back>();
+        private static readonly HashSet<int> Copied = new HashSet<int>();   // broken twice before it is gone: one copy
+        private static readonly Dictionary<int, object[]> Hurt = new Dictionary<int, object[]>();   // crate -> its numbers before the first hit
+        private static readonly List<FieldInfo> Numbers = new List<FieldInfo>();
+        private static ManualLogSource _log;
+        private static GameObject _holder;
+        private static FieldInfo _left;
+        private Harmony _harmony;
+
+        public void Install(string harmonyId, ManualLogSource log)
+        {
+            _log = log;
+            Type crate = GameBridge.FindGameType("BreakCrate");
+            const BindingFlags inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            _left = crate != null ? crate.GetField("Broken", inst) : null;
+            MethodInfo breaks = crate != null ? crate.GetMethod("ExplosionReal", inst, null, Type.EmptyTypes, null) : null;
+            if (breaks == null || _left == null) { log.LogWarning("CrateKeeper: BreakCrate's members not found; a broken crate stays broken after a Quick load."); return; }
+            try
+            {
+                _harmony = new Harmony(harmonyId + ".crates");
+                _harmony.Patch(breaks, new HarmonyMethod(typeof(CrateKeeper).GetMethod("Breaks", BindingFlags.Static | BindingFlags.NonPublic)));
+                Numbers.Clear();
+                FieldInfo[] fields = crate.GetFields(inst | BindingFlags.DeclaredOnly);
+                for (int i = 0; i < fields.Length; i++)
+                    if (fields[i].FieldType == typeof(int) || fields[i].FieldType == typeof(float)) Numbers.Add(fields[i]);
+                MethodInfo[] all = crate.GetMethods(inst | BindingFlags.DeclaredOnly);
+                for (int i = 0; i < all.Length; i++)
+                    if (all[i].Name == "Hit") _harmony.Patch(all[i], new HarmonyMethod(typeof(CrateKeeper).GetMethod("Hits", BindingFlags.Static | BindingFlags.NonPublic)));
+            }
+            catch (Exception e) { log.LogWarning("CrateKeeper: a broken crate stays broken after a Quick load, " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        public void Uninstall()
+        {
+            try { if (_harmony != null) _harmony.UnpatchSelf(); }
+            catch (Exception) { }
+            _harmony = null;
+            if (_holder != null) UnityEngine.Object.Destroy(_holder);
+            Broken.Clear();
+            Forget();
+        }
+
+        /// A load: the world's crates are new ones, and the copies went with the old world.
+        public void Forget()
+        {
+            Backs.Clear();
+            Copied.Clear();
+            Hurt.Clear();
+            for (int i = Broken.Count - 1; i >= 0; i--) if (Broken[i].Spare == null) Broken.RemoveAt(i);
+        }
+
+        // Before the game's break. Never throws into the game.
+        private static void Breaks(object __instance)
+        {
+            if (!PickupKeeper.Armed) return;
+            try
+            {
+                Component c = __instance as Component;
+                if (c == null || c.transform.root.name == "Pooling") return;   // a stalagmite: BreakableKeeper
+                Keep(c);
+            }
+            catch (Exception e) { _log.LogWarning("CrateKeeper: a crate that broke was not kept, " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        // Before the game counts a hit. Never throws into the game.
+        private static void Hits(object __instance)
+        {
+            if (!PickupKeeper.Armed) return;
+            try
+            {
+                Component c = __instance as Component;
+                if (c == null || Hurt.ContainsKey(c.GetInstanceID()) || c.transform.root.name == "Pooling") return;
+                object[] now = new object[Numbers.Count];
+                for (int i = 0; i < now.Length; i++) now[i] = Numbers[i].GetValue(c);
+                Hurt[c.GetInstanceID()] = now;
+            }
+            catch (Exception e) { _log.LogWarning("CrateKeeper: a crate that was hit was not read, " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        private static bool Keep(Component crate)
+        {
+            if (!Copied.Add(crate.GetInstanceID())) return false;
+            if (_holder == null)
+            {
+                _holder = new GameObject("ForestOverlay_CrateSpares");
+                _holder.SetActive(false);
+            }
+            Transform t = crate.transform;
+            GameObject left = _left.GetValue(crate) as GameObject;
+            Kept k = new Kept();
+            k.Spare = UnityEngine.Object.Instantiate(crate.gameObject, _holder.transform) as GameObject;
+            if (k.Spare == null) return false;
+            k.Spare.name = crate.gameObject.name;
+            k.Parent = t.parent;
+            k.HadParent = t.parent != null;
+            k.P = t.localPosition;
+            k.Q = t.localRotation;
+            k.S = t.localScale;
+            k.At = t.position;
+            k.Left = left != null ? left.name + "(Clone)" : null;
+            k.Broke = PickupKeeper.Now();
+            if (Hurt.TryGetValue(crate.GetInstanceID(), out k.Unhurt)) Hurt.Remove(crate.GetInstanceID());
+            Back back;
+            if (Backs.TryGetValue(crate.GetInstanceID(), out back))
+            {
+                k.Gone = back.Gone;
+                Backs.Remove(crate.GetInstanceID());
+            }
+            Broken.Add(k);
+            return true;
+        }
+
+        /// After a Quick load. A note for its line, "" when there was nothing to do.
+        public string Restore()
+        {
+            if (_harmony == null || Broken.Count + Backs.Count == 0) return "";
+            int mark = PickupKeeper.RestoredMark, whole = 0, again = 0, dropped = 0;
+
+            List<int> ids = new List<int>(Backs.Keys);
+            for (int i = 0; i < ids.Count; i++)
+            {
+                Back b = Backs[ids[i]];
+                if (b.Crate == null) { Backs.Remove(ids[i]); continue; }
+                if (!b.Gone.Covers(mark) || !Keep(b.Crate)) continue;
+                UnityEngine.Object.Destroy(b.Crate.gameObject);   // without the pieces: they are long gone
+                again++;
+            }
+
+            List<GameObject> roots = null;
+            for (int i = Broken.Count - 1; i >= 0; i--)
+            {
+                Kept k = Broken[i];
+                if (k.Spare == null) { Broken.RemoveAt(i); continue; }
+                if (k.HadParent && k.Parent == null)
+                {
+                    // Its scene went; when that is back, its own crate stands there.
+                    UnityEngine.Object.Destroy(k.Spare);
+                    Broken.RemoveAt(i);
+                    dropped++;
+                    continue;
+                }
+                if (!CrateRule.WholeAt(mark, k.Broke, k.Gone)) continue;
+                if (k.Left != null)
+                {
+                    if (roots == null) roots = new List<GameObject>(SceneManager.GetActiveScene().GetRootGameObjects());
+                    for (int r = 0; r < roots.Count; r++)
+                        if (roots[r] != null && roots[r].name == k.Left && (roots[r].transform.position - k.At).sqrMagnitude < LeftNear * LeftNear) UnityEngine.Object.Destroy(roots[r]);
+                }
+                Transform t = k.Spare.transform;
+                t.SetParent(k.Parent, false);
+                t.localPosition = k.P;
+                t.localRotation = k.Q;
+                t.localScale = k.S;
+                Component crate = k.Spare.GetComponent(_left.DeclaringType);
+                if (crate != null)
+                {
+                    for (int n = 0; k.Unhurt != null && n < k.Unhurt.Length; n++) Numbers[n].SetValue(crate, k.Unhurt[n]);
+                    Back b = new Back();
+                    b.Crate = crate;
+                    b.Gone = k.Gone ?? new TakenSpans();
+                    b.Gone.Add(k.Broke, PickupKeeper.Now());
+                    Backs[crate.GetInstanceID()] = b;
+                }
+                Broken.RemoveAt(i);
+                whole++;
+            }
+            if (whole + again + dropped == 0) return "";
+            return "crates: " + whole + " put back whole, " + again + " broken again, " + dropped + " spare cop" + (dropped == 1 ? "y" : "ies") + " dropped";
+        }
+    }
+}

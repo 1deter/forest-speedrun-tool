@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.524 - 2026-12-27
+
+- New: A category can ban moves. A banned one stands in its rules, such as "No bomb boosts".
+- Fixed: A crate or cave panel you broke since a capture is whole again after its Quick load, and what fell out of it is gone. One broken before the capture stays broken. Known: loose things from a break are gone if you load an older capture in between.
+- Changed: The log's line for each WATCH also says what the frame did before the click and whether a memory clean-up fell in it. The stop when WATCH starts is still about 0.3 seconds in a large base.
+
 ## v0.24.523 - 2026-12-27
 
 - Changed: The short stop when WATCH starts is about half as long in a large base: 0.2 to 0.3 seconds, it was 0.4 to 0.5. At a spot without a start state it changes little so far.

@@ -409,12 +409,13 @@ namespace ForestOverlay.Game
         }
 
         /// This moment as a number a capture's `spawned` mark compares with
-        /// (Data/TakenSpans); -1 when it cannot be read.
+        /// (Data/TakenSpans); -1 when it cannot be read. The probe goes with the frame, not at once: an axe's hit
+        /// comes inside a physics callback, where Unity refuses DestroyImmediate, logs an error and leaves it (T-2631).
         public static int Now()
         {
             GameObject probe = new GameObject("ForestOverlay spawn mark");
             int id = probe.GetInstanceID();
-            UnityEngine.Object.DestroyImmediate(probe);
+            UnityEngine.Object.Destroy(probe);
             return TakenSpans.OfInstanceId(id);
         }
 

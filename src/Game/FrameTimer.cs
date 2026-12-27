@@ -40,6 +40,10 @@ namespace ForestOverlay.Game
         public static double TestLoadMs;
         private static FrameTimer _instance;
 
+        /// Memory clean-ups counted at the last end of frame, and those between the two ends before now: a whole
+        /// frame's, whoever runs in it and whenever (WatchCost).
+        public static int CleanUpsAtEnd = GC.CollectionCount(0), CleanUpsInLast;
+
         /// Dev (bridge, T-0072): every frame at least this long is kept
         /// (its length and frame number) until Spikes() reads them - what
         /// one action costs frame by frame, which a 30 s worst cannot say.
@@ -117,6 +121,9 @@ namespace ForestOverlay.Game
             {
                 yield return end;
                 Timeline.EndOfFrame(Stopwatch.GetTimestamp());
+                int cleanUps = GC.CollectionCount(0);
+                CleanUpsInLast = cleanUps - CleanUpsAtEnd;
+                CleanUpsAtEnd = cleanUps;
                 Action hook = EndOfFrameHook;
                 if (hook != null)
                 {

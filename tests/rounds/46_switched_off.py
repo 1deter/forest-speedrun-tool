@@ -162,7 +162,7 @@ def keys_off(r):
     state = lambda: [get(r, "debugview", "_freeCamOn"), get(r, "debugview", "NoclipOn")]
     l = r.shared("line")
     keys = dict((t.lower(), i) for t, i in l.listed(r, "rebind "))
-    want = [keys.get("toggle freecam"), keys.get("toggle noclip")]
+    want = [keys.get("freecam"), keys.get("noclip")]     # the line leaves "Toggle" out
     if not all(k and "keypad" in k.lower() for k in want):
         return r.stop("freecam and noclip are not on the keypad's * and -: %s" % want)
     r.option("features.Views", "off")

@@ -287,6 +287,8 @@ namespace ForestOverlay.Modules
             sb.Append("Everything else is locked.");
             if (!c.AntiSplice) sb.Append(" No anti-splice code on screen.");
             if (c.Banned.Count > 0) sb.Append(" Banned: ").Append(string.Join("; ", c.Banned.ToArray())).Append('.');
+            List<string> moves = c.MoveRules();
+            for (int i = 0; i < moves.Count; i++) sb.Append(' ').Append(moves[i]).Append('.');
             return sb.ToString();
         }
 

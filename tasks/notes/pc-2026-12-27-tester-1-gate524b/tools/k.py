@@ -1,0 +1,5 @@
+exec(open("C:/ForestCopies/t91/c.py").read())
+at=(126.51,-121.63,-153.2); m=mark()
+stand=lambda: run("tp %.2f %.2f %.2f 270"%(at[0]+1.5,at[1]+1.6,at[2]+.1),*tilt(45),"wait 0.8")
+def st(t): print("%-6s crates %s | flares near %d | pieces %s"%(t,[(c[0],c[2]) for c in crates(at)],sum("Flare" in p[0] for p in picks(at,6)),len([l for l in left() if "xplod" in l or "roken" in l])),flush=True); shot(t)
+def errs(): time.sleep(2.6); print("LOG",said(m,"crates:","panels:","Destroying GameObjects","xception","DestroyImmediate","[Error") or "nothing",flush=True)

@@ -1,0 +1,21 @@
+round 98, birds and geese, looked at: 2 step(s)
+a round before this one was cut off: the settings file it kept goes back once a round starts with the game closed
+a round before this one left the game's saved window size in C:\Users\user\forest-window-before-game.json: it goes back when a round starts with the game closed
+pass     2a   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     2b   own time 30: night's and day's sounds before, in the replay, after | want after as before | read [{'NightTimeSfx': 'False', 'DayTimeSfx': 'True'}, {'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}, {'NightTimeSfx': 'False', 'DayTimeSfx': 'True'}]
+pass     2c   own time 30: the clock before and after | want within 3 | read [30.4199, 32.4168]
+look     2d   own time 30: before, in the night's replay, after | picture 2d-own30-before, 2d-own30-replay, 2d-own30-after
+pass     2e   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     2f   own time 95: night's and day's sounds before, in the replay, after | want after as before | read [{'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}, {'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}, {'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}]
+FAIL     2g   own time 95: the clock before and after | want within 3 | read [95.8345, 99.7147]
+look     2h   own time 95: before, in the night's replay, after | picture 2h-own95-before, 2h-own95-replay, 2h-own95-after
+pass     1a   the run's record, actors | want 1 or more | read [16]
+look     1b   birds and geese where they were in the run (each pair: the run, then the replay in first person) | picture 1b-run-bird-1, 1b-replay-bird-1, 1b-run-bird-2, 1b-replay-bird-2, 1b-run-bird-3, 1b-replay-bird-3, 1b-run-goose-1, 1b-replay-goose-1, 1b-run-goose-2, 1b-replay-goose-2, 1b-run-goose-3, 1b-replay-goose-3
+pass     1c   the log about copies | want none said not shown | read ['Replay actors: 11 copy(ies) for 16 recorded actor(s) of 6 kind(s), 10 ms.']
+pass     1d   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+round 98 at v0.24.523: 8 pass, 1 FAIL, 3 look
+open     T-2630: 2g FAIL
+PROBLEM  the settings are not as found and the game is open: they go back when the next round starts with it closed
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round98-20261227-224829\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round98-20261227-224829\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-sutherland-1c0af1\tests\e2e\reports\round98-20261227-224829\log.txt

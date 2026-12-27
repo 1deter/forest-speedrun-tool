@@ -1,0 +1,5 @@
+exec(open("C:/ForestCopies/t91/k.py").read())
+stand(); run("restore e2e-t91-A","wait 1"); stand(); run("capture e2e-t91-A6","wait 1"); st("S0")
+print("hits",axe(at,3)); st("Sbrk"); run("capture e2e-t91-B6","wait 1")
+for n,t in (("A6","SA1"),("B6","SB"),("A6","SA2")): run("restore e2e-t91-"+n,"wait 1"); stand(); st(t)
+errs(); sheet("S0","Sbrk","SA1","SB","SA2")

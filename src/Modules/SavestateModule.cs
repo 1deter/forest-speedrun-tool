@@ -65,6 +65,7 @@ namespace ForestOverlay.Modules
         private AnimalKeeper _animals;
         private GreebleKeeper _greebles;
         private BreakableKeeper _breakables;
+        private readonly CrateKeeper _crates = new CrateKeeper();
         private EnemyKeeper _enemies;
         private readonly PlayerKeep _player = new PlayerKeep();
         private string _dir;
@@ -281,6 +282,7 @@ namespace ForestOverlay.Modules
             _greebles.Install(OverlayPlugin.PluginGuid);
             _breakables = new BreakableKeeper(ctx.Log);
             _breakables.Install(OverlayPlugin.PluginGuid);
+            _crates.Install(OverlayPlugin.PluginGuid, ctx.Log);
             CutsceneAudio.Install(ctx.Log, OverlayPlugin.PluginGuid);
             FullCapacityWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             TitleLoad.Install(ctx.Log, OverlayPlugin.PluginGuid);
@@ -325,6 +327,7 @@ namespace ForestOverlay.Modules
             if (_fire != null) _fire.Uninstall();
             if (_greebles != null) _greebles.Uninstall();
             if (_breakables != null) _breakables.Uninstall();
+            _crates.Uninstall();
             if (_bossHold != null) _bossHold.Uninstall();
             if (_swim != null) _swim.Uninstall();
             if (_setupHold != null) _setupHold.Uninstall();
@@ -443,6 +446,7 @@ namespace ForestOverlay.Modules
                 FireKeeper.Prune();
                 _keeper.PruneDestroyed();
                 _panels.PruneDestroyed();
+                _crates.Forget();
                 DeathHooks.ForgetDeath();
                 DrawingsReader.ForgetView();
                 _censusLabel = "load " + _loads.Loads + (_loads.LastFromOtherScene ? " (from the title screen)" : " (game scene reloaded)") +
@@ -1391,6 +1395,10 @@ namespace ForestOverlay.Modules
                     try { brokenNote = _breakables.Restore(file.Broken, true); }
                     catch (Exception ex) { brokenNote = "stalagmites: failed (" + ex.Message + ")"; }
                     if (brokenNote.Length > 0) greebleNote += (greebleNote.Length > 0 ? " | " : "") + brokenNote;
+                    string crateNote;
+                    try { crateNote = _crates.Restore(); }
+                    catch (Exception ex) { crateNote = "crates: failed (" + ex.Message + ")"; }
+                    if (crateNote.Length > 0) greebleNote += (greebleNote.Length > 0 ? " | " : "") + crateNote;
                 }
                 RestoreGarbage.Mark("greebles");
 
