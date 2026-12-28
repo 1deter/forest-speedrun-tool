@@ -200,6 +200,7 @@ def on_site(r):
 
 def sent(r):
     r.shared("run_report").sending(r)
+    r.set("upload", "_perfOn.Value", "true")   # a test copy has it off (game-copy.py), so no summary was ever made
     _, got = long_run(r, SENT, sent=True)
     said = got["said"]
     m = re.search(r"Upload: \S*%s\S* sent packed, (\d+) KB as (\d+) KB" % SENT, said)
