@@ -20,6 +20,7 @@ namespace ForestOverlay.Tests
             public int OldGameEnds = 2;                 // seconds
             public int RunningEnds = 4;                 // Steam's Running flag drops
             public bool SteamUp = true;
+            public bool SteamReachable = true;          // ActiveProcess\pid is not 0
             public Func<bool> SteamStarts = () => true; // whether an ask brings the game
             public int GameLives = int.MaxValue;        // seconds the started game stays up
             public int SteamStartsLater = -1;           // the exe asks Steam itself: up again after so many seconds
@@ -85,6 +86,7 @@ namespace ForestOverlay.Tests
                     return error >= 1 ? Step(m.Groups[2].Value, ref error) : null;
                 }
                 if (line.StartsWith("reg query \"" + ProfileSwitch.SteamAppKey + "\" /v Running")) { error = Now < RunningEnds ? 0 : 1; return null; }
+                if (line == "reg query \"" + ProfileSwitch.SteamProcessKey + "\" /v pid 2>nul | find \"0x0\" >nul") { error = SteamReachable ? 1 : 0; return null; }
                 if (line.StartsWith("tasklist /fi \"PID eq 4321\"")) { error = Now < OldGameEnds ? 0 : 1; return null; }
                 if (line.StartsWith("tasklist /fi \"IMAGENAME eq steam.exe\"")) { error = SteamUp ? 0 : 1; return null; }
                 if (line.StartsWith("tasklist /fi \"IMAGENAME eq TheForest.exe\"")) { error = GameUp ? 0 : 1; return null; }
@@ -159,6 +161,17 @@ namespace ForestOverlay.Tests
             Assert.InRange(pc.ExeAt - pc.AskedAt, 90, 91);
             Assert.Equal("242760", pc.Env("SteamAppId"));
             Assert.False(pc.WindowShown);
+        }
+
+        [Theory]
+        [InlineData(4)]              // v0.24.527's smoke: Running read as 0, the ask refused, the game had no saves
+        [InlineData(int.MaxValue)]
+        public void ASteamTheGameCannotReachOpensTheWindowNotAGameWithoutSaves(int runningEnds)
+        {
+            Pc pc = new Pc { SteamReachable = false, RunningEnds = runningEnds, SteamStarts = () => false }.Run();
+            Assert.Equal(-1, pc.ExeAt);
+            Assert.True(pc.WindowShown);
+            Assert.False(pc.Deleted);
         }
 
         [Fact]
