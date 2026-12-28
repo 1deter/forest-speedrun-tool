@@ -13,13 +13,13 @@ Counted from the round scripts and the task file on 2026-12-27, after tester-2's
 
 Played on 27 December, 20 closed, but for this, which comes before session 2:
 
-1. `16 --only 1 2`. T-0762 T-0896.
-2. `15 --alone --only 1m` (new, never played). T-0821 T-0884 T-0898 T-0936 T-1410.
-3. `16 --alone --only 2m` (new, never played). T-0828 T-0925.
+1 to 3. Played on 28 December, all right, 9 closed (rounds-tester-2-2026-12-28.md).
 
 4. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it (the task is on another branch as this is written).
 
-A stop in 1m or 2m may be the script's. Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985. T-0307 (an import page that is gone from the tool) waits to be closed as gone.
+5. `7 --alone`, 17 minutes, its script mended after 28 December and not played since. T-1234 T-1424 T-1230 T-0953 T-1231 T-1232 T-1292 T-1710, each as far as its last lines say.
+
+Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985. T-0307 (an import page that is gone from the tool) waits to be closed as gone.
 
 ## Session 2: menus, then round 22
 
