@@ -119,10 +119,27 @@ def flare(r, out):
     fewer(s.FLARE, "flare", "press Fire1", "wait 1")(r, out)
 
 
-def bomb(r, out):
+def throw_bomb(r, out, name):
+    """A timed bomb thrown by the key. It lights itself: with the lighter's key before it the first throw of a run failed twice
+    (round 7, 2026-12-28). A throw the key does not make (he is being hit) is tried again, the last time by the game's own call."""
     s = side(r)
-    r.g.run(s.add(s.BOMB, 2), s.equip(s.BOMB), "wait 2.5", "press Lighter", "wait 1.2")
-    fewer(s.BOMB, "bomb", "press Fire1", "wait 0.6")(r, out)
+    r.g.run(s.add(s.BOMB, 2), s.equip(s.BOMB), "wait 2.5")
+    had = left = s.many(r, s.BOMB)
+    for throw in ["press Fire1 6"] * 3 + ["call %s Inventory.ThrowProjectile" % s.ME]:
+        r.g.run(throw, "wait 0.6", errors_ok=True)
+        left = s.many(r, s.BOMB)
+        if left == had:     # the count may come late: a second bomb must not follow the first
+            r.g.run("wait 1")
+            left = s.many(r, s.BOMB)
+        print("%s, `%s`: owned before and after %s, %s" % (name, throw, had, left))
+        if left != had:
+            break
+        r.g.run(s.equip(s.BOMB), "wait 1.2", errors_ok=True)
+    out.setdefault("thrown", {})[name] = [had, left]
+
+
+def bomb(r, out):
+    throw_bomb(r, out, "bomb")
 
 
 def throws(r):
