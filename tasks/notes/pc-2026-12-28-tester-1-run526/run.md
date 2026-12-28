@@ -21,3 +21,13 @@
 - The two `TitleScreen` calls of the old slot-list script opened no list here; real clicks on SINGLE PLAYER and CONTINUE did.
 - What `e2e.py --release` wrote on the released tasks was taken out again.
 - The timed spot was a spot file put in the spots folder by hand, taken out after.
+
+## T-2146 session 1 (v0.24.527 at a61a66017): nothing played, all of it is left
+
+The Dev build was made and deployed once, then taken out again; the game was never started on it. The session came to its context cap while the first step was being written.
+Left: items 1, 2, 3, 4 and 5 of `T-2146.md`, session 1, and both looks beside the gate (I-1618, round 98).
+
+- `tools/97_gate527.py` is a **draft that was never played** for items 1 and 2 (it compiles, no more). Unproved in it: the thrown bomb moved to the wall by its `Transform`, a bird moved the same way before `Hit`, `ThrowWatch.Breaks.Count` read over the bridge as the sign of the break.
+  The mended way is only taken for a body with a `PickUp` and no `Animator`, within 4 game seconds of the break (`ThrowWatch.Fell`, `BreakFor`).
+- Item 3: round 50's step 2k (`play-round.py 50 --alone --only 2k --main`) holds the 100% list's key in play. Item 5: `t2636.py` (TIMES) and `eh3.py` (DELETE) in `pc-2026-12-28-tester-1-gate526b/tools/`; both do 1920x1080, `t2636.py` 2560x1664 too.
+- `tools/`: `prep.py` puts the test settings in, `restore.py` puts the PC back (`go`), `smoke.py` starts through the exe. Paths say C:/ForestCopies/t98.
