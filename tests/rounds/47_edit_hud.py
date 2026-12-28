@@ -50,7 +50,7 @@ def at_title(r):
 
 
 def no_items(r):
-    """+ Item at the title: no list, so one sentence; when the game's list is there already the sentence can't be seen."""
+    """+ Item at the title: the items, or one sentence while there is no list (an empty list put there when the game has one)."""
     h, m = lib(r), pages(r)
     r.undo("tab close")
     r.window(*m.BIG)
@@ -60,8 +60,17 @@ def no_items(r):
     items = int(h.hud(r, "_catLabel.Count") or 0)
     r.read("+ Item at the title, %d items to pick from: what it says" % items, "CANCEL" if items else "Load a game first. and CANCEL",
            [t for t in shown if t.startswith("LOAD A GAME") or "ITEM LIST" in t or "CATALOG" in t or t == "CANCEL"], lambda v: sorted(v) == ["CANCEL"] + ([] if items else ["LOAD A GAME FIRST."]))
-    r.read("the sentence while there is no item list" + (" (the list is there already: can't be seen in this start)" if items else ""), "Load a game first.",
-           None if items else [t for t in shown if t.startswith("LOAD A GAME")], lambda v: v == ["LOAD A GAME FIRST."])
+    if items:   # the title has the list in every start (23, 25 and 28 December): an empty one stands in, as before the game has filled its own.
+        # `_rows` is only a list the bridge can reach; emptied last, as the page draws from it until then. The log warns each frame meanwhile.
+        bag = h.path(r, "Ctx.Inventory")
+        rows = h.path(r, h.HUD + "._rows")
+        r.undo("set %s._itemDatabase null" % bag, "get %s.CatalogReady" % bag)
+        r.g.run('set %s._itemDatabase "@%s"' % (bag, rows.replace(" ", "::", 1)), "call %s._catalog.Clear" % bag, "set %s._catalogBuilt false" % bag,
+                "call %s.Clear" % rows, "wait 0.4")
+        shown = m.texts_of([m.take(r, "title-add-no-list", 3)])
+        r.look("+ Item with no item list: one sentence and CANCEL", "title-add-no-list")
+    r.read("the sentence while there is no item list" + (" (an empty list put there by the script)" if items else ""), "Load a game first. and CANCEL",
+           [t for t in shown if t.startswith("LOAD A GAME") or "ITEM LIST" in t or t == "CANCEL"], lambda v: sorted(v) == ["CANCEL", "LOAD A GAME FIRST."])
     r.look("+ Item at the title: %s" % ("the items, a field to type in, CANCEL" if items else "one sentence and CANCEL"), "title-add")
     r.g.run("call " + h.path(r, h.HUD + ".CloseAdd"))
     h.close(r)

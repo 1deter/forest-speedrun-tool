@@ -153,7 +153,7 @@ def throws(r):
         (47, None, "bomb-later"), (52, ("wait 0.5",), "all-lie"),
     ], state={"hands": True}, day=30)
     thrown = out.get("thrown", {})
-    r.read("owned before and after each throw (%s)" % ", ".join(thrown), "one less each time, 5 throws", list(thrown.values()),
+    r.read("owned before and after each throw (%s; the bomb by %s)" % (", ".join(thrown), out.get("how", {}).get("bomb", "nothing")), "one less each time, 5 throws", list(thrown.values()),
            lambda v: len(v) == 5 and all(None not in p and p[1] == p[0] - 1 for p in v))
     props = s.recorded(out, "props")
     r.read("the run's record: thrown things", "5 or more (an arrow, a spear, a molotov, a flare, a bomb)", props[:1], lambda v: v != [] and v[0] >= 5)

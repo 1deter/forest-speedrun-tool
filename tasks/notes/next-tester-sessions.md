@@ -1,10 +1,10 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-27, after tester-2's fourteenth session and the website's round 51: 304 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-27, after tester-2's fourteenth session and the website's round 51: 290 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
-| Next | Round 7 without 4 and 5; the options' lists; the search's list; round 22 last | 7 | 5, and T-1443 |
+| Next | Round 7 without 4 and 5; the options' lists; the search's list; round 22 last | 9 | 5, and T-1443 |
 | 3 | By hand and by ear: replays | - | 20, and 3 by ear (T-1196 T-1296 T-2292) |
 | 4 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
 
@@ -16,12 +16,13 @@ Sessions 1 and 2 were played on 27 and 28 December but for this (rounds-tester-2
 2. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it.
 3. `45 --alone --only 2k` with the list's bar dragged and its track clicked by the mouse: T-1006.
 4. `52 --only 1 1p 5`: T-0471 T-1416.
-5. With the mouse: `50`'s `3d` (T-0517), `17`'s `1bj` and `3j` (T-0833 T-0728).
-6. Last: the registry copy, then `22 --alone`: T-1443 stays open for `bind f8 save` and the run file, which its line names; do both there.
+5. `47 --only i`, `47 --alone --only 3p`, `48 --only t`: T-1404, and T-1401 with the lines seen on 28 December.
+6. With the mouse: `50`'s `3d` (T-0517), `17`'s `1bj` and `3j` (T-0833 T-0728).
+7. Last: the registry copy, then `22 --alone`: T-1443 stays open for `bind f8 save` and the run file, which its line names; do both there.
 
 Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
 
-T-1404 and T-1401 wait for a sentence that can't come: at the title the game's item list and key names are there already (seen on 23 December and in rounds 47 and 48). The rest of both was right; the words have a test (T-1404) or are read in the code. To be closed so, if the coordinator says yes. T-0827 (REPLACE, a word that is gone; round 17 step 3 did not find it) as gone.
+T-1404 and T-1401 stay open for one sentence each. At the title the game's item list and key names were there in every start so far, so it never showed. By the code it can still come: with the page opened before the game has made its lists. Rounds 47 and 48 now take the list and the names away at the title for that line and give them back. `47 --only i`, `48 --only t`, a few minutes: all right closes both (T-1404's CANCEL in a game is in `47 --alone --only 3p`).
 
 ### Round 7's eight tasks after three plays
 
@@ -39,7 +40,7 @@ What was wrong in the script, mended on 28 December and not played since:
 - A clean-up of the memory after the finish. The game cleans up once in one to three minutes, for 0.1 s, whenever what the run asks for (76 MB in the three minutes with the tracker on) has filled the heap; saving asked for 411 KB of it (27 December; the send and the finish card were not summed). In a window of some seconds it is mostly chance, and it stood in the way of the question. The script now cleans up a second before the finish. The limits stay 50 and 15 ms; a clean-up that still comes then was asked for by the finish and fails the line. A finish that asks for much memory without filling the heap is not caught by that: step 4's `Finish memory` lines say how much, and no limit judges it.
 - He was put into the end by the bridge, so the frame of that jump was in the finish's number. He walks in now; when he can't, the output says so.
 - `FREEZE` was 150 ms, too high: the pictures freeze a run for 131 to 136 ms, so no frame was looked up on the site. It is 100 now, which asks for more rows than before, not fewer.
-- The bombs: he was being hit. He is put 30 m off for each try. The game's own call ends in the same throw as the key, and the recording hears that throw, so such a bomb counts for these tasks; the line says which it was.
+- The bombs: he was being hit. He is put 30 m off for each try. The game's own call ends in the same throw as the key, and the recording hears that throw, so such a bomb counts for what a bomb does afterwards (the run, its replay, its file), not for a line about the key itself; the line says which it was (the coordinator, 28 December). No line of rounds 7 and 29 is about the key.
 
 ## Session 3: a hand and an ear
 
