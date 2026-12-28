@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.526 - 2026-12-28
+
+- Fixed: Replays: enemies and animals move at the speed they had in the run. Their moves ran ahead a little and were set back again, most of all on fast ones. New runs only.
+- Fixed: Practice: the hint over the grey TIMES stands beside EDIT, no longer over the Name row. Known: at 2560x1664 it doesn't fit there yet.
+
 ## v0.24.525 - 2026-12-28
 
 - Changed: A Quick load covers more ways a pickup you took can be hidden or moved, such as the bottles that lie scattered in caves.
