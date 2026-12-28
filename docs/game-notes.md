@@ -8569,6 +8569,19 @@ Why the tool switch's relaunch first came back without ForestOverlay
   of two). With the file, right after a refused start: `SteamAPI_Init()
   failed`, the title keeps the placeholder 12345678 and the game reads the
   saves folder `0`, so the slots look empty.
+- **A Steam started from inside the Claude desktop app's shell** (test
+  sessions on the PC, notes of 2026-12-24, parts 1cq and 1dh) writes its
+  registry values to that app's private copy: everything outside, the game
+  and the restart script too, reads `ActiveProcess` `pid` 0 and no `Running`
+  1. So the script asks a Steam that refuses, and a game it starts has no
+  Steam. That fits v0.24.527's smoke (2 of 2; how that session started
+  Steam is not in its notes, so not proved). With a Steam started
+  outside the app the restart came back with Steam each time it was looked
+  at (v0.24.500 to v0.24.506), also where Steam still counted the old game.
+  A runner has no such private copy; whether their Steam sticks at all is not known.
+- **`pid` 0 where the script would start the exe with the two variables
+  (T-2645, not yet proved live)**: it starts nothing and opens the "not
+  running" window.
 - **What the restart script does with that (T-1750, not yet proved
   live)**: the old game still there after 60 s -> nothing is started, a
   console window says to end it. `Running` still `0x1` 15 s after the game ended and steam.exe

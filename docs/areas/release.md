@@ -220,7 +220,8 @@ tag vX.Y.Z -> CI builds + tests -> GitHub Release with ForestOverlay.dll
   still counts the closed game. Up to v0.24.499 the game came back about
   two minutes later and could show empty save slots; close Steam, open it
   again and start the game from it. Fixed by T-1750 (docs/game-notes.md
-  *Restarting the game from inside it*).
+  *Restarting the game from inside it*). Where the game could not reach
+  Steam at all, a window says what to do and no game is started (T-2645).
 - `gh` is not installed on this machine: release pages cannot be edited
   from here. CI writes every release's notes from `CHANGELOG.md`.
 
