@@ -42,3 +42,5 @@ Dev build of 6e2e1dcb0 (calls itself v0.24.523), game copy 2, slot 5.
   - Right: all else, with `3a` to `3e` (the pin, the cleared times, the run before the close), `5a` (no frame of 7 ms or more in 40 s) and `5b` (31 lines, all the game's own as it quits).
 - **The run file of the earlier play is not in the copy:** the round puts the overlay's folder back as it ends, so it went with it, and this play's file too.
 - **46, steps 1 1b: right**, 25 pass, the 10 pictures looked at.
+- **46, `--alone`: right**, freecam's and noclip's keys do nothing with Views off. T-1250 confirmed.
+- Two copies of the test slot, `Slot5.e2e-backup`, made at 01:24:12 while another tester had the PC, lay beside slot 5 in both save folders (`0` and the Steam account's) and stopped two rounds of mine. Both were the same as their slot, file for file, and no test was running: moved away, the slots untouched. What left them is not known.
