@@ -10,7 +10,7 @@ Dev build of a61a66017 (it calls itself v0.24.526), main install, `alone`, exe s
 | 4. Start, loads, timed spot, WATCH, ESC | **PASS** |
 | 5. T-2643, the hints | **PASS** at 2560x1664, 1920x1080, 1024x768 |
 | Beside: I-1618 | the block IS drawn over the title here |
-| Beside: round 98 | see the end |
+| Beside: round 98 | its 11 checks pass; one goose missing in one replay picture |
 
 ## 1. Dead birds (`tools/97_gate527.py`, two plays, each its own run on this build)
 
@@ -52,3 +52,23 @@ With a second profile (real click on DUPLICATE): DELETE is white, its hint is th
 ## Beside the gate
 
 - **I-1618, not seen here** (`edit-hud-title-inputs.jpg`, 1920x1080, a fresh start, title never left): on Edit HUD's list and on Inputs the key block is drawn, with its names; the Timer shows too; the Inputs switch is on. On the Timer page the menu lies over the block and hides most of it.
+- **Round 98** (`98 --main`): 11 pass, 3 looks. Pairs of the birds and geese looked at; the night pairs (2d, 2h) not. **At `goose-1` the run shows four geese, the replay three** (`r98-goose-missing.jpg`, run above): the fourth, some way to the left, is not there.
+  `goose-2` and `goose-3`: the same number in both. The three birds of `bird-1` to `bird-3` can't be made out behind leaves. Seen once, cause not looked for, not known whether older builds do it.
+
+## Exceptions, two, both of the game's own code in the rounds' forced buildings
+
+- `WeaponRackSlot.OnBeginCollapse`, NullReferenceException, once, 03:29:21: as my draft called `Collapse` on its rack with nothing on it. Not in the notes I searched.
+- `FoundationArchitect.CreateStructure`, NullReferenceException, once, 03:32:37, round 38 `2l`: the same one as on v0.24.520 (`pc-2026-12-26-tester-1-run520c/run.md`).
+
+None in the start with the loads, the timed spot and the hints.
+
+## For the next session
+
+- The `game launch` tool threw its own NullReferenceException twice, each time when a round started right after another had closed the game; a second start a few seconds later worked.
+- Not done: the way T-2641 mends (a body with a PickUp and no Animator); try `crow` and `lb_sparrow`, read their bodies first. A stick dropped by the player's own key.
+- No evidence recorded in the task file, nothing confirmed or closed there.
+
+## The PC afterwards
+
+v0.24.526's released files (sums equal to SHA256SUMS.txt) and updater; config, spots and saves byte-equal to the start; `runner.txt` unchanged, the live site's line only; saved window size 2560x1664, not full screen (WMI, after the last game closed);
+game closed, Steam runs, locks free, my copy of the config deleted. Uploads, sends and reports were off: nothing went to speedrun.com or the live site.
