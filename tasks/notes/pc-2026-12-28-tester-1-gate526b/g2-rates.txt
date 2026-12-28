@@ -1,0 +1,8 @@
+C:/ForestCopies/t97/r/e2e-t97-g2.run
+  male_creepy                  speed 1.050: real / written 1.00 (1 / speed = 0.95), 82 pairs, 20 of them only for a drift
+  mutant_male                  speed 1.116: real / written 1.00 (1 / speed = 0.90), 41 pairs, 0 of them only for a drift
+  mutant_male                  speed 1.117: real / written 1.00 (1 / speed = 0.90), 50 pairs, 0 of them only for a drift
+  mutant_male                  speed 1.139: real / written 1.00 (1 / speed = 0.88), 40 pairs, 0 of them only for a drift
+  mutant_male                  speed 1.147: real / written 1.00 (1 / speed = 0.87), 46 pairs, 0 of them only for a drift
+  ALL whose speed is not 1: real / written 1.00, the fault would give 0.90, 259 pairs
+  left out: 0 pairs of kinds and speeds with fewer than ten
