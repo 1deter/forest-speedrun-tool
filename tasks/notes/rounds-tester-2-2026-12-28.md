@@ -26,3 +26,19 @@ It read 1920x1080 windowed at the start (as at 23:26 the session before). Set to
 ## Next
 1. `python scripts/play-round.py 7 --alone` once more, whole (17 minutes): the eight open ones.
 2. `41 --alone --only 1m` on a build with T-2635, then session 2 of next-tester-sessions.md.
+
+# Fifteenth session, the same day
+
+Dev build of 6e2e1dcb0 (calls itself v0.24.523), game copy 2, slot 5.
+
+- **`test_rounds_dry`: rounds 11 and 12 still failed here, 22 was right.** The test mended one copy of files.py, but a round loads the file again at each call, so Windows really held the files. Each copy is mended now: 20 tests, all right (24 s; test_every_line and the others side by side).
+- **7, `--alone`, whole: 25 pass, 4 FAIL, 2 not read.**
+  - **The bombs:** owned 5, then 4 at every throw, but not always by the key. Step 1: by the key, at the third try and at the first. Step 2: by the key, at the first and at the third. **Step 4: both by the game's own call after three keys, so `4a` does not count as passed.** Every run recorded two explosions.
+  - `1b`: 55 ms, limit 50. It is the frame of the finish itself, the first finish after the game's start; the steps the log counts are 11 ms of it. The second finish, with the send, was 22 ms (`2d`).
+  - `4b`: 111 ms. Not the finish: that frame came about 1,900 frames later, and the log's Perf line has it as a memory collection, with the tracker on. The finish's own frame was 44 ms at the most.
+  - `2e`, `2f` not read: no summary was made, because game-copy.py switches performance sending off in a test copy (`SendPerformance`) and the round never switched it on. Step 2 does now. Besides: no frame of the three runs reached 150 ms, the pictures no longer freeze that long at 1920x1080, so `2f`'s "6 or more" may fail for that alone.
+  - `3h`, `3bd`: two warnings, the same in both: a dead crow and a dead sparrow had 5 parts in the run, their copies have 17 and 14, so they are shown whole. In the list of ideas.
+  - By eye, TIMES and ONLINE alike: both bombs, the bag and fight-3 as in the run. **fight-1 and fight-2 are not quite:** in fight-1 the thing swung at the right edge of the view stands further out in the replay (6 ms lie between the two pictures), in fight-2 the near mutant's body and arms stand a little elsewhere (shots/2026-12-28-r7-fight-2-run-and-replay.jpg). The same kind as I-1614, so now three pairs of twelve in two plays.
+  - Right: all else, with `3a` to `3e` (the pin, the cleared times, the run before the close), `5a` (no frame of 7 ms or more in 40 s) and `5b` (31 lines, all the game's own as it quits).
+- **The run file of the earlier play is not in the copy:** the round puts the overlay's folder back as it ends, so it went with it, and this play's file too.
+- **46, steps 1 1b: right**, 25 pass, the 10 pictures looked at.
