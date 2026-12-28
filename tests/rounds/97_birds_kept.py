@@ -188,7 +188,8 @@ def empty_rack(r):
            re.findall(r"\w+Exception[^\r\n]{0,80}", said), lambda v: v == [])
 
 
-LEFT = {"T-0227": "everything but the empty rack: it is the test of the whole tool"}
+LEFT = {"T-2644": "what recording the flock costs a frame (T-2644.md 2)",
+        "T-0227": "everything but the empty rack: it is the test of the whole tool"}
 
 STEPS = [("1", "a dead crow and sparrow kept once", ["T-2641"], dead, True),
          ("2", "the whole flock of geese", ["T-2644"], flock, False),
