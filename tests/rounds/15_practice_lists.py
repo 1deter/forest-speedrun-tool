@@ -156,7 +156,6 @@ def pointed(r):
 
 
 LEFT = {"T-0985": "the BY line under a title: it needs a website spot (round 17)",
-        "T-0307": "an import: the page has no import view any more, close it as gone if no line of step 5 found the word",
         "T-1049": "the first-start box at 1024x768 (round 44)", "T-0988": "the online list's line (round 17)", "T-0826": "the online page's empty lines (round 17)"}
 
 STEPS = [
@@ -164,6 +163,6 @@ STEPS = [
     ("2", "F7 with nothing picked", ["T-0822", "T-0829"], nothing_picked, False),
     ("3", "one page on Views, a checkpoint with no state", ["T-1410"], other_empties, False),
     ("4", "Timing off", ["T-0821"], timing_off, False),
-    ("5", "long names at both sizes", ["T-0985", "T-0988", "T-0942", "T-0927", "T-1049", "T-0307", "T-0898"], long_names, False),
+    ("5", "long names at both sizes", ["T-0985", "T-0988", "T-0942", "T-0927", "T-1049", "T-0898"], long_names, False),
     ("1m", "the mouse on a key hint and on the grey TIMES", ["T-0936", "T-1410", "T-0884", "T-0898", "T-0821"], pointed, True),
 ]
