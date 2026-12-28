@@ -2258,6 +2258,9 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   `mutant_female_BASE` (local (0, 0, 0), never off the root). The **root
   carries the position, the animator's object the yaw** (the root's yaw
   stayed 0, up to 131 degrees apart).
+- **Out of view the live bones stand still** (live, 2026-12-28, two armsies and three cannibals): `Animator.cullingMode` is
+  `CullUpdateTransforms`, so the states run on and the bones don't once no renderer is visible. A live enemy's hand
+  is a measure for a replay only while it is in view (T-2640.md, I-1614).
 - **The animator.** One controller for all 14 seen, male and female
   (`maleMutantController`): 2 layers (Base Layer, ClientPredictionLayer),
   19 floats, 68 bools, 16 ints, 8 triggers, 445 clips with **no

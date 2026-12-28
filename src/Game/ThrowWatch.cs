@@ -299,7 +299,7 @@ namespace ForestOverlay.Game
                         if (id >= _breakMark || !g.activeInHierarchy || !Asked.Add(id)) continue;
                         if (!NearBreak(g.transform.position) || !Fell(g) || PropWatch.Follows(g)) continue;
                         PropWatch.Follow(g.transform);
-                        if (PropWatch.Follows(g)) _fell++;   // not a bomb, nor one too many
+                        if (PropWatch.Follows(g)) _fell++;   // not a bomb, a body, nor one too many
                     }
                     Roots.Clear();
                 }

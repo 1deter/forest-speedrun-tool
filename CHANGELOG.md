@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.527 - 2026-12-28
+
+- Fixed: 100%: in the held Missing list each group's heading stands right over its own items, with the space above it.
+- Fixed: Practice and Edit HUD: the hint over a grey TIMES or DELETE stands beside the word at every window size and covers no row.
+- Fixed: Replays: a bird that dies beside a wall as it breaks is meant to show once, not twice. This one has not been seen in game yet. New runs only.
+
 ## v0.24.526 - 2026-12-28
 
 - Fixed: Replays: enemies and animals move at the speed they had in the run. Their moves ran ahead a little and were set back again, most of all on fast ones. New runs only.

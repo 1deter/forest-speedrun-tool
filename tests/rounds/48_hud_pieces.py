@@ -50,8 +50,15 @@ def waiting(r):
     ready = r.g.get("static:ForestOverlay.Game.GameActions", "Ready")   # the names can be read at the title already: then nothing is to wait for
     r.read("Action names on at the title: can they be read there, the note", "False and 'Names show once a game is loaded', or True and no note", [ready, said],
            lambda v: v in (["False", ["NAMES SHOW ONCE A GAME IS LOADED"]], ["True", []]))
-    r.read("the note while the names wait for a game" + (" (they are there already: can't be seen in this start)" if ready == "True" else ""), "Names show once a game is loaded",
-           None if ready == "True" else said, lambda v: v == ["NAMES SHOW ONCE A GAME IS LOADED"])
+    if ready == "True":   # so in every start (23, 25 and 28 December): the names are taken away, as before the game has read them
+        r.undo("set static:ForestOverlay.Game.GameActions _nextTry 0", "wait 0.4")
+        r.g.run("set static:ForestOverlay.Game.GameActions _nextTry 1000000", "set static:ForestOverlay.Game.GameActions Table null", "wait 0.4")
+        said = [t for t in m.texts_of([m.take(r, "names-gone")]) if t.startswith("NAMES SHOW")]
+        r.look("Action names with none to read: the note under the row", "names-gone")
+        r.g.run("set static:ForestOverlay.Game.GameActions _nextTry 0", "wait 0.4")
+        r.read("the names are back", "True", r.g.get("static:ForestOverlay.Game.GameActions", "Ready"), lambda v: v == "True")
+    r.read("the note while the names wait for a game" + (" (taken away by the script)" if ready == "True" else ""), "Names show once a game is loaded",
+           said, lambda v: v == ["NAMES SHOW ONCE A GAME IS LOADED"])
     r.look("Action names at the title: %s" % ("a name under each key" if ready == "True" else "the note under the row"), "names-title")
 
 

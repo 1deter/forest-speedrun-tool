@@ -165,6 +165,13 @@ namespace ForestOverlay.Game
             catch (Exception) { }
         }
 
+        /// Is it a body, or in one, that is followed here already? Not a thing for Game/PropWatch then.
+        internal static bool Follows(Transform t)
+        {
+            for (int i = 0; i < Bodies.Count; i++) if (Bodies[i].Root != null && t.IsChildOf(Bodies[i].Root)) return true;
+            return false;
+        }
+
         /// A body, or a piece of one (Game/ThrowWatch).
         internal static void Met(Transform root)
         {

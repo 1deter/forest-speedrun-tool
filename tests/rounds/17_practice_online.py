@@ -375,15 +375,14 @@ def real_enter(r):
         online(r)
 
 
-LEFT = {"T-0827": "the box for REPLACE: an own spot has no REPLACE any more, it sends its edits by itself (T-1321); close it as gone if step 3 found no such word",
-        "T-1101": "the refusal's font on the HUD profile page (round 47), a long split name on TIMES at 1024x768, Compare to and WATCH during a run"}
+LEFT = {"T-1101": "the refusal's font on the HUD profile page (round 47), a long split name on TIMES at 1024x768, Compare to and WATCH during a run"}
 
 STEPS = [
     ("1", "one spot picked, the next at once", ["T-0878"], at_once, False),
     ("1b", "the page beside its mock, its foot, its empty lines", ["T-0924", "T-0944", "T-0833", "T-0826", "T-0988"], looks, False),
     ("1c", "an online run watched", ["T-0878", "T-1110"], watch, False),
     ("2", "DOWNLOAD, a change on the website, DUPLICATE", ["T-0833", "T-0983"], download, False),
-    ("3", "an own spot and a copy taken away", ["T-0827", "T-1101", "T-0728"], taken_away, False),
+    ("3", "an own spot and a copy taken away", ["T-1101", "T-0728"], taken_away, False),
     ("4", "Online off and on", ["T-0830", "T-1407"], switched_off, False),
     ("5", "a real click and a real ENTER", ["T-1110", "T-0878"], real_enter, True),
 ]
