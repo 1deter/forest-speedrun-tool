@@ -157,13 +157,13 @@ namespace ForestOverlay.Modules
 
         // the mock's pixels in units (1080 reference): name row 34 px text, a rule 64 px under the pane's top, the page words
         // 81 px down, the tables from 133 px; th 25 px, td 40 px, a day band 28 px with 8 px of ground over it
-        private static readonly float NameRowH = MenuFrame.Units(42f), RuleDown = MenuFrame.Units(64f), PageDown = MenuFrame.Units(81f),
-            PageH = MenuFrame.Units(34f), TablesDown = MenuFrame.Units(133f), ThH = MenuFrame.Units(25f), TdH = MenuFrame.Units(40f),
-            ColGap = MenuFrame.Units(34f), ActGap = MenuFrame.Units(34f), PageGap = MenuFrame.Units(26f), HintH = MenuFrame.Units(38f),
+        private static readonly float NameRowH = PracticeLayout.NameRowH, RuleDown = PracticeLayout.RuleDown, PageDown = PracticeLayout.PageDown,
+            PageH = PracticeLayout.PageH, TablesDown = PracticeLayout.TablesDown, ThH = MenuFrame.Units(25f), TdH = MenuFrame.Units(40f),
+            ColGap = MenuFrame.Units(34f), ActGap = MenuFrame.Units(34f), PageGap = PracticeLayout.PageGap, HintH = MenuFrame.Units(38f),
             BandLineH = MenuRows.DenseGap + MenuRows.BandH, DotSide = MenuFrame.Units(11f), BarOut = MenuFrame.Units(18f);
         private static readonly float OnlineTablesDown = MenuFrame.Units(90f);   // ONLINE's tables (no pages row)
         private const float TableRowH = 24f;   // the ONLINE tables' row (their own look, not the TIMES page's)
-        private const int NameSize = 25, ActSize = 18, PageSize = 16, ThSize = 10, TdSize = 14, HintSize = 13;
+        private const int NameSize = 25, ActSize = 18, PageSize = PracticeLayout.PageSize, ThSize = 10, TdSize = 14, HintSize = 13;
         private static readonly GUIContent[] ViewWords = { new GUIContent("TIMES"), new GUIContent("EDIT") };
         private static readonly GUIContent[] KeptWords = { new GUIContent("ALL"), new GUIContent("KEPT") };
         private static readonly Color PickedBand = MenuRows.BandFill;
@@ -209,7 +209,7 @@ namespace ForestOverlay.Modules
             float ruleY = y0 + RuleDown;
             MenuRows.Fill(new Rect(x, ruleY, w, MenuRows.Px), MenuRows.Line);
             MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, ruleY + MenuRows.Px, MenuRows.Px, Mathf.Max(0f, right.yMax - ruleY - MenuRows.Px)), MenuRows.Line);
-            DrawViewWords(x, y0 + PageDown, times, ex - FrameGap);
+            DrawViewWords(x, y0 + PageDown, times, ex - FrameGap, y0 + NameRowH, y0 + TablesDown);
             float ty = y0 + TablesDown;
             Rect left = new Rect(x, ty, fw, Mathf.Max(0f, right.yMax - ty)), rcol = new Rect(ex, ty, fw, left.height);
             if (edit)
@@ -236,7 +236,8 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TimesHintUntimed = new GUIContent("Not timed - tick TIMED on EDIT"), TimesHintOff = new GUIContent("Timing is off - Settings > GENERAL");
 
         /// TIMES / EDIT: the picked one white, underlined in yellow; TIMES greyed out for a spot with no times to show.
-        private void DrawViewWords(float x, float y, bool timesOn, float toX)
+        /// `toX`: the first frame's end; `bandTop` / `bandBottom`: under the name row, over the first table row.
+        private void DrawViewWords(float x, float y, bool timesOn, float toX, float bandTop, float bandBottom)
         {
             Rect deadR = new Rect();
             for (int i = 0; i < ViewWords.Length; i++)
@@ -250,8 +251,8 @@ namespace ForestOverlay.Modules
                 if (clicked && (int)_view != i) { _view = (SpotView)i; _pick = null; _pickAt = DateTime.MinValue; }
             }
             // the dead word says why on hover (T-0925): no sentence on the page; the tip on the words' own line,
-            // after EDIT, not over the Name row under it (I-1613)
-            if (deadR.width > 0f) UiKit.HintBeside(deadR, Host.FeatureShown(ForestOverlay.Data.Feature.Timing) ? TimesHintUntimed : TimesHintOff, x, toX);
+            // after EDIT, wrapped where the frame is narrow, between the name row and the Name row (I-1613, T-2643)
+            if (deadR.width > 0f) UiKit.HintBeside(deadR, Host.FeatureShown(ForestOverlay.Data.Feature.Timing) ? TimesHintUntimed : TimesHintOff, x, toX, bandTop, bandBottom);
         }
 
         private void DrawKeptWords(float x, float y)

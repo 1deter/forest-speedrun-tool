@@ -562,10 +562,10 @@ namespace ForestOverlay.Core
             if (Act(ref x, ref y, w, RenameText, null, true, own)) { _profileDd.Close(); OpenRename(); }
             // the list stays for SURE?: closing it would move the word from under the mouse
             if (Act(ref x, ref y, w, resetArmed ? ResetSureText : ResetWord, ResetTip, true, own)) ResetProfile();
-            if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, DeleteTip, _names.Count > 1, own)) DeleteProfile();
+            if (Act(ref x, ref y, w, delArmed ? DeleteSureText : DeleteText, _names.Count > 1 ? DeleteTip : DeleteLastTip, _names.Count > 1, own)) DeleteProfile();
             y += ActH;
             _actsAt = new Rect(0f, actsTop, w, y - actsTop);
-            y += 4f;
+            y += EditHudLayout.ActsBelow;
             if (_profileStatus.Length > 0) y += EditRows.Note(0f, y, w, _profileStatusText, true) + 4f;
             return y;
         }
@@ -615,8 +615,8 @@ namespace ForestOverlay.Core
             return esc;
         }
 
-        private const float ActH = 22f, ActGap = 18f;
-        private const int ActSize = 11;
+        private const float ActH = EditHudLayout.ActH, ActGap = EditHudLayout.ActGap;
+        private const int ActSize = EditHudLayout.ActSize;
         private static readonly GUIContent ResetWord = new GUIContent("RESET");
 
         // One bare capital: white, the hover colour under the mouse, grey when it cannot act. `beside`:
@@ -629,7 +629,13 @@ namespace ForestOverlay.Core
             x += tw + ActGap;
             bool hot = enabled && (beside ? GUI.enabled && r.Contains(WinPx.Mouse) : MenuRows.Hot(r));
             MenuRows.Text(r, text, ActSize, TextAnchor.MiddleLeft, !enabled ? MenuRows.Faint : hot ? MenuRows.Hover : MenuRows.White, true);
-            if (tip != null && !Dropdown.AnyOpen) UiKit.Hint(r, tip);
+            // a grey word's hint after it on its line, not over the rows under it (Data/GreyHint, T-2643): the
+            // band reaches a little over and under the line, clear of the words above and the gap's end below
+            if (tip != null && !Dropdown.AnyOpen)
+            {
+                if (enabled) UiKit.Hint(r, tip);
+                else UiKit.HintBeside(r, tip, r.xMax + ActGap, w, r.y - EditHudLayout.ActsBelow, r.yMax + EditHudLayout.ActsBelow);
+            }
             bool was = GUI.enabled;
             GUI.enabled = was && enabled && (beside || !Dropdown.AnyOpen);
             bool hit = MenuRows.Click(r);
