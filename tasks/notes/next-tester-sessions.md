@@ -23,6 +23,8 @@ Open though their steps were right, for what their last lines name: T-0782 T-095
 
 ## Session 2: menus, then round 22
 
+Lines 1 to 5 were played on 28 December, all right, 13 closed; left of them: the hand lines (T-0517 T-0728 T-0833) and T-1404 (rounds-tester-2-2026-12-28.md, fifteenth session). Go on at line 6.
+
 1. `46 --only 1 1b`, `46 --alone`. T-1250 (all three were right, but never in one session).
 2. `50 --only 1 3`, `50 --alone`. T-0910 T-1004 (the same). With the mouse in the bag and the book: T-0517.
 3. `47 --only t i 1 2`, `47 --alone`. T-0805 T-0818 T-0877 T-1404. By eye on step 1's pictures: T-0743 T-1618.

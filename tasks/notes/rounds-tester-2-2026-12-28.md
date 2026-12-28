@@ -54,3 +54,13 @@ Dev build of 6e2e1dcb0 (calls itself v0.24.523), game copy 2, slot 5.
   - Open as before: T-1234 T-1424 T-1230 T-0953 T-1231 T-1292 T-1232 T-1710.
 - This play's run is kept: rounds-tester-2-2026-12-28/e2e-r7-sent.run.fpk. No name, address or token was in it; its runner id is made zeros, nothing else changed.
 - **47, `--only t i 1 2` and `--alone`: right**, 43 pass, the pictures looked at. Not read: `ib`, the item list is there already in a second start (T-1404 stays open for it). Confirmed: T-0743 T-1618 T-0805 T-0818 T-0877. I-1617: the foot of Values says DONE.
+- **48, `--only t 1 3` and `--alone --only 1k`: right**, 23 pass, pictures looked at. Confirmed: T-0835 T-0841 T-0846. T-1401 stays open: `tb` can't be read in a second start, and in `tc` no key block is drawn at the title at all (I-1618). With names on at size 50 the names are there but too small to read well; at 100 they read.
+- **17, `--only 1 1b 1c 2 3` and `--alone`: right**, 29 pass, pictures looked at. Confirmed: T-0878 T-1110. Its hand lines (1bj, 3j) not done: T-0728 T-0833 stay open. T-0827: step 3 found no REPLACE, so by the script's words it can be closed as gone; not done here.
+
+Confirmed in this session, 13: T-1250 T-1004 T-0910 T-0743 T-1618 T-0805 T-0818 T-0877 T-0835 T-0841 T-0846 T-0878 T-1110. Filed: I-1615 to I-1618.
+
+## Next (this session stopped at its size cap)
+1. Session 2 from its line 6: `45 --alone --only 2k` with the list's bar and track by the mouse (T-1006), `52 --only 1 1p 5` (T-0471 T-1416), then `22 --alone` last (T-1443).
+2. By hand: 50's `3d` (T-0517), 17's `1bj` and `3j` (T-0833 T-0728).
+3. `41 --alone --only 1m` on a build with T-2635.
+4. Round 7 only after its two limits are looked at: `FREEZE` 150 ms for `2f`, and what a memory collection may cost in `1b`, `2d`, `4b`.
