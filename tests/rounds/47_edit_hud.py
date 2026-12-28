@@ -67,6 +67,8 @@ def no_items(r):
         r.undo("set %s._itemDatabase null" % bag, "get %s.CatalogReady" % bag)
         r.g.run('set %s._itemDatabase "@%s"' % (bag, rows.replace(" ", "::", 1)), "call %s._catalog.Clear" % bag, "set %s._catalogBuilt false" % bag,
                 "call %s.Clear" % rows, "wait 0.4")
+        r.read("the empty list stands in for the game's", "database held 0 entries, none usable", r.g.get(*("%s.CatalogStatus" % bag).split(" ")).strip('"'),
+               lambda v: v == "database held 0 entries, none usable")
         shown = m.texts_of([m.take(r, "title-add-no-list", 3)])
         r.look("+ Item with no item list: one sentence and CANCEL", "title-add-no-list")
     r.read("the sentence while there is no item list" + (" (an empty list put there by the script)" if items else ""), "Load a game first. and CANCEL",

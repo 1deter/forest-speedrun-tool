@@ -1,6 +1,6 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-27, after tester-2's fourteenth session and the website's round 51: 290 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-28: 290 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Sessions 1 and 2 were played on 27 and 28 December but for this (rounds-tester-2
 
 Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
 
-T-1404 and T-1401 stay open for one sentence each. At the title the game's item list and key names were there in every start so far, so it never showed. By the code it can still come: with the page opened before the game has made its lists. Rounds 47 and 48 now take the list and the names away at the title for that line and give them back. `47 --only i`, `48 --only t`, a few minutes: all right closes both (T-1404's CANCEL in a game is in `47 --alone --only 3p`).
+T-1404 and T-1401 stay open for one sentence each. At the title the game's item list and key names were there in every start so far, so it never showed. By the code it can still come: with the page opened before the game has made its lists. Rounds 47 and 48 now take the list and the names away at the title for that line and give them back. `47 --only i`, `48 --only t`, a few minutes, on a Dev build with T-2201's change to the bridge (`@` for a plain object): all right closes both (T-1404's CANCEL in a game is in `47 --alone --only 3p`).
 
 ### Round 7's eight tasks after three plays
 

@@ -55,6 +55,8 @@ def waiting(r):
         r.g.run("set static:ForestOverlay.Game.GameActions _nextTry 1000000", "set static:ForestOverlay.Game.GameActions Table null", "wait 0.4")
         said = [t for t in m.texts_of([m.take(r, "names-gone")]) if t.startswith("NAMES SHOW")]
         r.look("Action names with none to read: the note under the row", "names-gone")
+        r.g.run("set static:ForestOverlay.Game.GameActions _nextTry 0", "wait 0.4")
+        r.read("the names are back", "True", r.g.get("static:ForestOverlay.Game.GameActions", "Ready"), lambda v: v == "True")
     r.read("the note while the names wait for a game" + (" (taken away by the script)" if ready == "True" else ""), "Names show once a game is loaded",
            said, lambda v: v == ["NAMES SHOW ONCE A GAME IS LOADED"])
     r.look("Action names at the title: %s" % ("a name under each key" if ready == "True" else "the note under the row"), "names-title")

@@ -304,7 +304,7 @@ Local site with spots of your own and of another runner, long names among them.
    See: the fetch line shows, DOWNLOAD does not move, the name is clear of the time, the online run can be watched by ENTER. Closes T-0878 T-0924 T-0944 T-1110.
 2. **DOWNLOAD, then change it on the site**
    See: DUPLICATE is live, UPDATE runs by itself, no blank SPLIT head, no cut sample. Closes T-0833 T-0983.
-3. **REPLACE an own spot; DELETE the copy; delete someone else's**
+3. **DELETE an own spot; DELETE the copy; delete someone else's**
    See: one confirm box; the result is said once; the greyed action says why. Closes T-1101 T-0728 (T-0827 is closed as gone: no REPLACE any more, T-1321).
 4. **Online off**
    See: one sentence, once; Compare to offers no runners; on again they return. Closes T-0830 T-1407.
