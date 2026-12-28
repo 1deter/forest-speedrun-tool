@@ -245,8 +245,8 @@ def list_clicks(r):
     r.g.run("wait 0.8")
     r.read("a real ESC: the list, the Options page, the overlay's menu", "False, True, False", [of(r, "_dd.IsOpen")] + panels(r)[1:], lambda v: v == ["False", "True", "False"])
     r.look("after ESC: the Options page as before, alone", r.shot("click-esc"))
-    mode = value(r, mode_row(r)).upper()
-    clicked = press("click-mode", lambda t: t == mode)
+    open_options(r, "display")
+    clicked = press("click-mode", lambda t: t in ("FULLSCREEN", "WINDOWED", "BORDERLESS"))   # the row's own value: the game's Fullscreen row under it reads ON / OFF, as V-SYNC does
     r.read("a real click on WINDOW MODE's value: its list", "open", of(r, "_dd.IsOpen"), lambda v: v == "True")
     uncut("WINDOW MODE", "mode-list", clicked)
     r.look("WINDOW MODE's list: no row of the page half under its edge", r.shot("mode-list"), crop=(0, 0.15, 0.5, 1))
