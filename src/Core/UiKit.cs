@@ -667,8 +667,30 @@ namespace ForestOverlay.Core
             if (!r.Contains(WinPx.Mouse)) return;
             _tipHover = tip;
             _tipByRow = false;
+            _tipBeside = false;
             _tipAt = Unclip(e.mousePosition);   // GUI space as drawn: pixels in the F2 window (WinPx)
         }
+
+        /// As Hint, for a word in a line of words (a greyed page word that says why): the tip stands on that
+        /// line, from `fromX` (after the line's last word) to at most `toX`, so it covers neither the line
+        /// under it nor the one above (I-1613). Where it does not fit there, it is placed as Hint places it.
+        public static void HintBeside(Rect r, GUIContent tip, float fromX, float toX)
+        {
+            Event e = Event.current;
+            if (e == null || e.type != EventType.Repaint || tip == null || string.IsNullOrEmpty(tip.text)) return;
+            if (!r.Contains(WinPx.Mouse)) return;
+            _tipHover = tip;
+            _tipByRow = false;
+            _tipAt = Unclip(e.mousePosition);
+            float w = MenuRows.Width(tip, TipSize, false) + 2f * TipPadX + 6f;   // a little slack: one line
+            _tipBeside = toX - fromX >= w;
+            if (!_tipBeside) return;
+            _tipBesideW = w;
+            _tipRowTop = Unclip(new Vector2(fromX * WinPx.K, r.y * WinPx.K));
+            _tipRowBottom = Unclip(new Vector2(fromX * WinPx.K, r.yMax * WinPx.K));
+        }
+        private static bool _tipBeside;
+        private static float _tipBesideW;
 
         /// As Hint, for a list row: the tip sits over the rows ABOVE `r`, not under the pointer, so the row the
         /// runner moves to next stays readable (the Values rows, T-0890 faults); below `r` only where there is no room above.
@@ -683,6 +705,7 @@ namespace ForestOverlay.Core
             _tipRowTop = Unclip(new Vector2(r.x * WinPx.K, r.y * WinPx.K));
             _tipRowBottom = Unclip(new Vector2(r.x * WinPx.K, r.yMax * WinPx.K));
             _tipByRow = true;
+            _tipBeside = false;
         }
 
         /// A local GUI point as the sum of it and every window / group /
@@ -726,7 +749,17 @@ namespace ForestOverlay.Core
             GUIStyle text = MenuRows.Wrap(TipSize);
             float h = WinPx.CalcHeight(text, tip, w - 2f * TipPadX) + 2f * TipPadY;
             float x = local.x + 14f, y = local.y + 20f;
-            if (_tipByRow)
+            if (_tipBeside)
+            {
+                // on the word's own line, one line high, centred on it
+                Vector2 origin = Unclip(Vector2.zero);
+                float top = (_tipRowTop.y - origin.y) / WinPx.K, bottom = (_tipRowBottom.y - origin.y) / WinPx.K;
+                w = _tipBesideW;
+                h = WinPx.CalcHeight(text, tip, w - 2f * TipPadX) + 2f * TipPadY;
+                x = (_tipRowTop.x - origin.x) / WinPx.K;
+                y = (top + bottom - h) * 0.5f;
+            }
+            else if (_tipByRow)
             {
                 Vector2 origin = Unclip(Vector2.zero);
                 float top = (_tipRowTop.y - origin.y) / WinPx.K, bottom = (_tipRowBottom.y - origin.y) / WinPx.K;

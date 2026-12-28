@@ -206,6 +206,15 @@ class DryRound(P.Round):
         (folder / "pinned.txt").write_text("x")
 
 
+class NoWindows:
+    """`os` for the rounds on any PC: no file is really locked or made read-only (the yes-man writes them, as the game would
+    not), and no registry is asked. Without it rounds 11, 12 and 22 fail here on Windows only."""
+    name, chmod = "posix", staticmethod(lambda *a, **k: None)
+
+    def __getattr__(self, name):
+        return getattr(os, name)
+
+
 class Site:
     url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
     slow, spots, times, runs, down, data = 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
@@ -250,8 +259,8 @@ class Dry(unittest.TestCase):
                 with mock.patch.multiple(E, **places), mock.patch.object(E, "time", clock), mock.patch.object(P, "time", clock), \
                         mock.patch.object(P.subprocess, "run", lambda *a, **k: mock.Mock(returncode=0, stdout="me", stderr="") if a[0][0] in ("whoami", "icacls") else real_run(*a, **k)):
                     step = getattr(P.find_round(number), fn.__name__)   # read again: its paths are of this folder
-                    step.__globals__["time"] = clock
-                    r.shared("files").time = clock
+                    step.__globals__.update(time=clock, os=NoWindows())
+                    r.shared("files").__dict__.update(time=clock, os=NoWindows(), open=lambda path, how: io.BytesIO(Path(path).read_bytes()))   # an open file can't be renamed there
                     try:
                         step(r)
                     except E.Fail as e:

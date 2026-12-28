@@ -67,7 +67,8 @@ inactive too, `max=N`, nearest first), `roots`, `types`, `members`
 `destroy` (a value `@<target>::<path>` is the object that stands there, e.g. a
 list's row for a method that takes one; they mark practice; an `IEnumerator` method is started as a
 coroutine), and the overlay's own actions: `savestates`, `capture`,
-`restore <name> [load]` (wait until done), `spots`, `go`, `select`, `restart`
+`restore <name> [load]` (wait until done; a name captured a second time is written as `<name>-2`, and
+`restore <name>` still loads the FIRST: a new name for each capture, or read the file's name in the log's `captured` line), `spots`, `go`, `select`, `restart`
 (waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694; a run-spot category takes no difficulty or spawn and loads its official save, T-0638), `srcbox <src source> [seconds] [difficulty]` (opens the speedrun.com send box with a made-up run; needs the key and the Finished runs tick; ENTER sends to speedrun.com for real, so only with the author's OK, and the runner deletes the run after; T-1010. **Test it against the stand-in instead** (T-1033): `python scripts/fake-src.py --source <category>/<value>`, and in the Dev build's config `[Network] DevSrcApiUrl = http://127.0.0.1:8767` with a made-up `[Site] SpeedrunKey = standin1234`; the log then says `SrcSend: Dev override`, and the script's `/ctl/` addresses verify or reject a run and make a request fail), plus `wait` / `waitidle`; since
 v0.24.27-0.24.31 also `mark` (a magenta beacon through walls), `shot`
 (a screenshot into the bridge folder), `anim` / `anim watch N`
@@ -526,7 +527,10 @@ once the game is closed; a round that was killed leaves the copy
 window size the game saves in the registry goes the same way, kept in the home
 folder (`forest-window-before-game.json`, `...-game-2.json`; T-2201). A size that
 is not the author's 2560x1664 when a round starts is said there and is a PROBLEM at the
-end: something before the round lost it, and the round puts back what it found. A
+end: something before the round lost it, and the round puts back what it found. In a
+session of the Claude app the script and the games it starts see the app's own copy of
+the registry: the start line names that size and the author's own, read through WMI, and
+only the author's is judged (both sizes at once: tasks/notes/pc-2026-12-27-tester-1-gate521/run.md). A
 round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.

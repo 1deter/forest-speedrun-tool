@@ -1,7 +1,7 @@
 # The test plan for 1.0 (core of T-0227)
 
 Made at a desk on 2026-12-24 from the PC list (`confirmation-sweep.md`, sections 1 to 10; v0.24.510's base). Nothing here was played while it was written: the times are estimates.
-509 open tasks: 436 in 51 rounds, 13 by one run of the automatic suite, 11 for denis, a gamepad, a second player or a real long run, 33 not worth a game test, 16 joins of releases that close with the rest.
+509 open tasks: 436 in 51 rounds, 13 by one run of the automatic suite, 11 for denis, a gamepad, a second player or a real long run, 33 not worth a game test, 16 joins of releases that close with the rest. On 28 December denis had 32 of those 33 closed with their reason (next-tester-sessions.md); T-1712 stays open.
 Not counted: what is built or released outside that list, above all the gates of v0.24.508 to v0.24.510 (their own lists) and the site tasks named in the last round.
 
 ## How to work through it

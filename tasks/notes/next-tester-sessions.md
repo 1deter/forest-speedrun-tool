@@ -1,6 +1,6 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-27, after tester-2's thirteenth session and the website's round 51: 347 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-27, after tester-2's fourteenth session and the website's round 51: 304 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
@@ -13,13 +13,13 @@ Counted from the round scripts and the task file on 2026-12-27, after tester-2's
 
 Played on 27 December, 20 closed, but for this, which comes before session 2:
 
-1. `16 --only 1 2`. T-0762 T-0896.
-2. `15 --alone --only 1m` (new, never played). T-0821 T-0884 T-0898 T-0936 T-1410.
-3. `16 --alone --only 2m` (new, never played). T-0828 T-0925.
+1 to 3. Played on 28 December, all right, 9 closed (rounds-tester-2-2026-12-28.md).
 
-4. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it (the task is on another branch as this is written).
+4. Played on 28 December on v0.24.525's code, all right (pc-2026-12-28-tester-1-gate525).
 
-A stop in 1m or 2m may be the script's. Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
+5. `7 --alone`, whole, 17 minutes, its script mended on 28 December and not played since: the bombs are thrown without the lighter's key (the likely reason the first one stayed in his hand); each try is in the output. A bomb that only `Inventory.ThrowProjectile` threw: write that down. T-1234 T-1424 T-1230 T-0953 T-1231 T-1232 T-1292 T-1710, each as far as its last lines say.
+
+Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
 
 ## Session 2: menus, then round 22
 
@@ -64,14 +64,13 @@ Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictur
 ## Not in these four, and closing much
 
 - Round 51 (the website) was played on 27 December on a local copy, 14 of its 17 tasks closed, T-0096 dropped as replaced by the redesign (ad2a21103; the coordinator's call, not denis's word). Left: T-1353 (COMPARE with two real YouTube videos, also in a hidden tab: after a pause the picture is the frame the number says), T-0037 (the same page, for denis's eyes).
-- `7 --alone` (10 tasks, new, never played; about 25 minutes, PC alone, nothing to do meanwhile): T-1232 T-1234 T-1237 T-1238 T-1292. In part T-0953 T-1230 T-1231 T-1424 T-1710: the last lines say what is missing.
 - Rounds 42 and 43 (12 tasks) have no script.
 
 # The 33 tasks not worth a game test
 
 The plan's 33; the 34 counted before had T-1552 in it, which stays open for round 36's hand line.
 
-The question for denis: may these be closed with their reason, not as "seen in the game"?
+denis, 28 December 2026, card "Close all 32": closed with these reasons, not as "seen in the game" (status wontfix in the task file). T-1712, the 33rd, stays open: it waits for the moderators.
 
 What they were about is gone from the tool:
 - T-0603: the name in the game; it reads FOREST OVERLAY now.

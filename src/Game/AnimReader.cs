@@ -115,24 +115,20 @@ namespace ForestOverlay.Game
             if (layers <= 0) return false;
             if (s.Layers != layers || !ReferenceEquals(s.FloatNames, _names)) s.Size(layers, _names);
 
-            // Normalized time per second of run time (the recorder's clock is
-            // unscaled); AnimatorStateInfo.length already holds the state's
-            // speed and the animator's (live 2026-12-22: infinite at speed 0,
-            // 1.2 times shorter at 1.2), so neither is multiplied in again.
             float pace = Time.timeScale;
             for (int i = 0; i < layers; i++)
             {
                 AnimatorStateInfo st = an.GetCurrentAnimatorStateInfo(i);
                 s.Hash[i] = st.fullPathHash;
                 s.Time[i] = st.normalizedTime;
-                s.Rate[i] = st.length > 0.0001f ? pace / st.length : 0f;
+                s.Rate[i] = AnimSnapshot.RateOf(st.length, pace);
                 s.Weight[i] = i == 0 ? 1f : an.GetLayerWeight(i);
                 if (an.IsInTransition(i))
                 {
                     AnimatorStateInfo nx = an.GetNextAnimatorStateInfo(i);
                     s.Next[i] = nx.fullPathHash;
                     s.NextTime[i] = nx.normalizedTime;
-                    s.NextRate[i] = nx.length > 0.0001f ? pace / nx.length : 0f;
+                    s.NextRate[i] = AnimSnapshot.RateOf(nx.length, pace);
                     s.P[i] = an.GetAnimatorTransitionInfo(i).normalizedTime;
                 }
                 else s.Next[i] = 0;
