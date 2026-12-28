@@ -8585,7 +8585,7 @@ Why the tool switch's relaunch first came back without ForestOverlay
 - **What the restart script does with that (T-1750, not yet proved
   live)**: the old game still there after 60 s -> nothing is started, a
   console window says to end it. `Running` still `0x1` 15 s after the game ended and steam.exe
-  there -> Steam is not asked, the exe starts at once with the two
+  there -> Steam is not asked, the exe starts at once (unless `pid` is 0, above) with the two
   variables. Steam not running at all -> the exe without them, so that the
   game starts Steam. After an exe start it watches for 60 s (180 s where the game has to start Steam): not up for
   20 s in a row -> a console window says to restart Steam and start the game
