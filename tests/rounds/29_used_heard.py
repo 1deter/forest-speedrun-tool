@@ -119,13 +119,15 @@ def flare(r, out):
     fewer(s.FLARE, "flare", "press Fire1", "wait 1")(r, out)
 
 
-def throw_bomb(r, out, name):
+def throw_bomb(r, out, name, away=()):
     """A timed bomb thrown by the key. It lights itself: with the lighter's key before it the first throw of a run failed twice
-    (round 7, 2026-12-28). A throw the key does not make (he is being hit) is tried again, the last time by the game's own call."""
+    (round 7, 2026-12-28). A throw the key does not make (he is being hit) is tried again, the last time by the game's own call, the one the key's swing ends in.
+    `away`: places far from his enemies, one for each try in turn; out["how"]: what threw it."""
     s = side(r)
-    r.g.run(s.add(s.BOMB, 2), s.equip(s.BOMB), "wait 2.5")
+    go = lambda i: ["tp %.2f %.2f %.2f 270" % away[i % len(away)]] if away else []
+    r.g.run(*go(0), s.add(s.BOMB, 2), s.equip(s.BOMB), "wait 1.5" if away else "wait 2.5")
     had = left = s.many(r, s.BOMB)
-    for throw in ["press Fire1 6"] * 3 + ["call %s Inventory.ThrowProjectile" % s.ME]:
+    for i, throw in enumerate(["press Fire1 6"] * 3 + ["call %s Inventory.ThrowProjectile" % s.ME]):
         r.g.run(throw, "wait 0.6", errors_ok=True)
         left = s.many(r, s.BOMB)
         if left == had:     # the count may come late: a second bomb must not follow the first
@@ -133,8 +135,9 @@ def throw_bomb(r, out, name):
             left = s.many(r, s.BOMB)
         print("%s, `%s`: owned before and after %s, %s" % (name, throw, had, left))
         if left != had:
+            out.setdefault("how", {})[name] = "the key, try %d" % (i + 1) if i < 3 else "the game's own call"
             break
-        r.g.run(s.equip(s.BOMB), "wait 1.2", errors_ok=True)
+        r.g.run(*go(i + 1), s.equip(s.BOMB), "wait 1.2", errors_ok=True)
     out.setdefault("thrown", {})[name] = [had, left]
 
 

@@ -12,11 +12,15 @@ FILES = "both"
 SITE = {}
 
 PLAIN, SENT, COUNTED, GONE, LAST, SHORT = ("e2e-r7-" + n for n in ("plain", "sent", "counted", "gone", "last", "short"))
+# Two runs of 22 December 2026 as they stood on disk before runs were packed, and their spot (tasks/notes/pc-2026-12-22-tester-1l).
+OLD, OLD_RUNS = "zzt153", e2e.ROOT / "tasks" / "notes" / "pc-2026-12-22-tester-1l" / "tools" / "keep"
+FAR = ((650, 96, -664), (650, 96, -724))    # flat ground 30 m from the fight, on both sides
+BIRDS = (r"'(crow|lb_\w+)_RAGDOLL' had \d+ part", "I-1615")
 TIMER = "static:ForestOverlay.Game.FrameTimer"
 TRACKER = "static:ForestOverlay.Game.AllocationTracker"
 HITCH = 50          # ms: a frame a player sees (docs/log-lines.md, the Perf line's own limit)
 MORE = 15           # ms the send may add to the longest frame after a finish: what two equal finishes differ by
-FREEZE = 150        # ms: the pictures taken in the run, each a hitch of the run for sure
+FREEZE = 100        # ms: a picture taken in the run freezes it for 130 and more at 1920x1080; twice what the Perf line calls a hitch, so each has a row
 MOMENTS = ("fight-1", "bomb-1", "bag", "fight-2", "bomb-2", "fight-3")
 
 
@@ -77,7 +81,7 @@ def over(r, ms):
 
 def throw(name):
     def go(r, out):
-        r.shared("29_used_heard").throw_bomb(r, out, name)
+        r.shared("29_used_heard").throw_bomb(r, out, name, FAR)
     return go
 
 
@@ -103,27 +107,33 @@ def long_run(r, sid, sent=False):
             g.run(*lines, errors_ok=True)
 
     def end(r, out):
+        """The memory is cleaned up just before the finish, or a clean-up the three minutes had brought near falls after it by
+        chance (132 ms on 28 December). One that comes all the same was asked for by the finish: it counts."""
         got["in_run"] = spikes(r)
+        g.run("call static:System.GC Collect", "wait 1")
+        got["cleaned"] = g.get("static:ForestOverlay.Game.FrameTimer", "CleanUpsAtEnd")
         over(r, 10)
         g.run(s.SPIKES)
     acts = [(1.5, begin, None), (8, on, "fight-1"), (20, throw("bomb 1"), "bomb-1"), (34, on, None), (46, bag.bag_open, "bag"), (52, bag.bag_shut, None)]
     acts += [(t, on, None) for t in range(60, 95, 8)] + [(96, on, "fight-2"), (108, throw("bomb 2"), "bomb-2")]
-    acts += [(t, on, None) for t in range(120, 165, 8)] + [(166, on, "fight-3"), (178, end, None)]
+    acts += [(t, on, None) for t in range(120, 165, 8)] + [(166, on, "fight-3"), (176, on, None)]
     # The enemies come in the wait for the first move: one that comes in the run asks for 5 to 18 MB at once (docs/bridge.md).
-    out = s.film(r, sid, acts, state={"hands": True}, armed=fights.called)
+    out = s.film(r, sid, acts, state={"hands": True}, armed=fights.called, walk=end)
     got["files"] = [p.name for p in x.runs(sid)]
     if sent:
         r.until("the send of " + sid, lambda: re.search(r"Upload: [^\r\n]*%s[^\r\n]*(sent packed|refused)" % sid, r.said(got["mark"])), 120)
     g.run("wait 4")
     got["after"] = counted_spikes(r)
     got["longest"] = worst(got["after"], HITCH)
+    print("%s: finished %s; clean-ups counted before the finish and 4 s after it: %s, %s; frames %s"
+          % (sid, "on foot" if out.get("walked") else "put into the end, whose own frame is in the numbers", got.get("cleaned"), g.get("static:ForestOverlay.Game.FrameTimer", "CleanUpsAtEnd"), got["after"]))
     got["said"] = r.said(got["mark"])
     r.cheats(NoEnemies=True)
     g.run("tp 250.00 77.84 -693.00 270", "wait 1")   # away from them: between two steps he can be hurt, and was killed there
     if not got.get("fought") and not any(v > 0 for v in out.get("came", {}).values()):
         r.stop("no enemy came when called, so this was no run with a fight")
     thrown = out.get("thrown", {})
-    r.read("%s: timed bombs he owned before and after each throw" % sid, "one less, twice", list(thrown.values()),
+    r.read("%s: timed bombs he owned before and after each throw (%s)" % (sid, ", ".join("%s: %s" % h for h in out.get("how", {}).items()) or "none thrown"), "one less, twice", list(thrown.values()),
            lambda v: len(v) == 2 and all(None not in p and p[1] == p[0] - 1 for p in v))
     return out, got
 
@@ -229,7 +239,7 @@ def replayed(r, out, how):
     s.hold(r)
     s.beside(r, out, MOMENTS, "WATCH from %s after a new start: every enemy, both bombs and the bag as in the run" % how, crop=None, tag=how.lower())
     s.eyes(r, out, 0.25)     # blasts and blows shake the view
-    s.over(r, r.watched)
+    s.over(r, r.watched, BIRDS)
 
 
 def picked(r, sid):
@@ -249,28 +259,68 @@ def listed(r, sid):
     return [int(v) for v in m[-1]] if m else None
 
 
-def short(r):
-    """T-1231's own case: a run over 10 s and under 20 is text at its finish and is packed once a menu stands."""
+def paused(r, sid, what, many=1):
+    """The pause menu, open until the spot's runs are packed, 20 s at the most."""
     x, v, g = files(r), lib(r), r.g
-    side(r).film(r, SHORT, [(11.5, ("wait 0.2",), None)])
-    if len(x.runs(SHORT)) != 1:
-        r.stop("the run of 12 s left %d files at its finish" % len(x.runs(SHORT)))
-    if [p.suffix for p in x.runs(SHORT)] != [".run"]:
-        return r.by_hand("the run of 12 s was not one text file at its finish (%s), so its packing in a pause was not seen: play 2b again" % ", ".join(p.name for p in x.runs(SHORT)))
     toggle = "call %s Inventory.TogglePauseMenu" % v.ME
     try:
         g.run(toggle, "wait 1")
         if not v.paused_menu(r):
             r.stop("the pause menu did not open")
         for _ in range(20):
-            if [p.suffix for p in x.runs(SHORT)] == [".fpk"]:
+            if [p.suffix for p in x.runs(sid)] == [".fpk"] * many:
                 break
             g.run("wait 1")
-        r.read("a run of 12 s, the pause menu open for up to 20 s: its files", "one, .run.fpk", [p.name for p in x.runs(SHORT)], lambda c: len(c) == 1 and c[0].endswith(".run.fpk"))
+        r.read(what + ", the pause menu open for up to 20 s: its files", "%d, .run.fpk" % many, [p.name for p in x.runs(sid)], lambda c: len(c) == many and all(n.endswith(".run.fpk") for n in c))
     finally:
         g.run("wait 1", errors_ok=True)
         if v.paused_menu(r):
             g.run(toggle, "wait 1", errors_ok=True)
+
+
+def seen(r, sid, what):
+    """WATCH of the spot's best run comes on and is left."""
+    v = lib(r)
+    v.watch(r, sid)
+    r.read("WATCH of " + what, "True", v.on(r), lambda c: c is True)
+    v.leave(r)
+
+
+def old(r, runner):
+    """T-1231: runs written before runs were packed load, play and are packed as well. They get this runner's own line, or
+    they would count as somebody else's."""
+    x = files(r)
+    e2e.segments(r.context(), (OLD_RUNS / "zz-t153.txt").read_text(encoding="utf-8-sig"))
+    x.runs_folder(OLD).mkdir(parents=True, exist_ok=True)
+    had = sorted((OLD_RUNS / OLD).glob("*.run"))
+    for p in had:
+        text = p.read_bytes().decode("utf-8")
+        (x.runs_folder(OLD) / p.name).write_bytes(re.sub(r"(?m)^runner\|[^\r\n]*", lambda m: runner, text, count=1).encode("utf-8"))
+    r.read("two text runs of 22 December: attempts loaded, files read in, ms", "2, under 1000", listed(r, OLD), lambda c: len(had) == 2 and c[0] == 2 and c[1] < 1000)
+    seen(r, OLD, "the better of the two old runs")
+    paused(r, OLD, "the two old runs", 2)
+
+
+def short(r):
+    """T-1231's own case: a run over 10 s and under 20 is text at its finish and is packed once a menu stands."""
+    x = files(r)
+    side(r).film(r, SHORT, [(11.5, ("wait 0.2",), None)])
+    if len(x.runs(SHORT)) != 1:
+        r.stop("the run of 12 s left %d files at its finish" % len(x.runs(SHORT)))
+    if [p.suffix for p in x.runs(SHORT)] != [".run"]:
+        return r.by_hand("the run of 12 s was not one text file at its finish (%s), so its packing in a pause was not seen: play 2b again" % ", ".join(p.name for p in x.runs(SHORT)))
+    runner = re.search(r"(?m)^runner\|[^\r\n]*", x.runs(SHORT)[0].read_text(encoding="utf-8-sig"))
+    paused(r, SHORT, "a run of 12 s")
+    if not runner:
+        return r.by_hand("the run of 12 s names no runner, so the old runs could not be made this runner's own: play 2b again")
+    old(r, runner.group(0))
+
+
+def pinned(r, sid, what):
+    x = files(r)
+    pins, names = x.runs_folder(sid) / "pinned.txt", [p.name for p in x.runs(sid)]
+    r.read(what + ": its file there, its name in the pins' file", "True, True", [len(names) == 1, pins.exists() and any(n.split(".run")[0] in pins.read_text(encoding="utf-8-sig") for n in names)],
+           lambda c: c == [True, True])
 
 
 def again(r):
@@ -278,9 +328,11 @@ def again(r):
     out = s.known(r, SENT) or long_run(r, SENT)[0]
     v.run_of(r, GONE)
     v.run_of(r, LAST)
-    picked(r, SENT)
     path = lambda module, field: '"@%s::%s.%s"' % (e2e.PLUGIN, g.mod(module), field)
-    g.run("call %s %s.SetPinned %s %s true" % (e2e.PLUGIN, g.mod("practicerun"), path("practice", "_selected"), path("runtimer", "Attempts[0]")))
+    twelve = len(x.runs(SHORT)) == 1
+    for sid in [SENT] + ([SHORT] if twelve else []):
+        picked(r, sid)
+        g.run("call %s %s.SetPinned %s %s true" % (e2e.PLUGIN, g.mod("practicerun"), path("practice", "_selected"), path("runtimer", "Attempts[0]")))
     g.run("select " + GONE, "wait 1", "call %s %s" % (x.practice(r, "ClearTimesNow"), path("practice", "_selected")), "wait 0.5")
     r.read("the times of a spot cleared: its files left", "0", len(x.runs(GONE)), lambda n: n == 0)
     n = len(x.runs(LAST))
@@ -296,13 +348,17 @@ def again(r):
     gone = listed(r, GONE)
     r.read("the new start: attempts of the cleared spot", "0", gone[0] if gone else None, lambda c: str(c) == "0")
     r.read("the long run's spot picked: attempts loaded, files read in, ms", "1, under 1000", listed(r, SENT), lambda c: c[0] == 1 and c[1] < 1000)
-    pins = x.runs_folder(SENT) / "pinned.txt"
-    names = [p.name for p in x.runs(SENT)]
-    r.read("the pinned long run: its file there, its name in the pins' file", "True, True", [len(names) == 1, pins.exists() and any(n.split(".run")[0] in pins.read_text(encoding="utf-8-sig") for n in names)],
-           lambda c: c == [True, True])
+    pinned(r, SENT, "the pinned long run")
     r.watched = r.mark()
     v.watch(r, SENT)
     replayed(r, out, "TIMES")
+    if not twelve:
+        return r.by_hand("the run of 12 s was not there: play 2b and 3 in one go, or its pin, WATCH and cleared times after a new start stay unseen")
+    r.read("the run of 12 s after the new start: attempts loaded, files read in, ms", "1, under 1000", listed(r, SHORT), lambda c: c[0] == 1 and c[1] < 1000)
+    pinned(r, SHORT, "the pinned run of 12 s")
+    seen(r, SHORT, "the run of 12 s after the new start")
+    g.run("tab close", "select " + SHORT, "wait 1", "call %s %s" % (x.practice(r, "ClearTimesNow"), path("practice", "_selected")), "wait 0.5")
+    r.read("the times of the run of 12 s cleared: its files left", "0", len(x.runs(SHORT)), lambda n: n == 0)
 
 
 def from_site(r):
@@ -362,7 +418,6 @@ def copy(r):
 
 
 LEFT = {"T-0953": "a run with a cave entry and a death restart: the summary's loads and rows against the log's Load timing lines; the overlay's tick in the Perf line with and without the summary",
-        "T-1231": "a run of 10 to 20 s: WATCH, a pin, cleared times and a new start of it (the round does it with the long and the shortest runs); a .run file from before v0.24.488 in a spot's folder still loads, plays and packs",
         "T-1424": "as many sounds and kinds as a fight recorded before it; by ear: WATCH of the long run sounds as the run did, running sounds end with it",
         "T-1230": "by eye on the website: the run's page shows its path and splits",
         "T-1710": "T-1710.md list 1 E and F (run mode with the run file alone, the 20 s after a restart); the kept log inside a problem report's zip"}

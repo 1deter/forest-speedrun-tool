@@ -356,6 +356,28 @@ class Dry(unittest.TestCase):
             r.said.return_value = line + "\n"
             self.assertEqual(m.spikes(r), want)
 
+    def test_a_bomb_is_thrown_once_and_its_way_named(self):
+        """Rounds 7 and 29: a try the key missed is made again elsewhere; a late count throws no second bomb."""
+        m = P.find_round(29)
+        for owned, how, places in (([5, 4], "the key, try 1", 1), ([5, 5, 4], "the key, try 1", 1), ([5, 5, 5, 4], "the key, try 2", 2),
+                                   ([5] + [5, 5] * 3 + [4], "the game's own call", 4), ([5] * 9, None, 5)):
+            r, out = mock.MagicMock(), {}
+            r.shared.return_value.many.side_effect = owned
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.throw_bomb(r, out, "bomb", ((650, 96, -664), (650, 96, -724)))
+            self.assertEqual((out["thrown"]["bomb"], out.get("how", {}).get("bomb")), ([5, owned[-1]], how))
+            self.assertEqual(len([a for c in r.g.run.call_args_list for a in c[0] if str(a).startswith("tp ")]), places)
+
+    def test_a_known_warning_is_named_not_judged(self):
+        s, r = P.load_file(P.ROUNDS / "side_by_side.py", "side_for_warnings"), mock.MagicMock()
+        bird, other = ("[Warning:Forest] Replay props: '%s_RAGDOLL' had 5 part(s) in the run and its copy has 17: shown as the prefab is" % n for n in ("crow", "deer"))
+        for lines, want in (([bird], ["on"]), ([bird, other], ["on", other[17:157]]), ([], ["on"])):
+            r.said.return_value = "\n".join(["Replay camera: on"] + lines)
+            with contextlib.redirect_stdout(io.StringIO()):
+                s.warned(r, 0, P.find_round(7).BIRDS)
+            self.assertEqual(r.read.call_args[0][2], want)
+            self.assertEqual("but for 1 of I-1615" in r.read.call_args[0][0], bird in lines)
+
     def test_what_an_open_list_cuts(self):
         """Round 41, 1m (T-2635): a row of the page is under the list's black whole or not at all."""
         m, F = P.find_round(41), P.load_file(P.ROUNDS / "pages.py", "pages_for_lists").M.Frame

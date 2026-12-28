@@ -4,34 +4,42 @@ Counted from the round scripts and the task file on 2026-12-27, after tester-2's
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
-| 1, what is left | Practice | 9 | - |
-| 2 | Edit HUD, features off, 100%, ONLINE, the run file; round 22 last | 16 | 5, and T-1443 |
+| Next | Round 7 without 4 and 5; the options' lists; the search's list; round 22 last | 7 | 5, and T-1443 |
 | 3 | By hand and by ear: replays | - | 20, and 3 by ear (T-1196 T-1296 T-2292) |
 | 4 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
 
-## Session 1: menus
+## The next session
 
-Played on 27 December, 20 closed, but for this, which comes before session 2:
+Sessions 1 and 2 were played on 27 and 28 December but for this (rounds-tester-2-2026-12-28.md):
 
-1 to 3. Played on 28 December, all right, 9 closed (rounds-tester-2-2026-12-28.md).
-
-4. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it (the task is on another branch as this is written).
-
-5. `7 --alone`, whole, 17 minutes, its script mended on 28 December and not played since: the bombs are thrown without the lighter's key (the likely reason the first one stayed in his hand); each try is in the output. A bomb that only `Inventory.ThrowProjectile` threw: write that down. T-1234 T-1424 T-1230 T-0953 T-1231 T-1232 T-1292 T-1710, each as far as its last lines say.
+1. `7 --alone --only 1 2 2b 3 3b`, in one go, about 15 minutes, on a build with this commit. T-1234 T-1292 T-1232 T-1231. By eye on the local site: T-1230.
+2. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it.
+3. `45 --alone --only 2k` with the list's bar dragged and its track clicked by the mouse: T-1006.
+4. `52 --only 1 1p 5`: T-0471 T-1416.
+5. With the mouse: `50`'s `3d` (T-0517), `17`'s `1bj` and `3j` (T-0833 T-0728).
+6. Last: the registry copy, then `22 --alone`: T-1443 stays open for `bind f8 save` and the run file, which its line names; do both there.
 
 Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
 
-## Session 2: menus, then round 22
+T-1404 and T-1401 wait for a sentence that can't come: at the title the game's item list and key names are there already (seen on 23 December and in rounds 47 and 48). The rest of both was right; the words have a test (T-1404) or are read in the code. To be closed so, if the coordinator says yes. T-0827 (REPLACE, a word that is gone; round 17 step 3 did not find it) as gone.
 
-Lines 1 to 5 were played on 28 December, all right, 13 closed; left of them: the hand lines (T-0517 T-0728 T-0833) and T-1404 (rounds-tester-2-2026-12-28.md, fifteenth session). Go on at line 6.
+### Round 7's eight tasks after three plays
 
-1. `46 --only 1 1b`, `46 --alone`. T-1250 (all three were right, but never in one session).
-2. `50 --only 1 3`, `50 --alone`. T-0910 T-1004 (the same). With the mouse in the bag and the book: T-0517.
-3. `47 --only t i 1 2`, `47 --alone`. T-0805 T-0818 T-0877 T-1404. By eye on step 1's pictures: T-0743 T-1618.
-4. `48 --only t 1 3`, `48 --alone --only 1k`. T-0835 T-0841 T-0846 T-1401.
-5. `17 --only 1 1b 1c 2 3`, `17 --alone`. T-0878 T-1110. With its hand lines: T-0728 T-0833.
-6. `45 --alone --only 2k` with the list's bar dragged and its track clicked by the mouse: T-1006. `52 --only 1 1p 5`: T-0471 T-1416.
-7. Last: the registry copy, then `22 --alone`: T-1443 stays open for `bind f8 save` and the run file, which its line names; do both there.
+| Task | What it still needs |
+|---|---|
+| T-1234 | One more play of 1 and 2: the finish under 50 ms, with the send at most 15 ms more. |
+| T-1292, T-1232 | Seen in the whole play of 28 December but for one line, the warnings of two dead birds, which is I-1615 and a fault of its own. The next play names it and doesn't judge it. |
+| T-1231 | 2b and 3 of the next play, new in them: the run of 12 s pinned, watched and cleared after a new start, two text runs from before runs were packed. |
+| T-1230 | The same play, then a look at the run's page on the local site: its path and splits. |
+| T-1424 | An ear: WATCH of the long run sounds as the run did. |
+| T-0953 | A run by hand with a cave entry and a death restart, its summary beside the log's Load timing lines; no script does it. |
+| T-1710 | The run file alone (T-1710.md list 1, E and F) and the log inside a problem report's zip; no script does it. |
+
+What was wrong in the script, mended on 28 December and not played since:
+- A clean-up of the memory after the finish. The game cleans up once in one to three minutes, for 0.1 s, whenever the run's 70 MB or so have filled the heap; a finish asks for well under 1 MB. In a window of some seconds it is chance, and it stood in the way of the question. The script now cleans up a second before the finish. The limits stay 50 and 15 ms; a clean-up that still comes then was asked for by the finish and fails the line, as it should.
+- He was put into the end by the bridge, so the frame of that jump was in the finish's number. He walks in now; when he can't, the output says so.
+- `FREEZE` was 150 ms, too high: the pictures freeze a run for 131 to 136 ms, so no frame was looked up on the site. It is 100 now, which asks for more rows than before, not fewer.
+- The bombs: he was being hit. He is put 30 m off for each try. The game's own call ends in the same throw as the key, and the recording hears that throw, so such a bomb counts for these tasks; the line says which it was.
 
 ## Session 3: a hand and an ear
 
