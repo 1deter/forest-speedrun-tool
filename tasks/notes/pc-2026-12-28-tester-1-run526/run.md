@@ -31,3 +31,8 @@ Left: items 1, 2, 3, 4 and 5 of `T-2146.md`, session 1, and both looks beside th
   The mended way is only taken for a body with a `PickUp` and no `Animator`, within 4 game seconds of the break (`ThrowWatch.Fell`, `BreakFor`).
 - Item 3: round 50's step 2k (`play-round.py 50 --alone --only 2k --main`) holds the 100% list's key in play. Item 5: `t2636.py` (TIMES) and `eh3.py` (DELETE) in `pc-2026-12-28-tester-1-gate526b/tools/`; both do 1920x1080, `t2636.py` 2560x1664 too.
 - `tools/`: `prep.py` puts the test settings in, `restore.py` puts the PC back (`go`), `smoke.py` starts through the exe. Paths say C:/ForestCopies/t98.
+
+## The PC afterwards
+
+v0.24.526's released files and updater; denis's config, spots and saves byte-equal to the start; `runner.txt` lists the live site's line only; saved window size 2560x1664, not full screen (read through WMI after the last game closed);
+game closed, Steam runs, my locks free. My copy of the config is deleted. Nothing was sent to speedrun.com or the live site.
