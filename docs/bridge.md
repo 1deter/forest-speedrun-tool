@@ -67,7 +67,8 @@ inactive too, `max=N`, nearest first), `roots`, `types`, `members`
 `destroy` (a value `@<target>::<path>` is the object that stands there, e.g. a
 list's row for a method that takes one; they mark practice; an `IEnumerator` method is started as a
 coroutine), and the overlay's own actions: `savestates`, `capture`,
-`restore <name> [load]` (wait until done), `spots`, `go`, `select`, `restart`
+`restore <name> [load]` (wait until done; a name captured a second time is written as `<name>-2`, and
+`restore <name>` still loads the FIRST: a new name for each capture, or read the file's name in the log's `captured` line), `spots`, `go`, `select`, `restart`
 (waits until idle), `tp` (refused in a run, like `go`: T-0414), `dump`, `newrun [category] [difficulty] [spawn]` (run file alone: an official new-game run through START RUN's own path, refused with the practice file loaded; T-0693, T-0694; a run-spot category takes no difficulty or spawn and loads its official save, T-0638), `srcbox <src source> [seconds] [difficulty]` (opens the speedrun.com send box with a made-up run; needs the key and the Finished runs tick; ENTER sends to speedrun.com for real, so only with the author's OK, and the runner deletes the run after; T-1010. **Test it against the stand-in instead** (T-1033): `python scripts/fake-src.py --source <category>/<value>`, and in the Dev build's config `[Network] DevSrcApiUrl = http://127.0.0.1:8767` with a made-up `[Site] SpeedrunKey = standin1234`; the log then says `SrcSend: Dev override`, and the script's `/ctl/` addresses verify or reject a run and make a request fail), plus `wait` / `waitidle`; since
 v0.24.27-0.24.31 also `mark` (a magenta beacon through walls), `shot`
 (a screenshot into the bridge folder), `anim` / `anim watch N`

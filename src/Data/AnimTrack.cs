@@ -72,6 +72,11 @@ namespace ForestOverlay.Data
         public HeldUpgradeSample Upgrades;
         public HeldViewSample View;
 
+        /// What a state's normalized time gains in a second of run time (the recorder's clock is unscaled).
+        /// `length` = AnimatorStateInfo.length, which already holds the state's speed and the animator's (live
+        /// 2026-12-22: infinite at speed 0, 1.2 times shorter at 1.2), so neither is multiplied in again (T-2640).
+        public static float RateOf(float length, float timeScale) { return length > 0.0001f ? timeScale / length : 0f; }
+
         public void Size(int layers, string[] floatNames)
         {
             Layers = layers;

@@ -2688,6 +2688,12 @@ parser knows.
   16 MB an upload could be then, sent as it was (no cap and no such limit
   since T-1233 / T-1234: *Saved runs are packed*). Not measured in game yet: the new numbers on a
   live fight, and how the looser copies look.
+  **Their moves ran ahead until T-2640 (2026-12-28).** An actor's layer rate
+  was multiplied by the animator's speed, which the state's length holds
+  already (game-notes *What a replay must record*). In recorded files a boar
+  at speed 1.5 truly moved at 0.67 of the written rate, cannibals at 0.8 to 0.9, birds at speed 1 at
+  1.00. So a copy ran up to 0.05 of the move ahead, was set back by a key and ran ahead
+  again. New runs only; not seen in game yet. A part of the key counts above were these keys.
   **A running copy hopped (PC at 1a02f6b7, 0.4 to 1.2 m, about once a
   second and on slow frames; two causes, both fixed, T-1171).** (1) The
   recorder reads the actors in Update, before the game moves anyone
