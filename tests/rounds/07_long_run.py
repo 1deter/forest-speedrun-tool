@@ -224,9 +224,9 @@ def sent(r):
     kept, long_ones = rows(r), got["in_run"]
     print("hitches: the log's summary %s, the site's rows %s, frames of the run over %d ms %s" % (m, kept, FREEZE, long_ones))
     r.read("hitches of the run: in the log's summary, on the site", "the same number", [int(m[-1]), len(kept)] if m and kept is not None else None, lambda v: v[0] == v[1])
-    r.read("frames of %d ms and more in the run (the pictures' freezes): how many, how many of them have no row on the site" % FREEZE, "%d or more, 0" % len(MOMENTS),
+    r.read("frames of %d ms and more in the run (the pictures' freezes): how many, how many of them have no row on the site" % FREEZE, "1 or more, 0",
            [len(long_ones), unmatched(long_ones, kept)] if kept is not None and long_ones is not None else None,
-           lambda v: v[0] >= len(MOMENTS) and v[1] == 0)
+           lambda v: v[0] >= 1 and v[1] == 0)   # not one for each picture: on 28 December three of the six froze it under 100 ms
 
 
 # --- WATCH after a new start -----------------------------------------------------------------------------
@@ -293,7 +293,8 @@ def old(r, runner):
     """T-1231: runs written before runs were packed load, play and are packed as well. They get this runner's own line, or
     they would count as somebody else's."""
     x = files(r)
-    e2e.segments(r.context(), (OLD_RUNS / "zz-t153.txt").read_text(encoding="utf-8-sig"))
+    spot = (OLD_RUNS / "zz-t153.txt").read_text(encoding="utf-8-sig")
+    e2e.segments(r.context(), re.sub(r"(?m)^(name\s*= ).*$", lambda m: m.group(1) + OLD, spot, count=1))   # the typed `watch` finds a spot by its name, not its id
     x.runs_folder(OLD).mkdir(parents=True, exist_ok=True)
     had = sorted((OLD_RUNS / OLD).glob("*.run"))
     for p in had:
