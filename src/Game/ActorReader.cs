@@ -278,20 +278,19 @@ namespace ForestOverlay.Game
             // not be asked - Unity logs a warning per call. It holds its
             // last state, at rate 0.
             if (an == null || !an.isActiveAndEnabled || !an.isInitialized) { Still(a); return; }
-            float pace = an.speed * timeScale;
             for (int i = 0; i < a.Layers; i++)
             {
                 AnimatorStateInfo st = an.GetCurrentAnimatorStateInfo(i);
                 a.Hash[i] = st.fullPathHash;
                 a.Time[i] = st.normalizedTime;
-                a.Rate[i] = st.length > 0.0001f ? pace / st.length : 0f;
+                a.Rate[i] = AnimSnapshot.RateOf(st.length, timeScale);
                 a.Weight[i] = i == 0 ? 1f : an.GetLayerWeight(i);
                 if (an.IsInTransition(i))
                 {
                     AnimatorStateInfo nx = an.GetNextAnimatorStateInfo(i);
                     a.Next[i] = nx.fullPathHash;
                     a.NextTime[i] = nx.normalizedTime;
-                    a.NextRate[i] = nx.length > 0.0001f ? pace / nx.length : 0f;
+                    a.NextRate[i] = AnimSnapshot.RateOf(nx.length, timeScale);
                     a.P[i] = an.GetAnimatorTransitionInfo(i).normalizedTime;
                 }
                 else a.Next[i] = 0;

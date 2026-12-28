@@ -69,8 +69,8 @@ namespace ForestOverlay.Data
         public int Health = NoHealth;
         /// Flames on its body now: the game's own flame object exists (it outlives the burn by 7 s on a cannibal).
         public bool Burning;
-        /// Animator.speed (a cannibal's was 1.2, PC 2026-12-22): the
-        /// playback needs it to replay a crossfade at the right length.
+        /// Animator.speed (a cannibal's was 1.2, PC 2026-12-22). Kept for the reader of a file: the
+        /// layers' rates hold it already (AnimSnapshot.RateOf).
         public float Speed = 1f;
         public readonly AnimSnapshot Anim = new AnimSnapshot();
     }
