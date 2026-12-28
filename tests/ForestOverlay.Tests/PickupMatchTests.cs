@@ -159,6 +159,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheNearestOfItsKindInTheCapture()
+        {
+            string[] list = { "37@10.0,75.0,0.0", "37@10.0,75.0,3.0", "53@10.0,75.0,0.4", "junk" };
+            Assert.Equal("0.5 m", PickupMatch.NearestListed(list, "37@10.0,75.0,0.5"));
+            Assert.Equal("none", PickupMatch.NearestListed(list, "91@10.0,75.0,0.5"));
+            Assert.Equal("none", PickupMatch.NearestListed(list, "junk"));
+        }
+
+        [Fact]
         public void ALayerRockCannotStealAZoneRocksEntry()
         {
             // T-0532: the capture has one Rock at 100 m; live has a layer Rock

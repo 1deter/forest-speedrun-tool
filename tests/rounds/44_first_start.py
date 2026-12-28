@@ -197,7 +197,9 @@ def held(r):
     r.g.run("tab close")
 
 
-LEFT = {"T-0748": "KEYS and KEY REMAPS (rounds 53, 45), each control clicked", "T-0984": "the online lists refreshing by themselves"}
+LEFT = {"T-0954": "GENERAL with the run file alone, and with a linked speedrun.com account",
+        "T-0782": "a new zone offers a box only; a list that opened upward and gets shorter while typing",
+        "T-0960": "the run file's GENERAL", "T-0748": "KEYS and KEY REMAPS (rounds 53, 45), each control clicked", "T-0984": "the online lists refreshing by themselves"}
 
 STEPS = [
     ("1", "a first start: both boxes beside their mocks", ["T-0786", "T-0812", "T-0906", "T-0904"], first_start, False),

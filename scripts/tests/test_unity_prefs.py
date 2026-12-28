@@ -113,9 +113,10 @@ class Window(unittest.TestCase):
     def test_a_file_left_in_the_other_install_is_only_named(self):
         self.round("game")
         self.store.values[self.W] = self.dword(3000)      # chosen since
-        self.assertEqual(self.round("game-2").back(True), [])
+        self.assertIn("was 3000x1664 before this round, not the author's 2560x1664", self.round("game-2").back(True)[0])
         self.assertEqual(self.size(), (3000, 1664))
         self.assertIn("2560x1664", self.said[0])
+        self.assertIn("LOOK  the game's saved window size was 3000x1664", self.said[-1])   # at the start, before anything is played
 
     def test_an_unreadable_file_is_named_and_kept_aside(self):
         name = U.SavedWindow.FILE % "game-2"
@@ -129,7 +130,7 @@ class Window(unittest.TestCase):
         self.small()
         old = time.time() - (U.OLD_HOURS + 1) * 3600
         os.utime(str(Path(self.dir.name) / self.files()[0]), (old, old))
-        self.assertEqual(self.round().back(True), [])
+        self.assertIn("was 1920x1080 before this round", self.round().back(True)[0])
         self.assertEqual(self.size(), (1920, 1080))
         self.assertIn("over 24 hours old): it holds 2560x1664", self.said[0])
 
@@ -140,7 +141,14 @@ class Window(unittest.TestCase):
         self.assertIn("is not back", w.back(True)[0])
         self.assertEqual(len(self.files()), 1)
         self.store = Store({"Fov": FOV})
-        self.assertEqual(self.round("game").back(True), [])
+        self.assertIn("could not be kept", self.round("game").back(True)[0])
+
+    def test_full_screen_is_not_the_authors_either(self):
+        name = "Screenmanager Is Fullscreen mode_h3"
+        self.store.values[name] = self.dword(0)
+        self.assertEqual(self.round().back(True), [])
+        self.store.values[name] = self.dword(1)
+        self.assertIn("was 2560x1664 full screen before", self.round().back(True)[0])
 
 
 class Prefs(unittest.TestCase):

@@ -169,10 +169,10 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-27 (project mode: merge thread, batch 68; v0.24.524 pre-release, .442-.524
-  wait for the promote):** released broken crates back after a Quick load (T-2631), banned
-  moves (T-2619), T-2620, T-2630, T-2632, T-2633. Open: round 36's 300 ms (T-1551),
-  T-2608.md 2, I-1611. Not played: T-2609.md 7 (I-1278); T-2140.md, T-2138.md session 2;
+- **2026-12-28 (project mode: merge thread, batch 69; v0.24.525 pre-release, .442-.525
+  wait for the promote):** released more ways for taken pickups to come back after a Quick
+  load (T-2634), T-2635, T-1353 (site). Open: round 36's 300 ms (T-1551), T-2608.md 2,
+  I-1611. Not played: T-2609.md 7 (I-1278); T-2142.md, T-2140.md, T-2138.md session 2;
   T-2131.md, T-2129.md, T-2127.md, T-2125.md, T-2122.md, T-2120.md sessions 2 and 3;
   T-2510.md 1, 3 to 6, 8, 13 to 15; a gamepad on the sliders. Known: cave cannibals
   (I-1539, I-1601, I-1603); arrow keys on the game's sliders (T-1039); I-1261, I-1262,

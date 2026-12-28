@@ -62,7 +62,6 @@ def untimed(r):
     grey, edit = p.tint(page, "TIMES"), p.tint(page, "EDIT")
     r.read("an untimed spot: the page shown, TIMES and EDIT as drawn (red, green, blue, %)", "EDIT, TIMES the darker", [p.field(r, "_view"), grey, edit],
            lambda v: v[0] == p.EDIT and v[1][0] * v[1][3] < v[2][0] * v[2][3])
-    r.by_hand("the mouse on that grey TIMES: 'Not timed - tick TIMED on EDIT'")
 
 
 def gone(r):
@@ -201,10 +200,23 @@ def click(r):
     r.by_hand("Settings > KEYS, RESET ALL KEYS: a click on the right end of the box's action answers it, nothing under the box opens")
 
 
+def pointed(r):
+    """T-0925 with a real mouse."""
+    p = lib(r)
+    ready(r)
+    r.window(*r.shared("pages").BIG)
+    p.show(r, PLAIN, p.EDIT)
+    shown = p.hovered(r, "TIMES", "untimed-hover")
+    r.read("an untimed spot, the mouse on the grey TIMES: the hint", "Not timed - tick TIMED on EDIT", [t for t in p.texts(shown) if "not timed" in t.lower()],
+           lambda v: v == ["Not timed - tick TIMED on EDIT"])
+    r.look("the hint stands by the grey TIMES, whole", "untimed-hover")
+
+
 STEPS = [
     ("1", "TIMES and EDIT beside their mocks", ["T-0762", "T-0896", "T-0825"], two_pages, False),
     ("2", "a spot no longer timed", ["T-0828", "T-0925"], untimed, False),
     ("3", "golds alone, nothing, CLEAR TIMES, DELETE", ["T-0843", "T-0844", "T-0840"], gone, False),
     ("4", "unfinished runs, kept recordings", ["T-1345", "T-0915"], kept, False),
     ("5", "real clicks on the box", ["T-0848"], click, True),
+    ("2m", "the mouse on the grey TIMES", ["T-0828", "T-0925"], pointed, True),
 ]

@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.525 - 2026-12-28
+
+- Changed: A Quick load covers more ways a pickup you took can be hidden or moved, such as the bottles that lie scattered in caves.
+- Fixed: The game's Options: an open list no longer cuts a row of the page in half at its lower edge.
+
 ## v0.24.524 - 2026-12-27
 
 - New: A category can ban moves. A banned one stands in its rules, such as "No bomb boosts".

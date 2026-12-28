@@ -208,7 +208,7 @@ class DryRound(P.Round):
 
 class Site:
     url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
-    slow, spots, times, runs, down = 0, {}, {}, {}, False
+    slow, spots, times, runs, down, data = 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
 
     @staticmethod
     def http(method, path, body=None, admin=False):
@@ -283,7 +283,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(8, 41), 41, *range(44, 51), 52, 54]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 98]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -294,10 +294,76 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(8, 41), 41, *range(44, 51), 54]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54, 98]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
+
+    def test_the_long_runs_own_numbers(self):
+        """Round 7: a finish's log lines, the site's hitches and Spikes as they are really written."""
+        m, r = P.find_round(7), mock.MagicMock()
+        judged = lambda: [(c[0][2], c[0][2] is not None and bool(c[0][3](c[0][2]))) for c in r.read.call_args_list]
+        run = "[Info   :Forest] Run memory: 181.2 s, heap 310.0 to 420.5 of 900.0 MB, GC x1 at 90.2 s%s.\n"
+        end = "Finish memory: heap 420.5 of 900.0 MB; the run 0.2 ms%s, the rest 0.1 ms%s; heap 420.6 of 900.0 MB\nFinish memory, the 2 s after: upload 0.4 ms%s\n"
+        off = run % "" + end % ("", "", "")
+        on = run % "; 212 KB/s, sounds 3.1" + end % (" 12 KB", " 1 KB", " 40 KB (Byte[] 40)")
+        for said, tracker, want in ((off, False, True), (on, True, True), (on, False, False), (off, True, False)):
+            r.reset_mock()
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.finish(r, {"longest": 12.0, "files": ["a.run.fpk"], "said": "Run memory: 2.0 s, heap 1.0 to 1.0 of 2.0 MB, GC x0.\n" + said}, tracker)
+            self.assertEqual([v[0] for v in judged()][2], [1, 1, 1])
+            self.assertEqual([v[1] for v in judged()], [True, True, True, want])
+        r.reset_mock()
+        with contextlib.redirect_stdout(io.StringIO()):
+            m.finish(r, {"longest": None, "files": ["a.run"], "said": ""}, False)
+        self.assertEqual([v[1] for v in judged()], [False, False, False])
+        with tempfile.TemporaryDirectory() as root:
+            db = m.sqlite3.connect(os.path.join(root, "forest.db"))
+            db.executescript("CREATE TABLE perf_summaries (id INTEGER, kind TEXT); CREATE TABLE perf_hitches (summary_id INTEGER, length_ms REAL);"
+                             "INSERT INTO perf_summaries VALUES (1, 'run'), (2, 'run'), (3, 'attempt'); INSERT INTO perf_hitches VALUES (1, 9), (2, 1012.5), (3, 7);")
+            db.close()
+            self.assertEqual(m.rows(mock.Mock(site=mock.Mock(data=root))), [1012.5])
+        self.assertEqual([m.unmatched([960, 1000, 1045], rows) for rows in ([1000], [998, 1003, 1040], [])], [2, 0, 3])
+        self.assertEqual([m.worst(got, 50) for got in ((0, []), (2, [12, 30]), (70, [12]), (70, [12, 80]), None)], [0.0, 30, None, 80, None])
+        r = mock.MagicMock(kept=40.0)
+        r.site.http.return_value = 200, '"duration":'
+        for after, want in (((2, [12, 52]), 52), ((70, [12, 52]), None), ((70, [12, 60]), 60)):   # 55 is the most: a cut list is no pass
+            r.reset_mock()
+            with mock.patch.object(m, "long_run", lambda *a, after=after, **k: (None, {"said": "", "in_run": [], "after": after, "longest": 1.0})), \
+                    mock.patch.object(m, "rows", lambda r: []), contextlib.redirect_stdout(io.StringIO()):
+                m.sent(r)
+            self.assertEqual([c[0][2] for c in r.read.call_args_list if "after the send" in c[0][0]], [want])
+        r = mock.MagicMock()
+        r.shared.return_value = mock.Mock(SPIKES="call x Spikes", SPIKED=r'(?:returned "?|Spikes: )(\d+) frame')
+        for line, want in (("Spikes: 2 frame(s) of 150 ms or more: 980 ms (frame 5), 1010 ms (frame 9: Load)", [980, 1010]), ("Spikes: 0 frame(s) of 10 ms or more", []),
+                           ("Spikes: 70 frame(s) of 10 ms or more: 12 ms (frame 5), 69 more not kept", None), ("", None)):
+            r.said.return_value = line + "\n"
+            self.assertEqual(m.spikes(r), want)
+
+    def test_what_an_open_list_cuts(self):
+        """Round 41, 1m (T-2635): a row of the page is under the list's black whole or not at all."""
+        m, F = P.find_round(41), P.load_file(P.ROUNDS / "pages.py", "pages_for_lists").M.Frame
+        line = lambda kind, x, y, w, h, rgb, text="": "\t".join(map(str, [kind] + [x, y, w, h] * 2 + [0, 0, 1920, 1080, 16, "--l", *rgb, 1, text]))
+        rows = [line("text", 500, 200 + 50 * i, 90, 20, (255, 255, 255), t) for i, t in enumerate(("1920X1080", "WINDOWED", "OFF", "60", "ON"))]
+        frame = lambda *more: F("\n".join(["screen\t1920\t1080\tclip", *rows, *more, ""]))
+        for bottom, want in ((330, (["WINDOWED", "OFF"], [])), (360, (["WINDOWED", "OFF"], ["60"])), (380, (["WINDOWED", "OFF", "60"], []))):
+            self.assertEqual(m.under(frame(), frame(line("fill", 480, 240, 300, bottom - 240, (7.9, 7.9, 7.9))), "1920X1080"), want)
+        self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
+        self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
+
+    def test_a_watchers_own_sky(self):
+        """Round 98: the watcher's own sounds and clock after a night run's replay, neither lost nor left at the run's (95)."""
+        m = P.find_round(98)
+        sky = lambda night, day: {"NightTimeSfx": night, "DayTimeSfx": day}
+        night, day, lost = sky("True", "False"), sky("False", "True"), sky("error", "error")
+        self.assertTrue(m.sounds_right(30, day, night, day))
+        self.assertTrue(m.sounds_right(110, night, night, night))
+        for own, v in ((30, (day, day, day)), (30, (day, night, night)), (30, (lost, lost, lost)), (110, (night, day, night)), (110, (night, night, day))):
+            self.assertFalse(m.sounds_right(own, *v), (own, v))
+        self.assertTrue(m.clock_right(30, "30.4", "32.4"))
+        self.assertTrue(m.clock_right(110, "110.8", "114.7"))
+        for own, v in ((30, ("30.4", "34")), (30, ("30.4", "95.5")), (110, ("110.8", "96")), (110, ("95.8", "99.7"))):
+            self.assertFalse(m.clock_right(own, *v), (own, v))
 
     def test_what_a_page_has_by_design(self):
         """pages.judge drops the entries named as `fine` and no other."""
@@ -467,6 +533,63 @@ class Frames(unittest.TestCase):
         self.assertEqual(self.longest([30] * 40 + [535]), 535, "past the cut")
         self.assertIsNone(self.longest([30] * 40 + [535], logged=False))
         self.assertIsNone(self.longest([30] * 64, lost=3), "some frames were not kept")
+
+
+class OwnSize(unittest.TestCase):
+    """Round 41's own_size: the size picked in the game's RESOLUTION list, the old one picked again (I-1610)."""
+
+    def play(self, was, offers=("1024x768", "1920x1080", "2560x1664"), deaf=False):
+        o = P.load_file(P.ROUNDS / "41_game_options.py", "rounds_41_size")
+        self.at, self.picked = {"row": was, "screen": was}, []
+
+        def pick(r, i, n):
+            self.picked.append(offers[n])
+            self.at["row"] = offers[n]
+            if not deaf:
+                self.at["screen"] = offers[n]
+        o.row, o.value, o.pick = (lambda r, *w: 1), (lambda r, i: self.at["row"]), pick
+        o.items = lambda r, i: {t: n for n, t in enumerate(offers)}
+        r = mock.Mock()
+        r.g.get.side_effect = lambda path, field: self.at["screen"].split("x")[field == "height"]
+        r.stop.side_effect = P.NotRead
+        return r, o.own_size(r, 1920, 1080)
+
+    def test_there_and_back(self):
+        _, back = self.play("2560x1664")
+        self.assertEqual(self.at, {"row": "1920x1080", "screen": "1920x1080"})
+        back()
+        self.assertEqual((self.at["screen"], self.picked), ("2560x1664", ["1920x1080", "2560x1664"]))
+
+    def test_the_games_own_already(self):
+        r, back = self.play("1920x1080")
+        r.window.assert_called_once_with(1920, 1080)
+        back()
+        self.assertEqual(self.picked, [])
+
+    def test_what_stops_it(self):
+        for how in ({"offers": ("1024x768", "2560x1664")}, {"offers": ("1920x1080",)}, {"deaf": True}):
+            with self.assertRaises(P.NotRead):
+                self.play("2560x1664", **how)
+        self.assertEqual(self.picked[-1], "2560x1664", "nothing took: the old one is picked again")
+
+    def test_a_reading_that_fails(self):
+        o, seen = P.load_file(P.ROUNDS / "41_game_options.py", "rounds_41_fails"), []
+        o.row, o.items = (lambda r, *w: 1), (lambda r, i: {"1920x1080": 0, "2560x1664": 1})
+        o.pick = lambda r, i, n: seen.append(n)
+        o.value = mock.Mock(side_effect=["2560x1664", RuntimeError("no answer")])
+        r = mock.Mock()
+        r.g.get.side_effect = lambda path, field: {"width": "2560", "height": "1664"}[field]
+        with self.assertRaises(RuntimeError):
+            o.own_size(r, 1920, 1080)
+        self.assertEqual(seen, [0, 1], "the old size is picked again all the same")
+
+    def test_options_shut_when_the_size_is_refused(self):
+        o = P.load_file(P.ROUNDS / "41_game_options.py", "rounds_41_shut")
+        o.open_options, o.pages, o.shut = mock.Mock(), mock.Mock(return_value=mock.Mock(BIG=(1920, 1080))), mock.Mock()
+        o.own_size = mock.Mock(side_effect=P.NotRead("x"))
+        with self.assertRaises(P.NotRead):
+            o.sliders(mock.Mock())
+        o.shut.assert_called_once()
 
 
 if __name__ == "__main__":

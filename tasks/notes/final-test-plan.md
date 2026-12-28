@@ -6,11 +6,12 @@ Not counted: what is built or released outside that list, above all the gates of
 
 ## How to work through it
 
+- What to play next, in the order of what it closes: [next-tester-sessions.md](next-tester-sessions.md) (2026-12-27).
 - One round = one place or one kind of run, about half an hour of game. A tester takes two or three, writes its handover, and a fresh one goes on. A round that runs long stops after any numbered step.
 - Rounds 1 to 14 first (official runs, timing, saves). In the replay rounds, record the run once and watch it for every step.
 - A task closes only when its step was seen whole in this test, by the tester who saw it, with a shot or a log line. What the older evidence lacks is in `confirmation-sweep.md` section 9; what was seen before is in `confirmation-sweep-table.md`. A step that names a note or "check lines" means those lines word for word; "check lines" are in `bug-hunt-in-game.md`.
 - A fault: file it, leave its task open, go on with the round.
-- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). A task a round shows only in part stays open, and the last lines say what is missing. There so far: 1 (local website and boards by the script), 2, 3, 4 (with T-1355's start state on a rope), 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510), 6, and 8 to 14 (8 only what was still open; 11 to 13 start the game again many times, nothing to do meanwhile).
+- A round with a script is played by it, not by hand: `python scripts/play-round.py N --by <tester>`, then the same with `--alone` (docs/bridge.md *The rounds of the test plan*). A task a round shows only in part stays open, and the last lines say what is missing. There so far: 1 (local website and boards by the script), 2, 3, 4 (with T-1355's start state on a rope), 5 (its steps 3 to 5 and 7; 1, 2 and 6 passed on v0.24.510), 6, 7 (all of it `--alone`, about 25 minutes, the game started four times), and 8 to 14 (8 only what was still open; 11 to 13 start the game again many times, nothing to do meanwhile).
 - Always: Dev build of the version to be released, test config with keys and tokens empty, one backup of the slot, uploads off or to the local site only, no second game while real keys or the mouse are used. "PC ALONE" = the other tester's game is closed. The Runs tab is there with the run file alone (`deploy.ps1 -NoPractice`), Practice and WATCH only with the practice file.
 
 ## The rounds at a glance
@@ -278,7 +279,7 @@ An empty spot file first, then a list with long names; 1920x1080 and 1024x768.
 3. **Timing unticked, restart a timed spot**
    See: it says why no clock runs. Closes T-0821.
 4. **Import a .foseg, click it**
-   See: the editor opens, the view closes. Closes T-0307.
+   Gone: the import page left the tool in 0963e76b4; T-0307 is closed as gone.
 5. **Long names: list, title, EDIT, TIMES at both sizes**
    See: nothing runs over anything, dividers thin. Closes T-0985 T-0988 T-0942 T-0927 T-1049.
 
@@ -738,6 +739,8 @@ A save with drawings and tapes missing, a second with many done.
 ## The site
 
 ### Round 51. The website, on the runs recorded above
+
+Played 27 December on a local copy at v0.24.524: 14 of 17 closed, T-0096 dropped as replaced by the redesign (the coordinator's call, not denis's word); T-1353 and T-0037 are left (next-tester-sessions.md).
 
 Local site with this test's runs, in a browser at 1920 and 390 px wide; closes none of the tasks counted here.
 

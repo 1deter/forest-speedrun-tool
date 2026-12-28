@@ -99,16 +99,22 @@ class SavedWindow:
     """The window size the game saves (Unity's own values, "Screenmanager ..."), kept around a round and written back once
     the game is closed: a game that ends in a step with a size of its own saves that one. The file outlives a round that is
     killed; the next one takes it up. Each install has its file, the values are shared: while a round plays in another
-    install (`plays(name)`), its file holds the size from before both. A file that isn't used is named with its size."""
+    install (`plays(name)`), its file holds the size from before both. A file that isn't used is named with its size.
+    What a round finds is what it puts back, so a size lost before it (a game started by hand or by e2e.py saves its own as
+    it closes, also after the round beside it has ended) would be kept as the right one: a size that is not HOME is said
+    at the start and is a problem at the end. It is never changed to HOME by itself: it may have been chosen."""
     PATH, NAMES, FILE = "Software\\SKS\\TheForest", "Screenmanager ", "forest-window-before-%s.json"
+    HOME = "2560x1664"      # the author's own size on the test PC, in a window: change it here when they do
 
     def __init__(self, closed, say, install, plays=lambda name: False, key=Key, folder=None):
-        self.key, self.want = key, {}
+        self.key, self.want, self.unkept = key, {}, []
         folder = Path(folder or Path.home())
         self.file = folder / (self.FILE % install)
         if not closed:      # an open game keeps its size: each step puts back what it changed
             if self.file.exists():
                 say("a round before this one left the game's saved window size in %s: it goes back when a round starts with the game closed" % self.file)
+            else:
+                say("the game is open, so this round does not keep the game's saved window size: look at it afterwards")
             return
         if key is Key and os.name != "nt":
             return
@@ -138,9 +144,11 @@ class SavedWindow:
             part = self.file.with_suffix(".part")
             part.write_text(json.dumps({n: [t, d.hex()] for n, (t, d) in self.want.items()}), encoding="utf-8")
             os.replace(str(part), str(self.file))
+            if self._lost():
+                say("LOOK  " + self._lost())
         except OSError as e:
-            self.want = {}
-            say("the game's saved window size could not be kept (%s): look at it after the round" % e)
+            self.want, self.unkept = {}, ["the game's saved window size could not be kept (%s): look at it" % e]
+            say(self.unkept[0])
 
     @staticmethod
     def _kept(file):
@@ -156,6 +164,13 @@ class SavedWindow:
         side = {k: next((int.from_bytes(d, "little") for n, (_, d) in values.items() if k in n), None) for k in ("Width", "Height")}
         return "%sx%s" % (side["Width"], side["Height"]) if None not in side.values() else "nothing that can be read"
 
+    def _lost(self):
+        """What to say when the size kept is not the author's, else ""."""
+        full = any("fullscreen" in n.lower() and any(d) for n, (_, d) in self.want.items())
+        found = self._words(self.want) + (" full screen" if full else "")
+        return "" if found == self.HOME else ("the game's saved window size was %s before this round, not the author's %s: it was lost before, and the round puts "
+                                              "back what it found; set the game's resolution by hand" % (found, self.HOME))
+
     def _size(self, k):
         return {n: k.read(n) for n in k.names() if n.startswith(self.NAMES)}
 
@@ -166,7 +181,7 @@ class SavedWindow:
     def back(self, closed):
         """The problems. An open game would save its own size over it as it closes, so then the file waits."""
         if not self.want:
-            return []
+            return self.unkept
         try:
             with self.key(self.PATH) as k:
                 wrong = lambda: [n for n, v in self.want.items() if self._size(k).get(n) != v]
@@ -180,4 +195,4 @@ class SavedWindow:
                 self.file.unlink()
         except OSError as e:
             return ["the game's saved window size (%s) is not back (%s); it is in %s" % (self._words(self.want), e, self.file)]
-        return []
+        return [self._lost()] if self._lost() else []
