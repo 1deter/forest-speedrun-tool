@@ -4121,7 +4121,8 @@ finish counts as a new best.
 - **Birds and geese in replays (T-1258, built from tester-2's reads and
   the IL notes; nothing of it seen in game):** recorded as animals
   (`animal:lb_sparrow`, `animal:gooseGo`) in **8 more slots of their
-  own**, the nearest within 40 m. Their copies come from the bird
+  own** (16 since T-2644: a flock is 11, three stayed out of the replay;
+  still at most 8 taken up in one pass), the nearest within 40 m. Their copies come from the bird
   controller's `birdPrefabs` (else one of its own birds) and a goose
   controller's `goose`, since neither is in a pool. **The two lists and
   those prefab fields are known from IL only** (the tester found its
