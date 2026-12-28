@@ -837,9 +837,13 @@ namespace ForestOverlay.Modules
                 {
                     float cx = bx + c * (subW + HundredLayout.ColGap * k), ly = top;
                     List<HundredLine> lines = blk.Cols[c];
+                    // a group's band under its gap, as the mock and the tab have it (I-1616): the
+                    // space parts it from the group above; a column that starts on a band has none above it
+                    float lead = Mathf.Max(0f, HundredLayout.GroupCost * py - 24f * u);
+                    if (lines.Count > 0 && lines[0].Kind == HundredLineKind.Group) ly -= lead;
                     for (int i = 0; i < lines.Count; i++)
                     {
-                        PeekLine(lines[i], blk, cx, ly, subW, k, u);
+                        PeekLine(lines[i], blk, cx, lines[i].Kind == HundredLineKind.Group ? ly + lead : ly, subW, k, u);
                         ly += lines[i].Cost * py;
                     }
                 }
