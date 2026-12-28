@@ -2,14 +2,14 @@
 
 | Step | State |
 |---|---|
-| 1. Tag v0.24.525 | TODO1 |
+| 1. Tag v0.24.525 | **PASS** |
 | 2. The live site's public categories against the copy from before | **PASS**, equal |
 | 3. T-1353, COMPARE with two real videos | **PASS** in a tab that was hidden and is shown again; the app's own hidden pane is still wrong |
-| 4. Smoke T-2143 | TODO4 |
+| 4. Smoke T-2143 | **PASS** |
 
 ## 1. The tag
 
-At be07f376c (its build, site and bot runs green). TODO1b
+At be07f376c (its build, site and bot runs green). Run 52200732684 green, both DLLs and SHA256SUMS.txt there, sums right, a pre-release; v0.24.441 stays the stable version.
 
 ## 2. The live site, signed out, viewing only: PASS
 
@@ -43,3 +43,23 @@ B: time of the number minus the timer in the picture, 17.98 s after every step. 
 | 3122 / 3122 | another picture | 21 frames older |
 
 Every one is right after one step. Not tried: Chromium with its tab hidden and shown the normal way.
+
+## 4. T-2143: PASS
+
+| Step | State |
+|---|---|
+| `e2e.py --main --smoke --release v0.24.525`, the tag's Dev build, exe start with Steam closed, `alone`, test settings, slot list ANONYMOUS seen before the load | **PASS** 2/2, first try |
+| Update from v0.24.524, denis's own settings, started through Steam (title only) | **PASS**: offered at the first look, real Enter, both files staged |
+| RESTART TO INSTALL, real Enter | **PASS**: a new game started, both files byte-equal to the release's, updater renewed, "up to date (v0.24.525)" |
+| Release files, test settings, exe start with Steam closed, ANONYMOUS, a timed spot with real R and W | **PASS**, 1.174 s |
+| WATCH (F9) to the end, real ESC | **PASS**, back at the result panel (`smoke525-watch.jpg`) |
+| Errors and exceptions in the three logs | **PASS**: 0 (only the known `SteamAPI_Init() failed` warning of a start with Steam closed) |
+
+- The restarted game waited at its launcher window until Play! was pressed, as every start here does.
+- What `e2e.py --release` wrote on the released tasks was taken out again. A fresh worktree needs `.forest-root` with `slot=5`, and `bin/cli` of the bridge built (`e2e.ensure_cli()`) before the helper scripts can start the game.
+
+## The PC afterwards
+
+v0.24.525's released files and updater; denis's config, spots and saves byte-equal to the start; `runner.txt` lists the live site's line only; saved window size 2560x1664, not full screen, V-SYNC off (read through WMI
+after the last game closed), BorderlessWindowed as in denis's own config; game closed, Steam runs, my locks free, built-in browser closed. My copy of the config is deleted. Nothing was sent to speedrun.com or the live site.
+Helper scripts and logs: `C:\ForestCopies\t94`.
