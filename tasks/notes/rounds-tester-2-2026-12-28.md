@@ -45,3 +45,12 @@ Dev build of 6e2e1dcb0 (calls itself v0.24.523), game copy 2, slot 5.
 - **46, `--alone`: right**, freecam's and noclip's keys do nothing with Views off. T-1250 confirmed.
 - Two copies of the test slot, `Slot5.e2e-backup`, made at 01:24:12 while another tester had the PC, lay beside slot 5 in both save folders (`0` and the Steam account's) and stopped two rounds of mine. Both were the same as their slot, file for file, and no test was running: moved away, the slots untouched. What left them is not known.
 - **50, `--only 1 3` and `--alone`: right**, 16 pass, the pictures looked at: 243 fps in play, 299 with the book open. T-1004 and T-0910 confirmed. One finding of the held list, I-1616: the space is under each group's band, not over it as in the mock (the note of 27 December, "as in its mock", did not see it). T-0517 stays open for its hand line, the pointer in the bag and the book.
+- **7, `--alone --only 1 2`, once more, with the summary on: 11 pass, 2 FAIL.** It decides:
+  - `1b`: 45 ms, right this time (46, 55 and 45 in three plays: close under or over the limit of 50).
+  - `2e` right: 22 hitches in the log's summary, 22 rows on the site.
+  - `2d`: 132 ms, limit 60. The log's Perf line has it as one memory collection of 132 ms, the heap at 422 of 424.5 MB before it; the finish's own frame was 40 ms. The play before had 22 ms. Whether the send brought the collection nearer is not known.
+  - `2f`: 0 frames of 150 ms, so its limit (`FREEZE`) is too high for 1920x1080: the longest pictures' frames were 131 to 136 ms and have their rows on the site. The limit is not changed: for whoever has the round next.
+  - Step 1: both bombs by the key. **Step 2: both only by the game's own call, so `2a` does not count this time** (it does in the first play).
+  - Open as before: T-1234 T-1424 T-1230 T-0953 T-1231 T-1292 T-1232 T-1710.
+- This play's run is kept: rounds-tester-2-2026-12-28/e2e-r7-sent.run.fpk. No name, address or token was in it; its runner id is made zeros, nothing else changed.
+- **47, `--only t i 1 2` and `--alone`: right**, 43 pass, the pictures looked at. Not read: `ib`, the item list is there already in a second start (T-1404 stays open for it). Confirmed: T-0743 T-1618 T-0805 T-0818 T-0877. I-1617: the foot of Values says DONE.
