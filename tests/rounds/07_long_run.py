@@ -98,8 +98,11 @@ def long_run(r, sid, sent=False):
         over(r, FREEZE)
         spikes(r)
 
-    def on(r, out):
-        fights.angry(r)
+    def on(r, out):   # who came is counted here too: after a load the called ones need some seconds to stand there
+        lines = r.shared("05_clock_start").angry(g)
+        if lines:
+            got["fought"] = True
+            g.run(*lines, errors_ok=True)
 
     def end(r, out):
         got["in_run"] = spikes(r)
@@ -118,7 +121,8 @@ def long_run(r, sid, sent=False):
     got["longest"] = worst(got["after"], HITCH)
     got["said"] = r.said(got["mark"])
     r.cheats(NoEnemies=True)
-    if not any(v > 0 for v in out.get("came", {}).values()):
+    g.run("tp 250.00 77.84 -693.00 270", "wait 1")   # away from them: between two steps he can be hurt, and was killed there
+    if not got.get("fought") and not any(v > 0 for v in out.get("came", {}).values()):
         r.stop("no enemy came when called, so this was no run with a fight")
     thrown = out.get("thrown", {})
     r.read("%s: timed bombs he owned before and after each throw" % sid, "one less, twice", list(thrown.values()),
@@ -229,10 +233,15 @@ def replayed(r, out, how):
     s.over(r, r.watched)
 
 
+def picked(r, sid):
+    """The spot armed by RESTART: `select` alone reads no attempts, the last armed spot's stay loaded."""
+    r.g.run("tab close", "select " + sid, "restart " + sid, "wait 1", timeout=300)
+
+
 def listed(r, sid):
     """The spot picked: its attempts, and the ms its files took to read."""
     mark = r.mark()
-    r.g.run("tab close", "select " + sid, "wait 1")
+    picked(r, sid)
     m = re.findall(r"Loaded (\d+) attempt\(s\) for %s\b[^\r\n]*files read in (\d+) ms" % re.escape(sid), r.said(mark))
     return [int(v) for v in m[-1]] if m else None
 
@@ -266,7 +275,7 @@ def again(r):
     out = s.known(r, SENT) or long_run(r, SENT)[0]
     v.run_of(r, GONE)
     v.run_of(r, LAST)
-    g.run("select " + SENT, "wait 1")
+    picked(r, SENT)
     path = lambda module, field: '"@%s::%s.%s"' % (e2e.PLUGIN, g.mod(module), field)
     g.run("call %s %s.SetPinned %s %s true" % (e2e.PLUGIN, g.mod("practicerun"), path("practice", "_selected"), path("runtimer", "Attempts[0]")))
     g.run("select " + GONE, "wait 1", "call %s %s" % (x.practice(r, "ClearTimesNow"), path("practice", "_selected")), "wait 0.5")
@@ -282,7 +291,7 @@ def again(r):
     v.calm(r)
     r.read("a run finished just before the game was closed: its spot's files", str(n + 1), len(x.runs(LAST)), lambda c: c == n + 1)
     gone = listed(r, GONE)
-    r.read("the new start: attempts of the cleared spot", "0", gone[0] if gone else g.get(e2e.PLUGIN, g.mod("runtimer") + ".Attempts.Count"), lambda c: str(c) == "0")
+    r.read("the new start: attempts of the cleared spot", "0", gone[0] if gone else None, lambda c: str(c) == "0")
     r.read("the long run's spot picked: attempts loaded, files read in, ms", "1, under 1000", listed(r, SENT), lambda c: c[0] == 1 and c[1] < 1000)
     pins = x.runs_folder(SENT) / "pinned.txt"
     names = [p.name for p in x.runs(SENT)]
@@ -343,8 +352,8 @@ def copy(r):
     whole, kept = both["whole"], both["kept"]
     left = whole[len(kept):].decode("utf-8", "replace").splitlines()
     print("lines of the log that its copy has not:\n" + "\n".join(left[:40]))
-    r.read("the kept copy after the game was closed: is it the log from its first byte, lines missing at the end", "True, 20 at the most", [bool(kept) and whole.startswith(kept), len(left)],
-           lambda v: v[0] is True and v[1] <= 20)
+    r.read("the kept copy after the game was closed: is it the log from its first byte, lines missing at the end", "True, 40 at the most", [bool(kept) and whole.startswith(kept), len(left)],
+           lambda v: v[0] is True and v[1] <= 40)   # it says some 30 lines as it quits
     if left:
         r.by_hand("the lines the copy has not are in this play's own output: all of them must be what the game says as it quits")
 
