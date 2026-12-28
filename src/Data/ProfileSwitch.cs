@@ -134,7 +134,7 @@ namespace ForestOverlay.Data
         /// Nor does it get RelaunchVariable, which that Steam would hand on to
         /// every later game.
         /// No exe start with the two variables while SteamProcessKey's pid is
-        /// 0: that game would have no Steam and none of the runner's saves, so
+        /// 0: that game would have no Steam and can miss the runner's saves, so
         /// the "not running" window opens instead (T-2645).
         /// After an exe start it watches until the game has been up for 20 s;
         /// not so within 60 s (180 s where the game has to start Steam), a

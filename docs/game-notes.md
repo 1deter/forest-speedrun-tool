@@ -8572,8 +8572,8 @@ Why the tool switch's relaunch first came back without ForestOverlay
 - **A Steam started from inside the Claude desktop app's shell** (test
   sessions on the PC, notes of 2026-12-24, parts 1cq and 1dh) writes its
   registry values to that app's private copy: everything outside, the game
-  and the restart script too, reads `ActiveProcess` `pid` 0 and no `Running`
-  1. So the script asks a Steam that refuses, and a game it starts has no
+  and the restart script too, reads `ActiveProcess` `pid` 0 (seen), and by
+  inference no `Running` 1. So the script asks a Steam that refuses, and a game it starts has no
   Steam. That fits v0.24.527's smoke (2 of 2; how that session started
   Steam is not in its notes, so not proved). With a Steam started
   outside the app the restart came back with Steam each time it was looked

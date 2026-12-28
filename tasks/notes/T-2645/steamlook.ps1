@@ -36,7 +36,7 @@ $lines = @(Get-Content (Join-Path $steam 'logs\gameprocess_log.txt') -Tail 2000 
 if (-not $lines) { '  no line found' }
 foreach ($l in $lines) {
     $state = ''
-    if ($l -match 'PID (\d+)') {
+    if ($l -cmatch '\bPID (\d+)') {
         $q = Get-Process -Id $Matches[1]
         $state = if ($q) { "   [runs now as $($q.ProcessName)]" } else { '   [gone]' }
     }

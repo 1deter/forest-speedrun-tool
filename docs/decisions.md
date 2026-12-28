@@ -1070,7 +1070,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
     running 10 s after the ask; the game then quits. Since T-1750 it does
     not ask a Steam that still marks the closed game running after those
     15 s, starts nothing beside an old game still there after 60 s, and a
-    start that fails says what to do (game-notes.md, same
+    start that fails says what to do; no exe start either while the game
+    could not reach Steam (`ActiveProcess` `pid` 0), the same window opens
+    (T-2645) (game-notes.md, same
     section; the thread's choices, no `steam_appid.txt` is ever written).
 - **Community packs are sunset (author, 2026-12-08):** the repo-curated
   `community/*.foseg` packs and their download go; runners' uploaded
