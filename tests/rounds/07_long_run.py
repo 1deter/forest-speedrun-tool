@@ -20,7 +20,7 @@ TIMER = "static:ForestOverlay.Game.FrameTimer"
 TRACKER = "static:ForestOverlay.Game.AllocationTracker"
 HITCH = 50          # ms: a frame a player sees (docs/log-lines.md, the Perf line's own limit)
 MORE = 15           # ms the send may add to the longest frame after a finish: what two equal finishes differ by
-FREEZE = 100        # ms: a picture taken in the run freezes it for 130 and more at 1920x1080; twice what the Perf line calls a hitch, so each has a row
+FREEZE = 100        # ms: a picture taken in the run freezes it for 130 and more at 1920x1080; it has a row on the site while the run's usual frame is under 40 ms (2.5 times the median)
 MOMENTS = ("fight-1", "bomb-1", "bag", "fight-2", "bomb-2", "fight-3")
 
 
@@ -140,7 +140,7 @@ def long_run(r, sid, sent=False):
 
 def finish(r, got, tracker):
     """What a finish says of itself, and what it leaves."""
-    r.read("the longest frame from the finish to 4 s after it, ms", "under %d" % HITCH, got["longest"], lambda v: v < HITCH)
+    r.read("the longest frame from the finish to 4 s after it, ms (the memory cleaned up by the script a second before it)", "under %d" % HITCH, got["longest"], lambda v: v < HITCH)
     r.read("the run's files right after its finish, no menu opened", "one, .run.fpk", got["files"], lambda v: len(v) == 1 and v[0].endswith(".run.fpk"))
     said = got["said"]
     # The first steps of a spot may end an older run with a line of its own: the long one's is looked for by its length.
@@ -220,7 +220,7 @@ def sent(r):
     if before is None:
         r.by_hand("step 1 measured no finish in this play, so the send's frames have nothing to stand beside: play 1 and 2 together")
     else:
-        r.read("the longest frame from the finish to 4 s after the send, ms; without a send it was %.0f" % before, "%.0f at the most" % (before + MORE), worst(got["after"], before + MORE + 1), lambda v: v <= before + MORE)
+        r.read("the longest frame from the finish to 4 s after the send, ms; without a send it was %.0f; the memory cleaned up before both" % before, "%.0f at the most" % (before + MORE), worst(got["after"], before + MORE + 1), lambda v: v <= before + MORE)
     m = re.findall(r"Upload: performance summary of '[^']*': (\d+) hitch", said)   # the last one is the long run's
     kept, long_ones = rows(r), got["in_run"]
     print("hitches: the log's summary %s, the site's rows %s, frames of the run over %d ms %s" % (m, kept, FREEZE, long_ones))
@@ -279,10 +279,14 @@ def paused(r, sid, what, many=1):
 
 
 def seen(r, sid, what):
-    """WATCH of the spot's best run comes on and is left."""
-    v = lib(r)
+    """WATCH of the spot's best run plays: its clock goes on by itself, the rest is the picture's (in these runs he stands still for seconds)."""
+    s, v = side(r), lib(r)
     v.watch(r, sid)
-    r.read("WATCH of " + what, "True", v.on(r), lambda c: c is True)
+    r.g.run("wait 1")
+    a = r.g.run("get %s._clock.T" % s.runner(r), "wait 3", "get %s._clock.T" % s.runner(r))
+    t = [s.number(a[i]) for i in (0, 2)]
+    r.read("WATCH of %s: seconds its clock went on in 3 s" % what, "2 to 4", round(t[1] - t[0], 1) if None not in t else None, lambda c: 2 <= c <= 4)
+    r.look("WATCH of %s: he stands in the world with what he holds, the bar and the splits are there" % what, r.shot("watch-" + sid))
     v.leave(r)
 
 
