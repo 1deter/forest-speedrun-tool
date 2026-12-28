@@ -260,7 +260,14 @@ class Dry(unittest.TestCase):
                         mock.patch.object(P.subprocess, "run", lambda *a, **k: mock.Mock(returncode=0, stdout="me", stderr="") if a[0][0] in ("whoami", "icacls") else real_run(*a, **k)):
                     step = getattr(P.find_round(number), fn.__name__)   # read again: its paths are of this folder
                     step.__globals__.update(time=clock, os=NoWindows())
-                    r.shared("files").__dict__.update(time=clock, os=NoWindows(), open=lambda path, how: io.BytesIO(Path(path).read_bytes()))   # an open file can't be renamed there
+                    fresh = r.shared   # it loads the file again at each call, so each copy is mended, not the first alone
+
+                    def shared(name):
+                        got = fresh(name)
+                        if name == "files":   # an open file can't be renamed or written on Windows
+                            got.__dict__.update(time=clock, os=NoWindows(), open=lambda path, how: io.BytesIO(Path(path).read_bytes()))
+                        return got
+                    r.shared = shared
                     try:
                         step(r)
                     except E.Fail as e:
