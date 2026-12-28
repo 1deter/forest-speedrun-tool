@@ -44,3 +44,4 @@ Dev build of 6e2e1dcb0 (calls itself v0.24.523), game copy 2, slot 5.
 - **46, steps 1 1b: right**, 25 pass, the 10 pictures looked at.
 - **46, `--alone`: right**, freecam's and noclip's keys do nothing with Views off. T-1250 confirmed.
 - Two copies of the test slot, `Slot5.e2e-backup`, made at 01:24:12 while another tester had the PC, lay beside slot 5 in both save folders (`0` and the Steam account's) and stopped two rounds of mine. Both were the same as their slot, file for file, and no test was running: moved away, the slots untouched. What left them is not known.
+- **50, `--only 1 3` and `--alone`: right**, 16 pass, the pictures looked at: 243 fps in play, 299 with the book open. T-1004 and T-0910 confirmed. One finding of the held list, I-1616: the space is under each group's band, not over it as in the mock (the note of 27 December, "as in its mock", did not see it). T-0517 stays open for its hand line, the pointer in the bag and the book.
