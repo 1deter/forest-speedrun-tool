@@ -260,7 +260,14 @@ class Dry(unittest.TestCase):
                         mock.patch.object(P.subprocess, "run", lambda *a, **k: mock.Mock(returncode=0, stdout="me", stderr="") if a[0][0] in ("whoami", "icacls") else real_run(*a, **k)):
                     step = getattr(P.find_round(number), fn.__name__)   # read again: its paths are of this folder
                     step.__globals__.update(time=clock, os=NoWindows())
-                    r.shared("files").__dict__.update(time=clock, os=NoWindows(), open=lambda path, how: io.BytesIO(Path(path).read_bytes()))   # an open file can't be renamed there
+                    fresh = r.shared   # it loads the file again at each call, so each copy is mended, not the first alone
+
+                    def shared(name):
+                        got = fresh(name)
+                        if name == "files":   # an open file can't be renamed or written on Windows
+                            got.__dict__.update(time=clock, os=NoWindows(), open=lambda path, how: io.BytesIO(Path(path).read_bytes()))
+                        return got
+                    r.shared = shared
                     try:
                         step(r)
                     except E.Fail as e:
@@ -348,6 +355,28 @@ class Dry(unittest.TestCase):
                            ("Spikes: 70 frame(s) of 10 ms or more: 12 ms (frame 5), 69 more not kept", None), ("", None)):
             r.said.return_value = line + "\n"
             self.assertEqual(m.spikes(r), want)
+
+    def test_a_bomb_is_thrown_once_and_its_way_named(self):
+        """Rounds 7 and 29: a try the key missed is made again elsewhere; a late count throws no second bomb."""
+        m = P.find_round(29)
+        for owned, how, places in (([5, 4], "the key, try 1", 1), ([5, 5, 4], "the key, try 1", 1), ([5, 5, 5, 4], "the key, try 2", 2),
+                                   ([5] + [5, 5] * 3 + [4], "the game's own call", 4), ([5] * 9, None, 5)):
+            r, out = mock.MagicMock(), {}
+            r.shared.return_value.many.side_effect = owned
+            with contextlib.redirect_stdout(io.StringIO()):
+                m.throw_bomb(r, out, "bomb", ((650, 96, -664), (650, 96, -724)))
+            self.assertEqual((out["thrown"]["bomb"], out.get("how", {}).get("bomb")), ([5, owned[-1]], how))
+            self.assertEqual(len([a for c in r.g.run.call_args_list for a in c[0] if str(a).startswith("tp ")]), places)
+
+    def test_a_known_warning_is_named_not_judged(self):
+        s, r = P.load_file(P.ROUNDS / "side_by_side.py", "side_for_warnings"), mock.MagicMock()
+        bird, other = ("[Warning:Forest] Replay props: '%s_RAGDOLL' had 5 part(s) in the run and its copy has 17: shown as the prefab is" % n for n in ("crow", "deer"))
+        for lines, want in (([bird], ["on"]), ([bird, other], ["on", other[17:157]]), ([], ["on"])):
+            r.said.return_value = "\n".join(["Replay camera: on"] + lines)
+            with contextlib.redirect_stdout(io.StringIO()):
+                s.warned(r, 0, P.find_round(7).BIRDS)
+            self.assertEqual(r.read.call_args[0][2], want)
+            self.assertEqual("but for 1 of I-1615" in r.read.call_args[0][0], bird in lines)
 
     def test_what_an_open_list_cuts(self):
         """Round 41, 1m (T-2635): a row of the page is under the list's black whole or not at all."""

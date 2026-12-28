@@ -1062,8 +1062,9 @@ namespace ForestOverlay.Game
                     if (t.IsValueType) return t.Name + " cannot be null";
                     return null;
                 }
-                if (t == typeof(string) || t == typeof(object)) { value = text; return null; }
+                if (t == typeof(string)) { value = text; return null; }
                 if (text.StartsWith("@", StringComparison.Ordinal)) return FromPath(text.Substring(1), t, out value);
+                if (t == typeof(object)) { value = text; return null; }
                 if (t == typeof(bool))
                 {
                     bool b;

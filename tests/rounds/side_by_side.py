@@ -109,11 +109,12 @@ def trace(r, film, name, lines, times=8, gap=0.12):
     film["traces"][name] = out
 
 
-def film(r, sid, acts, state=None, day=30, more=(), at=None, armed=None):
+def film(r, sid, acts, state=None, day=30, more=(), at=None, armed=None, walk=None):
     """A run of its own spot, made once a play. `acts`: (seconds of the run, what to do, the moment's name or None); what
     to do = bridge lines, or a function of (r, film). `state`: make_state's own words, None for a spot with no start
     state; `day`: the time of day it starts at; `more`: values read at each moment; `at`: where, else the rounds' flat place;
-    `armed(r, film)`: done in the wait for the first move."""
+    `armed(r, film)`: done in the wait for the first move; `walk(r, film)`: he walks into the end instead of being put there,
+    and this is done just before (out["walked"]: whether he came there on foot)."""
     x, g = lib(r), r.g
     f = x.first(r)
     if known(r, sid) and x.files(r).runs(sid) and x.files(r).in_list(r, sid):
@@ -146,7 +147,13 @@ def film(r, sid, acts, state=None, day=30, more=(), at=None, armed=None):
             g.run(*do, timeout=120)
         if name:
             moment(r, out, name, more)
-    g.run("release all", "wait 0.5", "tp %.2f %.2f %.2f 270" % (f.END, f.Y, f.Z), "wait 0.3")
+    if walk:
+        g.run("release all", "wait 0.5", "tp %.2f %.2f %.2f 270" % (f.END + 5, f.Y, f.Z), "wait 1.5")
+        walk(r, out)
+        g.run("axis Vertical 1 2.5", "wait 3")
+        out["walked"] = bool(f.card(g))
+    if not out.get("walked"):
+        g.run("release all", "wait 0.5", "tp %.2f %.2f %.2f 270" % (f.END, f.Y, f.Z), "wait 0.3")
     r.until("the finish of " + sid, lambda: f.card(g), 15)
     r.until("the run of %s on disk" % sid, lambda: len(x.files(r).runs(sid)) > had, 20)
     g.run("call %s %s.CloseResults" % (e2e.PLUGIN, g.mod("runresults")), "tab close")
@@ -239,17 +246,22 @@ def eyes(r, out, limit=0.08):
     r.read("the replay's camera from the run's at %s, metres" % ", ".join(names), "%.2f at the most" % limit, far, lambda v: v != [] and max(v) <= limit)
 
 
-def warned(r, mark):
-    """The overlay's own warnings since the mark."""
+def warned(r, mark, known=None):
+    """The overlay's own warnings since the mark. `known`: (a pattern, the id it is filed under) of one that is no news here:
+    it is printed and named, not judged."""
     said = r.said(mark)
     own = [l.split("]", 1)[-1].strip()[:140] for l in said.splitlines() if "[Warning" in l and ("Replay" in l or "Arms replica" in l or "Held things" in l or "Weapon upgrades" in l)]
-    r.read("warnings of the replay in the log", "a start line and no warning", ["on" if "Replay camera: on" in said else "no start line"] + own[:3], lambda v: v == ["on"])
+    old = [l for l in own if known and re.search(known[0], l)]
+    own = [l for l in own if l not in old]
+    for l in old:
+        print("known, %s: %s" % (known[1], l))
+    r.read("warnings of the replay in the log" + (", but for %d of %s" % (len(old), known[1]) if old else ""), "a start line and no warning", ["on" if "Replay camera: on" in said else "no start line"] + own[:3], lambda v: v == ["on"])
 
 
-def over(r, mark):
+def over(r, mark, known=None):
     """Out of the replay; what the log warned of."""
     lib(r).leave(r)
-    warned(r, mark)
+    warned(r, mark, known)
 
 
 def stutter(text):
