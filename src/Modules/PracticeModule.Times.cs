@@ -209,7 +209,7 @@ namespace ForestOverlay.Modules
             float ruleY = y0 + RuleDown;
             MenuRows.Fill(new Rect(x, ruleY, w, MenuRows.Px), MenuRows.Line);
             MenuRows.Fill(new Rect(ex - FrameGap * 0.5f, ruleY + MenuRows.Px, MenuRows.Px, Mathf.Max(0f, right.yMax - ruleY - MenuRows.Px)), MenuRows.Line);
-            DrawViewWords(x, y0 + PageDown, times);
+            DrawViewWords(x, y0 + PageDown, times, ex - FrameGap);
             float ty = y0 + TablesDown;
             Rect left = new Rect(x, ty, fw, Mathf.Max(0f, right.yMax - ty)), rcol = new Rect(ex, ty, fw, left.height);
             if (edit)
@@ -236,8 +236,9 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent TimesHintUntimed = new GUIContent("Not timed - tick TIMED on EDIT"), TimesHintOff = new GUIContent("Timing is off - Settings > GENERAL");
 
         /// TIMES / EDIT: the picked one white, underlined in yellow; TIMES greyed out for a spot with no times to show.
-        private void DrawViewWords(float x, float y, bool timesOn)
+        private void DrawViewWords(float x, float y, bool timesOn, float toX)
         {
+            Rect deadR = new Rect();
             for (int i = 0; i < ViewWords.Length; i++)
             {
                 bool dead = i == 0 && !timesOn;
@@ -245,10 +246,12 @@ namespace ForestOverlay.Modules
                 bool clicked;
                 float wx = x;
                 x = DrawPageWord(x, y, ViewWords[i], aw, (int)_view == i, dead, out clicked);
-                // the dead word says why on hover (T-0925): no sentence on the page
-                if (dead) UiKit.Hint(new Rect(wx, y, aw, PageH), Host.FeatureShown(ForestOverlay.Data.Feature.Timing) ? TimesHintUntimed : TimesHintOff);
+                if (dead) deadR = new Rect(wx, y, aw, PageH);
                 if (clicked && (int)_view != i) { _view = (SpotView)i; _pick = null; _pickAt = DateTime.MinValue; }
             }
+            // the dead word says why on hover (T-0925): no sentence on the page; the tip on the words' own line,
+            // after EDIT, not over the Name row under it (I-1613)
+            if (deadR.width > 0f) UiKit.HintBeside(deadR, Host.FeatureShown(ForestOverlay.Data.Feature.Timing) ? TimesHintUntimed : TimesHintOff, x, toX);
         }
 
         private void DrawKeptWords(float x, float y)
