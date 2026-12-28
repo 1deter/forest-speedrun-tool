@@ -1,0 +1,50 @@
+load A                 at its place: 1 [('BoozeSmir(Clone)001', (152.58, -122.23, -147.43))] | all near 5 | held 1
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-A1' in place: done in 160 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+E                      at its place: 0 [] | all near 1 | held 2
+   -> ok
+capture B None
+load A                 at its place: 1 [('BoozeSmir(Clone)001', (152.58, -122.23, -147.43))] | all near 5 | held 1
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-A1' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+load B                 at its place: 0 [] | all near 1 | held 2
+      LOG [Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken again (an earlier restore had put them back; gone at this capture).
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-B1' in place: done in 161 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+load B again           at its place: 0 [] | all near 1 | held 2
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-B1' in place: done in 161 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+load A                 at its place: 1 [('BoozeSmir(Clone)001', (152.58, -122.23, -147.43))] | all near 5 | held 1
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-A1' in place: done in 161 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+E by hand              at its place: 0 [] | all near 1 | held 2
+   -> ok
+load B after hand      at its place: 0 [] | all near 1 | held 2
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-B1' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+load A                 at its place: 1 [('BoozeSmir(Clone)001', (152.58, -122.23, -147.43))] | all near 5 | held 1
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-A1' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+capture D None
+load B                 at its place: 0 [] | all near 1 | held 2
+      LOG [Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken again (an earlier restore had put them back; gone at this capture).
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-B1' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+load D                 at its place: 1 [('BoozeSmir(Clone)001', (152.58, -122.23, -147.43))] | all near 2 | held 1
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-D1' in place: done in 160 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+load A last            at its place: 1 [('BoozeSmir(Clone)001', (152.58, -122.23, -147.43))] | all near 5 | held 1
+      LOG [Info   :ForestOverlay] PickupKeeper: 22 stick(s) of cut saplings and the like lie for a minute again, 0 of them put back after the game had cleared them away, 0 not at this capture stay away.
+      LOG [Info   :ForestOverlay] Savestate restore 'e2e-t93-A1' in place: done in 163 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups p
+   -> ok
+WRONG: none
+stay away / errors: none
