@@ -2649,11 +2649,14 @@ parser knows.
 **The limits a live run sets.**
 - **Frame cost:** at most 0.05 ms a frame on average with 16 actors, no
   frame above 0.3 ms from it, and no allocation on a frame where nobody
-  appears. Beside a flock of geese (T-2644) 0.1 ms on average and no frame
-  above 0.5 ms: what the coordinator allows the whole recorder (2026-12). The player's 6 layers and 35 floats cost 2.4 us a read
+  appears. The player's 6 layers and 35 floats cost 2.4 us a read
   (game-notes *A copy of the player's body*), so 16 actors should be near
   0.04 ms; that is an estimate. Membership is a distance pass over one
-  list 5 times a second.
+  list 5 times a second. Beside a flock of geese (T-2644) 0.1 ms on average
+  and no frame above 0.5 ms: the project thread's own choice (2026-12-28),
+  the author's or the coordinator's to overturn. The reason: 0.035 ms was
+  read with 6 followed, so about 0.006 ms an actor, and up to 8 more birds
+  and geese are followed now.
 - **File size:** a run file is 300-380 KB a minute today and a bundle is
   capped at 16 MB. Estimate per moving actor: about 40 KB a minute
   (position 16, yaw 4, layers 4, floats 18 if a cannibal has about 10); a
@@ -4122,7 +4125,7 @@ finish counts as a new best.
 - **Birds and geese in replays (T-1258, built from tester-2's reads and
   the IL notes; nothing of it seen in game):** recorded as animals
   (`animal:lb_sparrow`, `animal:gooseGo`) in **8 more slots of their
-  own** (16 since T-2644: a flock is 11, three stayed out of the replay;
+  own** (16 since T-2644: 11 geese were counted at one lake;
   still at most 8 taken up in one pass), the nearest within 40 m. Their copies come from the bird
   controller's `birdPrefabs` (else one of its own birds) and a goose
   controller's `goose`, since neither is in a pool. **The two lists and
