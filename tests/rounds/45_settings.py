@@ -100,7 +100,7 @@ def wheel_list(r):
     row = lambda: int(get(r, CONTROLS, "_pickFirst"))
     last = int(get(r, CONTROLS, "_shown.Count")) - 8     # ListRows
     r.g.run("set %s 0" % path(r, CONTROLS, "_pickFirst"), "wait 0.4")
-    bars = [x.ink for x in pages(r).take(r, "remaps-bar").rows if x.kind == "fill" and 5 <= x.ink[2] <= 11 and x.ink[3] >= 20 and x.ink[0] > rows[0][0] and x.ink[1] > 1080 * 0.3]
+    bars = [x.ink for x in pages(r).take(r, "remaps-bar").rows if x.kind == "fill" and 5 <= x.ink[2] <= 11 and x.ink[3] >= 20 and x.ink[0] > 300]
     if len(bars) < 2:
         return r.stop("the list's track and bar were not found on the page: %s" % bars)
     track, bar = max(bars, key=lambda b: b[3]), min(bars, key=lambda b: b[3])

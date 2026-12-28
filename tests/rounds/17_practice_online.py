@@ -387,6 +387,15 @@ def by_mouse(r):
         r.real("click", 0.2, round(x + w / 2), round(y + h / 2))
         r.g.run("wait 0.5")
 
+    if not p.files(r).in_list(r, BARE):
+        e2e.segments(r.context(), f.spot(BARE, f.X, f.ground(r.g, f.X, f.Z) + 0.1, f.Z))
+    p.show(r, BARE, p.EDIT)
+    click(p.frame(r, "on-site"), "On the site")
+    shown = p.frame(r, "on-site-ticked")
+    r.read("On the site clicked for a spot with no run: the line under it; the spot on the website", "Nothing to send yet: finish a timed run first., no",
+           [m.says(shown, "Nothing to send yet: finish a timed run first."), where(r, BARE) is not None], lambda v: v == [[], False])
+    r.look("EDIT of a spot with no run: On the site has no tick, the line says why", r.shot("on-site-ticked"))
+
     online(r)
     r.undo('set %s ""' % p.files(r).practice(r, "_filter"))
     click(p.frame(r, "find"), "Find")
@@ -398,15 +407,6 @@ def by_mouse(r):
            [p.field(r, "_filter").strip('"'), m.says(shown, "No spot matches."), [n for n in NAMES.values() if rows_of(shown, n)]], lambda v: v[0].lower() == "xzq" and v[1:] == [[], []])
     r.look("ONLINE with a word no spot has: 'No spot matches.' where the rows were", r.shot("find-nothing"))
     r.g.run('set %s ""' % p.files(r).practice(r, "_filter"), "tab close", "wait 0.3")
-
-    if not p.files(r).in_list(r, BARE):
-        e2e.segments(r.context(), f.spot(BARE, f.X, f.ground(r.g, f.X, f.Z) + 0.1, f.Z))
-    p.show(r, BARE, p.EDIT)
-    click(p.frame(r, "on-site"), "On the site")
-    shown = p.frame(r, "on-site-ticked")
-    r.read("On the site clicked for a spot with no run: the line under it; the spot on the website", "Nothing to send yet: finish a timed run first., no",
-           [m.says(shown, "Nothing to send yet: finish a timed run first."), where(r, BARE) is not None], lambda v: v == [[], False])
-    r.look("EDIT of a spot with no run: On the site has no tick, the line says why", r.shot("on-site-ticked"))
 
 
 LEFT = {"T-1101": "the refusal's font on the HUD profile page (round 47), a long split name on TIMES at 1024x768, Compare to and WATCH during a run"}
