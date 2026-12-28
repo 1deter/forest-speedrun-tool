@@ -70,8 +70,8 @@ namespace ForestOverlay.Game
         public const int MaxWater = 8;
         private const int FirstWater = FirstAnimal + MaxAnimals;
         /// Birds and geese (T-1258), their own slots too: up to 16 birds
-        /// and flocks of 11 geese exist. 8 slots left three of a flock out
-        /// of the replay (T-2644).
+        /// and 11 geese (counted at one lake) exist. 8 slots left three of
+        /// those out of the replay (T-2644).
         public const int MaxAir = 16;
         /// Not more of them taken up in one pass than before: taking one up
         /// is the dear part.

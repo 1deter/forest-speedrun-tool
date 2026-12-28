@@ -2649,7 +2649,8 @@ parser knows.
 **The limits a live run sets.**
 - **Frame cost:** at most 0.05 ms a frame on average with 16 actors, no
   frame above 0.3 ms from it, and no allocation on a frame where nobody
-  appears. The player's 6 layers and 35 floats cost 2.4 us a read
+  appears. Beside a flock of geese (T-2644) 0.1 ms on average and no frame
+  above 0.5 ms: what the coordinator allows the whole recorder (2026-12). The player's 6 layers and 35 floats cost 2.4 us a read
   (game-notes *A copy of the player's body*), so 16 actors should be near
   0.04 ms; that is an estimate. Membership is a distance pass over one
   list 5 times a second.

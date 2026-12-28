@@ -62,7 +62,7 @@ def file_of(r, x, sid):
 def dead(r):
     """A crow and a sparrow, waked when they are off, killed beside a wall that has just broken. Whether the game's own way
     leads their bodies to the things' recorder is only printed (what a body holds). Then that recorder is told of each body
-    by hand, as a break would: it must leave them alone, and take a dropped stick."""
+    by hand, as a break would: it must leave them alone, and still keep a dropped stick."""
     b, s, x, g = r.shared("buildings"), r.shared("side_by_side"), r.shared("replays"), r.g
     b.clean(r)
 
@@ -119,8 +119,9 @@ def dead(r):
     sid = "e2e-r97-dead"
     out = s.film(r, sid, [(1.5, kill, None), (0, stick, None), (0, ("wait 0.5",), "end")], state={"hands": True, "prepare": ready})
     birds = out.get("birds") or []
-    r.read("a crow and a sparrow were there to be killed, and the wall broke", "crow, sparrow, True", birds + [out.get("broke")], lambda v: v == ["crow", "sparrow", True])
     told_ = {k: tuple(v) for k, v in (out.get("told") or {}).items()}
+    dead_ = [b for b in birds if told_.get(b, ("no body",))[0] != "no body"]
+    r.read("the wall broke, a crow and a sparrow died and left a body (else nothing is shown here)", "True, crow, sparrow", [out.get("broke")] + dead_, lambda v: v == [True, "crow", "sparrow"])
     r.read("a body, and a thing once the things' recorder is told of it", "each bird a body and no thing, the stick a thing and no body",
            told_ or None, lambda v: birds_right(v, birds))
     lines = [l for l in file_of(r, x, sid) if l.startswith(("c|", "o|"))]
@@ -156,14 +157,14 @@ def flock(r):
     lines = file_of(r, x, sid)
     kept = sum(l.startswith("x|") and "animal:goose" in l for l in lines)
     near = out.get("near") or 0
-    r.read("geese in the run's file, near him %d" % near, "%d or more, and over 8 were near (else NOT shown: play it again)" % near, [near, kept] if lines else None,
-           lambda v: v[0] > 8 and v[1] >= v[0])
+    r.read("geese in the run's file, near him %d" % near, "%d or more, and over 8 were near (else NOT shown: play it again)" % near, [near, kept] if lines and near > 8 else None,
+           lambda v: v[1] >= v[0])
     mark = s.show(r, sid)
     s.view(r, "FirstPerson")
     if "flock" in out["at"]:
         g.run(*s.stand(r, out["at"]["flock"]["t"]))
         copies = [l for l in g.run("find ForestOverlay_Actor_animal:goose max=100", errors_ok=True)[0].lines if re.match(r"\s*#-?\d+", l)]
-        r.read("geese shown in the replay at that moment", "%d or more" % near, [near, len(copies)] if copies else None, lambda v: v[0] > 8 and v[1] >= v[0])
+        r.read("geese shown in the replay at that moment", "%d or more" % near, [near, len(copies)] if near > 8 else None, lambda v: v[1] >= v[0])
         s.beside(r, out, ["flock"], "as many geese as in the run, each at its place", crop=None)
     starts = re.findall(r"Replay start:[^\r\n]*", r.said(mark))
     print("\n".join(starts))
@@ -183,10 +184,10 @@ def empty_rack(r):
     at = said.find("NullReferenceException")
     print("the error and its lines" if at >= 0 else "no error", said[at:at + 700] if at >= 0 else "")
     r.read("the empty rack broke and is gone after 3 s", "True, none left", [broke, len(b.of(r, "BuildingHealth", *RACK, 5))], lambda v: v == [True, 0])
-    # the bridge's own names may stand in it: it is what makes the call here
-    r.read("the overlay's hooks on a break in the error, if there is one", "none", re.findall(r"(?:Throw|Part)Watch[\w.]*", said[at:at + 700]) if at >= 0 else [], lambda v: v == [])
+    r.read("errors as it broke (one here is the game's own: with no run on the overlay's two hooks do nothing)", "none",
+           re.findall(r"\w+Exception[^\r\n]{0,80}", said), lambda v: v == [])
 
 
 STEPS = [("1", "a dead crow and sparrow kept once", ["T-2641"], dead, True),
          ("2", "the whole flock of geese", ["T-2644"], flock, False),
-         ("3", "an empty weapon rack broken", ["T-2641"], empty_rack, False)]
+         ("3", "an empty weapon rack broken", ["T-0227"], empty_rack, False)]
