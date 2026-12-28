@@ -283,7 +283,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 98]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -294,7 +294,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54, 98]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
@@ -350,6 +350,20 @@ class Dry(unittest.TestCase):
             self.assertEqual(m.under(frame(), frame(line("fill", 480, 240, 300, bottom - 240, (7.9, 7.9, 7.9))), "1920X1080"), want)
         self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
         self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
+
+    def test_a_watchers_own_sky(self):
+        """Round 98: the watcher's own sounds and clock after a night run's replay, neither lost nor left at the run's (95)."""
+        m = P.find_round(98)
+        sky = lambda night, day: {"NightTimeSfx": night, "DayTimeSfx": day}
+        night, day, lost = sky("True", "False"), sky("False", "True"), sky("error", "error")
+        self.assertTrue(m.sounds_right(30, day, night, day))
+        self.assertTrue(m.sounds_right(110, night, night, night))
+        for own, v in ((30, (day, day, day)), (30, (day, night, night)), (30, (lost, lost, lost)), (110, (night, day, night)), (110, (night, night, day))):
+            self.assertFalse(m.sounds_right(own, *v), (own, v))
+        self.assertTrue(m.clock_right(30, "30.4", "32.4"))
+        self.assertTrue(m.clock_right(110, "110.8", "114.7"))
+        for own, v in ((30, ("30.4", "34")), (30, ("30.4", "95.5")), (110, ("110.8", "96")), (110, ("95.8", "99.7"))):
+            self.assertFalse(m.clock_right(own, *v), (own, v))
 
     def test_what_a_page_has_by_design(self):
         """pages.judge drops the entries named as `fine` and no other."""

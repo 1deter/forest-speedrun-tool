@@ -9,6 +9,21 @@ SID = "e2e-r98-seen"
 CAM = "get static:TheForest.Utils.LocalPlayer MainCam.transform.position"
 
 
+NIGHT = {"NightTimeSfx": "True", "DayTimeSfx": "False"}
+
+
+def sounds_right(own, before, inside, after):
+    """The watcher's own sounds before and after, the night's in the replay of a night run."""
+    want = NIGHT if own >= 90 else {"NightTimeSfx": "False", "DayTimeSfx": "True"}
+    return before == want and inside == NIGHT and after == want
+
+
+def clock_right(own, before, after):
+    """The watcher's own clock went on from where it stood; a night's runs twice as fast (2.6 in 10 s against 1.3 by day)."""
+    before, after = float(before), float(after)
+    return abs(before - own) < 3 and 0 <= after - before < (6 if own >= 90 else 3)
+
+
 def s39(r):
     return r.shared("39_water_birds_rides")
 
@@ -55,6 +70,8 @@ def seen(r):
     mark = s.show(r, SID)
     s.view(r, "FirstPerson")
     names = [n for n in sorted(out["at"], key=lambda n: out["at"][n]["t"]) if n != "end"]
+    for kind in ("bird", "goose"):   # none found: NOT READ, not a pass
+        r.read("pictures taken with a %s looked at" % kind, "3", len([n for n in names if n.startswith(kind)]) or None, lambda v: v == 3)
     if names:
         s.beside(r, out, names, "birds and geese where they were in the run", crop=None)
     r.read("the log about copies", "none said not shown", re.findall(r"Replay actors: \d+ copy[^\r\n]*", r.said(mark)), lambda v: v != [] and "Not shown" not in v[-1])
@@ -78,9 +95,8 @@ def night(r):
     """A night run watched by day, then by night: the watcher's own sky, light and sounds after it as before it."""
     s = s39(r).side(r)
     s.film(r, "e2e-r98-night", [(1.5, None, "night"), (4, ("axis Vertical 1 0.5", "wait 1"), "night-on")], state={"hands": True}, day=95)
-    for own in (30, 95):
+    for own in (30, 110):   # the run's night is 95: a clock left at the replay's shows at 110
         r.g.run("set %s Instance.TimeOfDay %d" % (s.ATMOSPHERE, own), "wait 3")
-        x = s39(r).lib(r)
         before = sky(r)
         r.shot("own%d-before" % own)
         mark = s.show(r, "e2e-r98-night")
@@ -92,9 +108,10 @@ def night(r):
         after = sky(r)
         r.shot("own%d-after" % own)
         print("sky, own time %d:\n before %s\n replay %s\n after  %s" % (own, before, inside, after))
-        r.read("own time %d: night's and day's sounds before, in the replay, after" % own, "after as before",
-               [before["sounds"], inside["sounds"], after["sounds"]], lambda v: v[0] == v[2])
-        r.read("own time %d: the clock before and after (a night's runs twice as fast)" % own, "within 6", [float(before["time"]), float(after["time"])], lambda v: 0 <= v[1] - v[0] < 6)
+        r.read("own time %d: night's and day's sounds before, in the replay, after" % own, "the night's in the replay, the own ones before and after",
+               [before["sounds"], inside["sounds"], after["sounds"]], lambda v: sounds_right(own, *v))
+        r.read("own time %d: the clock before and after" % own, "near %d, then within %d" % (own, 6 if own >= 90 else 3),
+               [before["time"], after["time"]], lambda v: clock_right(own, *v))
         r.look("own time %d: before, in the night's replay, after" % own, "own%d-before" % own, "own%d-replay" % own, "own%d-after" % own)
 
 
