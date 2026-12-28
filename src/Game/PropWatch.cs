@@ -313,10 +313,11 @@ namespace ForestOverlay.Game
         }
 
         /// Something was thrown, shot, dropped or put down (Game/ThrowWatch).
-        /// A bomb is left to its own fuse.
+        /// A bomb is left to its own fuse, a body to Game/BodyWatch: a dead bird was followed here as
+        /// well, and a replay showed it a second time, whole as its prefab (T-2641).
         public static void Follow(Transform root)
         {
-            if (root == null || (_bombType != null && root.GetComponentInChildren(_bombType, true) != null)) return;
+            if (root == null || BodyWatch.Follows(root) || (_bombType != null && root.GetComponentInChildren(_bombType, true) != null)) return;
             Rigidbody body = root.GetComponentInChildren<Rigidbody>(true);
             Add(null, root, body != null ? body.transform : root, root.gameObject.GetInstanceID());
         }
