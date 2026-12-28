@@ -15,7 +15,7 @@ Played on 27 December, 20 closed, but for this, which comes before session 2:
 
 1 to 3. Played on 28 December, all right, 9 closed (rounds-tester-2-2026-12-28.md).
 
-4. `41 --alone --only 1m`, on a build with T-2635 (v0.24.525): no row half covered under an open list. All of it right closes T-2635 too, though the script doesn't name it (the task is on another branch as this is written).
+4. Played on 28 December on v0.24.525's code, all right (pc-2026-12-28-tester-1-gate525).
 
 5. `7 --alone`, whole, 17 minutes, its script mended on 28 December and not played since: the bombs are thrown without the lighter's key (the likely reason the first one stayed in his hand); each try is in the output. A bomb that only `Inventory.ThrowProjectile` threw: write that down. T-1234 T-1424 T-1230 T-0953 T-1231 T-1232 T-1292 T-1710, each as far as its last lines say.
 
