@@ -190,6 +190,15 @@ namespace ForestOverlay.Data
 
     public static class PracticeLayout
     {
+        // The Practice tab's pane in units (the T-0712 practice mock's 1080 px): the pane 512 px in, at most 1124 wide,
+        // its two frames 84 apart; over the picked spot the name row (42 px), the rule 64 px down, the page words
+        // (TIMES | EDIT) 81 px down and 34 high with 26 between them, the tables from 133 px.
+        public static readonly float PaneX = MenuFrame.Units(512f), PaneMaxW = MenuFrame.Units(1124f), FrameGap = MenuFrame.Units(84f),
+            NameRowH = MenuFrame.Units(42f), RuleDown = MenuFrame.Units(64f), PageDown = MenuFrame.Units(81f), PageH = MenuFrame.Units(34f),
+            TablesDown = MenuFrame.Units(133f), PageGap = MenuFrame.Units(26f);
+        /// The page words' type (TIMES, EDIT, ALL, KEPT).
+        public const int PageSize = 16;
+
         /// The picked spot's pane (the T-0712 practice mock, T-0898): it starts at `paneX`, is at most
         /// `maxW` wide (the mock's 1124 px, clear of the attempts' bar), and holds two equal frames with
         /// `gap` between them (the rule sits in the middle of that gap).

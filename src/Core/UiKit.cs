@@ -671,10 +671,12 @@ namespace ForestOverlay.Core
             _tipAt = Unclip(e.mousePosition);   // GUI space as drawn: pixels in the F2 window (WinPx)
         }
 
-        /// As Hint, for a word in a line of words (a greyed page word that says why): the tip stands on that
-        /// line, from `fromX` (after the line's last word) to at most `toX`, so it covers neither the line
-        /// under it nor the one above (I-1613). Where it does not fit there, it is placed as Hint places it.
-        public static void HintBeside(Rect r, GUIContent tip, float fromX, float toX)
+        /// As Hint, for a grey word that says why it cannot act (Data/GreyHint, the one rule; I-1613, T-2643):
+        /// the tip stands on the word's own line in the free space from `fromX` (after the line's last word)
+        /// to `toX`, wrapped to that width where one line does not fit, and inside the free band from
+        /// `bandTop` to `bandBottom` (what the rows over and under the line leave), so it covers no row.
+        /// All in the caller's units. Less free width than GreyHint.MinFree: placed as Hint places it.
+        public static void HintBeside(Rect r, GUIContent tip, float fromX, float toX, float bandTop, float bandBottom)
         {
             Event e = Event.current;
             if (e == null || e.type != EventType.Repaint || tip == null || string.IsNullOrEmpty(tip.text)) return;
@@ -682,15 +684,17 @@ namespace ForestOverlay.Core
             _tipHover = tip;
             _tipByRow = false;
             _tipAt = Unclip(e.mousePosition);
-            float w = MenuRows.Width(tip, TipSize, false) + 2f * TipPadX + 6f;   // a little slack: one line
-            _tipBeside = toX - fromX >= w;
+            _tipBeside = toX - fromX >= GreyHint.MinFree;
             if (!_tipBeside) return;
-            _tipBesideW = w;
-            _tipRowTop = Unclip(new Vector2(fromX * WinPx.K, r.y * WinPx.K));
-            _tipRowBottom = Unclip(new Vector2(fromX * WinPx.K, r.yMax * WinPx.K));
+            _tipBesideW = MenuRows.Width(tip, TipSize, false) + 2f * TipPadX + GreyHint.Slack;   // a little slack: one line
+            float k = WinPx.K;
+            _tipRowTop = Unclip(new Vector2(fromX * k, r.y * k));
+            _tipRowBottom = Unclip(new Vector2(toX * k, r.yMax * k));   // x: the free space's end
+            _tipBand = new Vector2(Unclip(new Vector2(0f, bandTop * k)).y, Unclip(new Vector2(0f, bandBottom * k)).y);
         }
         private static bool _tipBeside;
         private static float _tipBesideW;
+        private static Vector2 _tipBand;   // HintBeside: the free band's top and bottom, unclipped
 
         /// As Hint, for a list row: the tip sits over the rows ABOVE `r`, not under the pointer, so the row the
         /// runner moves to next stays readable (the Values rows, T-0890 faults); below `r` only where there is no room above.
@@ -751,13 +755,13 @@ namespace ForestOverlay.Core
             float x = local.x + 14f, y = local.y + 20f;
             if (_tipBeside)
             {
-                // on the word's own line, one line high, centred on it
+                // on the word's own line after its last word, wrapped to the free width, inside the free band (GreyHint)
                 Vector2 origin = Unclip(Vector2.zero);
                 float top = (_tipRowTop.y - origin.y) / WinPx.K, bottom = (_tipRowBottom.y - origin.y) / WinPx.K;
-                w = _tipBesideW;
-                h = WinPx.CalcHeight(text, tip, w - 2f * TipPadX) + 2f * TipPadY;
                 x = (_tipRowTop.x - origin.x) / WinPx.K;
-                y = (top + bottom - h) * 0.5f;
+                w = GreyHint.Width(_tipBesideW, (_tipRowBottom.x - origin.x) / WinPx.K - x);
+                h = WinPx.CalcHeight(text, tip, w - 2f * TipPadX) + 2f * TipPadY;
+                y = GreyHint.Top(top, bottom, h, (_tipBand.x - origin.y) / WinPx.K, (_tipBand.y - origin.y) / WinPx.K);
             }
             else if (_tipByRow)
             {
@@ -776,8 +780,8 @@ namespace ForestOverlay.Core
             MenuRows.TextWrapped(new Rect(x + TipPadX, y + TipPadY, w - 2f * TipPadX, h - 2f * TipPadY), tip, TipSize, TipText);
         }
 
-        private const int TipSize = 13;
-        private const float TipPadX = 10f, TipPadY = 6f;
+        private const int TipSize = GreyHint.TextSize;
+        private const float TipPadX = GreyHint.PadX, TipPadY = GreyHint.PadY;
         private static readonly Color TipText = new Color(1f, 1f, 1f, 0.86f);
     }
 }

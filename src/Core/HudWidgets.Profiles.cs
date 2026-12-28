@@ -663,6 +663,8 @@ namespace ForestOverlay.Core
         private static readonly GUIContent DeleteText = new GUIContent("DELETE");
         private static readonly GUIContent DeleteSureText = new GUIContent("SURE?");
         private static readonly GUIContent DeleteTip = new GUIContent("Deletes this profile's file. The last profile cannot be deleted.");
+        /// The grey DELETE's why: one line beside it in the list's width (Data/GreyHint, T-2643).
+        private static readonly GUIContent DeleteLastTip = new GUIContent("The last profile is kept");
         private static readonly GUIContent CancelText = new GUIContent("CANCEL");
         private bool _scannedForEdit;
     }

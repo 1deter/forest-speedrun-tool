@@ -178,6 +178,9 @@ namespace ForestOverlay.Data
         /// drawn whole inside the list), 11 px text (8 units: 11 px at 1080p), 6 px of room and the 1 px edge each side,
         /// 10 px to its word, which is 16 px (T-1653).
         public const float FootCapH = FootH, FootCapPad = 10f, FootWordGap = 7.1f;
+        /// The profile's actions (NEW ... DELETE): bare capitals 11 units, a line 22 high, 18 between words, 4 under the lines.
+        public const float ActH = 22f, ActGap = 18f, ActsBelow = 4f;
+        public const int ActSize = 11;
         public const int FootCapSize = 8, FootSize = 12;
         /// The title's text box: the h1's line, 29 px (centre 104.5 px at 1080p; a taller box centres it lower).
         public const float TitleBoxH = 20.6f;

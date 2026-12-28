@@ -49,8 +49,8 @@ namespace ForestOverlay.Modules
         // list column 430 wide, the rule at 470 from the page's left, the picked spot's pane at 512 and at most
         // 1124 wide, its two frames 84 apart; LOCAL / ONLINE at the body's top, the find line at 46 under it
         // (40 high) and the first band 14 below that.
-        private static readonly float RuleX = MenuFrame.Units(470f), PaneX = MenuFrame.Units(512f), PaneMaxW = MenuFrame.Units(1124f),
-            FrameGap = MenuFrame.Units(84f), RuleH = MenuFrame.Units(760f), FindTop = MenuFrame.Units(46f),
+        private static readonly float RuleX = MenuFrame.Units(470f), PaneX = PracticeLayout.PaneX, PaneMaxW = PracticeLayout.PaneMaxW,
+            FrameGap = PracticeLayout.FrameGap, RuleH = MenuFrame.Units(760f), FindTop = MenuFrame.Units(46f),
             FindH = MenuFrame.Units(40f), ListTop = MenuFrame.Units(46f + 40f + 14f);
         private static readonly RowLook FindRow = new RowLook(FindH, MenuRows.DenseLabelSize, MenuRows.ValueSize);
 
