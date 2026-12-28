@@ -51,32 +51,6 @@ namespace ForestOverlay.Tests
         }
 
         /// T-1230: the movement mix is the one thing rounded in the text; a float that has been an angle more coarsely.
-        // T-2636: an enemy's animator runs at 1.2, which its state's length holds already. Multiplied in once more
-        // the copy ran ahead of the enemy, by up to LayerTol of the move, and a key was written each time it did.
-        [Fact]
-        public void An_animator_at_another_speed_is_not_ahead_of_its_recording()
-        {
-            const float speed = 1.2f, clip = 2f;   // seconds at speed 1
-            AnimSnapshot s = new AnimSnapshot();
-            s.Size(1, new string[0]);
-            s.Hash[0] = 7;
-            AnimTrack track = new AnimTrack(1, new string[0]);
-            track.LayerTol = ActorSet.LayerTol;
-            for (int i = 0; i < 120; i++)
-            {
-                s.Time[0] = i / 60f * speed / clip;
-                s.Rate[0] = AnimSnapshot.RateOf(clip / speed, 1f);
-                track.AddLayers(i / 60f, s);
-            }
-            Assert.Equal(1, track.LayerKeys.Count);
-            AnimLayerState[] pose = new AnimLayerState[1];
-            float yaw;
-            Assert.True(track.PoseAt(1.5f, pose, new float[0], out yaw));
-            Assert.Equal(1.5f * speed / clip, pose[0].Time, 3);
-            Assert.Equal(0f, AnimSnapshot.RateOf(float.PositiveInfinity, 1f));   // speed 0
-            Assert.Equal(0f, AnimSnapshot.RateOf(0f, 1f));
-        }
-
         [Fact]
         public void OnlyTheMovementMixIsRounded()
         {
@@ -100,6 +74,32 @@ namespace ForestOverlay.Tests
             Assert.DoesNotContain("-0.00:", text);
             Assert.Contains("|1.234|2.000|3.000|", text);
             Assert.Contains("|111|0.123|1.0000|", text);
+        }
+
+        // T-2640: an enemy's animator runs at 1.2, which its state's length holds already. Multiplied in once more
+        // the copy ran ahead of the enemy, by up to LayerTol of the move, and a key was written each time it did.
+        [Fact]
+        public void An_animator_at_another_speed_is_not_ahead_of_its_recording()
+        {
+            const float speed = 1.2f, clip = 2f;   // seconds at speed 1
+            AnimSnapshot s = new AnimSnapshot();
+            s.Size(1, new string[0]);
+            s.Hash[0] = 7;
+            AnimTrack track = new AnimTrack(1, new string[0]);
+            track.LayerTol = ActorSet.LayerTol;
+            for (int i = 0; i < 120; i++)
+            {
+                s.Time[0] = i / 60f * speed / clip;
+                s.Rate[0] = AnimSnapshot.RateOf(clip / speed, 1f);
+                track.AddLayers(i / 60f, s);
+            }
+            Assert.Equal(1, track.LayerKeys.Count);
+            AnimLayerState[] pose = new AnimLayerState[1];
+            float yaw;
+            Assert.True(track.PoseAt(1.5f, pose, new float[0], out yaw));
+            Assert.Equal(1.5f * speed / clip, pose[0].Time, 3);
+            Assert.Equal(0f, AnimSnapshot.RateOf(float.PositiveInfinity, 1f));   // speed 0
+            Assert.Equal(0f, AnimSnapshot.RateOf(0f, 1f));
         }
 
         [Fact]

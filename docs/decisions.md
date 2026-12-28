@@ -2688,7 +2688,7 @@ parser knows.
   16 MB an upload could be then, sent as it was (no cap and no such limit
   since T-1233 / T-1234: *Saved runs are packed*). Not measured in game yet: the new numbers on a
   live fight, and how the looser copies look.
-  **Their moves ran ahead until T-2636 (2026-12-28).** An actor's layer rate
+  **Their moves ran ahead until T-2640 (2026-12-28).** An actor's layer rate
   was multiplied by the animator's speed, which the state's length holds
   already (game-notes *What a replay must record*). In recorded files a boar
   at speed 1.5 truly moved at 0.67 of the written rate, cannibals at 0.8 to 0.9, birds at speed 1 at
