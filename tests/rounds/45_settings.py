@@ -97,6 +97,24 @@ def wheel_list(r):
     r.g.run("wait 0.5")
     r.read("three notches over the list: its first row before, now", "0, a whole number more", [first, int(get(r, CONTROLS, "_pickFirst"))], lambda v: v[1] > v[0])
     r.look("the list scrolled: the bar at its right moved, no half row", r.shot("remaps-scrolled"))
+    row = lambda: int(get(r, CONTROLS, "_pickFirst"))
+    last = int(get(r, CONTROLS, "_shown.Count")) - 8     # ListRows
+    r.g.run("set %s 0" % path(r, CONTROLS, "_pickFirst"), "wait 0.4")
+    bars = [x.ink for x in pages(r).take(r, "remaps-bar").rows if x.kind == "fill" and 5 <= x.ink[2] <= 11 and x.ink[3] >= 20 and x.ink[0] > rows[0][0] and x.ink[1] > 1080 * 0.3]
+    if len(bars) < 2:
+        return r.stop("the list's track and bar were not found on the page: %s" % bars)
+    track, bar = max(bars, key=lambda b: b[3]), min(bars, key=lambda b: b[3])
+    x, end = round(track[0] + track[2] / 2), track[1] + track[3]
+    r.real("drag", 0.3, x, round(bar[1] + bar[3] / 2), x, round(end + 30))
+    r.g.run("wait 0.4")
+    r.read("the bar dragged past the list's end: its first row", "the last page, %d" % last, row(), lambda v: v == last)
+    r.look("the list at its end: the bar at the foot of its track", r.shot("remaps-dragged"))
+    r.real("click", 0.3, x, round(track[1] + 3))
+    r.g.run("wait 0.4")
+    r.read("a click at the top of the track: its first row", "0", row(), lambda v: v == 0)
+    r.real("click", 0.3, x, round(track[1] + track[3] / 2))
+    r.g.run("wait 0.4")
+    r.read("a click in the middle of the track: its first row", "near the middle, %d" % (last // 2), row(), lambda v: abs(v - last / 2.0) <= 2)
 
 
 def wheel_jump(r):
