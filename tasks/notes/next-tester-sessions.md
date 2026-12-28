@@ -29,7 +29,7 @@ T-1404 and T-1401 stay open for one sentence each. At the title the game's item 
 | Task | What it still needs |
 |---|---|
 | T-1234 | One more play of 1 and 2: the finish under 50 ms, with the send at most 15 ms more. |
-| T-1292, T-1232 | Seen in the whole play of 28 December but for one line, the warnings of two dead birds, which is I-1615 and a fault of its own. The next play names it and doesn't judge it. |
+| T-1292, T-1232 | Seen in the whole play of 28 December but for one line, the warnings of two dead birds, which is I-1615 and a fault of its own. T-2641 (v0.24.527) mends it: play on a build with it, the warning is judged again. |
 | T-1231 | 2b and 3 of the next play, new in them: the run of 12 s pinned, watched and cleared after a new start, two text runs from before runs were packed. |
 | T-1230 | The same play, then a look at the run's page on the local site: its path and splits. |
 | T-1424 | An ear: WATCH of the long run sounds as the run did. |

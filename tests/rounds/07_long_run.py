@@ -15,7 +15,6 @@ PLAIN, SENT, COUNTED, GONE, LAST, SHORT = ("e2e-r7-" + n for n in ("plain", "sen
 # Two runs of 22 December 2026 as they stood on disk before runs were packed, and their spot (tasks/notes/pc-2026-12-22-tester-1l).
 OLD, OLD_RUNS = "zzt153", e2e.ROOT / "tasks" / "notes" / "pc-2026-12-22-tester-1l" / "tools" / "keep"
 FAR = ((650, 96, -664), (650, 96, -724))    # flat ground 30 m from the fight, on both sides
-BIRDS = (r"'(crow|lb_\w+)_RAGDOLL' had \d+ part", "I-1615")
 TIMER = "static:ForestOverlay.Game.FrameTimer"
 TRACKER = "static:ForestOverlay.Game.AllocationTracker"
 HITCH = 50          # ms: a frame a player sees (docs/log-lines.md, the Perf line's own limit)
@@ -239,7 +238,7 @@ def replayed(r, out, how):
     s.hold(r)
     s.beside(r, out, MOMENTS, "WATCH from %s after a new start: every enemy, both bombs and the bag as in the run" % how, crop=None, tag=how.lower())
     s.eyes(r, out, 0.25)     # blasts and blows shake the view
-    s.over(r, r.watched, BIRDS)
+    s.over(r, r.watched)
 
 
 def picked(r, sid):

@@ -374,7 +374,7 @@ class Dry(unittest.TestCase):
         for lines, want in (([bird], ["on"]), ([bird, other], ["on", other[17:157]]), ([], ["on"])):
             r.said.return_value = "\n".join(["Replay camera: on"] + lines)
             with contextlib.redirect_stdout(io.StringIO()):
-                s.warned(r, 0, P.find_round(7).BIRDS)
+                s.warned(r, 0, (r"'(crow|lb_\w+)_RAGDOLL' had \d+ part", "I-1615"))
             self.assertEqual(r.read.call_args[0][2], want)
             self.assertEqual("but for 1 of I-1615" in r.read.call_args[0][0], bird in lines)
 
