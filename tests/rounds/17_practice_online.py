@@ -8,7 +8,7 @@ NAME = "Practice page: ONLINE"
 FILES = "both"
 SITE = {}
 LONG, NEXT, EMPTY, BROKEN = ("s-00000000ad%02d" % i for i in (1, 2, 3, 4))
-MINE = "e2e-r17-mine"
+MINE, BARE = "e2e-r17-mine", "e2e-r17-bare"
 NAMES = {LONG: "Hanging cave to the sinkhole over the long rope and back up by the ladder", NEXT: "Yacht to the vault door", EMPTY: "No times here", BROKEN: "No board here"}
 RUNNER = "Thunderstruck Longbow Of The North Caves"
 ONLINE = {sid: (name, RUNNER if sid == LONG else "Tester") for sid, name in NAMES.items()}
@@ -176,7 +176,6 @@ def looks(r):
         shown = p.frame(r, "says-" + ("none" if sid == EMPTY else "failed"))
         r.read("%s: its line on the page" % ("a spot with no times" if sid == EMPTY else "a spot whose times can't be read"), want,
                [t for t in p.texts(shown) if "times" in t.lower() and t.endswith(".")], lambda v, want=want: v == [want])
-    r.by_hand("ONLINE, a word no spot has typed into Find: 'No spot matches.' stands where the rows were")
 
 
 def watch(r):
@@ -311,7 +310,6 @@ def taken_away(r):
     page = p.frame(r, "removed")
     r.read("the copy gone: DOWNLOAD missing; older answers still on the page", "none, none",
            [m.says(page, "DOWNLOAD"), [t for t in p.texts(page) if t.rstrip(".").lower() in ("now in local", "same as the website's", "already in local", "downloaded")]], lambda v: v == [[], []])
-    r.by_hand("LOCAL, EDIT of a timed spot with no run, On the site ticked: it stays unticked and says 'Nothing to send yet: finish a timed run first.'")
 
 
 # --- step 4 ----------------------------------------------------------------------------------------------
@@ -375,6 +373,42 @@ def real_enter(r):
         online(r)
 
 
+def by_mouse(r):
+    """A word no spot has typed into Find; On the site ticked for a spot with no run. Real clicks and keys."""
+    p, m, f = lib(r), r.shared("pages"), r.load("08_first_move")
+    ready(r)
+    r.window(1920, 1080)
+
+    def click(shown, word):
+        found = rows_of(shown, word)
+        if not found:
+            return r.stop("'%s' was not found on the page" % word)
+        x, y, w, h = found[0].ink
+        r.real("click", 0.2, round(x + w / 2), round(y + h / 2))
+        r.g.run("wait 0.5")
+
+    if not p.files(r).in_list(r, BARE):
+        e2e.segments(r.context(), f.spot(BARE, f.X, f.ground(r.g, f.X, f.Z) + 0.1, f.Z))
+    p.show(r, BARE, p.EDIT)
+    click(p.frame(r, "on-site"), "On the site")
+    shown = p.frame(r, "on-site-ticked")
+    r.read("On the site clicked for a spot with no run: the line under it; the spot on the website", "Nothing to send yet: finish a timed run first., no",
+           [m.says(shown, "Nothing to send yet: finish a timed run first."), where(r, BARE) is not None], lambda v: v == [[], False])
+    r.look("EDIT of a spot with no run: On the site has no tick, the line says why", r.shot("on-site-ticked"))
+
+    online(r)
+    r.undo('set %s ""' % p.files(r).practice(r, "_filter"))
+    click(p.frame(r, "find"), "Find")
+    for scan in ("2d", "2c", "10"):     # x, z, q
+        r.real("key", 0.1, scan, 0.05, 1, 0.05)
+    r.g.run("wait 0.5")
+    shown = p.frame(r, "find-nothing")
+    r.read("xzq typed into Find: the field; the line on the page; rows left", "xzq, No spot matches., none",
+           [p.field(r, "_filter").strip('"'), m.says(shown, "No spot matches."), [n for n in NAMES.values() if rows_of(shown, n)]], lambda v: v[0].lower() == "xzq" and v[1:] == [[], []])
+    r.look("ONLINE with a word no spot has: 'No spot matches.' where the rows were", r.shot("find-nothing"))
+    r.g.run('set %s ""' % p.files(r).practice(r, "_filter"), "tab close", "wait 0.3")
+
+
 LEFT = {"T-1101": "the refusal's font on the HUD profile page (round 47), a long split name on TIMES at 1024x768, Compare to and WATCH during a run"}
 
 STEPS = [
@@ -385,4 +419,5 @@ STEPS = [
     ("3", "an own spot and a copy taken away", ["T-1101", "T-0728"], taken_away, False),
     ("4", "Online off and on", ["T-0830", "T-1407"], switched_off, False),
     ("5", "a real click and a real ENTER", ["T-1110", "T-0878"], real_enter, True),
+    ("6", "a word no spot has in Find; On the site for a spot with no run", ["T-0833", "T-0728"], by_mouse, True),
 ]
