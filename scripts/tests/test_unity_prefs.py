@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import unity_prefs as U
@@ -149,6 +150,33 @@ class Window(unittest.TestCase):
         self.assertEqual(self.round().back(True), [])
         self.store.values[name] = self.dword(1)
         self.assertIn("was 2560x1664 full screen before", self.round().back(True)[0])
+
+
+    def test_the_apps_copy_is_not_the_authors_setting(self):
+        """2026-12-28: a session of the Claude app read 1920x1080 in its own copy of the registry while the real one held 2560x1664."""
+        real = {self.W: 2560, self.H: 1664}
+        self.small()
+        start = lambda: U.SavedWindow(True, self.said.append, "game", key=self.store, folder=self.dir.name, app=lambda: "Claude", real=lambda path, prefix: dict(real))
+        w = start()
+        self.assertIn("kept is 1920x1080, from the registry copy", self.said[-1])
+        self.assertIn("the author's own setting is 2560x1664", self.said[-1])
+        self.assertEqual(w.back(True), [])
+        w = start()
+        real[self.W] = 1920
+        self.assertIn("is 1920x1664, it was 2560x1664 before this round", w.back(True)[0])
+        self.assertIn("was 1920x1664 before this round, not 2560x1664", start().back(True)[0])
+        self.assertIn("LOOK  the author's own saved window size was 1920x1664", self.said[-1])
+        real.clear()
+        self.assertEqual(start().back(True), [])
+        self.assertIn("not read: Windows did not answer", self.said[-1])
+
+    def test_what_windows_answers_from_outside(self):
+        answer = mock.Mock(stdout="Screenmanager Resolution Width_h1=2560\r\nScreenmanager Is Fullscreen mode_h3=0\r\nScreenmanager x=\r\n")
+        with mock.patch.object(U.subprocess, "run", return_value=answer) as run:
+            self.assertEqual(U.outside("Software\\SKS\\TheForest", "Screenmanager "), {self.W: 2560, "Screenmanager Is Fullscreen mode_h3": 0})
+        self.assertIn("'\\Software\\SKS\\TheForest'; $r = [wmiclass]'root\\default:StdRegProv'", run.call_args[0][0][-1])
+        with mock.patch.object(U.subprocess, "run", side_effect=FileNotFoundError):
+            self.assertEqual(U.outside("x", "y"), {})
 
 
 class Prefs(unittest.TestCase):

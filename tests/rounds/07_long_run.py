@@ -77,9 +77,7 @@ def over(r, ms):
 
 def throw(name):
     def go(r, out):
-        s = side(r)
-        r.g.run(s.add(s.BOMB, 2), s.equip(s.BOMB), "wait 2.5", "press Lighter", "wait 1.2")
-        r.shared("29_used_heard").fewer(s.BOMB, name, "press Fire1", "wait 0.6")(r, out)
+        r.shared("29_used_heard").throw_bomb(r, out, name)
     return go
 
 
@@ -242,7 +240,11 @@ def listed(r, sid):
     """The spot picked: its attempts, and the ms its files took to read."""
     mark = r.mark()
     picked(r, sid)
-    m = re.findall(r"Loaded (\d+) attempt\(s\) for %s\b[^\r\n]*files read in (\d+) ms" % re.escape(sid), r.said(mark))
+    for _ in range(10):
+        m = re.findall(r"Loaded (\d+) attempt\(s\) for %s\b[^\r\n]*files read in (\d+) ms" % re.escape(sid), r.said(mark))
+        if m:
+            break
+        r.g.run("wait 1")
     return [int(v) for v in m[-1]] if m else None
 
 

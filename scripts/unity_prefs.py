@@ -5,6 +5,7 @@ value, so the bytes go through the Windows calls themselves. The file stays unti
 again and is the same; a play that was cut off leaves it, and the next one puts that back."""
 import json
 import os
+import subprocess
 import time
 from pathlib import Path
 
@@ -95,6 +96,32 @@ def keep(path, file=None, key=Key):
     return back, line
 
 
+def in_app():
+    """The app package this process runs in, "" for none. A packaged app (the Claude app) and all it starts, the game too, keep
+    registry changes in a copy of their own: a value read here may not be the one a game started from Steam uses."""
+    if os.name != "nt":
+        return ""
+    import ctypes
+    kernel, size = ctypes.WinDLL("kernel32"), ctypes.c_uint32(0)
+    if kernel.GetCurrentPackageFullName(ctypes.byref(size), None) != 122:     # 122: a name is there, longer than nothing
+        return ""
+    name = ctypes.create_unicode_buffer(size.value)
+    kernel.GetCurrentPackageFullName(ctypes.byref(size), name)
+    return name.value.split("_")[0] or "a packaged app"
+
+
+def outside(path, prefix):
+    """{name: number} of the values as the rest of the PC has them: asked of Windows' own WMI service, which runs outside
+    the app; only read. {} when it does not answer."""
+    ask = ("$u = 2147483651; $k = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value + '\\%s'; $r = [wmiclass]'root\\default:StdRegProv'; "
+           "$r.EnumValues($u, $k).sNames | Where-Object { $_ -like '%s*' } | ForEach-Object { $_ + '=' + $r.GetDWORDValue($u, $k, $_).uValue }") % (path, prefix)
+    try:
+        said = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ask], capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    return {n: int(v) for n, _, v in (l.strip().rpartition("=") for l in said.splitlines()) if n and v.isdigit()}
+
+
 class SavedWindow:
     """The window size the game saves (Unity's own values, "Screenmanager ..."), kept around a round and written back once
     the game is closed: a game that ends in a step with a size of its own saves that one. The file outlives a round that is
@@ -102,12 +129,14 @@ class SavedWindow:
     install (`plays(name)`), its file holds the size from before both. A file that isn't used is named with its size.
     What a round finds is what it puts back, so a size lost before it (a game started by hand or by e2e.py saves its own as
     it closes, also after the round beside it has ended) would be kept as the right one: a size that is not HOME is said
-    at the start and is a problem at the end. It is never changed to HOME by itself: it may have been chosen."""
+    at the start and is a problem at the end. It is never changed to HOME by itself: it may have been chosen.
+    Started from the Claude app, this script and its games read and write the app's own copy of the registry (`in_app`). What
+    is kept is then that copy; the author's setting is read beside it (`outside`), and only that one is judged."""
     PATH, NAMES, FILE = "Software\\SKS\\TheForest", "Screenmanager ", "forest-window-before-%s.json"
     HOME = "2560x1664"      # the author's own size on the test PC, in a window: change it here when they do
 
-    def __init__(self, closed, say, install, plays=lambda name: False, key=Key, folder=None):
-        self.key, self.want, self.unkept = key, {}, []
+    def __init__(self, closed, say, install, plays=lambda name: False, key=Key, folder=None, app=None, real=outside):
+        self.key, self.want, self.unkept, self.app, self.real, self.first = key, {}, [], "", real, {}
         folder = Path(folder or Path.home())
         self.file = folder / (self.FILE % install)
         if not closed:      # an open game keeps its size: each step puts back what it changed
@@ -144,6 +173,11 @@ class SavedWindow:
             part = self.file.with_suffix(".part")
             part.write_text(json.dumps({n: [t, d.hex()] for n, (t, d) in self.want.items()}), encoding="utf-8")
             os.replace(str(part), str(self.file))
+            self.app = (app or (in_app if key is Key else lambda: ""))()
+            if self.app:
+                self.first = self._real()
+                say("the window size kept is %s, from the registry copy of the app this runs in (%s), which the games it starts use; the author's own setting is %s"
+                    % (self._found(self.want), self.app, self._found(self.first) if self.first else "not read: Windows did not answer, look at it"))
             if self._lost():
                 say("LOOK  " + self._lost())
         except OSError as e:
@@ -164,10 +198,20 @@ class SavedWindow:
         side = {k: next((int.from_bytes(d, "little") for n, (_, d) in values.items() if k in n), None) for k in ("Width", "Height")}
         return "%sx%s" % (side["Width"], side["Height"]) if None not in side.values() else "nothing that can be read"
 
+    def _found(self, values):
+        """The size, and that it fills the screen."""
+        return self._words(values) + (" full screen" if any("fullscreen" in n.lower() and any(d) for n, (_, d) in values.items()) else "")
+
+    def _real(self):
+        """The author's own values, read outside the app; {} when they can't be."""
+        return {n: (4, v.to_bytes(4, "little")) for n, v in self.real(self.PATH, self.NAMES).items()}
+
     def _lost(self):
         """What to say when the size kept is not the author's, else ""."""
-        full = any("fullscreen" in n.lower() and any(d) for n, (_, d) in self.want.items())
-        found = self._words(self.want) + (" full screen" if full else "")
+        if self.app:
+            now = self._found(self.first)
+            return "" if not self.first or now == self.HOME else "the author's own saved window size was %s before this round, not %s: set the resolution in a game started from Steam" % (now, self.HOME)
+        found = self._found(self.want)
         return "" if found == self.HOME else ("the game's saved window size was %s before this round, not the author's %s: it was lost before, and the round puts "
                                               "back what it found; set the game's resolution by hand" % (found, self.HOME))
 
@@ -195,4 +239,7 @@ class SavedWindow:
                 self.file.unlink()
         except OSError as e:
             return ["the game's saved window size (%s) is not back (%s); it is in %s" % (self._words(self.want), e, self.file)]
+        now = self._real() if self.first else {}
+        if now and now != self.first:
+            return ["the author's own saved window size is %s, it was %s before this round" % (self._found(now), self._found(self.first))]
         return [self._lost()] if self._lost() else []
