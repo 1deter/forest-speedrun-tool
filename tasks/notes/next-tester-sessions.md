@@ -1,6 +1,6 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-27, after tester-2's fourteenth session and the website's round 51: 336 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-27, after tester-2's fourteenth session and the website's round 51: 304 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictur
 
 The plan's 33; the 34 counted before had T-1552 in it, which stays open for round 36's hand line.
 
-The question for denis: may these be closed with their reason, not as "seen in the game"?
+denis, 28 December 2026, card "Close all 32": closed with these reasons, not as "seen in the game" (status wontfix in the task file). T-1712, the 33rd, stays open: it waits for the moderators.
 
 What they were about is gone from the tool:
 - T-0603: the name in the game; it reads FOREST OVERLAY now.
