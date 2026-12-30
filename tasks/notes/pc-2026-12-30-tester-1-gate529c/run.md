@@ -23,7 +23,7 @@ Two trees 13 m apart: a maple hit once, one chunk out and one cut to 3; a thin p
 - Notch captured, both felled, Quick load, then Full load: the maple stands with its notch, the pine whole, one model each; 110 m away and back, four pictures: nothing flickers.
 - **Half cut tree, then the state with it felled is Quick loaded over it: it goes on standing, over a second stump** (2 of 2 here, 1 of 1 on 889bc2f61: `half-cut-new.jpg`, `half-cut-old.jpg`). A Full load of the felled state: down.
 - The whole tree goes down in that Quick load, but without its stump, on both builds; none after the Full load either.
-- In the log of the Full load of the felled state, once: `KeyNotFoundException: A Pool with the name 'Trees' not found` and `GameObjects can not be made active when they are being destroyed`. Not played on 889bc2f61, so not known whether it is new.
+- In the log of the Full load of the felled state, once: `KeyNotFoundException: A Pool with the name 'Trees' not found` and `GameObjects can not be made active when they are being destroyed`. The first is the known one of a Full load (docs/game-notes.md, the gates of v0.24.515 and .516); of the second I found no word.
 
 ```
 trees: 1 half-chopped as captured (0 waiting for their view)
