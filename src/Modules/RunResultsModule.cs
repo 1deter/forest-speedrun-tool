@@ -1332,7 +1332,9 @@ namespace ForestOverlay.Modules
             }
             catch (System.Exception e)
             {
-                _cardFailed = true;   // the finish draws it as it would have
+                _cardFailed = true;   // the finish draws it as it would have: from the first style
+                _resHeadStyle = null;
+                _rName = null;
                 Ctx.Log.LogWarning("Results panel: not made ready ahead of a finish: " + e.Message);
             }
             finally { GUI.matrix = outer; }
@@ -1350,10 +1352,10 @@ namespace ForestOverlay.Modules
             GUIStyle[] words = { _resTitleStyle, _resVsStyle, _resTagPlain, _resHeading, _resLabel, _resLineValue, _resCap, _resKeyWords, _rName, _rCell };
             for (int i = 0; i < words.Length; i++) CrispText.Keep(words[i], HudWidgets.KeptGlyphs);
             FillResultSample();
-            RefreshKeyCaps();
             float w = ResPanelW(_resWidth.Value, 360f) - 2f * PadX, y = HudUi.VH + 50f;
             ResultsBody(0f, y, w, false);
             ResultsBody(0f, y, w, true);
+            KeyHint(0f, y, new GUIContent("F3"), null, HideText);   // the keys have their names from a finish on: one of its own here
             _cardCold = false;   // last: its own letters may have rebuilt the texture on the way
         }
 
