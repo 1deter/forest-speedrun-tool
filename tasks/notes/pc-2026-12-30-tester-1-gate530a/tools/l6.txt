@@ -1,0 +1,3 @@
+b("get static:UnityEngine.Time timeScale","get player Transform.position","get player Buoyancy.InWater","get %s Buoyancy.WaterCollider"%ME); L.pic("wx")
+g.run("release all","tab close","tp 712 63 %.1f 270"%pz,"wait 1.8"); b("get player Transform.position","get player Buoyancy.InWater","get %s Buoyancy.WaterCollider"%ME)
+show(r.said(r.mark())[-300:], LOGF.read_text("utf-8","replace")[-700:])

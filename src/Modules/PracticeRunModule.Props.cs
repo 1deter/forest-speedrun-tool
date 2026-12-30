@@ -189,6 +189,7 @@ namespace ForestOverlay.Modules
                 {
                     bool menu = eyes && _hud.Has(UiTrack.Pause);
                     if (menu && _pauseShow.At(t)) DrawTarget.CoveredFrame = Time.frameCount;
+                    SetReplayRows(src, t, menu && _pauseShow.At(t));
                     _pauseShow.Show(t, menu);
                     _hud.Show(t, eyes, _replayCam.Camera, own ? 0f : LinesAlphaNow(), _pauseShow.At(t));
                 }

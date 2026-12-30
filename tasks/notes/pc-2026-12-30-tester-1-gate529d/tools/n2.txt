@@ -1,0 +1,9 @@
+import lib as L, re, time, json
+SID="e2e-gate-book"; mark=r.mark(); m=mod.side(r).runner(r)
+x.watch(r,SID); mod.cam(r,"set _clock.Paused true","set _clock.T 6","set _camSnap true","wait 0.5")
+L.roll("bkrep",0.03); time.sleep(0.6)
+mod.cam(r,"set _clock.Paused false"); pts=[]
+for i in range(6):
+    a=time.time(); v=float(re.search(r"= ([\d.]+)",g.run("get %s._clock.T"%m)[0].lines[0]).group(1)); pts.append(((a+time.time())/2-v)); time.sleep(4.2)
+L.cut("bkrep"); mod.cam(r,"set _clock.Paused true"); show([round(p-pts[0],2) for p in pts]); json.dump(pts,open(L.S+"/bkrep.json","w"))
+show("\n".join(q[:300] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay (book|camera: o)",q)))

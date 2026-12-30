@@ -1,0 +1,10 @@
+def mo(nm,w):
+    def act(r_,out):
+        g.run("wait %.1f"%w); out["at"][nm]={"t":mod.clock(r_)}; L.pic("g-live-"+nm)
+    return act
+O2=mod.film(r,"e2e-t108-geese",mod.keys("tp 671.9 62.2 402.8 0",*S.tilt(0),"wait 0.2"),mo("g1",0.1),mo("g2",1.2),mod.keys("tp 676 62.2 398 60",*S.tilt(0)),mo("g3",0.3),mod.keys("tp 676 62.2 398 250"),mo("g4",0.4),state={"hands":True})
+globals()["O2"]=O2; show(O2["at"])
+swim(); g.run("restart e2e-t108-geese","wait 0.3",timeout=200); x.watch(r,"e2e-t108-geese"); s=S.runner(r)
+for nm in ("g1","g2","g3","g4"): g.run("set %s._clock.T %.3f"%(s,O2["at"][nm]["t"]),"set %s._camSnap true"%s,"set %s._clock.Paused true"%s,"wait 0.5"); L.pic("g-rep-"+nm)
+S.view(r,"ThirdPerson"); g.run("call %s._orbit.Turn 0 -25"%s,"call %s._orbit.Wheel -4"%s,"wait 0.5"); L.pic("g-third"); S.view(r,"Free"); g.run("wait 0.3"); L.pic("g-free")
+x.leave(r)

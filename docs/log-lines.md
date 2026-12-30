@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-361 prefixes from 1969 log calls.
+367 prefixes from 1998 log calls.
 
 ## `ActionRecorder`
 
@@ -1355,6 +1355,18 @@ Written by ModuleHost.cs, Plugin.cs; info / error.
 - error `Keys: the hold ring threw and is off until restart (holds still work): <ex>`
 - info `Keys: <..>`
 
+## `Lake bounds`
+
+Meaning: a lake the game had left out of its place after the player jumped out of it, where it is not drawn, was put back (T-2649).
+Written by LakeBounds.cs; info / warning.
+
+- info `Lake bounds: <lake.name> put back, the game had left it <..> outside its own place, where it is not drawn.`
+- warning `Lake bounds: WaterEngine.currentWater not found, or not static; a replay draws a lake by its own bounds only.`
+- warning `Lake bounds: a replay draws a lake by its own bounds only, <..>: <ex.Message>`
+- warning `Lake bounds: off, <..>: <ex.Message>`
+- warning `Lake bounds: stopped, <..>: <ex.Message>`
+- warning `Lake bounds: the game's members not found (<..>); a lake can be missing after a jump out of it.`
+
 ## `Landing after a mid-air restore / teleport`
 
 Meaning: A landing right after a mid-air restore or teleport had its stagger cancelled.
@@ -1689,11 +1701,13 @@ Written by NatureKeeper.cs; info / warning.
 - info `NatureKeeper: <..> tree(s) chopped again as captured (<Pending.Count> still waiting).`
 - warning `NatureKeeper: <Status>`
 - info `NatureKeeper: <Status><..>.`
+- info `NatureKeeper: <dropped> second stump(s) taken away from trees felled before.`
 - warning `NatureKeeper: TreeCutChunk.Fake<..> is not a GameObject; the chunk's look was not set.`
 - warning `NatureKeeper: chopping trees again failed: <ex.Message>`
 - warning `NatureKeeper: keeping a bush failed: <ex.Message>` (x2)
 - warning `NatureKeeper: matching cut saplings' sticks failed: <ex.Message>`
 - warning `NatureKeeper: of <all> bush(es) a restore put back <lost> are gone again, <unseen> near stand with no view (<first>).`
+- warning `NatureKeeper: taking second stumps away failed: <ex.Message>`
 
 ## `Network`
 
@@ -2067,6 +2081,17 @@ Written by PlayerTeleport.cs; warning.
 
 - warning `PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.`
 
+## `Point lists`
+
+Meaning: buildings' lists (their corner points) that a load left too long and that were cut back, so a saved state doesn't grow with each load (T-2648). Once at the start: which kinds are looked after.
+Written by PointLists.cs; info / warning.
+
+- info `Point lists: <Pairs.Count> kind(s) of building looked after, by <..>.`
+- warning `Point lists: <failed> list(s) could not be cut <when>: <error>`
+- info `Point lists: <lists> list(s) cut <when>, <gone> extra entries gone (<sb><..>), <..> ms.`
+- warning `Point lists: off, saved states can grow with each Quick load, <..>: <e.Message>`
+- warning `Point lists: the game's members were not found; saved states can grow with each Quick load.`
+
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
@@ -2370,7 +2395,9 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
 Written by BookStage.cs, HandBookCopy.cs, PracticeRunModule.Props.cs; info / warning.
 
-- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
+- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded, <..>.`
+- warning `Replay book: its tabs do not move, the run's book has <m.Objects> object(s) and this one <all.Length>.`
+- warning `Replay book: material(s) not found, those parts keep their own: <missing>.`
 - warning `Replay book: not shown, <left> component(s) could not be removed.`
 - warning `Replay book: not shown, <why>.`
 - warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
@@ -2417,8 +2444,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: <note>, the runner back at the door, <..>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
-- info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: off - <why>, at <..> s; view put right before drawing by <..> m at most.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>; the runner's body was <..> m from the runner.`
 - info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`
@@ -2453,7 +2480,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: did not start.`
 - info `Replay camera: endgame at <..> s - <..>.`
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
-- info `Replay camera: left where the start state puts you - no spawn point.`
+- info `Replay camera: left where the start state puts you - <..>.`
 - info `Replay camera: not put back - <..>.`
 - info `Replay camera: not started - <error>.`
 - info `Replay camera: not started - <why> while the cave came in.`
@@ -2510,14 +2537,18 @@ Written by BagStage.cs, PromptWatch.cs, UiStage.cs, UiWatch.cs, PracticeRunModul
 
 ## `Replay dial`
 
-Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen, which the replay bar ends before (T-1609), or why that was not measured.
-Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen or why that was not measured; whether it moves up while the replay bar shows (T-2652), in which object, or why it stays and the bar ends before it (T-1609).
+Written by DialReader.cs, DialShow.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
 - info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
+- info `Replay dial: moves up while the replay bar shows, in '<common.name>'.`
 - warning `Replay dial: not found, left as they are:<missing>.`
 - info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
-- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
+- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height>.`
+- info `Replay dial: stays in its place (<why>) - the replay bar ends before it.`
+- info `Replay dial: stays in its place (the game places it every frame) - the replay bar ends before it.`
+- warning `Replay dial: not moved, <..>: <e.Message>`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
 ## `Replay far views`
@@ -2612,6 +2643,13 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 - warning `Replay menus: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay menus: the book in the hand is not recorded, <..> was not found.`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
+
+## `Replay options rows`
+
+Meaning: The run just finished held the overlay's own rows of the game's options pages: how many marks (texts, boxes, icons) and how many changes of what is shown, for its replay (T-2256). None when no options page was open.
+Written by RunTimerModule.Actors.cs; info.
+
+- info `Replay options rows: the run recorded <done.Drawn.Marks.Count> mark(s) of ours in <done.Drawn.Frames.Count> change(s).`
 
 ## `Replay parts`
 
@@ -3263,6 +3301,13 @@ Written by SavestateModule.cs; info.
 
 - info `Savestate captured in memory, <name>: <r.Message>, snapshots <opts.PreMs> ms, <..>, held <..>.`
 
+## `Savestate growth`
+
+Meaning: a saved state is over 1.5 times the last one and 300 KB of text bigger (T-2648). Normal right after loading a much bigger save; again and again in one world it is a fault.
+Written by SavestateBridge.cs; warning.
+
+- warning `Savestate growth: this state is <..>, the last one was <..>. Right after a load of another save or spot that can be so; without one, something in the save is growing.`
+
 ## `Savestate restore`
 
 Meaning: An in-place or load restore's steps: what it removed, put back or found different from the capture.
@@ -3464,6 +3509,15 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Site.cs; info / wa
 - warning `Site run <id> (<runner>): <why>`
 - info `Site run <id> (<runner>, <..>): <a.Samples.Count> samples - to watch.`
 - info `Site run <id>: not played, the overlay was closed or a run began while it was fetched.`
+- info `Site run <id>: shown on the website's version of '<on.Id>' - <..>.`
+
+## `Site spot`
+
+Meaning: The start state of a spot (or of a version of it) that is not here, fetched for the replay of an online run, or why the replay goes without it.
+Written by PracticeRunModule.Site.cs; info / warning.
+
+- info `Site spot '<on.Id>': its start fetched for the replay (<..> KB).`
+- warning `Site spot '<on.Id>': no start for the replay - <why>.`
 
 ## `SlidingDoorKeeper`
 
@@ -3505,7 +3559,7 @@ Written by UiSound.cs; warning.
 
 ## `Spikes`
 
-Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame.
+Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame; `memory clean-up` = a garbage collection fell into that frame.
 Written by FrameTimer.cs; info.
 
 - info `Spikes: <text>`
@@ -3773,6 +3827,16 @@ Written by TrajectoryView.cs, DebugViewModule.cs; info.
 - info `Trajectory preview: off.`
 - info `Trajectory preview: on.`
 
+## `TreeViews`
+
+Meaning: after a load, trees that stood with no model and were asked for one again, and destroyed models taken out of the pool they come from (T-2647). Trees mended during the load itself are told in its `trees:` part.
+Written by TreeViews.cs; info / warning.
+
+- info `TreeViews: <dead> destroyed model(s) taken out of the trees' pool, <bare> tree(s) stood with no model, <mended> have one now (<..> ms).`
+- warning `TreeViews: LOD_Base's members not found; a tree that comes back with no model stays unseen.`
+- warning `TreeViews: looking for trees with no model failed, <..>: <e.Message>`
+- warning `TreeViews: the trees' pool was not found; destroyed models stay in it.`
+
 ## `Type explorer scanned`
 
 Meaning: The type explorer scanned the game's types (dev).
@@ -3909,7 +3973,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried.
+Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: the frame it began in, its longest step in one frame and the garbage collections in its own steps.
 Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
@@ -3936,6 +4000,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
+- info `Upload: <name>: begun in frame <first>, the longest step <..> ms (frame <frame>, <part>), <cleanUps> memory clean-up(s) in its steps.`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`

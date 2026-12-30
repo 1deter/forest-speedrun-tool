@@ -1028,6 +1028,12 @@ records the on/off of every page object (children of each distinct
 `LocalPlayer.GameObject`) as the savestate's `book` header and restores it
 the way a click does. Not yet confirmed in game.
 
+A link and a plan light up under the cursor by a **property block**, not by
+their material (live 2026-12-30): FURNITURE's outline material has alpha 1, its
+block's `_Color` alpha 0.2 (`SelectPageNumber.MyMatPropertyBlock`); the WOOD
+BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098. Their
+renderer is off while the cursor is away. A copy of the book has no blocks.
+
 ### The to-do list after an in-place load (IL + bridge, v0.24.188)
 
 `TheForest.Player.SurvivalBookTodo` (`player/ControllerObjects/
@@ -1910,7 +1916,9 @@ game) puts them right at once; it leaves `velRef`, which the game's own
 player by about speed x 0.06 s (0.15 m walking, 0.8 m running, falls too);
 not on a rope or under root motion (IL: there it is set, not eased), nor while
 the component is off (a ride, a cutscene). A run holds where the body was drawn
-since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's middle (4.7 high), the
+since T-1626 (`bl`, `Data/BodyLagTrack`). A flown camera hangs on that body too: what moves the body
+after our LateUpdate carries the view along for that picture (T-2325, from the code, not yet seen in
+game), so `FreeCamBehaviour` writes its place again as a camera begins to cull. The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
@@ -3732,12 +3740,20 @@ tasks/notes/pc-2026-12-22-il/health-dial.md.
   refills the lungs, each frame; `StomachStarvation` found on or off resets
   the hunger's timers. So never switch the game's own.
 - `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
-- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; not
-  proved live): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
+- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; seen
+  working in the author's picture of v0.24.528, 2026-12-30: the bar ended before the dial): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
   `EnergyBar`, `ColdArmorBar`, `ArmorBar`, `Stomach`, `Hydration`; `UIWidget.worldCorners`,
   used live on the option menus' sprites) through `GuiCamC`. From a tester's
   picture at 1400 x 787 (2026-12-23): about x 1200 to 1330, y 612 to 742. A
   box not at the lower right is not built on.
+- **Moving it** (T-2652, `Game/DialShow.Lift`; not proved live): the object
+  all the ring sprites hang in is found by walking up from them, and its
+  `localPosition.y` is set each frame. Not known: its name, whether the game
+  anchors it (the code takes a place the game sets meanwhile as the new own
+  place; placed again three frames running, the dial is left alone until the
+  next HUD and the bar ends before it), and whether the crouch eye, which hangs under the prompts' camera,
+  sits on the dial. It is left alone when the dial's camera, `HudGui.Grid` or
+  the HUD itself hang in the same object.
 - The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
   pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
 
@@ -3881,12 +3897,18 @@ push along the player's forward (`nudgeTree`).
 lists every `LOD_Trees` that is disabled with `CurrentView == null` as
 `CutDownTreeIds` (negative id = its `LOD_Base` destroyed); `OnDeserialized`
 only enables the manager, whose next `Update` **cuts** each listed tree
-(destroys the view, a `StumpPrefab` only for scale >= 1, fires
+(destroys `CurrentLodTransform`'s object, a `StumpPrefab` only for scale >= 1, fires
 `OnTreeCutDown`, disables `LOD_Trees`) and logs `Turning off N trees`
 (Unity's log only). Nothing ever stands a tree up, so an in-place LoadNow
 left every tree cut since the capture down; the list itself does come
 back (bridge: 37 -> 36 entries). A half-chopped tree is not on the list:
-a Full load stands it up. Loose logs are **not** saved: a Full load had
+a Full load stands it up. That `Update` (IL and live, tester-1, 2026-12-30,
+T-2801) switches the manager off, then goes once over the list. It does not
+look at whether `LOD_Trees` is on, at `CurrentView` or for a stump: it destroys
+`CurrentLodTransform`'s object only, so a half-cut model (`CurrentView` alone)
+goes on standing after a load in place, and it hangs one more stump under a tree
+felled already (1, 2, 3 after each). The stump's condition is the tree's
+`localScale.x`: a thin pine (0.45) that stood whole had none after either load. Loose logs are **not** saved: a Full load had
 none of the ten lying at capture.
 
 **Regrowth** is the game's own (`ShelterTrigger.CheckRegrowTrees`, the
@@ -3899,6 +3921,47 @@ and fell normally again (bridge). `Game/NatureKeeper` (v0.24.61) runs
 that for every disabled tree not on the restored list after a Quick load,
 destroying its chopped model or falling trunk (a postfix on `DoFallTree`
 remembers the trunk) first.
+
+**A building's list of points** (counted live and IL by tester-2's reading,
+2026-12-30, T-2648): the `*Architect` of a building keeps its corners in
+`_multiPointsPositions`. As the game saves it notes the length in
+`_multiPointsPositionsCount`; after a load it cuts the list back to that, but
+not where `_initialized` is already true. A load in place, where the building
+still stands, gives the list back twice as long as the state holds it: a
+`WallDefensiveGateArchitect` had 2 points after the save's own load, 4 after
+each of ten RESTARTs (the same state each time), then 8, 16, 32 ... 256 after
+leaving six WATCHes, each of which saves and loads the watcher's own game.
+Without a gate the state kept its size. Coaster, dock, foundation and stairs
+(both kinds) have the same pair of fields and skip the cut the same way; floor,
+roof and raft too, with a second pair, `_holes` / `_holesCount` (IL; their
+growth was not counted). `Game/PointLists` cuts them all.
+
+**A lake that is not drawn after a jump** (IL and live, tester-2, 2026-12-30,
+T-2649): while the player's `Buoyancy.InWater` is true, `IsOcean` false and
+`WaterCollider` set, `WaterViz.Update` writes the bounds of the
+`MeshFilter.sharedMesh` of the collider's parent (the lake): the centre 2 m
+ahead of `WaterViz` (it is on the main camera), the size kept. It goes by the
+body and never puts them back. After a teleport out of a lake one more Update
+can run with `InWater` still true and the body far off: the bounds stay there
+and Unity culls the whole lake, seen from above or below (2 of 4 tries). The
+centre set back round the eye by hand, in a paused replay, brought it back.
+Not checked: what the bounds are before anyone swims, other lakes, the plain
+player after a teleport. In the paused replay `WaterEngine.currentWater` was
+that lake and `currentUnderWater` true; what sets them was not read.
+`Game/LakeBounds` puts them back (practice file).
+
+**A tree with no model** (live and IL, tester-1, 2026-12-30, T-2647): a tree on
+at `currentLOD` 1 with `isSpawned` off and `CurrentLodTransform` null is not to
+be seen, and stays so: `SetLOD` writes the step whether or not the pool gave a
+model, `isSpawned` only if it did, and a refresh does nothing while the step is
+the same. `OnDisable` gives the model to the pool and sets the step to -1.
+Seen on two or three of three felled trees that were stood up again, after a new
+start, a load that felled them by the save's list and a load from before. In the
+same world (felled by a bomb) never. As that list fells a tree, the manager's
+`Update` destroys the model, makes the stump, then switches `LOD_Trees` off. So
+the pool probably keeps a destroyed model and hands it on: not read live.
+A negative id destroys the tree's `LOD_Base`; an explosion within 3.5 m (flat)
+of a stump takes stump and `LOD_Trees` away, whatever its strength.
 
 **Bushes and saplings.** `GreenBush_*` (`LOD_Bush`; view `BushDamage`,
 `Health` 5, its `MyCut` is flying debris only), ferns (`LOD_Bush`, view
@@ -7399,7 +7462,9 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
 - **Weather** (`TheForest.World.WeatherSystem`, `Scene.WeatherSystem`,
   2026-10-01): rolls rain and clouds on its own; an overcast sky
   (`CloudOvercastCurrentValue` 1, `State` Raining) lit the ground ~1.6x
-  darker from above than a clear one (0.1). `AllOff()` stops the rain;
+  darker from above than a clear one (0.1). Even heavy rain is thin streaks, hardly seen
+  by a bright day; they show at `TimeOfDay` 80 against the sky (2026-12-24); `TurnOn` brings
+  no clouds (T-2651, from the code). `AllOff()` stops the rain;
   in `Idle` the overcast does not ease back - set `CloudOvercastCurrentValue`
   itself. `Game/AerialCapture` sets it clear and disables the component
   for a capture (v0.24.179).

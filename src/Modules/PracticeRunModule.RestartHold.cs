@@ -176,7 +176,8 @@ namespace ForestOverlay.Modules
             // A WATCH that restores nothing leaves the wait on: the replay has the game's time (Game/WorldPace),
             // and so has its wait for a cave's walls, which come in on game time (I-0495), and for a load's late step (T-2511).
             if (WatchHasTheGame) { ReleaseWorld(); return; }
-            Core.PackPace.SomeoneWaits();
+            // Not under the pause menu: no first press comes there, and it is where old runs are packed (T-2646).
+            if (!MenuClose.PauseMenuOpen()) Core.PackPace.SomeoneWaits();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
             bool restoring = Time.frameCount - _holdFrom < 2 || NearViewsComing || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             // Co-op: the others play on, as under the game's own pause and in a replay (Game/WorldPace); he is still held unharmed.

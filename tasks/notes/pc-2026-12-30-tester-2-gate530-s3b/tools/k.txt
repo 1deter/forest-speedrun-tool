@@ -1,0 +1,9 @@
+ls_=[re.match(r"\s*(#-?\d+)\s+(.*?)\s+\((.*?)\)",l) for l in g.run("type WaterClean 3000 all max=40")[0].lines]
+LK={}
+for m in ls_:
+    if not m: continue
+    h=m.group(1); p=re.search(r"#-?\d+"," ".join(g.run("get %s Transform.parent"%h)[0].lines))
+    if not p: continue
+    q=g.run(*["get %s %s"%(p.group(0),c) for c in ("MeshFilter.sharedMesh","MeshFilter.sharedMesh.bounds.center","MeshFilter.sharedMesh.bounds.size","Transform.lossyScale","Transform.position","Renderer.isVisible")],errors_ok=True)
+    LK[m.group(2)]=(p.group(0),m.group(3)); show(m.group(2),"zone",m.group(3),"| lake",p.group(0),"|"," | ".join(val(z) for z in q))
+globals()["LK"]=LK

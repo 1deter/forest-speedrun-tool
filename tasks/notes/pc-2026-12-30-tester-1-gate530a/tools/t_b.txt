@@ -1,0 +1,5 @@
+import importlib,win; importlib.reload(win); L.win=win
+probe("N"); g.run("capture e2e-t108-N","wait 1.5")
+g.run("tp %.2f %.2f %.2f 270"%(A[0]+7,A[1]+1,A[2]),"wait 0.5")
+show("pickups kinds", len(logs()))
+fell(A); fell(B); g.run("wait 6"); probe("F-live"); show("logs",len(logs()),logs()[:6]); g.run("capture e2e-t108-F","wait 1.5")

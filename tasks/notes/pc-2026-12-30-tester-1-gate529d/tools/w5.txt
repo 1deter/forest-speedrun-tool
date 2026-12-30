@@ -1,0 +1,10 @@
+import re, lib as L, time
+mark=r.mark(); ids=[]
+names=sorted({p.name for p in F_.iterdir() if p.is_dir() and "e2e" in p.name}) if (F_:=x.files(r).runs_folder("e2e-gate-book").parent).exists() else []
+show(names); L.roll("starts",0.0)
+try:
+    for sid in [n for n in names if "body" in n or n.endswith("bag")]:
+        for i in range(4):
+            x.watch(r,sid); time.sleep(0.8); mod.out_of(r); g.run("wait 0.5")
+finally: L.cut("starts")
+show("\n".join(re.sub(r".*(view first person|the runner's body was|view put right)",r"\1",q)[-120:] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay camera: o",q)))

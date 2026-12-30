@@ -71,8 +71,9 @@ namespace ForestOverlay.Modules
             int shown = TimerLayout.Shown(maxRows, total);
             bool windowed = shown < total;
 
-            // A replay's timer (T-0783, mock T-0712-modes.html rp): no title, no VS line and
-            // no big clock; the comparison heads the name column, the column headings always on.
+            // A replay's timer (T-0783, mock T-0712-modes.html rp): no title and no VS line; the
+            // comparison heads the name column, the column headings always on. Its clock is the
+            // watched run's (T-2660): the replay bar, which had the time, hides itself (T-1601).
             bool replay = ReplayForm;
             // The category, the comparison (or ABORTED) under it, n / total while cut.
             if (replay) { }
@@ -138,7 +139,7 @@ namespace ForestOverlay.Modules
             if (HudEditing && maxRows > shown) y += (maxRows - shown) * RowH;
 
             // LiveSplit's order: the splits, the timer, then the summary lines.
-            if (TimerInPanel && !replay)
+            if (TimerInPanel)
             {
                 // the clock under a rule, as the title (mock T-0712-timer .panel .clock border-top; T-2544)
                 if (shown > 0 && !compact)

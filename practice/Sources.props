@@ -96,6 +96,8 @@
     <PracticeSources Include="$(RepoRoot)src/Game/MeganKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/NatureGuideKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/NatureKeeper.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/TreeViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PointLists.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PaintDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PanelKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PathfindingWatch.cs" />
@@ -131,6 +133,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/SlidingDoorKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/DriftKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SlotInfoGuard.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/LakeBounds.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SaveHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ArmourShown.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SunSync.cs" />
@@ -224,6 +227,8 @@
     <PracticeSources Include="$(RepoRoot)src/Data/RideState.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpawnMark.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/TakenSpans.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/PointRepeat.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/OwnPlaces.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpeedRamp.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsPreviewMath.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ViewsLayout.cs" />
@@ -233,6 +238,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayBlock.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/Parked.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayBarTuck.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/Lifted.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,7 @@
+r.g.call("game",{"action":"launch","via":"exe"}); P.test_save(r.g); t0=time.time(); L_=lambda: [l[23:230] for l in LOGF.read_text("utf-8","replace").splitlines() if "Upload" in l or "[Error" in l]
+while time.time()-t0<25 and not any("already on the site" in l for l in L_()): time.sleep(.5)
+time.sleep(3); show(round(time.time()-t0),"\n".join(L_()))
+show([str(p.relative_to(e2e.CONFIG)) for p in (e2e.CONFIG/"uploads").rglob("*")]); show([str(a)[:110] for a in r.site.asked[5:]])
+import sqlite3,pathlib
+db=sqlite3.connect((pathlib.Path(r.site.data)/"forest.db").as_uri()+"?mode=ro",uri=True); T_=[q[0] for q in db.execute("select name from sqlite_master where type='table'")]
+show({t:db.execute("select count(*) from "+t).fetchone()[0] for t in T_ if re.search("run|attempt|spot",t)}); db.close()

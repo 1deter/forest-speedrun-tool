@@ -1,0 +1,8 @@
+m=quick("e2e-g530-f",1)
+g.run("tp %.2f %.2f %.2f 270"%(A[0]+62,A[1]+4,A[2]),"wait 3"); L.pic("6-62m")
+g.run(*S.before_it(A,3,25),"wait 2"); probe("6 back",*T); L.pic("6-back")
+st=[z for z in near("ExplodeTreeStump",15) if flat(z[1],A)<1.5]; show("stump",st)
+show("\n".join(g.run("members ExplodeTreeStump",errors_ok=True)[0].lines)[:700])
+b("call %s ExplodeTreeStump.Explosion 0"%st[0][0],"wait 1.5")
+probe("6 blown",*T); L.pic("6-blown")
+m=quick("e2e-g530-n",2); g.run(*S.before_it(A,3,5),"wait 1"); L.pic("6-n-close"); show(tw(m))

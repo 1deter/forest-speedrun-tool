@@ -519,7 +519,7 @@ what of the task no step shows). Read those and `sheet1.jpg`; every bridge call 
 beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
 the game is `scripts/tests/test_play_round.py`, and `test_rounds_dry.py` walks every
-line of rounds 8 to 41, 44 to 50 and 52 and looks up each overlay member they name; what can guard the feature
+line of rounds 8 to 41, 44 to 50, 52, 54, 55 and 96 to 99 and looks up each overlay member they name; what can guard the feature
 for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file and the HUD profiles are copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
@@ -530,7 +530,10 @@ is not the author's 2560x1664 when a round starts is said there and is a PROBLEM
 end: something before the round lost it, and the round puts back what it found. In a
 session of the Claude app the script and the games it starts see the app's own copy of
 the registry: the start line names that size and the author's own, read through WMI, and
-only the author's is judged (both sizes at once: tasks/notes/pc-2026-12-27-tester-1-gate521/run.md). A
+only the author's is judged (both sizes at once: tasks/notes/pc-2026-12-27-tester-1-gate521/run.md).
+**Starts by hand, from Steam above all:** `python scripts/window-size.py keep` before the first start,
+`python scripts/window-size.py back` after the last game closed: it reads and writes the author's own size,
+from inside the app too (I-1285). e2e.py keeps it by itself and says when `back` is still to be run. A
 round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.
@@ -540,6 +543,16 @@ the config; it comes back with the settings, once the game is closed, and what a
 cut-off round had not sent goes to `<config>.round-not-sent-N`. So after a round
 that was cut off or left the game open, close the game and start
 `play-round.py` first, not the game by hand.
+
+**The replays shown to someone watching** (T-2651): `python scripts/replay-showcase.py --by tester-2` plays the 25 parts of
+`tests/rounds/showcase.py` one after the other, about 40 minutes: each plays a run live, then its replay, with a line on the
+screen for what is seen. It takes no pictures and judges nothing; it runs on the rounds' locks and hygiene. `--main` plays in the
+main install (and takes `alone`; in a copy `--alone` does, for the real pointer in the pause menu). `--list` names the parts, `--from trees` begins there, `--only bar views` shows just those.
+From a second shell in the same checkout `python scripts/replay-showcase.py stop` ends it anywhere and puts everything back,
+`skip` goes on with the next part; Ctrl+C stops too. A part that goes wrong is left and the next begins. **One part on demand** (denis, 2026-12-30: a
+demo of one section when asked, and a look at how far replays are): `--only bag` in the copy, any part alone, about two minutes and
+two for the start. A change to what a replay shows updates its part in `tests/rounds/showcase.py`, or adds one. What replays don't show
+yet is left out: `tasks/notes/T-2651.md`. Its test is `scripts/tests/test_replay_showcase.py`.
 
 **A run beside its replay** (rounds 27 on, by `tests/rounds/side_by_side.py`; T-2201): `film` plays a run of acts at set seconds and
 reads the run's clock, the camera and the body in the frames just before each picture (a picture holds the game up for about a second);
@@ -683,7 +696,8 @@ OverlayPlugin._host._modules[update]._checker.Check`, `wait 8`,
 
 **What one action costs, frame by frame** (T-0072): `call
 static:ForestOverlay.Game.FrameTimer Spikes` returns (and logs `Spikes:`)
-every frame of 25 ms or more since the last call with its frame number
+every frame of 25 ms or more since the last call with its frame number, and
+`memory clean-up` where a garbage collection fell into it (T-2670)
 (`set static:ForestOverlay.Game.FrameTimer SpikeMs 16` for another
 threshold) - call it, act, wait a few seconds, call it again. A stopwatch
 around a call misses what it sets off for later frames (gotcha 108).

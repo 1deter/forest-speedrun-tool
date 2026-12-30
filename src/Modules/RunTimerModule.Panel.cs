@@ -228,7 +228,7 @@ namespace ForestOverlay.Modules
             MeasureClock();
             bool running = Run.Recorder.State == RunRecorder.RunState.Running;
             // White as in the mock (the deltas carry ahead / behind); grey once aborted.
-            GUIStyle st = _aborted && !running ? _timerGrey
+            GUIStyle st = TimerLayout.ClockStopped(_aborted, running, _l.WatchedRun != null) ? _timerGrey
                 : _clockColourCfg.Value && TimerLayout.ClockColouredOffered ? _timerColours[(int)_timerColour] : _timerStyle;
             DrawClock(x, y, w, TimerSeconds(running), st);
         }

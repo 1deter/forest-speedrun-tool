@@ -1,0 +1,5 @@
+g.run("release all","axis Vertical 1 0.3","call %s Create.OpenBook"%mod.ME,"wait 2"); l=mod.links(r); show([z[1] for z in l])
+q=[z for z in l if "raft" in z[1]]
+if q: g.run("call %s SelectPageNumber.OnClick"%q[0][0],"wait 1.5"); L.pic("bk-craft")
+b("type ActionIcon 0 all max=60","fields static:HudGui")
+show("\n".join(g.run("type UiFollowTarget 0 max=40",errors_ok=True)[0].lines)[:1500])

@@ -1,0 +1,10 @@
+g.run("set player PlayerStats.Health 100","set player PlayerStats.Fullness 1","set player PlayerStats.Thirst 0","set player PlayerStats.Energy 100",errors_ok=True)
+import lk; k=lk.K(r,S,None); l=mod.links(r); seen={}; t0=time.time()
+for z in l:
+    if z[1] in seen or time.time()-t0>55: continue
+    q=g.run("call %s SelectPageNumber.OnClick"%z[0],"wait 0.4","type ActionIcon 0 max=20",errors_ok=True)
+    hs=[re.match(r"\s*(#-?\d+)",y).group(1) for y in q[2].lines if "IconHolderBook" in y and "inactive" not in y]
+    seen[z[1]]=[V(w).split("'")[1] for w in g.run(*["get %s ActionIcon._follow._target"%h for h in hs],errors_ok=True) if "'" in V(w)] if hs else []
+    if hs: L.pic("pg-"+z[1].replace(" ","_"))
+show(len(seen),"pages opened; with keys:",{a:v for a,v in seen.items() if v}); show("not opened:",sorted({z[1] for z in l}-set(seen)))
+g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.5"); L.pic("bk-shut")

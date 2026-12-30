@@ -1,0 +1,10 @@
+import lib as L, rec, json, importlib, re
+importlib.reload(rec); PP="static:PlayerPreferences"
+for k_,v_ in (("MouseSensitivityX","0.0721"),("MouseSensitivityY","0.0658")): g.run("set %s %s %s"%(PP,k_,v_))
+b("call %s Save"%PP,"get %s MouseSensitivityX"%PP,"get %s MouseSensitivityY"%PP)
+r.tidy(); g.run("wait 0.5"); o=r.shared("41_game_options"); bk,op=rec.make(M,o,s,mod); SID="e2e-gate-book"; mark=r.mark()
+L.roll("bklive",0.03)
+try: out=mod.film(r,SID,bk,state={"hands":True})
+finally: L.cut("bklive")
+json.dump(out,open(L.S+"/book.json","w")); show(json.dumps(out["at"]),out["ends"])
+show("\n".join(q[:300] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay book",q)))

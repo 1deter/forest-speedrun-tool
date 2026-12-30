@@ -1,0 +1,41 @@
+import lib as L
+import re,e2e,importlib
+n=r.shared("30_plants_trees"); S=r.shared("side_by_side"); f=x.first(r); y=x.calm(r)
+Q="static:TheForest.Utils.LocalPlayer"
+g.run("tp %.2f %.2f %.2f 270"%(f.X,y+.2,f.Z),"wait 2")
+def near(kind,word="",m=30): return S.nearest(r,kind,m,word)
+A=near("TreeHealth","",90)[0][1]; g.run(*S.before_it(A,7,0),"wait 3")
+v=near("TreeHealth",""); a,A=[q for q in v if e2e.dist(q[1],A)<1.5][0]
+b_,B=sorted([q for q in v if 2.5<e2e.dist(q[1],A)<25],key=lambda q:e2e.dist(q[1],A))[0]
+dx,dz=B[0]-A[0],B[2]-A[2]
+show("A",A,"B",B,"dist",round(e2e.dist(A,B),1))
+mid=((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2)
+stand=("tp %.2f %.2f %.2f 270"%(max(A[0],B[0])+13,mid[1]+2,mid[2]),)+S.tilt(0)
+def st(tag,pic=True):
+    g.run(*stand,"wait 1.5"); o=[]
+    for nm,p in (("A",A),("B",B)):
+        w=[]
+        for k in ("TreeHealth","ExplodeTreeStump","TreeCutChunk"):
+            w.append("%s %d"%(k,len([q for q in near(k) if e2e.dist(q[1][:1]+(0,)+q[1][2:],(p[0],0,p[2]))<1.2])))
+        for l in g.run("type CoopTreeId 30 all max=300")[0].lines:
+            h,at=re.match(r"\s*(#-?\d+)",l),S.PLACE.search(l)
+            if h and at and "Nature_Spawned" in l and e2e.dist((float(at.groups()[0]),0,float(at.groups()[2])),(p[0],0,p[2]))<1.2:
+                w.append(" ".join(str(S.value(q))[:38] for q in g.run(*["get %s LOD_Trees.%s"%(h.group(1),c) for c in ("enabled","CurrentView")],errors_ok=True)))
+        o.append(nm+": "+", ".join(w))
+    show(tag,"|"," || ".join(o))
+    if pic: L.pic("s2-"+tag)
+import lib as L
+def fell(p):
+    g.run(*S.before_it(p,7,0),"wait 1.5")
+    for i in range(8):
+        w=[q for q in near("TreeHealth","") if e2e.dist((q[1][0],0,q[1][2]),(p[0],0,p[2]))<1.5]
+        if not w: break
+        g.run("call %s TreeHealth.Hit"%w[0][0],"wait 0.5",errors_ok=True)
+mark=r.mark()
+st("0-whole")
+g.run("call %s TreeHealth.Hit"%a,"wait 0.6",errors_ok=True)
+ch=[q for q in near("TreeCutChunk") if e2e.dist((q[1][0],0,q[1][2]),(A[0],0,A[2]))<1.5]; show("chunks",len(ch))
+g.run("call %s TreeCutChunk.Hit 4"%ch[0][0],"call %s TreeCutChunk.Hit 3"%ch[1][0],"wait 0.6",errors_ok=True)
+st("1-notched"); g.run("capture e2e-t106-notch","wait 1.5")
+fell(A); fell(B); g.run("wait 5"); st("2-felled"); g.run("capture e2e-t106-down","wait 1.5")
+g.run("restore e2e-t106-notch","wait 5"); st("3-quick")

@@ -1,0 +1,8 @@
+def leave2(sec):
+    h=re.search(r"#-?\d+","\n".join(g.run("type MenuMain 0 all max=2",errors_ok=True)[0].lines)); show("menu",h and h.group(0))
+    g.run("set %s _noPool false"%TV); m=r.mark(); q=g.run("restore e2e-g530-f","wait %g"%sec,"call %s MenuMain.OnExitMenu"%h.group(0),errors_ok=True); t0=time.time()
+    while not (g.status().get("scene")=="TitleScene") and time.time()-t0<40: time.sleep(.5)
+    time.sleep(4)
+    show("asked",sec,[z.error for z in q],g.status().get("scene"),"noPool",val(g.run("get %s _noPool"%TV)[0]),[l[:240] for l in r.said(m).splitlines() if re.search("TreeViews|Exception|not found:",l) and "Bridge" not in l])
+globals()["leave2"]=leave2
+leave2(3.7); L.pic("title2"); e2e.load_slot(r.context(),e2e.SLOT); x.calm(r); show("loaded")

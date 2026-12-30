@@ -1,0 +1,4 @@
+hc,pc=lk_("Cave_SH")
+x.first(r).move(g); m=r.mark()
+g.run("release all",K_+"true","tp %.1f %.1f %.1f 270"%(pc[0]+20,pc[1]+6,pc[2]),*S.tilt(15),"wait 3"); show("seen",vis(hc),bnd(hc)); L.pic("cv-3")
+g.run(K_+"false","restart e2e-g530-spot",timeout=60); show("\n".join(q[-330:] for q in r.said(0).splitlines() if re.search("Lake bounds",q)))

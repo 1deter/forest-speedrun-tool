@@ -1,0 +1,17 @@
+import lib as L, json
+bn=[z for z in k.tree(pg,1) if k.v("get %s GameObject.name"%z)[0]=="GuiBuildWorkBench"][0]; bu=k.up(bn)
+def bench(t): 
+    k.link(bn,show,t,live=False,up=1); show("  CreateGui: "+" | ".join(re.sub(r"\s+"," ",z)[:120] for z in g.run("fields %s CreateGui"%bn)[0].lines[1:] if re.search("Mat|Color|Over|Highl|Block|Rend",z)))
+pad=mod.pace(r); bench("LIVE Furniture page, cursor on WOOD BENCH"); L.pic("k-bench")
+mod.glide(r,(1100.0,300.0),seconds=0.5,pad=pad); g.run("wait 0.6"); bench("LIVE Furniture page, cursor away"); L.pic("k-bench-away")
+g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.2")
+q=g.run("call static:UnityEngine.Resources FindObjectsOfTypeAll UnityEngine.Material","type Material 5000 all max=3",errors_ok=True); show("materials:",[(z.error or "")[:120] or [l[:120] for l in z.lines[:3]] for z in q])
+at=json.load(open(L.S+"/book.json"))["at"]; x.watch(r,"e2e-gate-book")
+c0=k.h(" ".join(g.run("get ForestOverlay_BookCopy GameObject.transform")[0].lines)); show("copy root",c0)
+def walk(u):
+    h=c0
+    for _,n,i in reversed(u[:-1]): h=k.child(h,i); assert k.v("get %s GameObject.name"%h)[0]==n,(n,i)
+    return h
+for n,u in (("b5-link",fu),("b6-furniture",bu)):
+    mod.cam(r,"set _clock.Paused true","set _clock.T %.3f"%at[n]["t"],"set _camSnap true","wait 0.6"); L.pic("k-rep-"+n); k.link(walk(u),show,"REPLAY COPY at "+n,live=False,up=1)
+mod.out_of(r)

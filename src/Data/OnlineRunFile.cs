@@ -22,6 +22,23 @@ namespace ForestOverlay.Data
             return null;
         }
 
+        /// The spot a website run is shown on (T-2662): the one here when it is the version the run was made on
+        /// (or the run names none), else the website's copy when that is. Neither: the one here, as before.
+        public static Segment SpotOf(Attempt a, Segment here, Segment site)
+        {
+            string route = a != null ? a.Route ?? "" : "";
+            if (route.Length == 0 || (here != null && here.RouteFingerprint() == route)) return here;
+            return site != null && site.RouteFingerprint() == route ? site : here;
+        }
+
+        /// WATCH asks the website for the run's start state (T-2663): the run is shown on the website's copy `on`,
+        /// that names one, and the spot `here` (null: none) does not hold that same state.
+        public static bool NeedsStart(Segment on, Segment here, bool hereHasFile)
+        {
+            if (on == null || ReferenceEquals(on, here) || string.IsNullOrEmpty(on.StartState)) return false;
+            return here == null || !hereHasFile || !string.Equals(here.StartState, on.StartState, StringComparison.OrdinalIgnoreCase);
+        }
+
         /// Holds a fetched run; at the cap the oldest one goes first.
         public static void Remember(System.Collections.Generic.Dictionary<long, Attempt> held, System.Collections.Generic.List<long> order, long id, Attempt a)
         {
