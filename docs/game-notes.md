@@ -3742,7 +3742,8 @@ tasks/notes/pc-2026-12-22-il/health-dial.md.
   all the ring sprites hang in is found by walking up from them, and its
   `localPosition.y` is set each frame. Not known: its name, whether the game
   anchors it (the code takes a place the game sets meanwhile as the new own
-  place), and whether the crouch eye, which hangs under the prompts' camera,
+  place; placed again three frames running, the dial is left alone until the
+  next HUD and the bar ends before it), and whether the crouch eye, which hangs under the prompts' camera,
   sits on the dial. It is left alone when the dial's camera, `HudGui.Grid` or
   the HUD itself hang in the same object.
 - The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
