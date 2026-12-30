@@ -1,0 +1,17 @@
+wait: T-1363, the wait for the first move; with two players both ways
+  pass     host waits: its world runs on: [1.0, 2.0]   (right: time scale 1, about 2 s of game time in 2 s)
+  pass     host waits: the other's world runs on: [1.0, 2.0]   (right: time scale 1, about 2 s of game time in 2 s)
+  pass     host waits: a hit that would kill, by the game's own Hit: health before and after, dead: [60.0, 60.0, 'False']   (right: the same health, not dead)
+  pass     host waits: metres he moved: 0.0   (right: under 0.1)
+  pass     host: the first move ends the wait and starts the clock: ['False', 'Running']   (right: not held, Running)
+  pass     host moves: a hit of 20 takes health: 80.0   (right: under 100)
+  pass     host: log lines that the world waits: []   (right: none)
+  STOPPED  join waits for the first move: not in 20 s
+end: T-0646, both at the end button; the cutscene ends the session
+  pass     the host has taken it: his label: 1/2   (right: 1/2)
+  look     1/2 on the host's screen: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-end-1-host.png
+  pass     the host alone for 3 s: his button still waits: True   (right: True)
+  FAIL     Esc takes it back: his view: Pause   (right: World)
+  STOPPED  host took the button and stands in view Pause, not EndCrash
+1 failed, 0 not read, 2 stopped
+exit 1
