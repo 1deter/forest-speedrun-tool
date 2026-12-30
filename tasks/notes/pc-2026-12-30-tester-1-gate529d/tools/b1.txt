@@ -1,0 +1,6 @@
+import re, lib as L
+mod.out_of(r); g.run("wait 0.5"); mark=r.mark()
+L.roll("body",0.015)
+try: mod.body(r)
+finally: L.cut("body")
+show("\n".join(q[-330:] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay camera: o",q)))
