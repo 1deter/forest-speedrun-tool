@@ -1775,8 +1775,8 @@ drawing, `PhotoCache9`) is one key. Since v0.24.54 a Full load
 live pickups by the same key, pairs each captured key with the nearest
 live one of its item (within 2.5 m, then any distance) and removes the
 unpaired: placed ones by `Destroy` in scenes loaded at capture, clones
-within 50 m of the captured spot through the game's `PickUp.ClearOut(false)`
-(back to the pool) unless the capture had any item on that spot (a
+within 50 m of the captured spot (a pool's berries, plants and mushrooms 8 m,
+T-2264) through the game's `PickUp.ClearOut(false)` (back to the pool) unless the capture had any item on that spot (a
 greeble re-rolled). `PickUp.Collect()` is the game's pick-up (the bridge
 takes a pile with it). A Quick load puts pickups taken after the capture
 back (`PickupKeeper.Restore`) and leaves ones taken before it gone
