@@ -596,7 +596,7 @@ concept before changing its feature. Where the code lives:
   cursor locked (the free view looks) until RIGHT CLICK frees it for the
   bar (seek, the words, an action mark names itself, a split row in the
   timer jumps to its stretch's start, `IRunTimerListener.SeekWatch`). The timer drops its
-  title, VS line and big clock (the comparison heads the name column, the
+  title and VS line (the comparison heads the name column, the
   column headings always on), ACTIONS lists the actions under their split
   (four at most); the input overlay lights the keys whose game action the
   run held and draws only those the run pressed.
