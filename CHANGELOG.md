@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.528 - 2026-12-30
+
+- Fixed: Replays: the whole flock of geese is there. Up to 16 birds and geese are recorded at once, before it was 8. New runs only.
+- Fixed: After an update, a restart no longer opens the game without Steam and without your saves. If Steam can't be reached, a window says what to do. This works from the next update on, because the restart to this one is still done by the old version.
+- Changed: The first finish after a game start no longer builds its screen in that moment. In one test the finish took 23 ms, before it was 44 to 60 ms.
+
 ## v0.24.527 - 2026-12-28
 
 - Fixed: 100%: in the held Missing list each group's heading stands right over its own items, with the space above it.
