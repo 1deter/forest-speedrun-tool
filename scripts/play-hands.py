@@ -88,9 +88,19 @@ def guard(P, box, load, pids=lambda: game_pids(str(e2e.GAME_ROOT))):
             h = re.search(r"#-?\d+", "\n".join(t.game.run("type TitleScreen")[0].lines))
             if not h:
                 raise e2e.Abort("no title screen, so no slot list to look at")
-            t.game.run("call %s TitleScreen.OnLoad" % h.group(0), "wait 2")
+            t.game.run("call %s TitleScreen.OnLoad" % h.group(0), "wait 1")
             name = "slots-%d" % (len(looked) + 1)
-            P.Round(t.game, t.log, box.at, print, ROUND).shot(name)
+            # OnLoad only says "Continue" (game-notes); the list itself is switched on for the picture, and off again.
+            row = next((l for l in t.game.run("type LoadSaveSlotInfo all max=60", errors_ok=True)[0].lines if "SP Save slots/" in l and "Slot Num" in l), "")
+            m = re.search(r"#-?\d+", row)
+            if not m:
+                raise e2e.Abort("the title screen's slot list was not found, so nobody can look at it")
+            show = "call %s Transform.parent.parent.parent.parent.gameObject.SetActive %%s" % m.group(0)
+            t.game.run(show % "true", "wait 1.5")
+            try:
+                P.Round(t.game, t.log, box.at, print, ROUND).shot(name)
+            finally:
+                t.game.run(show % "false", "wait 0.3")
             for f in ("ok", "no"):
                 (box.at / f).unlink(missing_ok=True)
             ask = "LOOK at %s: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (%d min)" % (box.at / (name + ".png"), LOOK_FOR // 60)
