@@ -28,6 +28,19 @@ namespace ForestOverlay.Tests
             Assert.False(TakenSpans.TakenSince(null, 20, -1));  // another world's file
         }
 
+        // T-2263: the game's own mushroom takes the place of the one a load put back, with its past.
+        [Fact]
+        public void One_that_stands_in_was_gone_when_either_was()
+        {
+            TakenSpans first = new TakenSpans(), own = new TakenSpans();
+            first.Add(10, 20);
+            own.Add(30, 40);
+            first.Join(own);
+            Assert.True(first.Covers(15));
+            Assert.False(first.Covers(25));
+            Assert.True(first.Covers(35));
+        }
+
         [Fact]
         public void GoneOnlyAtCapturesBetweenTheTakingAndThePuttingBack()
         {

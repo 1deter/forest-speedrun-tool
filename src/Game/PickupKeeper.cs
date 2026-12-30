@@ -259,6 +259,7 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             TakenList.Clear();
             PutBacks.Clear();
+            TwinPickups.Forget();
             TimerStarts.Clear();
             HungTimers.Clear();
             RemadeFrom.Clear();
@@ -477,7 +478,8 @@ namespace ForestOverlay.Game
         public int Restore(HashSet<string> present)
         {
             _clearedAway = 0;
-            int away = 0, beside = 0;
+            TwinPickups.Begin();
+            int away = 0, beside = 0, twice = 0;
             string first = "";
             int restored = 0, now = TakenList.Count > 0 ? Now() : -1;
             for (int i = TakenList.Count - 1; i >= 0; i--)
@@ -500,7 +502,18 @@ namespace ForestOverlay.Game
 
                 try
                 {
+                    // The game has put up its own there meanwhile: this one would be a second (T-2263).
+                    Component own = TwinPickups.Of(t.Pickup, t.Target);
+                    if (own != null)
+                    {
+                        NoteBack(t, now);
+                        HandOver(t.Pickup, own);
+                        TakenList.RemoveAt(i);
+                        twice++;
+                        continue;
+                    }
                     ShowAgain(t, now);
+                    TwinPickups.Shown(t.Pickup, t.Target);
                     restored++;
                     if (!exact && !t.ByTimer) beside++;
                 }
@@ -510,6 +523,7 @@ namespace ForestOverlay.Game
                 }
                 TakenList.RemoveAt(i);
             }
+            if (twice > 0) _log.LogInfo("PickupKeeper: " + twice + " taken pickup(s) stay hidden, the game's own stands at the same place.");
             if (beside > 0) _log.LogInfo("PickupKeeper: " + beside + " pickup(s) put back that read a step (0.1 m) beside their place in the capture's list.");
             if (away > 0) _log.LogInfo("PickupKeeper: " + away + " pickup(s) taken since the capture stay away, not in its list: " + first + (away > 1 ? ", ..." : "") + ".");
             TakeAgain(present, _captureMark);
@@ -530,6 +544,11 @@ namespace ForestOverlay.Game
             _disable.SetValue(t.Pickup, t.OwnFlag);
             t.Target.SetActive(true);
             if (t.ByTimer) _clearedAway++;
+            NoteBack(t, now);
+        }
+
+        private static void NoteBack(Taken t, int now)
+        {
             PutBackPickup b;
             int id = t.Pickup.GetInstanceID();
             if (!PutBacks.TryGetValue(id, out b)) PutBacks[id] = b = new PutBackPickup { Gone = new TakenSpans() };
@@ -538,6 +557,28 @@ namespace ForestOverlay.Game
             b.Key = t.Key;
             b.Position = t.Target.transform.position;
             if (t.At >= 0) b.Gone.Add(t.At, now);
+        }
+
+        /// When `from` was gone counts for `own` from now on, which stands in its place (TwinPickups).
+        internal static void HandOver(Component from, Component own)
+        {
+            PutBackPickup b, o;
+            if (!PutBacks.TryGetValue(from.GetInstanceID(), out b)) return;
+            PutBacks.Remove(from.GetInstanceID());
+            int id = own.GetInstanceID();
+            if (PutBacks.TryGetValue(id, out o)) b.Gone.Join(o.Gone);
+            GameObject target = _destroyTarget.GetValue(own) as GameObject;
+            PutBacks[id] = new PutBackPickup { Pickup = own, Target = target, Key = b.Key, Position = target.transform.position, Gone = b.Gone };
+        }
+
+        /// The pickup under `root` that is there to take and gives what `like` gives, aimed at `root` itself; null when none.
+        internal static Component SameItemIn(GameObject root, Component like)
+        {
+            if (_itemId == null) return null;
+            Component[] all = root.GetComponentsInChildren(_pickUpType, false);
+            for (int i = 0; i < all.Length; i++)
+                if ((int)_itemId.GetValue(all[i]) == (int)_itemId.GetValue(like) && (_destroyTarget.GetValue(all[i]) as GameObject) == root) return all[i];
+            return null;
         }
 
         /// Every loaded world pickup without an identifier, keyed for a
@@ -1681,6 +1722,7 @@ namespace ForestOverlay.Game
             List<GameObject> targets = new List<GameObject>();
             List<PickupMatch.Entry> live = new List<PickupMatch.Entry>();
             List<bool> layerRock = new List<bool>();
+            List<string> paths = new List<string>();
             HashSet<string> seen = new HashSet<string>();
             UnityEngine.Object[] all = Loaded(pickUp);
             for (int i = 0; i < all.Length; i++)
@@ -1711,7 +1753,9 @@ namespace ForestOverlay.Game
                 pickups.Add(c);
                 targets.Add(target);
                 live.Add(e);
-                layerRock.Add(LayerRocks.IsLayerRock(PathOf(target.transform)));
+                string path = PathOf(target.transform);
+                paths.Add(path);
+                layerRock.Add(LayerRocks.IsLayerRock(path));
             }
             // T-0532: layer rocks take no part in the matching (they would
             // claim a zone rock's entry), and are never removed below.
@@ -1729,7 +1773,11 @@ namespace ForestOverlay.Game
                 // same positions). A greeble can re-roll its item, so a clone
                 // on a spot the capture had anything on stays; and only near
                 // the captured spot, where its zone was surely loaded then.
-                bool clone = target.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0 ||
+                // A pool's thing can hold several: a berry has a plain name, its bush is
+                // the clone. Taken for one placed by hand, berries nobody took were destroyed
+                // wherever the runner went after a load (I-1290, T-2264).
+                float within = PickupMatch.PoolReach(paths[i]);
+                bool clone = within > 0f || target.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0 ||
                              c.gameObject.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0;
                 if (clone && placedOnly) { if (skipped != null) skipped[1]++; continue; }
                 // T-0532: the player's own GreebleLayer rocks (Pooling/
@@ -1739,7 +1787,8 @@ namespace ForestOverlay.Game
                 if (clone && layerRock[i]) { if (skipped != null) skipped[1]++; continue; }
                 if (clone)
                 {
-                    bool near = (live[i].Position - capturedAt).sqrMagnitude <= CloneRadius * CloneRadius;
+                    if (within <= 0f) within = PickupMatch.CloneReach;
+                    bool near = (live[i].Position - capturedAt).sqrMagnitude <= within * within;
                     if (!near || _clearOut == null || PickupMatch.SpotTaken(captured, live[i].Position, SameSpot))
                     { if (skipped != null) skipped[1]++; continue; }
                 }
@@ -1759,7 +1808,6 @@ namespace ForestOverlay.Game
 
         private const float MatchNear = 2.5f;
         private const float SameSpot = 0.1f;
-        private const float CloneRadius = 50f;
 
         private static string KeyFor(Component pickup, GameObject target)
         {
