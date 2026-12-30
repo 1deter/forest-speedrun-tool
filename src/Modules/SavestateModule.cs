@@ -2857,6 +2857,7 @@ namespace ForestOverlay.Modules
 
         public string StartStatePath(Segment s)
         {
+            if (s != null && ReferenceEquals(s, _lentTo)) return LentPath;
             return Path.Combine(Path.Combine(_dir, "segments"), SavestateFile.SafeFileName(s.Id) + SavestateFile.Extension);
         }
 
@@ -2866,6 +2867,40 @@ namespace ForestOverlay.Modules
         {
             if (!HasStartState(s)) return null;
             return File.ReadAllText(StartStatePath(s), Encoding.UTF8);
+        }
+
+        // The start of an online run whose spot, or that version of it, is not here (T-2663): one file of
+        // its own, so the start kept here under the same id is never written over. `_lentTo` is the
+        // website's copy of the spot, an object no list holds.
+        private Segment _lentTo;
+        private string _lentHash = "";
+        private string LentPath { get { return Path.Combine(Path.Combine(_dir, "replay"), "start" + SavestateFile.Extension); } }
+
+        /// The start `s` names is the one lent last: `s` has it from now on.
+        public bool LentStartFits(Segment s)
+        {
+            if (s == null || s.StartState.Length == 0 || _lentHash != s.StartState || !File.Exists(LentPath)) return false;
+            _lentTo = s;
+            return true;
+        }
+
+        /// `text` (a .fosave from the website) as the start of `s` for a replay. Null, or why not.
+        public string LendStart(Segment s, string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "the website has none";
+            if (!SegmentBundle.StateIsTheRoutes(s, text)) return "it is not the one the run was made from";
+            _lentTo = null;
+            _lentHash = "";
+            try
+            {
+                string dir = Path.GetDirectoryName(LentPath);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                SafeFile.WriteAllText(LentPath, text, Encoding.UTF8);
+            }
+            catch (Exception ex) { return "not written: " + ex.Message; }
+            _lentTo = s;
+            _lentHash = s.StartState;
+            return null;
         }
 
         /// Writes an imported start state as the segment's own. Returns
@@ -3266,7 +3301,7 @@ namespace ForestOverlay.Modules
             RestoreGarbage.Mark("start state hash");
 
             _startFile = f;
-            _startFileFor = s.Id;
+            _startFileFor = ReferenceEquals(s, _lentTo) ? "" : s.Id;   // a lent start is not that spot's own
             string what = "start state of '" + s.Name + "'";
             if (s.StartRestoreWithLoad || MustLoad(f, what))
             {

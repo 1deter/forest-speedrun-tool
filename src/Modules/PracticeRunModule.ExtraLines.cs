@@ -217,7 +217,7 @@ namespace ForestOverlay.Modules
         {
             Attempt a = null;
             string why = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, e.RunId), 30f,
+            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, e.RunId), 30f, false,
                 delegate(long c, Attempt run, string err) { a = run; why = err; }));
             _xFetching.Remove(e.RunId);
             if (key != _boardKey) yield break;

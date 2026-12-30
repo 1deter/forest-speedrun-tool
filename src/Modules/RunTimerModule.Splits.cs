@@ -658,13 +658,13 @@ namespace ForestOverlay.Modules
         private int _viewAttempts;
         private string _viewFor;
 
-        /// The spot whose splits the panel shows for a WATCHed attempt, when the timer has another or none.
+        /// The spot whose splits the panel shows for a WATCHed attempt, when the timer has another, another version or none.
         private Segment ViewSpot
         {
             get
             {
                 Segment ws = _l.WatchedRun != null ? _l.WatchedSpot : null;
-                return ws != null && ws.IsTimed && (Segment == null || Segment.Id != ws.Id) ? ws : null;
+                return ws != null && ws.IsTimed && (Segment == null || Segment.Id != ws.Id || _l.WatchedSpotFromSite) ? ws : null;
             }
         }
 

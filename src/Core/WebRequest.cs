@@ -38,20 +38,29 @@ namespace ForestOverlay.Core
         public static IEnumerator Send(string method, string url, byte[] body, string contentType, string bearer,
                                        float timeoutSeconds, string[] headers, string readHeader, DoneHeader done)
         {
-            return SendRaw(method, url, body, contentType, bearer, timeoutSeconds, headers, readHeader,
+            return SendRaw(method, url, body, contentType, bearer, timeoutSeconds, false, headers, readHeader,
                            delegate(long c, byte[] d, string e, string h) { done(c, d != null ? Encoding.UTF8.GetString(d) : null, e, h); });
+        }
+
+        /// A GET someone stands and waits for: `quietSeconds` is the wait with nothing coming in, not the whole
+        /// transfer's, so a dead site is given up soon and a slow one still gets its file through.
+        public static IEnumerator GetWhileComing(string url, float quietSeconds, Done done)
+        {
+            return SendRaw("GET", url, null, null, null, quietSeconds, true, null, null,
+                           delegate(long c, byte[] d, string e, string h) { done(c, d != null ? Encoding.UTF8.GetString(d) : null, e); });
         }
 
         public delegate void DoneRun(long code, Attempt run, string error);
 
         /// A run from the website (SiteBoard.RunFileUrl), packed or text, read a little each frame (a 20
         /// minute run takes half a second). Null with an answer that is no run (`error` says why).
-        public static IEnumerator GetRun(string url, float timeoutSeconds, DoneRun done)
+        /// `whileComing`: the seconds are those of GetWhileComing.
+        public static IEnumerator GetRun(string url, float timeoutSeconds, bool whileComing, DoneRun done)
         {
             long code = 0;
             byte[] data = null;
             string error = null;
-            IEnumerator send = SendRaw("GET", url, null, null, null, timeoutSeconds, null, null,
+            IEnumerator send = SendRaw("GET", url, null, null, null, timeoutSeconds, whileComing, null, null,
                                        delegate(long c, byte[] d, string e, string h) { code = c; data = d; error = e; });
             while (send.MoveNext()) yield return send.Current;
             if (code != 200 || data == null) { done(code, null, code == 0 ? (error ?? "no answer") : "answer " + code); yield break; }
@@ -63,7 +72,7 @@ namespace ForestOverlay.Core
         private delegate void DoneRaw(long code, byte[] data, string error, string header);
 
         private static IEnumerator SendRaw(string method, string url, byte[] body, string contentType, string bearer,
-                                           float timeoutSeconds, string[] headers, string readHeader, DoneRaw done)
+                                           float timeoutSeconds, bool whileComing, string[] headers, string readHeader, DoneRaw done)
         {
             Type requestType = Type.GetType("UnityEngine.Networking.UnityWebRequest, UnityEngine");
             Type uploadType = Type.GetType("UnityEngine.Networking.UploadHandlerRaw, UnityEngine");
@@ -105,10 +114,12 @@ namespace ForestOverlay.Core
             }
 
             PropertyInfo isDone = requestType.GetProperty("isDone");
-            float timeout = Time.unscaledTime + timeoutSeconds;
+            // without the count it is a plain timeout
+            PropertyInfo got = whileComing ? requestType.GetProperty("downloadedBytes") : null;
+            StallTimeout timeout = new StallTimeout(timeoutSeconds, Time.unscaledTime);
             while (!(bool)isDone.GetValue(request, null))
             {
-                if (Time.unscaledTime > timeout)
+                if (timeout.Expired(Time.unscaledTime, got != null ? Convert.ToSingle(got.GetValue(request, null)) : 0f))
                 {
                     try { requestType.GetMethod("Abort").Invoke(request, null); } catch (Exception) { }
                     Dispose(requestType, request);

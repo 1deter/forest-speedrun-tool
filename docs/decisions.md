@@ -3773,7 +3773,22 @@ questions; the author answered them on cards on 2026-12-21:
   author asked for both; "as recorded" being the default is the
   coordinator's reading, not the author's words.
 - **An online run whose spot is not on this PC:** WATCH fetches the spot's
-  start state from the site, then loads and plays.
+  start state from the site, then loads and plays. Built in T-2663 for a spot
+  that is not here and for a run made on another version than the one here. The
+  start goes to a file of its own (`savestates/replay/start.fosave`), so
+  neither your spots nor their starts change. Nothing from the site for 5 s
+  (the coordinator, 2026-12-30: a 20 s wait was taken for a hang), or no such
+  start there: the replay plays as before, says so, and the site is asked for
+  that start again after 5 minutes at the earliest. While data keeps coming the
+  fetch may take longer, `Fetching the spot's start...` on the page. From the title screen the watcher ends
+  where the start puts them, nothing armed (thread's call).
+- **A watched run shows its own splits** (author's question 2026-12-30, the
+  coordinator's go; T-2662): the timer lists the splits of the spot version the
+  run was made on, also when the watcher has no copy of the spot or another
+  version of it. Your own times stand beside them only when they are of that
+  version. It is the website's copy, read with the ONLINE page: never added to
+  your spots, never armed. Official runs stay as they are (*Answers
+  2026-12-02*: against the watcher's own splits).
 - **How the world follows the ghost:** the hidden player rides along with
   the ghost, so the game streams caves and areas and plays the surrounding
   sounds itself (QA notes 5 and 6, 2026-12-21). This was the coordinator's
