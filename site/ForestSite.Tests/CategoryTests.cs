@@ -162,8 +162,8 @@ public sealed class CategoryTests : IDisposable
         string id = RunCategory.Slug("Any% (No Explosive Glitch) - Any% Bombs");
         var view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(cats.Current(id)));
         Assert.Equal(("", "Explosives glitch"), (view["moves"][0]["policy"].GetValue<string>(), view["moves"][0]["written"].GetValue<string>()));
-        Assert.Equal("-No explosives glitch", view["moves"][0]["clash"].GetValue<string>());
-        Assert.Null(view["moves"][4]["clash"]);
+        Assert.Equal(("-No explosives glitch", true), (view["moves"][0]["rule"].GetValue<string>(), view["moves"][0]["clash"].GetValue<bool>()));
+        Assert.Equal((true, false), (view["moves"][4]["rule"] == null, view["moves"][4]["clash"].GetValue<bool>()));
 
         var c = cats.Current(id);
         c.Status = "published";

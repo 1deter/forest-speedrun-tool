@@ -259,7 +259,8 @@ namespace ForestOverlay.Data
         private readonly Dictionary<string, string> _features = new Dictionary<string, string>();
         private readonly Dictionary<string, string> _moves = new Dictionary<string, string>();
 
-        /// A move's answer: MoveBanned, Allowed, or "" - no moderator decided.
+        /// A move's answer: MoveBanned, Allowed, or "" - neither speedrun.com's
+        /// rules (the site's SettleMoves) nor a moderator settled it.
         public string MovePolicy(string key)
         {
             string v;

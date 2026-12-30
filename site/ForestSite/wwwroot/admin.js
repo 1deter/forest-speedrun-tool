@@ -407,7 +407,8 @@ function categoriesView(data, spots) {
       const ed = editors.get(x.id);
       const row = el("tr", { class: ed ? "focus" : "", onclick: () => toggle(x) },
         el("td", { class: "name" }, x.name, x.changed ? el("span", { class: "tag bad" }, "speedrun.com changed this") : null,
-          toDecide(x) ? el("span", { class: "tag" }, toDecide(x) + " to decide") : null),
+          toDecide(x) ? el("span", { class: "tag" }, toDecide(x) + " to decide") : null,
+          toDecide(x) && x.category.moves.some(m => m.clash && !m.policy) ? el("span", { class: "tag bad" }, "rules contradict name") : null),
         el("td", { class: "r status-" + (x.status === "published" ? "approved" : x.status === "draft" ? "open" : "rejected") }, x.status),
         el("td", { class: "r" }, "v" + x.version));
       return ed ? [row, el("tr", { class: "detail" }, el("td", { colspan: 3 }, ed.node))] : [row];
@@ -464,7 +465,7 @@ function categoriesView(data, spots) {
 
   return el("section", { class: "hasbar" },
     el("p", { class: "note" }, "What a run allows. Categories come from speedrun.com (checked daily; new ones arrive as drafts) - " +
-      "publish one and the game offers it in the Runs tab. A draft has everything speedrun.com's rules say filled in; To decide counts the moves they do not mention. Speedrun.com's changes apply by themselves until a category is edited here; " +
+      "publish one and the game offers it in the Runs tab. To decide: moves the rules leave open. Speedrun.com's changes apply by themselves until a category is edited here; " +
       "after that they wait for Accept. Every save is a new version: an attempt is judged by the version it ran under. " +
       "Last check: " + (data.lastSync || "not yet") + "."),
     sync.box,
@@ -523,16 +524,22 @@ function categoryEditor(x, data, spots, onChange, copy) {
     const now = c.moves.find(y => y.key === m.key) || {};
     const s = select(now.policy || "", [["", "To decide"], ["allowed", "Allowed"], ["banned", "Banned"]]);
     const name = capital(m.rule.replace(/^No /, ""));   // the rule's own words: "Bomb boosts"
-    // Marked while nobody has answered: what the rules on speedrun.com leave open, and why.
-    const why = now.clash ? "The rules say \"" + now.clash.replace(/^[\s*-]+/, "") + "\", but the category's name says otherwise. If it is allowed, take that line out of the rules and of Other banned moves."
-      : now.written ? "Other banned moves has \"" + now.written + "\". If that is this move, answer here and delete the line." : "";
-    const hint = why ? el("div", { class: "sub" }, why) : null;
-    const mark = () => { s.classList.toggle("open", !s.value); if (hint) hint.hidden = !!s.value; };
-    s.addEventListener("change", mark);
-    marks.push(mark);
-    mark();
     s.setAttribute("aria-label", name);
     moves[m.key] = s;
+    // Marked while nobody has answered; the written line that bans it is named until it is banned here or the line is gone.
+    const hint = el("div", { class: "why" });
+    const mark = () => {
+      s.classList.toggle("open", !s.value);
+      const has = (box, line) => line && box.value.split("\n").some(l => l.trim() === line.trim());
+      const quote = line => "\"" + line.replace(/^[\s*-]+/, "") + "\"";
+      hint.textContent = s.value === "banned" ? ""
+        : has(rules, now.rule) ? "Rules say " + quote(now.rule) + (now.clash ? " on " + x.name.split(" - ").pop() : "") + ". Allowed? Delete that line from Rules and Other banned moves."
+        : has(banned, now.written) ? "Other banned moves has " + quote(now.written) + ". Is it this move? Answer here and delete the line." : "";
+      hint.hidden = !hint.textContent;
+    };
+    for (const box of [s, rules, banned]) box.addEventListener("input", mark);
+    marks.push(mark);
+    mark();
     return el("tr", null, el("td", null, name, el("div", { class: "sub" }, m.detects), hint), el("td", null, s));
   });
   /// What a run may use, as Copy from takes it: the checks, the overlay features with their caps, the moves.

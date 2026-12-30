@@ -136,8 +136,8 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         difficultyText = c.DifficultyText, multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
         antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
-        // moves: the answers ("" = undecided), the written banned move that may mean it and the rule its name contradicts; moveRules: the banned ones in words.
-        moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key), clash = Clash(c, m.Key) }).ToList(),
+        // moves: the answers ("" = undecided), the written banned move that may mean it, the rule that bans it and whether the category's name contradicts that rule; moveRules: the banned ones in words.
+        moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key), rule = c.RuleBanning(m.Key), clash = Clash(c, m.Key) != null }).ToList(),
         moveRules = c.MoveRules(),
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
@@ -354,8 +354,8 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// worn (clothing-30), Shark% from control to the shark's ragdoll, 100%
     /// from the first input to the plane panel with the community ruling's
     /// list held (`requires`). Other categories keep the defaults (first
-    /// input, end-button). Creative stays open in the seed (speedrun.com gives these no
-    /// difficulty), but Bathrobe% and Shark% default to it (`difficulty
+    /// input, end-button). Creative stays open in Bathrobe% and Shark% (the
+    /// runner picks the difficulty), which default to it (`difficulty
     /// default = creative`, T-0695; author 2026-12-13): the others stay allowed.
     /// Every category that is not co-op starts as the game's own new game
     /// (decisions.md *Answers 2026-12-09*); VR% cannot be started by the tool
