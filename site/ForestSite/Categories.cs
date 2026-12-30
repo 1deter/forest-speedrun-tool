@@ -129,6 +129,27 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         };
     }).ToList();
 
+    /// The ends /admin's category form offers, in a moderator's words (T-2811,
+    /// author 2026-12-30: event names are internal, nobody outside knows them):
+    /// the event and what happens in the game. A category saved with another
+    /// event keeps it and shows it through EndWords.
+    public static readonly (string Event, string Words)[] Ends =
+    {
+        (EndgameEvents.EndButton, "The end button is pressed (either ending)"),
+        (EndgameEvents.EndButtonCrash, "The end button is pressed (plane crash ending)"),
+        (EndgameEvents.EndButtonShutdown, "The end button is pressed (shutdown ending)"),
+        ("clothing-30", "The bathrobe is put on"),
+        (EndgameEvents.SharkRagdoll, "A shark is killed"),
+    };
+
+    /// An end event in words, for the rules a runner reads: one of Ends, else
+    /// the event as a split is named ("Cave 2 entry").
+    public static string EndWords(string evt)
+    {
+        foreach (var (e, words) in Ends) if (string.Equals(e, evt, StringComparison.OrdinalIgnoreCase)) return words;
+        return string.IsNullOrEmpty(evt) ? null : Attempts.SplitName(evt + "|1");
+    }
+
     /// The public view of one category's version (the attempt page).
     public static object View(RunCategory c) => c == null ? null : new
     {
