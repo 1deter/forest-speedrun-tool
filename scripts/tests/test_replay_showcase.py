@@ -314,7 +314,7 @@ class Picked(Case):
         self.assertEqual(self.begun("--from", "24"), ["sleep", "ghost"])
         self.assertEqual(self.begun("--only", "raft", "2"), ["bar", "raft"])
         self.assertEqual(self.show("--from", "boss")[0], 2)
-        self.assertEqual(self.show("--from", "24")[0], 2)
+        self.assertEqual(self.show("--from", "26")[0], 2)
 
     def test_list_needs_no_game(self):
         code, text = self.show("--list")
