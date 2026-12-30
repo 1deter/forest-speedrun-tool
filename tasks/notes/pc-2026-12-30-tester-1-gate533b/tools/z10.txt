@@ -1,0 +1,4 @@
+g.run(*s.stand(r,S1),"wait 3"); sp("play"); level("plays, plane",1500); sp("pause"); s.view(r,"Free"); time.sleep(1.8)
+for i,k in enumerate(("11","1F","11")):
+    q=met(11500); time.sleep(.9); f=time.time(); subprocess.Popen([sys.executable,"scripts/sendinput.py","key","0.05",k,"6"]); poll(q,"FREE CAMERA flight %d, 6 s, then still"%(i+1),f,9.8)
+s.view(r,"FirstPerson"); time.sleep(2); sp("SPACE"); level("plays after",1200)

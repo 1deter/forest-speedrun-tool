@@ -1,0 +1,399 @@
+=== films
+=== u1 21:36:44
+soda [(')/GroundElementsCopyOver/SodaCan/trigger', (353.71, 64.25, 1048.8)), (')/GroundElementsCopyOver/SodaCan/trigger', (358.51, 64.37, 1049.85)), ('GroundElementsCopyOver/SodaCan 1/trigger', (359.3, 64.56, 1050.26))]
+{'soda': {'t': 9.3947}, 'water': {'t': 21.7746}, 'end': {'t': 29.8356}}
+film tour LINES none
+film tour WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line", "[Warning:ForestOverlay] Site board 'e2e-t116-tour|9844e2d9': Cannot connect to destination host."] 3
+76
+=== u2 21:37:46
+burning ['True']
+{'burning': {'t': 14.4673}, 'bomb': {'t': 28.5857}, 'end': {'t': 39.449}} {'bomb': 'the key, try 1'} {'bomb': [5, 4]}
+film fire LINES none
+film fire WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-fire|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!"] 2
+61
+=== u3 21:38:02
+Traceback (most recent call last):
+  File "C:\ForestCopies\t119\h\hands.py", line 32, in part
+    try: exec(src,env)
+         ^^^^^^^^^^^^^
+  File "<string>", line 4, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-brahmagupta-61e684\tests\rounds\side_by_side.py", line 136, in film
+    armed(r, out)
+  File "<string>", line 2, in lit
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-brahmagupta-61e684\tests\rounds\27_body_hands.py", line 269, in wrapped
+    r.shared("02_clean_run").craft(r, (s.AXE, s.CLOTH))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-brahmagupta-61e684\tests\rounds\02_clean_run.py", line 105, in craft
+    r.stop("the mat does not take %s as a recipe" % (items,))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-brahmagupta-61e684\scripts\play-round.py", line 132, in stop
+    raise NotRead(why)
+play_round.NotRead: the mat does not take (80, 33) as a recipe
+=== nokey
+SPACE is the bridge's own toggle now
+=== v1
+held {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '9.3947', 'onSounds': '0'}
+shine stands ['16.2333', '16.2333']
+DIFF held 0 of 746496 pixels differ by over 12, max 10 (the middle of the picture)
+after 5 s 16.2333
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '10.025', 'onSounds': '0'}
+playing, 1 s apart 16.2837 16.344 16.4048
+DIFF play 83234 of 746496 pixels differ by over 12, max 203 (the middle of the picture)
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '14.6589', 'onSounds': '2'}
+paused 5 s 16.4965 16.4965
+SPACE: play again {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '15.2914', 'onSounds': '0'}
+just after SPACE 16.5468 (0.05 = 1 s)
+1 s on 16.6176
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.2837', 'onSounds': '0'}
+SPACE: play at 0.1 {'sound': 'On', 'scale': '0.1', 'paused': 'False', 'T': '17.3464', 'onSounds': '0'}
+at 0.1: 0.0161 in 3.3 s, real time would be 0.1672
+shine LINES none
+shine WARN/ERR [] 0
+49
+=== w2a
+LEVEL own world, live 1.5 s, max 0.0064 mean 0.0048, 0% silent; sound from 0.00 to 1.48 s of it
+WATCH held at its start; every change: [('0.0', 'Muted', '1', 'True'), ('3.4', 'Paused', '0', 'True')]
+LEVEL HELD AT START, from the hold on 1.2 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL held, right after 1.5 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: SPACE 1 (start -> plays) {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '2.3566', 'onSounds': '0'}
+LEVEL plays 2.5 s, max 0.0000 mean 0.0000, 100% silent
+SOUNDS playing 1 lines, moved 0
+   Sounds() returned "real time 402.25, game time 332.50, scale 1 group master: paused False, channels 0, clock 17732608 group master/0: paused False, channels 0, clock 17732608 grou...(1808 chars)"
+SPACE: SPACE (pause) {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.7419', 'onSounds': '1'}
+LEVEL plain pause 1.5 s, max 0.0000 mean 0.0000, 100% silent
+jump to soda [('0.7', 'Paused', '0')]
+LEVEL FAR JUMP while paused to soda 5.1 s, max 0.0000 mean 0.0000, 100% silent
+jump to water [('0.7', 'Muted', '1'), ('2.2', 'Paused', '0')]
+LEVEL FAR JUMP while paused to water 5.1 s, max 0.0000 mean 0.0000, 100% silent
+jump to soda again [('1.0', 'Muted', '1'), ('2.2', 'Paused', '0')]
+LEVEL FAR JUMP while paused to soda again 5.1 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: SPACE after jumps {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '23.3982', 'onSounds': '0'}
+LEVEL plays by the water 3.0 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '26.803', 'onSounds': '0'}
+step2 start, jumps LINES none
+step2 start, jumps WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-tour|9844e2d9': Cannot connect to destination host."] 1
+67
+=== z1
+{'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '26.803', 'onSounds': '0'}
+LEVEL paused now 0.8 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '27.4276', 'onSounds': '0'}
+LEVEL plays (water) 2.0 s, max 0.0000 mean 0.0000, 100% silent
+{'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '30.0437', 'onSounds': '0'}
+in the log 796
+[Info   :ForestOverlay] Perf (30 s): 376.3 fps, worst 21 ms, 0 over 50 ms, GC x0 | overlay tick 0.35 ms avg, 18.01 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap +672 KB/s, overlay +422.8 KB/s
+[Info   :ForestOverlay] Frame (30 s, 11290 frames): 2.66 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.48 (0.47 without a physics step, 0.85 with, 4% of frames) + Update to LateUpdate 0.44 + to rendering 0.21 + cameras and OnGUI 1.52
+[Info   :ForestOverlay]   cameras: Sunshine Cascade Camera 0 0.59, MainCamNew 0.44, AFSGrassDisplacementCameraTest 0.06 +0.15 after, Camera_HUD 0.11, ParticleCam 0.09, ForestOverlay_CardCamera 0.08 (x0.95/f)
+[Info   :ForestOverlay] Bridge #940: call static:ForestOverlay.Game.StandProbe Sounds -> ok, 1 line(s)
+
+[('get static:UnityEngine.AudioListener volume', ['volume = 1  (Single)'], None), ('get static:PlayerPreferences Volume', ['Volume = 1  (Single)'], None), ('call static:ForestOverlay.Game.StandProbe Master', ['Master() returned {ChannelGroup}'], None), ('get static:FMOD_StudioSystem instance', ["instance = #-278 'FMOD_StudioSystem' (FMOD_StudioSystem)  (FMOD_StudioSystem)"], None)]
+SPACE: pause {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '0.6244', 'onSounds': '0'}
+SPACE: play {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '1.0076', 'onSounds': '0'}
+LEVEL after another pause and play 1.5 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL live after leaving, 1 s on 1.5 s, max 0.0058 mean 0.0049, 0% silent; sound from 0.00 to 1.49 s of it
+LEVEL live by the water 1.5 s, max 0.0334 mean 0.0173, 0% silent; sound from 0.00 to 1.49 s of it
+['On']
+=== z2
+held, settled {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '1.5185', 'onSounds': '0'}
+SPACE: play from the start hold {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '14.6238', 'onSounds': '2'}
+LEVEL PLAYS 1 1.5 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: pause {'sound': 'Muted', 'scale': '1', 'paused': 'True', 'T': '16.621', 'onSounds': '0'}
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '17.2435', 'onSounds': '0'}
+LEVEL PLAYS 2, after a plain pause 1.5 s, max 0.1997 mean 0.0874, 0% silent; sound from 0.00 to 1.48 s of it
+['Sounds() returned "real time 507.74, game time 368.05, scale 1 MOVED group master: paused True, channels 0, clock 18341888 -> paused False, channels 0, clock 20409344 MOVED group ...(2511 chars)"']
+[('fields static:ForestOverlay.Game.WorldPace', ['static members of ForestOverlay.Game.WorldPace', '  LapseFrames = 5', '  SettleFor = 1.5', '  _on = True', '  _heldFrame = 151836', '  _wrote = 1', '  _fixedStep = 0.0167', '  _wroteStep = 0.0167', '  _settleUntil = 504.8907', '  _log = {ManualLogSource}', '  _bound = True', '  _sound = On']), ('type FMOD_Listener 100000 max=5', ['#-325484  player/player_BASE/LookObject/MainCamNew  (328.96, 34.61, 1405.43)  2123.7 m', '1 object(s), nearest first']), ('get static:TheForest.Utils.LocalPlayer Transform.position', ['Transform.position = (650, 95.04, -693)  (Vector3)']), ('t._modules[practicerun]._replayCam.Camera.transform.position', ['OverlayPlugin._host._modules[practicerun]._replayCam.Camera.transform.position = (328.96, 34.61, 1405.43)  (Vector3)'])]
+[('call static:ForestOverlay.Game.WorldPace SetSound Muted', ['SetSound(Sound want): done']), ('wait 0.3', [None])]
+LEVEL then 0.8 s, max 0.0473 mean 0.0336, 0% silent; sound from 0.00 to 0.79 s of it
+=== z3
+LEVEL LIVE by the water 1.0 s, max 0.0303 mean 0.0183, 0% silent; sound from 0.00 to 0.99 s of it
+LEVEL live after Paused > On 1.2 s, max 0.0310 mean 0.0236, 0% silent; sound from 0.00 to 1.19 s of it
+LEVEL live after Muted > On 1.2 s, max 0.0303 mean 0.0218, 0% silent; sound from 0.00 to 1.20 s of it
+LEVEL live after Muted > Paused > On 1.2 s, max 0.0297 mean 0.0217, 0% silent; sound from 0.00 to 1.19 s of it
+LEVEL live after Muted > On 1.2 s, max 0.0233 mean 0.0178, 0% silent; sound from 0.00 to 1.20 s of it
+LEVEL live 1.5 s on 0.8 s, max 0.0230 mean 0.0176, 0% silent; sound from 0.00 to 0.79 s of it
+=== z4
+WATCH, never held {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.5149', 'onSounds': '0'}
+1 plays by the water, never held {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '25.5226', 'onSounds': '0'}
+LEVEL 1 plays by the water, never held 1.5 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: pause (real) {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '27.5338', 'onSounds': '0'}
+LEVEL 2 plain pause 0.8 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: play (real) {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '28.6577', 'onSounds': '0'}
+3 after a plain pause {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '28.8594', 'onSounds': '0'}
+LEVEL 3 after a plain pause 1.5 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL live after ESC-like leave 0.8 s, max 0.0770 mean 0.0534, 0% silent; sound from 0.00 to 0.79 s of it
+held 5 s at the start {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '1.5202', 'onSounds': '0'}
+SPACE: play (real) {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '2.5298', 'onSounds': '0'}
+4 HELD AT THE START, then SPACE, by the water {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '25.5134', 'onSounds': '0'}
+LEVEL 4 HELD AT THE START, then SPACE, by the water 1.5 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: pause (real) {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '27.5164', 'onSounds': '0'}
+SPACE: play (real) {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '28.5658', 'onSounds': '0'}
+5 one more pause and SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '28.7682', 'onSounds': '0'}
+LEVEL 5 one more pause and SPACE 1.5 s, max 0.0000 mean 0.0000, 100% silent
+=== z5
+A never held from T 13.7, max per second: 0.042 0.030 0.038 0.038 0.036 0.035 0.046 0.037 0.032 0.040 0.043 0.047 0.020 0.063 0.063 0.022 0.017
+held at the start {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '2.2027', 'onSounds': '0'}
+SPACE: play (real) {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '3.2253', 'onSounds': '0'}
+Traceback (most recent call last):
+  File "C:\ForestCopies\t119\h\hands.py", line 32, in part
+    try: exec(src,env)
+         ^^^^^^^^^^^^^
+  File "<string>", line 8, in <module>
+  File "<string>", line 3, in prof
+ValueError: could not convert string to float: 'no'
+=== z6
+held at the start {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '2.1959', 'onSounds': '0'}
+SPACE: play (real) {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '3.2803', 'onSounds': '0'}
+B held at its start, SPACE from T 13.9, max per second: 0.039 0.036 0.027 0.030 0.024 0.038 0.038 0.029 0.029 0.033 0.037 0.048 0.019 0.164 0.034 0.028 1.339
+SPACE: pause (real) {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '31.7021', 'onSounds': '0'}
+after far jumps in the pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '13.4673', 'onSounds': '0'}
+SPACE: play (real) {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '14.4658', 'onSounds': '1'}
+C jumps in the pause, SPACE from T 14.7, max per second: 0.038 0.045 0.029 0.031 0.027 0.041 0.033 0.041 0.041 0.044 0.032 0.027 0.064 0.079 0.019 1.291 1.334
+=== w2
+LEVEL own world, live 1.0 s, max 0.0261 mean 0.0189, 0% silent; sound from 0.00 to 0.99 s of it
+LEVEL lit run plays, never held 1.5 s, max 0.0332 mean 0.0242, 0% silent; sound from 0.00 to 1.49 s of it
+WATCH HELD AT ITS START [('0.0', 'Paused', '0', 'True')]
+LEVEL WATCH HELD AT ITS START, from 0.1 s on 2.1 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '3.252', 'onSounds': '0'}
+LEVEL plays after the hold 1.5 s, max 0.0403 mean 0.0260, 0% silent; sound from 0.00 to 1.50 s of it
+FAR JUMP while paused to fire, axe alight [('0.7', 'Paused', '0', 'True')]
+LEVEL FAR JUMP while paused to fire, axe alight, from 0.1 s on 4.7 s, max 0.0000 mean 0.0000, 100% silent
+FAR JUMP while paused to run's start [('0.8', 'Paused', '0', 'True')]
+LEVEL FAR JUMP while paused to run's start, from 0.1 s on 4.6 s, max 0.0000 mean 0.0000, 100% silent
+FAR JUMP while paused to fire again [('0.9', 'Paused', '0', 'True')]
+LEVEL FAR JUMP while paused to fire again, from 0.1 s on 4.7 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: SPACE after the jumps {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '17.6005', 'onSounds': '1'}
+LEVEL plays, axe alight 1.5 s, max 0.0374 mean 0.0274, 0% silent; sound from 0.00 to 1.49 s of it
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '19.5987', 'onSounds': '1'}
+FREE CAMERA flies 7 s, still 4 s [('0.0', 'Paused', '0', 'True'), ('7.6', 'Muted', '1', 'True'), ('9.0', 'Paused', '0', 'True')]
+LEVEL FREE CAMERA flies 7 s, still 4 s, from 0.1 s on 11.8 s, max 0.0190 mean 0.0002, 99% silent; sound from 7.40 to 7.50 s of it
+camera from, to (648.34, 97.02, -693.03)  (Vector3 (564.35, 97.02, -693.03)  (Vector3
+SPACE: SPACE after flying {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '20.596', 'onSounds': '1'}
+LEVEL plays after flying 1.5 s, max 0.0219 mean 0.0158, 0% silent; sound from 0.00 to 1.48 s of it
+step2 LINES none
+step2 WARN/ERR [] 0
+101
+=== z8
+burning before the start ['True']
+soda burning ['True']
+water burning ['False']
+{'soda': {'t': 6.0499}, 'water': {'t': 17.408}, 'end': {'t': 25.6597}}
+=== z9
+LEVEL own world, live 0.8 s, max 0.0515 mean 0.0248, 0% silent; sound from 0.00 to 0.79 s of it
+hold took 0.9 s
+WATCH from afar HELD AT ITS START [('0.0', 'Paused')]
+LEVEL WATCH from afar HELD AT ITS START 11.2 s, max 0.0000 mean 0.0000, 100% silent
+FAR JUMP while paused to the plane [('1.0', 'Muted'), ('2.2', 'Paused')]
+LEVEL FAR JUMP while paused to the plane 4.5 s, max 0.0000 mean 0.0000, 100% silent
+FAR JUMP while paused to the water [('0.7', 'Muted'), ('1.9', 'Paused')]
+LEVEL FAR JUMP while paused to the water 4.5 s, max 0.0000 mean 0.0000, 100% silent
+FAR JUMP while paused to the plane [('1.0', 'Muted'), ('2.2', 'Paused')]
+LEVEL FAR JUMP while paused to the plane 4.5 s, max 0.0000 mean 0.0000, 100% silent
+FAR JUMP while paused to the water [('0.8', 'Muted'), ('1.9', 'Paused')]
+LEVEL FAR JUMP while paused to the water 4.4 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '20.4649', 'onSounds': '0'}
+LEVEL plays, water 1.5 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '22.5448', 'onSounds': '0'}
+=== z10
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '9.1139', 'onSounds': '0'}
+LEVEL plays, plane 1.5 s, max 0.3058 mean 0.0897, 0% silent; sound from 0.00 to 1.50 s of it
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '11.2075', 'onSounds': '0'}
+FREE CAMERA flight 1, 6 s, then still [('0.0', 'Paused'), ('6.4', 'Muted'), ('8.1', 'Paused')]
+LEVEL FREE CAMERA flight 1, 6 s, then still 10.8 s, max 0.0291 mean 0.0003, 98% silent; sound from 6.42 to 6.53 s of it
+FREE CAMERA flight 2, 6 s, then still [('0.0', 'Paused'), ('6.6', 'Muted'), ('7.8', 'Paused')]
+LEVEL FREE CAMERA flight 2, 6 s, then still 10.7 s, max 0.0000 mean 0.0000, 100% silent
+FREE CAMERA flight 3, 6 s, then still [('0.0', 'Paused'), ('6.4', 'Muted'), ('8.0', 'Paused')]
+LEVEL FREE CAMERA flight 3, 6 s, then still 10.8 s, max 0.0000 mean 0.0000, 100% silent
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '12.2432', 'onSounds': '1'}
+LEVEL plays after 1.2 s, max 0.3049 mean 0.0438, 29% silent; sound from 0.00 to 0.84 s of it
+=== z11
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '17.5782', 'onSounds': '1'}
+[["OverlayPlugin._host._modules[practicerun]._sounds._on[0].Emitter = #-1130452 'ForestOverlay_Sound'  (GameObject)"], ['OverlayPlugin._host._modules[practicerun]._sounds._on[0].Sound = 8  (Int32)'], ['Sounds() returned "real time 1108.00, game time 707.65, scale 1 MOVED group master: paused False, channels 0, clock 20409344 -> paused False, channels 0, clock 39659520 MOVED grou...(2396 chars)"'], ['0 object(s), nearest first']]
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '19.619', 'onSounds': '1'}
+[('inspect #-1130452', ['#-1130452  ForestOverlay_Sound', "  active True, layer 0 Default, tag Untagged, scene 'ForestMain_v08'", '  position (647.2, 96.5, -692.8), local (647.2, 96.5, -692.8), rotation (0, 0, 0), scale (1, 1, 1)', '  distance to the player 181.3 m', '  components (2):', '    UnityEngine.Transform', '    FMOD_StudioEventEmitter']), ('fields #-1130452 FMOD_StudioEventEmitter', ["#-1130452 'ForestOverlay_Sound' (FMOD_StudioEventEmitter)  (FMOD_StudioEventEmitter)", '  path = "event:/combat/weapon_fire"', '  startEventOnAwake = True', '  startEventOnTriggerEnter = False', '  triggerType = EventMaximumDistance', '  allowFadeoutOnStop = True', '  playOnceOnly = False', '  preStartAction = null', '  customRigidbody = null', '  defaultParameterName = ""', '  sendPreprocessMessage = False', '  eventDescription = {EventDescription}', '  triggerRadiusSquared = 0', '  withinTriggerRadius = False', '  isMoving = False', '  shouldBeEnabled = True', '  position = (0, 0, 0)', '  wsToken = -1', '  evt = {EventInstance}', '  hasStarted = True', '  playerColliders = null', '  timeParameter = null', '  windParameter = null', '  defaultParameter = null', '  cachedRigidBody = null']), ('members FMOD_StudioEventEmitter', ['FMOD_StudioEventEmitter : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  field static Single HoursSinceMidnight', '  field static Single WindIntensity', '  field static Transform LocalPlayerTransform', '  field String path', '  field Boolean startEventOnAwake', '  field Boolean startEventOnTriggerEnter', '  field TriggerType triggerType', '  field Boolean allowFadeoutOnStop', '  field Boolean playOnceOnly', '  field Action<EventInstance> preStartAction', '  field Rigidbody customRigidbody', '  field String defaultParameterName', '  field Boolean sendPreprocessMessage', '  field static List<FMOD_StudioEventEmitter> sAwaitingBankLoad', '  field EventDescription eventDescription', '  field Single triggerRadiusSquared', '  field Boolean withinTriggerRadius', '  field Boolean isMoving', '  field Boolean shouldBeEnabled', '  field Vector3 position', '  field Int32 wsToken', '  field EventInstance evt', '  field Boolean hasStarted', '  field List<Collider> playerColliders'])]
+[('members FMOD.Studio.EventInstance getTimeline', ['FMOD.Studio.EventInstance : FMOD.Studio.HandleBase  [Assembly-CSharp-firstpass]', '  method RESULT getTimelinePosition(Int32& position)', '  method static RESULT FMOD_Studio_EventInstance_GetTimelinePosition(IntPtr _event, Int32& position)', '-- from FMOD.Studio.HandleBase']), ('fields BepInEx_Manager OverlayPlugin._host._modules[practicerun]._heldFx', ["no field or property '_heldFx' on ForestOverlay.Modules.PracticeRunModule"])]
+=== z12
+[('call #-1130452 FMOD_StudioEventEmitter.evt.getTimelinePosition 0', ['no overload of getTimelinePosition takes these 1 argument(s); candidates: getTimelinePosition(Int32& position): cannot write a System.Int32& from text']), ('call #-1130452 FMOD_StudioEventEmitter.evt.getPlaybackState STOPPED', ['no overload of getPlaybackState takes these 1 argument(s); candidates: getPlaybackState(PLAYBACK_STATE& state): cannot write a FMOD.Studio.PLAYBACK_STATE& from text']), ('static:ForestOverlay.Game.StandProbe Out #-1130452 getTimelinePosition', ['Out(Object on, String method) returned "no getTimelinePosition"']), ('get #-1130452 FMOD_StudioEventEmitter.evt', ['FMOD_StudioEventEmitter.evt = {EventInstance}  (EventInstance)']), ('call #-1130452 FMOD_StudioEventEmitter.getPlaybackState', ['getPlaybackState() returned PLAYING'])]
+332 331 object(s), nearest first
+['#-1130452  ForestOverlay_Sound  (647.2, 96.5, -692.8)  181.3 m']
+=== w3
+SPACE: play a) axe lit in the run {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '16.0146', 'onSounds': '1'}
+SPACE: pause a) axe lit in the run {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '18.9926', 'onSounds': '1'}
+  EM paused, early 2 near, playing: ['#-1160712 "event:/combat/weapon_fire"  (String) PLAYING']
+  EM paused 5 s 2 near, playing: ['#-1160712 "event:/combat/weapon_fire"  (String) PLAYING']
+SPACE: SPACE a) axe lit in the run {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '20.0108', 'onSounds': '1'}
+  EM 0.5 s after SPACE 2 near, playing: ['#-1160712 "event:/combat/weapon_fire"  (String) PLAYING']
+a) axe lit in the run | same emitters over the pause: True | paused's that go on after it: ['#-1160712 "event:/combat/weapon_fire"  (String) PLAYING'] | _on playing, paused 1 1
+LEVEL before the pause 0.9 s, max 0.1278 mean 0.0531, 0% silent; sound from 0.00 to 0.88 s of it
+LEVEL in the pause 5.5 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL first 0.5 s after SPACE 0.7 s, max 0.1725 mean 0.0509, 15% silent; sound from 0.11 to 0.68 s of it
+LEVEL after that 1.7 s, max 0.1361 mean 0.0542, 0% silent; sound from 0.00 to 1.69 s of it
+SPACE: pause for the jump {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '18.1673', 'onSounds': '1'}
+before jump {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.4673', 'onSounds': '0'}
+jumped to 0.4 in the pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '0.4', 'onSounds': '0'}
+  EM after the jump 1 near, playing: none
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '1.42', 'onSounds': '0'}
+  EM 0.5 s after SPACE at the other time 1 near, playing: none
+LEVEL jump, still paused 3.5 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL played at the other time 2.6 s, max 0.2332 mean 0.0577, 4% silent; sound from 0.11 to 2.56 s of it
+=== w3b
+SPACE: play b) bomb's fuse {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '29.2621', 'onSounds': '0'}
+SPACE: pause b) bomb's fuse {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '31.3211', 'onSounds': '0'}
+  EM paused, early 2 near, playing: ['#-1209164 "event:/combat/bombs/explosion"  (String) PLAYING']
+  EM paused 5 s 2 near, playing: ['#-1209164 "event:/combat/bombs/explosion"  (String) PLAYING']
+SPACE: SPACE b) bomb's fuse {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '32.3681', 'onSounds': '0'}
+  EM 0.5 s after SPACE 2 near, playing: ['#-1209164 "event:/combat/bombs/explosion"  (String) PLAYING']
+b) bomb's fuse | same emitters over the pause: True | paused's that go on after it: ['#-1209164 "event:/combat/bombs/explosion"  (String) PLAYING'] | _on playing, paused 0 0
+LEVEL before the pause 0.9 s, max 1.3465 mean 0.2527, 0% silent; sound from 0.00 to 0.89 s of it
+LEVEL in the pause 5.4 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL first 0.5 s after SPACE 0.7 s, max 0.6558 mean 0.3366, 15% silent; sound from 0.11 to 0.68 s of it
+LEVEL after that 1.7 s, max 0.1917 mean 0.0749, 0% silent; sound from 0.00 to 1.68 s of it
+SPACE: pause for the jump {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '30.3527', 'onSounds': '0'}
+before jump {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '29.6857', 'onSounds': '0'}
+jumped to 0.4 in the pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '0.4', 'onSounds': '0'}
+  EM after the jump 1 near, playing: none
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '1.433', 'onSounds': '0'}
+  EM 0.5 s after SPACE at the other time 1 near, playing: none
+LEVEL jump, still paused 3.5 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL played at the other time 2.6 s, max 0.2871 mean 0.0591, 4% silent; sound from 0.12 to 2.60 s of it
+=== w3c
+=== w3d
+SPACE: play b) bomb's fuse {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '28.1925', 'onSounds': '0'}
+SPACE: pause b) bomb's fuse {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '28.7792', 'onSounds': '0'}
+  EM paused, early 2 near, playing: ['#-1309352 "event:/combat/bombs/tick"  (String) PLAYING']
+  EM paused 5 s 2 near, playing: ['#-1309352 "event:/combat/bombs/tick"  (String) PLAYING']
+SPACE: SPACE b) bomb's fuse {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '29.8244', 'onSounds': '0'}
+  EM 0.5 s after SPACE 2 near, playing: ['#-1309352 "event:/combat/bombs/tick"  (String) PLAYING']
+b) bomb's fuse | same emitters over the pause: True | paused's that go on after it: ['#-1309352 "event:/combat/bombs/tick"  (String) PLAYING'] | _on playing, paused 0 0
+LEVEL before the pause 0.9 s, max 0.4557 mean 0.0996, 0% silent; sound from 0.00 to 0.88 s of it
+LEVEL in the pause 5.2 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL first 0.5 s after SPACE 0.7 s, max 0.0441 mean 0.0168, 13% silent; sound from 0.10 to 0.68 s of it
+LEVEL after that 1.7 s, max 1.3343 mean 0.1909, 0% silent; sound from 0.00 to 1.68 s of it
+SPACE: pause for the jump {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '28.0787', 'onSounds': '0'}
+before jump {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '27.3857', 'onSounds': '0'}
+jumped to 0.4 in the pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '0.4', 'onSounds': '0'}
+  EM after the jump 1 near, playing: none
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '1.4546', 'onSounds': '0'}
+  EM 0.5 s after SPACE at the other time 1 near, playing: none
+LEVEL jump, still paused 3.6 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL played at the other time 2.4 s, max 0.1464 mean 0.0351, 4% silent; sound from 0.11 to 2.44 s of it
+=== w4
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '15.9724', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1561', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-1372322 "event:/combat/weapon_fire"  (String) PLAYING']
+-- ESC from a pause, axe burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1561', 'onSounds': '1'}
+    0.52 s ('Paused', 'replay on', 'PLAYING')
+    0.69 s ('On', 'replay off', 'gone')
+  max per 0.25 s from the way out on: 0.000 0.000 0.015 0.015 0.057 0.022 0.020 0.018 0.017 0.047 0.031 0.041 0.049 0.021 0.045 0.045 0.042 0.042 0.021 0.027 0.024 0.019 0.031 0.024
+  after: {'on': False, 'sound': ['On']}
+-- ESC within 2 s of a WATCH held at its start, axe burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '1.5688', 'onSounds': '0'}
+    0.41 s ('Paused', 'replay on')
+    0.59 s ('On', 'replay off')
+  max per 0.25 s from the way out on: 0.000 0.000 0.020 0.025 0.054 0.041 0.030 0.018 0.018 0.017 0.017 0.017 0.018 0.021 0.024 0.033 0.033 0.031 0.034 0.034 0.029 0.031 0.031 0.026
+  after: {'on': False, 'sound': ['On']}
+ESC LINES none
+ESC WARN/ERR [] 0
+=== w5
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '16.0484', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.3022', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-1406684 "event:/combat/weapon_fire"  (String) PLAYING']
+-- RESTART from a pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.3022', 'onSounds': '1'}
+    0.45 s ('On', 'replay off', 'gone')
+  max per 0.25 s from the way out on: 0.000 0.013 0.299 0.003 0.003 0.003 0.003 0.003 0.003 0.002 0.002 0.002 0.003 0.004 0.005 0.006 0.005 0.006 0.005 0.006 0.006 0.006 0.006 0.006
+  after: {'on': False, 'sound': ['On']}
+-- RESTART in the first 2 s {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '1.6017', 'onSounds': '0'}
+    0.44 s ('On', 'replay off')
+  max per 0.25 s from the way out on: 0.000 0.012 0.012 0.005 0.005 0.006 0.005 0.005 0.005 0.005 0.006 0.006 0.006 0.006 0.005 0.006 0.006 0.006 0.006 0.006 0.005 0.005 0.005 0.005
+  after: {'on': False, 'sound': ['On']}
+RESTART LINES none
+RESTART WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-fire|9844e2d9': Cannot connect to destination host."] 1
+=== w6
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '15.9826', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.158', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-1439924 "event:/combat/weapon_fire"  (String) PLAYING', '#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- WATCH again from a pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.158', 'onSounds': '1'}
+    3.20 s ('Paused', 'replay on', 'PLAYING', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+  after: {'on': True, 'sound': ['Paused']}
+  EM after 2 near, playing: ['#-1439924 "event:/combat/weapon_fire"  (String) PLAYING', '#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- WATCH again in the first 2 s {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '1.6019', 'onSounds': '0'}
+    3.32 s ('On', 'replay on')
+  max per 0.25 s from the way out on: 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.026 0.015 0.007 0.035 0.150 0.106 0.105 0.055 0.010 0.008 0.007 0.272 0.058 0.113 0.051 0.640
+  after: {'on': True, 'sound': ['On']}
+  EM after 1 near, playing: ['#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+WATCH LINES none
+WATCH WARN/ERR [] 0
+=== w7
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '16.0007', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1593', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-1507306 "event:/combat/weapon_fire"  (String) PLAYING', '#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- RESTART from a pause, axe burning, again {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1593', 'onSounds': '1'}
+    0.55 s ('On', 'replay off', 'gone', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.009 0.004 0.005 0.007 0.007 0.006 0.006 0.005 0.009 0.012 0.012 0.007 0.006 0.006 0.005 0.005 0.005 0.004 0.004 0.004 0.004 0.006
+  sound by 0.02 s, first 1.6 s: 0.60:0.009 0.62:0.009 0.64:0.009 0.66:0.009 0.68:0.004 0.70:0.004 0.72:0.004 0.74:0.004 0.76:0.004 0.78:0.004 0.80:0.003 0.82:0.003 0.84:0.003 0.86:0.003 0.88:0.004 0.90:0.004 0.92:0.004 0.94:0.004 0.96:0.004 0.98:0.004 1.00:0.003 1.02:0.004 1.04:0.004 1.06:0.004 1.08:0.004 1.10:0.004 1.12:0.004 1.14:0.005 1.16:0.005 1.18:0.005 1.20:0.005 1.22:0.005 1.24:0.004 1.26:0.004 1.28:0.005 1.30:0.005 1.32:0.005 1.34:0.005 1.36:0.005 1.38:0.005 1.40:0.006 1.42:0.006 1.44:0.006 1.46:0.006 1.48:0.007 1.50:0.007 1.52:0.007 1.54:0.007 1.56:0.007 1.58:0.006
+  after: {'on': False, 'sound': ['On']}
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.0069', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1943', 'onSounds': '0'}
+  EM before 1 near, playing: ['#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- RESTART from a pause, nothing burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1943', 'onSounds': '0'}
+    0.43 s ('On', 'replay off', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.284 0.302 0.192 0.119 0.083 0.068 0.040 0.011 0.007 0.007 0.005 0.005 0.005 0.005 0.006 0.006 0.007 0.005 0.005 0.005 0.004 0.004 0.004
+  sound by 0.02 s, first 1.6 s: 0.42:0.002 0.44:0.012 0.46:0.135 0.48:0.284 0.50:0.284 0.52:0.299 0.54:0.302 0.56:0.302 0.58:0.302 0.60:0.302 0.62:0.302 0.64:0.231 0.66:0.231 0.68:0.231 0.70:0.224 0.72:0.224 0.74:0.224 0.76:0.192 0.78:0.156 0.80:0.143 0.82:0.143 0.84:0.143 0.86:0.137 0.88:0.137 0.90:0.137 0.92:0.137 0.94:0.125 0.96:0.119 0.98:0.119 1.00:0.119 1.02:0.116 1.04:0.090 1.06:0.090 1.08:0.080 1.10:0.075 1.12:0.075 1.14:0.075 1.16:0.075 1.18:0.083 1.20:0.083 1.22:0.083 1.24:0.083 1.26:0.083 1.28:0.083 1.30:0.081 1.32:0.081 1.34:0.069 1.36:0.068 1.38:0.065 1.40:0.065 1.42:0.065 1.44:0.059 1.46:0.059 1.48:0.059 1.50:0.059 1.52:0.059 1.54:0.048 1.56:0.054 1.58:0.068
+  after: {'on': False, 'sound': ['On']}
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '15.9687', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1461', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-1557760 "event:/combat/weapon_fire"  (String) PLAYING', '#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- RESTART from a pause, axe burning, third {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1461', 'onSounds': '1'}
+    0.43 s ('On', 'replay off', 'gone', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.015 0.008 0.011 0.010 0.013 0.016 0.021 0.016 0.012 0.011 0.011 0.011 0.009 0.013 0.016 0.012 0.013 0.015 0.016 0.016 0.016 0.015 0.020
+  sound by 0.02 s, first 1.6 s: 0.38:0.015 0.40:0.015 0.42:0.015 0.44:0.015 0.46:0.015 0.48:0.005 0.50:0.005 0.52:0.005 0.54:0.005 0.56:0.005 0.58:0.006 0.60:0.006 0.62:0.006 0.64:0.006 0.66:0.006 0.68:0.008 0.70:0.008 0.72:0.008 0.74:0.008 0.76:0.008 0.78:0.008 0.80:0.007 0.82:0.008 0.84:0.008 0.86:0.008 0.88:0.008 0.90:0.011 0.92:0.011 0.94:0.011 0.96:0.011 0.98:0.011 1.00:0.008 1.02:0.008 1.04:0.008 1.06:0.008 1.08:0.008 1.10:0.008 1.12:0.008 1.14:0.008 1.16:0.008 1.18:0.010 1.20:0.010 1.22:0.010 1.24:0.010 1.26:0.010 1.28:0.009 1.30:0.009 1.32:0.012 1.34:0.012 1.36:0.012 1.38:0.012 1.40:0.012 1.42:0.012 1.44:0.011 1.46:0.011 1.48:0.013 1.50:0.013 1.52:0.013 1.54:0.013 1.56:0.013 1.58:0.013
+  after: {'on': False, 'sound': ['On']}
+w7 LINES none
+w7 WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-fire|9844e2d9': Cannot connect to destination host."] 1
+=== w8
+=== v2
+SPACE: play to the end {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '16.3957', 'onSounds': '0'}
+at the end {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '18.339', 'onSounds': '0'}
+LEVEL replay at its end, 4 s 4.0 s, max 0.0000 mean 0.0000, 100% silent
+shine at the end 89.1944 89.1944
+DIFF end 0 of 746496 pixels differ by over 12, max 11 (the middle of the picture)
+after ESC, replay on: False
+Movers ['Movers() returned "real time 1807.32, game time 970.31, scale 0 _SheenTime as a number: 90.365 _SheenTime as four: (0.000, 0.000, 0.000, 0.000) 688 looked at, 0 moved since the la...(168 chars)"'] ['unscaledTime = 1807.352  (Single)'] /20 = 90.368 ['timeScale = 0  (Single)']
+89.1944 89.1944
+LEVEL after ESC, live 2.0 s, max 0.0464 mean 0.0373, 0% silent; sound from 0.00 to 1.99 s of it
+end/ESC LINES none
+end/ESC WARN/ERR [] 0
+46
+=== w10
+LEVEL menu open, before the click 1.0 s, max 0.0041 mean 0.0032, 0% silent; sound from 0.00 to 0.99 s of it
+LEVEL click on OPTIONS 3.0 s, max 0.0061 mean 0.0036, 0% silent; sound from 0.00 to 2.99 s of it
+scale, waiting for the first move ['0']
+scale after the first step ['1'] ['On']
+=== w3c (from the box)
+SPACE: play c) axe burning from the start {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.108', 'onSounds': '0'}
+SPACE: pause c) axe burning from the start {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '7.1759', 'onSounds': '0'}
+  EM paused, early 2 near, playing: ['#-1273020 "event:/combat/weapon_fire"  (String) PLAYING']
+  EM paused 5 s 2 near, playing: ['#-1273020 "event:/combat/weapon_fire"  (String) PLAYING']
+SPACE: SPACE c) axe burning from the start {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '8.1842', 'onSounds': '0'}
+  EM 0.5 s after SPACE 2 near, playing: ['#-1273020 "event:/combat/weapon_fire"  (String) PLAYING']
+c) axe burning from the start | same emitters over the pause: True | paused's that go on after it: ['#-1273020 "event:/combat/weapon_fire"  (String) PLAYING'] | _on playing, paused 0 0
+LEVEL before the pause 0.9 s, max 0.1297 mean 0.0559, 0% silent; sound from 0.00 to 0.88 s of it
+LEVEL in the pause 5.2 s, max 0.0000 mean 0.0000, 100% silent
+LEVEL first 0.5 s after SPACE 0.7 s, max 0.1749 mean 0.0600, 15% silent; sound from 0.11 to 0.68 s of it
+LEVEL after that 1.7 s, max 0.1407 mean 0.0524, 0% silent; sound from 0.00 to 1.68 s of it
+=== w8 (from the box)
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '16.0179', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.2702', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-1654730 "event:/combat/weapon_fire"  (String) PLAYING', '#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- WATCH of another run from a pause, axe burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.2702', 'onSounds': '1'}
+    3.29 s ('On', 'replay on', 'gone', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.299 0.299 0.006 0.014 0.041 0.139 0.142 0.091 0.038 0.038 0.304 0.304 0.058 0.074 0.130 0.095 0.095
+  sound by 0.02 s, first 1.6 s: 
+  after: {'on': True, 'sound': ['On']}
+  EM after 2 near, playing: ['#-1668878 "event:/combat/weapon_fire"  (String) PLAYING', '#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '16.0108', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1463', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-1698930 "event:/combat/weapon_fire"  (String) PLAYING', '#-943248 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- ESC from a pause, axe burning, again {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '17.1463', 'onSounds': '1'}
+    0.61 s ('On', 'replay off', 'gone', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.008 0.005 0.005 0.008 0.008 0.013 0.013 0.011 0.011 0.011 0.011 0.010 0.009 0.008 0.008 0.008 0.008 0.009 0.009 0.009 0.010 0.009
+  sound by 0.02 s, first 1.6 s: 0.60:0.008 0.66:0.008 0.72:0.004 0.78:0.004 0.84:0.004 0.90:0.005 0.96:0.005 1.02:0.005 1.08:0.005 1.14:0.005 1.20:0.005 1.26:0.005 1.32:0.006 1.38:0.006 1.44:0.006 1.50:0.008 1.56:0.008
+  after: {'on': False, 'sound': ['On']}
+w8 LINES none
+w8 WARN/ERR [] 0

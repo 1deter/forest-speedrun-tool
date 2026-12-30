@@ -1,0 +1,13 @@
+SL="e2e-t116-littour"; S1,W1=filmT["at"]["soda"]["t"]+2,filmT["at"]["water"]["t"]+2
+def poll(q,tag,j,secs):
+    o=[]
+    while time.time()-j<secs: o.append(("%.1f"%(time.time()-j),st()["sound"])); time.sleep(.15)
+    show(tag,[v for i,v in enumerate(o) if i==0 or v[1]!=o[i-1][1]]); return rd(q,tag,j+.1)
+globals()["poll"]=poll
+if x.on(r): x.leave(r); g.run("wait 1")
+g.run("tp 828 99 -707 270","wait 3"); level("own world, live",800)
+q=met(16000); time.sleep(.8); x.watch(r,SL); h=time.time(); s.hold(r); show("hold took %.1f s"%(time.time()-h)); poll(q,"WATCH from afar HELD AT ITS START",time.time(),6)
+s.view(r,"FirstPerson")
+for T,n in ((S1,"plane"),(W1,"water"),(S1,"plane"),(W1,"water")):
+    q=met(5200); time.sleep(.9); j=time.time(); g.run(*s.stand(r,T)); poll(q,"FAR JUMP while paused to the "+n,j,3.8)
+sp("SPACE"); level("plays, water",1500); sp("pause")
