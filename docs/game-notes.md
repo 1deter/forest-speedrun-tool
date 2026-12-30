@@ -3924,7 +3924,9 @@ can run with `InWater` still true and the body far off: the bounds stay there
 and Unity culls the whole lake, seen from above or below (2 of 4 tries). The
 centre set back round the eye by hand, in a paused replay, brought it back.
 Not checked: what the bounds are before anyone swims, other lakes, the plain
-player after a teleport. `Game/LakeBounds` puts them back (practice file).
+player after a teleport. In the paused replay `WaterEngine.currentWater` was
+that lake and `currentUnderWater` true; what sets them was not read.
+`Game/LakeBounds` puts them back (practice file).
 
 **A tree with no model** (live and IL, tester-1, 2026-12-30, T-2647): a tree on
 at `currentLOD` 1 with `isSpawned` off and `CurrentLodTransform` null is not to
