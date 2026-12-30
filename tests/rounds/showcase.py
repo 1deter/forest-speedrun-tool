@@ -652,6 +652,23 @@ def burning(r):
            (at(out, "enemy-lit"), "The flames go with the cannibal, and with its body when it falls"))
 
 
+def beside(r, kind, back, up, pitch):
+    """An act: twice, some seconds each, `back` metres east of the nearest one, his feet `up` above it, held there: the water
+    would lift him to its surface, where all is a blur."""
+    s, hold = side(r), "set player Rigidbody.isKinematic "
+    r.undo(hold + "false")
+
+    def act(r, out):
+        for _ in range(2):
+            found = s.nearest(r, kind, 200)
+            if not found:
+                r.stop("none is near")
+            x, y, z = found[0][1]
+            go(r, hold + "true", *s.go_to((x + back, y + up, z), 270, pitch), "wait 3.5")
+        go(r, hold + "false")
+    return act
+
+
 def animals(r):
     s, w = side(r), r.shared("39_water_birds_rides")
 
@@ -666,7 +683,8 @@ def animals(r):
         go(r, "call %s animalHealth.Hit 500" % h, "wait 4")
     out = film(r, "e2e-show-animals", say("An animal, hunted"), trying("an animal", game),
                say("Birds"), mark("birds"), w.at_place(WOOD, "birds", looks=1, gap=6, pitch=-10),
-               say("Geese at the lake"), mark("geese"), w.at_place(w.GEESE, "geese", looks=1, gap=7, pitch=0), state={"hands": True})
+               say("Geese at the lake"), mark("geese"), w.at_place(w.GEESE, "geese", looks=1, gap=1, pitch=0),
+               trying("the geese", beside(r, "newGooseAi", 5, -0.7, 8)), state={"hands": True})
     replay(r, "e2e-show-animals", (at(out, "animal", -1), "The animal in its moves, killed at its moment"), (at(out, "birds"), "The birds of the run, not yours: your own are hidden"),
            (at(out, "geese"), "The geese where they swam"))
 
@@ -674,8 +692,8 @@ def animals(r):
 def water(r):
     s, w = side(r), r.shared("39_water_birds_rides")
     pond = (w.POND[0], w.POND[1] + 1.5, w.POND[2])
-    out = film(r, "e2e-show-water", say("Fish in the pond"), mark("pond"), w.at_place(pond, "pond", looks=1, gap=6, pitch=40),
-               say("Sharks"), mark("sharks"), w.at_place(w.SHARK, "sea", looks=1, gap=8, pitch=5),
+    out = film(r, "e2e-show-water", say("Fish in the pond"), mark("pond"), w.at_place(pond, "pond", looks=1, gap=1, pitch=40), trying("the fish", beside(r, "Fish", 3, 0.4, 35)),
+               say("Sharks"), mark("sharks"), w.at_place(w.SHARK, "sea", looks=1, gap=2, pitch=5), trying("the sharks", beside(r, "Fish", 5, -1.5, 0)),
                say("Under water"), mark("under"), keys(*DEEP, "wait 3"), state={"hands": True})
     replay(r, "e2e-show-water", (at(out, "pond"), "The same fish"), (at(out, "sharks"), "The sharks, where they swam"), (at(out, "under"), "The look under water, and the air left"))
 
