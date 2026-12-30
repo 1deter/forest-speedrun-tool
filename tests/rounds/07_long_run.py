@@ -305,7 +305,6 @@ def old(r, runner):
         (x.runs_folder(OLD) / p.name).write_bytes(re.sub(r"(?m)^runner\|[^\r\n]*", lambda m: runner, text, count=1).encode("utf-8"))
     r.read("two text runs of 22 December: attempts loaded, files read in, ms", "2, under 1000", listed(r, OLD), lambda c: len(had) == 2 and c[0] == 2 and c[1] < 1000)
     seen(r, OLD, "the better of the two old runs")
-    r.g.run("axis Vertical 1 0.4", "wait 1")   # out of the wait for the first move: a pause inside it packs nothing (I-1620)
     paused(r, OLD, "the two old runs", 2)
 
 
