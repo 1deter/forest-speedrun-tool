@@ -251,11 +251,14 @@ class SavedWindow:
 # the app can't change by itself. Windows' WMI service can, for it runs outside. One file for all installs: they share the
 # values. It stays until the size is back, so a `keep` after a cut-off session still knows the size from before it.
 OWN = "forest-window-own.json"
-OWN_NAME = re.compile(r"Screenmanager [\w ]+")
+OWN_NAME = re.compile(r"Screenmanager (Resolution (Width|Height)|Is Fullscreen mode)(_h\d+)?")   # the only values ever written
 
 
 def write_outside(path, values):
-    """Writes {name: number} as the rest of the PC has them, through WMI. True when Windows took each."""
+    """Writes {name: number} as the rest of the PC has them, through WMI. True when Windows took each. Only the game's own
+    window size: any other key or value is refused before a command is made."""
+    if path != SavedWindow.PATH or not values or not all(OWN_NAME.fullmatch(n) for n in values):
+        raise ValueError("only the game's saved window size may be written")
     sets = "; ".join("if ($r.SetDWORDValue($u, $k, '%s', [uint32]%d).ReturnValue -ne 0) { exit 1 }" % (n, v) for n, v in sorted(values.items()))
     ask = ("$ErrorActionPreference = 'Stop'; $u = [uint32]2147483651; $k = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value + '\\%s'; "
            "$r = [wmiclass]'root\\default:StdRegProv'; %s; exit 0") % (path, sets)
@@ -289,7 +292,7 @@ class OwnWindow:
         return "%dx%d%s" % (of("Width"), of("Height"), " full screen" if of("Fullscreen") else "")
 
     def now(self):
-        return self.read(SavedWindow.PATH, SavedWindow.NAMES)
+        return {n: v for n, v in self.read(SavedWindow.PATH, SavedWindow.NAMES).items() if OWN_NAME.fullmatch(n)}
 
     def kept(self):
         """(the values in the file or {}, whether they are too old to be put back)."""

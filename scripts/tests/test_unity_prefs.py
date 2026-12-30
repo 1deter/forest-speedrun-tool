@@ -346,6 +346,18 @@ class OwnWindow(unittest.TestCase):
         self.assertEqual(run("back")[0], 0)
         self.assertEqual(self.real, size(2560, 1664))
 
+    def test_nothing_but_the_games_window_size_is_ever_written(self):
+        with mock.patch.object(U.subprocess, "run") as run:
+            for path, values in (("Software\\Valve\\Steam", size(1, 1)), (U.SavedWindow.PATH, {"Quality_h1": 1}),
+                                 (U.SavedWindow.PATH, {**size(1, 1), "Screenmanager Stereo_h4": 1}), (U.SavedWindow.PATH, {})):
+                self.assertRaises(ValueError, U.write_outside, path, values)
+        run.assert_not_called()
+        self.real["Screenmanager Stereo_h4"] = 0      # another value beside them is neither kept nor put back
+        self.own.keep()
+        self.real.update({**size(1920, 1080), "Screenmanager Stereo_h4": 7})
+        self.own.back()
+        self.assertEqual(self.real, {**size(2560, 1664), "Screenmanager Stereo_h4": 7})
+
     def test_the_command_names_each_value_and_asks_the_service(self):
         with mock.patch.object(U.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
             self.assertTrue(U.write_outside(U.SavedWindow.PATH, size(2560, 1664)))
