@@ -905,11 +905,13 @@ section**, apart from the runners' spots.
   game have an **accepted** attempt under the word: one row, "A + B", timed by
   the slowest player's attempt (the row's link), a team = the same players in
   any order. The players are the first ones who started under the word, red
-  ones too, while the first one's run lasted. Nobody else learns the word: a
-  report and a log are shown without it (`WithoutTeamWord`), so a stranger's
-  attempt cannot be put under it; the one other place that has it is the Steam
-  lobby's data while the game is hosted. Until the team is complete each player sees theirs as "to check" in their own list
-  only; a teammate's red or deleted attempt keeps the team off. The RUNS list,
+  ones too, while the first one's run lasted. The site shows the word to
+  nobody: a report and a log are served without it (`WithoutTeamWord`), so a
+  stranger's attempt cannot be put under it. The Steam lobby's data has it
+  while the game is hosted. Until the team is complete each player sees theirs
+  as "to check" in their own list only; a teammate's red or deleted attempt
+  keeps the team off.
+  The RUNS list,
   the account page's best runs, `/api/official` and an attempt's place use the
   same rows. Red (`Categories.Judge`): not started as a co-op run, nobody else
   in the game, more players than the rules' "Limit N players". Red
