@@ -152,19 +152,31 @@ def cut(r):
 
 
 def take_all(r, out):
-    """Up to four pickups of the meadow taken as a held Take does, mushrooms and berries first."""
+    """Up to four pickups of the meadow taken as a runner does, mushrooms and berries first: he looks at one until the game's own
+    prompt is up, then holds Take. No GrabEnter is called: that brought up a second prompt, beside the one the hold went to."""
     s, g = side(r), r.g
     g.run("tp %.2f %.2f %.2f 270" % (MEADOW[0], MEADOW[1] + 1, MEADOW[2]), "wait 5")
     all_of_them = s.nearest(r, "PickUp", 60, "ushroom")[:2] + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1] + s.nearest(r, "PickUp", 60, "marigold")[:1]
     out["taken"] = []
+
+    def prompted():
+        """The pickup whose key the game shows now, None without one."""
+        here = [h for h, _ in s.nearest(r, "PickUp", 6)]
+        up = g.run(*["get %s PickUp._myPickUp.activeInHierarchy" % h for h in here], errors_ok=True) if here else []
+        return next((h for h, b in zip(here, up) if not b.error and s.value(b) == "True"), None)
     for i, (handle, at) in enumerate(all_of_them[:4]):
-        g.run(*s.before_it(at, 1, 60), "wait 2")
-        near = lambda: [f for f in s.nearest(r, "PickUp", 6) if f[0] == handle]     # a berry bush has three at one place
-        if not near():
+        for back, pitch in ((1, 60), (1.6, 45), (0.6, 75)):
+            g.run(*s.before_it(at, back, pitch), "wait 1.5")
+            handle = prompted()
+            if handle:
+                break
+        else:
+            print("no prompt of the game's own at pickup %d" % i)
             continue
         s.moment(r, out, "take-%d-stands" % i)
-        g.run("call %s PickUp.GrabEnter" % near()[0][0], "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
-        if near():
+        g.run("hold Take 1.2", "wait 1.6", errors_ok=True)
+        if handle in [h for h, _ in s.nearest(r, "PickUp", 6)]:
+            print("pickup %d was not taken" % i)
             continue
         s.moment(r, out, "take-%d-gone" % i)
         out["taken"].append(i)
