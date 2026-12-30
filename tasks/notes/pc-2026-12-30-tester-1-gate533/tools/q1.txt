@@ -1,0 +1,6 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a")
+def mu2(r_,out):
+    g.run("wait 3"); cc("run"); c=caps(12); p=CAP; out["things"]={"mushroom":(CAP,"libertycap",c[0][1])}
+    g.run(*s.before_it(p,1.4,45),"wait 1"); moment(r,out,"mushroom-0"); takecap(); g.run(*s.before_it(p,1.4,45),"wait 0.8"); cc("run, taken"); moment(r,out,"mushroom-1")
+globals()["mu2"]=mu2
+film6=s.film(r,"e2e-t116-mu",[(1.5,mu2,None),(0,("wait 0.5",),"end")],state={"hands":True},at=CAP); globals()["film6"]=film6; show(film6["at"]); must(m,"film mu"); show(round(time.time()-t0))

@@ -1,0 +1,3 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(B,"wait 5"); bb("start"); pl("bush")
+for i in (1,2,3): g.run(A_,"wait 6"); quick("e2e-t116-a",1); g.run(B,"wait 4"); bb("T-2264.1 round %d"%i)
+pl("bush3"); must(m,"T-2264.1"); show(round(time.time()-t0))

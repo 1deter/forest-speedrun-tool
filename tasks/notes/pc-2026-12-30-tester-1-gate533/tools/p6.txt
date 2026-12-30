@@ -1,0 +1,2 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(*BY); cc("before"); takecap(); cc("taken"); cap("e2e-t116-nocap")
+full("e2e-t116-nocap"); g.run("axis Vertical 1 0.2","wait 3"); cc("Full load"); g.run("wait 9"); cc("12 s on"); pl("cap-full"); quick("e2e-t116-nocap",3); g.run("axis Vertical 1 0.2","wait 1"); cc("Quick load"); g.run("wait 8"); cc("11 s on"); must(m,"T-2264.3 cap"); show(round(time.time()-t0))

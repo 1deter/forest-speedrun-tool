@@ -1,0 +1,7 @@
+t0=time.time(); m=r.mark()
+def w3(tag):
+    m5=s.show(r,"e2e-t116-mu"); show([l[-260:] for l in r.said(m5).splitlines() if "Replay world: the run" in l]); s.view(r,"FirstPerson")
+    for k in ("mushroom-0","mushroom-1","mushroom-0"): g.run(*s.stand(r,film6["at"][k]["t"]),"wait 0.8"); cr(tag+" "+k)
+    s.over(r,m5); g.run("wait 1.5"); cr(tag+" after ESC")
+globals()["w3"]=w3
+full("e2e-t116-a"); w3("after a Full load"); g.run(*BY); takecap(); g.run(AWAY,"wait 8"); g.run("restart e2e-t116-mu","wait 0.5",timeout=200); g.run("axis Vertical 1 0.2","wait 3"); cr("RESTART"); w3("after take, away, RESTART"); must(m,"repeat T-2263.3"); show(round(time.time()-t0))
