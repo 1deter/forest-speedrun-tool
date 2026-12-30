@@ -35,13 +35,13 @@ def trees(r, tag):
             if v:
                 out[name] = v.group(1) == "True"
     m = re.search(r"#-?\d+", "\n".join(g.run("type %s 0 all max=1" % SAVES, errors_ok=True)[0].lines))
-    ids = []
+    ids, n = [], 0
     if m:
-        n = g.get(m.group(0), "%s.CutDownTreeIds.Length" % SAVES)
-        n = int(n) if str(n).isdigit() else 0
+        n = re.search(r"= (\d+)", "\n".join(g.run("get %s %s.CutDownTreeIds.Length" % (m.group(0), SAVES), errors_ok=True)[0].lines))   # no list yet: an error
+        n = int(n.group(1)) if n else 0
         if n:
-            ids = [(re.findall(r"= (-?\d+)", "\n".join(b.lines)) or ["?"])[0] for b in g.run(*["get %s %s.CutDownTreeIds[%d]" % (m.group(0), SAVES, i) for i in range(min(n, 80))], errors_ok=True)]
-    print("%s: %d trees, %d down; the save's list %d: %s" % (tag, len(out), sum(not v for v in out.values()), len(ids), " ".join(ids)))
+            ids = [(re.findall(r"= (-?\d+)", "\n".join(b.lines)) or ["?"])[0] for b in g.run(*["get %s %s.CutDownTreeIds[%d]" % (m.group(0), SAVES, i) for i in range(min(n, 300))], errors_ok=True)]
+    print("%s: %d trees, %d down; the save's list %d: %s" % (tag, len(out), sum(not v for v in out.values()), n, " ".join(ids)))
     return out
 
 
@@ -60,10 +60,11 @@ def watched(r, out, tag):
     s = r.shared("side_by_side")
     mark = s.show(r, SID)
     s.view(r, "FirstPerson")
-    lines = re.findall(r"Replay world:[^\r\n]*", r.said(mark))
+    lines = re.findall(r"Replay world: the run changed[^\r\n]*", r.said(mark))
     print(tag, "\n".join(lines) or "no `Replay world` line")
     m = re.search(r"(\d+) tree\(s\); (\d+) found here now", lines[-1]) if lines else None
-    r.read("%s: a tree of the run that is not there (by the log's `Not here yet`)" % tag, "none", re.findall(r"tree -?\d+ at [^,.]*", lines[-1]) if m else None, lambda v: v == [])
+    # it names eight missing things at the most; a tree that is there may still be down: the picture and trees() tell that
+    r.read("%s: a tree of the run whose object is not there (by the log's `Not here yet`)" % tag, "none", re.findall(r"tree -?\d+ at |and \d+ more", lines[-1]) if m else None, lambda v: v == [])
     s.beside(r, out, ["before"], "%s: every tree of the run before the blast stands in the replay" % tag, crop=None, tag=tag.replace(" ", "-"))
     s.over(r, mark)
 
