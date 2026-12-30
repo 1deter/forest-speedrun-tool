@@ -365,6 +365,37 @@ class Pair(unittest.TestCase):
         self.assertEqual((code, [g.on for g in self.games]), (0, [False, False]), said)
         self.assertLess(said.index("join: closed"), said.index("host: closed"))
 
+    def test_the_plugins_settings_come_back_at_close(self):
+        path, kept = C.kept_settings(self.games[0].root)
+
+        def change():
+            with open(path, "wb") as f:
+                f.write(b"written by the game")
+
+        def now():
+            with open(path, "rb") as f:
+                return f.read().decode()
+        self.go("alone")
+        change()
+        self.games[0].on = False   # it was closed by hand
+        self.go("close")
+        self.assertEqual((now(), os.path.exists(kept)), (SETTINGS, False))
+        change()
+        self.go("close")
+        self.assertEqual(now(), "written by the game", "nothing kept, nothing touched")
+        with open(path, "wb") as f:
+            f.write(SETTINGS.encode())
+        self.world["started"] = False
+        self.go("alone")
+        change()
+        pids, self.pids = self.pids, lambda root: [1]   # it does not close
+        said = self.go("close")[1]
+        self.assertIn("STILL RUNNING", said)
+        self.assertEqual(now(), "written by the game", "not under a running game")
+        self.pids = pids
+        self.go("close")
+        self.assertEqual(now(), SETTINGS)
+
     def test_run_says_an_error(self):
         self.go("try")
         code, said = self.go("run", "join", "status", "get static:BoltNetwork isClient")

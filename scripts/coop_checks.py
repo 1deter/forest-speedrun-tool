@@ -203,6 +203,8 @@ class Checks:
             side.do("set %s %s 0" % (PLUGIN, HOST % ("practicerun", "_clock.T")))   # the run is about 1.2 s: 12 s from here
             if self.value(side, "practicerun", "_clock.Paused") == "True":
                 self.call(side, "practicerun", "_clock.TogglePause")   # it had ended
+            # Now: 5 s in, the bar fades out and the lines under it fade in, and a picture shows both
+            self.look(side, "replay", "the replay in co-op: runner and picture right, live enemies there if any are near")
             at = self.number(side, PLUGIN, HOST % ("practicerun", "_clock.T"))
             self.world_runs("the replay plays: the world runs on", side)
             if self.j:
@@ -214,7 +216,6 @@ class Checks:
                 self.read("the replay plays: live enemies it hid", "0", hid, lambda v: v == 0)
             else:
                 self.say("  told     live enemies it hid: %s (no proof: it hides them only for a run that recorded some, and this one is short, on open ground)" % hid)
-            self.look(side, "replay", "the replay in co-op: runner and picture right, live enemies there if any are near")
             if self.value(side, "practicerun", "_clock.Paused") != "True":
                 self.call(side, "practicerun", "_clock.TogglePause")
             self.read("the replay is paused", "True", self.value(side, "practicerun", "_clock.Paused"), lambda v: v == "True")

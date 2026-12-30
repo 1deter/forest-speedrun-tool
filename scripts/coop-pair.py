@@ -250,6 +250,29 @@ def unity_lines(root):
                 f.write(before)
 
 
+def kept_settings(root):
+    """(the plugin's settings file, the copy of it that a session keeps beside it)."""
+    path = os.path.join(root, "BepInEx", "config", "com.deter.forestoverlay.cfg")
+    return path, path + ".coop-pair"
+
+
+def keep_settings(root):
+    """Before a start: the plugin writes the file whole whenever a setting changes, and `check death` changes one."""
+    path, kept = kept_settings(root)
+    if os.path.exists(path):
+        shutil.copyfile(path, kept)
+    elif os.path.exists(kept):
+        os.remove(kept)
+
+
+def put_settings_back(side, say):
+    """Only once the game is closed: it would write its own again."""
+    path, kept = kept_settings(side.root)
+    if os.path.exists(kept):
+        os.replace(kept, path)
+        say("%s: the plugin's settings are as they were before the start" % side.name)
+
+
 def at_title(side):
     """The title's own buttons are there, not only the bridge."""
     try:
@@ -260,6 +283,7 @@ def at_title(side):
 
 def start(side, args, launch, say, ready):
     say("%s: starting %s" % (side.name, side.root))
+    keep_settings(side.root)
     with unity_lines(side.root):
         if launch(args, side.root) != 0:
             raise Stopped("%s did not start" % side.name)
@@ -525,6 +549,7 @@ def close(sides, pids, say):
             continue
         if not pids(s.root):
             say("%s: not running" % s.name)
+            put_settings_back(s, say)
             continue
         try:
             s.run("call static:UnityEngine.Application Quit", timeout=10)
@@ -536,6 +561,8 @@ def close(sides, pids, say):
         gone = not pids(s.root)
         left = left or not gone
         say("%s: %s" % (s.name, "closed" if gone else "STILL RUNNING: close it with `game close` from its checkout"))
+        if gone:
+            put_settings_back(s, say)
     return 1 if left else 0
 
 
