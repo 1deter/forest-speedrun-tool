@@ -63,3 +63,9 @@ Both cameras clear Depth, no target texture. In `ActionIconCams` the icons are b
 
 **Whose picture: `BookCam`'s.** Off, or its object (`bookUICam`) off: `Tab` and both mouse pictures are gone, nothing else changes; back on: they are back (`keys-bookcam-off-on-off-on.jpg`, off, on, object off, on).
 **Other pages with keys: none.** 46 pages opened by their links, each read 0.4 s after: icons in `IconHolderBook` on the CRAFTING page alone.
+
+## Left
+
+- T-2801 step 7 (RESTART's cost): not played here, tester-1 plays it. `tools/cost.txt` is a script for it that was never run (it needs `tools/trees.txt` run first).
+- Three lines under *Not done* of ../pc-2026-12-30-tester-2-gate530-s3/run.md, and the showcase leftovers of T-2651.md: nothing of them was played.
+- The clean-up of the round said only: the saved window size was 1920x1080 before it. `window-size.py show` said 2560x1664 before the start and after the close. `back` was not run: tester-1 still had its game.
