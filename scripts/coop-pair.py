@@ -17,9 +17,10 @@ does not come and names it, with the lines the game's own log has about it and a
 
 Never the main install, and never a game that runs already: both must be test copies, closed, with the Dev build.
 Take both locks first (game-2, game-3) and `alone` if a timed check could run beside it.
-Exit code: 0 both players are in one world, 1 a step did not come, 2 could not start.
+Exit code: 0 done (`try`: both players are in one world), 1 a step did not come or a game gave no answer, 2 not started.
 """
 import argparse
+import contextlib
 import importlib.util
 import os
 import re
@@ -64,7 +65,8 @@ class Side:
         self.calls += 1
         mark = "__coop_%d_%d__" % (os.getpid(), self.calls)
         there, out = os.path.join(self.bridge, "in.txt"), os.path.join(self.bridge, "out.txt")
-        os.makedirs(self.bridge, exist_ok=True)
+        if not os.path.isdir(self.bridge):
+            raise Stopped("%s: no bridge folder in %s (never started with the Dev build, or no copy there)" % (self.name, self.root))
         if os.path.exists(there):
             raise Stopped("%s does not read its bridge (in.txt still lies there)" % self.name)
         start = os.path.getsize(out) if os.path.exists(out) else 0
@@ -111,11 +113,12 @@ class Side:
         return said
 
     def log_tail(self, n=25):
-        """The game's own last lines about Steam and the network: the reason, where it gives one."""
-        path = os.path.join(self.root, "TheForest_Data", "output_log.txt")
+        """The game's own last lines about Steam and the network: the reason, where it gives one. The game writes no
+        output_log.txt; they are in BepInEx's log because start() let Unity's lines in (unity_lines)."""
+        path = os.path.join(self.root, "BepInEx", "LogOutput.log")
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
-                return [l.strip()[:300] for l in f if LOG_WORDS.search(l)][-n:]
+                return [l.strip()[:300] for l in f if LOG_WORDS.search(l) and "Bridge #" not in l][-n:] or ["(nothing about it)"]
         except OSError:
             return ["(no %s)" % path]
 
@@ -169,16 +172,54 @@ def answers(side):
         return None
 
 
-def start(side, args, launch, say):
+def with_unity_lines(text):
+    """BepInEx.cfg's text with the game's own messages let into LogOutput.log ([Logging.Disk] WriteUnityLog)."""
+    text, n = re.subn(r"(?m)^WriteUnityLog[ \t]*=[^\r\n]*", "WriteUnityLog = true", text)
+    if n:
+        return text
+    text, n = re.subn(r"(?m)^\[Logging\.Disk\][ \t]*", "[Logging.Disk]\nWriteUnityLog = true", text, count=1)
+    return text if n else text + "\n[Logging.Disk]\nWriteUnityLog = true\n"
+
+
+@contextlib.contextmanager
+def unity_lines(root):
+    """For one start of a test copy; BepInEx reads the file as it starts, then it is put back as it was."""
+    path = os.path.join(root, "BepInEx", "config", "BepInEx.cfg")
+    before = None
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            before = f.read()
+    with open(path, "wb") as f:
+        f.write(with_unity_lines((before or b"").decode("utf-8")).encode("utf-8"))
+    try:
+        yield
+    finally:
+        if before is None:
+            os.remove(path)
+        else:
+            with open(path, "wb") as f:
+                f.write(before)
+
+
+def at_title(side):
+    """The title's own buttons are there, not only the bridge."""
+    try:
+        return re.search(r"#-?\d+", "\n".join(side.run("type TitleScreen", timeout=5)[0][0]))
+    except Stopped:
+        return None
+
+
+def start(side, args, launch, say, ready):
     say("%s: starting %s" % (side.name, side.root))
-    if launch(args, side.root) != 0:
-        raise Stopped("%s did not start" % side.name)
-    until("%s at the title" % side.name, 120, lambda: answers(side), side.sleep, side.clock)
+    with unity_lines(side.root):
+        if launch(args, side.root) != 0:
+            raise Stopped("%s did not start" % side.name)
+        until("%s started" % side.name, 120, lambda: ready(side), side.sleep, side.clock)
 
 
 def host(side, difficulty, launch, say):
     """The host's lobby, every step proved live 2026-12-13 (docs/game-notes.md *The host's lobby screen*)."""
-    start(side, [], launch, say)
+    start(side, [], launch, say, at_title)
     side.do("call %s TitleScreen.OnCoOp" % TITLE, "wait 1", "call %s TitleScreen.OnMpHost" % TITLE, "wait 1",
             "call %s TitleScreen.%s" % (TITLE, DIFFICULTIES[difficulty]))
     until("the HOST GAME screen", 60, lambda: side.get(SCREEN, "CoopSteamNGUI._currentScreen") == "LobbySetup", side.sleep, side.clock)
@@ -202,7 +243,7 @@ def begin(side, say):
 
 def pair(h, j, difficulty, launch, say):
     number = host(h, difficulty, launch, say)
-    start(j, ["+connect_lobby", number], launch, say)
+    start(j, ["+connect_lobby", number], launch, say, answers)   # it may leave the title by itself
     until("the second game enters the lobby (Steam, one account twice)", 60,
           lambda: j.get("static:CoopLobby", "IsInLobby") == "True", j.sleep, j.clock)
     say("join: in the lobby; members by host %s, by join %s" % (h.get("static:CoopLobby", "Instance.MemberCount"),
@@ -216,10 +257,12 @@ def pair(h, j, difficulty, launch, say):
 
 
 def table(sides, say):
+    """Prints both sides beside each other; True when every one answered."""
     said = [s.read() if answers(s) else {} for s in sides]
     say("%-16s%s" % ("", "".join("%-18s" % s.name for s in sides)))
     for what in ["scene", "player"] + [w for w, t, _ in READS if t]:
         say("%-16s%s" % (what, "".join("%-18s" % r.get(what, "no answer") for r in said)))
+    return all(said)
 
 
 def what_is_known(sides, say):
@@ -283,7 +326,7 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print):
             table(sides, say)
             say("BOTH PLAYERS ARE IN ONE WORLD" if a.cmd == "try" else "CO-OP WITH ONE PLAYER IS ON")
         elif a.cmd == "read":
-            table(sides, say)
+            return 0 if table(sides, say) else 1
         elif a.cmd == "run":
             if len(a.rest) < 2 or a.rest[0] not in ("host", "join"):
                 say('coop-pair: run host|join "<command>" ...')

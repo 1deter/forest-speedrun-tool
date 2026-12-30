@@ -19,6 +19,7 @@ _spec.loader.exec_module(C)
 
 LOBBY = "109775241234567890"
 SETTINGS = "[Diagnostics]\nTestBridge = true\n[Site]\nUrl = http://127.0.0.1:1\nSendRuns = false\n"
+LOADER = "[Logging.Disk]\nWriteUnityLog = false\nEnabled = true\n"
 
 
 class Fake:
@@ -27,7 +28,7 @@ class Fake:
     def __init__(self, root, world):
         self.root, self.world, self.n = root, world, 0
         self.dir = os.path.join(root, "BepInEx", "config", "ForestOverlay", "bridge")
-        self.on, self.args, self.said = False, [], []
+        self.on, self.args, self.said, self.asked = False, [], [], 0
         self.screen, self.lobby, self.player = None, False, False
 
     @property
@@ -47,6 +48,11 @@ class Fake:
 
     def answer(self, line):
         self.said.append(line)
+        if line == "type TitleScreen":
+            self.asked += 1
+            return (["#-88 TitleScreen"] if self.asked > 2 else ["0 objects"]), None
+        if "TitleScreen." in line and self.asked < 3:
+            return [], "no TitleScreen"
         if line == "status":
             up = self.value("", "isRunning") == "True"
             return ["scene '%s', frame 9, time 1.0, timeScale 1" % ("ForestMain" if up else "TitleScene"),
@@ -101,9 +107,9 @@ class Pair(unittest.TestCase):
         root = os.path.join(self.tmp, str(n))
         cfg = os.path.join(root, "BepInEx", "config")
         os.makedirs(cfg)
-        os.makedirs(os.path.join(root, "TheForest_Data"))
+        os.makedirs(os.path.join(cfg, "ForestOverlay", "bridge"))
         for path, text in ((os.path.join(cfg, "com.deter.forestoverlay.cfg"), SETTINGS), (os.path.join(root, G.COPY_MARKER), "%d\n" % n),
-                           (os.path.join(root, "TheForest_Data", "output_log.txt"), "Loaded a tree\nCoopLobby: join refused\n")):
+                           (os.path.join(cfg, "BepInEx.cfg"), LOADER)):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(text)
         return root
@@ -116,6 +122,13 @@ class Pair(unittest.TestCase):
     def launch(self, args, root):
         g = next(g for g in self.games if G.same_folder(g.root, root))
         g.on, g.args = True, list(args)
+        # BepInEx keeps the game's own lines out of its log unless its settings say otherwise as it starts
+        with open(os.path.join(root, "BepInEx", "config", "BepInEx.cfg"), encoding="utf-8") as f:
+            heard = "[Logging.Disk]\nWriteUnityLog = true" in f.read()
+        with open(os.path.join(root, "BepInEx", "LogOutput.log"), "w", encoding="utf-8") as f:
+            f.write("[Info : ForestOverlay] Bridge #1: get static:CoopLobby\n")
+            if heard:
+                f.write("[Info : Unity Log] Loaded a tree\n[Error : Unity Log] CoopLobby: join refused\n")
         return 0
 
     def pids(self, root):
@@ -149,6 +162,10 @@ class Pair(unittest.TestCase):
         self.assertIn("STOPPED at: the second game enters the lobby", said)
         self.assertIn("CoopLobby: join refused", said)
         self.assertNotIn("Loaded a tree", said)
+        self.assertNotIn("Bridge #", said)
+        for g in self.games:
+            with open(os.path.join(g.root, "BepInEx", "config", "BepInEx.cfg"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), LOADER, "put back")
         self.assertFalse(self.world["started"], "the host does not start without the second")
 
     def test_no_connection_after_the_lobby(self):
@@ -208,6 +225,20 @@ class Pair(unittest.TestCase):
         with self.assertRaises(C.Stopped):
             C.Side("host", self.games[0].root).run("status", timeout=1)
         self.assertFalse(os.path.exists(os.path.join(self.games[0].dir, "in.txt")))
+
+    def test_read_makes_no_folder_and_says_no_answer(self):
+        gone = self.games[1].root
+        shutil.rmtree(gone)
+        code, said = self.go("read")
+        self.assertEqual(code, 1)
+        self.assertIn("no answer", said)
+        self.assertFalse(os.path.exists(gone))
+
+    def test_unity_lines_in_any_settings_file(self):
+        for text in ("", "[Logging.Disk]\r\nEnabled = true\r\n", "[Logging.Disk]\nWriteUnityLog = false\n", "[Other]\nA = 1\n"):
+            made = C.with_unity_lines(text)
+            self.assertRegex(made, r"\[Logging\.Disk\]\r?\nWriteUnityLog = true")
+            self.assertEqual(made.count("WriteUnityLog"), 1)
 
     def test_replies(self):
         text = "> #1 get a b\nb = \"x y\"  (String)\n< #1 ok (0 ms)\n> #2 bad\n< #2 error: no (such) thing (1 ms)\n> #3 cut"
