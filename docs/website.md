@@ -886,7 +886,8 @@ section**, apart from the runners' spots.
   spawn* show for a new-game start, *Run spot* for a by-hand start, *Start
   hash* with a run spot, *Run must also show* with the end
   `end-button-crash`, *Log cap* / *Item caps* with their feature forced
-  on; the overlay features are one line (what is not locked) that opens
+  on; the overlay features are one line (what is not locked; a count past
+  three) that opens
   into the list, and the developers' test bridge row shows only when not
   locked. A setting with a saved value always shows, and a hidden control
   still goes into Save, so a category saved unchanged writes the same
