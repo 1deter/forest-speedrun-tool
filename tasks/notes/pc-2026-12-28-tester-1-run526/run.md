@@ -7,6 +7,8 @@
 
 ## T-2145: PASS
 
+**Corrected 2026-12-28 (merge thread, from run527/run.md):** the restart below was not one through Steam. Its log says "the restart started the game itself, not through Steam; Steam in the game: yes". The install passed, the way back through Steam was not tested.
+
 | Step | State |
 |---|---|
 | `e2e.py --main --smoke --release v0.24.526`, the tag's Dev build, exe start with Steam closed, `alone`, test settings, slot list ANONYMOUS seen before the load | **PASS** 2/2, on the second start (see below) |

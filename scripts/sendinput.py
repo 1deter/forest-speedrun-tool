@@ -13,8 +13,9 @@ refuses otherwise, so it never types into another window.
   python scripts/sendinput.py typed <delay_s> <scancode hex> <hold_s>   (held with a keyboard's own repeats, for text)
   python scripts/sendinput.py click <delay_s> <x> <y> [left|right] [hold_s]
   python scripts/sendinput.py hover <delay_s> <x> <y>
+  python scripts/sendinput.py drag  <delay_s> <x> <y> <to x> <to y> [seconds]   (left button held, in small steps)
 
-click / hover: x, y are pixels of the game's own frame (the bridge's `shot`
+click / hover / drag: x, y are pixels of the game's own frame (the bridge's `shot`
 image, origin top-left), mapped through the window's client area, so the
 overlay's IMGUI buttons can be pressed for real (2026-11-30).
 
@@ -154,7 +155,7 @@ def point_at(x, y):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key", "typed", "click", "hover"):
+    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key", "typed", "click", "hover", "drag"):
         print(__doc__)
         return 2
     mode, a = argv[0], argv[1:]
@@ -184,6 +185,19 @@ def main(argv):
             sent += mouse(0, 0, 0, down)
             time.sleep(float(a[4]) if len(a) > 4 else 0.05)
             sent += mouse(0, 0, 0, up)
+    elif mode == "drag":
+        x, y, to_x, to_y = (int(v) for v in a[1:5])
+        if not point_at(x, y):
+            return 1
+        time.sleep(0.1)
+        sent += mouse(0, 0, 0, MOUSE_DOWN_UP["left"][0])
+        try:
+            time.sleep(0.05)
+            for i in range(1, 21):
+                point_at(round(x + (to_x - x) * i / 20), round(y + (to_y - y) * i / 20))
+                time.sleep((float(a[5]) if len(a) > 5 else 0.5) / 20)
+        finally:
+            sent += mouse(0, 0, 0, MOUSE_DOWN_UP["left"][1])   # never left held
     elif mode == "typed":
         scan, end = int(a[1], 16), time.time() + float(a[2])
         sent += key(scan, False)

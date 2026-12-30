@@ -44,6 +44,9 @@ namespace ForestOverlay.Data
                    (steam == null ? "unknown" : steam.Value ? "yes" : "NO (the saves folder is another one)") + ".";
         }
 
+        /// Where the game finds a running Steam: `pid` is 0 while no Steam is there for it.
+        public const string SteamProcessKey = @"HKCU\Software\Valve\Steam\ActiveProcess";
+
         /// The tool actually running: the run tool unless the practice file
         /// is loaded - the Practice profile without it (not installed,
         /// another version, failed) runs as the run tool (T-0637).
@@ -130,6 +133,9 @@ namespace ForestOverlay.Data
         /// them it would run without Steam and read another saves folder.
         /// Nor does it get RelaunchVariable, which that Steam would hand on to
         /// every later game.
+        /// No exe start with the two variables while SteamProcessKey's pid is
+        /// 0: that game would have no Steam and can miss the runner's saves, so
+        /// the "not running" window opens instead (T-2645).
         /// After an exe start it watches until the game has been up for 20 s;
         /// not so within 60 s (180 s where the game has to start Steam), a
         /// window says what to do. An old game still there after the first
@@ -197,6 +203,8 @@ namespace ForestOverlay.Data
                 "if %n% geq 90 goto exe",
                 "goto up",
                 ":exe",
+                "reg query \"" + SteamProcessKey + "\" /v pid 2>nul | find \"0x0\" >nul",
+                "if not errorlevel 1 goto lost",
                 "set SteamAppId=" + SteamAppId,
                 "set SteamGameId=" + SteamAppId,
                 "set " + RelaunchVariable + "=" + RelaunchByExe,
@@ -214,6 +222,7 @@ namespace ForestOverlay.Data
                 "if %s% geq 20 goto done",
                 "set /a n+=1",
                 "if %n% lss %w% goto watch",
+                ":lost",
                 "start \"Forest Overlay\" cmd /c \"\"%~f0\" " + LostArgument + "\"",
                 "exit /b",
                 ":sayhung",

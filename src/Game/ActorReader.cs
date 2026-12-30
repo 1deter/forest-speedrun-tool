@@ -70,8 +70,12 @@ namespace ForestOverlay.Game
         public const int MaxWater = 8;
         private const int FirstWater = FirstAnimal + MaxAnimals;
         /// Birds and geese (T-1258), their own slots too: up to 16 birds
-        /// and a flock of 11 geese exist, the nearest are followed.
-        public const int MaxAir = 8;
+        /// and 11 geese (counted at one lake) exist. 8 slots left three of
+        /// those out of the replay (T-2644).
+        public const int MaxAir = 16;
+        /// Not more of them taken up in one pass than before: taking one up
+        /// is the dear part.
+        private const int AirAtOnce = 8;
         private const int FirstAir = FirstWater + MaxWater;
         private const int MembershipEvery = 6;   // full (30 Hz) ticks: 5 Hz
         private const int MaxRenderers = 400;
@@ -628,9 +632,11 @@ namespace ForestOverlay.Game
                 _geese = null;   // not asked again this session
                 if (_log != null) _log.LogWarning("Replay actors: geese could not be read, none is recorded: " + e.Message);
             }
-            for (int slot = FirstAir; slot < _slots.Length && cands > 0; slot++)
+            int taken = 0;
+            for (int slot = FirstAir; slot < _slots.Length && cands > 0 && taken < AirAtOnce; slot++)
             {
                 if (_slots[slot].Used) continue;
+                taken++;
                 int best = 0;
                 for (int c = 1; c < cands; c++) if (_candD[c] < _candD[best]) best = c;
                 TryTake(_slots[slot], _cand[best], false, true);
@@ -715,9 +721,9 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count && cands < _cand.Length; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go == null || !go.activeInHierarchy || Followed(go) || _bad.Contains(go.GetInstanceID()) || !Ready(go)) continue;
+                if (go == null || !go.activeInHierarchy || Followed(go) || _bad.Contains(go.GetInstanceID())) continue;
                 float d = (go.transform.position - player).sqrMagnitude;
-                if (d > inSq) continue;
+                if (d > inSq || !Ready(go)) continue;
                 _cand[cands] = go;
                 _candD[cands++] = d;
             }

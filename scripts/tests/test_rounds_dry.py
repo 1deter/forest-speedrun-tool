@@ -299,7 +299,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 97, 98]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -310,7 +310,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54, 97, 98]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
@@ -388,6 +388,21 @@ class Dry(unittest.TestCase):
             self.assertEqual(m.under(frame(), frame(line("fill", 480, 240, 300, bottom - 240, (7.9, 7.9, 7.9))), "1920X1080"), want)
         self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
         self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
+
+    def test_dead_birds_once(self):
+        """Round 97: a bird the things' recorder kept as well is no pass, nor is a stick it did not take."""
+        m = P.find_round(97)
+        both, body, stick = ["crow", "sparrow"], ("True", "False"), ("False", "True")
+        self.assertTrue(m.birds_right({"crow": body, "sparrow": body, "stick": stick}, both))
+        for told in ({"crow": ("True", "True"), "sparrow": body, "stick": stick}, {"crow": body, "sparrow": ("no body", ""), "stick": stick},
+                     {"crow": body, "sparrow": body, "stick": ("False", "False")}, {"crow": body, "sparrow": body}):
+            self.assertFalse(m.birds_right(told, both), told)
+        self.assertFalse(m.birds_right({"stick": stick}, []))
+        file = ["c|0|1|crow_RAGDOLL", "c|1|1|lb_sparrow_RAGDOLL", "o|0|2|Stick_Dynamic"]
+        self.assertTrue(m.lines_right(file, both))
+        for lines in (file + ["o|1|2|crow_RAGDOLL"], file[1:], file[:2], file + file[:1]):
+            self.assertFalse(m.lines_right(lines, both), lines)
+        self.assertEqual(m.geese_near([(0, 0, 37), (0, 0, 39), (3, 0, 4)], (0, 0, 0)), 2)
 
     def test_a_watchers_own_sky(self):
         """Round 98: the watcher's own sounds and clock after a night run's replay, neither lost nor left at the run's (95)."""

@@ -33,7 +33,7 @@ namespace ForestOverlay
     {
         public const string PluginGuid = "com.deter.forestoverlay";
         public const string PluginName = "ForestOverlay";
-        public const string PluginVersion = "0.24.527";
+        public const string PluginVersion = "0.24.528";
 
         private const KeyCode ToggleHudKeyDefault = KeyCode.F5;
 
@@ -273,6 +273,9 @@ namespace ForestOverlay
         {
             try
             {
+#if DEV
+                FinishFrame.UpdateBegins(Logger);
+#endif
                 StallWatch.Beat(Time.frameCount);
                 StallWatch.At(StallWatch.Hook.Update, -1);
                 UnityErrorLog.Flush();
@@ -314,7 +317,13 @@ namespace ForestOverlay
                     _coverWasUp || (_runStart != null && (_runStart.CoverNow || _runStart.GameLoadingShown)));
             }
             catch (Exception ex) { Lifecycle.Fail("OverlayPlugin.Update", ex); }
-            finally { StallWatch.Leave(); }
+            finally
+            {
+                StallWatch.Leave();
+#if DEV
+                FinishFrame.UpdateEnds();
+#endif
+            }
         }
 
         private void ToggleAllUi()
@@ -370,6 +379,9 @@ namespace ForestOverlay
 
             try
             {
+#if DEV
+                FinishFrame.GuiBegins();
+#endif
                 // Inert: only a notice set before the modules (ModAPI).
                 if (_host == null) { EnsureStyles(); DrawNotice(); return; }
 
@@ -463,7 +475,13 @@ namespace ForestOverlay
                 if (_host != null) _host.HudVisible = false;
                 Logger.LogError("OnGUI() threw, HUD disabled: " + ex);
             }
-            finally { StallWatch.Leave(); }
+            finally
+            {
+                StallWatch.Leave();
+#if DEV
+                FinishFrame.GuiEnds();
+#endif
+            }
         }
 
         private void EnsureStyles()

@@ -32,7 +32,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 |---|---|---|---|---|---|---|---|
 | Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450 | 2026-12-20 |
 | Timed runs | B | B | B | A | B | - | 2026-12-20 |
-| Practice | C | A | C | A | B | T-0046, T-0432, T-0728 | 2026-12-20 |
+| Practice | C | A | C | A | B | T-0046, T-0432 | 2026-12-28 |
 | Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-20 |
 | Information tabs | B | B | B | A | B | | 2026-12-20 |
 | Plugin core and UI | B | B | B | A | B | T-0593, T-0606 | 2026-12-20 |
@@ -221,7 +221,7 @@ builder, notice, settings, the reflection helpers.
 
 ### Performance and loads
 
-Paths: `src/Modules/GameFixesModule.cs` `src/Game/{InventoryFrameRate,InventoryCamHold}.cs` `src/Core/{PerfFeed,PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,FinishMemory,RunMemory,AllocSeam,CameraTrim,CaveMapFade,LengthCalls,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,PerfReads,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs,WatchCost}.cs` `src/Data/{CamHoldRule,CoreMask,FixRule,FrameTimeline,LoadWait,MeasurePlan,LogFollower,NavBatchRule,OceanKeyMemo,OncePerLoad,PerfSampler,PerfSummary,ProfileTable,SlowFrames,StepBytes,SweepTurn,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
+Paths: `src/Modules/GameFixesModule.cs` `src/Game/{InventoryFrameRate,InventoryCamHold}.cs` `src/Core/{PerfFeed,PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,FinishFrame,FinishMemory,RunMemory,AllocSeam,CameraTrim,CaveMapFade,LengthCalls,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,PerfReads,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs,WatchCost}.cs` `src/Data/{CamHoldRule,CoreMask,FinishFrames,FixRule,FrameTimeline,LoadWait,MeasurePlan,LogFollower,NavBatchRule,OceanKeyMemo,OncePerLoad,PerfSampler,PerfSummary,ProfileTable,SlowFrames,StepBytes,SweepTurn,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
 
 - Verification **B**: FrameTimeline, ProfileTable, LoadTimes tests; the
   `Perf` / `Frame` / `Load timing` lines read by hand; idle garbage and the
