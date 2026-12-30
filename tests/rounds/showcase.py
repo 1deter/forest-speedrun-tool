@@ -745,7 +745,7 @@ def breaking(r):
         r.rest(8)
         speed(r, NORMAL)
     replay(r, "e2e-show-breaking", (0.8, "All three stand whole again"), (at(out, "fire"), "The flames and the light go with the fire"), (at(out, "trap"), "The trap falls"),
-           (at(out, "cabin", -0.5), "The cabin comes down"), (at(out, "cabin", 3), slow))
+           (at(out, "cabin", -0.5), "The shelter comes down"), (at(out, "cabin", 3), slow))
 
 
 def rides(r):
@@ -802,13 +802,20 @@ def raft(r):
 
 
 def sky(r):
-    s = side(r)
+    """The rain is thin streaks that can hardly be seen by a bright day: a low sun, a grey sky, the view up at it. `TurnOn` brings
+    no clouds of its own, and `AllOff` leaves the weather's state at Raining (docs/game-notes.md *Weather*)."""
+    s, f = side(r), lib(r).first(r)
     day = "set %s Instance.TimeOfDay %%d" % s.ATMOSPHERE
-    r.undo("call %s.AllOff" % WEATHER)
-    out = film(r, "e2e-show-sky", say("Heavy rain begins"), mark("rain"), keys("call %s.TurnOn Heavy" % WEATHER, "wait 8", "call %s.AllOff" % WEATHER, "wait 2"),
-               say("Dusk, then night, with the lighter"), mark("dusk"), keys(day % 85, "wait 3", day % 100, "press Lighter 5", "wait 5"), state={"hands": True}, day=60)
+    grey = lambda v: ["set %s.CloudOvercast%sValue %s" % (WEATHER, w, v) for w in ("Current", "Target")] + ["call %s.CloudOvercastMat.SetFloat OvercastAmount %s" % (WEATHER, v)]
+    dry = ("call %s.AllOff" % WEATHER, "set %s.Raining false" % WEATHER)
+    r.undo(*dry, *grey(0.1)[:2])
+
+    def up(r, out):
+        go(r, "tp %.2f %.2f %.2f 60" % (f.X, f.Y + 0.2, f.Z), *s.tilt(-20), "wait 0.5")
+    out = film(r, "e2e-show-sky", say("Heavy rain out of a grey sky: thin streaks, seen best against the clouds", 8), up, mark("rain"), keys(*grey(1), "call %s.TurnOn Heavy" % WEATHER, "wait 8", *dry, *grey(0.1), "wait 2"),
+               say("Dusk, then night, with the lighter"), mark("dusk"), keys(*s.tilt(0), day % 85, "wait 3", day % 100, "press Lighter 5", "wait 5"), state={"hands": True}, day=80)
     go(r, day % 30, "wait 0.5")
-    replay(r, "e2e-show-sky", (0.8, "It is morning in your world now. The replay has the run's hour, its light and its clouds"), (at(out, "rain"), "Its rain"),
+    replay(r, "e2e-show-sky", (0.3, "It is morning in your world now. The replay has the run's hour, its light and its clouds"), (at(out, "rain", 2), "Its rain, streak by streak against the clouds"),
            (at(out, "dusk"), "Its night, and the lighter's light"))
     r.caption("Your own morning is back", 4)
     r.rest(3)
@@ -857,31 +864,31 @@ def ghost(r):
     r.rest(6)
 
 
-# id, what the caption's headline says, minutes with its getting ready and its replay (counted by the stand-in of scripts/tests/test_replay_showcase.py), function
+# id, what the caption's headline says, minutes with its getting ready and its replay (the rehearsal's times; fight, sleep and ghost are counted by the stand-in of scripts/tests/test_replay_showcase.py), function
 PARTS = [
-    ("start", "HOW A REPLAY STARTS AND ENDS", 1.3, start),
+    ("start", "HOW A REPLAY STARTS AND ENDS", 1.0, start),
     ("bar", "THE BAR AND ITS KEYS", 1.6, bar),
     ("views", "THE VIEWS", 0.8, views),
-    ("body", "HANDS, BODY, CLOTHES", 1.4, body),
-    ("bag", "BAG AND CRAFTING", 2.2, bag),
-    ("book", "THE SURVIVAL BOOK", 2.2, book),
-    ("menus", "PAUSE MENU AND OPTIONS", 1.6, menus),
-    ("hurt", "HURT AND FROST", 0.9, hurt),
-    ("prompts", "KEY PROMPTS AND A FIRE", 1.3, prompts),
-    ("throws", "ARROW, SPEAR, MOLOTOV, FLARE, BOMB", 2.5, throws),
-    ("trees", "A BUSH AND A TREE", 1.7, trees),
-    ("taking", "THINGS TAKEN FAR AWAY", 2.0, taking),
+    ("body", "HANDS, BODY, CLOTHES", 1.2, body),
+    ("bag", "BAG AND CRAFTING", 2.1, bag),
+    ("book", "THE SURVIVAL BOOK", 2.1, book),
+    ("menus", "PAUSE MENU AND OPTIONS", 1.9, menus),
+    ("hurt", "HURT AND FROST", 0.8, hurt),
+    ("prompts", "KEY PROMPTS AND A FIRE", 1.1, prompts),
+    ("throws", "ARROW, SPEAR, MOLOTOV, FLARE, BOMB", 2.1, throws),
+    ("trees", "A BUSH AND A TREE", 1.4, trees),
+    ("taking", "THINGS TAKEN FAR AWAY", 1.4, taking),
     ("fight", "ENEMIES", 2.4, fight),
-    ("burning", "FIRE ON PLANTS AND ENEMIES", 1.9, burning),
-    ("animals", "ANIMALS AND BIRDS", 1.5, animals),
+    ("burning", "FIRE ON PLANTS AND ENEMIES", 1.7, burning),
+    ("animals", "ANIMALS AND BIRDS", 1.4, animals),
     ("water", "FISH, SHARKS, UNDER WATER", 1.5, water),
-    ("building", "BUILDING", 2.6, building),
-    ("filling", "RACKS FILLED", 2.1, filling),
-    ("breaking", "FIRE, TRAP AND CABIN BROKEN", 2.1, breaking),
-    ("rides", "SLED AND GLIDER", 1.9, rides),
-    ("raft", "A RAFT", 1.6, raft),
-    ("sky", "RAIN AND NIGHT", 1.4, sky),
-    ("cave", "INTO A CAVE", 1.4, cave),
+    ("building", "BUILDING", 2.4, building),
+    ("filling", "RACKS FILLED", 1.8, filling),
+    ("breaking", "FIRE, TRAP AND SHELTER BROKEN", 1.9, breaking),
+    ("rides", "SLED AND GLIDER", 1.6, rides),
+    ("raft", "A RAFT", 1.2, raft),
+    ("sky", "RAIN AND NIGHT", 1.2, sky),
+    ("cave", "INTO A CAVE", 1.5, cave),
     ("sleep", "SLEEP", 1.3, sleep),
     ("ghost", "THE GHOST BESIDE YOU", 0.5, ghost),
 ]
