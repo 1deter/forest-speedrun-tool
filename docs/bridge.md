@@ -544,6 +544,16 @@ cut-off round had not sent goes to `<config>.round-not-sent-N`. So after a round
 that was cut off or left the game open, close the game and start
 `play-round.py` first, not the game by hand.
 
+**The replays shown to someone watching** (T-2651): `python scripts/replay-showcase.py --by tester-2` plays the 25 parts of
+`tests/rounds/showcase.py` one after the other, about 40 minutes: each plays a run live, then its replay, with a line on the
+screen for what is seen. It takes no pictures and judges nothing; it runs on the rounds' locks and hygiene. `--main` plays in the
+main install (and takes `alone`; in a copy `--alone` does, for the real pointer in the pause menu). `--list` names the parts, `--from trees` begins there, `--only bar views` shows just those.
+From a second shell in the same checkout `python scripts/replay-showcase.py stop` ends it anywhere and puts everything back,
+`skip` goes on with the next part; Ctrl+C stops too. A part that goes wrong is left and the next begins. **One part on demand** (denis, 2026-12-30: a
+demo of one section when asked, and a look at how far replays are): `--only bag` in the copy, any part alone, about two minutes and
+two for the start. A change to what a replay shows updates its part in `tests/rounds/showcase.py`, or adds one. What replays don't show
+yet is left out: `tasks/notes/T-2651.md`. Its test is `scripts/tests/test_replay_showcase.py`.
+
 **A run beside its replay** (rounds 27 on, by `tests/rounds/side_by_side.py`; T-2201): `film` plays a run of acts at set seconds and
 reads the run's clock, the camera and the body in the frames just before each picture (a picture holds the game up for about a second);
 `show` starts WATCH paused, `beside` puts `_clock.T` to those times with `_camSnap` on and lays the pictures in pairs, `off` reads how far the
