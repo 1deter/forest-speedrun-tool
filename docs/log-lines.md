@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-361 prefixes from 1969 log calls.
+362 prefixes from 1973 log calls.
 
 ## `ActionRecorder`
 
@@ -3772,6 +3772,16 @@ Written by TrajectoryView.cs, DebugViewModule.cs; info.
 - info `Trajectory preview: <..>.`
 - info `Trajectory preview: off.`
 - info `Trajectory preview: on.`
+
+## `TreeViews`
+
+Meaning: after a load, trees that stood with no model and were asked for one again, and destroyed models taken out of the pool they come from (T-2647). Trees mended during the load itself are told in its `trees:` part.
+Written by TreeViews.cs; info / warning.
+
+- info `TreeViews: <dead> destroyed model(s) taken out of the trees' pool, <bare> tree(s) stood with no model, <mended> have one now (<..> ms).`
+- warning `TreeViews: LOD_Base's members not found; a tree that comes back with no model stays unseen.`
+- warning `TreeViews: looking for trees with no model failed, <..>: <e.Message>`
+- warning `TreeViews: the trees' pool was not found; destroyed models stay in it.`
 
 ## `Type explorer scanned`
 

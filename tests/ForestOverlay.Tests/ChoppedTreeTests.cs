@@ -96,6 +96,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(new[] { true, false, true }, remove);
         }
 
+        [Theory]
+        [InlineData(-1, false)]   // no step yet: the game asks for one itself
+        [InlineData(0, true)]
+        [InlineData(1, true)]
+        [InlineData(2, true)]
+        [InlineData(3, false)]    // a billboard, no model
+        public void AStandingTreeHasAModelAtItsThreeNearSteps(int step, bool model)
+        {
+            Assert.Equal(model, ChoppedTree.StepHasModel(step));
+        }
+
         private static PickupMatch.Entry E(int id, float x, float y, float z)
         {
             PickupMatch.Entry e;

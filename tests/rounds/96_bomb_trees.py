@@ -1,6 +1,6 @@
-"""Trees a bomb fells in a run, and whether they stand again (I-1619): after a load of the run's start, in WATCH, and both after
-a new start, where a state captured after the blast is loaded in between, as round 7 does. A look for the cause, and later the
-gate of its mend. Played by scripts/play-round.py, about 5 minutes."""
+"""Trees a bomb fells in a run, and whether they stand again with their models (I-1619): after a load of the run's start, in WATCH, and both after
+a new start, where a state captured after the blast is loaded in between, as round 7 does. The gate of
+T-2647. Played by scripts/play-round.py, about 5 minutes."""
 import re
 
 import e2e
@@ -45,18 +45,34 @@ def trees(r, tag):
     return out
 
 
-def views(r, tag):
-    """What the game shows of the first bomb's trees now: their own fields, and the view with its renderers (T-2647)."""
-    g = r.g
-    for l in g.run("type CoopTreeId 80 all max=60", errors_ok=True)[0].lines:
-        m = re.match(r"\s*(#-?\d+)\s+Nature_Spawned/(MappleTreeBig_279|PineTreeMoss_173|PineTreeThin_57|MappleTreeBig_301)\b", l)
-        if not m:
-            continue
-        got = ["|".join(b.lines).strip() for b in g.run(*["get %s LOD_Trees.%s" % (m.group(1), f) for f in ("enabled", "DontSpawn", "isSpawned", "currentLOD", "nextLod", "CurrentLodTransform")], errors_ok=True)]
-        print("VIEW %s, %s: %s" % (tag, m.group(2), "; ".join(re.sub(r"LOD_Trees\.|\s+\(\w+\)", "", x) for x in got)))
-        v = re.search(r"= (#-?\d+)", got[-1])
-        if v:
-            print("VIEW %s, %s, inspect:\n    %s" % (tag, m.group(2), "\n    ".join(g.run("inspect %s 3" % v.group(1), errors_ok=True)[0].lines[:40])))
+def bare(fields, wanted=()):
+    """The trees that stand where a model belongs and have none. `fields`: {tree: [enabled, DontSpawn, currentLOD, CurrentLodTransform]} as the
+    bridge says them. A tree of `wanted` (near, and to stand) needs a model at any step; None when one of them was not read, or no tree was."""
+    read = {n: v for n, v in fields.items() if None not in v}
+    if not read or any(n not in read for n in wanted):
+        return None
+    return sorted(n for n, (on, never, step, view) in read.items() if view.startswith("null") and (n in wanted or on == "True" and never == "False" and step in ("0", "1", "2")))
+
+
+def views(r, tag, wanted=()):
+    """Which trees within 80 m stand with no model (T-2647); the fields of `wanted` are printed."""
+    g, names, fields = r.g, ("enabled", "DontSpawn", "currentLOD", "CurrentLodTransform"), {}
+    near = []
+    for l in g.run("type CoopTreeId 80 all max=600", errors_ok=True)[0].lines:
+        m = re.match(r"\s*(#-?\d+)\s+Nature_Spawned/(\S+)", l)
+        if m:
+            near.append((m.group(2).split("/")[-1], m.group(1)))
+    near.sort(key=lambda t: t[0] not in wanted)   # the felled ones for certain, and 120 in all
+    for i in range(0, min(len(near), 120), 25):
+        part = near[i:i + 25]
+        got = [e2e.parse_value(b.lines[0]) if b.lines and " = " in b.lines[0] else None
+               for b in g.run(*["get %s LOD_Trees.%s" % (h, f) for _, h in part for f in names], errors_ok=True)]
+        for k, (n, _) in enumerate(part):
+            fields[n] = got[4 * k:4 * k + 4]
+    for n in sorted(fields):
+        if n in wanted:
+            print("VIEW %s, %s: %s" % (tag, n, dict(zip(names, fields[n]))))
+    r.read("%s: of up to 120 trees within 80 m, the felled ones among them, those with no model" % tag, "none", bare(fields, wanted), lambda v: v == [])
 
 
 def loaded(r, sid, tag):
@@ -65,11 +81,13 @@ def loaded(r, sid, tag):
     r.g.run("release all", "tab close", "select " + sid, "restart " + sid, timeout=300)
     r.until("the start of " + sid, lambda: f.holding(r.g), 60)
     r.g.run("wait 1", "axis Vertical 1 0.3", "wait 0.5")
-    print("%s, the log: %s" % (tag, [l.strip()[-300:] for l in r.said(mark).splitlines() if "tree" in l.lower()] or "no word of trees"))
+    r.g.run("wait 4")   # the overlay looks at all trees until 4 s after a load (Game/TreeViews)
+    r.of_trees = [l.strip() for l in r.said(mark).splitlines() if "tree" in l.lower()]
+    print("%s, the log: %s" % (tag, [l[-400:] for l in r.of_trees] or "no word of trees"))
     return trees(r, tag)
 
 
-def watched(r, out, tag):
+def watched(r, out, tag, felled):
     """WATCH: its log's own count of the changed things found, and the picture before the blast."""
     s = r.shared("side_by_side")
     mark = s.show(r, SID)
@@ -79,12 +97,11 @@ def watched(r, out, tag):
     m = re.search(r"(\d+) tree\(s\); (\d+) found here now", lines[-1]) if lines else None
     # it names eight missing things at the most; a tree that is there may still be down: the picture and trees() tell that
     r.read("%s: a tree of the run whose object is not there (by the log's `Not here yet`)" % tag, "none", re.findall(r"tree -?\d+ at |and \d+ more", lines[-1]) if m else None, lambda v: v == [])
-    views(r, tag + ", the replay's start")
+    views(r, tag + ", the replay's start", felled)
     s.beside(r, out, ["before"], "%s: every tree of the run before the blast stands in the replay" % tag, crop=None, tag=tag.replace(" ", "-"))
-    views(r, tag + ", the replay before the blast")
     s.over(r, mark)
     r.g.run("wait 1")
-    views(r, tag + ", the replay left")
+    views(r, tag + ", the replay left", felled)
 
 
 def bombed(r):
@@ -112,21 +129,26 @@ def bombed(r):
     fell = compare(before, kept["two bombs"])
     if not fell["cut"] and not fell["gone"]:
         r.stop("the bombs felled no tree: play it again")
+    felled = {t.split("@")[0] for t in fell["cut"] + fell["gone"]}
     r.shared("05_clock_start").make_state(r, LATER, (x.first(r).X, x.first(r).Y, x.first(r).Z))   # captured with them down
     down = lambda now: [sorted(set(a)) for a in compare(before, now).values()]
     r.read("the run's start loaded in the same world: trees still down, trees whose object is gone", "none, none", down(loaded(r, SID, "same world")), lambda v: v == [[], []])
-    watched(r, out, "same world")
+    watched(r, out, "same world", felled)
     r.restart_game()
     e2e.load_slot(r.context(), e2e.SLOT)
     x.calm(r)
     r.read("a new start, nothing loaded over it", "none, none", down(trees(r, "new start")), lambda v: v == [[], []])
-    watched(r, out, "new start")
+    watched(r, out, "new start", felled)
     print("the state captured after the blast:", compare(before, loaded(r, LATER, "the later state")))
+    met = list(r.of_trees)
     r.read("the run's start loaded after it", "none, none", down(loaded(r, SID, "after the later state")), lambda v: v == [[], []])
+    told = list(r.of_trees)
     r.g.run("tp %.2f %.2f %.2f 270" % FAR[0], "wait 2")
-    views(r, "after the later state, the world")
+    views(r, "after the later state, the world", felled)
+    met = [m.group(0) for l in met + told for m in re.finditer(r"[1-9]\d* (?:had no model at first|destroyed model\(s\)|tree\(s\) stood with no model)", l)]
+    r.read("the fault came up in these two loads, by the log; the lines on models tell whether it was mended (NOT READ: it did not come up, play it again)", "one or more", met or None, lambda v: v != [])
     r.look("the world itself after it, no replay: the same trees stand", r.shot("world-after-later"))
-    watched(r, out, "after the later state")
+    watched(r, out, "after the later state", felled)
 
 
 STEPS = [("1", "two bombs among trees", ["T-2647"], bombed, True)]

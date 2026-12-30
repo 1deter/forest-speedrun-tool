@@ -2521,6 +2521,7 @@ namespace ForestOverlay.Modules
             // Trees half-chopped at capture are chopped again once their view is up.
             try
             {
+                _nature.LookAtTrees();
                 string chopped = _nature.ChopAgain(f != null ? f.Chopped : null);
                 if (chopped.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + chopped + ".");
             }

@@ -75,6 +75,11 @@ namespace ForestOverlay.Data
             return 1;
         }
 
+        /// Has a standing tree a model at this step of its distance
+        /// (LOD_Base.currentLOD): High, Mid, Low; -1 is no step yet, past
+        /// Low it is a billboard (T-2647).
+        public static bool StepHasModel(int step) { return step >= 0 && step <= 2; }
+
         /// Whether a live cut model (Health, slots, damage) is the record.
         public bool Matches(int health, IList<int> slots, IList<float> damage)
         {

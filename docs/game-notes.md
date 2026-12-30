@@ -3900,6 +3900,19 @@ that for every disabled tree not on the restored list after a Quick load,
 destroying its chopped model or falling trunk (a postfix on `DoFallTree`
 remembers the trunk) first.
 
+**A tree with no model** (live and IL, tester-1, 2026-12-30, T-2647): a tree on
+at `currentLOD` 1 with `isSpawned` off and `CurrentLodTransform` null is not to
+be seen, and stays so: `SetLOD` writes the step whether or not the pool gave a
+model, `isSpawned` only if it did, and a refresh does nothing while the step is
+the same. `OnDisable` gives the model to the pool and sets the step to -1.
+Seen on two or three of three felled trees that were stood up again, after a new
+start, a load that felled them by the save's list and a load from before. In the
+same world (felled by a bomb) never. As that list fells a tree, the manager's
+`Update` destroys the model, makes the stump, then switches `LOD_Trees` off. So
+the pool probably keeps a destroyed model and hands it on: not read live.
+A negative id destroys the tree's `LOD_Base`; an explosion within 3.5 m (flat)
+of a stump takes stump and `LOD_Trees` away, whatever its strength.
+
 **Bushes and saplings.** `GreenBush_*` (`LOD_Bush`; view `BushDamage`,
 `Health` 5, its `MyCut` is flying debris only), ferns (`LOD_Bush`, view
 `CutBush2`) and saplings (`Sapling1_*`, `LOD_Sapling : LOD_Trees`, no
