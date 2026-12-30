@@ -1,0 +1,12 @@
+import cost; SID="e2e-g531-cost"; at={}; globals().update(SID=SID,at=at); res={}
+e2e.segments(r.context(), x.clock(r).ends(f.spot(SID,824.0,98.6,-704.5,end=f.END)))
+g.run("release all","tab close","select "+SID,"restart "+SID,timeout=300); r.until("wait",lambda:f.holding(g),60); r.rest(1)
+real("11",0.3); P3=face(826.6,-707.6,828.0,-706.4); g.run(P3,"wait 1"); bush("near"); snap("k0-before")
+ix=cost.on(r,mod.side(r)); show(ix)
+def w(n): res.setdefault(n,[]).append(cost.win(r,mod.side(r),ix,sec=3))
+w("still"); g.run("call %s Create.OpenBook"%mod.ME,"wait 1.5"); l=mod.links(r); P={n:[q for q in l if q[1] and n in q[1]][0][0] for n in ("CraftingIndex","Build_Shelters","12 1 Stats")}
+for _ in range(2):
+    for n,h in P.items(): g.run("call %s SelectPageNumber.OnClick"%h,"wait 0.8"); w(n)
+g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.5"); cost.off(r); snap("k1-after"); bush("near")
+g.run("release all","tp %.2f %.2f %.2f 270"%(f.END,f.Y,f.Z),"wait 0.3"); r.until("finish",lambda:f.card(g),15); g.run("call %s %s.CloseResults"%(e2e.PLUGIN,g.mod("runresults")),"tab close")
+for n,v in res.items(): show(n,"(mean ms, worst ms, calls)",v)

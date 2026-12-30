@@ -1,0 +1,5 @@
+mk=r.mark(); x.watch(r,SID); mod.cam(r,"set _clock.Paused true","wait 1")
+for n in ("f1-near-before","f2-near-after","f0-far-before","f3-far-after","g1-craft","g2-shut-far","h1-bag","h2-bag-shut"): rep(n)
+rep("f0-far-before","back-"); rep("f3-far-after","fwd-")
+show("\n".join(q[:420] for q in r.said(mk).splitlines() if re.search("Error|Exception|Warning|Replay (book|prompts|world: the run)",q) and "Bridge" not in q))
+real("01"); g.run("wait 2"); show("on",x.on(r)); g.run(F1,"wait 1.5"); bush("own world after ESC"); pic("own-berry")
