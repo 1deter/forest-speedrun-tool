@@ -1,0 +1,20 @@
+waiting: the alone lock is held by tester-1 since 2026-12-30T22:23:07
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+pass     09-2a the panels after older, newer, older, newer, older | want 36, 33, 36, 33, 36 | read [36, 33, 36, 33, 36]
+look     09-2b three panels broken, then whole again after RESTART of the older spot | picture 09-2b-panels-broken, 09-2b-panels-whole
+by hand  09-2c chop a panel with the axe until it breaks, and hit another once; RESTART: both whole and straight (T-1090)
+by hand  09-2d cut a limb off a cannibal, cut a plant of a zone; Quick load: the cannibal whole or as captured, the limb gone, the plant back (T-1046)
+pass     h14a 14 pieces played by hand | read ended
+
+round 35 at v0.24.530: 2 pass, 1 look, 2 by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round35-20261230-222407\sheet1.jpg
+all the rest: tests\e2e\reports\round35-20261230-222407\log.txt
+
+[exited with code 1]
