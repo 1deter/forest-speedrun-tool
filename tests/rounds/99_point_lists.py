@@ -281,7 +281,7 @@ def kinds(r):
                 continue
             # Its own parts stand under the names that came with it.
             had, has = [collections.Counter(t.root for t in b.ALL.things((r.folder / (n + ".txt")).read_text(encoding="utf-8"))) for n in ("plot-before", "plot-after")]
-            own[k] = {n for n in has if has[n] > had[n] and b.MADE.search(n) and "Ghost" not in n}
+            own[k] = {n for n in has if has[n] > had[n] and b.MADE.search(n) and n.startswith("Ex_")}   # a rack of the save close by comes nearer, no part of it
         for c, k in (("FloorArchitect", "Floor"), ("RoofArchitect", "Roof")):
             g.run(*b.look_at(*PLOTS[k], back=11))     # from the last plot the roof is over 60 m off, too far for b.of: no hole came (v0.24.529's gate)
             found = b.of(r, c, *PLOTS[k], 9)[:1]
