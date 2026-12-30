@@ -22,7 +22,10 @@ namespace ForestOverlay.Game
     // the game's own. Looked at as a restore puts one back, and a few of the
     // pool's objects each frame after it, since the game's own can come later.
     // The other way round, one gone at the capture: what the game puts up in its
-    // place within 10 s of the load is taken too (T-2266).
+    // place within 10 s of the load is taken too (T-2266). That can be the very
+    // object: a load unloads what stands and the game puts it up again after the
+    // restore's step, so its place is watched, not the object. A part of a pool's
+    // object (a bush's berry) is looked at itself.
     // ------------------------------------------------------------------
     internal static class TwinPickups
     {
@@ -37,7 +40,10 @@ namespace ForestOverlay.Game
             public GameObject Target;
             public Transform Pool;
             public Vector3 Place;
-            public float Until = -1f;       // a hidden one that must stay gone: watched until then (game time)
+            public float Until = -1f;       // one that must stay gone: its place is watched until then (game time)
+            public int Id;                  // the pickup's instance id, its name and item: known also once it is destroyed
+            public string Name;
+            public int Item;
         }
 
         private struct Standing
@@ -54,7 +60,7 @@ namespace ForestOverlay.Game
         private static bool _failed;
 
         /// The pool whose own object this is; null for a scene's thing, or a part of one (a bush's berry).
-        private static Transform PoolOf(GameObject target)
+        internal static Transform PoolOf(GameObject target)
         {
             Transform t = target.transform, pool = t.parent;
             return pool != null && pool.parent != null && pool.parent == t.root && t.root.name == PickupMatch.PoolRoot ? pool : null;
@@ -94,7 +100,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < all.Count; i++)
             {
                 if ((all[i].At - at).sqrMagnitude > Same * Same) continue;
-                Component own = Twin(all[i].Root, pickup, target);
+                Component own = all[i].Root == target.transform ? null : Twin(all[i].Root, target.name, PickupKeeper.ItemOf(pickup));
                 if (own != null) return own;
             }
             return null;
@@ -108,34 +114,41 @@ namespace ForestOverlay.Game
             Vector3 at = target.transform.position;
             List<Standing> all;
             if (Pools.TryGetValue(pool, out all)) all.Add(new Standing { Root = target.transform, At = at });
-            Watch(pickup, target, pool, -1f);
+            Watch(new Back { Id = pickup.GetInstanceID(), Pickup = pickup, Target = target, Pool = pool, Place = at });
         }
 
         /// This hidden one was gone at the capture: one the game puts up in its place goes too (T-2266).
         public static void Gone(Component pickup, GameObject target, float until)
         {
-            Transform pool = PoolOf(target);
-            if (pool != null) Watch(pickup, target, pool, until);
+            GoneAt(pickup.GetInstanceID(), pickup, target, PoolOf(target), target.name, PickupKeeper.ItemOf(pickup), target.transform.position, until);
         }
 
-        private static void Watch(Component pickup, GameObject target, Transform pool, float until)
+        /// The same, for one that may be off or destroyed by now (`pool` null: no pool's own object).
+        public static void GoneAt(int id, Component pickup, GameObject target, Transform pool, string name, int item, Vector3 place, float until)
         {
-            for (int i = Backs.Count - 1; i >= 0; i--) if (ReferenceEquals(Backs[i].Target, target)) Backs.RemoveAt(i);
+            if (pool == null && (target == null || target.transform.root.name != PickupMatch.PoolRoot)) return;
+            Watch(new Back { Id = id, Pickup = pickup, Target = target, Pool = pool, Name = name, Item = item, Place = place, Until = until });
+        }
+
+        private static void Watch(Back back)
+        {
+            for (int i = Backs.Count - 1; i >= 0; i--) if (Backs[i].Id == back.Id) Backs.RemoveAt(i);
             if (Backs.Count >= Most) Backs.RemoveAt(0);
-            Backs.Add(new Back { Pickup = pickup, Target = target, Pool = pool, Place = target.transform.position, Until = until });
+            Backs.Add(back);
         }
 
-        private static Component Twin(Transform root, Component pickup, GameObject target)
+        private static Component Twin(Transform root, string name, int item)
         {
-            if (root == null || root == target.transform || !root.gameObject.activeInHierarchy) return null;
-            return PickupMatch.SamePrefab(root.name, target.name) ? PickupKeeper.SameItemIn(root.gameObject, pickup) : null;
+            if (root == null || !root.gameObject.activeInHierarchy) return null;
+            return PickupMatch.SamePrefab(root.name, name) ? PickupKeeper.SameItemIn(root.gameObject, item) : null;
         }
 
-        // Still what was noted: there where a restore put it back, or hidden for as long as that is watched.
+        // Still what was noted: there where a restore put it back, or a place that is still watched.
         private static bool Stands(Back b)
         {
+            if (b.Until >= 0f) return Time.time <= b.Until && (b.Pool != null || (b.Pickup != null && b.Target != null));
             if (b.Pickup == null || b.Target == null || (b.Target.transform.position - b.Place).sqrMagnitude > Same * Same) return false;
-            return b.Until < 0f ? b.Target.activeInHierarchy : !b.Target.activeSelf && Time.time <= b.Until;
+            return b.Target.activeInHierarchy;
         }
 
         /// Each frame; nothing to do while no pool's object stands that a restore put back.
@@ -150,21 +163,43 @@ namespace ForestOverlay.Game
             }
         }
 
+        // A bush's berry and the like: up again with its bush, at the place it was gone from.
+        private static void Parts(ManualLogSource log)
+        {
+            for (int i = Backs.Count - 1; i >= 0; i--)
+            {
+                Back b = Backs[i];
+                if (b.Pool != null || b.Until < 0f || !Stands(b) || !b.Target.activeInHierarchy ||
+                    (b.Target.transform.position - b.Place).sqrMagnitude > Same * Same) continue;
+                Backs.RemoveAt(i);
+                Take(b, b.Pickup, log);
+            }
+        }
+
+        private static void Take(Back b, Component own, ManualLogSource log)
+        {
+            string name = own.transform.root != own.transform && own.transform.parent != null ? own.transform.parent.name + "/" + own.name : own.name;
+            if (PickupKeeper.TakeInstead(b.Id, b.Pickup, own, b.Until))
+                log.LogInfo("TwinPickups: " + name + ", put up anew by the game after a restore, is away again, gone at the capture.");
+        }
+
         private static void Step(ManualLogSource log)
         {
+            Parts(log);
             if (_pool == null || _next >= _pool.childCount)
             {
                 // Those taken again, moved or gone with their world are nobody's twin.
                 for (int i = Backs.Count - 1; i >= 0; i--)
                 {
                     Back b = Backs[i];
-                    if (b.Pool == null || !Stands(b)) Backs.RemoveAt(i);
+                    if ((b.Pool == null && b.Until < 0f) || !Stands(b)) Backs.RemoveAt(i);
                 }
                 _next = 0;
                 _pool = null;
                 if (Backs.Count == 0) return;
                 Turns.Clear();
-                for (int i = 0; i < Backs.Count; i++) if (!Turns.Contains(Backs[i].Pool)) Turns.Add(Backs[i].Pool);
+                for (int i = 0; i < Backs.Count; i++) if (Backs[i].Pool != null && !Turns.Contains(Backs[i].Pool)) Turns.Add(Backs[i].Pool);
+                if (Turns.Count == 0) return;
                 if (++_last >= Turns.Count) _last = 0;
                 _pool = Turns[_last];
             }
@@ -179,17 +214,17 @@ namespace ForestOverlay.Game
                     float dx = b.Place.x - at.x;
                     if (dx > Same || dx < -Same || (b.Place - at).sqrMagnitude > Same * Same) continue;
                     if (!Stands(b)) continue;
-                    Component own = Twin(c, b.Pickup, b.Target);
+                    if (b.Until < 0f && c == b.Target.transform) continue;
+                    Component own = Twin(c, b.Until < 0f ? b.Target.name : b.Name, b.Until < 0f ? PickupKeeper.ItemOf(b.Pickup) : b.Item);
                     if (own == null) continue;
                     Backs.RemoveAt(i);
                     if (b.Until >= 0f)
                     {
-                        if (PickupKeeper.TakeInstead(b.Pickup, own, b.Until))
-                            log.LogInfo("TwinPickups: " + c.name + ", put up anew by the game after a restore, is away again, gone at the capture.");
+                        Take(b, own, log);
                         continue;
                     }
                     b.Target.SetActive(false);
-                    PickupKeeper.HandOver(b.Pickup, own);
+                    PickupKeeper.HandOver(b.Id, own);
                     log.LogInfo("TwinPickups: " + b.Target.name + " put back by a restore is hidden, the game put up its own (" + c.name + ") at the same place.");
                 }
             }
