@@ -3,6 +3,7 @@ using System.Collections;
 using System.Reflection;
 using BepInEx.Logging;
 using ForestOverlay.Data;
+using UnityEngine.SceneManagement;
 
 namespace ForestOverlay.Game
 {
@@ -44,6 +45,9 @@ namespace ForestOverlay.Game
         public static void Install(ManualLogSource log) { _log = log; }
 
         /// A co-op game runs (hosted or joined).
+        /// The game's own HOST GAME, lobby and join screens.
+        public static bool AtLobbyScene { get { return SceneManager.GetActiveScene().name == "SteamStartSceneNGUI"; } }
+
         public static bool Running { get { Bind(); return Read(_running); } }
 
         /// This player joined another's game.

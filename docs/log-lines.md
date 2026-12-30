@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-370 prefixes from 2028 log calls.
+370 prefixes from 2029 log calls.
 
 ## `ActionRecorder`
 
@@ -3000,7 +3000,7 @@ Written by RunMemory.cs; info.
 ## `Run mode`
 
 Meaning: Run mode: on / off, an attempt flagged or a practice feature it used, categories and codes.
-Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModule.Codes.cs, RunModeModule.NewGame.cs, RunModeModule.SpotStart.cs, RunModeModule.cs; info / warning.
+Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModule.Codes.cs, RunModeModule.Coop.cs, RunModeModule.NewGame.cs, RunModeModule.SpotStart.cs, RunModeModule.cs; info / warning.
 
 - warning `Run mode: attempt <Attempt> flagged - <why>.`
 - info `Run mode: attempt <Attempt> used <feature> (allowed by the category).`
@@ -3025,12 +3025,12 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - warning `Run mode: attempt not closed on shutdown: <ex.Message>`
 - info `Run mode: load <_loadsLogged> of <_attemptId>: <span.LengthMs> ms real time, <timed> ms of it on the timer (load-removed time).`
 - warning `Run mode: the run timer already has a split / finish listener; replacing it.`
+- info `Run mode: new game start (<how>) refused - a co-op run another player hosts.`
 - info `Run mode: <menu>.`
 - info `Run mode: clock primed - a key held now starts it.`
 - info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
 - info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <preset.NewGameDifficulty>, <..> (<preset.NewGameSpawn>), start state <preset.Hash>.`
 - info `Run mode: new game start (<how>) refused - <why>`
-- info `Run mode: new game start (<how>) refused - a co-op run another player hosts.`
 - info `Run mode: new game start (F7) refused - <NewGamePick.NoNewGame>`
 - info `Run mode: new game start (F7) refused - no category picked.`
 - info `Run mode: new game start refused - the practice pack is loaded.`
@@ -3075,8 +3075,9 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 ## `Run start`
 
 Meaning: A run spot's start through the game's own load (Game/RunStartLoad, T-0469 - not the savestate restore): `loading through the game's own load` names the preset save (the game's own save), its mode and hash, from the title screen or in game, and the cheats turned off first; `in game after N s` is its end (then `Run mode: attempt n started`); a failure or an unbound member says why. No `Savestate ...` line belongs to a run start.
-Written by RunReset.cs, RunStartLoad.cs; info / warning.
+Written by NewGameStart.cs, RunReset.cs, RunStartLoad.cs; info / warning.
 
+- info `Run start: the pause menu <..> for the exit from a co-op game<..>.`
 - warning `<prefix>: <name> failed: <..>` *(declared)*
 - warning `<prefix>: <name> not found; its event subscriptions stay off until the next title trip.` *(declared)*
 - warning `<prefix>: EventRegistry.Clear not found; the old game's event subscriptions stay.` *(declared)*
@@ -3088,6 +3089,7 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 - warning `<prefix>: rain bonus reset failed: <ex.Message>` *(declared)*
 - info `<prefix>: title listeners subscribed again (game settings, account, achievements).` *(declared)*
 - warning `Run start: '<..>' did not start - <error>.`
+- info `Run start: '<preset.Name>' did not start - <CoopRun.InALobby>.`
 - warning `Run start: '<preset.Name>' did not start - <error>.`
 - warning `Run start: '<preset.Name>' did not start - <why>.`
 - info `Run start: '<preset.Name>' waited <..> s for the load before it.`
@@ -3111,7 +3113,7 @@ Written by CoopRunStart.cs, NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs,
 - warning `Run start error: <bind>`
 - warning `Run start error: <error>`
 - warning `Run start error: <patch>`
-- warning `Run start error: the pause menu's exit refused <..>` (x2)
+- warning `Run start error: the pause menu's exit refused <..>`
 - warning `Run start error: the title screen refused <..>` (x2)
 - warning `Run start error: the game setup refused <..>`
 - warning `Run start error: the game's Resume threw <..>`

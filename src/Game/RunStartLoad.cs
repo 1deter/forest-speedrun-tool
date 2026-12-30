@@ -43,7 +43,9 @@ namespace ForestOverlay.Game
     // 0. While another load runs (a death's reload, the menu's Continue)
     //    the start waits for its end (T-1560, Data/NestedLoad): a load begun
     //    inside another left Time.fixedDeltaTime at the load's 9, and the
-    //    player could not walk until the game was restarted.
+    //    player could not walk until the game was restarted. Not a co-op
+    //    teammate's: it loads nothing. In the game's co-op lobby any other
+    //    start is refused (its load would begin as the lobby's game does).
     //
     // A NEW-GAME preset (T-0595, Data/RunPreset.IsNewGame) is not a load:
     // it goes to Game/NewGameStart (the game's own New Game, the spawn
@@ -141,6 +143,15 @@ namespace ForestOverlay.Game
 
         public void Start(RunPreset preset, Action<string> done)
         {
+            // A co-op teammate's start presses and loads nothing, and the lobby itself reads as a load
+            // (Scene.FinishGameLoad is false there): waiting for it lost the run after 180 s (T-2806).
+            if (preset != null && preset.Joined && !Busy) { StartNow(preset, done); return; }
+            if (preset != null && !Busy && CoopGame.AtLobbyScene)
+            {
+                _log.LogInfo("Run start: '" + preset.Name + "' did not start - " + CoopRun.InALobby + ".");
+                if (done != null) done(CoopRun.InALobby);
+                return;
+            }
             if (preset != null && !Busy && (GameLoading.UnderWay || IsDeserializing()))
             {
                 _waiting = preset;
@@ -186,7 +197,7 @@ namespace ForestOverlay.Game
 
         private void StartNow(RunPreset preset, Action<string> done)
         {
-            if (!Busy) MendStep();
+            if (!Busy && (preset == null || !preset.Joined)) MendStep();   // a teammate's world may be loading
             if (preset != null && preset.IsNewGame)
             {
                 string why = _busy || Busy ? "a run start is already loading" : preset.Coop ? _coop.Start(preset, done) : _newGame.Start(preset, done);

@@ -236,15 +236,8 @@ namespace ForestOverlay.Game
             Mute(true);
             if (_fromGame)
             {
-                UnityEngine.Object menu = FindMenuMain();
-                if (menu == null) { Disarm(); return "the pause menu's exit was not found"; }
-                try { _onExitMenu.Invoke(menu, null); }
-                catch (Exception ex)
-                {
-                    Disarm();
-                    _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));   // T-0543
-                    return "the game could not start this run, try again or tell the author";
-                }
+                string exit = ExitToTitle();
+                if (exit != null) { Disarm(); return exit; }
                 Enter(Phase.ToTitle);
             }
             else
@@ -338,6 +331,7 @@ namespace ForestOverlay.Game
             string error = Bind();
             if (error == null && (_onCoOp == null || _onMpHost == null)) error = "TitleScreen.OnCoOp / OnMpHost not found";
             if (error == null && p != null) error = Install();
+            if (error == null) HideAxeLine();
             if (error != null) { _log.LogWarning("Run start error: " + error); return NotSetUp; }
             if (p == null) return null;
             if (PlaneSites.Find(p.NewGameSpawn) == null) return "unknown plane spawn " + p.NewGameSpawn;
@@ -357,16 +351,43 @@ namespace ForestOverlay.Game
         internal string SlotNone() { return SlotToNone(); }
         internal string Axe() { return GiveAxe(); }
 
+        /// The pause menu's own exit. Null when it was pressed.
         internal string ExitToTitle()
         {
-            UnityEngine.Object menu = FindMenuMain();
+            Component menu = FindMenuMain() as Component;
             if (menu == null) return "the pause menu's exit was not found";
-            try { _onExitMenu.Invoke(menu, null); return null; }
+            try
+            {
+                // In a hosted or joined game OnExitMenu runs its shutdown as a coroutine on the menu's own
+                // panel, which Unity refuses while the menu is closed, after half of the exit is done
+                // (seen in game, T-2806): the menu has to be open first, as it is for a player's click.
+                if (MenuClose.Multiplayer() && !OpenForExit(menu)) return "the pause menu did not open, try again";
+                _onExitMenu.Invoke(menu, null);
+                return null;
+            }
             catch (Exception ex)
             {
                 _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));
                 return "the game could not start this run, try again or tell the author";
             }
+        }
+
+        // The game's own way to open it; the panel is still off when the menu reopens on its Options
+        // page or something above it is hidden (the end's cutscene), so what is off up to the root goes on.
+        private bool OpenForExit(Component menu)
+        {
+            if (!menu.gameObject.activeInHierarchy && !MenuClose.PauseMenuOpen()) MenuClose.TogglePause();
+            string forced = "";
+            for (Transform t = menu.transform; t != null && !menu.gameObject.activeInHierarchy; t = t.parent)
+            {
+                if (t.gameObject.activeSelf) continue;
+                t.gameObject.SetActive(true);
+                forced += (forced.Length > 0 ? ", " : "") + t.name;
+            }
+            bool open = menu.gameObject.activeInHierarchy;
+            _log.LogInfo("Run start: the pause menu " + (open ? "opened" : "did NOT open") + " for the exit from a co-op game" +
+                         (forced.Length > 0 ? " (switched on: " + forced + ")" : "") + ".");
+            return open;
         }
 
         /// The title's MULTIPLAYER, HOST, New Game at `difficulty`: the game's HOST GAME screen comes.
@@ -618,17 +639,7 @@ namespace ForestOverlay.Game
                     post.priority = Priority.Last;
                     h.Patch(axis, postfix: post);
                 }
-                // The game's "<item> collected" line for the axe given at control (T-1061): see GiveAxe.
-                // Its own try: a line on screen never stops a start.
-                try
-                {
-                    Type hud = GameBridge.FindGameType("HudGui");
-                    MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
-                    HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
-                    for (int i = 0; i < hudAll.Length; i++)
-                        if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { h.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
-                }
-                catch (Exception ex) { _log.LogWarning("New game start: the game's collected line could not be patched: " + ex.Message); }
+                HideAxeLine();
                 _harmony = h;
                 _log.LogInfo("New game start: the plane pick and the skip input patched" +
                              (look ? ", mouse look held under the cover" : "; mouse look under the cover NOT held (Input.GetAxis not found)") +
@@ -642,11 +653,34 @@ namespace ForestOverlay.Game
             }
         }
 
+        // The game's "<item> collected" line for the axe given at control (T-1061): see GiveAxe. Apart
+        // from the rest: a co-op teammate gets the axe with no site pinned and no skip. A line on
+        // screen never stops a start.
+        private Harmony _axeHarmony;
+
+        private void HideAxeLine()
+        {
+            if (_axeHarmony != null) return;
+            try
+            {
+                _axeHarmony = new Harmony(_harmonyId + ".newgame-axe");
+                Type hud = GameBridge.FindGameType("HudGui");
+                MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
+                HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
+                for (int i = 0; i < hudAll.Length; i++)
+                    if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { _axeHarmony.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
+            }
+            catch (Exception ex) { _log.LogWarning("New game start: the game's collected line could not be patched: " + ex.Message); }
+        }
+
         public void Uninstall()
         {
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             _harmony = null;
+            try { if (_axeHarmony != null) _axeHarmony.UnpatchSelf(); }
+            catch (Exception) { }
+            _axeHarmony = null;
             _gotItemPatched = false;
         }
 

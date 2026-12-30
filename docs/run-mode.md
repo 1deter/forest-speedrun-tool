@@ -413,8 +413,8 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   - Not yet (follow-up tasks): the runner's own splits (the split
     editor), marks, and the end events of Bathrobe%,
     Shark% and 100% checked live.
-- **A co-op category's run** (T-2806; built from the code, NOT yet seen with
-  two players). *The host* presses HOST (or F7) on the category's page:
+- **A co-op category's run** (T-2806; seen with two players 2026-12-30:
+  start, own clocks, end and report; its restart from inside the co-op game not yet). *The host* presses HOST (or F7) on the category's page:
   the pause menu's exit to the title when in game, then the title's own way
   to the game's HOST GAME screen at the category's difficulty
   (`Game/CoopRunStart`), where the tool stops - name, players, private,
@@ -438,9 +438,15 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   leaves with Esc, used when the cutscene starts about a second later.
   Log events `all-ready` (`2/2`) and `all-ready-off`; report line
   `team = <word> <players>` (the most seen); the start's hash covers
-  `coop newgame <difficulty> <spawn> mechanism 1`. *Restart:* the host's F7
-  goes back to HOST GAME with a new team word; a teammate cannot restart
-  ("The host starts the next run."). Leaving the lobby ends the start
+  `coop newgame <difficulty> <spawn> mechanism 1`; the website judges it
+  (`RunReport.NewGameHashOk`), the report file only carries it. *Restart:* the host's F7
+  goes back to HOST GAME with a new team word. In a co-op game the pause
+  menu's exit only works while that menu is open, so the tool opens it first
+  (`NewGameStart.ExitToTitle`). A teammate cannot restart, from the lobby to
+  the end of the attempt ("The host starts the next run."), whatever category
+  they have picked. The teammate's start waits for no load (the lobby reads
+  as one); on the lobby screens any other start is refused ("leave the lobby
+  first"). Leaving the lobby ends the start
   without a notice. A co-op death never ends an attempt (the game's own
   respawn).
 - **A new-game category in the run file** (T-0539; author 2026-12-09:

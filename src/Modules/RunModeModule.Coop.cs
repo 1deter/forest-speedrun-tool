@@ -29,8 +29,17 @@ namespace ForestOverlay.Modules
 
         private void InitCoop() { if (Ctx.Timer != null) Ctx.Timer.EndTime = CoopEndTime; }
 
-        /// An open attempt of a co-op run that another player hosts.
-        private bool JoinedAttempt { get { return _attemptOpen && _newGame != null && _newGame.Joined; } }
+        /// In a co-op run that another player hosts: from its lobby to the attempt's end.
+        private bool JoinedRun { get { return (_attemptOpen || _spotStarting) && _newGame != null && _newGame.Joined; } }
+
+        // A teammate starts nothing meanwhile, whatever they have picked or not (F7, PLAY).
+        private bool RefuseJoined(string how)
+        {
+            if (!JoinedRun) return false;
+            Ctx.Log.LogInfo("Run mode: new game start (" + how + ") refused - a co-op run another player hosts.");
+            Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.HostStartsNext);
+            return true;
+        }
 
         /// A teammate's game reads Standard in a hosted Creative one (IL, T-2806.md 7): the lobby's line says it.
         private bool JoinedCreative { get { return _newGame != null && _newGame.Joined && _newGame.NewGameDifficulty == RunPreset.CreativeName; } }

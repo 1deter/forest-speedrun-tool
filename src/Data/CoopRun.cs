@@ -94,6 +94,8 @@ namespace ForestOverlay.Data
         public const string LeftLobby = "the lobby was left before the game started";
         public const string NotInList = "the host's category is not in your list yet";
         public const string OldCharacter = "joined with a saved character, a run needs a new one";
+        /// HOST, PLAY or F7 on the game's own lobby screens.
+        public const string InALobby = "leave the lobby first";
         public const string HostStarts = "The host starts the next run.";
 
         /// Event kinds of the attempt log.

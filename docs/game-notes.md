@@ -3044,6 +3044,16 @@ in real time (*Cutscene sounds under a fast-forward*).
 reaches `Time.maximumDeltaTime` (0.3333), so frames get capped steps. It
 saved 0.4 s of 2.5. x10 stays.
 
+**In a co-op game the exit needs the menu open** (live + IL, 2026-12-30,
+T-2806, tasks/notes/pc-2026-12-30-tester-1-coop-run/run.md). With Bolt
+running `MenuMain.OnExitMenu` starts `WaitForBoltShutdown` as a coroutine on
+`Panel - Main`, which Unity refuses while that object is inactive ("Coroutine
+couldn't be started"): the game goes on, half left (`exitingToMenu` and
+`selected` set, `UniqueIdentifier.AllIdentifiers` and `WorkScheduler`
+cleared). `selected` is reset by `OnEnable`. On the co-op lobby screens
+(`SteamStartSceneNGUI`) `Scene.FinishGameLoad` is false with no
+`LevelLoadingOperation`, as at the title.
+
 **The plane is reached the same way from in game** (bridge, 2026-12-09,
 T-0595). `MenuMain.OnExitMenu` (the pause menu's exit, on
 `HudGui/PauseMenu/Panel - Main`, reached through `Scene.HudGui.PauseMenu`)

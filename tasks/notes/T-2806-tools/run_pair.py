@@ -4,6 +4,7 @@
     python run_pair.py <folder with coop-pair.py> lobby   # steps 1 and 2: both games up, the second one in the lobby
     python run_pair.py <folder with coop-pair.py> start   # step 3: START GAME, waits for both worlds
     python run_pair.py <folder with coop-pair.py> log     # both games' lines about the run
+    python run_pair.py <folder with coop-pair.py> next    # in a run: the host's F7, a new lobby, the second one joins it
     python run_pair.py <folder with coop-pair.py> close   # both closed, settings and category list as before
 
 coop-pair.py (T-2812, PR 223, a93ca2ca1 or later) is used as it is; `run`, `read` and `close` of it work beside this.
@@ -24,7 +25,19 @@ creative = no
 multiplayer = yes
 start = newgame
 end = event end-button
+
+[category]
+id = solo-try
+name = Solo try
+version = 1
+status = published
+difficulty = normal
+creative = no
+multiplayer = no
+start = newgame
+end = event end-button
 """
+RUNMODE = "BepInEx_Manager OverlayPlugin._host._modules[runmode]."
 LINES = re.compile(r"Co-op run:|Run '|Run mode:|Run report|NullReference")
 
 
@@ -102,19 +115,37 @@ def lobby(C, h, j):
         return C.launch_outside(args, root)
     C.start(h, [], launch, print, C.at_title)
     h.do("newrun coop-try Normal")
-    C.until("the tool's HOST brings the HOST GAME screen", 60,
+    number = create(C, h, "the tool's HOST brings the HOST GAME screen")
+    C.start(j, ["+connect_lobby", number], launch, print, C.answers)
+    join(C, j, 0)
+
+
+def create(C, h, step):
+    C.until(step, 60,
             lambda: h.get(C.SCREEN, "CoopSteamNGUI._currentScreen") == "LobbySetup", h.sleep, h.clock)
     setup = "CoopSteamNGUI._lobbySetupScreen."
     h.do("shot t2806-host-game", "set %s %s_playerCountInput.value 2" % (C.SCREEN, setup),
          "set %s %s_privateOnlyToggle.value true" % (C.SCREEN, setup), "call %s CoopSteamNGUI.OnHostLobbySetup" % C.SCREEN)
     C.until("the host's lobby", 60, lambda: h.get("static:CoopLobby", "IsInLobby") == "True", h.sleep, h.clock)
-    number = C.until("the lobby's number", 20, lambda: C.lobby_number(h), h.sleep, h.clock)
-    C.start(j, ["+connect_lobby", number], launch, print, C.answers)
-    C.until("the second game shows the invitation", 120, lambda: C.INVITED in j.log_since(0), j.sleep, j.clock)
+    return C.until("the lobby's number", 20, lambda: C.lobby_number(h), h.sleep, h.clock)
+
+
+def join(C, j, mark):
+    C.until("the second game shows the invitation", 120, lambda: C.INVITED in j.log_since(mark), j.sleep, j.clock)
     j.do("wait 1", "call %s AutoJoinAfterMPInvite.OnClientNewGame" % C.TITLE)
     C.until("the second game enters the lobby", 120, lambda: j.get("static:CoopLobby", "IsInLobby") == "True", j.sleep, j.clock)
-    C.until("the second game's tool joins the run", 30, lambda: "Co-op run: joined '" in j.log_since(0), j.sleep, j.clock)
+    C.until("the second game's tool joins the run", 30, lambda: "Co-op run: joined '" in j.log_since(mark), j.sleep, j.clock)
     print("BOTH IN THE LOBBY, the second tool joined the run by itself")
+
+
+def after_f7(C, h, j):
+    """The host's F7 inside the co-op game (with a spawn: newrun remembers none), then as `lobby` with both games up."""
+    mark = j.log_size()
+    h.do("call %sStartNewGame F7 Normal planecrashPos1" % RUNMODE)
+    number = create(C, h, "the host's F7 brings the HOST GAME screen")
+    C.until("the second game is back at the title", 60, lambda: C.at_title(j), j.sleep, j.clock)
+    j.do("wait 1", "call %s AutoJoinAfterMPInvite.SetInvitedToGameId %s" % (C.TITLE, number))
+    join(C, j, mark)
 
 
 def start(C, h, j):
@@ -134,7 +165,7 @@ def log(h, j):
 
 
 def main(argv):
-    if len(argv) != 2 or argv[1] not in ("lobby", "start", "log", "close"):
+    if len(argv) != 2 or argv[1] not in ("lobby", "start", "log", "next", "close"):
         print(__doc__)
         return 2
     C = load(argv[0])
@@ -144,6 +175,8 @@ def main(argv):
     try:
         if argv[1] == "lobby":
             lobby(C, h, j)
+        elif argv[1] == "next":
+            after_f7(C, h, j)
         elif argv[1] == "start":
             start(C, h, j)
         elif argv[1] == "close":

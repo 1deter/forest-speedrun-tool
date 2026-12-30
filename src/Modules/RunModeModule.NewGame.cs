@@ -93,6 +93,7 @@ namespace ForestOverlay.Modules
         private void StartNewGameKey()
         {
             if (!OfficialRunsAllowed) return;   // the practice file's own F7 acts then
+            if (RefuseJoined("F7")) return;
             RunCategory cat = Picked;
             if (SpotStart.HasRunSpot(cat)) { StartSpotCategory("F7"); return; }   // T-0638
             // A key that does nothing says why (T-0761, the notices mock).
@@ -199,7 +200,7 @@ namespace ForestOverlay.Modules
             {
                 if (!OfficialRunsAllowed) return PackBlockedText.text;
                 RunCategory cat = Picked;
-                if (JoinedAttempt) return CoopRun.HostStarts;
+                if (JoinedRun) return CoopRun.HostStarts;
                 if (cat == null) return "Pick a category first.";
                 if (SpotStart.HasRunSpot(cat)) return SpotStart.BlockedReason(cat) ?? "";   // T-0638: Play loads its official run save
                 if (!cat.StartsAsNewGame) return NewGamePick.NoNewGame;
@@ -235,6 +236,7 @@ namespace ForestOverlay.Modules
         /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()
         {
+            if (RefuseJoined("button")) return;
             RunCategory cat = Picked;
             if (cat != null && cat.StartsAsNewGame) StartNewGame("button");
             else if (SpotStart.HasRunSpot(cat)) StartSpotCategory("button");   // T-0638
@@ -375,17 +377,11 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RestartTheGame);
                 return "refused: run starts did not set up in this game";
             }
+            if (RefuseJoined(how)) return "refused: " + CoopRun.HostStarts;
             if (Ctx.RunStart.Busy || _spotStarting || _spotFetching)
             {
                 if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.AnotherStart);
                 return "refused: a start is already running";
-            }
-
-            if (JoinedAttempt)
-            {
-                Ctx.Log.LogInfo("Run mode: new game start (" + how + ") refused - a co-op run another player hosts.");
-                Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.HostStartsNext);
-                return "refused: " + CoopRun.HostStarts;
             }
 
             string menu = MenuClose.IfOpen();

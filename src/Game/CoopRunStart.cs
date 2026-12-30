@@ -3,7 +3,6 @@ using System.Reflection;
 using BepInEx.Logging;
 using ForestOverlay.Data;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace ForestOverlay.Game
 {
@@ -40,7 +39,6 @@ namespace ForestOverlay.Game
     public sealed class CoopRunStart
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private const string LobbyScene = "SteamStartSceneNGUI";
         private const float ScreenTimeout = 60f;
         private const float InviteEvery = 1f;
 
@@ -51,7 +49,7 @@ namespace ForestOverlay.Game
         private Phase _phase;
         private RunPreset _preset;
         private Action<string> _done;
-        private float _since, _phaseSince, _nextInvite;
+        private float _since, _phaseSince, _nextInvite, _standsSince;
         private bool _invited, _sawPlane;
 
         public CoopRunStart(ManualLogSource log, NewGameStart newGame)
@@ -74,6 +72,7 @@ namespace ForestOverlay.Game
             _since = Time.realtimeSinceStartup;
             _invited = _sawPlane = false;
             _nextInvite = 0f;
+            _standsSince = -1f;
             string cheats = RunReset.ModeCheats();
             if (p.Joined)
             {
@@ -116,12 +115,12 @@ namespace ForestOverlay.Game
                     if (error != null) Finish(error);
                     return;
                 case Phase.Screen:
-                    if (AtLobbyScene) Enter(Phase.Lobby);
+                    if (CoopGame.AtLobbyScene) Enter(Phase.Lobby);
                     else if (now - _phaseSince > ScreenTimeout) Finish("the game's HOST GAME screen did not come");
                     return;
                 case Phase.Lobby:
                     if (PlayerRef.AtTitleScreen) { Finish(CoopRun.LeftLobby); return; }
-                    if (AtLobbyScene) { InLobby(now); return; }
+                    if (CoopGame.AtLobbyScene) { InLobby(now); return; }
                     if (!CoopGame.Running) return;   // between the two scenes
                     Enter(Phase.Opening);
                     _log.LogInfo("Co-op run: the world loads" + (_preset.Joined ? "" : _invited ? ", teammates' tools know the run" : "; the lobby did NOT take the run's line - teammates' tools do not know the run") + ".");
@@ -134,12 +133,12 @@ namespace ForestOverlay.Game
                     if (_preset.Joined && CoopGame.SavedCharacter) Finish(CoopRun.OldCharacter);
                     else if (_sawPlane) Control(now);
                     // Seen too late (the category list came after the opening): never a start in the middle of a game.
-                    else if (now - _phaseSince > ScreenTimeout) Finish("the start of the game was missed");
+                    // Counted from here, not from the world's load: that can take longer than this on a slow PC.
+                    else if (_standsSince < 0f) _standsSince = now;
+                    else if (now - _standsSince > ScreenTimeout) Finish("the start of the game was missed");
                     return;
             }
         }
-
-        private static bool AtLobbyScene { get { return SceneManager.GetActiveScene().name == LobbyScene; } }
 
         // The host's line for the teammates' tools, looked at once a second: BACK
         // and CREATE LOBBY make another lobby without leaving this scene, and it
