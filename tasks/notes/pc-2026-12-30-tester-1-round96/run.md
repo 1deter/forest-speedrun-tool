@@ -54,7 +54,7 @@ The object lives and is on, and it holds "distance step 1 shown" with nothing sh
     pass 2be  the two old runs, the pause menu open for up to 20 s: its files | read ['20261222_083808_11.822.run.fpk', '20261222_084054_8.732.run.fpk']
 
 A play before it stopped at 2bc: the typed `watch` finds the old runs' spot by its name, not its id. tester-2's mend of that line (claude/project-thread-eblxku) is taken over; its line "out of the wait for the first move" is not.
-2bd, the picture of WATCH, was not looked at.
+2bd, looked at: he stands on the path with his axe, the bar and the replay's head are there.
 
 ## 4. Line 2d on f576bb532: `round7-step2-finish-lines.txt`, whole
 
