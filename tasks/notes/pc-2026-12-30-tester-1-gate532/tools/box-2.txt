@@ -1,0 +1,12 @@
+import subprocess,sys
+s=mod.side(r)
+def real(code,hold=0.1):
+    q=subprocess.run([sys.executable,"scripts/sendinput.py","key","0.05",code,str(hold)],capture_output=True,text=True)
+    if q.returncode: show("sendinput",code,(q.stdout+q.stderr)[-200:])
+def ber(m=8,w="erries"): return [(l.strip()) for l in g.run("type PickUp %g max=200"%m,errors_ok=True)[0].lines if w.lower() in l.lower()]
+globals().update(s=s,real=real,ber=ber,subprocess=subprocess,sys=sys)
+g.run("tp 828 99 -707 270","wait 5"); show("\n".join(ber(60)[:12]))
+at=(828.11,97.71,-706.56); g.run(*s.before_it(at,1,60),"wait 1.5"); small("b0")
+h=[re.match(r"#-?\d+",l).group(0) for l in ber(6)]
+show([(q.error or q.lines[0])[:200] for q in g.run(*["get %s %s"%(a,f) for a in h for f in ("Transform.parent.name","PickUp._destroyTarget","PickUp.MyPickUp","PickUp._itemId")],errors_ok=True)])
+g.run("inspect "+h[0],errors_ok=True); show("\n".join(g.run("inspect "+h[0],errors_ok=True)[0].lines)[:1500])

@@ -1,0 +1,8 @@
+def bushes(m=60):
+    return [re.match(r"#-?\d+",l.strip()).group(0) for l in g.run("type PickUp %g max=3000"%m,errors_ok=True)[0].lines if "828.11, 97.71" in l]
+def parent():
+    b=bushes(100000); return re.search(r"#-?\d+",g.run("get %s Transform.parent"%b[0])[0].lines[0]).group(0) if b else None
+globals().update(bushes=bushes,parent=parent)
+show("own world, at the bush",state(PAR))
+m2=s.show(r,"e2e-t114-one"); show([l for l in r.said(m2).splitlines() if "Replay world: the run" in l])
+look(film1,"c2-",["whole","after-1","whole","after-1"]); s.over(r,m2); show("own after ESC",state(parent()))
