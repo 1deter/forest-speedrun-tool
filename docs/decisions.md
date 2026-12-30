@@ -4687,7 +4687,11 @@ he has played with it:
   long line. "On hover" cannot be a mouse move: the mouse looks or turns the
   view, and is never unlocked in play.
 - **Nothing is left on screen while they are away** (no thin progress line:
-  the timer has the time, check 23b). How to bring them back is the key row
+  the timer has the time, check 23b). It did not until T-2660: a replay's timer
+  was drawn without its clock, which the bar was to carry (ui-pass.md, third
+  round, 2026-12-16), and denis saw a timer that "doesn't seem to be working"
+  (2026-12-30). The clock is back under the splits, the watched run's time in
+  the live timer's look, bar up or away, so the panel never changes height. How to bring them back is the key row
   seen at the start and the tick's hint.
 - **Views > REPLAY > Auto-hide bar**, a tick, on by default; off keeps them
   up, as before. `[Runs] ReplayBarAutoHide`.
