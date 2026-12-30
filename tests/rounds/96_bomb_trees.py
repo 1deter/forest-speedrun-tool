@@ -107,4 +107,4 @@ def bombed(r):
     watched(r, out, "after the later state")
 
 
-STEPS = [("1", "two bombs among trees", ["T-2645"], bombed, True)]
+STEPS = [("1", "two bombs among trees", ["T-2647"], bombed, True)]
