@@ -4,7 +4,8 @@ save and the clean-up are scripts/play-round.py's, and what is played comes as p
     python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 [--alone]   # in the background: one start, both files
     python scripts/play-hands.py ok              # after a look at the picture of the slot list it names
     python scripts/play-hands.py no              # an account's saves: nothing is loaded, the game closes
-    python scripts/play-hands.py do < piece.py   # plays the piece and prints what it said
+    python scripts/play-hands.py do < piece.py   # once the hands are ready: plays the piece and prints what it said
+    python scripts/play-hands.py more            # waits on for the last piece's answer
     python scripts/play-hands.py end
 
 A piece has r (the Round), g, e2e, time, P (play-round.py) and
@@ -14,7 +15,9 @@ A piece has r (the Round), g, e2e, time, P (play-round.py) and
     show(...)                    prints
 What a piece changes itself it puts back itself, or says so with r.undo(...): that is played when the hands end, a step()
 inside the same piece plays it earlier. It closes no task by itself: the tester does, with what was seen.
-No save is loaded before the slot list was looked at, at each start of the game (docs/bridge.md, *Loading a save*)."""
+No save is loaded before the slot list was looked at, at each start of the game (docs/bridge.md, *Loading a save*). A piece
+that restarts the game (round 9 step 3 does) gets that question as its answer: look, `ok`, then `more`."""
+import contextlib
 import importlib.util
 import os
 import re
@@ -31,6 +34,7 @@ from game_root import game_pids             # noqa: E402
 ROUND = 35          # whose files (both) and number the hands borrow
 IDLE = 1200         # seconds without a piece until the game is closed
 LOOK_FOR = 600      # seconds for a look at the slot list
+WAIT = 570          # seconds `do` and `more` wait, under a tool call's ten minutes
 
 
 def play_round():
@@ -58,6 +62,11 @@ class Box:
         part.write_text(text, encoding="utf-8")
         os.replace(str(part), str(self.at / name))
 
+    def answer(self, word):
+        """ok, no or end; the question goes with it, so `more` doesn't read it again."""
+        (self.at / "look").unlink(missing_ok=True)
+        self.write(word, "")
+
     def wait(self, *names, seconds):
         """The first of the files that comes, None after the time."""
         end = time.time() + seconds
@@ -84,8 +93,11 @@ def guard(P, box, load, pids=lambda: game_pids(str(e2e.GAME_ROOT))):
             P.Round(t.game, t.log, box.at, print, ROUND).shot(name)
             for f in ("ok", "no"):
                 (box.at / f).unlink(missing_ok=True)
-            print("LOOK at %s: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no`" % (box.at / (name + ".png")), file=sys.__stdout__, flush=True)
+            ask = "LOOK at %s: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (%d min)" % (box.at / (name + ".png"), LOOK_FOR // 60)
+            print(ask, file=sys.__stdout__, flush=True)
+            box.write("look", ask)
             said = box.wait("ok", "no", seconds=LOOK_FOR)
+            (box.at / "look").unlink(missing_ok=True)
             if said is None or said.name == "no":
                 raise e2e.Abort("the slot list was %s: nothing loaded" % ("not looked at" if said is None else "not the test save's"))
             looked.append(now)
@@ -106,7 +118,7 @@ def hands(P, box):
                 r._line(P.NOT_READ, sid, read="stopped: %s" % P.short(e, 300))
             finally:
                 for left in r.unwind():
-                    print("NOT PUT BACK", left)
+                    r._line(P.FAIL, "put back after the step", want="everything", read=P.short(left, 300))
                 r.step = was
 
         def b(*lines):
@@ -143,32 +155,47 @@ def hands(P, box):
     return play
 
 
-def give(box, text):
-    """The other side: a piece handed over, its answer waited for."""
-    n = 1 + sum(1 for f in box.at.glob("*.py"))
-    box.write("%d.py" % n, text)
-    out = box.wait("%d.out" % n, seconds=570)
-    return out.read_text(encoding="utf-8") if out else "no answer after 570 s; it will stand in %s" % (box.at / ("%d.out" % n))
+def give(box, text=None):
+    """The other side: a piece handed over (None: the last one), its answer waited for, or the question about the slot list."""
+    n = sum(1 for f in box.at.glob("*.py"))
+    if text is not None:
+        n += 1
+        box.write("%d.py" % n, text)
+    if not n:
+        return "no piece was given"
+    out = box.wait("%d.out" % n, "look", seconds=WAIT)
+    if out is None:
+        return "no answer after %d s: `play-hands.py more` waits on" % WAIT
+    with contextlib.suppress(FileNotFoundError):      # the question was answered meanwhile
+        said = out.read_text(encoding="utf-8")
+        return said + "\nthen `play-hands.py more`" if out.name == "look" else said
+    return give(box)
 
 
 def main(argv):
     box = Box()
-    if argv[:1] == ["do"]:
-        print(give(box, sys.stdin.read()))
+    if argv in (["do"], ["more"]):
+        for s in (sys.stdin, sys.stdout):       # not the console's code page
+            s.reconfigure(encoding="utf-8")
+        print(give(box, sys.stdin.read() if argv == ["do"] else None))
         return 0
     if argv in (["ok"], ["no"], ["end"]):
-        box.write(argv[0], "")
+        box.answer(argv[0])
         return 0
     P = play_round()
     if "--only" in argv or "--list" in argv or "--keep-open" in argv:
         print("play-hands: no step to pick here and the game is closed at the end, see the head of this file")
         return 2
-    box.empty()
     mod = P.find_round(ROUND)
     mod.NAME, mod.SITE, mod.LEFT = "by hand", {}, {}      # SITE: config and the overlay's folder come back whole
     mod.STEPS = [("h", "by hand", [], hands(P, box), "--alone" in argv)]
     P.find_round = lambda n: mod
-    e2e.load_slot = guard(P, box, e2e.load_slot)
+    e2e.load_slot, play_all = guard(P, box, e2e.load_slot), P.play_all
+
+    def begun(*a, **k):
+        box.empty()         # only once the locks are held: another one's hands may be at work
+        return play_all(*a, **k)
+    P.play_all = begun
     return P.main([str(ROUND)] + argv)
 
 

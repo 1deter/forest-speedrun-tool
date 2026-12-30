@@ -34,7 +34,7 @@ Their scripted steps were right when last played. 2a is round 35's lines, 2b the
 
 Both are played with `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000` in the background (new, tested on a stand-in only): one start, round 35's locks, guard and clean-up, then pieces of python in the running game (`play-hands.py do < piece.py`). It pictures the slot list and loads nothing until `play-hands.py ok`: the list must say ANONYMOUS, the path alone is not enough. If the start stops because the game reads an account's saves, close Steam (never while the other tester's game runs) and start again. If the tool itself fails, note where and play the lines with the round's scripts and the bridge.
 
-- `step("35_fights", "1")` plays a round's own step and puts it back: `"09_put_back", "2"`, `"10_enemies_deaths", "4e"`, `"19_in_the_world", "6"` likewise. Play it first, its hand line after it.
+- `step("35_fights", "1")` plays a round's own step and puts it back: `"09_put_back", "2"`, `"10_enemies_deaths", "4e"`, `"19_in_the_world", "6"` likewise. Play it first, its hand line after it. `step("09_put_back", "3")` starts the game anew: its answer is the question about the slot list again; `ok`, then `more`.
 - The boss, last in 2a: `call EndgameEntrance/LoadEndgame SceneLoadTrigger.SetCanLoad true`, the same with `.ForceLoad`, 8 s, `tp -398 -348 432 180` (she appears), `tp -398 -350 404 180` (the cutscene, 65 s). Seen that way in `pc-2026-12-22l-tester2`: the rooms are not drawn, she is; if the panels can't be judged for it, say so and leave T-1074 and T-1075 open.
 
 | Round, step | By hand | Closes |

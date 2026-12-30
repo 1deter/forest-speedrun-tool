@@ -33,7 +33,7 @@ class Game:
 
     def run(self, *lines, **k):
         self.lines += lines
-        return [types.SimpleNamespace(cmd=l, error=None, lines=["TitleScreen #-12"]) for l in lines]
+        return [types.SimpleNamespace(cmd=l, error="no" if l == "refused" else None, lines=["TitleScreen #-12"]) for l in lines]
 
 
 class Hands(unittest.TestCase):
@@ -88,6 +88,7 @@ class Hands(unittest.TestCase):
 
         def a_step(r):
             r.undo("put it back")
+            r.undo("refused")
             r.stop("why")
         r.shared = lambda name: types.SimpleNamespace(STEPS=[("4e", "", [], a_step, False)])
         with contextlib.redirect_stdout(io.StringIO()):
@@ -103,7 +104,26 @@ class Hands(unittest.TestCase):
         self.assertIn("stopped: why", second)
         self.assertIn("NameError", second)
         self.assertIn("put it back", self.game.lines)
-        self.assertEqual([l["step"] for l in r.lines], ["10-4e", "h2"])
+        self.assertIn("refused: no", second)
+        self.assertEqual([l["step"] for l in r.lines], ["10-4e", "10-4e", "h2"])
+
+    def test_a_piece_that_restarts_the_game(self):
+        fn, t, loads, _ = self.guarded(None, lambda: [1])
+        H.LOOK_FOR = 20
+        r = P.Round(self.game, None, Path(self.tmp.name), lambda *a: None, 35)
+        r.step, r.again = "h", lambda: fn(t, 5)
+        with contextlib.redirect_stdout(io.StringIO()):
+            hands = threading.Thread(target=H.hands(P, self.box), args=(r,))
+            hands.start()
+            asked = H.give(self.box, "r.again()\nshow('on')")
+            self.assertEqual(loads, [])
+            self.box.answer("ok")
+            answer = H.give(self.box)
+            self.box.write("end", "")
+            hands.join(10)
+        self.assertIn("LOOK at", asked)
+        self.assertIn("play-hands.py more", asked)
+        self.assertEqual((answer.strip(), len(loads)), ("on", 1))
 
 
 if __name__ == "__main__":
