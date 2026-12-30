@@ -1031,8 +1031,14 @@ the way a click does. Not yet confirmed in game.
 A link and a plan light up under the cursor by a **property block**, not by
 their material (live 2026-12-30): FURNITURE's outline material has alpha 1, its
 block's `_Color` alpha 0.2 (`SelectPageNumber.MyMatPropertyBlock`); the WOOD
-BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098. Their
+BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098, and its
+block holds `_OutlineColor` too. Their
 renderer is off while the cursor is away. A copy of the book has no blocks.
+
+Key icons on a page stand under `Camera_Book/IconHolderBook` (layer 8), with
+`_follow._inBook`; `HudGui.BookCam` (perspective, 60 degrees, depth 96) draws
+them, `ActionIconCams` is off then. Of 46 pages only CRAFTING has any: Tab and
+two mouse pictures (live 2026-12-30).
 
 ### The to-do list after an in-place load (IL + bridge, v0.24.188)
 

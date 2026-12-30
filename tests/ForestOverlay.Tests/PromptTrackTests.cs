@@ -28,6 +28,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AKeyOnTheBookStandsWhereItWasOnTheScreen()
+        {
+            PromptSet set = new PromptSet();
+            PromptTrack q = set.Add(1f, "Inventory", "LabelAction", PromptSet.InBook, PromptSet.Book(-0.19f, -0.05f, 2.57f), 0f, 1f, 20f, Vector3.zero, 0.0028f);
+            set.Move(q, 2f, PromptSet.Book(-0.19f, -0.04f, 2.57f));   // the book sways
+            PromptTrack r = AttemptFormat.Parse(AttemptFormat.Write(Run(set)).Split('\n')).Prompts.Prompts[0];
+            Assert.Equal(PromptSet.InBook, r.Flags);
+            Vector3 p = PromptSet.OnBook(r.At(1f));
+            Assert.Equal(-0.19f, p.x, 3);
+            Assert.Equal(-0.05f, p.y, 3);
+            Assert.Equal(2.57f, p.z, 3);
+            Assert.Equal(-0.04f, PromptSet.OnBook(r.At(2f)).y, 3);
+        }
+
+        [Fact]
         public void TheLinesComeBackAndOlderReadersLoseNothing()
         {
             PromptSet set = new PromptSet();
