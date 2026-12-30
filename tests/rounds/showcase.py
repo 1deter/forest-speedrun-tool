@@ -540,11 +540,11 @@ def menus(r):
 
 
 def hurt(r):
+    r.undo("set static:BleedBehavior BloodAmount 0", "set %s Stats.FrostScript.coverage 0" % ME)
     out = film(r, "e2e-show-hurt",
                say("Hurt: red on the screen, then frost"), mark("hurt"), keys("set static:BleedBehavior BloodAmount 1", "wait 3"),
                mark("frost"), keys("set %s Stats.FrostScript.coverage 0.7" % ME, "wait 2.5", "set %s Stats.FrostScript.coverage 0" % ME, "wait 0.5"),
                state={"hands": True})
-    r.undo("set static:BleedBehavior BloodAmount 0", "set %s Stats.FrostScript.coverage 0" % ME)
     replay(r, "e2e-show-hurt", (at(out, "hurt", -0.3), "The red on the runner's screen"), (at(out, "frost", -0.3), "Then the frost"))
 
 

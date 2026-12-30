@@ -63,6 +63,11 @@ class Ask:
     def __init__(self):
         self.stopped = False
 
+    def begin(self):
+        """A part begins: a skip asked before it (in a clean-up, in the game's start) was meant for the one before."""
+        with contextlib.suppress(Skipped):
+            self.look()
+
     def look(self):
         try:
             word = asked_file().read_text(encoding="utf-8").strip()
@@ -200,6 +205,12 @@ class Show(P.Round):
     def tidy(self):
         g, me = self.g, "static:TheForest.Utils.LocalPlayer"
         lines = ["release all", "call static:ForestOverlay.Game.MenuClose IfOpen"]
+        run = "%s %s." % (e2e.PLUGIN, g.mod("practicerun"))
+        if g.get(e2e.PLUGIN, g.mod("practicerun") + ".WatchLoading") == "True":     # a replay on its way would come on in the next part
+            g.run("call %sCancelWatch \"the part ended\"" % run, errors_ok=True)
+            end = time.time() + 60
+            while time.time() < end and g.get(e2e.PLUGIN, g.mod("practicerun") + ".WatchLoading") == "True":
+                time.sleep(0.5)
         for module, field, want, call in (("practicerun", "_camOn", "True", 'EndReplayCamera "the part ended"'), ("runtimer", "Run.Recorder.State", "Running", "AbortRun"),
                                           ("runresults", "_resultsOpen", "True", "CloseResults")):
             if g.get(e2e.PLUGIN, g.mod(module) + "." + field) == want:
@@ -236,6 +247,7 @@ class Parts:
             began, r.g.watching = time.time(), True
             r.pad = None
             try:
+                r.g.ask.begin()
                 fn(r)
                 r._line(P.PASS, title)
             except Skipped:

@@ -32,6 +32,7 @@ class World(D.YesMan):
         self.on = self.waits = self.card = self.menu = self.walks = self.cave = self.recording = False
         self.spot, self.hooks, self.near, self.mutants = None, [], 0, 0
         self.tick, self.now, self.begun, self.long = lambda s: None, lambda: 0.0, 0.0, 1.0
+        self.loading, self.ready, self.cancelled = False, 0.0, False
         self.t, self.pace, self.stands, self.seen_at = 0.0, 3, False, 0.0     # the replay's clock
 
     def run_saved(self):
@@ -68,6 +69,8 @@ class World(D.YesMan):
     COSTS = (("wait ", None), ("restart ", 4.0), ("capture ", 2.0), ("tp ", 0.05), ("press ", 0.1))
 
     def answer(self, cmd):
+        if self.loading and self.now() >= self.ready:
+            self.loading, self.on, self.t, self.stands, self.seen_at = False, not self.cancelled, 0.0, False, self.now()
         for hook in list(self.hooks):
             hook(cmd)
         cost = next((c for w, c in self.COSTS if cmd.startswith(w)), 1 / 60.0)
@@ -81,12 +84,13 @@ class World(D.YesMan):
         elif self.recording and re.match(r"tp (638|618)\.00|hold Run 6", cmd):
             self.run_saved()
         elif cmd.endswith(".Enter false"):
-            self.tick(3)
-            self.on, self.t, self.stands, self.seen_at = True, 0.0, False, self.now()
+            self.loading, self.ready, self.cancelled = True, self.now() + 3, False
         elif "spawnMutants.amount_" in cmd and cmd.endswith(" 1"):
             self.mutants += 1
         elif "EndReplayCamera" in cmd or "ToggleReplayCamera" in cmd:
             self.on = False
+        elif ".CancelWatch " in cmd:
+            self.cancelled = True
         elif cmd.endswith("CloseResults"):
             self.card = False
         elif cmd == "press Esc":
@@ -103,7 +107,7 @@ class World(D.YesMan):
                 was, self.walks = self.walks, False
                 self.cave ^= was
                 return flag(was)
-            for end, v in (("._camOn", self.on), ("._restartHold.Holding", self.waits), ("._resultsOpen", self.card), ("IsInCaves", self.cave), ("_clock.Paused", self.stands), ("PanelOpen", False), ("CanRun", True), ("activeInHierarchy", True),
+            for end, v in (("._camOn", self.on), ("WatchLoading", self.loading), ("._restartHold.Holding", self.waits), ("._resultsOpen", self.card), ("IsInCaves", self.cave), ("_clock.Paused", self.stands), ("PanelOpen", False), ("CanRun", True), ("activeInHierarchy", True),
                            ("activeSelf", True), ("_clock.T", round(self.t, 3)), ("_clock.Duration", round(self.long, 3)), ("_clock.Speed", (0.1, 0.25, 0.5, 1, 2)[self.pace]),
                            ("Faults.Count", 0), ("Recorder.Elapsed", round(self.now() - self.begun, 3)), ("frameCount", int(self.now() * 144))):
                 if what.endswith(end):
@@ -373,6 +377,44 @@ class Ended(Case):
         code, text = self.show("--from", "sky")
         self.assertEqual(code, 0, text)
         self.assertEqual(re.findall(r"part \d+ of \d+, (\w+):", text), ["sky", "cave", "sleep", "ghost"])
+
+    def test_a_skip_while_the_replay_loads(self):
+        asked = []
+
+        def hook(cmd):
+            if cmd.endswith(".Enter false") and not asked:
+                asked.append(1)
+                self.ask("skip")()
+        self.world.hooks = [hook]
+        code, text = self.show("--from", "sky")
+        self.assertEqual(code, 0, text)
+        said = self.world.said
+        self.assertEqual(sum(".CancelWatch " in c for c in said), 1)
+        self.assertLess(next(i for i, c in enumerate(said) if ".CancelWatch " in c), said.index("restart e2e-show-cave"))
+
+    def test_a_late_skip_costs_no_part(self):
+        asked = []
+
+        tidy = S.Show.tidy
+
+        def late(show):         # asked in the first part's clean-up
+            if not asked:
+                asked.append(1)
+                self.ask("skip")()
+            tidy(show)
+        with mock.patch.object(S.Show, "tidy", late):
+            code, text = self.show("--from", "sky")
+        self.assertEqual((code, asked), (0, [1]), text)
+        self.assertNotIn("skipped", text)
+        self.assertIn("restart e2e-show-cave", self.world.said)
+
+    def test_a_skip_puts_the_screen_back(self):
+        def hook(cmd):
+            if cmd.endswith("BloodAmount 1"):
+                self.ask("skip")()
+        self.world.hooks = [hook]
+        self.assertEqual(self.show("--only", "hurt")[0], 0)
+        self.assertIn("set static:BleedBehavior BloodAmount 0", self.world.said)
 
     def test_a_part_that_fails(self):
         for error in (E.Fail("nothing there"), ValueError("a bug")):
