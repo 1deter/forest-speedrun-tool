@@ -64,6 +64,8 @@ namespace ForestOverlay.Game
             public string Key;
             public Vector3 Position;
             public TakenSpans Gone;
+            public Transform Pool;          // of a pool's own object: its place counts also once the object is gone
+            public string Name;
         }
         private static readonly Dictionary<int, PutBackPickup> PutBacks = new Dictionary<int, PutBackPickup>();
 
@@ -411,16 +413,17 @@ namespace ForestOverlay.Game
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); n++; }
             }
-            PrunePutBacks();
+            PrunePutBacks(true);
             PruneTimerStarts();   // else up to 256 of the old worlds' scripts stay
             return n;
         }
 
-        private static void PrunePutBacks()
+        // `all`: also a pool's gone object whose place TakeAgain can still watch.
+        private static void PrunePutBacks(bool all)
         {
             List<int> dead = null;
             foreach (KeyValuePair<int, PutBackPickup> kv in PutBacks)
-                if (kv.Value.Pickup == null || kv.Value.Target == null) (dead ?? (dead = new List<int>())).Add(kv.Key);
+                if ((kv.Value.Pickup == null || kv.Value.Target == null) && (all || kv.Value.Pool == null)) (dead ?? (dead = new List<int>())).Add(kv.Key);
             if (dead != null) for (int i = 0; i < dead.Count; i++) PutBacks.Remove(dead[i]);
         }
 
@@ -437,17 +440,26 @@ namespace ForestOverlay.Game
 
         // Takes again, the game's way (its own hide branch), each pickup an
         // earlier restore put back that was gone at this capture. One that
-        // moved off since (a pool's object used elsewhere) is left alone.
+        // moved off since (a pool's object used elsewhere) is itself left alone.
+        // One that is off, elsewhere or destroyed by now has its place watched instead: the load has unloaded what
+        // stood, and the game puts it up again only after this (T-2266: live, earlier state, then later).
         private static int TakeAgain(HashSet<string> present, int mark)
         {
             if (mark < 0 || present == null || _clearOut == null || !Armed) return 0;
-            PrunePutBacks();
+            PrunePutBacks(false);
             List<PutBackPickup> again = new List<PutBackPickup>();
             foreach (KeyValuePair<int, PutBackPickup> kv in PutBacks)
             {
                 PutBackPickup b = kv.Value;
-                if (!b.Gone.Covers(mark) || present.Contains(b.Key) || !b.Target.activeInHierarchy) continue;
-                if ((b.Target.transform.position - b.Position).sqrMagnitude > MatchNear * MatchNear) continue;
+                if (!b.Gone.Covers(mark) || present.Contains(b.Key)) continue;
+                if (b.Pickup == null || b.Target == null || !b.Target.activeInHierarchy ||
+                    (b.Target.transform.position - b.Position).sqrMagnitude > MatchNear * MatchNear)
+                {
+                    // The game's new one, there at the capture, may be listed a step beside it.
+                    if (PickupMatch.ListedBeside(present, b.Key)) continue;
+                    TwinPickups.GoneAt(kv.Key, b.Pickup, b.Target, b.Pool, b.Name, ItemOf(b.Key), b.Position, Time.time + TwinPickups.GoneFor);
+                    continue;
+                }
                 // Listed where it lies now: there at the capture.
                 if (present.Contains(KeyFor(b.Pickup, b.Target))) continue;
                 again.Add(b);
@@ -510,7 +522,7 @@ namespace ForestOverlay.Game
                     if (own != null)
                     {
                         NoteBack(t, now);
-                        HandOver(t.Pickup, own);
+                        HandOver(t.Pickup.GetInstanceID(), own);
                         TakenList.RemoveAt(i);
                         twice++;
                         continue;
@@ -543,7 +555,7 @@ namespace ForestOverlay.Game
         // (live: a mushroom, 4 of 4). That one is taken in its place, now or when it comes; true for now.
         private static bool StaysGone(Taken t, HashSet<string> present, Vector3 capturedAt)
         {
-            if (t.ByTimer || t.Spare || t.Target.activeSelf ||
+            if (t.ByTimer || t.Spare ||
                 (t.Target.transform.position - capturedAt).sqrMagnitude > PickupMatch.CloneReach * PickupMatch.CloneReach) return false;
             try
             {
@@ -559,9 +571,10 @@ namespace ForestOverlay.Game
                 // zone's seed says, the same after every load (game-notes *Greebles*: to 1 cm), and one of its
                 // kind beside it says nothing of this one (sticks, cash).
                 if (PickupMatch.SpotTaken(_spots, t.Target.transform.position, SameSpot)) return false;
-                Component own = TwinPickups.Of(t.Pickup, t.Target);
+                // Or it is up again itself: given out at its old place, or a berry with its bush.
+                Component own = t.Target.activeInHierarchy ? t.Pickup : TwinPickups.Of(t.Pickup, t.Target);
                 float until = Time.time + TwinPickups.GoneFor;
-                if (own != null) return TakeInstead(t.Pickup, own, until);
+                if (own != null) return TakeInstead(t.Pickup.GetInstanceID(), t.Pickup, own, until);
                 TwinPickups.Gone(t.Pickup, t.Target, until);
             }
             catch (Exception ex)
@@ -571,13 +584,14 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        /// Takes `own` the game's way (its own hide branch) in place of `gone`, which was taken before at the same
-        /// place: noted as taken when that one was, and its place watched until `until` for the next. The old one is
+        /// Takes `own` the game's way (its own hide branch) in place of `gone` (instance id `id`; it may be destroyed,
+        /// or `own` itself, up again), which was away before at the same place: noted as taken when that one was, and
+        /// its place watched until `until` for the next. One that is still hidden is
         /// destroyed, as a taken one is in the plain game: else every load would leave one more. (That the game
         /// let go of it is taken from the second one standing there, not read.)
-        internal static bool TakeInstead(Component gone, Component own, float until)
+        internal static bool TakeInstead(int id, Component gone, Component own, float until)
         {
-            try { return Swap(gone, own, until); }
+            try { return Swap(id, gone, own, until); }
             catch (Exception ex)
             {
                 _log.LogWarning("PickupKeeper: could not take the game's new " + own.name + ": " + (ex.InnerException ?? ex).Message);
@@ -585,21 +599,30 @@ namespace ForestOverlay.Game
             }
         }
 
-        private static bool Swap(Component gone, Component own, float until)
+        private static bool Swap(int id, Component gone, Component own, float until)
         {
             int at = -1;
             for (int i = 0; i < TakenList.Count && at < 0; i++) if (ReferenceEquals(TakenList[i].Pickup, gone)) at = i;
-            if (at < 0 || _clearOut == null || !Armed) return false;
-            Taken old = TakenList[at];
+            // Not in the list: one an earlier restore had put back (TakeAgain).
+            PutBackPickup past;
+            PutBacks.TryGetValue(id, out past);
+            if ((at < 0 && past == null) || _clearOut == null || !Armed) return false;
+            Taken old = at >= 0 ? TakenList[at] : null;
+            string key = old != null ? old.Key : past.Key;
             int before = TakenList.Count;
             _clearOut.Invoke(own, new object[] { false });                    // ClearOutPrefix notes it
             if (TakenList.Count == before || !ReferenceEquals(TakenList[TakenList.Count - 1].Pickup, own)) return false;
             Taken t = TakenList[TakenList.Count - 1];
-            t.At = old.At;
-            t.Key = old.Key;
-            HandOver(gone, own);
-            TakenList.RemoveAt(at);
-            UnityEngine.Object.Destroy(old.Target);
+            t.Key = key;
+            bool same = ReferenceEquals(gone, own);
+            if (!same) HandOver(id, own);
+            if (old != null)
+            {
+                t.At = old.At;
+                if (same) t.OwnFlag = old.OwnFlag;                            // the first taking had set the flag
+                TakenList.RemoveAt(at);
+                if (!same && old.Target != null && !old.Target.activeSelf) UnityEngine.Object.Destroy(old.Target);
+            }
             TwinPickups.Gone(t.Pickup, t.Target, until);
             return true;
         }
@@ -630,28 +653,42 @@ namespace ForestOverlay.Game
             b.Target = t.Target;
             b.Key = t.Key;
             b.Position = t.Target.transform.position;
+            b.Pool = TwinPickups.PoolOf(t.Target);
+            b.Name = t.Target.name;
             if (t.At >= 0) b.Gone.Add(t.At, now);
         }
 
-        /// When `from` was gone counts for `own` from now on, which stands in its place (TwinPickups).
-        internal static void HandOver(Component from, Component own)
+        private static int ItemOf(string key)
+        {
+            PickupMatch.Entry e;
+            return PickupMatch.TryParse(key, out e) ? e.Id : -1;
+        }
+
+        /// When `from` (its instance id: a destroyed object reads 0) was gone counts for `own` from now on, which stands in its place (TwinPickups).
+        internal static void HandOver(int from, Component own)
         {
             PutBackPickup b, o;
-            if (!PutBacks.TryGetValue(from.GetInstanceID(), out b)) return;
-            PutBacks.Remove(from.GetInstanceID());
+            if (!PutBacks.TryGetValue(from, out b)) return;
+            PutBacks.Remove(from);
             int id = own.GetInstanceID();
             if (PutBacks.TryGetValue(id, out o)) b.Gone.Join(o.Gone);
             GameObject target = _destroyTarget.GetValue(own) as GameObject;
-            PutBacks[id] = new PutBackPickup { Pickup = own, Target = target, Key = b.Key, Position = target.transform.position, Gone = b.Gone };
+            PutBacks[id] = new PutBackPickup { Pickup = own, Target = target, Key = b.Key, Position = target.transform.position, Gone = b.Gone,
+                                              Pool = TwinPickups.PoolOf(target), Name = target.name };
         }
 
-        /// The pickup under `root` that is there to take and gives what `like` gives, aimed at `root` itself; null when none.
-        internal static Component SameItemIn(GameObject root, Component like)
+        internal static int ItemOf(Component pickup)
+        {
+            return _itemId != null ? (int)_itemId.GetValue(pickup) : -1;
+        }
+
+        /// The pickup under `root` that is there to take and gives this item, aimed at `root` itself; null when none.
+        internal static Component SameItemIn(GameObject root, int item)
         {
             if (_itemId == null) return null;
             Component[] all = root.GetComponentsInChildren(_pickUpType, false);
             for (int i = 0; i < all.Length; i++)
-                if ((int)_itemId.GetValue(all[i]) == (int)_itemId.GetValue(like) && (_destroyTarget.GetValue(all[i]) as GameObject) == root) return all[i];
+                if ((int)_itemId.GetValue(all[i]) == item && (_destroyTarget.GetValue(all[i]) as GameObject) == root) return all[i];
             return null;
         }
 

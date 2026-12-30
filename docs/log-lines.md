@@ -3859,7 +3859,7 @@ Meaning: Of two pickups at one place after a load one is hidden: the one we put 
 Written by TwinPickups.cs; info / warning.
 
 - info `TwinPickups: <b.Target.name> put back by a restore is hidden, the game put up its own (<c.name>) at the same place.`
-- info `TwinPickups: <c.name>, put up anew by the game after a restore, is away again, gone at the capture.`
+- info `TwinPickups: <name>, put up anew by the game after a restore, is away again, gone at the capture.`
 - warning `TwinPickups: looking for pickups that stand twice failed, <..>: <e.Message>`
 
 ## `Type explorer scanned`
