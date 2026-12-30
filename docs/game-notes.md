@@ -3914,6 +3914,18 @@ Without a gate the state kept its size. Coaster, dock, foundation and stairs
 roof and raft too, with a second pair, `_holes` / `_holesCount` (IL; their
 growth was not counted). `Game/PointLists` cuts them all.
 
+**A lake that is not drawn after a jump** (IL and live, tester-2, 2026-12-30,
+T-2649): while the player's `Buoyancy.InWater` is true, `IsOcean` false and
+`WaterCollider` set, `WaterViz.Update` writes the bounds of the
+`MeshFilter.sharedMesh` of the collider's parent (the lake): the centre 2 m
+ahead of `WaterViz` (it is on the main camera), the size kept. It goes by the
+body and never puts them back. After a teleport out of a lake one more Update
+can run with `InWater` still true and the body far off: the bounds stay there
+and Unity culls the whole lake, seen from above or below (2 of 4 tries). The
+centre set back round the eye by hand, in a paused replay, brought it back.
+Not checked: what the bounds are before anyone swims, other lakes, the plain
+player after a teleport. `Game/LakeBounds` puts them back (practice file).
+
 **A tree with no model** (live and IL, tester-1, 2026-12-30, T-2647): a tree on
 at `currentLOD` 1 with `isSpawned` off and `CurrentLodTransform` null is not to
 be seen, and stays so: `SetLOD` writes the step whether or not the pool gave a

@@ -20,6 +20,8 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
     ran `CutDown` twice and the second, piece-less copy was rebuilt).
     The buildings' lists of points are cut back to their saved length
     (`Game/PointLists`, T-2648): a defensive gate's came back doubled.
+    A lake the player is taken out of gets its own bounds back, else it may
+    not be drawn (`Game/LakeBounds`, T-2649).
     Restart closes the game's pause menu / inventory first
     (`Game/MenuClose`, v0.24.123: their timeScale 0 stalled the restore). Spears and limbs left since the capture are removed;
     trees chopped since regrow, one that gets no model is asked for again

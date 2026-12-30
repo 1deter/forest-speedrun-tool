@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-364 prefixes from 1979 log calls.
+365 prefixes from 1985 log calls.
 
 ## `ActionRecorder`
 
@@ -1354,6 +1354,18 @@ Written by ModuleHost.cs, Plugin.cs; info / error.
 
 - error `Keys: the hold ring threw and is off until restart (holds still work): <ex>`
 - info `Keys: <..>`
+
+## `Lake bounds`
+
+Meaning: a lake the game had left out of its place after the player jumped out of it, where it is not drawn, was put back (T-2649).
+Written by LakeBounds.cs; info / warning.
+
+- info `Lake bounds: <lake.name> put back, the game had left it <..> outside its own place, where it is not drawn.`
+- warning `Lake bounds: WaterEngine.currentWater not found, or not static; a replay draws a lake by its own bounds only.`
+- warning `Lake bounds: a replay draws a lake by its own bounds only, <..>: <ex.Message>`
+- warning `Lake bounds: off, <..>: <ex.Message>`
+- warning `Lake bounds: stopped, <..>: <ex.Message>`
+- warning `Lake bounds: the game's members not found (<..>); a lake can be missing after a jump out of it.`
 
 ## `Landing after a mid-air restore / teleport`
 
