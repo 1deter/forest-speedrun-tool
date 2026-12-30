@@ -1,0 +1,8 @@
+g.run("restart e2e-t114-many","wait 3",timeout=200)
+m5=s.show(r,"e2e-t114-many"); show([l for l in r.said(m5).splitlines() if "Replay world: the run" in l])
+s.view(r,"FirstPerson")
+for n in ("b0","b1"): g.run(*s.stand(r,film2["at"][n]["t"])); pic("m-"+n); show(n,state(parent()) if parent() else None)
+for n,(p,w,nm) in film2["things"].items():
+    for k in ("-0","-1"):
+        g.run(*s.stand(r,film2["at"][n+k]["t"]),"wait 0.5"); pic("m-"+n+k); show(n+k,there(p,w))
+s.over(r,m5); show(lines(m5,r"\[Warning|\[Error|Exception"))

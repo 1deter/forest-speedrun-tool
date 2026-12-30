@@ -788,13 +788,16 @@ Decided with the author (2026-10-02):
 - **speedrun.com sync**: daily + "Check speedrun.com now". New ones are
   drafts; a category nobody edited follows speedrun.com by itself; an
   edited one shows "speedrun.com changed this" (before / now) with Accept
-  (name + rules taken, settings kept) or Keep ours; one removed there is
+  (name + rules taken, changed settings kept) or Keep ours; one removed there is
   marked (Accept hides it). A draft comes set up (T-2620): the new-game
   start, the players speedrun.com allows (up to 4 on Bathrobe% and Shark%:
   either), a subcategory's own rule text when it says more than the
   difficulty, 100%'s "Normal or Hardmode" (`difficulty = normal, hard`; a
   plugin from before T-2805 reads it as any), and the moves its rules settle
-  (below). A moderator looks it over and publishes it (decisions.md
+  (below). A draft somebody has saved gets the same, except each setting a
+  person changed in any version and its name and rules (T-2809,
+  `SetUpEdited`); the players follow speedrun.com by themselves in a draft
+  unless a person set them (Accept is for the name and rules only); a published or hidden one is never touched. A moderator looks it over and publishes it (decisions.md
   *The moderators' feedback, interim*).
 - **One role**: any admin edits categories, every save in the activity
   log (author: "i'll leave it up to you"; 5-10 active runners - admin /
@@ -803,7 +806,7 @@ Decided with the author (2026-10-02):
   *The moderators' feedback, interim*): per category *undecided*, *allowed* or
   *banned* (`RunCategory.Moves` / `MovePolicy`; a `move <kind> = banned |
   allowed` line, none while undecided). A rule that bans a move by its name
-  answers it on a draft nobody has edited (T-2805, `RuleBanning`: "No
+  answers it on a draft, unless a person answered it (T-2805, `RuleBanning`: "No
   explosives glitch" = bomb boosts, "No clipping through walls" = clipping);
   nothing is ever answered *allowed* by the site, and Any% Bombs stays
   undecided, as its name contradicts its rule (`Categories.Clash`). /admin

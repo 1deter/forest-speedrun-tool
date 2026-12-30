@@ -387,8 +387,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         return c;
     }
 
-    /// Everything speedrun.com says about a category, into one no moderator
-    /// has touched: its name, rules, game, players, start and end, and the
+    /// Everything `s` says about a category, into it: its name, rules, game, players, start and end, and the
     /// moves its rules settle.
     private static void SetUp(RunCategory c, Seed s)
     {
@@ -404,8 +403,66 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         SettleMoves(c);
     }
 
+    /// A setting SetUp gives, compared and copied on its own.
+    private sealed record Part(Func<RunCategory, string> Get, Action<RunCategory, RunCategory> Copy);
+
+    private static readonly Part[] Parts = new Part[]
+    {
+        new(c => string.Join("\n", c.Banned), (from, to) => { to.Banned.Clear(); to.Banned.AddRange(from.Banned); }),
+        new(c => c.Difficulty, (from, to) => to.Difficulty = from.Difficulty),
+        new(c => c.Creative, (from, to) => to.Creative = from.Creative),
+        new(c => c.Multiplayer, (from, to) => to.Multiplayer = from.Multiplayer),
+        new(c => c.Start, (from, to) => to.Start = from.Start),
+        new(c => c.Clock, (from, to) => to.Clock = from.Clock),
+        new(c => c.EndEvent, (from, to) => to.EndEvent = from.EndEvent),
+        new(c => c.Requires, (from, to) => to.Requires = from.Requires),
+        new(c => c.DefaultDifficulty, (from, to) => to.DefaultDifficulty = from.DefaultDifficulty),
+    }.Concat(RunCategory.Moves.Select(m => new Part(c => c.MovePolicy(m.Key), (from, to) => to.SetMove(m.Key, from.MovePolicy(m.Key))))).ToArray();
+
+    /// The settings a person has changed in any version of a category: what
+    /// a version not saved by the sync has different from the one before it
+    /// (one with none before it: every setting). Null: no person saved it.
+    private List<Part> ChangedByAPerson(string id)
+    {
+        List<Part> changed = null;
+        RunCategory last = null;
+        using var c = _store.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT text, by FROM category_versions WHERE id = $id ORDER BY version";
+        cmd.Parameters.AddWithValue("$id", id);
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            var now = Read(r.GetString(0));
+            if (now == null) continue;
+            if (r.GetString(1) != SyncUser)
+            {
+                changed ??= new List<Part>();
+                changed.AddRange(Parts.Where(p => !changed.Contains(p) && (last == null || p.Get(last) != p.Get(now))));
+            }
+            last = now;
+        }
+        return changed;
+    }
+
+    /// SetUp for a draft a person has saved: its name and rules stay theirs
+    /// (speedrun.com's wait for Accept), the rest is what those rules say,
+    /// but for the settings they changed.
+    private static void SetUpEdited(RunCategory c, Seed s, List<Part> changed)
+    {
+        var mine = Read(c.Format());
+        string rules = string.Join("\n", mine.Rules);
+        // The game is its label's, a whole category's may be in its rules (100%); under another
+        // name than speedrun.com's (Keep ours, or a person's) it stays as it is.
+        var (d, creative) = mine.Name != s.Name ? (mine.Difficulty, mine.Creative)
+            : s.Src.Contains('/') ? (s.Difficulty, s.Creative) : GameOf(s.Name, mine.Rules);
+        SetUp(c, s with { Name = mine.Name, Rules = rules, Difficulty = d, Creative = creative });
+        foreach (var p in changed) p.Copy(mine, c);
+    }
+
     /// Applies speedrun.com's list: new categories as drafts, changes to
     /// untouched ones applied, changes to edited ones waiting for a moderator,
+    /// a draft's settings nobody changed set up from the rules (T-2809),
     /// removed ones marked. Returns what it did, for the admin log.
     public List<string> Apply(IList<Seed> seeds)
     {
@@ -430,17 +487,14 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             }
             if (row.SrcName == s.Name && row.SrcRules == s.Rules)
             {
-                // Same text from speedrun.com, but a draft nobody has edited
-                // (no version by anyone but the sync) picks up what an earlier
+                // Same text from speedrun.com, but a draft picks up what an earlier
                 // version of the site did not set up yet (T-0645, T-0695, T-2620,
-                // T-2805: the moves its rules settle).
-                // An admin-edited one keeps its settings.
-                bool plain = !_store.Exists("SELECT 1 FROM category_versions WHERE id = $id AND by != $u", ("$id", row.Id), ("$u", SyncUser));
-                if (plain && row.PendingName == null)
+                // T-2805), except the settings a person changed (T-2809).
+                if (row.PendingName == null && Read(row.Text) is { Status: "draft" } o)
                 {
-                    var o = Read(row.Text);
                     string before = o.Format();
-                    SetUp(o, s);
+                    var changed = ChangedByAPerson(row.Id);
+                    if (changed == null) SetUp(o, s); else SetUpEdited(o, s, changed);
                     if (o.Format() != before)
                     {
                         Put(o, SyncUser, s.Name, s.Rules);
