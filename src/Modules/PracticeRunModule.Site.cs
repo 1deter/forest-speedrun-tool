@@ -289,20 +289,21 @@ namespace ForestOverlay.Modules
 
         /// WATCH / STOP on an online top time: the run's file is fetched once, then played by the replay
         /// camera like a saved attempt. `say` takes the words to show ("" clears them); `stillPicked` says whether the
-        /// run is still the one picked when the fetch lands (else it is only cached).
-        public void WatchOnlineRun(long id, string runner, Segment spot, Say say, System.Func<bool> stillPicked)
+        /// run is still the one picked when the fetch lands (else it is only cached). `spot` is the one here
+        /// (null: none), `site` the website's copy: the run plays on the version it was made on (T-2662).
+        public void WatchOnlineRun(long id, string runner, Segment spot, Segment site, Say say, System.Func<bool> stillPicked)
         {
             Attempt a;
-            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchAttempt(a, SiteName(id, runner), spot)); return; }
+            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchOnlineNow(id, runner, a, spot, site)); return; }
             if (_onlineFetching != 0) return;
             if (string.IsNullOrEmpty(SiteUrl)) { say("No website address."); return; }
             _onlineFetching = id;
             _runAtFetch = GoingRun;
             say("Fetching the run...");
-            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, spot, say, stillPicked));
+            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, spot, site, say, stillPicked));
         }
 
-        private IEnumerator WatchOnlineRoutine(long id, string runner, Segment spot, Say say, System.Func<bool> stillPicked)
+        private IEnumerator WatchOnlineRoutine(long id, string runner, Segment spot, Segment site, Say say, System.Func<bool> stillPicked)
         {
             Attempt a = null;
             string error = null, why;
@@ -327,7 +328,23 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Site run " + id + ": not played, the overlay was closed or a run began while it was fetched.");
                 yield break;
             }
-            say(WatchAttempt(a, SiteName(id, runner), spot));
+            say(WatchOnlineNow(id, runner, a, spot, site));
+        }
+
+        private Segment _siteSpot;   // the website's copy an online run was last watched on: no spot of the library
+
+        /// The replay plays on the website's copy of a spot: splits and names, but no spot to arm or go to.
+        private bool WatchSpotFromSite { get { return _siteSpot != null && ReferenceEquals(_watchSpot, _siteSpot); } }
+
+        private string WatchOnlineNow(long id, string runner, Attempt a, Segment spot, Segment site)
+        {
+            Segment on = OnlineRunFile.SpotOf(a, spot, site);
+            if (on != null && !ReferenceEquals(on, spot))
+            {
+                _siteSpot = on;
+                Ctx.Log.LogInfo("Site run " + id + ": shown on the website's version of '" + on.Id + "' - " + (spot == null ? "the spot is not here" : "the one here is another version") + ".");
+            }
+            return WatchAttempt(a, SiteName(id, runner), on);
         }
 
         private Attempt _runAtFetch;

@@ -17,6 +17,38 @@ namespace ForestOverlay.Tests
             return AttemptFormat.Write(a);
         }
 
+        private static Trigger T(string text)
+        {
+            Trigger t;
+            Assert.True(TriggerParser.Parse(text, out t));
+            return t;
+        }
+
+        private static Segment Spot(string id, params string[] checkpoints)
+        {
+            var s = new Segment { Id = id, End = T("event end-game") };
+            foreach (string c in checkpoints) s.Checkpoints.Add(T(c));
+            return s;
+        }
+
+        [Fact]
+        public void AWebsiteRunIsShownOnTheVersionItWasMadeOn()
+        {
+            Segment mine = Spot("s-1", "event cave-enter"), site = Spot("s-1", "event cave-exit");
+            Assert.NotEqual(mine.RouteFingerprint(), site.RouteFingerprint());
+            var a = new Attempt { AnchorLabel = "s-1", Route = site.RouteFingerprint() };
+
+            Assert.Same(site, OnlineRunFile.SpotOf(a, mine, site));    // the same number of splits, other ones
+            Assert.Same(site, OnlineRunFile.SpotOf(a, null, site));    // not downloaded
+            a.Route = mine.RouteFingerprint();
+            Assert.Same(mine, OnlineRunFile.SpotOf(a, mine, site));    // the one here is the run's
+            Assert.Null(OnlineRunFile.SpotOf(a, null, site));          // the website's moved on since
+            a.Route = "";
+            Assert.Same(mine, OnlineRunFile.SpotOf(a, mine, site));    // an old run names no version
+            a.Route = "00000000";
+            Assert.Same(mine, OnlineRunFile.SpotOf(a, mine, null));    // nothing better known
+        }
+
         [Fact]
         public void AFetchedRunFileBecomesTheAttemptTheReplayPlays()
         {

@@ -439,7 +439,7 @@ namespace ForestOverlay.Modules
             }
             if (_fromTitle)
             {
-                _titleSpot = spot;
+                _titleSpot = WatchSpotFromSite ? null : spot;   // the website's copy is no spot to arm (T-2662)
                 _titleCave = _practice.CaveNow();
             }
             if (error != null)
