@@ -141,14 +141,14 @@ def gates(r):
 HOLD = ("WeaponRack", "ArmorMannequin", "SnackHolder", "DryingRackLite", "Garden")
 
 
-def fill(kind, at):
+def fill(kind, at, back=2.2, pitch=0):
     """One more thing on it, and another: BuildProbe.Use shows the next one in each holder."""
     def act(r, out):
         b, g = built(r), r.g
         up(kind, at)(r, out)
         if out["wrong"][kind]:
             return
-        g.run(b.ALL.probe("Stand", at[0], at[1] - 2.2, 0), "wait 1.2")
+        g.run(b.ALL.probe("Stand", at[0], at[1] - back, 0), *(side(r).tilt(pitch) if pitch else ()), "wait 1.2")
         for i in (1, 2):
             said = b.said(g.run(b.ALL.probe("Use", at[0], at[1], 5, r.folder / ("%s-use-%d.log" % (kind, i))), "wait 1.5")[0])
             print(kind, said)

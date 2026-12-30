@@ -71,6 +71,12 @@ def trying(what, act):
     return tried
 
 
+def clear(r):
+    """The slot's own gate stands in the first run's way, and on v0.24.528 every WATCH doubles its saved points until the
+    game stands still for seconds: away with it, in the game's memory alone (nothing is saved)."""
+    r.trying("the gate in the way", lambda: go(r, *["destroy " + h for h, _ in side(r).nearest(r, "WallDefensiveGateArchitect", 100000)] + ["wait 0.3"]))
+
+
 def film(r, sid, *acts, state=None, day=30, end=None, on_foot=False):
     """A run of its own spot with the acts one after the other; {"at": {name: {"t": seconds of the run}}}. `state`: the
     words of make_state, None for a spot with no start state; `end`: its end box's x; `on_foot`: he walks into it."""
@@ -78,6 +84,7 @@ def film(r, sid, *acts, state=None, day=30, end=None, on_foot=False):
     f = x.first(r)
     r.caption("Getting the next run ready ...", 5)
     y = x.calm(r)
+    clear(r)
     r.undo("set %s Instance.TimeOfDay %s" % (s.ATMOSPHERE, g.get(s.ATMOSPHERE, "Instance.TimeOfDay") or day))
     g.run("set %s Instance.TimeOfDay %s" % (s.ATMOSPHERE, day), "wait 0.3")
     if state is not None:
@@ -266,7 +273,7 @@ def bar(r):
         back_to(r, 0)
         key("2: INPUTS, the keys the runner pressed", "call ToggleShow 1", hold=5)
         back_to(r, 0)
-        key("3: ACTIONS, what happened when", "call ToggleShow 2", hold=3)
+        key("3: ACTIONS, what happened when. This short run has none: the bag shows them later", "call ToggleShow 2", hold=3)
         back_to(r, 0)
         key("RIGHT CLICK frees the cursor: then drag the bar to any moment", "call ToggleCursor", hold=1)
         for _ in range(4):      # as a drag moves it
@@ -322,26 +329,26 @@ def body(r):
             b.dress(r, out["clothes"])
     out = film(r, "e2e-show-body",
                say("What the runner holds: the axe, then a lighter"), mark("hands"), keys("press Fire1", "wait 1.4", "press Fire1", "wait 1.4", "press Lighter 5", "wait 3.5"),
-               say("What the runner looks like: mud, blood, armour, a bathrobe"), mark("mud"), keys(skin, "wait 2"),
+               say("What the runner looks like: mud, washed off, blood, armour, a bathrobe"), mark("mud"), keys(skin, "wait 2.5"),
+               mark("washed"), keys("call %s Stats.GotCleanReal" % ME, "wait 1.5"),      # blood does not show on mud
                mark("blood"), keys("call %s Stats.GotBloody" % ME, "wait 2"),
                mark("armour"), keys(*["call %s Stats.AddArmorVisible LizardSkin" % ME] * 3 + ["wait 2"]),
-               mark("robe"), trying("the bathrobe", b.robe), keys("wait 2"),
-               mark("washed"), keys("call %s Stats.GotCleanReal" % ME, "wait 2"),
+               mark("robe"), trying("the bathrobe", b.robe), keys("wait 3"),
                state={"hands": True})
     r.trying("his own clothes back on", lambda: stands_clean(r, out))
     go(r, *s.STASH)
 
     def outside(r):
-        r.caption("From outside: the mud, the blood, the armour, the bathrobe, each at its moment", 8)
+        r.caption("From outside: the mud, washed off, the blood, the armour, the bathrobe, each at its moment", 8)
         third(r, 1)
         round_him(r, 160)
-    replay(r, "e2e-show-body", (0.5, "The same axe, the same swings, the lighter and its light"), (at(out, "mud", -1.2), outside),
-           (at(out, "washed", 0.5), "Washed: all clean again"))
+    replay(r, "e2e-show-body", (0.5, "The same axe, the same swings, the lighter and its light"), (at(out, "mud", -1.2), outside))
 
 
 # --- the runner's pointer: in the bag, the book and the pause menu ---
 
 
+CRAFTED = 87             # the crafted axe: the mat makes none for somebody who has one
 ARROW = "static:TheForest.UI.VirtualCursor Instance._position"   # the arrow over the bag and the book, y from the bottom
 
 
@@ -444,7 +451,7 @@ def bag(r):
     out = film(r, "e2e-show-bag",
                say("The runner's bag: the arrow goes from thing to thing, each lights up and shows its card"), mark("bag"), m.bag_open, keys("wait 1"), trying("the cards in the bag", cards),
                say("A stick, a rock and a rope go on the mat, then the cog: a crafted axe"), mark("mat"), trying("an axe made", made), keys("wait 2"), m.bag_shut, keys("wait 1.2"),
-               state={"hands": True, "prepare": lambda r: m.packed(r) + [s.add(s.ROPE, 2), "wait 0.3"]})
+               state={"hands": True, "prepare": lambda r: m.packed(r) + [s.add(s.ROPE, 2), "call %s Inventory.RemoveItem %d 1 true false" % (ME, CRAFTED), "wait 0.3"]})
     r.trying("ACTIONS on", lambda: r.set("practicerun", "_replayActionsCfg.Value", "true"))
     r.trying("SPLITS on", lambda: r.set("practicerun", "_replaySplitsCfg.Value", "true"))
     replay(r, "e2e-show-bag", (at(out, "bag", -0.5), "The game's own bag with the RUNNER's things in it, not yours: their arrow, the thing it lights, its card"),
@@ -542,7 +549,7 @@ def menus(r):
 def hurt(r):
     r.undo("set static:BleedBehavior BloodAmount 0", "set %s Stats.FrostScript.coverage 0" % ME)
     out = film(r, "e2e-show-hurt",
-               say("Hurt: red on the screen, then frost"), mark("hurt"), keys("set static:BleedBehavior BloodAmount 1", "wait 3"),
+               say("Hurt: red on the screen, then frost"), mark("hurt"), keys(*["set static:BleedBehavior BloodAmount 1", "wait 0.1"] * 25 + ["wait 1.5"]),
                mark("frost"), keys("set %s Stats.FrostScript.coverage 0.7" % ME, "wait 2.5", "set %s Stats.FrostScript.coverage 0" % ME, "wait 0.5"),
                state={"hands": True})
     replay(r, "e2e-show-hurt", (at(out, "hurt", -0.3), "The red on the runner's screen"), (at(out, "frost", -0.3), "Then the frost"))
@@ -559,7 +566,7 @@ def prompts(r):
 
 def throws(r):
     h, s = r.shared("29_used_heard"), side(r)
-    out = film(r, "e2e-show-throws",
+    out = film(r, "e2e-show-throws", keys(*s.tilt(8)),       # a little down: what lands stays in the picture
                say("An arrow"), mark("arrow"), trying("the arrow", h.shoot), say("A spear"), mark("spear"), trying("the spear", h.spear),
                say("A molotov"), mark("molotov"), trying("the molotov", h.molotov), keys("wait 1"), say("A flare"), mark("flare"), trying("the flare", h.flare),
                say("A bomb"), mark("bomb"), trying("the bomb", h.bomb), mark("lands"), keys("wait 6"), state={"hands": True})
@@ -569,7 +576,7 @@ def throws(r):
         third(r, 3)
         speed(r, HALF)
         back_to(r, at(out, "lands", -1))
-    replay(r, "e2e-show-throws", (at(out, "arrow"), "Each flies and lands where it did in the run"), (at(out, "molotov"), "The molotov's fire, the flare's light"),
+    replay(r, "e2e-show-throws", (at(out, "arrow"), "Each flies and lands where it did in the run"), (at(out, "molotov"), "The molotov and the flare, each lit, then thrown"),
            (at(out, "bomb"), "The bomb goes off at the same moment"), (at(out, "lands", 4.8), blast))
 
 
@@ -645,6 +652,23 @@ def burning(r):
            (at(out, "enemy-lit"), "The flames go with the cannibal, and with its body when it falls"))
 
 
+def beside(r, kind, back, up, pitch):
+    """An act: twice, some seconds each, `back` metres east of the nearest one, his feet `up` above it, held there: the water
+    would lift him to its surface, where all is a blur."""
+    s, hold = side(r), "set player Rigidbody.isKinematic "
+    r.undo(hold + "false")
+
+    def act(r, out):
+        for _ in range(2):
+            found = s.nearest(r, kind, 200)
+            if not found:
+                r.stop("none is near")
+            x, y, z = found[0][1]
+            go(r, hold + "true", *s.go_to((x + back, y + up, z), 270, pitch), "wait 3.5")
+        go(r, hold + "false")
+    return act
+
+
 def animals(r):
     s, w = side(r), r.shared("39_water_birds_rides")
 
@@ -659,7 +683,8 @@ def animals(r):
         go(r, "call %s animalHealth.Hit 500" % h, "wait 4")
     out = film(r, "e2e-show-animals", say("An animal, hunted"), trying("an animal", game),
                say("Birds"), mark("birds"), w.at_place(WOOD, "birds", looks=1, gap=6, pitch=-10),
-               say("Geese at the lake"), mark("geese"), w.at_place(w.GEESE, "geese", looks=1, gap=7, pitch=0), state={"hands": True})
+               say("Geese at the lake"), mark("geese"), w.at_place(w.GEESE, "geese", looks=1, gap=1, pitch=0),
+               trying("the geese", beside(r, "newGooseAi", 5, -0.7, 8)), state={"hands": True})
     replay(r, "e2e-show-animals", (at(out, "animal", -1), "The animal in its moves, killed at its moment"), (at(out, "birds"), "The birds of the run, not yours: your own are hidden"),
            (at(out, "geese"), "The geese where they swam"))
 
@@ -667,8 +692,8 @@ def animals(r):
 def water(r):
     s, w = side(r), r.shared("39_water_birds_rides")
     pond = (w.POND[0], w.POND[1] + 1.5, w.POND[2])
-    out = film(r, "e2e-show-water", say("Fish in the pond"), mark("pond"), w.at_place(pond, "pond", looks=1, gap=6, pitch=40),
-               say("Sharks"), mark("sharks"), w.at_place(w.SHARK, "sea", looks=1, gap=8, pitch=5),
+    out = film(r, "e2e-show-water", say("Fish in the pond"), mark("pond"), w.at_place(pond, "pond", looks=1, gap=1, pitch=40), trying("the fish", beside(r, "Fish", 3, 0.4, 35)),
+               say("Sharks"), mark("sharks"), w.at_place(w.SHARK, "sea", looks=1, gap=2, pitch=5), trying("the sharks", beside(r, "Fish", 5, -1.5, 0)),
                say("Under water"), mark("under"), keys(*DEEP, "wait 3"), state={"hands": True})
     replay(r, "e2e-show-water", (at(out, "pond"), "The same fish"), (at(out, "sharks"), "The sharks, where they swam"), (at(out, "under"), "The look under water, and the air left"))
 
@@ -691,7 +716,7 @@ def building(r):
 def filling(r):
     b, u = built(r), r.shared("36_building_run")
     b.clean(r)
-    out = film(r, "e2e-show-filling", say("A weapon rack, filled piece by piece"), u.fill("WeaponRack", WEST), say("A drying rack"), u.fill("DryingRackLite", EAST), state={"hands": True})
+    out = film(r, "e2e-show-filling", say("A weapon rack, filled piece by piece"), u.fill("WeaponRack", WEST, 3, 20), say("A drying rack"), u.fill("DryingRackLite", EAST, 3, 20), state={"hands": True})
     replay(r, "e2e-show-filling", (1, "Each thing hangs there from its moment on, with the game's own icons"))
 
 
@@ -704,17 +729,17 @@ def breaking(r):
         b.must(r, "Fire", *fire)
         b.light(r, *fire)
         b.must(r, "TrapDeadfall", *trap, back=8)
-        b.must(r, "LogCabin", *cabin, back=12, reach=9)
+        b.must(r, "LeafShelter", *cabin, back=8)      # a log cabin can't be aimed: it stays a blueprint
         f = lib(r).first(r)
         return ["tp %.2f %.2f %.2f 270" % (f.X, f.Y + 0.2, f.Z), "wait 1"]
     out = film(r, "e2e-show-breaking",
                say("A burning fire, broken"), keys(*b.look_at(*fire)), mark("fire"), lambda r, out: b.smash(r, *fire), keys("wait 4"),
-               say("A deadfall trap, sprung"), keys(*b.look_at(*trap)), mark("trap"), lambda r, out: b.call(r, "trapTrigger", *trap, "SprungTrap", within=9), keys("wait 3"),
-               say("A log cabin, torn down"), keys(*b.look_at(*cabin, back=14)), mark("cabin"), lambda r, out: b.smash(r, *cabin, within=9), keys("wait 6"),
+               say("A deadfall trap, sprung"), keys(*b.look_at(*trap, back=4)), mark("trap"), lambda r, out: b.call(r, "trapTrigger", *trap, "SprungTrap", within=9), keys("wait 3"),
+               say("A leaf shelter, torn down"), keys(*b.look_at(*cabin, back=7), "wait 1"), mark("cabin"), lambda r, out: b.smash(r, *cabin, within=9), keys("wait 6"),
                state={"hands": True, "prepare": ready})
 
     def slow(r):
-        r.caption("Once more, slowly: every log is its own", 6)
+        r.caption("Once more, slowly: every piece is its own", 6)
         back_to(r, at(out, "cabin"))
         speed(r, QUARTER)
         r.rest(8)
