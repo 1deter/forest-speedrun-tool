@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-361 prefixes from 1969 log calls.
+361 prefixes from 1972 log calls.
 
 ## `ActionRecorder`
 
@@ -2510,14 +2510,17 @@ Written by BagStage.cs, PromptWatch.cs, UiStage.cs, UiWatch.cs, PracticeRunModul
 
 ## `Replay dial`
 
-Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen, which the replay bar ends before (T-1609), or why that was not measured.
-Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen or why that was not measured; whether it moves up while the replay bar shows (T-2652), in which object, or why it stays and the bar ends before it (T-1609).
+Written by DialReader.cs, DialShow.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
 - info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
+- info `Replay dial: moves up while the replay bar shows, in '<common.name>'.`
 - warning `Replay dial: not found, left as they are:<missing>.`
 - info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
-- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
+- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height>.`
+- info `Replay dial: stays in its place (<why>) - the replay bar ends before it.`
+- warning `Replay dial: not moved, <..>: <e.Message>`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
 ## `Replay far views`

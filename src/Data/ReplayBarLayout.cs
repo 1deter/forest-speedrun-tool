@@ -120,6 +120,18 @@ namespace ForestOverlay.Data
             return l >= screenW * 0.5f && t >= screenH * 0.5f && r <= screenW + 1f && b <= screenH + 1f && r - l <= screenW / 3f;
         }
 
+        /// How many pixels the game's dial goes up (T-2652) for its lower edge, `ownBottom`
+        /// from the screen's top when not moved, to stand clear of the lowest `clear` pixels
+        /// of a screen `screenH` high. 0 when it is clear already or nothing is to be cleared;
+        /// never more than a third of the screen (a `clear` that large is no bar).
+        public static float DialLift(float ownBottom, float screenH, float clear)
+        {
+            if (!(clear > 0f) || !(screenH > 0f)) return 0f;
+            float px = ownBottom - (screenH - clear);
+            if (!(px > 0f)) return 0f;
+            return (float)Math.Ceiling(Math.Min(px, screenH / 3f));
+        }
+
         /// Where a row of the bar ends (T-1609): `right`, or `gap` before the dial's left edge
         /// when the row's band (top to bottom, y down) is level with the dial. Never less than
         /// half the row: a dial that far left is no dial.

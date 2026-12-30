@@ -117,6 +117,7 @@ namespace ForestOverlay.Game
                 _boxW = Screen.width;
                 _boxH = Screen.height;
                 _boxWhy = 0;
+                _boxLift = _liftPx;   // what is measured stands this much above its own place
                 try { _boxOk = Measure(out _box); }
                 catch (Exception) { _boxOk = false; _boxWhy = 3; }
                 if (!_boxOk && ReplayBarLayout.DialLineDue(_boxWhy, _boxWhyLogged, _boxWhy == 4, now - _boxSizeAt))
@@ -129,7 +130,7 @@ namespace ForestOverlay.Game
                 {
                     _boxLogged = true;
                     _log.LogInfo("Replay dial: on the screen at " + _box.xMin.ToString("0") + ", " + _box.yMin.ToString("0") + " to " + _box.xMax.ToString("0") + ", " + _box.yMax.ToString("0") +
-                                 " of " + Screen.width + " x " + Screen.height + " - the replay bar ends before it.");
+                                 " of " + Screen.width + " x " + Screen.height + ".");
                 }
             }
             box = _box;
@@ -173,6 +174,95 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        // --- the dial up out of the replay bar's way (T-2652) ----------------------------------
+        //
+        // The author (2026-12-30): the timeline fills the width again and the dial moves up
+        // while the bar shows. What is moved is the one object all the rings hang in (found
+        // by walking up from them, no name needed): the run's copies hang beside the game's
+        // own, so they go with it. Only its place along its own up is touched, set again
+        // every frame (Data/Lifted: the game's own placing wins and becomes the place to go
+        // back to), and put back when the bar goes, the replay ends or this is cleared. Not
+        // moved when that object also holds the dial's camera or the bottom-left lines: then
+        // the replay bar ends before the dial as before (T-1609).
+
+        private readonly Lifted _lifted = new Lifted();
+        private Transform _stand;
+        private UnityEngine.Object _standOf;
+        private bool _standOk, _standLogged;
+        private float _liftPx, _boxLift;
+
+        /// Each frame of a replay: the dial stands clear of the lowest `clearPx` pixels of the
+        /// screen (0: in its own place). False when it cannot be moved or measured - nothing
+        /// is touched then.
+        public bool Lift(float clearPx)
+        {
+            Rect box;
+            if (!Box(out box)) { Unlift(); return false; }
+            UnityEngine.Object hud = _hud != null ? _hud : DialParts.Hud();
+            Camera cam = hud == null ? null : _camera != null ? _camera : DialParts.Piece(hud, StatDial.Shown) as Camera;
+            if (cam == null || !Stand(hud, cam)) { Unlift(); return false; }
+            float ownBottom = box.yMax + _boxLift;   // where its lower edge is when not moved
+            float px = ReplayBarLayout.DialLift(ownBottom, Screen.height, clearPx);
+            if (px <= 0f && !_lifted.On) return true;
+            Vector3 up = cam.ScreenToWorldPoint(new Vector3(0f, px, 1f)) - cam.ScreenToWorldPoint(new Vector3(0f, 0f, 1f));
+            Transform parent = _stand.parent;
+            float by = parent != null ? parent.InverseTransformVector(up).y : up.y;
+            Vector3 p = _stand.localPosition;
+            p.y = px > 0f ? _lifted.At(p.y, by) : _lifted.Back(p.y);
+            _stand.localPosition = p;
+            _liftPx = px > 0f ? px : 0f;
+            return true;
+        }
+
+        /// The dial back in its own place, exactly. Safe at any time.
+        public void Unlift()
+        {
+            if (_lifted.On && _stand != null)
+            {
+                Vector3 p = _stand.localPosition;
+                p.y = _lifted.Back(p.y);
+                _stand.localPosition = p;
+            }
+            _lifted.Forget();
+            _liftPx = 0f;
+        }
+
+        // The object the dial's rings all hang in, looked for once per HUD.
+        private bool Stand(UnityEngine.Object hud, Camera cam)
+        {
+            if (ReferenceEquals(hud, _standOf) && (!_standOk || _stand != null)) return _standOk;
+            _lifted.Forget();
+            _liftPx = 0f;
+            _standOf = hud;
+            _stand = null;
+            _standOk = false;
+            string why = null;
+            Transform common = null;
+            for (int i = 0; i < Body.Length; i++)
+            {
+                Component c = DialParts.Piece(hud, Body[i]) as Component;
+                if (c == null) continue;
+                Transform t = c.transform.parent;
+                if (common == null) { common = t; continue; }
+                while (common != null && !t.IsChildOf(common)) common = common.parent;
+                if (common == null) break;
+            }
+            Component lines = DialParts.Field(hud, DialParts.Lines) as Component;
+            Component root = hud as Component;
+            if (common == null) why = "its rings hang in no one object";
+            else if (cam.transform.IsChildOf(common)) why = "its camera hangs in the same object";
+            else if (lines != null && lines.transform.IsChildOf(common)) why = "the bottom-left lines hang in the same object";
+            else if (root != null && root.transform.IsChildOf(common)) why = "the whole HUD hangs in the same object";
+            if (why == null) { _stand = common; _standOk = true; }
+            if (!_standLogged)
+            {
+                _standLogged = true;
+                if (_standOk) _log.LogInfo("Replay dial: moves up while the replay bar shows, in '" + common.name + "'.");
+                else _log.LogInfo("Replay dial: stays in its place (" + why + ") - the replay bar ends before it.");
+            }
+            return _standOk;
+        }
+
         // A ring of the dial: the run's copy while one stands in for it, else the game's own.
         private Component Ring(UnityEngine.Object hud, int piece)
         {
@@ -190,6 +280,7 @@ namespace ForestOverlay.Game
 
         private void Drop()
         {
+            Unlift();
             Hide(false);
             for (int i = 0; i < _parts.Count; i++)
             {
