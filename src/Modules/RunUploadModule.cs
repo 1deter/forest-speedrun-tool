@@ -493,6 +493,7 @@ namespace ForestOverlay.Modules
                 SafeFile.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
                                   b.Write(), new UTF8Encoding(false));
                 foreach (string old in older) TryDelete(old);   // once the new one is whole
+                DropOwed(Safe(segment.Id));   // an older edit's too: its route is not the spot's any more
                 _nextTry = 0f;
                 Ctx.Log.LogInfo("Upload: the changes to '" + segment.Id + "' queued for the website.");
                 return true;
@@ -624,7 +625,7 @@ namespace ForestOverlay.Modules
         }
 
         // --- a spot's start state, sent when nobody plays (T-2651) ------------------------
-        // A start state is megabytes of text: adding it to a bundle, and that bundle's own send, cost a frame
+        // A start state is some hundred KB of text: adding it to a bundle, and that bundle's own send, cost a frame
         // of 35 to 39 ms each on the main thread, some 25 s after a finish, with the runner playing on. No
         // worker thread: decisions.md *Saved runs are packed* (T-0612). So they wait for a pause, a window of
         // ours, a load or the title screen, and never fall into an official attempt. Owed ones are not kept
@@ -795,7 +796,7 @@ namespace ForestOverlay.Modules
             {
                 RunPack head = RunPack.Unpacking(parts.PackedHead, RunPack.MaxText);
                 IEnumerator steps = InSteps(head);
-                while (steps.MoveNext() && !(isLong && (_deleting || _deleteBusy))) yield return null;
+                while (steps.MoveNext() && !(isLong && Stops)) yield return null;
                 if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }   // the pause ended meanwhile: again in the next one
                 if (head.Error != null) { Refuse(path, head.Error); _busy = false; yield break; }
                 At("the header");
@@ -859,7 +860,7 @@ namespace ForestOverlay.Modules
                 if (work != null)
                 {
                     IEnumerator steps = InSteps(work);
-                    while (steps.MoveNext() && !(isLong && (_deleting || _deleteBusy))) yield return null;
+                    while (steps.MoveNext() && !(isLong && Stops)) yield return null;
                 }
                 if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }
                 if (parts != null && work != null) parts.PackedHead = work.Result;
