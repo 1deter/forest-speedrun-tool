@@ -127,7 +127,7 @@ class World(D.YesMan):
                 return flag([c for c in self.said if "Cheats NoEnemies " in c][-1:] == ["set static:Cheats NoEnemies true"])
             if cmd.endswith("WeaponRackSlot._storedItemId"):
                 sets = [c.split()[-1] for c in self.said if "WeaponRackSlot._currentAddItem" in c]
-                return flag(sets[-1] if sets and self.hangs else -1)
+                return flag(int(sets[-1]) - 1000 if sets and self.hangs and int(sets[-1]) >= 1000 else -1)     # it takes a place in the list, never an id
             if what.endswith("_wornClothingItems"):
                 return ["x = List  (T)", "  [0] 5"]
             if what.endswith("CurrentView"):
@@ -157,6 +157,8 @@ class World(D.YesMan):
                 return flag("Page" + cmd.split()[1])
             if what.endswith(("Screen width", "Screen height", " width", " height")) or cmd.endswith(("Screen width", "Screen height")):
                 return flag(1000)
+        elif "ItemDatabase ItemIndexById" in cmd:
+            return ["returned %d" % (1000 + int(cmd.split()[-1]))]
         elif "WorldToScreenPoint" in cmd:
             self.under = cmd.split('"')[1].split(".")[0]      # what the arrow will lie on
             return ["returned (500.0, 400.0, 1.0)"]

@@ -141,8 +141,9 @@ def gates(r):
 HOLD = ("WeaponRack", "ArmorMannequin", "SnackHolder", "DryingRackLite", "Garden")
 
 
-# What the testers carried as these holders took things (pc-2026-12-23j-tester2/s15b.py): a bow, a spear, meat, seeds, bone armour, medicine.
-CARRIED = (79, 56, 123, 103, 205, 207, 230, 204, 44, 114)
+# What the testers carried as these holders took things (pc-2026-12-23j-tester2/s15b.py): a bow, a spear, meat, seeds, bone armour, medicine;
+# and the crafted axe: the first two are what the weapon rack is asked for.
+CARRIED = (79, 87, 56, 123, 103, 205, 207, 230, 204, 44, 114)
 RACK_SLOTS = {"ArmorMannequin": 5, "SnackHolder": 10}
 
 
@@ -169,7 +170,8 @@ def tries(r, kind, at, item):
     key = ("wait 0.15", "press Craft 3", "wait 0.8")
     if kind == "WeaponRack":
         slots = sorted(b.of(r, "WeaponRackSlot", *at), key=lambda f: f[1][0])
-        for ask in ("set %%s WeaponRackSlot._currentAddItem %d" % item, "press Rotate 3"):     # the one wanted, else what the rack offers next
+        place = b.place(r, item)
+        for ask in ("set %%s WeaponRackSlot._currentAddItem %s" % place, "press Rotate 3")[0 if place is not None else 1:]:     # the one wanted, else what the rack offers next
             for h, p in slots:
                 for off in (-0.9, 0.9):
                     yield stand(p, off) + (ask.replace("%s", h),) + key
@@ -182,6 +184,10 @@ def tries(r, kind, at, item):
         for _, p in b.of(r, "DryingRack" if kind == "DryingRackLite" else "Garden", *at)[:1]:
             for off in (-1.4, 1.4, -0.4, 0.4, -2.2, 2.2):
                 yield stand(p, off) + (('axis "Mouse Y" -1 0.13', "wait 0.6") if kind == "Garden" else ()) + key
+        call = b.hung_by_call(r, at, CARRIED.index(item)) if kind == "DryingRackLite" else None
+        if call:     # its key hung nothing for tester-2 in three tries (2026-12-30)
+            r.rack_by_call = True
+            yield (call, "wait 0.8")
 
 
 def fill(kind, at, back=2.2, pitch=0):
@@ -212,6 +218,8 @@ def racks(r):
     b.clean(r)
     out = s.film(r, RACKS, [(1.5 if i == 0 else 0, fill(k, at), None) for i, (k, at) in enumerate(zip(HOLD, PLOTS))] + [(0, ("wait 0.5",), "end")], state={"hands": True})
     mark = s.show(r, RACKS)
+    if getattr(r, "rack_by_call", False):
+        r.by_hand("the drying rack: its key hung nothing for this script, the game's own call hung the food; hang a piece of meat on one by its key in a run, WATCH")
     for kind in HOLD:
         if out["wrong"].get(kind):
             r.by_hand("%s could not be put up here (%s): fill one in a run by hand, WATCH: each thing at its moment" % (kind, out["wrong"][kind]))

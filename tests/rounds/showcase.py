@@ -736,9 +736,12 @@ def hang(at, items, most=2):
     then a close look from the side they were hung from. BuildProbe.Use can't fill this rack: a hung thing is a copy the game makes."""
     def act(r, out):
         b, s, hung, front = built(r), side(r), 0, -1
+        places = [b.place(r, i) for i in items]
+        if None in places:
+            r.stop("the game does not say where the things to hang stand in its item list")
         for h, p in b.of(r, "WeaponRackSlot", *at)[:6]:
             for way in (front, -front):
-                said = r.g.run(b.ALL.probe("Stand", p[0], p[2] + 0.9 * way, 0 if way < 0 else 180), "wait 0.4", "set %s WeaponRackSlot._currentAddItem %d" % (h, items[hung]),
+                said = r.g.run(b.ALL.probe("Stand", p[0], p[2] + 0.9 * way, 0 if way < 0 else 180), "wait 0.4", "set %s WeaponRackSlot._currentAddItem %d" % (h, places[hung]),
                                "wait 0.15", "press Craft", "wait 0.7", "get %s WeaponRackSlot._storedItemId" % h, errors_ok=True)[-1]
                 if s.value(said) == str(items[hung]):
                     hung, front = hung + 1, way
@@ -763,7 +766,14 @@ def dry(at):
             if len(b.of(r, "Cook", *at)) > before:
                 out["at"]["food"] = out["at"]["dry"]
                 return go(r, *side(r).tilt(15), "wait 3")
-        r.stop("nothing hangs on it")
+        call = b.hung_by_call(r, at)       # its key hung nothing for tester-2 (2026-12-30): the game's own method then
+        if call:
+            print("the drying rack: its key hung nothing, the game's own call does it")
+            go(r, call, "wait 0.8")
+        if not call or len(b.of(r, "Cook", *at)) <= before:
+            r.stop("nothing hangs on it")
+        out["at"]["food"] = out["at"]["dry"]
+        go(r, *side(r).tilt(15), "wait 3")
     return act
 
 
@@ -774,9 +784,9 @@ def filling(r):
     b, u, s = built(r), r.shared("36_building_run"), side(r)
     bow = r.shared("29_used_heard").BOW
     b.clean(r)
-    out = film(r, "e2e-show-filling", say("A weapon rack is built, a bow and an axe are hung on it"), u.up("WeaponRack", WEST), mark("rack"), trying("the weapon rack", hang(WEST, (bow, s.AXE))),
+    out = film(r, "e2e-show-filling", say("A weapon rack is built, a bow and an axe are hung on it"), u.up("WeaponRack", WEST), mark("rack"), trying("the weapon rack", hang(WEST, (bow, b.CRAFTED_AXE))),
                say("A drying rack, and food on it"), u.up("DryingRackLite", EAST), mark("dry"), trying("the drying rack", dry(EAST)),
-               state={"hands": True, "prepare": lambda r: [s.add(bow), s.add(s.AXE)] + [s.add(i, 3) for i in FOOD] + ["wait 0.5"]})
+               state={"hands": True, "prepare": lambda r: [s.add(bow), s.add(b.CRAFTED_AXE)] + [s.add(i, 3) for i in FOOD] + ["wait 0.5"]})
     replay(r, "e2e-show-filling", (1, "The ground is empty, then the rack comes up"), (at(out, "hung"), "What was hung hangs there from its moment on"),
            (at(out, "food"), "The drying rack fills as it did in the run, with the game's own icons"))
 

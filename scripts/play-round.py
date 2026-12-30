@@ -473,6 +473,9 @@ def deploy(files):
     print(r.stdout + r.stderr, flush=True)
     if r.returncode != 0:
         raise e2e.Abort("the deploy failed: " + short((r.stderr or r.stdout).strip()[-300:], 300))
+    for p in (e2e.GAME_ROOT / "BepInEx" / "plugins").glob("ForestOverlay*.dll.pending"):     # a download that waits would go over this build at the start
+        print("an update that waited to be installed is deleted: %s" % p.name, flush=True)
+        p.unlink()
 
 
 def right_build(g, log, files):

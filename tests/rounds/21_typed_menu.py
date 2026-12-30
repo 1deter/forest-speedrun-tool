@@ -239,9 +239,10 @@ def hidden(r):
 # --- hud, rebind (T-2196.md) -----------------------------------------------------------------------------
 
 
-def hud(r):
+def hud(r, begin=ready):
+    """`begin`: another way into the save, for the run file alone (round 58)."""
     l = line(r)
-    ready(r)
+    begin(r)
     rows = lambda: {t.lower(): i for t, i in l.listed(r, "hud ")}
     first = rows()
     for name in ("timer", "inputs", "finish screen", "speed"):
@@ -258,10 +259,10 @@ def hud(r):
     r.read("`hud run timer` with the timer on", "HUD NOT CHANGED, it is shown in the timer", l.do(r, "hud run timer on"), lambda v: "shown in the timer" in v)
 
 
-def restart(r):
+def restart(r, begin=ready):
     """T-2196.md 7: keys and the HUD over a restart."""
     l = line(r)
-    ready(r)
+    begin(r)
     was = {t: i for t, i in l.listed(r, "hud ")}
     to = "off" if was.get("Speed") == "ON" else "on"
     l.do(r, "hud speed " + to)

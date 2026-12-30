@@ -3846,6 +3846,9 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   pc-2026-12-23e-tester2 on claude/project-thread-hea888); `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
   gets `Cook` objects by IL (the rest live 2026-12-23,
   tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
+  `_currentAddItem` of `WeaponRackSlot` and of `MultiThrowerItemHolder` is the item's place in
+  the item list (`ItemDatabase.ItemIndexById`), not its id; the plane axe (80) hung on no
+  weapon rack, the crafted axe (87) did (live 2026-12-30, pc-2026-12-30-tester-2-n531).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),

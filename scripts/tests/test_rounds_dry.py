@@ -7,6 +7,7 @@ overlay member a round names stands in the source (a wrong name costs a tester a
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import re
 import sys
@@ -225,7 +226,7 @@ class Site:
 
 
 class Dry(unittest.TestCase):
-    def play(self, number, mute=False, game=None):
+    def play(self, number, mute=False, game=None, only=lambda sid: True):
         """Every step of the round; the errors it ended in, the commands it sent, its lines."""
         now = [1000.0]
 
@@ -234,7 +235,7 @@ class Dry(unittest.TestCase):
         clock = types.SimpleNamespace(sleep=tick, time=lambda: (tick(0.05), now[0])[1], strftime=lambda *a: "x")
         errors, said, lines = [], [], []
         mod = P.find_round(number)
-        for sid, what, tasks, fn, alone in mod.STEPS:
+        for sid, what, tasks, fn, alone in [s for s in mod.STEPS if only(s[0])]:
             with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()):
                 root = Path(root)
                 config = root / "config" / "ForestOverlay"
@@ -245,11 +246,14 @@ class Dry(unittest.TestCase):
                 (config / "paint" / "e2e-r11-a.txt").write_text("x")
                 (root / "bridge").mkdir()
                 (root / "shots").mkdir()
+                (root / "BepInEx" / "plugins").mkdir(parents=True)
+                for name in ("ForestOverlay.dll", "ForestOverlay.Practice.dll"):
+                    (root / "BepInEx" / "plugins" / name).write_bytes(b"MZ")
                 log = root / "LogOutput.log"
                 log.write_text("log")
                 cfg = root / "config" / "x.cfg"
                 cfg.write_text("[HUD]\nShowRunTimer = true\n[General]\nFreshSlate = 1\n")
-                places = {"CONFIG": config, "BRIDGE": root / "bridge", "LOG": log, "CFG": cfg, "check_save_read": lambda *a: None, "slot_dirs": lambda: [root]}
+                places = {"GAME_ROOT": root, "CONFIG": config, "BRIDGE": root / "bridge", "LOG": log, "CFG": cfg, "check_save_read": lambda *a: None, "slot_dirs": lambda: [root]}
                 g = game(root) if game else YesMan(root, mute)
                 gamelog = mock.MagicMock()
                 gamelog.since.return_value = "Profile: Race, 40 patched methods\nProfile: Practice, 90 patched methods\n"
@@ -299,7 +303,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 55, 96, 97, 98, 99]:
+        for number in [*range(7, 43), *range(44, 51), 52, 54, 55, 58, 96, 97, 98, 99]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -309,11 +313,60 @@ class Dry(unittest.TestCase):
                 firsts = {m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]\.(\w+)", c)}
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
+    def test_the_run_file_alone_is_asked_for_nothing_it_lacks(self):
+        """A step played without the practice file: no bridge command and no module of that file. Rounds 1 to 6 need more of a game than this one has."""
+        src = E.ROOT / "src" / "Modules"
+        mine = re.search(r"string\[\] Mine =\s*\{(.*?)\};", (src / "PracticeBridgeModule.cs").read_text(encoding="utf-8-sig"), re.S).group(1)
+        words = set(re.findall(r'"(\w+)"', mine))
+        files = re.findall(r"src/Modules/([\w*]+\.cs)", (E.ROOT / "practice" / "Sources.props").read_text(encoding="utf-8-sig"))
+        ids = {i for f in files for p in src.glob(f) for i in re.findall(r'override string Id [^"\n]*"(\w+)"|string TabId = "(\w+)"', p.read_text(encoding="utf-8-sig")) for i in i if i}
+        self.assertTrue({"tp", "spots", "restart"} <= words and {"deathtools", "practicerun"} <= ids, (words, ids))
+        for number in [n for n in range(7, 100) if list(P.ROUNDS.glob("%02d_*.py" % n))]:
+            mod = P.find_round(number)
+            if mod.FILES != "run":
+                continue
+            with self.subTest(number):
+                _, said, _ = self.play(number, only=lambda sid: sid not in getattr(mod, "PRACTICE", ()))
+                self.assertEqual(sorted({c for c in said if c.split(" ")[0] in words}), [], "commands of the practice file")
+                self.assertEqual(sorted({m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]", c)} & ids), [], "modules of the practice file")
+
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54, 55, 96, 97, 98, 99]:
+        for number in [*range(7, 43), *range(44, 51), 54, 55, 58, 96, 97, 98, 99]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
+
+    def test_the_stand_in_for_the_releases(self):
+        """Round 42's server: the release as ReleaseJson reads it, the hash list, a line that breaks, a file not there yet."""
+        import hashlib
+        import http.client
+        import urllib.request
+        import urllib.error
+        m = P.find_round(42)
+        data = {m.RUN: b"MZ" + bytes(3000), m.PACK: b"MZ pack"}
+        s = m.Releases(data)
+        try:
+            get = lambda path: urllib.request.build_opener(urllib.request.ProxyHandler({})).open(s.base + path, timeout=10).read()
+            s.offer("0.99.1", "- New: x\n", seconds=0.2)
+            one = json.loads(get("/releases/latest").decode())
+            self.assertEqual((one["tag_name"], [a["name"] for a in one["assets"]]), ("v0.99.1", [m.RUN, m.PACK, m.SUMS]))
+            for a in one["assets"][:2]:
+                self.assertEqual(get(a["browser_download_url"][len(s.base):]), data[a["name"]])
+            sums = dict(line.split("  ")[::-1] for line in get("/releases/download/v0.99.1/" + m.SUMS).decode().splitlines())
+            self.assertEqual(sums, {n: hashlib.sha256(d).hexdigest() for n, d in data.items()})
+            for seconds in (0.0, 0.2):
+                s.offer("0.99.1", "", cut=True, seconds=seconds)
+                with self.assertRaises(http.client.IncompleteRead) as broken:
+                    get("/releases/download/v0.99.1/" + m.RUN)
+                self.assertGreater(len(broken.exception.partial), 1000)
+            s.offer("0.99.1", "", missing=True)
+            with self.assertRaises(urllib.error.HTTPError):
+                get("/releases/download/v0.99.1/" + m.RUN)
+            s.offer("0.99.1", "", dll=False)
+            self.assertEqual([a["name"] for a in json.loads(get("/releases?per_page=1").decode())[0]["assets"]], [m.SUMS])
+        finally:
+            s.server.shutdown()
+            s.server.server_close()
 
     def test_the_long_runs_own_numbers(self):
         """Round 7: a finish's log lines, the site's hitches and Spikes as they are really written."""
