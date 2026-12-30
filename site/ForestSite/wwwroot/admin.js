@@ -594,7 +594,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
         : el("div", { class: "cols" },
           el("div", null, el("div", { class: "sub" }, "Before"), el("strong", null, x.srcName), el("pre", null, x.srcRules)),
           el("div", null, el("div", { class: "sub" }, "Now"), el("strong", null, x.changed.name), el("pre", null, x.changed.rules))),
-      el("p", { class: "sub" }, "Accept takes the name and rules; the settings here stay as they are."),
+      el("p", { class: "sub" }, "Accept takes the name and rules; a setting changed here stays."),
       a.box);
   }
 
