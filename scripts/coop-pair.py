@@ -69,7 +69,7 @@ class Side:
             raise Stopped("%s does not read its bridge (in.txt still lies there)" % self.name)
         start = os.path.getsize(out) if os.path.exists(out) else 0
         with open(there + ".tmp", "w", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(commands + ("echo " + mark,)) + "\n")
+            f.write("\n".join(("echo from" + mark,) + commands + ("echo to" + mark,)) + "\n")
         os.replace(there + ".tmp", there)
         end = self.clock() + timeout
         while self.clock() < end:
@@ -80,8 +80,8 @@ class Side:
                 size = os.path.getsize(out)
                 f.seek(start if size >= start else 0)   # smaller: rolled over to out.old.txt
                 text = f.read().decode("utf-8", "replace")
-            if mark in text:
-                return replies(text)
+            if "to" + mark in text:   # what comes before our own first mark is a late answer to an earlier call
+                return replies(text.split("from" + mark)[-1])
         try:
             os.remove(there)   # never read later, by another start of the game
         except OSError:
@@ -147,11 +147,15 @@ def until(what, seconds, test, sleep=time.sleep, clock=time.time):
     """test()'s first true answer; Stopped with the step's name when it does not come."""
     end = clock() + seconds
     while True:
-        got = test()
+        silent = ""
+        try:
+            got = test()
+        except Stopped as e:   # a load can hold the game up; the step's own time decides
+            got, silent = None, " (%s)" % e
         if got:
             return got
         if clock() >= end:
-            raise Stopped("%s: not in %d s" % (what, seconds))
+            raise Stopped("%s: not in %d s%s" % (what, seconds, silent))
         sleep(2)
 
 
@@ -188,7 +192,7 @@ def unity_lines(root):
         with open(path, "rb") as f:
             before = f.read()
     with open(path, "wb") as f:
-        f.write(with_unity_lines((before or b"").decode("utf-8")).encode("utf-8"))
+        f.write(with_unity_lines((before or b"").decode("latin-1")).encode("latin-1"))   # any bytes come back as they were
     try:
         yield
     finally:
@@ -242,15 +246,16 @@ def begin(side, say):
 def pair(h, j, difficulty, launch, say):
     number = host(h, difficulty, launch, say)
     start(j, ["+connect_lobby", number], launch, say, answers)   # it may leave the title by itself
-    until("the second game enters the lobby (Steam, one account twice)", 60,
+    until("the second game enters the lobby (Steam refuses, or it still starts: see its picture)", 120,
           lambda: j.get("static:CoopLobby", "IsInLobby") == "True", j.sleep, j.clock)
     say("join: in the lobby; members by host %s, by join %s" % (h.get("static:CoopLobby", "Instance.MemberCount"),
                                                                j.get("static:CoopLobby", "Instance.MemberCount")))
     begin(h, say)
     until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
-    until("the second game connects to the host", 120, lambda: j.get("static:BoltNetwork", "isClient") == "True", j.sleep, j.clock)
-    say("join: connected")
-    until("the second game's world", 180, lambda: world(j), j.sleep, j.clock)
+    # isClient may be true before the host has let it in (not known), so it is a step of its own and no proof
+    until("the second game starts its side of the network", 120, lambda: j.get("static:BoltNetwork", "isClient") == "True", j.sleep, j.clock)
+    say("join: its side of the network is on (whether the host let it in shows in the next step)")
+    until("the second game is let in and its world loads", 180, lambda: world(j), j.sleep, j.clock)
     until("each sees the other player", 60, lambda: all(s.read()["other players"] == "1" for s in (h, j)), h.sleep, h.clock)
 
 

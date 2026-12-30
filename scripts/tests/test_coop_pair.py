@@ -38,13 +38,14 @@ class Fake:
     def value(self, target, path):
         w = self.world
         if path == "Transform.position":
-            return "(1.0, 2.0, 3.0)" if self.world_in(self.value("", "isRunning") == "True") else None
+            return "(1.0, 2.0, 3.0)" if self.world["old_player"] or self.world_in(self.value("", "isRunning") == "True") else None
         joined = self.joiner and w["lets_in"]
         connected = joined and w["started"] and w["connects"]
+        client = joined and w["started"] and w["starts_client"]
         lobby = joined or self.lobby
         return {"CoopSteamNGUI._currentScreen": self.screen, "IsInLobby": str(bool(lobby)),
                 "Instance.Info.LobbyId": LOBBY if lobby else None, "Instance.MemberCount": "2" if lobby and w["both"]() else "1",
-                "isClient": str(bool(connected)), "isServer": str(not self.joiner and w["started"]),
+                "isClient": str(bool(client)), "isServer": str(not self.joiner and w["started"]),
                 "isRunning": str(bool(connected or (not self.joiner and w["started"]))), "timeScale": "1",
                 "SceneTracker.allPlayerEntities.Count": "1" if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}[path]
 
@@ -101,7 +102,7 @@ class Pair(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="coop-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.world = {"lets_in": True, "connects": True, "started": False, "both": lambda: all(g.on for g in self.games)}
+        self.world = {"lets_in": True, "connects": True, "starts_client": True, "old_player": False, "started": False, "both": lambda: all(g.on for g in self.games)}
         self.games = [Fake(self.copy(n), self.world) for n in (2, 3)]
         self.said, self.now = [], 0.0
         side = C.Side
@@ -181,7 +182,46 @@ class Pair(unittest.TestCase):
         self.world["connects"] = False
         code, said = self.go("try")
         self.assertEqual(code, 1)
-        self.assertIn("STOPPED at: the second game connects to the host", said)
+        self.assertIn("STOPPED at: the second game is let in and its world loads", said)
+        self.world.update(starts_client=False, started=False)
+        self.games = [Fake(g.root, self.world) for g in self.games]
+        self.assertIn("STOPPED at: the second game starts its side of the network", self.go("try")[1])
+
+    def test_silence_in_a_step_names_the_step(self):
+        tick = self.games[1].tick
+        self.games[1].tick = lambda: None if self.world["started"] else tick()
+        code, said = self.go("try")
+        self.assertEqual(code, 1)
+        self.assertIn("STOPPED at: the second game starts its side of the network: not in 120 s (join: no answer", said)
+
+    def test_a_player_object_outside_the_world_is_not_in_it(self):
+        self.world["old_player"] = True
+        self.games[0].on = True
+        self.assertRegex(self.go("read")[1], r"player +none +no answer")
+
+    def test_a_late_answer_is_not_the_next_ones(self):
+        self.games[0].on = True
+        side = C.Side("host", self.games[0].root)
+        with open(os.path.join(side.bridge, "out.txt"), "w", encoding="utf-8") as f:
+            f.write("before\n")
+        tick = self.games[0].tick
+
+        def late():
+            with open(os.path.join(side.bridge, "out.txt"), "a", encoding="utf-8") as f:
+                f.write("> #90 get old\nold = 9  (T)\n< #90 ok (0 ms)\n")
+            tick()
+        self.games[0].tick = late
+        self.assertEqual(side.get("static:BoltNetwork", "isClient"), "False")
+
+    def test_settings_in_other_letters_come_back(self):
+        path = os.path.join(self.games[0].root, "BepInEx", "config", "BepInEx.cfg")
+        with open(path, "wb") as f:
+            f.write(b"# \xe9\xff\r\n[Logging.Disk]\r\nWriteUnityLog = false\r\n")
+        with C.unity_lines(self.games[0].root):
+            with open(path, "rb") as f:
+                self.assertEqual(f.read(), b"# \xe9\xff\r\n[Logging.Disk]\r\nWriteUnityLog = true\r\n")
+        with open(path, "rb") as f:
+            self.assertIn(b"\xe9\xff\r\n[Logging.Disk]\r\nWriteUnityLog = false", f.read())
 
     def test_a_dead_second_game_is_named(self):
         real = self.launch
