@@ -2901,6 +2901,16 @@ public sealed class AttemptTests : IDisposable
             Assert.Equal(2_910L, Board(Runner2).You.TimerMs);
             Assert.DoesNotContain(Board(Runner3).Runs, r => r.AttemptId == AId(11));
             Assert.Contains(Board(Runner3, "mine").Runs, r => r.AttemptId == AId(11) && r.Verdict == "amber");
+            Assert.False(Json(a.View(AId(11)))!["board"]!["listed"]!.GetValue<bool>());
+            Assert.Equal(0, Json(a.View(AId(11)))!["board"]!["place"]!.GetValue<int>());
+            // Nor does it take a red teammate's place, started in time or not; the red one's page has no place.
+            Up(12, Runner3, 1_600, CoopReport(word: "bbbbbbbbbbbbbbbb"));
+            Assert.Equal(2, Board(Runner3).Runs.Count);
+            Assert.Equal(0, Json(a.View(AId(6)))!["board"]!["place"]!.GetValue<int>());
+            Up(13, Runner, 2_500, CoopReport(word: "eeeeeeeeeeeeeeee"));
+            Up(14, Runner2, 2_500, CoopReport(word: "eeeeeeeeeeeeeeee"), ready: false);
+            Up(15, Runner3, 2_500, CoopReport(word: "eeeeeeeeeeeeeeee"));
+            Assert.Equal(2, Board(Runner3).Runs.Count);
             // With speedrun.com's runs in, both players' pages give their run's place, though one has a faster team.
             foreach (var src in new[] { null, new SpeedrunRuns(store) })
                 foreach (int n in new[] { 1, 2 }) Assert.Equal(2, Json(a.View(AId(n), null, src))!["board"]!["place"]!.GetValue<int>());

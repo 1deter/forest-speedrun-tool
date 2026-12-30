@@ -24,7 +24,7 @@ namespace ForestOverlay.Modules
 
         private readonly EndReady _endReady = new EndReady();
         private float _nextLobbyLook;
-        private string _lobbyTeam = "";     // the team this game has already joined, or could not
+        private string _lobbyTeam = "";     // the team this game has hosted, joined or could not join
         private string _endReadyText = "";
 
         private void InitCoop() { if (Ctx.Timer != null) Ctx.Timer.EndTime = CoopEndTime; }
@@ -57,7 +57,7 @@ namespace ForestOverlay.Modules
         // In a lobby whose host started an official run: this player's part of it.
         private void LookForRun()
         {
-            if (!CoopGame.InLobby) return;
+            if (!CoopGame.InLobby || (CoopGame.Running && !CoopGame.IsClient)) return;   // a host's own lobby
             CoopInvite invite = CoopInvite.Parse(CoopGame.ReadInvite());
             if (invite == null || invite.Team == _lobbyTeam) return;
             string why = null;

@@ -439,8 +439,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         if (row.EndReason != "finished" || row.FinalTimerMs is not > 0 || PublishedCategory(row.Category) is not { } cat) return null;
         string[] offered = CategoryBoardOf(cat.Id, null, null, null, 0).Offered;
-        var brief = BriefOf(id, row);
-        string difficulty = OnBoard(brief.Difficulty);
+        string difficulty = OnBoard(BriefOf(id, row).Difficulty);
         if (Array.IndexOf(offered, difficulty) < 0) difficulty = "";
         var b = CategoryBoardOf(cat.Id, difficulty, null, viewer, OfficialRead);
 
@@ -453,7 +452,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             // A team's run stands on the board as its slowest player's attempt.
             judged = Teams(judged, persons);
-            var teamRun = judged.FirstOrDefault(r => r.Accepted && r.Word == brief.Team);
+            var teamRun = judged.FirstOrDefault(r => r.Accepted && r.Ids.Contains(id));
             id = teamRun?.Id ?? id;
             team = teamRun?.Runner;
         }
@@ -739,34 +738,35 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// One finished attempt of a category, judged.
     private sealed record BoardRun(string Id, string Runner, string Name, long Timer, long At, string Verdict, bool Accepted,
-                                   string Difficulty, long[] SplitsMs, SplitRow[] Splits, string Word = "", int Players = 0, string[] Team = null);
+                                   string Difficulty, long[] SplitsMs, SplitRow[] Splits, string Word = "", int Players = 0, string[] Team = null, string[] Ids = null);
 
     /// A co-op category's attempts as team runs (T-2807; `Word` joins them, the
     /// report's team line). One run once as many different runners as were in
     /// the game have an accepted attempt: the slowest player's, with the team's
-    /// names and runner ids (Team) and the team as its Runner. Every other
+    /// names, runner ids (Team) and attempts (Ids), and the team as its Runner. Every other
     /// attempt stays its own row, not accepted, for its own runner's list. The
-    /// word is in the public reports: the players are the first to have started
-    /// under it, so a later attempt that copied it changes nothing.
+    /// word is in the public reports once a log arrives: the players are the first
+    /// to have started under it, whatever their verdict, and none later than the
+    /// first one's run lasted, so a copied word changes nothing.
     private static List<BoardRun> Teams(List<BoardRun> all, Dictionary<string, string> persons)
     {
         var list = new List<BoardRun>();
         foreach (var g in all.GroupBy(r => r.Word))
         {
             var players = g.Key.Length == 0 ? new List<BoardRun>()
-                : g.Where(r => r.Accepted).GroupBy(r => Store.PersonOf(persons, r.Runner)).Select(p => p.OrderBy(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal).First() with { Runner = p.Key })
+                : g.Where(r => r.At <= g.Min(x => x.At) + g.OrderBy(x => x.At).ThenBy(x => x.Id, StringComparer.Ordinal).First().Timer).GroupBy(r => Store.PersonOf(persons, r.Runner)).Select(p => p.OrderBy(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal).First() with { Runner = p.Key })
                     .OrderBy(p => p.At).ThenBy(p => p.Id, StringComparer.Ordinal).ToList();
             IEnumerable<BoardRun> rest = g;
             int count = 2;
             while (count <= players.Count && players.Take(count).Max(p => p.Players) > count) count++;
-            if (count <= players.Count)
+            if (count <= players.Count && players.Take(count).All(p => p.Accepted))
             {
                 players = players.Take(count).ToList();
                 var slowest = players.OrderByDescending(p => p.Timer).ThenBy(p => p.Id, StringComparer.Ordinal).First();
                 string[] team = players.OrderBy(p => p == slowest ? 0 : 1).ThenBy(p => p.Runner, StringComparer.Ordinal).Select(p => p.Runner).ToArray();
                 list.Add(slowest with
                 {
-                    Runner = SpeedrunRuns.TeamKey(team), Team = team, At = players.Max(p => p.At),
+                    Runner = SpeedrunRuns.TeamKey(team), Team = team, Ids = players.Select(p => p.Id).ToArray(), At = players.Max(p => p.At),
                     Name = string.Join(" + ", players.Select(p => p.Name.Length > 0 ? p.Name : p.Runner).OrderBy(n => n, StringComparer.OrdinalIgnoreCase)),
                     Verdict = players.Any(p => p.Verdict == "approved") ? "approved" : slowest.Verdict,
                 });
@@ -775,7 +775,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             foreach (var r in rest)
             {
                 string who = Store.PersonOf(persons, r.Runner);
-                list.Add(r with { Runner = who, Team = new[] { who }, Accepted = false, Verdict = r.Verdict == "red" ? "red" : "amber" });
+                list.Add(r with { Runner = who, Team = new[] { who }, Ids = new[] { r.Id }, Accepted = false, Verdict = r.Verdict == "red" ? "red" : "amber" });
             }
         }
         return list.OrderBy(r => r.Timer).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();
