@@ -241,6 +241,8 @@ def far_start(r):
         r.stop("the timer has %s, not %s" % (own(), MINE))
     state = lambda: v.get(r, "Run.Recorder.State", "runtimer")
     armed = state()
+    if armed != "Armed":
+        r.stop("%s is %s, not armed" % (MINE, armed))
     online(r)
     pick(r, FULL)
     top(r, FULL_RUN)
@@ -257,9 +259,9 @@ def far_start(r):
     v.leave(r)
     r.g.run("wait 1")
     said = r.said(mark)
-    r.read("the log: the website's run; that spot's start restored", "each once", [said.count("Site run %d (" % FULL_RUN), said.count("restoring the start state of '%s'" % FULL)], lambda v: v == [1, 1])
+    r.read("the log: the website's run; that spot's start restored", "each once", [said.count("Site run %d (" % FULL_RUN), said.count("Replay camera: start restored,")], lambda v: v == [1, 1])
     r.read("after ESC's method: the timer's spot, its state; metres from where he stood; metres walked", "%s, %s, under 0.5, above 0.3" % (MINE, armed), [own(), state(), round(e2e.dist(stood, v.here(r)), 1), v.free(r)],
-           lambda v: v[0] == MINE and v[1] == armed != "" and v[2] < 0.5 and v[3] > 0.3)
+           lambda v: v[0] == MINE and v[1] == "Armed" and v[2] < 0.5 and v[3] > 0.3)
     r.look("the timer shows %s again" % MINE, r.shot("far-after"))
 
 
