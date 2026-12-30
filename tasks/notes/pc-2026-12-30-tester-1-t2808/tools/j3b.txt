@@ -1,0 +1,6 @@
+from PIL import Image
+time.sleep(max(0,T1+60-time.time())); im=pic("j3-60").convert("RGB"); show(60,"mean %.1f"%np.asarray(im)[200:800,300:1400].mean()); cave("  60 s")
+show("replay's picture mean %.1f"%np.asarray(Image.open("C:/ForestCopies/t116/h/pics/cave-a.png").convert("RGB"))[200:800,300:1400].mean())
+o=Image.new("RGB",(1920,1080))
+for i,n in enumerate((5,15,30,60)): o.paste(Image.open("C:/ForestCopies/t116/h/pics/j3-%d.png"%n).convert("RGB").resize((960,540)),(i%2*960,i//2*540))
+o.resize((1280,720)).save("C:/ForestCopies/t116/out/j3.jpg",quality=85)

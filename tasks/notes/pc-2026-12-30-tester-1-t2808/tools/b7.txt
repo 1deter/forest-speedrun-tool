@@ -1,0 +1,1 @@
+t0=time.time(); s.view(r,"FirstPerson"); g.run(*s.stand(r,25.5)); sp("SPACE: play near the end"); time.sleep(5); show("clock",[q.lines for q in g.run("get %s._clock.Paused"%s.runner(r),"get %s._clock.T"%s.runner(r))],st()); level("B5 at the end",3000); show(heads()); time.sleep(3); level("B5 3 s later",2000); show(st()); small("b7-end"); show(round(time.time()-t0))

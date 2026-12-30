@@ -1,0 +1,5 @@
+t0=time.time(); P_="call static:ForestOverlay.Game.StandProbe Pause %s %s"; globals()["P_"]=P_
+globals()["m5"]=s.show(r,"e2e-t116-snd"); s.view(r,"FirstPerson"); g.run(*s.stand(r,7.0)); show("held by the bridge; _soundPaused",g.run("get static:ForestOverlay.Game.WorldPace _soundPaused")[0].lines)
+sp("SPACE: play"); time.sleep(1); level("B1 playing",3000); sounds("B1 playing")
+sp("SPACE: pause"); time.sleep(3); level("B2 paused",3000); sounds("B2 paused"); time.sleep(3); sounds("B2 again",60); small("b2")
+show(round(time.time()-t0))

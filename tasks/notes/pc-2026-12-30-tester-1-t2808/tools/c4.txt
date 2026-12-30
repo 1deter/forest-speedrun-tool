@@ -1,0 +1,3 @@
+t0=time.time(); h=re.search(r"#-?\d+",g.run("type SheenTimeManager 100000 max=3")[0].lines[0])[0]
+g.run(*s.stand(r,filmC["at"]["soda"]["t"]),"wait 3"); diff("soda-again",3)
+g.run("set %s SheenTimeManager.enabled false"%h,"wait 0.3"); movers("manager off"); diff("soda-off",3); g.run("set %s SheenTimeManager.enabled true"%h); show(g.run("get %s SheenTimeManager.enabled"%h)[0].lines); show(round(time.time()-t0))
