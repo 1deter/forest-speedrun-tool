@@ -87,9 +87,16 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { _side.Skip(); return; }       // no player for a moment
             if (lab) { _side.Skip(); return; }
-            if (RopeClimb.IsEnteringCave()) { _side.Walks(inCave); return; }
+            bool first = !_side.Known;
+            if (RopeClimb.IsEnteringCave())
+            {
+                _side.Walks(inCave);
+                if (first) _rec.BeganIn(_side.InCave, _side.Cave);
+                return;
+            }
             string cave = WorldEvents.PolledCaveId;
             CaveSide.Missing lacks = _side.Look(inCave, cave, Time.time);
+            if (first) _rec.BeganIn(_side.InCave, _side.Cave);
             if (lacks == CaveSide.Missing.None) return;
             bool enters = lacks == CaveSide.Missing.Entry;
             _rec.RecordEvent(enters ? WorldEvents.CaveEnter : WorldEvents.CaveExit, WorldEvents.CaveLabel(enters ? cave : _side.Cave) ?? EventNames.CaveNoNumber, pos);

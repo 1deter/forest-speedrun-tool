@@ -27,6 +27,8 @@ namespace ForestOverlay.Data
     //   runner|<id>|<name>                  who ran it (v0.24.146; older
     //                                       ones get it on export / upload)
     //   plane|<x>|<y>|<z>|<yaw>             the save's plane crash site (v0.24.163)
+    //   began|surface or began|cave|<id>    the side of the ground the clock started on, id empty
+    //                                       for a cave with no number (T-2267). No line = not known.
     //   flags|<flag>|...                    labels on the run; today only
     //                                       "ModAPI Detected" (T-0295), the
     //                                       board marks the run. No line = none.
@@ -196,6 +198,9 @@ namespace ForestOverlay.Data
                 sb.Append("plane|").Append(F(attempt.Plane.x)).Append('|').Append(F(attempt.Plane.y)).Append('|')
                   .Append(F(attempt.Plane.z)).Append('|').Append(F(attempt.PlaneYaw)).Append(NL);
 
+            if (attempt.BeganKnown)
+                sb.Append(attempt.BeganInCave ? "began|cave|" + Clean(attempt.BeganCave) : "began|surface").Append(NL);
+
             if (attempt.Channels != null && attempt.Channels.Length > 0)
             {
                 sb.Append("channels");
@@ -342,6 +347,12 @@ namespace ForestOverlay.Data
                 a.HasPlane = true;
                 a.Plane = new Vector3(P(p[1]), P(p[2]), P(p[3]));
                 a.PlaneYaw = P(p[4]);
+            }
+            else if (p[0] == "began" && p.Length > 1 && (p[1] == "cave" || p[1] == "surface"))
+            {
+                a.BeganKnown = true;
+                a.BeganInCave = p[1] == "cave";
+                a.BeganCave = a.BeganInCave && p.Length > 2 ? p[2] : "";
             }
             else if (p[0] == "channels" && p.Length > 1)
             {

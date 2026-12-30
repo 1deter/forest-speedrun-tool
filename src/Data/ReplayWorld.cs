@@ -95,6 +95,16 @@ namespace ForestOverlay.Data
             return startsUnderGround ? new CaveState(true, "") : CaveState.Surface;
         }
 
+        /// The cave state at the run's time 0: `world` (its start state's, or StartOf) unless the run itself
+        /// says otherwise: its clock can start in a cave the start state is outside of (T-2267).
+        public static CaveState Began(Attempt run, CaveState world)
+        {
+            if (run == null || !run.BeganKnown) return world;
+            CaveState own = new CaveState(run.BeganInCave, EventNames.CaveIdOf(run.BeganCave) ?? "");
+            // Both in one: a number says more than none.
+            return own.InCave && world.InCave && own.Cave.Length == 0 ? world : own;
+        }
+
         /// Where a first death captures the runner: Cave 2, all seven of the game's places the same
         /// (game-notes *Deaths*; IL: PlayerStats.KillPlayer).
         public const string CaptureCave = "cave02";

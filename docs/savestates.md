@@ -492,7 +492,7 @@ flag on already is kept as well, and one taken since the capture is found a step
 seen in game). A pool's one that was hidden stays so where the game has put up its
 own at the same place meanwhile (`Game/TwinPickups`, T-2263, seen in game
 2026-12-30). One gone at the capture that the game puts up anew as the state loads
-is taken again, within 10 s and near the capture's place (T-2266, seen in game but for an earlier state, then a later one); its place is watched, since the load unloads what stood and the game puts it up only after the restore's step. A Full load clears the dropped copies with the scene; since T-0422 it makes the captured copies again at their poses after the hold, despawn timers resumed a frame later. A root
+is taken again, within 10 s and near the capture's place (T-2266, seen in game but for an earlier state, then a later one); its place is watched, since the load likely unloads what stood and the game puts it up only after the restore's step. A Full load clears the dropped copies with the scene; since T-0422 it makes the captured copies again at their poses after the hold, despawn timers resumed a frame later. A root
 with `CoopAnimal` (a live rabbit, lizard or bird) is never removed
 (T-0415): the creatures pool leaves animals at the root, and a rabbit's
 inactive `Rabbit Alive` pickup aims at it (game-notes *Live animals sit

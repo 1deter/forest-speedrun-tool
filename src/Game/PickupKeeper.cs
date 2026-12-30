@@ -441,8 +441,8 @@ namespace ForestOverlay.Game
         // Takes again, the game's way (its own hide branch), each pickup an
         // earlier restore put back that was gone at this capture. One that
         // moved off since (a pool's object used elsewhere) is itself left alone.
-        // One that is off, elsewhere or destroyed by now has its place watched instead: the load has unloaded what
-        // stood, and the game puts it up again only after this (T-2266: live, earlier state, then later).
+        // One that is off, elsewhere or destroyed by now has its place watched instead: likely the load unloads
+        // what stood and the game puts it up again only after this (T-2266: stood on live, no line in the log).
         private static int TakeAgain(HashSet<string> present, int mark)
         {
             if (mark < 0 || present == null || _clearOut == null || !Armed) return 0;
