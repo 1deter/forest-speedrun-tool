@@ -28,7 +28,7 @@ class Fake:
     def __init__(self, root, world):
         self.root, self.world, self.n = root, world, 0
         self.dir = os.path.join(root, "BepInEx", "config", "ForestOverlay", "bridge")
-        self.on, self.args, self.said, self.asked = False, [], [], 0
+        self.on, self.args, self.said, self.asked, self.looks = False, [], [], 0, 0
         self.screen, self.lobby, self.player = None, False, False
 
     @property
@@ -46,6 +46,11 @@ class Fake:
                 "isRunning": str(bool(connected or (not self.joiner and w["started"]))), "timeScale": "1",
                 "SceneTracker.allPlayerEntities.Count": "1" if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}[path]
 
+    def world_in(self, up):
+        """The world is there a few looks after the scene."""
+        self.looks += up
+        return self.looks > 4
+
     def answer(self, line):
         self.said.append(line)
         if line == "type TitleScreen":
@@ -56,7 +61,8 @@ class Fake:
         if line == "status":
             up = self.value("", "isRunning") == "True"
             return ["scene '%s', frame 9, time 1.0, timeScale 1" % ("ForestMain" if up else "TitleScene"),
-                    "player (1.0, 2.0, 3.0)" if up else "player not found", "practice: clean"], None
+                    "player (1.0, 2.0, 3.0)" if self.world_in(up) else "player not found",
+                    "practice: test bridge: call X (x%d)" % self.n if self.n > 2 else "practice: clean", "savestates idle, 3 kept"], None
         if line.startswith("get "):
             path = line.split(" ")[-1]
             v = self.value("", path)
@@ -181,6 +187,18 @@ class Pair(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("STOPPED at: join did not start", said)
         self.assertIn("no answer", said)
+
+    def test_the_world_is_waited_for(self):
+        self.assertEqual(self.go("alone")[0], 0)
+        self.assertGreater(self.games[0].looks, 5, "not done before the player was there")
+
+    def test_a_game_that_dies_while_it_is_read(self):
+        self.go("try")
+        side = C.Side("join", self.games[1].root)
+        side.read = lambda: (_ for _ in ()).throw(C.Stopped("gone"))
+        self.said = []
+        self.assertFalse(C.table([C.Side("host", self.games[0].root), side], self.said.append))
+        self.assertIn("no answer", "\n".join(self.said))
 
     def test_alone_needs_no_second_copy(self):
         shutil.rmtree(self.games[1].root)

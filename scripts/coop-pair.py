@@ -48,10 +48,6 @@ class Stopped(Exception):
     """A step that did not come: its name and what is known."""
 
 
-class Refused(Exception):
-    """Not started at all."""
-
-
 class Side:
     """One of the two games, over the files of its own test bridge (docs/bridge.md)."""
 
@@ -109,7 +105,7 @@ class Side:
             else:
                 m = re.search(r"scene '([^']*)'", "\n".join(lines))
                 said[what] = m.group(1) if m else "?"
-                said["player"] = "in the world" if re.search(r"^player \D*-?\d", "\n".join(lines), re.M) else "none"
+                said["player"] = "in the world" if re.search(r"^player \(", "\n".join(lines), re.M) else "none"
         return said
 
     def log_tail(self, n=25):
@@ -258,7 +254,12 @@ def pair(h, j, difficulty, launch, say):
 
 def table(sides, say):
     """Prints both sides beside each other; True when every one answered."""
-    said = [s.read() if answers(s) else {} for s in sides]
+    said = []
+    for s in sides:
+        try:
+            said.append(s.read() if answers(s) else {})
+        except Stopped:   # it died between the two
+            said.append({})
     say("%-16s%s" % ("", "".join("%-18s" % s.name for s in sides)))
     for what in ["scene", "player"] + [w for w, t, _ in READS if t]:
         say("%-16s%s" % (what, "".join("%-18s" % r.get(what, "no answer") for r in said)))
