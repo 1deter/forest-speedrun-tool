@@ -28,7 +28,8 @@ namespace ForestOverlay.Data
         }
 
         /// "" = Play can start it; else why not, short (shown where PLAY would be and on the list).
-        /// A run-spot category starts when it names its spot and the save's hash (T-0638);
+        /// A run-spot category starts when it names its spot and the save's hash (T-0638),
+        /// a co-op one when it starts as a new game.
         public static string NotRunnable(RunCategory c)
         {
             if (c == null) return NotYet;

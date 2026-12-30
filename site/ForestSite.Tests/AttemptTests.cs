@@ -2779,7 +2779,7 @@ public sealed class AttemptTests : IDisposable
 
     private static RunCategory CoopCategory()
     {
-        var c = new RunCategory { Id = "co-op-any", Name = "Co-op Any%", Version = 1, Status = "published", Start = RunCategory.StartNewGame, Multiplayer = "yes" };
+        var c = new RunCategory { Id = "co-op-any", Name = "Co-op Any%", Version = 1, Status = "published", Start = RunCategory.StartNewGame, Multiplayer = "yes", Source = "cat1" };
         c.Rules.Add("Limit 5 players");
         return c;
     }
@@ -2847,10 +2847,11 @@ public sealed class AttemptTests : IDisposable
         string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
         try
         {
+            long now = Issued;
             var store = new Store(dir);
-            var categories = new Categories(store, () => Issued);
+            var categories = new Categories(store, () => now);
             Assert.Null(categories.Save("co-op-any", CoopCategory().Format(), "admin").error);
-            var a = new Attempts(store, dir, () => Issued, categories);
+            var a = new Attempts(store, dir, () => now, categories);
             JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
             void Up(int n, string runner, long readyMs, RunReport rep, bool ready = true) =>
                 Assert.Equal(200, a.Log(runner, AId(n), CoopLog(AId(n), runner, Json(a.Start(runner, AId(n), "co-op-any", "").Body)!["nonce"]!.GetValue<string>(), readyMs, rep, ready)).Status);
@@ -2894,6 +2895,15 @@ public sealed class AttemptTests : IDisposable
             Up(7, Runner, 1_200, CoopReport(3, "cccccccccccccccc"));
             Up(8, Runner2, 1_200, CoopReport(3, "cccccccccccccccc"));
             Assert.Equal(2, Board(Runner).Runs.Count);
+            // The word is public: a stranger's later attempt under it joins nobody's run.
+            now += 60_000;
+            Up(11, Runner3, 3_600, CoopReport());
+            Assert.Equal(2_910L, Board(Runner2).You.TimerMs);
+            Assert.DoesNotContain(Board(Runner3).Runs, r => r.AttemptId == AId(11));
+            Assert.Contains(Board(Runner3, "mine").Runs, r => r.AttemptId == AId(11) && r.Verdict == "amber");
+            // With speedrun.com's runs in, both players' pages give their run's place, though one has a faster team.
+            foreach (var src in new[] { null, new SpeedrunRuns(store) })
+                foreach (int n in new[] { 1, 2 }) Assert.Equal(2, Json(a.View(AId(n), null, src))!["board"]!["place"]!.GetValue<int>());
             // One player's two attempts are not a team.
             Up(9, Runner3, 1_100, CoopReport(word: "dddddddddddddddd"));
             Up(10, Runner3, 1_100, CoopReport(word: "dddddddddddddddd"));

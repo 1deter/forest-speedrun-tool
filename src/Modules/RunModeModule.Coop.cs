@@ -75,6 +75,8 @@ namespace ForestOverlay.Modules
                 return;
             }
             _lobbyTeam = invite.Team;
+            if (cat.Version != invite.CategoryVersion)
+                Ctx.Log.LogInfo("Co-op run: the host has version " + invite.CategoryVersion + " of the category, this tool version " + cat.Version + " - the attempt is judged by its own.");
             RunPreset p = RunPreset.CoopGame(cat.Name, invite.Difficulty, invite.Spawn);
             p.Joined = true;
             p.Team = invite.Team;
@@ -87,7 +89,6 @@ namespace ForestOverlay.Modules
             if (!_newGame.Coop) return;
             r.Team = _newGame.Team;
             r.TeamPlayers = Math.Max(1, CoopGame.Others() + 1);
-            _lobbyTeam = _newGame.Team;
         }
 
         // Once a second (Watch): the most players seen in the game.

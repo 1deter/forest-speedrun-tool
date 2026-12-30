@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2023 log calls.
+369 prefixes from 2024 log calls.
 
 ## `ActionRecorder`
 
@@ -295,6 +295,7 @@ Written by CoopGame.cs, CoopRunStart.cs, RunModeModule.Coop.cs; info / warning.
 - info `Co-op run: the lobby is open and carries the run for the teammates' tools.`
 - info `Co-op run: the world loads<..>.`
 - info `Co-op run: <..>.`
+- info `Co-op run: the host has version <invite.CategoryVersion> of the category, this tool version <cat.Version> - the attempt is judged by its own.`
 - info `Co-op run: the host started an official run (<invite.CategoryId> v<invite.CategoryVersion>) - no attempt here: <..>.`
 - warning `Co-op run: the players at the end panel were not seen - the run ends as the cutscene starts.`
 

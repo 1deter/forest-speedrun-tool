@@ -418,6 +418,8 @@ namespace ForestOverlay.Modules
         private void NewGameLoaded(RunPreset preset, RunCategory cat, string error)
         {
             _spotStarting = false;
+            // Started or not, this lobby's run is done with: the host's tool never joins its own line.
+            if (preset.Coop) _lobbyTeam = preset.Team;
             if (error != null)
             {
                 _newGame = null;

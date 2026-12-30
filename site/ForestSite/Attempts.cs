@@ -448,11 +448,14 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         string person = Store.PersonOf(persons, row.Runner);
         bool Theirs(string runnerId, string[] team) => team != null ? team.Contains(person) : runnerId == person;
         var judged = BoardRuns(cat, OfficialStamp(_categories.Published()));
+        string team = null;
         if (CoopRun.Is(cat))
         {
             // A team's run stands on the board as its slowest player's attempt.
             judged = Teams(judged, persons);
-            id = judged.FirstOrDefault(r => r.Accepted && r.Word == brief.Team)?.Id ?? id;
+            var teamRun = judged.FirstOrDefault(r => r.Accepted && r.Word == brief.Team);
+            id = teamRun?.Id ?? id;
+            team = teamRun?.Runner;
         }
         var runs = judged.Where(r => r.Accepted && (difficulty.Length == 0 || OnBoard(r.Difficulty) == difficulty))
             .ToDictionary(r => r.Id);
@@ -463,12 +466,15 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             if (speedrun != null && Merges(b))
             {
-                var at = MergedRows(b, speedrun).FirstOrDefault(r => r.AttemptId == id || Theirs(r.RunnerId, r.Team));
+                // The run itself, else its team's better one, else the runner's: someone in two teams has two rows.
+                var rows = MergedRows(b, speedrun);
+                var at = rows.FirstOrDefault(r => r.AttemptId == id) ?? rows.FirstOrDefault(r => team != null && r.Team != null && SpeedrunRuns.TeamKey(r.Team) == team)
+                         ?? rows.FirstOrDefault(r => Theirs(r.RunnerId, r.Team));
                 if (at != null && at.AttemptId == id) place = at.Rank;
                 else if (at != null) best = new { id = at.Source == "tool" ? at.AttemptId : "", srcUrl = at.Source == "tool" ? "" : at.SrcUrl, timerMs = at.TimerMs };
             }
             else if (b.Board.Runs.FirstOrDefault(r => r.AttemptId == id) is { } here) place = here.Rank;
-            else if (b.Board.Runs.FirstOrDefault(r => Theirs(r.RunnerId, r.Team)) is { } theirs) best = new { id = theirs.AttemptId, srcUrl = "", timerMs = theirs.TimerMs };
+            else if ((b.Board.Runs.FirstOrDefault(r => team != null && SpeedrunRuns.TeamKey(r.Team) == team) ?? b.Board.Runs.FirstOrDefault(r => Theirs(r.RunnerId, r.Team))) is { } theirs) best = new { id = theirs.AttemptId, srcUrl = "", timerMs = theirs.TimerMs };
         }
 
         var compare = new List<object>();
@@ -739,17 +745,23 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// report's team line). One run once as many different runners as were in
     /// the game have an accepted attempt: the slowest player's, with the team's
     /// names and runner ids (Team) and the team as its Runner. Every other
-    /// attempt stays its own row, not accepted, for its own runner's list.
+    /// attempt stays its own row, not accepted, for its own runner's list. The
+    /// word is in the public reports: the players are the first to have started
+    /// under it, so a later attempt that copied it changes nothing.
     private static List<BoardRun> Teams(List<BoardRun> all, Dictionary<string, string> persons)
     {
         var list = new List<BoardRun>();
         foreach (var g in all.GroupBy(r => r.Word))
         {
-            // Their own slowest first: one runner's second attempt under a word cannot make the team faster.
             var players = g.Key.Length == 0 ? new List<BoardRun>()
-                : g.Where(r => r.Accepted).GroupBy(r => Store.PersonOf(persons, r.Runner)).Select(p => p.OrderByDescending(r => r.Timer).First() with { Runner = p.Key }).ToList();
-            if (players.Count >= 2 && players.Count >= players.Max(p => p.Players))
+                : g.Where(r => r.Accepted).GroupBy(r => Store.PersonOf(persons, r.Runner)).Select(p => p.OrderBy(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal).First() with { Runner = p.Key })
+                    .OrderBy(p => p.At).ThenBy(p => p.Id, StringComparer.Ordinal).ToList();
+            IEnumerable<BoardRun> rest = g;
+            int count = 2;
+            while (count <= players.Count && players.Take(count).Max(p => p.Players) > count) count++;
+            if (count <= players.Count)
             {
+                players = players.Take(count).ToList();
                 var slowest = players.OrderByDescending(p => p.Timer).ThenBy(p => p.Id, StringComparer.Ordinal).First();
                 string[] team = players.OrderBy(p => p == slowest ? 0 : 1).ThenBy(p => p.Runner, StringComparer.Ordinal).Select(p => p.Runner).ToArray();
                 list.Add(slowest with
@@ -758,9 +770,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                     Name = string.Join(" + ", players.Select(p => p.Name.Length > 0 ? p.Name : p.Runner).OrderBy(n => n, StringComparer.OrdinalIgnoreCase)),
                     Verdict = players.Any(p => p.Verdict == "approved") ? "approved" : slowest.Verdict,
                 });
-                continue;
+                rest = g.Where(r => !team.Contains(Store.PersonOf(persons, r.Runner)));
             }
-            foreach (var r in g)
+            foreach (var r in rest)
             {
                 string who = Store.PersonOf(persons, r.Runner);
                 list.Add(r with { Runner = who, Team = new[] { who }, Accepted = false, Verdict = r.Verdict == "red" ? "red" : "amber" });

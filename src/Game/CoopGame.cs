@@ -34,11 +34,11 @@ namespace ForestOverlay.Game
         private static PropertyInfo _inLobby, _init;
         private static MemberInfo _lobbyInstance, _lobbyInfo, _lobbyId;
         private static MethodInfo _setData, _getData;
-        private static FieldInfo _tracker, _inventory;
-        private static PropertyInfo _view;
+        private static FieldInfo _tracker;
+        private static Func<object> _inventory;
+        private static Func<object, int> _view, _otherView;
         private static MemberInfo _entities;
         private static MethodInfo _getState;
-        private static PropertyInfo _otherView;
         private static readonly object[] NoArgs = new object[0];
 
         public static void Install(ManualLogSource log) { _log = log; }
@@ -84,12 +84,17 @@ namespace ForestOverlay.Game
             if (scene != null) _tracker = scene.GetField("SceneTracker", Stat);
             if (_tracker != null) _entities = Member(_tracker.FieldType, "allPlayerEntities", Inst);
             Type player = GameBridge.FindGameType("TheForest.Utils.LocalPlayer");
-            if (player != null) _inventory = player.GetField("Inventory", Stat);
-            if (_inventory != null) _view = _inventory.FieldType.GetProperty("CurrentView", Inst);
+            FieldInfo inventory = player != null ? player.GetField("Inventory", Stat) : null;
+            if (inventory != null)
+            {
+                // Read every frame of a co-op run: no garbage.
+                _inventory = FastField.Static<object>(inventory);
+                _view = FastField.InstanceProperty<int>(inventory.FieldType.GetProperty("CurrentView", Inst));
+            }
             Type state = AnyType("IPlayerState"), entity = AnyType("BoltEntity");
             if (state != null && entity != null)
             {
-                _otherView = state.GetProperty("CurrentView");
+                _otherView = FastField.InstanceProperty<int>(state.GetProperty("CurrentView"));
                 MethodInfo[] all = entity.GetMethods(Inst);
                 for (int i = 0; i < all.Length; i++)
                     if (all[i].Name == "GetState" && all[i].IsGenericMethodDefinition && all[i].GetParameters().Length == 0)
@@ -198,16 +203,17 @@ namespace ForestOverlay.Game
         }
 
         /// The local player waits at the end panel; `others` / `waiting` as
-        /// the game counts them (-1 = not read). Reflection only while at it.
+        /// the game counts them (-1 = not read). Asked every frame: only the own
+        /// view's cached getter runs until the player is at the panel.
         public static bool AtEndPanel(out int others, out int waiting)
         {
             others = waiting = -1;
             Bind();
             try
             {
-                object inv = _inventory != null ? _inventory.GetValue(null) : null;
+                object inv = _inventory != null ? _inventory() : null;
                 if (inv == null || _view == null) return false;
-                int view = Convert.ToInt32(_view.GetValue(inv, null));
+                int view = _view(inv);
                 if (view != EndCrashView && view != EndShutdownView) return false;
                 IList l = Entities();
                 if (l == null || _getState == null || _otherView == null) return true;
@@ -216,7 +222,7 @@ namespace ForestOverlay.Game
                 {
                     UnityEngine.Object other = l[i] as UnityEngine.Object;
                     object state = other != null ? _getState.Invoke(other, NoArgs) : null;
-                    if (state != null && Convert.ToInt32(_otherView.GetValue(state, null)) == view) n++;
+                    if (state != null && _otherView(state) == view) n++;
                 }
                 others = l.Count;
                 waiting = n;
