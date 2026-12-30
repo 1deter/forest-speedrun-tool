@@ -320,6 +320,17 @@ class Picked(Case):
         self.assertEqual(self.show("--from", "boss")[0], 2)
         self.assertEqual(self.show("--from", "26")[0], 2)
 
+    def test_each_part_alone(self):
+        for name in [p[0] for p in P.load_file(P.ROUNDS / "showcase.py", "x").PARTS]:
+            with self.subTest(name):
+                self.fresh()
+                for f in (E.CONFIG / "segments").glob("e2e-*"):     # nothing left by the part before
+                    E.shutil.rmtree(str(f)) if f.is_dir() else f.unlink()
+                code, text = self.show("--alone", "--only", name)
+                self.assertEqual(code, 0, text)
+                self.assertNotIn("left out", text)
+                self.assertEqual(re.findall(r"part \d+ of \d+, (\w+):", text), [name])
+
     def test_list_needs_no_game(self):
         code, text = self.show("--list")
         self.assertEqual((code, self.world.said), (0, []))
