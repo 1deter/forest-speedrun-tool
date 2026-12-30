@@ -3167,6 +3167,11 @@ and are outside it.
 (Assembly-CSharp only fades buses: `PlayerPreferences.Update`
 `setFaderLevel`), so a mute is not fought.
 
+**The shine on pickups runs on real time** (IL and live, tester-1, 2026-12-30, T-2808):
+`SheenTimeManager.Update`, one object in the world and the only writer, sets the global shader
+float `_SheenTime` = `Time.unscaledTime / 20`. Also on real time in the world, by the IL, not seen
+moving: `UnscaledTimeParticle`, `MaterialTween`, `AutoMoveAndRotate` with `ignoreTimescale`, the fade of `WallChunkLods`.
+
 **The control frame** (IL). It is the end of
 `TriggerCutScene.startPlayerInPlane`, which `CleanUp` starts. The routine
 yields while animator layer 2's state is tagged `getup`. Then it turns

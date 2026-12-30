@@ -271,6 +271,7 @@ namespace ForestOverlay.Tests
                     Assert.Equal(0f, c.Advance(1f / fps));
                     Assert.Equal(EffectMove.Hold, PropPlay.Effect(4000f, 7000f, true, prev, c.T, 0f, out by));
                     Assert.False(PropPlay.Runs(prev, c.T, 0f));
+                    Assert.True(PropPlay.Stands(prev, c.T, 0f));
                 }
         }
 
