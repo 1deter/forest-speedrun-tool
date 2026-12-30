@@ -48,7 +48,7 @@ KINDS = (
     ("things", "sticks before him", (), ("spawnpickup 57", "spawnitem 57"), 6, ()),
     ("blueprint", "a fire's blueprint before him", (), ("selectblueprint Fire",), 6, ("cancelallghosts",)),
     ("animal", "a deer", (), ("spawnanimal deer",), 6, ("killallanimals",)),
-    ("enemy", "an armsy", (), ("spawnmutant armsy",), 8, ("killallenemies",)),
+    ("enemy", "an armsy", (), ("spawnmutant armsy",), 8, ("killclosestenemy",)),
     ("grass", "the grass round him is cut", (), ("cutgrass 20",), 8, ()),
     ("trees", "trees fall or lie", (), ("cutdowntrees 50",), 15, ()),
     ("harm", "he is hit and poisoned", (), ("fakehitplayer", "poison"), 5, ()),
