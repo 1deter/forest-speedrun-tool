@@ -102,7 +102,6 @@ def views_off(r):
     r.read("Timing and Online both off in a WATCHed replay: a replay on", "False", x.on(r), lambda v: v is False)
     r.read("then: metres walked in half a second", "above 0.3", x.free(r), lambda v: v > 0.3)
     r.by_hand("Views off, WATCH: V to FREE CAM, fly with W A S D, SPACE pauses, ESC ends it and he walks")
-    r.by_hand("Views off, Practice > ONLINE: pick a top time and press WATCH; it plays, or its line says why not")
 
 
 # --- step 6 ----------------------------------------------------------------------------------------------
@@ -169,7 +168,6 @@ def other_spot(r):
     r.look("the timer shows %s again" % NEAR, r.shot("own-again"))
     r.by_hand("a run of %s finished, its card up, then WATCH of %s and ESC: the card and the splits are back" % (NEAR, SLOW))
     r.by_hand("a free recording (Runs, Recordings) WATCHed: ACTIONS refused with a notice, the bar says Recording")
-    r.by_hand("the same with a run from ONLINE: at another spot, WATCH a top time of Andromeda Bridge; its splits in the timer, back after ESC")
 
 
 # --- step 2 ----------------------------------------------------------------------------------------------

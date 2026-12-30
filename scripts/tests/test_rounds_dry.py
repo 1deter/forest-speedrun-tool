@@ -92,7 +92,7 @@ class YesMan(E.Game):
                 return ["x = LeafShelterBuilt #7  (GameObject)"]
             m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
             if m:
-                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot")[int(m.group(1)) % 2]]
+                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot", "panel.main", "run.showTimer", "run.abort")[int(m.group(1)) % 5]]
             if path in ("realtimeSinceStartup", "frameCount"):
                 self.count += 90
                 return ["x = %d  (T)" % self.count]
@@ -303,7 +303,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 43), *range(44, 51), 52, 54, 55, 58, 96, 97, 98, 99]:
+        for number in [*range(7, 43), *range(44, 51), 52, 54, 55, 56, 58, 96, 97, 98, 99]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -331,7 +331,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted({m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]", c)} & ids), [], "modules of the practice file")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 43), *range(44, 51), 54, 55, 58, 96, 97, 98, 99]:
+        for number in [*range(7, 43), *range(44, 51), 54, 55, 56, 58, 96, 97, 98, 99]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])

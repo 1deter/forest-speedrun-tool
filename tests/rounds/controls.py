@@ -82,7 +82,8 @@ def click_all(r, name, ids, scroll=None):
             r.real("click", 0.2, round(at[0]), round(at[1]), "left", 0.06)
             r.g.run("wait 0.4")
             (changed if value(r, sid) != now else dead).append(sid)
-            r.g.run("setting %s %s" % (sid, "up" if kind == "Stepper" else now), "wait 0.2", errors_ok=True)
+            if value(r, sid) != now:
+                r.g.run(back, "wait 0.2", errors_ok=True)
             if value(r, sid) != now:
                 stuck.append(sid)
             else:

@@ -1,0 +1,19 @@
+def openrow(sid):
+    PP.show(r,sid)
+    w=words()
+    if not any(q[0]=="WATCH" for q in w):
+        t=[q for q in w if q[1]>1500 and q[2]>380 and ":" in q[0]][0]; clk(t[1]+20,t[2]+8); g.run("wait 0.4")
+    q=clicktext("WATCH"); return q.ink[0]+q.ink[2]/2,q.ink[1]+q.ink[3]/2
+globals()["openrow"]=openrow
+def sheet(names,out,cols=2,w=640):
+    from PIL import Image
+    im=[Image.open(S+"/pics/%s.png"%n).convert("RGB") for n in names]; h=int(w*im[0].height/im[0].width)
+    s=Image.new("RGB",(w*cols,h*-(-len(im)//cols)))
+    for i,q in enumerate(im): s.paste(q.resize((w,h)),(i%cols*w,i//cols*h))
+    s.save(S+"/pics/"+out+".jpg",quality=85)
+globals()["sheet"]=sheet
+def finish(sid):
+    g.run("tab close","select "+sid,"restart "+sid,timeout=300); r.until("wait",lambda:f.holding(g),60)
+    g.run("wait 0.5","axis Vertical 1 1","wait 1.2","release all")
+    g.run("tp %.2f %.2f %.2f 270"%(f.END,f.Y,f.Z),"wait 0.2"); r.until("card",lambda:f.card(g),10)
+globals()["finish"]=finish

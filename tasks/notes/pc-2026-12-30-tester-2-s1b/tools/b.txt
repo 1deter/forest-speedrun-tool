@@ -1,0 +1,10 @@
+f=x.first(r); SD=P.e2e.CONFIG/"savestates"; ME=R25.ME; import shutil
+g.run("restart "+CAVE,"wait 1",timeout=60)
+if R25.many(r,R25.KEYCARD)==0: g.run(R25.add(R25.KEYCARD),"wait .5")
+show("in the cave",doors.in_cave(r),"cards",R25.many(r,R25.KEYCARD),"holding",f.holding(g))
+for p in SD.glob("e2e-cv*"): p.unlink()
+b("capture e2e-cv"); shutil.copy(SD/"e2e-cv.fosave",SD/"segments"/(CAVE+".fosave"))
+b("call "+x.files(r).practice(r,"Reload"),"wait 1","tab close")
+if f.holding(g): f.move(g)
+x.calm(r); g.run("wait 2"); b("call %s Inventory.RemoveItem %d 9 false false"%(ME,R25.KEYCARD)); g.run("wait 1")
+before=R25.has(r); show(before,doors.in_cave(r),state())

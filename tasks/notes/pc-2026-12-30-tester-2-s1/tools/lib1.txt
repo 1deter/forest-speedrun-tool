@@ -1,0 +1,32 @@
+R24=r.shared("24_into_replay"); R25=r.shared("25_out_of_replay"); R26=r.shared("26_replay_bar"); PP=r.shared("practice_page"); f=x.first(r)
+globals().update(R24=R24,R25=R25,R26=R26,PP=PP,f=f)
+NEAR,SLOW,CAVE=R24.NEAR,R24.SLOW,R24.CAVE
+globals().update(NEAR=NEAR,SLOW=SLOW,CAVE=CAVE)
+def state(): return dict(menu=x.paused_menu(r),replay=x.on(r),panel=x.get(r,"PanelOpen","mainwindow"),at=[round(v,1) for v in x.here(r)],scene=g.status().get("scene"),cur=[g.get(x.CURSOR,"lockState"),g.get(x.CURSOR,"visible")])
+def frame(n="fr"): return PP.pages(r).take(r,n)
+def clicktext(word,n=0,off=(0,0),exact=True):
+    fr=frame(); t=[q for q,_ in fr.texts() if (q.text==word if exact else word in q.text)]
+    if len(t)<=n: show("no text",word,sorted({q.text for q,_ in fr.texts()})[:80]); return None
+    return t[n]
+globals().update(state=state,frame=frame,clicktext=clicktext)
+x.run_of(r,NEAR); x.run_of(r,SLOW,load=True)
+show(state()); show(pic("s0"))
+sys_=__import__("sys"); import sendinput as SI
+ESC=0x01; ENTER=0x1c
+def front(): 
+    ok=SI.bring_to_front(); time.sleep(.05); assert SI.game_focused(),"no focus"
+def clk(px,py,after=None,gap=0.05):
+    front(); assert SI.point_at(int(px),int(py)); time.sleep(.12)
+    SI.mouse(0,0,0,SI.MOUSE_DOWN_UP["left"][0]); time.sleep(.05); SI.mouse(0,0,0,SI.MOUSE_DOWN_UP["left"][1])
+    if after is not None: time.sleep(gap); tap(after,False)
+def tap(sc,fr=True,hold=.07):
+    if fr: front()
+    SI.key(sc,False); time.sleep(hold); SI.key(sc,True)
+def click(word,n=0,after=None,gap=0.05,exact=True):
+    q=clicktext(word,n,exact=exact)
+    if q is None: raise AssertionError("no '%s'"%word)
+    X,Y,W_,H=q.ink; clk(X+W_/2,Y+H/2,after,gap)
+def words(): return [(q.text,int(q.ink[0]),int(q.ink[1])) for q,_ in frame().texts() if q.text]
+def seepage(sid): PP.show(r,sid); 
+globals().update(SI=SI,ESC=ESC,ENTER=ENTER,front=front,clk=clk,tap=tap,click=click,words=words)
+click("0:01.348",3 if len([1 for w in words() if w[0]=="0:01.348"])>3 else -1); g.run("wait 0.5"); pic("s2"); show([w for w in words() if w[1]>1200])
