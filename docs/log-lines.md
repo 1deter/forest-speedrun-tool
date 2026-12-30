@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-362 prefixes from 1977 log calls.
+362 prefixes from 1978 log calls.
 
 ## `ActionRecorder`
 
@@ -3923,7 +3923,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried.
+Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: its longest step in one frame, which frame and part, and whether nobody played then (T-2159).
 Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
@@ -3950,6 +3950,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
+- info `Upload: <name>: the longest step <..> ms (frame <frame>, <part>)<..>`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`
