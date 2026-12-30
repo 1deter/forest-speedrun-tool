@@ -9,7 +9,8 @@ import e2e
 import unity_prefs
 
 NAME = "The typed line: the game's own commands"
-FILES = "both"
+FILES = "run"
+PRACTICE = ("8", "10", "10k", "11", "13", "15", "9")
 SITE = {}
 TABLE = e2e.ROOT / "tasks" / "notes" / "console-commands-2026-12-22.tsv"
 DAY = "static:TheForestAtmosphere"
@@ -195,6 +196,33 @@ def wipes(r):
     r.read("`save` as from a key: the log", "not done, save runs from the command line only", " ".join(re.findall(r"Command line: ([^\r\n]*save[^\r\n]*)", r.said(mark))), lambda v: v.startswith("not done") and "command line only" in v)
 
 
+def by_key(r):
+    """10's last line: `save` on F8, pressed for real."""
+    l = line(r)
+    lib(r).calm(r)
+    r.undo('call %s "unbind f8" true' % l.path(r, "Execute"), "wait 0.3")
+    said = l.do(r, "bind f8 save")
+    r.read("`bind f8 save`", "F8 BOUND, save", said, lambda v: v == "F8 BOUND, save")
+    mark = r.log.mark()
+    r.real("key", 0, "42", 0.05)
+    r.g.run("wait 0.4")
+    r.look("F8 pressed: why nothing was saved, on the screen", r.shot("f8-save"))
+    r.read("F8 pressed: the log", "not done, save runs from the command line only", " ".join(re.findall(r"Command line: ([^\r\n]*save[^\r\n]*)", r.said(mark))),
+           lambda v: v.startswith("not done") and "command line only" in v)
+
+
+def run_file(r):
+    """14: the run file knows none of the game's commands and never looks for them."""
+    l = line(r)
+    names = [c["command"] for c in table() if c["command"] not in OURS + ("help", "save")]
+    have = [t for t, _ in l.listed(r, "help ")]
+    r.read("`help `'s names in the run file: how many, the game's commands there", "some, none", [len(have), [n for n in names if n in have]], lambda v: v[0] > 5 and v[1] == [])
+    few = ("cavelight", "setstat", "heal", "give", "speed", "spawn", "game")
+    r.read("%s typed: may each run" % ", ".join(few), "none", [n for n in few if l.shows(r, n + " on")["runs"] == "True"], lambda v: v == [])
+    said = r.said(0)
+    r.read("`Game console:` lines in the whole log", "0", said.count("Game console:") if "ForestOverlay" in said else None, lambda v: v == 0)
+
+
 def wrong(r):
     """11 and 12."""
     l = line(r)
@@ -250,11 +278,13 @@ def loads(r):
                "yes, 150, 2; no, about 0, 1", [changed, now], lambda v: v[0][0] == "yes" and abs(v[0][1] - 150) < 3 and v[0][2] == 2 and v[1][0] == "no" and (v[1][1] < 12 or v[1][1] > 355) and v[1][2] == 1)
 
 
-LEFT = {"T-1443": "`bind f8 save` by its key and the run file (played on 2026-12-23); whether a command that answers DONE does what its name says, where no picture shows it"}
+LEFT = {"T-1443": "whether a command that answers DONE does what its name says, where no picture shows it"}
 
 STEPS = [
+    ("14", "the run file has none of it", ["T-1443"], run_file, True),
     ("8", "game goto and ours", ["T-1443"], own_names, False),
     ("10", "commands that wipe something", ["T-1443"], wipes, False),
+    ("10k", "save on a key, pressed", ["T-1443"], by_key, True),
     ("11", "wrong words, a long answer", ["T-1443"], wrong, False),
     ("13", "GAME switched off", ["T-1443"], off, False),
     ("15", "loads after light, clock and speed", ["T-1443"], loads, False),
