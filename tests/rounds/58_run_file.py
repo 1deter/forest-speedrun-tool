@@ -113,6 +113,13 @@ def of(r, *starts):
     return {k: v for k, v in lib(r).declared(r).items() if k.startswith(starts) and v[0] not in ("Action", "Part") and k not in NOT_CLICKED}
 
 
+def parts(r, name, *starts):
+    """The rows of the page that hold more than one control: no script clicks them."""
+    some = sorted(k for k, v in lib(r).declared(r).items() if k.startswith(starts) and v[0] == "Part")
+    if some:
+        r.by_hand("%s, not clicked here: %s: each control of these rows changes what it says, and back" % (name, ", ".join(some)))
+
+
 def settings(r, names):
     in_save(r)
     m = pages(r)
@@ -124,6 +131,7 @@ def settings(r, names):
         m.typed(r, "open settings " + name.lower())
         r.g.run("wait 1")
         lib(r).click_all(r, name, of(r, *starts), r.g.mod("settings") + "._frame.S")
+        parts(r, name, *starts)
 
 
 GENERAL = ("site.", "net.", "perf.", "hints.", "row.general.")     # row.general.runs, row.general.perf: what is sent
@@ -144,8 +152,10 @@ def views(r):
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
     v.page(r, v.LINES)
     lib(r).click_all(r, "RUN LINES", of(r, "views.lines.", "views.thisrun.", "views.compared."))
+    parts(r, "RUN LINES", "views.lines.", "views.thisrun.", "views.compared.")
     v.page(r, v.REPLAY)
     lib(r).click_all(r, "REPLAY", of(r, "views.replay."))
+    parts(r, "REPLAY", "views.replay.")
 
 
 def edit_hud(r):
@@ -155,6 +165,7 @@ def edit_hud(r):
     for page, starts in (("timer", "edit.timer."), ("finish", "edit.results."), ("inputs", "edit.inputs.")):
         h.to(r, page)
         lib(r).click_all(r, "Edit HUD " + page, of(r, starts))
+        parts(r, "Edit HUD " + page, starts)
     h.close(r)
 
 

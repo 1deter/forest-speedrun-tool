@@ -43,7 +43,7 @@ NAME_KEPT, NAME_REPLACED = ".round-kept", ".round-replaced"       # after the co
 COPY_UP_TO = 2 * 1024 * 1024    # a larger file (a replay, a savestate) is only watched for a change
 GAME_CONFIG = {("Site", "Token"): "", ("Site", "TokenSite"): "", ("Site", "SpeedrunKey"): "", ("Site", "LinkedName"): "",
                ("Display", "BorderlessWindowed"): "false", ("Network", "RefreshAutomatically"): "true",
-               ("Network", "CheckAtStartup"): "false"}      # no round asks GitHub; round 42 has a server of its own
+               ("Network", "CheckAtStartup"): "false"}      # a round with a site asks GitHub nothing; round 42 has a server of its own
 
 
 def smoke():
