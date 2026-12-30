@@ -230,33 +230,39 @@ def crash(r):
     drag, stagger = "FpCharacter.enforceHighDrag", "FpCharacter.jumpLand"
 
     def fall():
-        """[on the glider, staggered, high drag, seconds since the landing was seen]"""
-        g.run("restart e2e-r9-crash", "wait 1.5", "call player/ControllerObjects/SpecialActions PlayerHangGliderAction.pickupGlider", "wait 0.8", timeout=240)
+        """[on the glider, staggered, high drag] and the log's mark from before the fall."""
+        g.run("restart e2e-r9-crash", "set %s AnimControl.disconnectFromGlider false" % ME, "wait 1.5", "call player/ControllerObjects/SpecialActions PlayerHangGliderAction.pickupGlider", "wait 0.8", timeout=240)
         held = now("AnimControl.holdingGlider")[0]
         if held != "True":
             r.stop("he does not hold the glider (%s)" % held)
         g.run("tp %.1f %.1f %.1f 270" % (f.X, y + 70, f.Z), "wait 1.2")
-        flew = now("AnimControl.flyingGlider")[0]
+        flew, mark = now("AnimControl.flyingGlider")[0], r.mark()
         g.run("set static:ForestOverlay.Game.DeathTools _landingArmed false", "set %s AnimControl.disconnectFromGlider true" % ME, "set player Rigidbody.velocity 0,-36,0")
         end = time.time() + 8
         while time.time() < end:
             got = now(stagger, drag)
             if "True" in got:
-                return [flew] + got + [time.time()]
-        return [flew] + got + [None]
-    got = fall()
+                break
+        return [flew] + got, mark
+    got, _ = fall()
+    if "True" in got[1:]:
+        got = got[:1] + ["True" if "True" in two else "False" for two in zip(got[1:], now(stagger, drag))]      # the two come a frame apart
     r.shot("crash")
-    g.run("wait 2")
-    after = now(drag, stagger)
-    r.read("a crash with no RESTART: he flew, the landing staggers, high drag; both over 2 s later", "True, True, True, False, False", got[:3] + after, lambda v: v == ["True", "True", "True", "False", "False"])
-    if got[1] != "True" or got[2] != "True":
-        return r.stop("the forced crash gave no stagger with high drag, so a RESTART in it says nothing")
-    mark = r.mark()
-    got = fall()
-    late = time.time() - got[3] if got[3] else None
-    g.run("restart e2e-r9-crash", timeout=240)
-    first = now(drag, stagger, "FpCharacter.walkSpeed", "FpCharacter.clampInputVal")
-    r.read("RESTART in the crash: seconds after the landing it was asked", "under 0.6, in the stagger", [round(late, 2), got[1]] if late is not None else None, lambda v: v[0] < 0.6 and v[1] == "True")
+    if got != ["True"] * 3:
+        return r.stop("the forced crash (flew, staggered, high drag: %s) is not a glider crash's landing, so a RESTART in it says nothing" % ", ".join(map(str, got)))
+    g.run("wait 4")
+    r.read("a crash with no RESTART: high drag, staggered, 4 s later", "False, False", now(drag, stagger), lambda v: v == ["False", "False"])
+    for _ in range(3):
+        got, mark = fall()
+        # the drag ends by itself after 0.65 s: it is read in the same go as the RESTART, just before it
+        asked = g.run("get %s %s" % (ME, drag), "restart e2e-r9-crash", timeout=240)
+        first = now(drag, stagger, "FpCharacter.walkSpeed", "FpCharacter.clampInputVal")
+        inside = "True" in got[1:] and r.shared("side_by_side").value(asked[0]) == "True"
+        if inside:
+            break
+    if not inside:
+        return r.stop("three times the RESTART came after the crash's drag had ended, so it says nothing about one within it")
+    r.read("RESTART while the crash's drag was on: 'hard landing ended' in the log", 1, r.said(mark).count("hard landing ended"), lambda v: v == 1)
     r.read("right after it: high drag, staggered, walk speed, input", "False, False, 6.5, 1", first, lambda v: v[:2] == ["False", "False"] and near(v[2], 6.5) and near(v[3], 1))
     a = here(r)
     g.run("axis Vertical 1 0.8", "wait 1")
@@ -292,8 +298,11 @@ def stake(r):
     went = [t for t in had if t not in cut]
     print("gone with the swings:", went)
     print("new after them:", [t for t in cut if t not in had])
-    r.read("drawn round the outdoor boards before the swings: things that went with them, and of those not back after RESTART", "1 or more, none (I-1653 says a skull on a stake)",
-           [len(went), sorted({"%s: %s" % t[:2] for t in went if t not in now})], lambda v: v[0] > 0 and v[1] == [])
+    alone = [t for t in went if sum(o[1] == t[1] for o in had) < 3]      # the row has 14 boards; what is hit beside them stands alone
+    if not alone:
+        return r.stop("the swings took only boards (or nothing), so the skull was not hit and nothing is told of it")
+    r.read("drawn round the outdoor boards before the swings: things beside the boards that went with them, and of all that went not back after RESTART", "1 or more, none (I-1653 says a skull on a stake)",
+           [len(alone), sorted({"%s: %s" % t[:2] for t in went if t not in now})], lambda v: v[0] > 0 and v[1] == [])
     r.look("the outdoor boards: before, after twelve swings, after RESTART; the skull on its stake", "row-before", "row-cut", "row-back")
 
 

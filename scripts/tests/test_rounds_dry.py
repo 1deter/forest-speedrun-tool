@@ -411,6 +411,24 @@ class Dry(unittest.TestCase):
         self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
         self.assertEqual(len([c for c in said if "disconnectFromGlider true" in c]), 1, "the RESTART is not tried after a crash that did not stagger")
 
+    def test_a_restart_after_the_drag_says_nothing(self):
+        """The RESTART's own read of the drag decides, not the poll before it: over by then, three tries and no pass on the RESTART."""
+        class Slow(YesMan):
+            armed, reads = False, 0
+
+            def answer(self, cmd):
+                if "disconnectFromGlider true" in cmd:
+                    self.armed, self.reads = True, 0
+                if re.match(r"get \S+ FpCharacter\.(jumpLand|enforceHighDrag)$", cmd):
+                    self.reads += 1
+                    return ["x = %s  (Boolean)" % (self.armed and self.reads <= 2)]
+                if re.match(r"get \S+ AnimControl\.(holdingGlider|flyingGlider)$", cmd):
+                    return ["x = True  (Boolean)"]
+                return super().answer(cmd)
+        errors, said, lines = self.play(9, game=Slow, only=lambda sid: sid == "3g")
+        self.assertEqual(errors, [])
+        self.assertFalse([l for l in lines if "RESTART while" in l["what"] or "right after" in l["what"]], lines)
+
     def test_no_save_outside_the_endgame(self):
         """Round 10's 4e saves nothing where the game does not count him in the endgame."""
         class Land(Lab):

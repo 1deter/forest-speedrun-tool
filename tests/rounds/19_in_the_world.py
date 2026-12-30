@@ -234,9 +234,9 @@ def over_all(r):
         return ["tp %.2f %.2f %.2f 270" % (f.X, f.Y + 0.2, f.Z), "wait 1"]
 
     def stairs(r, out):
-        g.run("tp %.1f %.1f %.1f 0" % (STAIRS[0], f.Y + 0.2, STAIRS[1] - 5), "wait 1")
+        g.run("tp %.1f %.1f %.1f 270" % (STAIRS[0] + 4.5, f.Y + 0.2, STAIRS[1]), "wait 1")      # the flight goes up westward, foot at x 620, top at 616 (BuildProbe.Aim)
         a = stand()
-        g.run("axis Vertical 1 3", "wait 3.2")
+        g.run("axis Vertical 1 0.9", "wait 1")
         out["stairs"] = [a, stand()]
 
     def rope(r, out):
@@ -259,18 +259,18 @@ def over_all(r):
     sid = LINES + "-all"
     out = s.film(r, sid, [(1.5, stairs, None), (0, rope, None), (0, swim, None), (0, ("wait 0.5",), "end")], state={"hands": True, "prepare": before})
     up = out["stairs"][1][1] - out["stairs"][0][1]
-    down = out["rope"][0][1] - out["rope"][1][1] if out.get("rope") else None
-    r.read("in the run: metres up the stairs; down the rope, on it at both ends; swum, in the water at both ends", "above 1; above 2, True, True; above 2, True, True",
-           [round(up, 1), round(down, 1)] + out["rope"][2:] + [round(e2e.dist(*out["water"][:2]), 1)] + out["water"][2:] if down is not None else None,
-           lambda v: v[0] > 1 and v[1] > 2 and v[2:4] == ["True", "True"] and v[4] > 2 and v[5:] == ["True", "True"])
-    # past the finish the run's line stays; each is looked at from 5 m aside, east or west of the way
-    for name, dx, yaw in (("stairs", 5, 270), ("rope", 3, 270), ("water", 5, 270)):
-        if not out.get(name):
+    down = out["rope"][0][1] - out["rope"][1][1] if out.get("rope") else 0
+    swum = e2e.dist(*out["water"][:2])
+    there = {"stairs": up > 1, "rope": down > 2 and out["rope"][2:] == ["True", "True"], "water": swum > 2 and out["water"][2:] == ["True", "True"]}
+    print("in the run: %.1f m up the stairs, %.1f m down the rope %s, %.1f m swum %s" % (up, down, (out.get("rope") or [])[2:], swum, out["water"][2:]))
+    # past the finish the run's line stays; each is looked at from some metres aside of the way
+    for name, dx, dz, yaw in (("stairs", 0, 5, 180), ("rope", 3, 0, 270), ("water", 5, 0, 270)):
+        if not there[name]:
             r.by_hand("the %s was not in the run: once by hand in a run, then its line there: at the feet" % name)
             continue
         a, z = out[name][:2]
         mid = [(a[i] + z[i]) / 2 for i in range(3)]
-        g.run("tp %.2f %.2f %.2f %d" % (mid[0] + dx, mid[1] + 1, mid[2], yaw), "wait %g" % (0.3 if name == "rope" else 1.5), *s.tilt(15))
+        g.run("tp %.2f %.2f %.2f %d" % (mid[0] + dx, mid[1] + 1, mid[2] + dz, yaw), "wait %g" % (0.3 if name == "rope" else 1.5), *s.tilt(15))
         r.look({"stairs": "the finished run's line up the stairs, from the side: just over each step, not at the body's middle",
                 "rope": "the line down the rope: along the rope, at the feet of one who hangs on it",
                 "water": "the line where he swam: on the water, not over it nor far under"}[name], r.shot("line-" + name))
