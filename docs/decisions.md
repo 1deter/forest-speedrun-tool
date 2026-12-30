@@ -4769,10 +4769,15 @@ thread's pick, for him to change after a look:
 - **The game's own menu, piece by piece**: the list with what is lit up, the
   options pages with the runner's settings, slides and fades, over the blurred
   world, with a cursor on the runner's way. First person only, as the bag.
-- **Option rows look as the game has them**, arrows and bars, not as the
-  overlay's own dropdowns and sliders, which are not the game's to copy. What
-  they say is what the runner read: WINDOWED at Window mode, and the numbers
-  the overlay puts at contrast and brightness.
+- **Option rows look as the runner had them** (T-2256; the author, 2026-12-30:
+  the mouse rows "seem to be recorded as the game's own UI rather than the
+  tool's"): the overlay's dropdowns, sliders, numbers and open lists, drawn
+  again from what it drew in the run. The game's own controls under them are
+  not recorded any more. The overlay's title line above them is the watcher's
+  own, and the little cubes of an open tint list are missing. New runs only.
+- **The book's tabs rise under the cursor** as in the run (T-2256; the author,
+  2026-12-30): every part of the book that moves or changes its material while
+  it is open is recorded, not a list of names. New runs only.
 - **Nothing of ours is drawn into the world while it is up** (T-1671): run
   lines, markers, outlines, hitboxes, paint and zones lay over the menu.
 - **The cursor is the pointing hand** the player has there: the picture the

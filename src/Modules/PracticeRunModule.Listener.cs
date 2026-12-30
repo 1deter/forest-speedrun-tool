@@ -245,6 +245,7 @@ namespace ForestOverlay.Modules
         public override void DrawScreen()
         {
             if (!ViewsOn && !_camOn) return;   // run lines are Views' (T-0786); a replay has its bar without it (T-1251)
+            DrawReplayRows();
             FitLabels();
             DrawReplayLabels();
             DrawLineMarkDots();
