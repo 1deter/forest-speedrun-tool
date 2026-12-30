@@ -235,8 +235,9 @@ def crash(r):
         held = now("AnimControl.holdingGlider")[0]
         if held != "True":
             r.stop("he does not hold the glider (%s)" % held)
+        mark = r.mark()                  # it takes 2.5 s: before he flies
         g.run("tp %.1f %.1f %.1f 270" % (f.X, y + 70, f.Z), "wait 1.2")
-        flew, mark = now("AnimControl.flyingGlider")[0], r.mark()
+        flew = now("AnimControl.flyingGlider")[0]
         g.run("set static:ForestOverlay.Game.DeathTools _landingArmed false", "set %s AnimControl.disconnectFromGlider true" % ME, "set player Rigidbody.velocity 0,-36,0")
         end = time.time() + 8
         while time.time() < end:
