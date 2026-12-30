@@ -1,0 +1,3 @@
+[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.
+[Info   :ForestOverlay] Savestate after the load: pickups - removed 2 the scene load since the capture brought back (taken before the capture: Small Rock x1, MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.
+[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).

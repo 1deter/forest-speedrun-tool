@@ -1,0 +1,8 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a")
+def tour(r_,out):
+    for nm,tp_,w in (("soda","356 70 1040 0","SodaCan"),("water","330 33 1405 0",None)):
+        g.run("tp "+tp_,"wait 5")
+        if w:
+            c=picks(30,None,0,w); show(nm,[(z[1][-40:],z[2]) for z in c][:3]); g.run(*s.before_it(c[0][2],1.4,40),"wait 1.5"); out.setdefault("things",{})[nm]=(c[0][2],w,c[0][1])
+        moment(r,out,nm); g.run("wait 6")
+filmC=s.film(r,"e2e-t116-tour",[(1.5,tour,None),(0,("wait 0.5",),"end")],state={"hands":True}); globals()["filmC"]=filmC; show(filmC["at"]); must(m,"film tour"); show(round(time.time()-t0))

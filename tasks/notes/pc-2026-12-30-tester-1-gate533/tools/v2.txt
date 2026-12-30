@@ -1,0 +1,5 @@
+t0=time.time(); m=r.mark(); D=float(val("get %s._clock.Duration"%s.runner(r))[0])
+if val("get %s._clock.Paused"%s.runner(r))[0]=="False": sp("pause")
+g.run(*s.stand(r,D-2)); sp("play to the end"); time.sleep(4); show("at the end",st()); a=shine(); q=level("replay at its end, 4 s",4000); show("shine at the end",a,shine()); d5("end",3); real("01",0.06); time.sleep(1.5); show("after ESC, replay on:",x.on(r)); s.over(r,m5)
+A=g.run("call static:ForestOverlay.Game.StandProbe Movers","get static:UnityEngine.Time unscaledTime","get static:UnityEngine.Time timeScale"); show("Movers",[l for l in A[0].lines if "Sheen" in l],A[1].lines,"/20 = %.3f"%(float(re.search(r"= ([\d.]+)",A[1].lines[0])[1])/20),A[2].lines); show(shine(),(time.sleep(1),shine())[1])
+level("after ESC, live"); must(m,"end/ESC"); show(round(time.time()-t0))

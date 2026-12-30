@@ -1,0 +1,155 @@
+import re
+S=r.shared("side_by_side"); SH=r.shared("showcase"); g=r.g
+def quick(n,w=2): m=r.mark(); g.run("restore "+n,"wait %g"%w,timeout=200); return m
+def cap(n): g.run("capture "+n,"wait 1.5")
+def full(n):
+    m=r.mark(); g.run("restore %s load"%n,timeout=200); r.until("full load",lambda:re.search(r"Load \d+ finished",r.said(m)),60); g.run("wait 3","tab close"); return m
+def lines(m,p=r"in place: done|PickupKeeper:|Exception|\[Error|Replay world|Rack copies"): return [l[:330] for l in r.said(m).splitlines() if re.search(p,l) and "Bridge #" not in l]
+def qs(n,k):
+    for i in range(k):
+        for l in lines(quick(n)): show(i+1,l)
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+L_=(mod.e2e.GAME_ROOT/"BepInEx/LogOutput.log").read_text("utf-8","replace")
+show("start+first load:",[l[:200] for l in L_.splitlines() if re.search(r"\[(Error|Warning)|Exception|not found",l) and "Bridge" not in l])
+def small(n):
+    im=pic(n).convert("RGB"); im.resize((960,540)).save("C:/ForestCopies/t118/out/%s.jpg"%n,quality=82)
+def timed(n,k=5):
+    o=[]
+    for i in range(k):
+        m=r.mark(); g.run("restore "+n,timeout=200); g.run("wait 1.5"); t=r.said(m); o.append((re.findall(r"done in (\d+) ms",t),re.findall(r"restore \S+ -> done in ([\d.]+) s",t)))
+    return o
+globals().update(small=small,timed=timed)
+
+g.run("set static:Cheats GodMode true","set static:Cheats NoEnemies true")
+import subprocess,sys
+s=mod.side(r)
+def real(code,hold=0.1):
+    q=subprocess.run([sys.executable,"scripts/sendinput.py","key","0.05",code,str(hold)],capture_output=True,text=True)
+    if q.returncode: show("sendinput",code,(q.stdout+q.stderr)[-200:])
+def ber(m=8,w="erries"): return [(l.strip()) for l in g.run("type PickUp %g max=200"%m,errors_ok=True)[0].lines if w.lower() in l.lower()]
+globals().update(s=s,real=real,ber=ber,subprocess=subprocess,sys=sys)
+AT=(828.11,97.71,-706.56)
+def bushes(m=60): 
+    o=[]
+    for l in ber(m):
+        if "828.11, 97.71" in l: o.append(re.match(r"#-?\d+",l).group(0))
+    return o
+def parent():
+    b=bushes()
+    return re.search(r"#-?\d+",g.run("get %s Transform.parent"%b[0])[0].lines[0]).group(0) if b else None
+def state(par):
+    o={}
+    for l in g.run("inspect %s"%par)[0].lines:
+        q=re.search(r"(#-?\d+) (Twinberries_\d+)( \[inactive\])?",l)
+        if q:
+            z=[(v.error or v.lines[0]).split(" = ")[-1][:8] for v in g.run("get %s Renderer.enabled"%q[1],"get %s Renderer.isVisible"%q[1],errors_ok=True)]
+            o[q[2][-2:]]=("off" if q[3] else "on",z[0])
+    return o
+def moment(r, film, name, more=()):
+    b=g.run("wait 0.3", s.elapsed(r)); pic("run-"+name); film["at"][name]={"t": s.number(b[-1])}
+s.moment=moment
+def far(out,name): g.run(*s.before_it(AT,2.2,35),"wait 1.5"); show(name,state(globals()["PAR"])); s.moment(r,out,name)
+def grab1():
+    n=len(bushes(8))
+    for back,pitch in ((1,60),(1.6,45),(0.6,75),(1.2,55),(0.8,65)):
+        g.run(*s.before_it(AT,back,pitch),"wait 1.2"); real("12",1.3); time.sleep(.8)
+        if len(bushes(8))<n: return True
+def one(r,out):
+    g.run("tp 828 99 -707 270","wait 4"); globals()["PAR"]=parent(); far(out,"whole"); show("took",grab1()); far(out,"after-1")
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+PL=re.compile(r"(#-?\d+)\s+(.*?)\s+\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)")
+def picks(m,at=None,d=.6,word=""):
+    o=[]
+    for l in g.run("type PickUp %g max=5000"%m,errors_ok=True)[0].lines:
+        q=PL.search(l)
+        if q:
+            p=tuple(float(q[i]) for i in (3,4,5))
+            if word.lower() in q[2].lower() and (at is None or sum((a-b)**2 for a,b in zip(p,at))**.5<d): o.append((q[1],q[2],p))
+    return o
+def rend(h):
+    t=re.search(r"#-?\d+",g.run("get %s PickUp._destroyTarget"%h,errors_ok=True)[0].lines[0] if g.run("get %s PickUp._destroyTarget"%h,errors_ok=True)[0].lines else ""); t=t.group(0) if t else h
+    L=g.run("inspect "+t,errors_ok=True)[0].lines; hs=[t]+[re.search(r"#-?\d+",l).group(0) for l in L if "{" in l and "Renderer" in l and "illBoard" not in l]
+    v=[(b.lines or [""])[0].split(" = ")[-1].split()[0] for b in g.run(*["get %s Renderer.enabled"%z for z in hs],errors_ok=True) if not b.error and b.lines]
+    return v
+def there(at,word,m=100000): return [(n.split("/")[-2][-22:]+"/"+n.split("/")[-1],rend(h)) for h,n,p in picks(m,at,.8,word)]
+def take(out,name,tp,word,pick=0,m=30):
+    g.run("tp "+tp,"wait 5"); c=picks(m,None,0,word)
+    if not c: show(name,"NOT FOUND"); return
+    h,n,p=c[pick]; out.setdefault("things",{})[name]=(p,word,n)
+    g.run(*s.before_it(p,1.4,45),"wait 1.2"); show(name,n,p,there(p,word,30)); moment(r,out,name+"-0")
+    for back,pitch in ((1,60),(1.4,45),(0.6,75),(1.6,35),(0.8,65)):
+        g.run(*s.before_it(p,back,pitch),"wait 0.8"); real("12",1.2); time.sleep(.6)
+        if h not in [z[0] for z in picks(30)]: break
+    else: show(name,"NOT TAKEN")
+    g.run(*s.before_it(p,1.4,45),"wait 0.8"); show("   after",there(p,word,30)); moment(r,out,name+"-1")
+def berries3(r_,out):
+    g.run("tp 828 99 -707 270","wait 4"); globals()["PAR"]=parent(); far(out,"b0")
+    for n in range(3): show("took",grab1()); far(out,"b%d"%(n+1))
+def others(r_,out):
+    take(out,"marigold","830 99 -701 270","marigold"); take(out,"rock","823 97 -701 270","Rock_High")
+    take(out,"meds","356 70 1040 0","Meds"); take(out,"soda","356 70 1040 0","SodaCan")
+    take(out,"dynamite","53.52 -18 225.49 0","Dynamite")
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+
+import math
+C3={"01":((828.4,99.6,-704.8),180),"02":((828.7,99.9,-706.6),270),"03":((826.7,100.0,-706.4),90)}
+def rs(n="e2e-t116-four"): m=r.mark(); g.run("restart "+n,timeout=200); g.run("wait 1","axis Vertical 1 0.2","wait 4"); return m
+
+def aim(c,yaw,back,pitch,y=0.0):
+    a=math.radians(yaw); x=c[0]-math.sin(a)*back; z=c[2]-math.cos(a)*back
+    v="set static:TheForest.Utils.LocalPlayer CamRotator."
+    return ("tp %.2f %.2f %.2f %g"%(x,98.9+y,z,yaw),v+"targetAngles %g,0,0"%-pitch,v+"followAngles %g,0,0"%-pitch,v+"fixCameraRotation true")
+
+def g1(k):
+    c,yaw=C3[k]; n=len(bushes(8))
+    for back,pitch in ((1.3,35),(1.6,25),(1.0,50),(1.3,10),(1.9,30)):
+        g.run(*aim(c,yaw,back,pitch),"wait 1.2"); real("12",1.3); time.sleep(.8)
+        if len(bushes(8))<n: return True
+
+def b3(r_,out):
+    g.run("tp 828 99 -707 270","wait 4"); globals()["PAR"]=parent(); far(out,"b0")
+    for i,k in enumerate(("02","01","03")): show("took",k,g1(k)); far(out,"b%d"%(i+1))
+
+def sr2(r_,out):
+    g.run("wait 5")
+    for name,word in (("stick","Stick_High"),("rock","/Rock_High")):
+        c=picks(25,None,0,word); show(name,[(z[1][-28:],z[2]) for z in c][:4])
+        if not c: continue
+        h,n,p=c[0]; out.setdefault("things",{})[name]=(p,word,n)
+        g.run(*s.before_it(p,1.4,45),"wait 1.2"); show(name,there(p,word,30)); moment(r,out,name+"-0")
+        for back,pitch in ((1,60),(1.4,45),(0.6,75),(1.6,35),(0.8,65)):
+            g.run(*s.before_it(p,back,pitch),"wait 0.8"); real("12",1.2); time.sleep(.6)
+            if h not in [z[0] for z in picks(30)]: break
+        else: show(name,"NOT TAKEN")
+        g.run(*s.before_it(p,1.4,45),"wait 0.8"); show("   after",there(p,word,30)); moment(r,out,name+"-1")
+
+def seen(sid,film,tag,before=lambda:None,shots=False):
+    before()
+    for n,(p,w,nm) in film["things"].items(): show(tag,"own",n,[(z[0][-13:-8],z[1]) for z in there(p,w)])
+    m5=s.show(r,sid); show([l[-210:] for l in r.said(m5).splitlines() if "Replay world: the run" in l]); s.view(r,"FirstPerson")
+    for n,(p,w,nm) in film["things"].items():
+        o=[]
+        for k in ("-0","-1","-0"):
+            g.run(*s.stand(r,film["at"][n+k]["t"]),"wait 0.7"); o.append([(z[0][-13:-8],z[1]) for z in there(p,w)])
+            if shots: pic("m-"+n+k)
+        show(tag,n,"before, after, jump back",o)
+    s.over(r,m5); g.run("wait 1")
+
+def bk():
+    d={}
+    for h,n,p in picks(100000,None,0,"Twinberries"):
+        if abs(p[0]-828.11)<.3 and abs(p[2]+706.56)<.3: d[n[-2:]]=(g.run("get %s Renderer.enabled"%h,errors_ok=True)[0].lines or ["= ?"])[0].split(" = ")[-1][0]
+    return "".join(k+d[k]+" " for k in sorted(d))
+
+def seq(sid,film,order,pre="full"):
+    if pre=="full": full("e2e-t116-a")
+    if pre=="rs": rs(sid)
+    g.run("tp 828 99 -707 270","wait 5"); o=["own "+bk()]
+    m5=s.show(r,sid); s.view(r,"FirstPerson")
+    for n in order: g.run(*s.stand(r,film["at"][n]["t"]),"wait 0.6"); o.append(n+" "+bk())
+    s.over(r,m5); g.run("wait 1.5"); o.append("ESC "+bk()); show(pre," | ".join(o))
+
+ME="static:TheForest.Utils.LocalPlayer"
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+g.run(*["call %s Inventory.RemoveItem %d %d true false"%(ME,i,n) for i,n in ((57,6),(53,4),(49,3))],errors_ok=True)
+cap("e2e-t116-a"); show("ready"); show([b.lines[:14] or b.error for b in g.run("fields static:PlayerPreferences Volume","get static:PlayerPreferences Volume","get static:PlayerPreferences MusicVolume","get static:PlayerPreferences MicrophoneVolume","fields static:ForestOverlay.Game.WorldPace",errors_ok=True)])

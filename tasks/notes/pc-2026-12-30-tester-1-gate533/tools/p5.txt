@@ -1,0 +1,2 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(B,"wait 5"); bb("before"); show("took",g1("02")); bb("taken"); cap("e2e-t116-two"); pl("two-made")
+full("e2e-t116-two"); g.run("wait 3"); bb("Full load"); g.run("wait 9"); bb("Full load, 12 s on"); pl("two-full"); quick("e2e-t116-two",3); bb("Quick load"); g.run("wait 8"); bb("Quick, 11 s on"); must(m,"T-2264.3 berry"); show(round(time.time()-t0))

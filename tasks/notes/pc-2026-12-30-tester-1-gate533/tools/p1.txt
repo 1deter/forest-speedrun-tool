@@ -1,0 +1,3 @@
+t0=time.time(); m=r.mark()
+show("pos",g.run("get static:TheForest.Utils.LocalPlayer Transform.position")[0].lines)
+show("quick loads",timed("e2e-t116-a",4)); full("e2e-t116-a"); show("after full",timed("e2e-t116-a",2)); pl("quick"); must(m,"loads"); show(round(time.time()-t0))
