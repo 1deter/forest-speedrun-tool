@@ -528,7 +528,7 @@ concept before changing its feature. Where the code lives:
   refuses, and if the start then fails to restore or Esc cancels it, that run
   stays aborted; the replay key still refuses while a run is going. While a
   WATCHed attempt of another spot plays, the timer panel shows that spot from
-  your own attempts of it, your spot and run untouched (T-1284); an online run still being fetched as the overlay closes or a run begins is
+  your own attempts of it, your spot and run untouched (T-1284), its clock the watched run's time (T-2660); an online run still being fetched as the overlay closes or a run begins is
   kept, not played (T-1361); after a Full
   load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
@@ -596,7 +596,7 @@ concept before changing its feature. Where the code lives:
   cursor locked (the free view looks) until RIGHT CLICK frees it for the
   bar (seek, the words, an action mark names itself, a split row in the
   timer jumps to its stretch's start, `IRunTimerListener.SeekWatch`). The timer drops its
-  title, VS line and big clock (the comparison heads the name column, the
+  title and VS line (the comparison heads the name column, the
   column headings always on), ACTIONS lists the actions under their split
   (four at most); the input overlay lights the keys whose game action the
   run held and draws only those the run pressed.
