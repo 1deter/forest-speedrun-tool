@@ -409,14 +409,15 @@ namespace ForestOverlay.Game
         {
             Component best = null;
             float at = PickupReach * PickupReach;
+            bool named = WorldMark.NamesPart(t.First);
             for (int i = 0; i < l.Count; i++)
             {
                 Component c = l[i];
                 if (c == null || !c.gameObject.activeInHierarchy || !Target(c).activeInHierarchy || _claimed.Contains(c.GetInstanceID())) continue;
                 float d = (Place(c) - t.P).sqrMagnitude;
                 if (d > at) continue;
-                Transform part = Target(c).transform;
-                if (WorldMark.OtherPart(t.First, WorldMark.GoneAs(part.name, part.parent != null))) continue;
+                Transform part = named ? Target(c).transform : null;
+                if (named && WorldMark.OtherPart(t.First, WorldMark.GoneAs(part.name, part.parent != null))) continue;
                 at = d;
                 best = c;
             }

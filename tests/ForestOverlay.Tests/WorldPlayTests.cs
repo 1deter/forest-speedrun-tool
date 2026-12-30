@@ -48,6 +48,12 @@ namespace ForestOverlay.Tests
             Assert.False(WorldMark.OtherPart(WorldMark.Gone, two));
             Assert.False(WorldMark.OtherPart(one, WorldMark.Gone));
 
+            // Read from the file it is the live thing's own name still, whatever the game put into it.
+            WorldSet odd = new WorldSet();
+            odd.Add(1f, WorldMark.Pickup, Here, "49", WorldMark.GoneAs(" Me|ds ", true));
+            Assert.True(WorldMark.NamesPart(odd.Marks[0].Value));
+            Assert.False(WorldMark.OtherPart(odd.Marks[0].Value, WorldMark.GoneAs(" Me|ds ", true)));
+
             WorldSet s = new WorldSet();
             s.Add(1f, WorldMark.Pickup, Here, "112", one);
             s.Add(2f, WorldMark.Pickup, Here, "112", two);
