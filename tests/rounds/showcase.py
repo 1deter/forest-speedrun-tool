@@ -266,7 +266,7 @@ def bar(r):
         back_to(r, 0)
         key("2: INPUTS, the keys the runner pressed", "call ToggleShow 1", hold=5)
         back_to(r, 0)
-        key("3: ACTIONS, what happened when", "call ToggleShow 2", hold=3)
+        key("3: ACTIONS, what happened when. This short run has none: the bag shows them later", "call ToggleShow 2", hold=3)
         back_to(r, 0)
         key("RIGHT CLICK frees the cursor: then drag the bar to any moment", "call ToggleCursor", hold=1)
         for _ in range(4):      # as a drag moves it
@@ -322,21 +322,20 @@ def body(r):
             b.dress(r, out["clothes"])
     out = film(r, "e2e-show-body",
                say("What the runner holds: the axe, then a lighter"), mark("hands"), keys("press Fire1", "wait 1.4", "press Fire1", "wait 1.4", "press Lighter 5", "wait 3.5"),
-               say("What the runner looks like: mud, blood, armour, a bathrobe"), mark("mud"), keys(skin, "wait 2"),
+               say("What the runner looks like: mud, washed off, blood, armour, a bathrobe"), mark("mud"), keys(skin, "wait 2.5"),
+               mark("washed"), keys("call %s Stats.GotCleanReal" % ME, "wait 1.5"),      # blood does not show on mud
                mark("blood"), keys("call %s Stats.GotBloody" % ME, "wait 2"),
                mark("armour"), keys(*["call %s Stats.AddArmorVisible LizardSkin" % ME] * 3 + ["wait 2"]),
-               mark("robe"), trying("the bathrobe", b.robe), keys("wait 2"),
-               mark("washed"), keys("call %s Stats.GotCleanReal" % ME, "wait 2"),
+               mark("robe"), trying("the bathrobe", b.robe), keys("wait 3"),
                state={"hands": True})
     r.trying("his own clothes back on", lambda: stands_clean(r, out))
     go(r, *s.STASH)
 
     def outside(r):
-        r.caption("From outside: the mud, the blood, the armour, the bathrobe, each at its moment", 8)
+        r.caption("From outside: the mud, washed off, the blood, the armour, the bathrobe, each at its moment", 8)
         third(r, 1)
         round_him(r, 160)
-    replay(r, "e2e-show-body", (0.5, "The same axe, the same swings, the lighter and its light"), (at(out, "mud", -1.2), outside),
-           (at(out, "washed", 0.5), "Washed: all clean again"))
+    replay(r, "e2e-show-body", (0.5, "The same axe, the same swings, the lighter and its light"), (at(out, "mud", -1.2), outside))
 
 
 # --- the runner's pointer: in the bag, the book and the pause menu ---
