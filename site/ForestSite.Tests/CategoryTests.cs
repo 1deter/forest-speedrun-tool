@@ -155,6 +155,64 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void Sync_ADraftSomebodySaved_TakesWhatNobodyChanged_KeepsWhatTheyDid()   // T-2809: the live 100% draft
+    {
+        var cats = New();
+        var seeds = RealSeeds();
+        cats.Apply(seeds);
+        string hundred = RunCategory.Slug("100%"), neg = RunCategory.Slug("Any% (No Explosive Glitch) - Normal"), glitchless = RunCategory.Slug("Any% Glitchless - Normal");
+        RunCategory Old(string id)   // as the site drafted it before it knew the rules
+        {
+            var c = cats.Current(id);
+            c.Difficulty = c.Creative = "any"; c.Start = RunCategory.StartByHand; c.EndEvent = RunCategory.DefaultEndEvent; c.Requires = "";
+            foreach (var m in RunCategory.Moves) c.SetMove(m.Key, "");
+            Assert.Null(cats.Save(id, c.Format(), Categories.SyncUser).error);
+            return cats.Current(id);
+        }
+        // Saved with a feature changed only; with settings the rules have an answer for; with a rule taken out.
+        var h = Old(hundred); h.SetPolicy("godmode", RunCategory.Allowed);
+        Assert.Null(cats.Save(hundred, h.Format(), "maks").error);
+        var n = Old(neg); n.Difficulty = "hard"; n.SetMove("bomb-boost", RunCategory.Allowed);
+        Assert.Null(cats.Save(neg, n.Format(), "maks").error);
+        var g = Old(glitchless); g.Rules.RemoveAll(r => r.Contains("clipping"));
+        Assert.Null(cats.Save(glitchless, g.Format(), "maks").error);
+
+        Assert.Equal(3, cats.Apply(seeds).Count);
+        h = cats.Current(hundred);
+        Assert.Equal((RunCategory.NormalOrHard, "no", true, "end-button-crash", true), (h.Difficulty, h.Creative, h.StartsAsNewGame, h.EndEvent, h.NeedsHundredPercent));
+        Assert.Equal((RunCategory.Allowed, "draft"), (h.Policy("godmode"), h.Status));
+        for (int day = 0; day < 2; day++)   // every later check too
+        {
+            n = cats.Current(neg);
+            Assert.Equal(("hard", RunCategory.Allowed, "no", true), (n.Difficulty, n.MovePolicy("bomb-boost"), n.Creative, n.StartsAsNewGame));
+            g = cats.Current(glitchless);
+            Assert.DoesNotContain(g.Rules, r => r.Contains("clipping"));
+            Assert.Equal(("", "normal"), (g.MovePolicy("clip"), g.Difficulty));   // the moves follow the rules they kept
+            Assert.DoesNotContain(g.Banned, b => b.StartsWith("Clipping"));
+            Assert.Empty(cats.Apply(seeds));
+        }
+
+        // speedrun.com's own change still waits, and one set aside (Keep ours) does not come back.
+        var changed = seeds.Select(s => s.Name == "100%" ? s with { Rules = s.Rules.Replace("- Normal or Hardmode", "- Any mode") + "\n-New rule" } : s).ToList();
+        cats.Apply(changed);
+        Assert.DoesNotContain("-New rule", cats.Current(hundred).Rules);
+        Assert.True(cats.DismissSource(hundred));
+        Assert.Empty(cats.Apply(changed));
+        Assert.Equal((false, RunCategory.NormalOrHard), (cats.Current(hundred).Rules.Contains("-New rule"), cats.Current(hundred).Difficulty));
+
+        // Published or hidden: not touched.
+        foreach (string status in new[] { "published", "hidden" })
+        {
+            h = Old(hundred); h.Status = status;
+            Assert.Null(cats.Save(hundred, h.Format(), "maks").error);
+            Assert.Empty(cats.Apply(changed));
+            Assert.Equal("any", cats.Current(hundred).Difficulty);
+            h.Status = "draft";
+            Assert.Null(cats.Save(hundred, h.Format(), "maks").error);
+        }
+    }
+
+    [Fact]
     public void Moves_AnswersKeptAndServedOnceSaved()
     {
         var cats = New();
