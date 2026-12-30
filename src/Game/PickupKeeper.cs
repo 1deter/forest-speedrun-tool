@@ -33,8 +33,9 @@ namespace ForestOverlay.Game
     // OnSpawned doesn't reset it (T-2634).
     //
     // The game clears away by itself, taken by nobody, a pickup the player owns already
-    // (PickUp.OwnershipCheck, each time its cell is asked). Destroyed, it is asked once;
-    // kept hidden, again and again: it is noted once (T-2803).
+    // (PickUp.OwnershipCheck, each time its cell is asked; IL). Destroyed, it is asked once;
+    // kept hidden, again and again (live; the caller not traced): it is noted once (T-2803).
+    // By the script, not the object: one with two PickUps has both to be put back.
     //
     // Armed only once savestates are in use this session (practice), so
     // normal play never keeps hidden objects around.

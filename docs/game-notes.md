@@ -3959,8 +3959,8 @@ from where it was (it is not in the save), and puts one into each loaded basket 
 `_anim`); it takes nothing away either; an empty place has no
 children, one never used is switched on, one a rock was taken from is off until a copy is
 put there. It runs at once, inside the load (IL). The caves' door weights
-(`TriggerDoorWeight`: 16 rocks, 1 skull) are `WeaponRackSlot`s too; a load in place hangs nothing
-new there (live, tester-1, 2026-12-30). `_upsideDownBaseOffset` of a
+(`TriggerDoorWeight`: 16 rocks, 1 skull) are `WeaponRackSlot`s too; a load in place hung nothing
+new on these (live, all filled, tester-1, 2026-12-30); one emptied or filled after the state was not looked at. `_upsideDownBaseOffset` of a
 `WeaponRackSlot` is the slot's own transform on the plain rack; an upside-down one
 was not read. `Garden`, `DryingRack` and
 `CookStew` make nothing at a load; `GardenDirtPile` queues its `Growth` once more.

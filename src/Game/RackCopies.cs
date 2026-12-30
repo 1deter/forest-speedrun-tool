@@ -23,8 +23,8 @@ namespace ForestOverlay.Game
     // where the state has none. The thrower's old copies go at once, the game
     // has made the new ones by then. A multi rack's place with another thing
     // is emptied and filled by the game's own `UpdateRenderers`, one frame apart.
-    // The weights of the caves' doors are the same slots, but no load hangs
-    // anything there: they are left alone (T-2804).
+    // The weights of the caves' doors are the same slots, but a load hung
+    // nothing new there (live, 17 filled ones): they are left alone (T-2804).
     // ------------------------------------------------------------------
     internal static class RackCopies
     {
