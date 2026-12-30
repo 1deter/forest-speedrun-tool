@@ -603,7 +603,7 @@ concept before changing its feature. Where the code lives:
   While a replay plays the game's own actions do nothing (`Game/ReplayButtons`,
   T-1102); Esc and the pause menu are left to the game. The game's time runs
   at the replay's speed and stands while it is paused, at its end or dragged,
-  its sounds too (`Game/WorldPace`, T-1216).
+  its sounds and the shine on pickups too (`Game/WorldPace`, T-1216, T-2808).
   Timing is untouched. While the HUD editor is open the HUD draws
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review

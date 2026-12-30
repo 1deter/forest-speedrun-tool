@@ -195,6 +195,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayPace.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ShineHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/WorldPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpotGrid.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />
