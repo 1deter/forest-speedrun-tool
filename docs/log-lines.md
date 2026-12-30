@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-363 prefixes from 1981 log calls.
+364 prefixes from 1984 log calls.
 
 ## `ActionRecorder`
 
@@ -2455,7 +2455,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: did not start.`
 - info `Replay camera: endgame at <..> s - <..>.`
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
-- info `Replay camera: left where the start state puts you - no spawn point.`
+- info `Replay camera: left where the start state puts you - <..>.`
 - info `Replay camera: not put back - <..>.`
 - info `Replay camera: not started - <error>.`
 - info `Replay camera: not started - <why> while the cave came in.`
@@ -3477,6 +3477,15 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Site.cs; info / wa
 - warning `Site run <id> (<runner>): <why>`
 - info `Site run <id> (<runner>, <..>): <a.Samples.Count> samples - to watch.`
 - info `Site run <id>: not played, the overlay was closed or a run began while it was fetched.`
+- info `Site run <id>: shown on the website's version of '<on.Id>' - <..>.`
+
+## `Site spot`
+
+Meaning: The start state of a spot (or of a version of it) that is not here, fetched for the replay of an online run, or why the replay goes without it.
+Written by PracticeRunModule.Site.cs; info / warning.
+
+- info `Site spot '<on.Id>': its start fetched for the replay (<..> KB).`
+- warning `Site spot '<on.Id>': no start for the replay - <why>.`
 
 ## `SlidingDoorKeeper`
 
