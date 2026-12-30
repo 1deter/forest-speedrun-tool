@@ -1,0 +1,593 @@
+===== c, before
+2026-12-30 03:17:19
+Apps\242760 Running        real 0            here 1   <-- differ: a private registry copy
+ActiveProcess pid          real 0            here 0
+ActiveProcess ActiveUser   real 0            here 0
+
+steam.exe and who started it:
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 23600, exit code 0   [gone]
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 440, exit code 0   [gone]
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 4684, exit code 0   [gone]
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 27136, exit code 0   [gone]
+  [2026-12-27 23:34:39] AppID 242760 adding PID 17012 as a tracked process   [gone]
+  [2026-12-27 23:34:40] SSGL: change [242760] LCT -2135553472->0
+  [2026-12-27 23:35:57] AppID 242760 adding PID 10868 as a tracked process   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 10868, exit code 0   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 17012, exit code 0   [gone]
+  [2026-12-28 01:25:17] AppID 242760 adding PID 240 as a tracked process   [gone]
+  [2026-12-28 01:25:18] SSGL: change [242760] LCT 1337592384->0
+  [2026-12-28 01:25:19] AppID 242760 adding PID 17696 as a tracked process   [gone]
+  [2026-12-28 01:25:20] AppID 242760 adding PID 20156 as a tracked process   [gone]
+  [2026-12-28 01:26:59] AppID 242760 adding PID 17168 as a tracked process   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17168, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 20156, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17696, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 240, exit code 0   [gone]
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+
+===== c, what followed
+03:17:20 +  0.0s game[9204] steam[] Running=0 pid=0 windows[TheForest]
+03:17:25 +  5.7s game[] steam[] Running=0 pid=0 windows[]
+03:17:26 +  6.7s game[] steam[4892] Running=0 pid=0 windows[]
+03:17:27 +  7.2s game[] steam[4892] Running=0 pid=4892 windows[Steam]
+03:17:30 + 10.8s game[976] steam[4892] Running=1 pid=4892 windows[Steam]
+03:17:33 + 13.9s game[976] steam[4892] Running=1 pid=4892 windows[Steam / TheForest Configuration]
+
+===== c, after
+2026-12-30 03:19:00
+Apps\242760 Running        real 1            here 1
+ActiveProcess pid          real 4892         here 0   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real (signed in)      here 0   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 4892, started by pid 15916, gone
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 4684, exit code 0   [gone]
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 27136, exit code 0   [gone]
+  [2026-12-27 23:34:39] AppID 242760 adding PID 17012 as a tracked process   [gone]
+  [2026-12-27 23:34:40] SSGL: change [242760] LCT -2135553472->0
+  [2026-12-27 23:35:57] AppID 242760 adding PID 10868 as a tracked process   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 10868, exit code 0   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 17012, exit code 0   [gone]
+  [2026-12-28 01:25:17] AppID 242760 adding PID 240 as a tracked process   [gone]
+  [2026-12-28 01:25:18] SSGL: change [242760] LCT 1337592384->0
+  [2026-12-28 01:25:19] AppID 242760 adding PID 17696 as a tracked process   [gone]
+  [2026-12-28 01:25:20] AppID 242760 adding PID 20156 as a tracked process   [gone]
+  [2026-12-28 01:26:59] AppID 242760 adding PID 17168 as a tracked process   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17168, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 20156, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17696, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 240, exit code 0   [gone]
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+
+===== a, before
+2026-12-30 03:19:33
+Apps\242760 Running        real 1            here 1
+ActiveProcess pid          real 4892         here 0   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real (signed in)      here 0   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 4892, started by pid 15916, gone
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 4684, exit code 0   [gone]
+  [2026-12-27 21:20:24] AppID 242760 no longer tracking PID 27136, exit code 0   [gone]
+  [2026-12-27 23:34:39] AppID 242760 adding PID 17012 as a tracked process   [gone]
+  [2026-12-27 23:34:40] SSGL: change [242760] LCT -2135553472->0
+  [2026-12-27 23:35:57] AppID 242760 adding PID 10868 as a tracked process   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 10868, exit code 0   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 17012, exit code 0   [gone]
+  [2026-12-28 01:25:17] AppID 242760 adding PID 240 as a tracked process   [gone]
+  [2026-12-28 01:25:18] SSGL: change [242760] LCT 1337592384->0
+  [2026-12-28 01:25:19] AppID 242760 adding PID 17696 as a tracked process   [gone]
+  [2026-12-28 01:25:20] AppID 242760 adding PID 20156 as a tracked process   [gone]
+  [2026-12-28 01:26:59] AppID 242760 adding PID 17168 as a tracked process   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17168, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 20156, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17696, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 240, exit code 0   [gone]
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+
+===== a, what followed
+03:19:33 +  0.0s game[976] steam[4892] Running=1 pid=4892 windows[Steam / TheForest]
+03:19:39 +  5.7s game[] steam[4892] Running=1 pid=4892 windows[Steam]
+03:19:41 +  8.2s game[] steam[4892] Running=0 pid=4892 windows[Steam]
+03:19:42 +  9.3s game[4616] steam[4892] Running=1 pid=4892 windows[Steam]
+03:19:45 + 11.8s game[4616] steam[4892] Running=1 pid=4892 windows[Steam / TheForest Configuration]
+
+===== a, after
+2026-12-30 03:20:19
+Apps\242760 Running        real 1            here 1
+ActiveProcess pid          real 4892         here 0   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real (signed in)      here 0   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 4892, started by pid 15916, gone
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-27 23:35:57] AppID 242760 adding PID 10868 as a tracked process   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 10868, exit code 0   [gone]
+  [2026-12-27 23:36:31] AppID 242760 no longer tracking PID 17012, exit code 0   [gone]
+  [2026-12-28 01:25:17] AppID 242760 adding PID 240 as a tracked process   [gone]
+  [2026-12-28 01:25:18] SSGL: change [242760] LCT 1337592384->0
+  [2026-12-28 01:25:19] AppID 242760 adding PID 17696 as a tracked process   [gone]
+  [2026-12-28 01:25:20] AppID 242760 adding PID 20156 as a tracked process   [gone]
+  [2026-12-28 01:26:59] AppID 242760 adding PID 17168 as a tracked process   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17168, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 20156, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17696, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 240, exit code 0   [gone]
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+
+===== b try 1, before
+2026-12-30 03:22:16
+Apps\242760 Running        real 0            here 1   <-- differ: a private registry copy
+ActiveProcess pid          real 0            here 18140   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real 0            here (signed in)   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 18140, started by bash.exe
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-28 01:25:18] SSGL: change [242760] LCT 1337592384->0
+  [2026-12-28 01:25:19] AppID 242760 adding PID 17696 as a tracked process   [gone]
+  [2026-12-28 01:25:20] AppID 242760 adding PID 20156 as a tracked process   [gone]
+  [2026-12-28 01:26:59] AppID 242760 adding PID 17168 as a tracked process   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17168, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 20156, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17696, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 240, exit code 0   [gone]
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [gone]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:21:13] AppID 242760 no longer tracking PID 4616, exit code 0   [gone]
+  [2026-12-30 03:21:13] Remove 242760 from running list
+  [2026-12-30 03:21:46] AppID 242760 adding PID 3364 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:21:47] SSGL: change [242760] LCT 1280444992->0
+
+===== b try 1, what followed
+03:22:17 +  0.0s game[3364] steam[18140] Running=0 pid=0 windows[TheForest]
+03:22:23 +  5.7s game[] steam[18140] Running=0 pid=0 windows[]
+03:22:26 +  8.7s game[5188] steam[18140] Running=0 pid=0 windows[]
+03:22:29 + 11.8s game[5188] steam[18140] Running=0 pid=0 windows[TheForest Configuration]
+
+===== b try 1, after
+2026-12-30 03:24:09
+Apps\242760 Running        real 0            here 1   <-- differ: a private registry copy
+ActiveProcess pid          real 0            here 18140   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real 0            here (signed in)   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 18140, started by bash.exe
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17168, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 20156, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17696, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 240, exit code 0   [gone]
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [gone]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:21:13] AppID 242760 no longer tracking PID 4616, exit code 0   [gone]
+  [2026-12-30 03:21:13] Remove 242760 from running list
+  [2026-12-30 03:21:46] AppID 242760 adding PID 3364 as a tracked process   [gone]
+  [2026-12-30 03:21:47] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:22:25] AppID 242760 no longer tracking PID 3364, exit code 0   [gone]
+  [2026-12-30 03:22:25] Remove 242760 from running list
+  [2026-12-30 03:22:26] AppID 242760 adding PID 5188 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:22:27] SSGL: change [242760] LCT 1280444992->0
+
+===== b try 2, before
+2026-12-30 03:24:36
+Apps\242760 Running        real 0            here 1   <-- differ: a private registry copy
+ActiveProcess pid          real 0            here 18140   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real 0            here (signed in)   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 18140, started by bash.exe
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17168, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 20156, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 17696, exit code 0   [gone]
+  [2026-12-28 01:27:25] AppID 242760 no longer tracking PID 240, exit code 0   [gone]
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [gone]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:21:13] AppID 242760 no longer tracking PID 4616, exit code 0   [gone]
+  [2026-12-30 03:21:13] Remove 242760 from running list
+  [2026-12-30 03:21:46] AppID 242760 adding PID 3364 as a tracked process   [gone]
+  [2026-12-30 03:21:47] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:22:25] AppID 242760 no longer tracking PID 3364, exit code 0   [gone]
+  [2026-12-30 03:22:25] Remove 242760 from running list
+  [2026-12-30 03:22:26] AppID 242760 adding PID 5188 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:22:27] SSGL: change [242760] LCT 1280444992->0
+
+===== b try 2, what followed
+03:24:36 +  0.0s game[5188] steam[18140] Running=0 pid=0 windows[TheForest]
+03:24:42 +  5.7s game[] steam[18140] Running=0 pid=0 windows[]
+03:24:45 +  9.3s game[8376] steam[18140] Running=0 pid=0 windows[]
+03:24:48 + 11.8s game[8376] steam[18140] Running=0 pid=0 windows[TheForest Configuration]
+
+===== b try 2, after
+2026-12-30 03:26:29
+Apps\242760 Running        real 0            here 1   <-- differ: a private registry copy
+ActiveProcess pid          real 0            here 18140   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real 0            here (signed in)   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 18140, started by bash.exe
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [gone]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:21:13] AppID 242760 no longer tracking PID 4616, exit code 0   [gone]
+  [2026-12-30 03:21:13] Remove 242760 from running list
+  [2026-12-30 03:21:46] AppID 242760 adding PID 3364 as a tracked process   [gone]
+  [2026-12-30 03:21:47] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:22:25] AppID 242760 no longer tracking PID 3364, exit code 0   [gone]
+  [2026-12-30 03:22:25] Remove 242760 from running list
+  [2026-12-30 03:22:26] AppID 242760 adding PID 5188 as a tracked process   [gone]
+  [2026-12-30 03:22:27] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:24:44] AppID 242760 no longer tracking PID 5188, exit code 0   [gone]
+  [2026-12-30 03:24:44] Remove 242760 from running list
+  [2026-12-30 03:24:45] AppID 242760 adding PID 8376 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:24:46] SSGL: change [242760] LCT 1280444992->0
+
+===== b try 3, before
+2026-12-30 03:27:05
+Apps\242760 Running        real 0            here 1   <-- differ: a private registry copy
+ActiveProcess pid          real 0            here 18140   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real 0            here (signed in)   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 18140, started by bash.exe
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [gone]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:21:13] AppID 242760 no longer tracking PID 4616, exit code 0   [gone]
+  [2026-12-30 03:21:13] Remove 242760 from running list
+  [2026-12-30 03:21:46] AppID 242760 adding PID 3364 as a tracked process   [gone]
+  [2026-12-30 03:21:47] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:22:25] AppID 242760 no longer tracking PID 3364, exit code 0   [gone]
+  [2026-12-30 03:22:25] Remove 242760 from running list
+  [2026-12-30 03:22:26] AppID 242760 adding PID 5188 as a tracked process   [gone]
+  [2026-12-30 03:22:27] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:24:44] AppID 242760 no longer tracking PID 5188, exit code 0   [gone]
+  [2026-12-30 03:24:44] Remove 242760 from running list
+  [2026-12-30 03:24:45] AppID 242760 adding PID 8376 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:24:46] SSGL: change [242760] LCT 1280444992->0
+
+===== b try 3, what followed
+03:27:06 +  0.0s game[8376] steam[18140] Running=0 pid=0 windows[TheForest]
+03:27:11 +  5.7s game[] steam[18140] Running=0 pid=0 windows[]
+03:27:17 + 11.3s game[] steam[18140] Running=0 pid=0 windows[Steam]
+03:28:47 +101.7s game[] steam[18140] Running=0 pid=0 windows[Forest Overlay / Steam]
+
+===== b try 3, after
+2026-12-30 03:28:58
+Apps\242760 Running        real 0            here 1   <-- differ: a private registry copy
+ActiveProcess pid          real 0            here 18140   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real 0            here (signed in)   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 18140, started by bash.exe
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-28 03:15:57] AppID 242760 adding PID 18268 as a tracked process   [gone]
+  [2026-12-28 03:15:58] SSGL: change [242760] LCT -1996027328->0
+  [2026-12-28 03:16:00] AppID 242760 adding PID 18808 as a tracked process   [gone]
+  [2026-12-28 03:16:00] AppID 242760 adding PID 27284 as a tracked process   [gone]
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [gone]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [gone]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [gone]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:21:13] AppID 242760 no longer tracking PID 4616, exit code 0   [gone]
+  [2026-12-30 03:21:13] Remove 242760 from running list
+  [2026-12-30 03:21:46] AppID 242760 adding PID 3364 as a tracked process   [gone]
+  [2026-12-30 03:21:47] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:22:25] AppID 242760 no longer tracking PID 3364, exit code 0   [gone]
+  [2026-12-30 03:22:25] Remove 242760 from running list
+  [2026-12-30 03:22:26] AppID 242760 adding PID 5188 as a tracked process   [gone]
+  [2026-12-30 03:22:27] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:24:44] AppID 242760 no longer tracking PID 5188, exit code 0   [gone]
+  [2026-12-30 03:24:44] Remove 242760 from running list
+  [2026-12-30 03:24:45] AppID 242760 adding PID 8376 as a tracked process   [gone]
+  [2026-12-30 03:24:46] SSGL: change [242760] LCT 1280444992->0
+
+===== b, after the window's two lines
+2026-12-30 03:30:14
+Apps\242760 Running        real 1            here 0   <-- differ: a private registry copy
+ActiveProcess pid          real 6892         here 0   <-- differ: a private registry copy
+ActiveProcess ActiveUser   real (signed in)      here 0   <-- differ: a private registry copy
+
+steam.exe and who started it:
+  pid 6892, started by explorer.exe
+
+What Steam tracked for 242760 (gameprocess_log.txt, last 40 lines) and whether it still runs:
+  [2026-12-28 03:17:04] AppID 242760 adding PID 23504 as a tracked process   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 23504, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 27284, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18808, exit code 0   [gone]
+  [2026-12-28 03:17:39] AppID 242760 no longer tracking PID 18268, exit code 0   [gone]
+  [2026-12-28 03:53:29] AppID 242760 adding PID 13384 as a tracked process   [runs now as steamwebhelper]
+  [2026-12-28 03:53:30] SSGL: change [242760] LCT 72->0
+  [2026-12-28 03:54:42] AppID 242760 no longer tracking PID 13384, exit code 0   [runs now as steamwebhelper]
+  [2026-12-28 04:23:33] AppID 242760 adding PID 19508 as a tracked process   [gone]
+  [2026-12-28 04:23:34] SSGL: change [242760] LCT 1538984512->0
+  [2026-12-28 04:26:50] AppID 242760 no longer tracking PID 19508, exit code 0   [gone]
+  [2026-12-28 04:28:46] AppID 242760 adding PID 22972 as a tracked process   [gone]
+  [2026-12-28 04:28:47] SSGL: change [242760] LCT -2015557056->0
+  [2026-12-28 04:28:47] AppID 242760 adding PID 17960 as a tracked process   [gone]
+  [2026-12-28 04:28:49] AppID 242760 adding PID 23792 as a tracked process   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 23792, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 17960, exit code 0   [gone]
+  [2026-12-28 04:31:49] AppID 242760 no longer tracking PID 22972, exit code 0   [gone]
+  [2026-12-30 03:17:30] AppID 242760 adding PID 976 as a tracked process   [gone]
+  [2026-12-30 03:17:31] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:19:41] AppID 242760 no longer tracking PID 976, exit code 0   [gone]
+  [2026-12-30 03:19:41] Remove 242760 from running list
+  [2026-12-30 03:19:42] AppID 242760 adding PID 4616 as a tracked process   [gone]
+  [2026-12-30 03:19:43] SSGL: change [242760] LCT 812124736->0
+  [2026-12-30 03:21:13] AppID 242760 no longer tracking PID 4616, exit code 0   [gone]
+  [2026-12-30 03:21:13] Remove 242760 from running list
+  [2026-12-30 03:21:46] AppID 242760 adding PID 3364 as a tracked process   [gone]
+  [2026-12-30 03:21:47] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:22:25] AppID 242760 no longer tracking PID 3364, exit code 0   [gone]
+  [2026-12-30 03:22:25] Remove 242760 from running list
+  [2026-12-30 03:22:26] AppID 242760 adding PID 5188 as a tracked process   [gone]
+  [2026-12-30 03:22:27] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:24:44] AppID 242760 no longer tracking PID 5188, exit code 0   [gone]
+  [2026-12-30 03:24:44] Remove 242760 from running list
+  [2026-12-30 03:24:45] AppID 242760 adding PID 8376 as a tracked process   [gone]
+  [2026-12-30 03:24:46] SSGL: change [242760] LCT 1280444992->0
+  [2026-12-30 03:29:15] AppID 242760 no longer tracking PID 8376, exit code 0   [gone]
+  [2026-12-30 03:29:15] Remove 242760 from running list
+  [2026-12-30 03:29:42] AppID 242760 adding PID 16936 as a tracked process   [runs now as TheForest]
+  [2026-12-30 03:29:43] SSGL: change [242760] LCT 1237584448->0
+
