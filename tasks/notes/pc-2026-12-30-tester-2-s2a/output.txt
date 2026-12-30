@@ -1,0 +1,56 @@
+round 35, by hand: 1 step(s)
+the other install (game) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+pass     35-1a the run's record without a tick set: actors | want 4 or more | read [7]
+pass     35-1b the replay's line: copies made, kinds, any not shown | want 1 or more, 1 or more, none | read [6, 5, False]
+look     35-1c the same enemies at the same places in the same moves, the right hair, clothes and parts on each; the clean ones clean (each pair: the run, then the replay in first person) | picture 35-1c-run-fight-1, 35-1c-replay-fight-1, 35-1c-run-fight-2, 35-1c-replay-fight-2, 35-1c-run-fight-3, 35-1c-replay-fight-3
+look     35-1d from the hit on the one that was hit is bloody, the others clean (each pair: the run, then the replay in first person) | picture 35-1d-run-fight-4, 35-1d-replay-fight-4, 35-1d-run-fight-5, 35-1d-replay-fight-5, 35-1d-run-fight-6, 35-1d-replay-fight-6
+pass     35-1e frames after a freeze in which the replay shows no copy at all | want 0 | read 0
+pass     35-1f in the frames after each freeze: the copy from where the live one was, metres (it moved 0.9, 1.9, 0.3, 0.7, 0.6, 0.9) | want 0.25 at the most | read [0.08, 0.04, 0.06, 0.15, 0.15, 0.09]
+pass     35-1g warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  35-1h these did not come when called: male. Each once in a fight, WATCH: the right parts, clean or bloody as in the run
+by hand  35-1i the boss's fight (the endgame), WATCH: she and the panels she breaks at their moments, whole again after ESC; at a freeze in which she turned her copy does not run ahead
+pass     35-4a the run's record: actors | want 1 or more | read [9]
+look     35-4b the animal in its moves, killed at its moment, its body lies the same; if the Take skinned it, skinned from then on (each pair: the run, then the replay in first person) | picture 35-4b-run-alive, 35-4b-replay-alive, 35-4b-run-dead, 35-4b-replay-dead, 35-4b-run-lies, 35-4b-replay-lies, 35-4b-run-after-take, 35-4b-replay-after-take
+pass     35-4c warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  35-4d a deer killed and skinned in a run: its body turns skinned at the same moment in the replay
+pass     h2a  2 pieces played by hand | read ended
+
+round 35 at v0.24.530: 8 pass, 3 look, 3 by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round35-20261230-213414\sheet1.jpg, tests\e2e\reports\round35-20261230-213414\sheet2.jpg
+all the rest: tests\e2e\reports\round35-20261230-213414\log.txt
+
+===== second start =====
+waiting: the alone lock is held by tester-1 since 2026-12-30T21:40:22
+round 35, by hand: 1 step(s)
+the other install (game) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+look     h2a  male and female, clean then hit (each pair: the run, then the replay in first person) | picture h2a-run-m-clean, h2a-replay-m-clean, h2a-run-f-clean, h2a-replay-f-clean, h2a-run-m-hit, h2a-replay-m-hit, h2a-run-f-hit, h2a-replay-f-hit, h2a-run-m-axe, h2a-replay-m-axe
+pass     h2b  warnings of the replay in the log | want a start line and no warning | read ['on']
+look     h3a  the deer: alive, dead, skinned (each pair: the run, then the replay in first person) | picture h3a-run-alive, h3a-replay-alive, h3a-run-dead, h3a-replay-dead, h3a-run-skinned, h3a-replay-skinned
+pass     h3b  warnings of the replay in the log | want a start line and no warning | read ['on']
+look     h4a  the deer: alive, dead, skinned (each pair: the run, then the replay in first person) | picture h4a-run-alive, h4a-replay-alive, h4a-run-dead, h4a-replay-dead, h4a-run-skinned, h4a-replay-skinned
+pass     h4b  warnings of the replay in the log | want a start line and no warning | read ['on']
+look     h5a  a male: clean, then bloody (each pair: the run, then the replay in first person) | picture h5a-run-b-clean, h5a-replay-b-clean, h5a-run-b-west, h5a-replay-b-west, h5a-run-b-east, h5a-replay-b-east
+pass     h5b  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h6a  warnings of the replay in the log | want a start line and no warning | read ['on']
+look     h7a  a male: clean, then bloody (each pair: the run, then the replay in first person) | picture h7a-run-b2-clean-1, h7a-replay-b2-clean-1, h7a-run-b2-clean-2, h7a-replay-b2-clean-2, h7a-run-b2-hit-1, h7a-replay-b2-hit-1, h7a-run-b2-hit-2, h7a-replay-b2-hit-2, h7a-run-b2-hit-3, h7a-replay-b2-hit-3, h7a-run-b2-hit-4, h7a-replay-b2-hit-4
+pass     h7b  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h12a 12 pieces played by hand | read ended
+
+round 35 at v0.24.530: 7 pass, 5 look
+PROBLEM  problems\held\20261225_094704_001_7874e1176a6be8a9.zip changed and was too large to copy before
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round35-20261230-214033\sheet1.jpg, tests\e2e\reports\round35-20261230-214033\sheet2.jpg, tests\e2e\reports\round35-20261230-214033\sheet3.jpg, tests\e2e\reports\round35-20261230-214033\sheet4.jpg
+all the rest: tests\e2e\reports\round35-20261230-214033\log.txt
