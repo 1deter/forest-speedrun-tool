@@ -1,0 +1,8 @@
+m=r.mark()
+for n in ("Lake 13/","Lake 4/"):
+    h,p=lk_(n)
+    for i in range(6):
+        g.run("release all","tp %.1f %.1f %.1f 270"%(p[0],p[1]-1.2,p[2]),"wait %.2f"%(1+.07*i)); a=wet(); g.run("restart e2e-g530-spot",timeout=60); w=bnd(h)[0]
+        show(n,i,"wet",a,"->",wet(),"bounds after",w)
+    back(p,"R-"+n[5:-1]); show("seen",vis(h)); g.run("set player Rigidbody.isKinematic false")
+show("\n".join(q[-330:] for q in r.said(m).splitlines() if "Lake bounds" in q))

@@ -1,0 +1,15 @@
+K_="set player Rigidbody.isKinematic "
+def live(dy,name): g.run(K_+"true","tp %.1f %.2f %.1f 270"%(P13[0]+6,P13[1]+dy,P13[2]),*S.tilt(0),"wait 1.2"); L.pic(name); g.run(K_+"false")
+K_="set player Rigidbody.isKinematic "; H13,P13=lk_("Lake 13/"); H4,P4=lk_("Lake 4/")
+globals().update(K_=K_,H13=H13,P13=P13,H4=H4,P4=P4)
+for a,b_ in ((.4,"above"),(-1.0,"half"),(-2.5,"below")): live(a,"live-"+b_)
+def swimwatch(tag,P,H,own):
+    g.run("tp %.1f %.1f %.1f 270"%(P[0]+4,P[1]-1.2,P[2]),*S.tilt(0),"wait 2"); show(tag,"before: wet",wet(),bnd(H)[0]); L.pic(tag+"-0")
+    m=r.mark(); S.show(r,"e2e-g530-lake"); S.view(r,"FirstPerson")
+    for n in ("above","half","below","again"):
+        g.run(*S.stand(r,LO["at"][n]["t"])); L.pic(tag+"-"+n); show(n,"seen",vis(H13),bnd(H13)[0],"own lake",bnd(H)[0] if H!=H13 else "")
+    S.over(r,m); g.run("wait 1.2"); L.pic(tag+"-esc"); show("after ESC: wet",wet(),bnd(H),"seen",vis(H),g.run("get player Transform.position")[0].lines[0][-40:])
+    g.run("axis Vertical 1 1","wait 1.2"); show("swims on: wet",wet(),bnd(H)[0]); L.pic(tag+"-on")
+    show("\n".join(q[-330:] for q in r.said(m).splitlines() if re.search("Lake bounds|\[Error|Exception",q)))
+globals().update(swimwatch=swimwatch)
+swimwatch("same",P13,H13,True)

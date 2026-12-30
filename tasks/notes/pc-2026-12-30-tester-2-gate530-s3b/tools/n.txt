@@ -1,0 +1,9 @@
+h,p=lk_("Lake 13/"); m=r.mark()
+g.run("tp %.1f %.1f %.1f 270"%(p[0],p[1]-1.2,p[2]),"wait 1.5"); show("walk: in",wet(),bnd(h))
+for i in range(12):
+    g.run("axis Vertical 1 2","wait 2.1")
+    if wet()=="False": break
+show("walked out after",(i+1)*2.1,"s wet",wet(),bnd(h),g.run("get player Transform.position")[0].lines[0][-40:])
+g.run(*("tp %.1f %.1f %.1f 270"%tuple(p[:1]+[p[1]] +p[2:]),) if 0 else ("wait 0.3",)); L.pic("L13-walked")
+r.shared("05_clock_start").make_state(r,"e2e-g530-spot",(FL_.X,x.calm(r),FL_.Z) if 0 else (x.first(r).X,x.calm(r),x.first(r).Z),narrow=True,hands=True)
+show("spot made",[q[-330:] for q in r.said(m).splitlines() if "Lake bounds" in q])
