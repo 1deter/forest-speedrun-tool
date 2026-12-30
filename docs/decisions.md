@@ -3883,6 +3883,8 @@ finish counts as a new best.
   trunk's way is recorded, since the game works it out from physics. Logs and
   sticks lying around belong to the thrown and dropped things (T-1195).
   Left out for now: the leaves and splinters of a cut, berries, mushrooms.
+  A bush's berries share item and place, so the taken one's own name is kept and no
+  other is hidden for it (T-2262); runs from before may hide the wrong one.
 - **Doors, lifts, what breaks, fires, traps, rides, cutscene props** (T-1211,
   T-1213, T-1214, T-1215; thread's choices) go through one recorder and one
   table (`Game/PartTable`), not one per feature: the game's own call that
@@ -4935,7 +4937,13 @@ means settled between the author and the admin.
 - **A detected move is a hint, never a rejection** (author, admin): a rough
   sieve; the moderators watch the run as always, and the detection is
   adjusted as they find false or missing hints. *Settled*, and as built.
-- **Not answered:** which moves are banned in which category (the admin: too
-  many to go through; they stay undecided until a moderator ticks them),
+- **Every category is configured completely before the moderators see it, and
+  they only skim it before publishing** (author with the admin, passed on
+  2026-12-30). *Settled.* T-2805: whatever a category's own rules on
+  speedrun.com say is filled in, moves included; what they do not say stays
+  undecided and is marked, never guessed; publishing stays a moderator's.
+- **Not answered:** which moves are banned where the written rules name none
+  (the admin: too many to go through; marked "to decide"), what Any% Bombs is
+  (its rules ban the explosives glitch its name is about),
   whether the on-screen code is needed in every category, and fixes that only
   shorten loads or remove stutter in general.

@@ -1,0 +1,30 @@
+AT=(828.11,97.71,-706.56)
+def bushes(m=60): 
+    o=[]
+    for l in ber(m):
+        if "828.11, 97.71" in l: o.append(re.match(r"#-?\d+",l).group(0))
+    return o
+def parent():
+    b=bushes()
+    return re.search(r"#-?\d+",g.run("get %s Transform.parent"%b[0])[0].lines[0]).group(0) if b else None
+def state(par):
+    o={}
+    for l in g.run("inspect %s"%par)[0].lines:
+        q=re.search(r"(#-?\d+) (Twinberries_\d+)( \[inactive\])?",l)
+        if q:
+            z=[(v.error or v.lines[0]).split(" = ")[-1][:8] for v in g.run("get %s Renderer.enabled"%q[1],"get %s Renderer.isVisible"%q[1],errors_ok=True)]
+            o[q[2][-2:]]=("off" if q[3] else "on",z[0])
+    return o
+def moment(r, film, name, more=()):
+    b=g.run("wait 0.3", s.elapsed(r)); pic("run-"+name); film["at"][name]={"t": s.number(b[-1])}
+s.moment=moment
+def far(out,name): g.run(*s.before_it(AT,2.2,35),"wait 1.5"); show(name,state(globals()["PAR"])); s.moment(r,out,name)
+def grab1():
+    n=len(bushes(8))
+    for back,pitch in ((1,60),(1.6,45),(0.6,75),(1.2,55),(0.8,65)):
+        g.run(*s.before_it(AT,back,pitch),"wait 1.2"); real("12",1.3); time.sleep(.8)
+        if len(bushes(8))<n: return True
+def one(r,out):
+    g.run("tp 828 99 -707 270","wait 4"); globals()["PAR"]=parent(); far(out,"whole"); show("took",grab1()); far(out,"after-1")
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+film1=s.film(r,"e2e-t114-one",[(1.5,one,None),(0,("wait 0.5",),"end")],state={"hands":True}); globals()["film1"]=film1; show(film1["at"].keys())

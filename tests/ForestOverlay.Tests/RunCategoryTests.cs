@@ -68,6 +68,35 @@ namespace ForestOverlay.Tests
             Assert.Null(b.BannedTextFor("lift"));
         }
 
+        [Fact]
+        public void Moves_ARuleThatBansOneByName_SaysItAlready()   // T-2805
+        {
+            RunCategory c = new RunCategory { Id = "neg" };
+            c.Rules.Add("-No Explosives glitch");
+            c.Rules.Add("-Bomb boosts and clipping through walls are fine");
+            c.SetMove("bomb-boost", RunCategory.MoveBanned);
+            Assert.Equal("-No Explosives glitch", c.RuleBanning("bomb-boost"));
+            Assert.Empty(c.MoveRules());
+            Assert.Null(c.RuleBanning("clip"));
+            Assert.Null(c.RuleBanning("huge-speed"));
+        }
+
+        [Fact]
+        public void Difficulty_NormalOrHard_IsEitherOfTheTwo()   // 100%, T-2805
+        {
+            RunCategory c = new RunCategory { Id = "hundred", Difficulty = RunCategory.NormalOrHard, Creative = "no" };
+            Assert.Contains("difficulty = normal, hard\n", c.Format());
+            RunCategory b = RunCategory.Parse(c.Format())[0];
+            Assert.Equal((RunCategory.NormalOrHard, "Normal or Hard"), (b.Difficulty, b.DifficultyText));
+            Assert.Equal(new[] { "Normal", "Hard", "HardSurvival" }, b.NewGameDifficulties());
+            foreach (string ok in b.NewGameDifficulties()) Assert.Empty(b.GameMismatch(ok, false, false));
+            Assert.Equal(new[] { "the category is played on Normal or Hard, the game was Peaceful" }, b.GameMismatch("Peaceful", false, false).ToArray());
+            Assert.Single(b.GameMismatch("", false, false));
+            b.Creative = "yes";
+            Assert.True(b.CreativeUnmeetable);
+            Assert.Equal("", new RunCategory().DifficultyText);
+        }
+
         // The keys are the detector's kinds (the site links the category's file, not the detector).
         [Fact]
         public void Moves_AreTheDetectorsKinds()
@@ -77,7 +106,7 @@ namespace ForestOverlay.Tests
             foreach (RunCategory.Move m in RunCategory.Moves)
             {
                 Assert.NotEqual(m.Key, RunAudit.MoveLabel(m.Key));
-                Assert.Contains(m.Stem, m.Rule.ToLowerInvariant());
+                Assert.Contains(m.Stems[0], m.Rule.ToLowerInvariant());
             }
         }
 

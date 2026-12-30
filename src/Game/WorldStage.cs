@@ -389,7 +389,7 @@ namespace ForestOverlay.Game
             {
                 List<Component> l;
                 found = PlacedAt(t);
-                if (found == null && _pickups.TryGetValue(t.Name, out l)) found = Nearest(l, t.P, PickupReach);
+                if (found == null && _pickups.TryGetValue(t.Name, out l)) found = Nearest(l, t);
                 if (found == null && around) found = PickupAround(t);
             }
             else if (t.Kind == WorldMark.Bush)
@@ -404,16 +404,20 @@ namespace ForestOverlay.Game
             return true;
         }
 
-        private Component Nearest(List<Component> l, Vector3 p, float reach)
+        // Never another berry of the same bush: the one taken may be gone in the watcher's world (T-2262).
+        private Component Nearest(List<Component> l, WorldThing t)
         {
             Component best = null;
-            float at = reach * reach;
+            float at = PickupReach * PickupReach;
+            bool named = WorldMark.NamesPart(t.First);
             for (int i = 0; i < l.Count; i++)
             {
                 Component c = l[i];
                 if (c == null || !c.gameObject.activeInHierarchy || !Target(c).activeInHierarchy || _claimed.Contains(c.GetInstanceID())) continue;
-                float d = (Place(c) - p).sqrMagnitude;
+                float d = (Place(c) - t.P).sqrMagnitude;
                 if (d > at) continue;
+                Transform part = named ? Target(c).transform : null;
+                if (named && WorldMark.OtherPart(t.First, WorldMark.GoneAs(part.name, part.parent != null))) continue;
                 at = d;
                 best = c;
             }
@@ -451,7 +455,7 @@ namespace ForestOverlay.Game
                 if (c == null && _clothing != null) c = _hits[i].GetComponentInParent(_clothing);
                 if (c != null && PickupName(c) == t.Name) _around.Add(c);
             }
-            return Nearest(_around, t.P, PickupReach);
+            return Nearest(_around, t);
         }
 
         /// The scene object of a recorded bush or tree (Game/BurnStage); null when it is not here.

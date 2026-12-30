@@ -1,0 +1,16 @@
+def wm(sid):
+    f=sorted((mod.e2e.GAME_ROOT/"BepInEx/config/ForestOverlay/runs"/sid).glob("*.run"),key=lambda p:p.stat().st_mtime)[-1]
+    b=f.read_bytes(); 
+    import gzip
+    if b[:2]==b"\x1f\x8b": b=gzip.decompress(b)
+    return [l[:260] for l in b.decode("utf-8","replace").splitlines() if l.startswith("wm|pickup|")]
+def look(film,tag,names):
+    s.view(r,"FirstPerson")
+    for n in names:
+        g.run(*s.stand(r,film["at"][n]["t"])); time.sleep(.3); pic(tag+n); p=parent(); show(tag,n,state(p) if p else "no bush listed")
+globals().update(wm=wm,look=look)
+show("\n".join(wm("e2e-t114-one")))
+show("world before WATCH",state(PAR))
+m3=s.show(r,"e2e-t114-one"); show([l for l in r.said(m3).splitlines() if "Replay world: the run" in l])
+look(film1,"c3-",["whole","after-1"]); s.over(r,m3); show("own world after ESC",state(PAR) )
+g.run("restart e2e-t114-one","wait 3",timeout=200); g.run("tp 828 99 -707 270","wait 4"); p=parent(); globals()["PAR"]=p; show("after RESTART",state(p))

@@ -298,7 +298,7 @@ namespace ForestOverlay.Game
                 l.Frame = Time.frameCount;
                 l.C.Kind = WorldMark.Pickup;
                 l.C.Name = name;
-                l.C.State = WorldMark.Gone;
+                l.C.State = WorldMark.GoneAs(target.name, target.transform.parent != null);
                 l.C.P = target.transform.position;
                 l.C.At = Time.unscaledTime;
                 LeavingNow.Add(l);

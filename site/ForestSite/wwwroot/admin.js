@@ -371,6 +371,11 @@ function endTrigger(typed) {
   return /^(event|zone|box|poly|item|manual)(\s|$)/i.test(v) ? v : "event " + v;
 }
 
+/// The moves of a category nobody has answered: neither speedrun.com's rules nor a moderator. A hidden one needs none.
+function toDecide(x) {
+  return x.status === "hidden" ? 0 : x.category.moves.filter(m => !m.policy).length;
+}
+
 /// Every category: speedrun.com's (drafts until published), the presets
 /// and the moderators' own. Each opens into an editor; edits wait for Save
 /// on the unsaved-changes bar, which saves every changed editor - each save
@@ -401,7 +406,9 @@ function categoriesView(data, spots) {
     rows.replaceChildren(...list.flatMap(x => {
       const ed = editors.get(x.id);
       const row = el("tr", { class: ed ? "focus" : "", onclick: () => toggle(x) },
-        el("td", { class: "name" }, x.name, x.changed ? el("span", { class: "tag bad" }, "speedrun.com changed this") : null),
+        el("td", { class: "name" }, x.name, x.changed ? el("span", { class: "tag bad" }, "speedrun.com changed this") : null,
+          toDecide(x) ? el("span", { class: "tag" }, toDecide(x) + " to decide") : null,
+          toDecide(x) && x.category.moves.some(m => m.clash && !m.policy) ? el("span", { class: "tag bad" }, "rules contradict name") : null),
         el("td", { class: "r status-" + (x.status === "published" ? "approved" : x.status === "draft" ? "open" : "rejected") }, x.status),
         el("td", { class: "r" }, "v" + x.version));
       return ed ? [row, el("tr", { class: "detail" }, el("td", { colspan: 3 }, ed.node))] : [row];
@@ -458,7 +465,7 @@ function categoriesView(data, spots) {
 
   return el("section", { class: "hasbar" },
     el("p", { class: "note" }, "What a run allows. Categories come from speedrun.com (checked daily; new ones arrive as drafts) - " +
-      "publish one and the game offers it in the Runs tab. Speedrun.com's changes apply by themselves until a category is edited here; " +
+      "publish one and the game offers it in the Runs tab. To decide: moves the rules leave open. Speedrun.com's changes apply by themselves until a category is edited here; " +
       "after that they wait for Accept. Every save is a new version: an attempt is judged by the version it ran under. " +
       "Last check: " + (data.lastSync || "not yet") + "."),
     sync.box,
@@ -482,7 +489,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
   };
   const name = el("input", { class: "search", value: c.name, maxlength: 80 });
   const status = select(c.status, [["draft", "Draft (not offered in game)"], ["published", "Published"], ["hidden", "Hidden"]]);
-  const difficulty = select(c.difficulty, [["any", "Any"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"]]);
+  const difficulty = select(c.difficulty, [["any", "Any"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"], ["normal, hard", "Normal or Hard"]]);
   const creative = select(c.creative, [["any", "Either"], ["no", "Survival only"], ["yes", "Creative only"]]);
   const multiplayer = select(c.multiplayer, [["any", "Either"], ["no", "Single player"], ["yes", "Multiplayer"]]);
   const start = select(c.start === "newgame" ? "newgame" : "byhand", [["byhand", "By hand"], ["newgame", "New game"]]);
@@ -512,15 +519,28 @@ function categoryEditor(x, data, spots, onChange, copy) {
   });
 
   // The moves the tool detects: one answer is the rule in words and the detection.
-  const moves = {};
+  const moves = {}, marks = [];
   const moveRows = data.moves.map(m => {
     const now = c.moves.find(y => y.key === m.key) || {};
-    const s = select(now.policy || "", [["", "Undecided"], ["allowed", "Allowed"], ["banned", "Banned"]]);
+    const s = select(now.policy || "", [["", "To decide"], ["allowed", "Allowed"], ["banned", "Banned"]]);
     const name = capital(m.rule.replace(/^No /, ""));   // the rule's own words: "Bomb boosts"
     s.setAttribute("aria-label", name);
     moves[m.key] = s;
-    return el("tr", null, el("td", null, name, el("div", { class: "sub" }, m.detects),
-      now.written ? el("div", { class: "sub" }, "Other banned moves has \"" + now.written + "\". If that is this move, answer here and delete the line.") : null), el("td", null, s));
+    // Marked while nobody has answered; the written line that bans it is named until it is banned here or the line is gone.
+    const hint = el("div", { class: "why" });
+    const mark = () => {
+      s.classList.toggle("open", !s.value);
+      const has = (box, line) => line && box.value.split("\n").some(l => l.trim() === line.trim());
+      const quote = line => "\"" + line.replace(/^[\s*-]+/, "") + "\"";
+      hint.textContent = s.value === "banned" ? ""
+        : has(rules, now.rule) ? "Rules say " + quote(now.rule) + (now.clash ? " on " + x.name.split(" - ").pop() : "") + ". Allowed? Delete that line from Rules and Other banned moves."
+        : has(banned, now.written) ? "Other banned moves has " + quote(now.written) + ". Is it this move? Answer here and delete the line." : "";
+      hint.hidden = !hint.textContent;
+    };
+    for (const box of [s, rules, banned]) box.addEventListener("input", mark);
+    marks.push(mark);
+    mark();
+    return el("tr", null, el("td", null, name, el("div", { class: "sub" }, m.detects), hint), el("td", null, s));
   });
   /// What a run may use, as Copy from takes it: the checks, the overlay features with their caps, the moves.
   const settings = () => ({ antisplice: anti.checked, amber: amber.checked, logcap: logcap.value.trim() ? parseInt(logcap.value, 10) : 0,
@@ -535,6 +555,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
     caps.set(s.caps);
     for (const f of s.features) if (policies[f.key]) policies[f.key].value = f.policy;
     for (const m of s.moves) if (moves[m.key]) moves[m.key].value = m.policy;
+    for (const m of marks) m();
   });
 
   const msg = el("div", { class: "rowmsg" });
@@ -597,7 +618,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
     field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
     field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
     field("Start hash", startHash, "The SHA-256 of the run spot's start state. Only attempts that start from it count; with none set, no attempt counts."),
-    field("Copy from", from, "Replaces the checks, the overlay features with their caps, and the Undecided / Allowed / Banned answers below with another category's. Nothing is kept until Save."),
+    field("Copy from", from, "Replaces the checks, the overlay features with their caps, and the To decide / Allowed / Banned answers below with another category's. Nothing is kept until Save."),
     el("h3", null, "Checks"),
     el("label", { class: "check" }, anti, " Anti-splice codes on screen, and the recording's timing checked"),
     el("label", { class: "check" }, amber, " Accept attempts checked by the video's codes only (offline, gaps)"),
@@ -609,7 +630,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
       "Type part of an item's name and pick it from the game's items (as the game's Inventory tab does); it starts at the game's own cap. Logs have the log cap above."),
     el("h3", null, "Moves the tool detects"),
     el("p", { class: "sub" }, "Banned: added to the rules, and pointed out on a run's page when detected. Allowed: not pointed out. " +
-      "Undecided: pointed out only when a line under Other banned moves seems to name it. A run is never rejected for a detected move."),
+      "To decide: pointed out only when a line under Other banned moves seems to name it. A run is never rejected for a detected move."),
     el("div", { class: "tablewrap" }, el("table", { class: "admin" }, el("tbody", null, moveRows))),
     field("Other banned moves (one per line)", banned, "In words, for what the tool can't detect."),
     field("Rules (one per line)", rules),
