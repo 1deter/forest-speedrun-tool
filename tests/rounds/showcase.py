@@ -576,7 +576,7 @@ def throws(r):
         third(r, 3)
         speed(r, HALF)
         back_to(r, at(out, "lands", -1))
-    replay(r, "e2e-show-throws", (at(out, "arrow"), "Each flies and lands where it did in the run"), (at(out, "molotov"), "The molotov's fire, the flare's light"),
+    replay(r, "e2e-show-throws", (at(out, "arrow"), "Each flies and lands where it did in the run"), (at(out, "molotov"), "The molotov and the flare, each lit, then thrown"),
            (at(out, "bomb"), "The bomb goes off at the same moment"), (at(out, "lands", 4.8), blast))
 
 
