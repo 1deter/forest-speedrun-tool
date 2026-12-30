@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2006 log calls.
+369 prefixes from 2007 log calls.
 
 ## `ActionRecorder`
 
@@ -2643,6 +2643,7 @@ Written by PracticeRunModule.LineMarks.cs; info.
 Meaning: A death, pause or game event could not be kept as a mark in the recording; said once, the run goes on (T-1690).
 Written by EventMarker.cs; warning.
 
+- warning `Replay marks: LocalPlayer.IsInCaves / IsInEndgame not found, a cave entered without its door is not kept.`
 - warning `Replay marks: something that happened was not kept (<..> <ex.Message>; said once).`
 
 ## `Replay menus`

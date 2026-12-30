@@ -94,6 +94,47 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void An_entry_with_no_number_is_a_cave_too()
+        {
+            var events = new List<RunEvent> { E(3f, "cave-enter", EventNames.CaveNoNumber), E(9f, "cave-exit", EventNames.CaveNoNumber) };
+            Assert.True(At(events, 4f, CaveState.Surface).Same(new CaveState(true, "")));
+            Assert.False(At(events, 10f, CaveState.Surface).InCave);
+        }
+
+        [Fact]
+        public void A_cave_entered_without_its_door_is_missing_from_the_track_after_a_while()
+        {
+            var side = new CaveSide();
+            side.Told(false, "");
+            Assert.Equal(CaveSide.Missing.None, side.Look(true, "", 10f));
+            Assert.Equal(CaveSide.Missing.None, side.Look(true, "", 11.9f));
+            Assert.Equal(CaveSide.Missing.Entry, side.Look(true, "", 12f));
+            side.Told(true, "");
+            Assert.Equal(CaveSide.Missing.None, side.Look(true, "", 60f));
+            // Its number comes later: which one is news.
+            side.Look(true, "cave06", 61f);
+            Assert.Equal(CaveSide.Missing.Entry, side.Look(true, "cave06", 63f));
+            side.Told(true, "cave06");
+            side.Look(false, "", 70f);
+            Assert.Equal("cave06", side.Cave);
+            Assert.Equal(CaveSide.Missing.Exit, side.Look(false, "", 72f));
+        }
+
+        [Fact]
+        public void A_door_that_sets_the_one_before_the_other_lacks_nothing()
+        {
+            var side = new CaveSide();
+            side.Told(false, "");
+            side.Look(true, "", 10f);          // the flag first
+            side.Told(true, "cave06");         // the mark a moment later
+            Assert.Equal(CaveSide.Missing.None, side.Look(true, "cave06", 10.5f));
+            side.Told(false, null);            // out: the mark first
+            side.Look(true, "", 20f);
+            Assert.Equal(CaveSide.Missing.None, side.Look(false, "", 21f));
+            Assert.Equal(CaveSide.Missing.None, side.Look(true, "", 25f));   // counted anew
+        }
+
+        [Fact]
         public void Every_label_the_recorder_writes_maps_back_to_its_cave()
         {
             Assert.Equal(EventNames.Caves.Length, EventNames.CaveLabels.Length);
