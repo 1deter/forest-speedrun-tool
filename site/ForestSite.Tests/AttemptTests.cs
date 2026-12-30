@@ -2897,7 +2897,7 @@ public sealed class AttemptTests : IDisposable
             Up(7, Runner, 1_200, CoopReport(3, "cccccccccccccccc"));
             Up(8, Runner2, 1_200, CoopReport(3, "cccccccccccccccc"));
             Assert.Equal(2, Board(Runner).Runs.Count);
-            // The word is public: a stranger's later attempt under it joins nobody's run.
+            // Whoever got hold of the word: a stranger's later attempt under it joins nobody's run.
             now += 60_000;
             Up(11, Runner3, 3_600, CoopReport());
             Assert.Equal(2_910L, Board(Runner2).You.TimerMs);
