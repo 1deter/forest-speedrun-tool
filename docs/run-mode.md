@@ -762,7 +762,9 @@ Decided with the author (2026-10-02):
   marked (Accept hides it). A draft comes set up (T-2620): the new-game
   start, the players speedrun.com allows (up to 4 on Bathrobe% and Shark%:
   either), a subcategory's own rule text when it says more than the
-  difficulty. A moderator looks it over and publishes it (decisions.md
+  difficulty, 100%'s "Normal or Hardmode" (`difficulty = normal, hard`; a
+  plugin from before T-2805 reads it as any), and the moves its rules settle
+  (below). A moderator looks it over and publishes it (decisions.md
   *The moderators' feedback, interim*).
 - **One role**: any admin edits categories, every save in the activity
   log (author: "i'll leave it up to you"; 5-10 active runners - admin /
@@ -770,8 +772,13 @@ Decided with the author (2026-10-02):
 - **The moves the tool detects are answers, not text** (T-2619; decisions.md
   *The moderators' feedback, interim*): per category *undecided*, *allowed* or
   *banned* (`RunCategory.Moves` / `MovePolicy`; a `move <kind> = banned |
-  allowed` line, none while undecided; every draft starts undecided, only a
-  moderator answers). Banned gives the rule in words (`MoveRules`, "No bomb
+  allowed` line, none while undecided). A rule that bans a move by its name
+  answers it on a draft nobody has edited (T-2805, `RuleBanning`: "No
+  explosives glitch" = bomb boosts, "No clipping through walls" = clipping);
+  nothing is ever answered *allowed* by the site, and Any% Bombs stays
+  undecided, as its name contradicts its rule (`Categories.Clash`). /admin
+  shows an undecided move as "To decide" with a yellow edge and counts them on
+  the list, where Any% Bombs also reads "rules contradict name". Banned gives the rule in words (`MoveRules`, "No bomb
   boosts") on the board, the run's page and in the game's rules, and the
   detected move is pointed out on the run's page; allowed is not pointed out.
   /admin's *Copy from* fills in the checks, overlay features, caps and moves

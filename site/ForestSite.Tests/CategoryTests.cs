@@ -110,22 +110,69 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
-    public void Moves_NoneTickedOnADraft_KeptAndServedOnceSaved()
+    public void Drafts_MovesTheRulesBanByName_AreBanned_TheOthersUndecided()   // T-2805
+    {
+        // The whole answer, over speedrun.com's real list: everything not named here is a moderator's.
+        foreach (var d in RealSeeds().Select(Categories.Draft))
+        {
+            string banned = string.Join(",", RunCategory.Moves.Where(m => d.MovePolicy(m.Key) == RunCategory.MoveBanned).Select(m => m.Key));
+            Assert.DoesNotContain(RunCategory.Moves, m => d.MovePolicy(m.Key) == RunCategory.Allowed);
+            Assert.Equal(d.Name.Contains("Bombs") ? "" : d.Name.StartsWith("Any% (No Explosive Glitch)") ? "bomb-boost" : d.Name.Contains("Glitchless", StringComparison.OrdinalIgnoreCase) ? "clip" : "", banned);
+            Assert.Empty(d.MoveRules());   // each is in the category's own words already
+            Assert.Equal(d.Name.Contains("Bombs"), Categories.Clash(d, "bomb-boost") != null);
+        }
+        Assert.Equal(8, RealSeeds().Select(Categories.Draft).Count(d => d.MovePolicy("clip") == RunCategory.MoveBanned));
+        Assert.Equal(4, RealSeeds().Select(Categories.Draft).Count(d => d.MovePolicy("bomb-boost") == RunCategory.MoveBanned));
+
+        var inbounds = Categories.Draft(RealSeeds().Single(s => s.Name.StartsWith("Inbounds%")));
+        Assert.Equal(new[] { "Out-of-bounds" }, inbounds.Banned.ToArray());
+        var hundred = Categories.Draft(RealSeeds().Single(s => s.Name == "100%"));
+        Assert.Equal((RunCategory.NormalOrHard, "no"), (hundred.Difficulty, hundred.Creative));
+    }
+
+    [Fact]
+    public void Sync_OldDrafts_PickUpTheAnswers_ALiftedRuleTakesItsAnswerBack_EditedKeepTheirs()   // T-2805
+    {
+        var cats = New();
+        var seeds = RealSeeds();
+        cats.Apply(seeds);
+        string normal = RunCategory.Slug("Any% (No Explosive Glitch) - Normal"), hard = RunCategory.Slug("Any% (No Explosive Glitch) - Hardmode"), hundred = RunCategory.Slug("100%");
+        // As the site made them before: no answers, 100% open.
+        foreach (var (id, by) in new[] { (normal, Categories.SyncUser), (hard, "maks"), (hundred, Categories.SyncUser) })
+        {
+            var c = cats.Current(id);
+            c.SetMove("bomb-boost", ""); c.Difficulty = c.Creative = "any";
+            Assert.Null(cats.Save(id, c.Format(), by).error);
+        }
+        Assert.Equal(2, cats.Apply(seeds).Count);
+        Assert.Equal((RunCategory.MoveBanned, "normal", "draft"), (cats.Current(normal).MovePolicy("bomb-boost"), cats.Current(normal).Difficulty, cats.Current(normal).Status));
+        Assert.Equal((RunCategory.NormalOrHard, "no"), (cats.Current(hundred).Difficulty, cats.Current(hundred).Creative));
+        Assert.Equal(("", "any"), (cats.Current(hard).MovePolicy("bomb-boost"), cats.Current(hard).Difficulty));   // a moderator's
+        Assert.Empty(cats.Apply(seeds));
+        // speedrun.com drops the rule: an answer nobody gave goes with it.
+        cats.Apply(seeds.Select(s => s with { Rules = s.Rules.Replace("-No explosives glitch", "") }).ToList());
+        Assert.Equal("", cats.Current(normal).MovePolicy("bomb-boost"));
+    }
+
+    [Fact]
+    public void Moves_AnswersKeptAndServedOnceSaved()
     {
         var cats = New();
         cats.Apply(RealSeeds());
-        Assert.All(cats.All(), c => Assert.All(RunCategory.Moves, m => Assert.Equal("", c.MovePolicy(m.Key))));   // the moderators' to decide
-        string id = RunCategory.Slug("Any% (No Explosive Glitch) - Normal");
+        string id = RunCategory.Slug("Any% (No Explosive Glitch) - Any% Bombs");
         var view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(cats.Current(id)));
         Assert.Equal(("", "Explosives glitch"), (view["moves"][0]["policy"].GetValue<string>(), view["moves"][0]["written"].GetValue<string>()));
+        Assert.Equal(("-No explosives glitch", true), (view["moves"][0]["rule"].GetValue<string>(), view["moves"][0]["clash"].GetValue<bool>()));
+        Assert.Equal((true, false), (view["moves"][4]["rule"] == null, view["moves"][4]["clash"].GetValue<bool>()));
 
         var c = cats.Current(id);
         c.Status = "published";
         c.SetMove("bomb-boost", RunCategory.MoveBanned);
+        c.SetMove("lift", RunCategory.MoveBanned);
         Assert.Null(cats.Save(id, c.Format(), "maks").error);
         Assert.Contains("move bomb-boost = banned\n", cats.PublishedText());
         view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(cats.Current(id)));
-        Assert.Equal("No bomb boosts", view["moveRules"][0].GetValue<string>());
+        Assert.Equal("No log or wall boosts", view["moveRules"].AsArray().Single().GetValue<string>());
         // speedrun.com's new rules taken: the ticks stay.
         cats.Apply(RealSeeds().Select(s => s with { Rules = s.Rules + "\n-New rule" }).ToList());
         Assert.Equal(RunCategory.MoveBanned, cats.AcceptSource(id, "maks").MovePolicy("bomb-boost"));

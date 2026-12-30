@@ -12,11 +12,11 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     public static class RunReportFiles
     {
-        /// The difficulty to show for a run: the category's own, or, for one played on any, what this run was played on
+        /// The difficulty to show for a run: the category's own, or, for one played on any (or on either of two), what this run was played on
         /// ("Hard Survival"). "" when neither says.
         public static string DifficultyWord(string category, RunReport played)
         {
-            if (!string.IsNullOrEmpty(category) && category != "any") return char.ToUpperInvariant(category[0]) + category.Substring(1);
+            if (!string.IsNullOrEmpty(category) && category != "any" && category != RunCategory.NormalOrHard) return char.ToUpperInvariant(category[0]) + category.Substring(1);
             if (played == null) return "";
             if (played.NewGameDifficulty.Length > 0) return RunsBoard.DifficultyName(played.NewGameDifficulty);
             return played.Creative ? "Creative" : RunsBoard.DifficultyName(played.Difficulty);

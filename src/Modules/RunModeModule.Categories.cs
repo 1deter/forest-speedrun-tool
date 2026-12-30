@@ -256,7 +256,7 @@ namespace ForestOverlay.Modules
             if (c == null) return "";
             StringBuilder sb = new StringBuilder();
             List<string> game = new List<string>();
-            if (c.Difficulty != "any") game.Add(char.ToUpperInvariant(c.Difficulty[0]) + c.Difficulty.Substring(1));
+            if (c.Difficulty != "any") game.Add(c.DifficultyText);
             if (c.Creative == "yes") game.Add("Creative");
             if (c.Creative == "no") game.Add("survival");
             if (c.Multiplayer == "yes") game.Add("multiplayer");
