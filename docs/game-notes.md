@@ -3936,6 +3936,20 @@ Without a gate the state kept its size. Coaster, dock, foundation and stairs
 roof and raft too, with a second pair, `_holes` / `_holesCount` (IL; their
 growth was not counted). `Game/PointLists` cuts them all.
 
+**What a load in place does to racks** (IL by tester-2, weapon rack also live,
+2026-12-30, T-2802): `WeaponRackSlot.OnDeserialized` is a coroutine, some frames
+long (no game time): with `_storedItemId` above 0 it hangs a new copy under the
+slot and writes it over `_storedItemGO`; it takes nothing away, and with an empty
+slot it does nothing. So each load in place added a copy (1, 2, 3, 4) that Take
+does not reach, and one hung after the state stayed. An unused slot has no
+children. `MultiItemRack` calls `UpdateRenderers()` (all slots) at once: a slot
+with a child gets no other, an empty one loses its first; a slot that held another
+thing keeps its old look. `MultiThrowerItemHolder` puts a copy under each
+`_renderSlots` entry up to the first empty `_items`, counts `_nextItemIndex` up
+from where it was, and puts one into each loaded basket (`rockAmmo` of its
+`_anim`); it takes nothing away either (IL only). `Garden`, `DryingRack` and
+`CookStew` make nothing at a load; `GardenDirtPile` queues its `Growth` once more.
+
 **A lake that is not drawn after a jump** (IL and live, tester-2, 2026-12-30,
 T-2649): while the player's `Buoyancy.InWater` is true, `IsOcean` false and
 `WaterCollider` set, `WaterViz.Update` writes the bounds of the

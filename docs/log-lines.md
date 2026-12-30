@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-367 prefixes from 1998 log calls.
+368 prefixes from 2002 log calls.
 
 ## `ActionRecorder`
 
@@ -2288,6 +2288,16 @@ Meaning: A Quick load without the menu failed; the menu is used instead.
 Written by DeathReloadModule.cs; warning.
 
 - warning `Quick-load without the menu failed (<err>) - using the menu<note>.`
+
+## `Rack copies`
+
+Meaning: copies of weapons, food or rocks that a load in place left over on racks, taken off again (T-2802); a warning says which racks are not looked after.
+Written by RackCopies.cs; info / warning.
+
+- info `Rack copies: <_gone> thing(s) the state doesn't hold, or holds once, taken off racks after the load.`
+- warning `Rack copies: <doing> failed, <..>: <e.Message>`
+- warning `Rack copies: a weapon rack was not hung anew within <..> s of the load; left as it is.`
+- warning `Rack copies: not found:<missing>; things on those racks may be there twice after a Quick load.`
 
 ## `Recording`
 
