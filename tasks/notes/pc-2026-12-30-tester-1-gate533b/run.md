@@ -37,4 +37,4 @@ At about 21:45 Windows' default sound device changed by itself; the game stayed 
 ## The PC afterwards
 
 v0.24.532's released files, updater and config (117 files) byte-equal to the start; my slot 1 gone, the saves as at the start but for two `Slot5.e2e-backup` folders that are not from this session (left alone; most likely tester-2's, whose game was open). My game closed, all my locks given back, `game-copy.py off` run, `runner.txt` lists the live site alone. Nothing sent. No firewall question seen.
-**Left open at the push:** tester-2's game was still running, so `window-size.py back` was refused and Steam was left closed; both are done once that game is closed (the thread says when).
+Done at 22:19 UTC, after tester-2's game had closed: `window size: the author's window size is 2560x1664, as it was`; Steam started again through explorer.exe (its process runs, sign-in not checked); all locks free; the backup folder in saves folder 0 is gone too.
