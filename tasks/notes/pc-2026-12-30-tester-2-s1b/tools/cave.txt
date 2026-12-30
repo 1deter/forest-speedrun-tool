@@ -1,0 +1,6 @@
+import shutil,re
+doors=r.shared("14_cave_doors"); globals()["doors"]=doors
+x.calm(r); doors.walk_in(r); doors.through(r); px,py,pz=x.here(r)
+P.e2e.segments(r.context(),"[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = %.2f %.2f %.2f 104 0\ncave     = cave05\nstart    = event first-input\nend      = zone %.2f %.2f %.2f 1.5\n"%(CAVE,CAVE,px,py+0.1,pz,px+2.9,py,pz-0.7))
+g.run("select "+CAVE,"restart "+CAVE,"wait 1","axis Vertical 1 4","wait 4.5","release all",timeout=60)
+r.until("the cave run on disk",lambda:len(x.files(r).runs(CAVE))>0,15); show(doors.in_cave(r),state())
