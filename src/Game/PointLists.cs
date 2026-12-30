@@ -24,8 +24,9 @@ namespace ForestOverlay.Game
     // that stands through a load in place is. The next save notes the longer list.
     //
     // WHAT: after a Quick load and a Full load each such list is cut to the note,
-    // as the game does. A note of 0 cuts nothing: the building stands as it is. A state saved while the list was already too long has a note just
-    // as long, so points that repeat as a whole are cut to one set.
+    // as the game does. A note of 0 sets no limit: the building stands as it is.
+    // A state saved while the list was already too long has a note just as
+    // long, so points that repeat as a whole are cut to one set.
     // Only the two lists whose `<name>Count` is known to be such a note.
     // ------------------------------------------------------------------
     internal static class PointLists
