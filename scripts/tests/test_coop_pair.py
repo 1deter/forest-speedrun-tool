@@ -50,7 +50,7 @@ class Fake:
                 "Instance.Info.LobbyId": LOBBY if lobby else None,
                 "isClient": str(bool(client)), "isServer": str(not self.joiner and w["started"]),
                 "isRunning": str(bool(connected or (not self.joiner and w["started"]))), "timeScale": "1",
-                "SceneTracker.allPlayerEntities.Count": "1" if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}[path]
+                "SceneTracker.allPlayerEntities.Count": "1" if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}.get(path)
 
     def world_in(self, up):
         """The world is there a few looks after the scene."""

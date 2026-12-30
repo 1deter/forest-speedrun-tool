@@ -364,7 +364,7 @@ def firewall_rules():
 
 
 def unruled(roots, rules):
-    """The folders whose game no rule names: Windows can put its firewall question up for those."""
+    """The folders whose game no active incoming rule names: Windows can put its firewall question up for those."""
     named = {os.path.normcase(os.path.expandvars(m)) for r in rules
              if "|Active=TRUE|" in r and "|Dir=In|" in r for m in re.findall(r"\|App=([^|]+)", r)}
     return [r for r in roots if os.path.normcase(r.rstrip("\\/") + "\\TheForest.exe") not in named]
@@ -450,7 +450,7 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
     ap.add_argument("rest", nargs="*", help="run: host or join, then the bridge commands; check: names (none: all that fit)")
     ap.add_argument("--host", default=r"C:\ForestCopies\2")
     ap.add_argument("--join", default=r"C:\ForestCopies\3")
-    ap.add_argument("--may-ask", action="store_true", help="try, alone: start a copy no firewall rule names, though Windows may then ask denis")
+    ap.add_argument("--may-ask", action="store_true", help="try, alone: start a copy no active incoming firewall rule names, though Windows may then ask denis")
     ap.add_argument("--alone", action="store_true", help="check: the host alone is meant (else a missing second player refuses)")
     ap.add_argument("--difficulty", default="Normal", choices=sorted(DIFFICULTIES))
     a = ap.parse_args(argv)
@@ -470,7 +470,7 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
             if known is None:
                 say("the firewall's rules were not read: Windows may ask about a game")
             elif new and not a.may_ask:
-                say("coop-pair: not started: no firewall rule names the game in %s, so Windows may put its question over the screen, where it "
+                say("coop-pair: not started: no active incoming firewall rule names the game in %s, so Windows may put its question over the screen, where it "
                     "takes the keys from every game until denis answers it. Ask denis first; --may-ask starts all the same" % " and ".join(new))
                 return 2
             if a.cmd == "try":
