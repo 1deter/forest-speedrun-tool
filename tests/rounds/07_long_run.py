@@ -18,7 +18,7 @@ FAR = ((650, 96, -664), (650, 96, -724))    # flat ground 30 m from the fight, o
 TIMER = "static:ForestOverlay.Game.FrameTimer"
 TRACKER = "static:ForestOverlay.Game.AllocationTracker"
 HITCH = 50          # ms: a frame a player sees (docs/log-lines.md, the Perf line's own limit)
-SEND = 10           # ms: the most the send may hold the game up in one frame by its own log line (T-2651); the game's own frames there are 3 to 4 ms, 9.5 at the most
+SEND = 10           # ms: the most a send may hold the game up in one frame while he plays, by its own log line (T-2651); the game's own frames there are 3 to 4 ms, 9.5 at the most
 FREEZE = 100        # ms: a picture taken in the run freezes it for 130 and more at 1920x1080; it has a row on the site while the run's usual frame is under 40 ms (2.5 times the median)
 STOP, STOPS = 200, (56, 116, 162)     # ms, seconds of the run: freezes of the script's own. A clean-up of the memory (0.1 s, one in one to three minutes) or a picture (138 ms at the most) never lasted that long in this round
 MOMENTS = ("fight-1", "bomb-1", "bag", "fight-2", "bomb-2", "fight-3")
@@ -124,8 +124,6 @@ def long_run(r, sid, sent=False):
     got["files"] = [p.name for p in x.runs(sid)]
     if sent:
         r.until("the send of " + sid, lambda: re.search(r"Upload: [^\r\n]*%s[^\r\n]*(sent packed|refused)" % sid, r.said(got["mark"])), 120)
-        # A site new to the spot asks for its start state: the run goes a second time with it, in the measure too.
-        r.until("the empty queue", lambda: g.get(e2e.PLUGIN, g.mod("upload") + ".PendingCount") == "0" and g.get(e2e.PLUGIN, g.mod("upload") + "._busy") == "False", 180)
     g.run("wait 4")
     got["after"] = counted_spikes(r)
     got["longest"] = worst(got["after"], HITCH)
@@ -211,6 +209,29 @@ def on_site(r):
     return code == 200 and '"duration":' in text
 
 
+def state_sent(r, mark):
+    """The round's site knows the spot by its hash alone and asks for its start state: that goes in a pause, not beside him."""
+    v, g = lib(r), r.g
+    queued = "site has no start state for '%s' - queued it" % SENT
+    early = queued in r.said(mark)
+    toggle = "call %s Inventory.TogglePauseMenu" % v.ME
+    try:
+        g.run(toggle, "wait 1")
+        if not v.paused_menu(r):
+            r.stop("the pause menu did not open")
+        for _ in range(60):
+            log = r.said(mark)
+            done = queued in log and re.search(r"sent packed|refused", log.split(queued)[-1]) is not None
+            if done:
+                break
+            g.run("wait 1")
+        r.read("the spot's start state: queued while he played, sent in up to 60 s of pause", "False, True", [early, done], lambda c: c == [False, True])
+    finally:
+        g.run("wait 1", errors_ok=True)
+        if v.paused_menu(r):
+            g.run(toggle, "wait 1", errors_ok=True)
+
+
 def sent(r):
     r.shared("run_report").sending(r)
     r.set("upload", "_perfOn.Value", "true")   # a test copy has it off (game-copy.py), so no summary was ever made
@@ -219,11 +240,12 @@ def sent(r):
     m = re.search(r"Upload: \S*%s\S* sent packed, (\d+) KB as (\d+) KB" % SENT, said)
     r.read("the send, in the log: KB of text, KB sent", "sent packed, an eighth or less", [int(m.group(1)), int(m.group(2))] if m else None, lambda v: v[0] >= 8 * v[1] > 0)
     r.read("the run's spot on the local site, with a run", "True", on_site(r), lambda v: v is True)
-    r.read("the longest frame from the finish to 4 s after the whole send, ms; the memory cleaned up before the finish", "under %d" % HITCH, got["longest"], lambda v: v < HITCH)
-    held = re.findall(r"Upload: [^\r\n]*the longest step on the main thread ([\d.]+) ms[^\r\n]*", said)
-    for line in re.findall(r"(?:Finish frame: |Upload: )[^\r\n]*", said):
+    r.read("the longest frame from the finish to 4 s after the send, ms; the memory cleaned up before the finish", "under %d" % HITCH, worst(got["after"], HITCH), lambda v: v < HITCH)
+    playing = [float(v) for v, end in re.findall(r"Upload: [^\r\n]*the longest step ([\d.]+) ms ([^\r\n]*)", said) if "nobody played" not in end]
+    r.read("the send's own longest step in one frame while he plays, by its log line, ms", "%d at the most" % SEND, max(playing) if playing else None, lambda v: v <= SEND)
+    state_sent(r, got["mark"])
+    for line in re.findall(r"(?:Finish frame: |Upload: )[^\r\n]*", r.said(got["mark"])):
         print(line)
-    r.read("the send's longest step in one frame, by its own lines, ms", "%d at the most" % SEND, max(float(v) for v in held) if held else None, lambda v: v <= SEND)
     m = re.findall(r"Upload: performance summary of '[^']*': (\d+) hitch", said)   # the last one is the long run's
     kept, long_ones = rows(r), got["in_run"]
     print("hitches: the log's summary %s, the site's rows %s, frames of the run over %d ms %s" % (m, kept, FREEZE, long_ones))

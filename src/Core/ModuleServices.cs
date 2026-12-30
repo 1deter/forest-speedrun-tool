@@ -70,7 +70,6 @@ namespace ForestOverlay.Core
 
     /// A runner spot's start state as text (SavestateModule), for the
     /// upload's start-state resend (T-0194). Null when there is none.
-    /// Read off the main thread there (T-2651): files only.
     public interface IStartStates
     {
         string ReadStartStateText(Segment s);

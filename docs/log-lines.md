@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-361 prefixes from 1971 log calls.
+361 prefixes from 1970 log calls.
 
 ## `ActionRecorder`
 
@@ -3909,10 +3909,9 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: its longest step on the main thread, the frame and the part (T-2651).
-Written by OnWorker.cs, PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
+Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: its longest step in one frame, which frame and part, and whether nobody played then (T-2651).
+Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
-- info `Upload: <name>: the longest step on the main thread <..> ms (frame <frame>, <part>).`
 - info `Upload: opened '<s.Id>' on the website.`
 - warning `Upload: performance summary not made: <ex.Message>`
 - info `Upload: performance summary of <_attemptId>: <s.Hitches.Count> hitch(es) (over <..>x the median, <..> ms or more above it), <s.Loads.Count> load(s), GC x<s.GcCount>.`
@@ -3937,11 +3936,12 @@ Written by OnWorker.cs, PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimer
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
+- info `Upload: <name>: the longest step <..> ms (frame <frame>, <part>)<..>`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`
 - info `Upload: bridge <how> website uploads: <answer>.`
-- warning `Upload: cannot read <..>: <side.Error.Message>`
+- warning `Upload: cannot read <..>: <ex.Message>`
 - warning `Upload: could not queue a run of '<segment.Id>': <ex.Message>` (x2)
 - warning `Upload: could not queue the changes to '<segment.Id>': <ex.Message>`
 - warning `Upload: delete of this runner's runs not made: <..>.`
@@ -3960,13 +3960,12 @@ Written by OnWorker.cs, PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimer
 - info `Upload: speedrun.com account linked - runs carry its name, <name>.`
 - info `Upload: speedrun.com account linked from the game's key - runs carry its name, <name>.`
 - warning `Upload: speedrun.com link not read: <..>.`
-- warning `Upload: start state not queued: <ex.Message>`
-- warning `Upload: start state not queued: <side.Error.Message>` (x2)
+- warning `Upload: start state not queued: <ex.Message>` (x2)
 - info `Upload: the changes to '<segment.Id>' queued for the website.`
 - info `Upload: the one-switch notice is on screen.`
 - warning `Upload: the random runner id <to> is taken on the website - made a new one.`
-- info `Upload: the site has no start state for '<id>' - not sent: <why>.`
-- info `Upload: the site has no start state for '<id>' - queued it.`
+- info `Upload: the site has no start state for '<segmentId>' - not sent: <why>.`
+- info `Upload: the site has no start state for '<segmentId>' - queued it.`
 - info `Upload: the website deleted <runs> runs and <attempts> attempts of this runner.`
 - info `Upload: the website moved this install's runs to its random runner id <to> (no longer Steam-based).`
 - info `Upload: this website takes no packed runs yet - sent as text until the game restarts.`
