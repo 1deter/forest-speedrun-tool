@@ -12,7 +12,7 @@ namespace ForestOverlay.Game
     public static class GameHud
     {
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private static FieldInfo _cams;
+        private static FieldInfo _cams, _book;
         private static MethodInfo _check;
 
         public static Camera PromptCamera()
@@ -21,6 +21,15 @@ namespace ForestOverlay.Game
             if (hud == null) return null;
             if (_cams == null) _cams = hud.GetType().GetField("ActionIconCams", Inst);
             return _cams != null ? _cams.GetValue(hud) as Camera : null;
+        }
+
+        /// The camera that draws the keys and the cursor over the open book (HudGui.BookCam; live 2026-12-30).
+        public static Camera BookCamera()
+        {
+            object hud = Hud();
+            if (hud == null) return null;
+            if (_book == null) _book = hud.GetType().GetField("BookCam", Inst);
+            return _book != null ? _book.GetValue(hud) as Camera : null;
         }
 
         /// Puts a replay's copy of interface pieces where it stands, each kind (n) before a camera of its
