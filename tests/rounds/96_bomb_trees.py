@@ -8,7 +8,7 @@ import e2e
 NAME = "trees a bomb fells stand again"
 FILES = "both"
 SID, LATER = "e2e-r96-bombed", "e2e-r96-later"
-FAR = ((650, 96, -664), (650, 96, -724))
+FAR = ((650, 96, -724), (650, 96, -664))   # the bomb from the first, thrown west: trees 22 to 36 m on; no tree within 40 m of the second
 SAVES = "MassDestructionSaveManager"
 
 
@@ -76,7 +76,7 @@ def bombed(r):
 
     def look(r, out):
         kept["before"] = trees(r, "before the bomb")
-        g.run("tp %.2f %.2f %.2f 0" % (FAR[0][0], FAR[0][1], FAR[0][2] - 14), "wait 1")
+        g.run("tp %.2f %.2f %.2f 270" % FAR[0], "wait 1")
         s.moment(r, out, "before")
 
     def bomb(name, tag):

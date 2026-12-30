@@ -293,7 +293,8 @@ def old(r, runner):
     """T-1231: runs written before runs were packed load, play and are packed as well. They get this runner's own line, or
     they would count as somebody else's."""
     x = files(r)
-    e2e.segments(r.context(), (OLD_RUNS / "zz-t153.txt").read_text(encoding="utf-8-sig"))
+    spot = (OLD_RUNS / "zz-t153.txt").read_text(encoding="utf-8-sig")
+    e2e.segments(r.context(), re.sub(r"(?m)^(name\s*= ).*$", lambda m: m.group(1) + OLD, spot, count=1))   # the typed `watch` finds a spot by its name, not its id
     x.runs_folder(OLD).mkdir(parents=True, exist_ok=True)
     had = sorted((OLD_RUNS / OLD).glob("*.run"))
     for p in had:
