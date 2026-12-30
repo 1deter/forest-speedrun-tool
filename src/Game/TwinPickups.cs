@@ -28,7 +28,7 @@ namespace ForestOverlay.Game
     {
         private const float Same = 0.1f;        // m; both stand where the scene object or the zone's seed says
         private const int AFrame = 30;
-        private const float GoneFor = 10f;      // s after a restore: later it is the game's own way of putting plants up again
+        public const float GoneFor = 10f;      // s after a restore: later it is the game's own way of putting plants up again
         private const int Most = 256;           // the oldest go: they stand as before then
 
         private sealed class Back
@@ -112,10 +112,10 @@ namespace ForestOverlay.Game
         }
 
         /// This hidden one was gone at the capture: one the game puts up in its place goes too (T-2266).
-        public static void Gone(Component pickup, GameObject target)
+        public static void Gone(Component pickup, GameObject target, float until)
         {
             Transform pool = PoolOf(target);
-            if (pool != null) Watch(pickup, target, pool, Time.time + GoneFor);
+            if (pool != null) Watch(pickup, target, pool, until);
         }
 
         private static void Watch(Component pickup, GameObject target, Transform pool, float until)
@@ -184,7 +184,7 @@ namespace ForestOverlay.Game
                     Backs.RemoveAt(i);
                     if (b.Until >= 0f)
                     {
-                        if (PickupKeeper.TakeInstead(b.Pickup, own))
+                        if (PickupKeeper.TakeInstead(b.Pickup, own, b.Until))
                             log.LogInfo("TwinPickups: " + c.name + ", put up anew by the game after a restore, is away again, gone at the capture.");
                         continue;
                     }

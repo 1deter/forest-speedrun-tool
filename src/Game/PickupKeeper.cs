@@ -555,10 +555,15 @@ namespace ForestOverlay.Game
                     PickupMatch.Entry e;
                     foreach (string key in present) if (PickupMatch.TryParse(key, out e)) _spots.Add(e);
                 }
-                if (PickupMatch.SpotTaken(_spots, t.Target.transform.position, SameSpot)) return false;
+                Vector3 at = t.Target.transform.position;
+                if (PickupMatch.SpotTaken(_spots, at, SameSpot)) return false;
+                // From another world places differ a little: one of its kind close by may be this one.
+                PickupMatch.Entry kind;
+                if (_captureMark < 0 && PickupMatch.TryParse(t.Key, out kind) && PickupMatch.KindNear(_spots, kind.Id, at, MatchNear)) return false;
                 Component own = TwinPickups.Of(t.Pickup, t.Target);
-                if (own != null) return TakeInstead(t.Pickup, own);
-                TwinPickups.Gone(t.Pickup, t.Target);
+                float until = Time.time + TwinPickups.GoneFor;
+                if (own != null) return TakeInstead(t.Pickup, own, until);
+                TwinPickups.Gone(t.Pickup, t.Target, until);
             }
             catch (Exception ex)
             {
@@ -568,9 +573,20 @@ namespace ForestOverlay.Game
         }
 
         /// Takes `own` the game's way (its own hide branch) in place of `gone`, which was taken before at the same
-        /// place: noted as taken when that one was. The old one, which nothing holds any more, is destroyed, as a
-        /// taken one is in the plain game: else every load would leave one more.
-        internal static bool TakeInstead(Component gone, Component own)
+        /// place: noted as taken when that one was, and its place watched until `until` for the next. The old one is
+        /// destroyed, as a taken one is in the plain game: else every load would leave one more. (That the game
+        /// let go of it is taken from the second one standing there, not read.)
+        internal static bool TakeInstead(Component gone, Component own, float until)
+        {
+            try { return Swap(gone, own, until); }
+            catch (Exception ex)
+            {
+                _log.LogWarning("PickupKeeper: could not take the game's new " + own.name + ": " + (ex.InnerException ?? ex).Message);
+                return false;
+            }
+        }
+
+        private static bool Swap(Component gone, Component own, float until)
         {
             int at = -1;
             for (int i = 0; i < TakenList.Count && at < 0; i++) if (ReferenceEquals(TakenList[i].Pickup, gone)) at = i;
@@ -585,6 +601,7 @@ namespace ForestOverlay.Game
             HandOver(gone, own);
             TakenList.RemoveAt(at);
             UnityEngine.Object.Destroy(old.Target);
+            TwinPickups.Gone(t.Pickup, t.Target, until);
             return true;
         }
 
@@ -1860,7 +1877,7 @@ namespace ForestOverlay.Game
                 if (clone)
                 {
                     _clearOut.Invoke(c, new object[] { false });
-                    TwinPickups.Gone(c, target);          // nor what the game puts up there next (T-2266)
+                    TwinPickups.Gone(c, target, Time.time + TwinPickups.GoneFor);          // nor what the game puts up there next (T-2266)
                 }
                 else UnityEngine.Object.Destroy(target);
                 n++;

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2010 log calls.
+369 prefixes from 2011 log calls.
 
 ## `ActionRecorder`
 
@@ -2028,6 +2028,7 @@ Written by PickupKeeper.cs; info / warning.
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
+- warning `PickupKeeper: could not take the game's new <own.name>: <..>`
 - warning `PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.`
 - warning `PickupKeeper: destroyAfter.destroyMe not found; a cut sapling's sticks the game clears away stay gone.`
 - warning `PickupKeeper: game type '<..>' not found; things thrown since a capture of that kind stay after a restore.`

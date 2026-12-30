@@ -189,6 +189,15 @@ namespace ForestOverlay.Tests
             Assert.False(PickupMatch.SaysGone(null, key, "Pooling/Pool_PickUps/M_cap(Clone)001", at));
         }
 
+        [Fact]
+        public void OneOfItsKindListedCloseBy()
+        {
+            List<PickupMatch.Entry> list = Keys("276@10,5,0", "37@20,5,0");
+            Assert.True(PickupMatch.KindNear(list, 276, new Vector3(10.3f, 5f, 0f), 2.5f));
+            Assert.False(PickupMatch.KindNear(list, 276, new Vector3(14f, 5f, 0f), 2.5f));
+            Assert.False(PickupMatch.KindNear(list, 276, new Vector3(20f, 5f, 0f), 2.5f));
+        }
+
         [Theory]
         [InlineData("M_libertycapclustertall(Clone)001", "M_libertycapclustertall(Clone)012", true)]
         [InlineData("Stick_Greeble_01(Clone)001", "Stick_Greeble_02(Clone)001", false)]
