@@ -8,7 +8,7 @@ import e2e
 NAME = "trees a bomb fells stand again"
 FILES = "both"
 SID, LATER = "e2e-r96-bombed", "e2e-r96-later"
-FAR = ((650, 96, -664), (650, 96, -724))
+FAR = ((650, 96, -724), (650, 96, -664))   # the bomb from the first, thrown west: trees 22 to 36 m on; no tree within 40 m of the second
 SAVES = "MassDestructionSaveManager"
 
 
@@ -45,6 +45,20 @@ def trees(r, tag):
     return out
 
 
+def views(r, tag):
+    """What the game shows of the first bomb's trees now: their own fields, and the view with its renderers (T-2647)."""
+    g = r.g
+    for l in g.run("type CoopTreeId 80 all max=60", errors_ok=True)[0].lines:
+        m = re.match(r"\s*(#-?\d+)\s+Nature_Spawned/(MappleTreeBig_279|PineTreeMoss_173|PineTreeThin_57|MappleTreeBig_301)\b", l)
+        if not m:
+            continue
+        got = ["|".join(b.lines).strip() for b in g.run(*["get %s LOD_Trees.%s" % (m.group(1), f) for f in ("enabled", "DontSpawn", "isSpawned", "currentLOD", "nextLod", "CurrentLodTransform")], errors_ok=True)]
+        print("VIEW %s, %s: %s" % (tag, m.group(2), "; ".join(re.sub(r"LOD_Trees\.|\s+\(\w+\)", "", x) for x in got)))
+        v = re.search(r"= (#-?\d+)", got[-1])
+        if v:
+            print("VIEW %s, %s, inspect:\n    %s" % (tag, m.group(2), "\n    ".join(g.run("inspect %s 3" % v.group(1), errors_ok=True)[0].lines[:40])))
+
+
 def loaded(r, sid, tag):
     """The spot's start loaded, and what of the log tells of trees."""
     f, mark = r.shared("replays").first(r), r.mark()
@@ -65,8 +79,12 @@ def watched(r, out, tag):
     m = re.search(r"(\d+) tree\(s\); (\d+) found here now", lines[-1]) if lines else None
     # it names eight missing things at the most; a tree that is there may still be down: the picture and trees() tell that
     r.read("%s: a tree of the run whose object is not there (by the log's `Not here yet`)" % tag, "none", re.findall(r"tree -?\d+ at |and \d+ more", lines[-1]) if m else None, lambda v: v == [])
+    views(r, tag + ", the replay's start")
     s.beside(r, out, ["before"], "%s: every tree of the run before the blast stands in the replay" % tag, crop=None, tag=tag.replace(" ", "-"))
+    views(r, tag + ", the replay before the blast")
     s.over(r, mark)
+    r.g.run("wait 1")
+    views(r, tag + ", the replay left")
 
 
 def bombed(r):
@@ -76,7 +94,7 @@ def bombed(r):
 
     def look(r, out):
         kept["before"] = trees(r, "before the bomb")
-        g.run("tp %.2f %.2f %.2f 0" % (FAR[0][0], FAR[0][1], FAR[0][2] - 14), "wait 1")
+        g.run("tp %.2f %.2f %.2f 270" % FAR[0], "wait 1")
         s.moment(r, out, "before")
 
     def bomb(name, tag):
@@ -105,6 +123,9 @@ def bombed(r):
     watched(r, out, "new start")
     print("the state captured after the blast:", compare(before, loaded(r, LATER, "the later state")))
     r.read("the run's start loaded after it", "none, none", down(loaded(r, SID, "after the later state")), lambda v: v == [[], []])
+    r.g.run("tp %.2f %.2f %.2f 270" % FAR[0], "wait 2")
+    views(r, "after the later state, the world")
+    r.look("the world itself after it, no replay: the same trees stand", r.shot("world-after-later"))
     watched(r, out, "after the later state")
 
 
