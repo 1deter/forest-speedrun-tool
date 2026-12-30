@@ -1,0 +1,256 @@
+"""scripts/coop_checks.py without a game: a stand-in side whose world is right, then wrong in one thing at a time.
+
+    python scripts/tests/test_coop_checks.py
+"""
+import os
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import coop_checks as K  # noqa: E402
+
+
+class Lost(Exception):
+    pass
+
+
+class Side:
+    """A game that does what the checks expect; `wrong` names what it does otherwise."""
+
+    costs = 0.15   # seconds a command takes
+
+    def __init__(self, name, wrong=()):
+        self.name, self.wrong, self.bridge = name, set(wrong), name
+        self.now = 0.0
+        self.view, self.holding, self.running, self.card = "PlaneCrash", False, False, False
+        self.camera, self.paused, self.hp, self.target, self.dead = False, False, 90.0, 100.0, False
+        self.choice, self.spots, self.said, self.logs = "GameDeath", {}, [], ""
+        self.ready, self.other, self.posted = False, None, None
+
+    def clock(self):
+        return self.now
+
+    def sleep(self, s):
+        self.now += s
+
+    def passes(self, t):
+        self.now += t
+        self.game = getattr(self, "game", 0.0) + t * self.scale()
+        if self.camera and not self.paused:
+            self.t = min(1.2, self.t + t * self.speed)
+            self.paused = self.t == 1.2
+        if not self.dead:
+            self.hp = min(self.target, self.hp + 0.5 * t)
+        if self.other and not self.other.dead:
+            self.other.hp = min(self.other.target, self.other.hp + 0.5 * t)
+
+    def scale(self):
+        stands = (self.holding and "stands in the wait" in self.wrong) or (self.paused and "stands in a paused replay" in self.wrong)
+        if self.camera and not self.paused and "the replay's pace" in self.wrong:
+            return self.speed
+        return 0 if stands else 1
+
+    def post(self, *commands):
+        self.posted = commands
+        return commands
+
+    def collect(self, posted, timeout=60):
+        """Both games work at once: what the other was given has begun when this one's last rows are written."""
+        if self.other and self.other.posted:
+            self.other.done, self.other.posted = self.other.run(*self.other.posted), None
+        if self.posted:
+            self.done, self.posted = self.run(*self.posted), None
+        return self.done
+
+    def run(self, *commands, timeout=60):
+        return [self.one(c) for c in commands]
+
+    def do(self, *commands, timeout=60):
+        for c, (_, error) in zip(commands, self.run(*commands)):
+            if error:
+                raise Lost(c + ": " + error)
+
+    def get(self, target, path):
+        lines, error = self.one("get %s %s" % (target, path))
+        return None if error else lines[0].split(" = ")[-1]
+
+    def one(self, c):
+        self.said.append(c)
+        if not c.startswith("wait "):
+            self.passes(self.costs)   # a command and its answer
+        self.logs += "" if "no log" in self.wrong else "Bridge #1: %s -> ok\n" % c
+        if c == self.__dict__.get("dies_at"):
+            raise Lost("no answer")
+        if c.startswith("wait "):
+            self.passes(float(c.split()[1]))
+        elif c == "press Jump 3":
+            self.view = "World"
+        elif c.startswith("restart "):
+            self.holding, self.running = True, False
+            if "log says it waits" in self.wrong:
+                self.logs += "the world waits with you\n"
+        elif c.startswith("axis Vertical"):
+            self.holding, self.running = False, "clock never starts" not in self.wrong
+        elif c.startswith("tp ") and self.running:
+            self.card = True
+        elif "CloseResults" in c:
+            self.card = False
+        elif c.startswith("set player PlayerStats.HealthTarget "):
+            self.target = float(c.split()[-1])
+        elif "_clock.T " in c and c.startswith("set "):
+            self.t = float(c.split()[-1])
+        elif c.startswith("set player PlayerStats.Health "):
+            self.hp = float(c.split()[-1])
+        elif "PlayerStats.Hit" in c:
+            if not self.holding or "is hit in the wait" in self.wrong:
+                self.hp = self.target = max(0.0, self.hp - float(c.split()[3]))
+                self.dead = self.hp == 0
+                if self.dead and "reloads" in self.wrong:
+                    self.logs += "Death (Real, ReloadSave): reloads your save.\n"
+        elif "ToggleReplayCamera" in c:
+            self.camera = not self.camera
+            self.paused, self.t, self.speed = False, 0.0, 1
+            if not self.camera and "replay heals" in self.wrong:
+                self.hp = self.target = 100.0
+        elif "TogglePause" in c:
+            self.paused = not self.paused
+        elif "_clock.Slower" in c:
+            self.speed = {1: 0.5, 0.5: 0.25}.get(self.speed, 0.1)
+        elif "_choiceCfg.Value" in c and c.startswith("set"):
+            self.choice = c.split()[-1]
+        elif c.startswith('axis "Mouse Y"'):
+            self.angle = 0.3 * float(c.split()[3])
+        elif c.endswith("PlayerAnimator"):
+            return ["PlayerAnimator() returned #-1 'player_BASE' (Animator)"], None
+        elif c.startswith("type Animator"):
+            return ["#-1  player/player_BASE  (1, 2, 3)  0.1 m", "#-3  seagull  (1, 2, 3)  1.0 m", "#-2  player_net(Clone)/player_BASE  (1, 2, 3)  2.5 m"], None
+        elif "GetFloat" in c:
+            still = 0.0 if "never turns" in self.wrong | self.other.wrong else None
+            seen = getattr(self.other, "angle", 0.0) + ("angle" in self.wrong)
+            angle = {"#-1": getattr(self, "angle", 0.0), "#-3": seen}.get(c.split()[1], 0.0 if "the copy stands" in self.wrong else seen)
+            angle = angle if still is None else still
+            return ["GetFloat(String) returned %.4f" % angle], None
+        elif c.startswith("type SceneLoadTrigger"):
+            return ["#-5 EndgameEntrance/LoadEndgame"], None
+        elif c.startswith("type activateEndCrash"):
+            return ["#-7 endPlaneCrashPrefab1/TriggerDEACTIVATE", "#-8 endPlaneCrashPrefab1/TriggerFINISHGAME"], None
+        elif c.endswith("EndgameLoader Settled"):
+            return ["Settled(): returned True"], None
+        elif c.startswith("hold Take"):
+            self.takes = getattr(self, "takes", 0) + 1
+            if self.takes % 2 == 0:
+                self.view, self.ready = "EndCrash", True
+                if self.other and self.other.ready:
+                    for s in (self, self.other):
+                        s.logs += ("Game event: end-button-crash (crash) frame 5\n" + ("" if "no end-button" in s.wrong else "Game event: end-button (crash) frame 5\n")
+                                   + "Game event: end-crash frame 9\nGame event: game-end frame 9\n")
+        elif c == "press Esc":
+            self.view, self.ready = "World", False
+        elif c.startswith("get "):
+            return self.read(c)
+        return [], None
+
+    def read(self, c):
+        path = c.split(" ")[-1].split("].")[-1] if "_modules[" in c else c.split(" ", 2)[2]
+        n = sum(1 for s in (self, self.other) if s and s.ready)
+        said = {"time": getattr(self, "game", 0.0), "timeScale": self.scale(), "Inventory.CurrentView": self.view, "Transform.position": "(1.0, 2.0, 3.0)",
+                "SceneTracker.allPlayerEntities[0].transform.position": "(1.0, 2.0, 3.1)", "PlayerStats.Health": self.hp, "PlayerStats.Dead": self.dead,
+                "_restartHold.Holding": self.holding, "Run.Recorder.State": "Running" if self.running else "Idle", "_resultsOpen": self.card,
+                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "SceneTracker.allPlayerEntities[0]": "#-9 'player_net(Clone)' (BoltEntity)", "_hidden.Count": int("hides enemies" in self.wrong), "_choiceCfg.Value": self.choice, "isRunning": True,
+                "HudGui.MpEndCrashLabel.text": "%d/2" % n, "activateEndCrash.enabled": True, "width": 1920, "height": 1080, "fullScreen": False, "_multiplayer": True}
+        return ([], "null") if path not in said or path in self.wrong else (["%s = %s" % (path, said[path])], None)
+
+    def log_size(self):
+        return len(self.logs)
+
+    def log_since(self, mark):
+        return self.logs[mark:]
+
+    def write_spots(self, name, text):
+        self.spots[name] = text
+
+    def remove_spots(self, name, spot):
+        self.spots.pop(name, None)
+
+
+class CoopChecks(unittest.TestCase):
+    def play(self, *names, wrong=(), two=False, dies_at=None):
+        self.h, self.j = Side("host", wrong), Side("join") if two else None
+        self.h.dies_at = dies_at
+        if two:
+            self.h.other, self.j.other = self.j, self.h
+        self.said = []
+        ok = K.play(names, self.h, self.j, self.said.append, stopped=(Lost,))
+        return ok, "\n".join(self.said)
+
+    def test_all_of_a_host_alone(self):
+        ok, said = self.play()
+        self.assertTrue(ok, said)
+        self.assertRegex(said, r"(?s)wait:.*replay:.*title:.*death:")
+        self.assertNotIn("T-0646", said)
+        self.assertEqual((self.h.choice, self.h.spots), ("GameDeath", {}), "put back")
+
+    def test_two_players(self):
+        ok, said = self.play("seen", "wait", "replay", "end", two=True)
+        self.assertTrue(ok, said)
+        self.assertIn("join waits: the other's world runs on", said)
+        self.assertRegex(said, r"pass +both have taken it: what join's label said")
+
+    def test_a_slow_bridge_fails_nothing(self):
+        self.addCleanup(setattr, Side, "costs", Side.costs)
+        for Side.costs in (0.3, 0.45):
+            ok, said = self.play("wait", "replay", two=True)
+            self.assertTrue(ok, said)
+
+    def test_each_fault_is_a_fail(self):
+        for wrong, name, line in (("stands in the wait", "wait", "host waits: its world runs on"), ("is hit in the wait", "wait", "a hit that would kill"),
+                                  ("log says it waits", "wait", "log lines that the world waits"), ("clock never starts", "wait", "starts the clock"),
+                                  ("stands in a paused replay", "replay", "the replay is paused: the world runs on"), ("replay heals", "replay", "health before and after it"),
+                                  ("the replay's pace", "replay", "the replay plays: the world runs on"), ("hides enemies", "replay", "live enemies it hid"),
+                                  ("reloads", "death", "the tool's lines about a reload")):
+            ok, said = self.play(name, wrong=(wrong,))
+            self.assertFalse(ok, wrong)
+            self.assertRegex(said, "FAIL +.*" + re.escape(line), wrong)
+            self.assertIn("1 failed, 0 not read, 0 stopped", said, wrong)
+
+    def test_a_value_that_does_not_come_is_no_pass(self):
+        ok, said = self.play("wait", wrong=("PlayerStats.Dead",))
+        self.assertFalse(ok)
+        self.assertRegex(said, r"NOT READ .*a hit that would kill")
+
+    def test_a_check_that_stops_lets_the_next_play_and_tidies(self):
+        ok, said = self.play("wait", "title", dies_at="select " + K.SID)
+        self.assertFalse(ok)
+        self.assertRegex(said, r"(?s)STOPPED  no answer.*title:")
+        self.assertEqual(self.h.spots, {})
+
+    def test_the_view_angle_of_a_teammate(self):
+        ok, said = self.play("look", two=True)
+        self.assertTrue(ok, said)
+        self.assertRegex(said, r"pass .*copy of him: \[0.3, -0.3\]")
+        for wrong in ("angle", "the copy stands"):
+            self.assertRegex(self.play("look", wrong=(wrong,), two=True)[1], r"FAIL .*copy of him", wrong)
+        self.assertRegex(self.play("look", wrong=("never turns",), two=True)[1], r"FAIL .*in his own game")
+
+    def test_an_end_without_end_button_is_a_fail(self):
+        ok, said = self.play("end", wrong=("no end-button",), two=True)
+        self.assertFalse(ok)
+        self.assertRegex(said, r"FAIL +host: the end's events")
+        self.assertRegex(said, r"pass +join: the end's events")
+
+    def test_an_empty_log_is_no_pass(self):
+        for name, line in (("wait", "log lines that the world waits"), ("death", "the tool's lines about a reload")):
+            ok, said = self.play(name, wrong=("no log",))
+            self.assertFalse(ok)
+            self.assertRegex(said, "NOT READ .*" + line)
+
+    def test_names(self):
+        self.assertFalse(self.play("nothing")[0])
+        ok, said = self.play("end")
+        self.assertFalse(ok)
+        self.assertIn("needs the second player", said)
+
+
+if __name__ == "__main__":
+    unittest.main()

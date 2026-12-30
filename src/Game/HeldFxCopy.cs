@@ -396,6 +396,8 @@ namespace ForestOverlay.Game
             }
             if (_cursor == null) return;
             bool on = heard && _t >= 0f && t > _t && t - _t < 0.5f;   // not over a jump on the bar
+            // A replay that stands: its loops are held with all other sounds (Game/WorldPace), and go on after.
+            bool held = !heard && t == _t && WorldPace.Silent;
             _t = t;
             if (_cursor.MoveTo(t))
             {
@@ -424,7 +426,7 @@ namespace ForestOverlay.Game
                 if (caught != null && on && caught.Go != null && Ours(CatchesFire)) UiSound.Play(CatchesFire, caught.Go.transform.position, _log);
                 if (strike && on && !string.IsNullOrEmpty(_strikeSound) && Ours(_strikeSound)) UiSound.Play(_strikeSound, HandAt(), _log);
             }
-            Loops(heard);
+            if (!held) Loops(heard);
         }
 
         /// What the game plays as a weapon lights (BurnableCloth.Light, BurnableItem.Light; IL).

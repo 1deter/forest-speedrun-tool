@@ -1,0 +1,18 @@
+t0=time.time()
+import numpy as np
+PID=re.search(r"TheForest.exe\s+(\d+)",subprocess.run(["tasklist"],capture_output=True,text=True).stdout)[1]
+def level(tag,ms=3000):
+    f=mod.__dict__.get("_x") or "C:/ForestCopies/t116/out/m.txt"
+    q=subprocess.run(["powershell","-NoProfile","-ExecutionPolicy","Bypass","-File","C:/ForestCopies/t116/h/meter.ps1",PID,str(ms),f],capture_output=True,text=True); L=open(f).read().split("\n")
+    if "no session" in L[0]: show(tag,L[0]); return
+    a=np.array([float(l.split()[1]) for l in L if l.strip()]); show("LEVEL",tag,"max %.4f mean %.4f, %d%% silent"%(a.max(),a.mean(),100*(a<1e-4).mean()))
+def sounds(tag,most=45):
+    L=g.run("call static:ForestOverlay.Game.StandProbe Sounds",errors_ok=True)[0]; L=L.lines or [L.error]; show("SOUNDS",tag,len(L),"lines, moved",sum("MOVED" in l for l in L)); show("\n".join(l[:190] for l in L[:most]))
+def sp(tag="space"): real("39",0.08); time.sleep(.3); show(tag,"_soundPaused",g.run("get static:ForestOverlay.Game.WorldPace _soundPaused")[0].lines, "scale",g.run("get static:UnityEngine.Time timeScale")[0].lines)
+globals().update(PID=PID,level=level,sounds=sounds,sp=sp)
+def calm(r_,out):
+    g.run("wait 2"); c=[z for z in picks(12) if "libertycap" in z[1]]; h,n,p=c[0]; out["things"]={"mushroom":(p,n.split("/")[-1],n)}
+    g.run(*s.before_it(p,2.2,30),"wait 1.2"); moment(r,out,"glint"); g.run("wait 20")
+full("e2e-t116-a"); g.run("tp -435.4 124.8 1444.7 0","wait 4"); level("live, in the world")
+filmA=s.film(r,"e2e-t116-snd",[(1.5,calm,None),(0,("wait 0.5",),"end")],state={"hands":True},at=(-435.4,124.8,1444.7)); globals()["filmA"]=filmA
+show(filmA["at"]); small("run-glint"); show(round(time.time()-t0))

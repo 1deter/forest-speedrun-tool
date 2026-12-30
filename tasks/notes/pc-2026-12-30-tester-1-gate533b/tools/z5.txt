@@ -1,0 +1,10 @@
+SID="e2e-t116-fire"; T1=filmF["at"]["burning"]["t"]
+def prof(tag,secs=15):
+    t_a=float(st()["T"]); q=met(int(secs*1000)); q[0].wait(); L=[l.split() for l in open(q[1]).read().split("\n") if l.strip()]; a=np.array([[float(v) for v in l] for l in L]); b0=a[0,0]
+    show(tag,"from T %.1f, max per second:"%t_a," ".join("%.3f"%a[(a[:,0]>=b0+i)&(a[:,0]<b0+i+1)][:,1].max() for i in range(int(secs)) if ((a[:,0]>=b0+i)&(a[:,0]<b0+i+1)).any()))
+globals()["prof"]=prof
+if x.on(r): x.leave(r); g.run("wait 1")
+x.watch(r,SID); s.view(r,"FirstPerson"); time.sleep(3); g.run("set %s._clock.T %.2f"%(s.runner(r),T1-1)); prof("A never held",17); x.leave(r); g.run("wait 1")
+globals()["m5"]=s.show(r,SID); s.view(r,"FirstPerson"); time.sleep(5); show("held at the start",st()); sp("play (real)"); g.run("set %s._clock.T %.2f"%(s.runner(r),T1-1)); prof("B held at its start, SPACE",17)
+if val("get %s._clock.Paused"%s.runner(r))[0]=="False": sp("pause (real)")
+g.run(*s.stand(r,0.5),"wait 3"); g.run(*s.stand(r,T1-1),"wait 3"); show("after far jumps in the pause",st()); sp("play (real)"); prof("C jumps in the pause, SPACE",17)

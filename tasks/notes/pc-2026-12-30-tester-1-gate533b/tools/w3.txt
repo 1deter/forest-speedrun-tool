@@ -1,0 +1,22 @@
+def cxyz():
+    q=re.search(r"\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)",g.run(s.camera(r))[0].lines[0]); return tuple(float(q[i]) for i in (1,2,3))
+def em(tag,far_=25):
+    c=cxyz(); hs=[]
+    for l in g.run("type FMOD_StudioEventEmitter 100000 max=900")[0].lines:
+        q=PL.search(l)
+        if q and sum((a-b)**2 for a,b in zip((float(q[3]),float(q[4]),float(q[5])),c))**.5<far_: hs.append((q[1],q[2]))
+    o=[]
+    for h,n in hs:
+        p,z=g.run("get %s FMOD_StudioEventEmitter.path"%h,"call %s FMOD_StudioEventEmitter.getPlaybackState"%h,errors_ok=True); z=str((z.lines or ["?"])[0]).split()[-1]
+        if z not in("STOPPED","?"): o.append("%s %s %s"%(h,(p.lines or ["?"])[0].split("= ")[-1],z))
+    show("  EM",tag,"%d near, playing:"%len(hs),o or "none"); return o
+def mid(tag,sid,T,after=2.5,away=None):
+    if x.on(r): x.leave(r); g.run("wait 1")
+    globals()["m5"]=s.show(r,sid); s.view(r,"FirstPerson"); time.sleep(3.5); g.run(*s.stand(r,T),"wait 2")
+    q=met(16000); time.sleep(.8); sp("play "+tag); time.sleep(after); a=st(); p0=time.time(); sp("pause "+tag); e0=em("paused, early"); time.sleep(max(0,p0+5-time.time())); e1=em("paused 5 s"); b_=st(); p1=time.time(); sp("SPACE "+tag); e2=em("0.5 s after SPACE"); show(tag,"| same emitters over the pause:",e0==e1,"| paused's that go on after it:",[z for z in e0 if z in e2],"| _on playing, paused",a["onSounds"],b_["onSounds"])
+    rd(q,"before the pause",p0-1,p0-.1); rd(q,"in the pause",p0+.7,p1-.1); rd(q,"first 0.5 s after SPACE",p1+.1,p1+.8); rd(q,"after that",p1+.8,p1+2.5)
+    if away is not None:
+        if val("get %s._clock.Paused"%s.runner(r))[0]=="False": g.run(*s.stand(r,T+after)); sp("pause for the jump")
+        g.run(*s.stand(r,T+after),"wait 1"); show("before jump",st()); q=met(7000); time.sleep(.9); j=time.time(); g.run(*s.stand(r,away),"wait 2"); show("jumped to %.1f in the pause"%away,st()); em("after the jump"); k=time.time(); sp("SPACE"); em("0.5 s after SPACE at the other time"); rd(q,"jump, still paused",j+.1,k-.1); rd(q,"played at the other time",k+.1)
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+A=filmF["at"]; mid("a) axe lit in the run","e2e-t116-fire",A["burning"]["t"]+.5,2.5,0.4)

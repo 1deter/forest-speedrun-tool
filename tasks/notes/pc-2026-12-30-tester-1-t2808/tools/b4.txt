@@ -1,0 +1,12 @@
+t0=time.time(); import ctypes; U=ctypes.windll.user32
+def front():
+    b=ctypes.create_unicode_buffer(80); U.GetWindowTextW(ctypes.c_void_p(U.GetForegroundWindow()),b,80); return b.value[:20]
+def alttab():
+    U.keybd_event(0x12,0,0,0); U.keybd_event(9,0,0,0); time.sleep(.1); U.keybd_event(9,0,2,0); U.keybd_event(0x12,0,2,0); time.sleep(1.2)
+def st(): return [q.lines[0].split(" = ")[1][:6] for q in g.run("get static:ForestOverlay.Game.WorldPace _soundPaused","get static:UnityEngine.Time timeScale","get static:UnityEngine.Application runInBackground")]
+def heads():
+    t=" ".join(g.run("call static:ForestOverlay.Game.StandProbe Sounds")[0].lines); return re.findall(r"group master: .*?clock \d+(?: -> .*?clock \d+)?",t)[:1]
+globals().update(front=front,alttab=alttab,st=st,heads=heads,U=U)
+level("B4 paused, front "+front(),1500); show(heads(),st()); alttab(); show("now front:",front()); level("focus lost",2000); show(heads(),st())
+if "orest" not in front(): alttab()
+show("front:",front()); level("focus back",2500); show(heads(),st()); show(round(time.time()-t0))

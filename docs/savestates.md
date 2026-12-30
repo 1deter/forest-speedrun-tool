@@ -489,7 +489,8 @@ unreadable one, removes nothing; a file of another world removes every
 runtime-made root item. A pickup that has the
 flag on already is kept as well, and one taken since the capture is found a step
 (0.1 m) beside its listed place too, in the same world only (T-2634, not yet
-seen in game). A Full load clears the dropped copies with the scene; since T-0422 it makes the captured copies again at their poses after the hold, despawn timers resumed a frame later. A root
+seen in game). A pool's one that was hidden stays so where the game has put up its
+own at the same place meanwhile (`Game/TwinPickups`, T-2263, not yet seen in game). A Full load clears the dropped copies with the scene; since T-0422 it makes the captured copies again at their poses after the hold, despawn timers resumed a frame later. A root
 with `CoopAnimal` (a live rabbit, lizard or bird) is never removed
 (T-0415): the creatures pool leaves animals at the root, and a rabbit's
 inactive `Rabbit Alive` pickup aims at it (game-notes *Live animals sit
@@ -499,8 +500,9 @@ A Quick load of a file of another world (a title / Full load since the
 capture, or an older file with no `bushes` line; `LitFires.SameWorld`)
 also removes the placed pickups that scene load re-created though they
 were taken before the capture, as a Full load does (T-0066,
-`PickupKeeper.RemoveTakenAfterLoad` placed-only: pooled clones such as
-greeble rocks and zone sticks are skipped), before the "not at capture"
+`PickupKeeper.RemoveTakenAfterLoad`; of a pool's things only those near the
+capture's place: greebles within 50 m, berries, plants and mushrooms within 8 m,
+T-2264, not yet seen in game), before the "not at capture"
 listing. A Full load also skips the player's layer rocks (`Pool_PickUps/Rock_*(Clone)`, T-0532: random per spawn, logged as "clone(s)" kept). Layer rocks also stay out of the matching, and the capture cannot tell its layer rocks from other rocks, so a placed Rock / Small Rock taken before the capture can match a spare captured rock entry and stay in the world after a Full load (accepted, T-0532 review 3).
 Our capture / Quick load force-unloads streaming, and the reload
 of `MainSceneWorldStorySpots` re-creates its taken pickups (tapes); once

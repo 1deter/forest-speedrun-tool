@@ -109,7 +109,9 @@ data: ask before a run with it is uploaded.
 
 ## Can two games on this PC join each other?
 
-**The code allows it with one Steam account; Steam's side is not settled.**
+**Yes, on one Steam account** (played 2026-12-30, T-2166:
+`tasks/notes/pc-2026-12-30-tester-2-coop/run.md`): both stood in one world,
+each had the other within 1 cm. From IL before that, and it held:
 
 - `CoopSteamServer.Start` logs the host's server on with `LogOnAnonymous`, so
   the server has **its own Steam id**. A joining game connects from the
@@ -122,10 +124,10 @@ data: ask before a run with it is uploaded.
   lobby, so the second game does not see itself as the owner.
 - `+connect_lobby <id>` on the command line joins a lobby by id
   (`AutoJoinAfterMPInvite`), so a friends-only lobby needs no browser.
-- **Not settled:** whether Steam lets an account that is already in the lobby
-  (as host) enter it again from a second process, and whether its messages
-  reach the right process. If not, it needs a second account that owns the
-  game, on a second PC or Steam login. That is where a one-PC test stops.
+- **Steam does let the account in twice.** The second game first shows an
+  invitation screen; NEW there joins (`AutoJoinAfterMPInvite.OnClientNewGame`).
+  Steam counts the account once: `MemberCount` stays 1, so read
+  `SceneTracker.allPlayerEntities.Count` (1 on each side).
 
 **There is a direct path, but not to a player's game.** `+connect ip:port`
 uses plain UDP and only for a dedicated server. That server asks for a Steam
@@ -135,10 +137,12 @@ would most likely need two accounts. `BoltInit` and `BoltDebugStart` hold a
 starts them, and using them would skip the lobby and so not test the real
 thing.
 
-## The live test, after 1.0
+## The live test
 
-Needs both game locks, no other tester and the author not playing. About
-three things to learn, cheapest first.
+`scripts/coop-pair.py try` plays steps 1 to 4 with two test copies (seen to work
+2026-12-30 with NEW pressed by hand, which the script now does), `check look`
+the first of steps 5 and 7 (T-2166, `tasks/notes/T-2166.md`). The rest waits for
+co-op replays, after 1.0. Needs both game locks.
 
 1. Set up the second game: docs/bridge.md, the `game-copy.py make` section.
    Dev build in both. Uploads off in both. The save folder is shared: back up
@@ -147,8 +151,8 @@ three things to learn, cheapest first.
    `OnHostLobbySetup` with 2 players and PRIVATE on (game-notes.md *The
    host's lobby screen*). Read `CoopLobby.Instance.Info.LobbyId`.
 3. Start game 2 with `+connect_lobby <LobbyId>`. Read its
-   `CoopLobby.IsInLobby` and `MemberCount` in both. **If it cannot enter, stop:
-   it needs a second account.** Do not work around it.
+   `CoopLobby.IsInLobby` and `MemberCount` in both. (Seen: NEW on its
+   invitation screen first; `MemberCount` stays 1.)
 4. `OnHostStartGame`; wait for game 2 to load. In game 1
    `Scene.SceneTracker.allPlayerEntities.Count` should be 1. The host's log
    line `CoopSteamServer.P2PSessionRequest` shows the connection.

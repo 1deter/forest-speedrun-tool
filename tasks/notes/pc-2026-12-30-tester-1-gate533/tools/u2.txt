@@ -1,0 +1,3 @@
+t0=time.time(); m=r.mark()
+def burn(r_,out): R27.wrapped(r_); show("burning",val("get %s Inventory.IsWeaponBurning"%ME)); moment(r_,out,"burning"); g.run("wait 9"); R29.throw_bomb(r_,out,"bomb"); moment(r_,out,"bomb"); g.run("wait 9")
+filmF=s.film(r,"e2e-t116-fire",[(2,burn,None),(0,("wait 0.5",),"end")]); globals()["filmF"]=filmF; show(filmF["at"],filmF.get("how"),filmF.get("thrown")); must(m,"film fire"); show(round(time.time()-t0))

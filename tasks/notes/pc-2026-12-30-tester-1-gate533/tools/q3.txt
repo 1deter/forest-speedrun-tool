@@ -1,0 +1,3 @@
+t0=time.time(); m=r.mark(); m5=s.show(r,"e2e-t116-mu"); s.view(r,"FirstPerson")
+for k in ("mushroom-0","mushroom-1","mushroom-0"): g.run(*s.stand(r,film6["at"][k]["t"]),"wait 0.8"); cc("T-2263.3 WATCH "+k); pl("w-"+k)
+s.over(r,m5); g.run("wait 1.5"); cc("after ESC, own"); must(m,"T-2263.3"); show(round(time.time()-t0))

@@ -41,6 +41,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_standing_replay_is_silent_also_while_something_settles()
+        {
+            Assert.Equal(ReplayPace.Sound.Paused, ReplayPace.Sounds(true, false, 0f));
+            Assert.Equal(ReplayPace.Sound.Muted, ReplayPace.Sounds(true, false, 1f));
+            Assert.Equal(ReplayPace.Sound.Muted, ReplayPace.Sounds(true, false, ReplayPace.Leave));
+            Assert.Equal(ReplayPace.Sound.On, ReplayPace.Sounds(true, true, ReplayPace.Leave));   // the pause menu's buttons click
+            Assert.Equal(ReplayPace.Sound.On, ReplayPace.Sounds(false, false, 0.1f));
+            Assert.Equal(ReplayPace.Sound.On, ReplayPace.Sounds(false, false, ReplayPace.Leave));
+        }
+
+        [Fact]
         public void The_physics_step_is_finer_in_slow_motion_only()
         {
             Assert.Equal(0.002f, ReplayPace.FixedStep(0.02f, 0.1f), 5);

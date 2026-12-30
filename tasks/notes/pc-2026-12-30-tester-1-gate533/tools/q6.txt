@@ -1,0 +1,5 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a")
+def oneb(r_,out): g.run(B,"wait 4"); globals()["PAR"]=parent(); far(out,"whole"); show("took",g1("02")); far(out,"after-1")
+film1=s.film(r,"e2e-t116-b1",[(1.5,oneb,None),(0,("wait 0.5",),"end")],state={"hands":True}); globals()["film1"]=film1
+for w in ("full","none"): seq("e2e-t116-b1",film1,("whole","after-1","whole","after-1"),w)
+pl("b1-own"); must(m,"T-2262"); show(round(time.time()-t0))

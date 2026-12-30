@@ -1,0 +1,25 @@
+PLOG=mod.e2e.GAME_ROOT/"BepInEx/LogOutput.log"
+MUST=r"stay hidden|TwinPickups:|pickups - removed|FMOD's"
+def must(m,tag): show(tag,"LINES",[l for l in r.said(m).splitlines() if re.search(MUST,l) and "Bridge #" not in l] or "none"); bad=[l[:260] for l in r.said(m).splitlines() if re.search(r"\[Error|Exception|\[Warning",l) and "Bridge #" not in l]; show(tag,"WARN/ERR",bad[:8],len(bad))
+def bb(tag):
+    o=[]
+    for h,n,p in picks(100000,None,0,"Twinberries"):
+        if abs(p[0]-828.11)<.5 and abs(p[2]+706.56)<.5: o.append(n.split("/")[-1][-2:])
+    show(tag,"BERRIES",len(o),sorted(o)); return len(o)
+B="tp 828 99 -707 270"; A_="tp -435 126 1444 0"; AWAY="tp 277.6 68 1108.7 0"; CAP=(-435.4,124.8,1444.7); BY=("tp -435.4 124.8 1444.7 0","wait 5","axis Vertical 1 0.2","wait 0.5")
+def caps(m=100000): return [(h,n) for h,n,p in picks(m,None,0,"libertycap") if sum((a-b)**2 for a,b in zip(p,CAP))**.5<1.2]
+def cc(tag): c=caps(); show(tag,"CAPS",len(c),[z[1].split("/")[-2][-8:]+"/"+z[1].split("/")[-1][:24] for z in c]); return len(c)
+def bag(h):
+    i=int(re.search(r"= (-?\d+)",g.run("get %s PickUp._itemId"%h)[0].lines[0])[1]); return i
+def pick1(h,p,item):
+    a=s.many(r,item)
+    for back,pitch in ((1,60),(1.4,45),(0.6,75),(1.6,35),(0.8,65)):
+        g.run(*s.before_it(p,back,pitch),"wait 0.8"); real("12",1.2); time.sleep(.6)
+        if h not in [z[0] for z in picks(30)]: break
+    show("  real E on",h,"item",item,"count",a,"->",s.many(r,item)); return s.many(r,item)-a
+def takecap():
+    c=caps(40)
+    if not c: show("NO CAP to take"); return
+    return pick1(c[0][0],CAP,bag(c[0][0]))
+def pl(name): small("s-"+name)
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")}); show("p0 ok")
