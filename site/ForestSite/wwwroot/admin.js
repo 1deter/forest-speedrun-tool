@@ -409,9 +409,8 @@ function categoriesView(data, spots) {
         el("td", { class: "name" }, x.name, x.changed ? el("span", { class: "tag bad" }, "speedrun.com changed this") : null,
           toDecide(x) ? el("span", { class: "tag" }, toDecide(x) + " to decide") : null,
           toDecide(x) && x.category.moves.some(m => m.clash && !m.policy) ? el("span", { class: "tag bad" }, "rules contradict name") : null),
-        el("td", { class: "r status-" + (x.status === "published" ? "approved" : x.status === "draft" ? "open" : "rejected") }, x.status),
-        el("td", { class: "r" }, "v" + x.version));
-      return ed ? [row, el("tr", { class: "detail" }, el("td", { colspan: 3 }, ed.node))] : [row];
+        el("td", { class: "r status-" + (x.status === "published" ? "approved" : x.status === "draft" ? "open" : "rejected") }, x.status));
+      return ed ? [row, el("tr", { class: "detail" }, el("td", { colspan: 2 }, ed.node))] : [row];
     }));
   }
   render();
@@ -450,7 +449,8 @@ function categoriesView(data, spots) {
       sync.say(r.done.length ? r.done.length + " change(s) - reloading" : "No changes on speedrun.com.");
       if (r.done.length) setTimeout(redraw, 800);
     } catch (e) { sync.say("Failed: " + e.message); }
-  } }, "Check speedrun.com now"), el("button", { class: "chip", onclick: () => newCategory() }, "New category"));
+  } }, "Check speedrun.com now"), el("button", { class: "chip", onclick: () => newCategory() }, "New category"),
+    el("span", { class: "sub lastcheck" }, lastCheck(data.lastSync)));
 
   function newCategory() {
     if (leaveRefused()) return;   // it reloads the list
@@ -464,38 +464,43 @@ function categoriesView(data, spots) {
   }
 
   return el("section", { class: "hasbar" },
-    el("p", { class: "note" }, "What a run allows. Categories come from speedrun.com (checked daily; new ones arrive as drafts) - " +
-      "publish one and the game offers it in the Runs tab. To decide: moves the rules leave open. Speedrun.com's changes apply by themselves until a category is edited here; " +
-      "after that they wait for Accept. Every save is a new version: an attempt is judged by the version it ran under. " +
-      "Last check: " + (data.lastSync || "not yet") + "."),
     sync.box,
     el("div", { class: "tablewrap" }, el("table", { class: "admin" },
-      el("thead", null, el("tr", null, el("th", null, "Category"), el("th", { class: "r" }, "Status"), el("th", { class: "r" }, "Version"))),
+      el("thead", null, el("tr", null, el("th", null, "Category"), el("th", { class: "r" }, "Status"))),
       rows)),
     bar.box);
+}
+
+/// "2026-12-30T19:43:04Z (13 change(s))" (the server's last-sync line) as "Checked Dec 30, 19:43".
+function lastCheck(line) {
+  const d = new Date(String(line || "").split(" ")[0]);
+  return isNaN(d) ? "Not checked yet" : "Checked " + d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
 /// One category's form. It does not save itself: the page's unsaved-changes bar calls collect()
 /// (the category to PUT, or null with the reason under the form); onChange runs on every edit.
 /// `copy`: the other categories and what each allows, for Copy from.
+/// A row per setting, and only the rows that apply (T-2168): a new-game setting shows for a
+/// new-game start, a cap when its feature is forced on, a feature's row when it is not locked.
+/// A row whose setting holds a saved value always shows, and a hidden control still goes into Save.
 function categoryEditor(x, data, spots, onChange, copy) {
   const c = x.category, features = data.features, spawns = data.spawns || [];
   const stop = e => e.stopPropagation();
-  const field = (label, input, hint) => el("label", { class: "field" }, el("span", null, label), input, hint ? el("span", { class: "sub" }, hint) : null);
+  const field = (label, input, hint) => el("label", { class: "field" }, el("span", null, label), el("div", null, input, hint ? el("span", { class: "sub" }, hint) : null));
   const select = (value, options) => {
     const s = el("select", null, options.map(([v, l]) => el("option", { value: v, selected: v === value ? "" : null }, l)));
     s.value = value;
     return s;
   };
   const name = el("input", { class: "search", value: c.name, maxlength: 80 });
-  const status = select(c.status, [["draft", "Draft (not offered in game)"], ["published", "Published"], ["hidden", "Hidden"]]);
+  const status = select(c.status, [["draft", "Draft"], ["published", "Published (offered in game)"], ["hidden", "Hidden"]]);
   const difficulty = select(c.difficulty, [["any", "Any"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"], ["normal, hard", "Normal or Hard"]]);
   const creative = select(c.creative, [["any", "Either"], ["no", "Survival only"], ["yes", "Creative only"]]);
   const multiplayer = select(c.multiplayer, [["any", "Either"], ["no", "Single player"], ["yes", "Multiplayer"]]);
   const start = select(c.start === "newgame" ? "newgame" : "byhand", [["byhand", "By hand"], ["newgame", "New game"]]);
-  const defDiff = select(["creative", "peaceful", "normal", "hard"].includes(c.defaultDifficulty) ? c.defaultDifficulty : "", [["", "Normal where allowed"], ["creative", "Creative"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"]]);
-  const clock = select(c.clock === "control" ? "control" : "first-input", [["first-input", "The first input"], ["control", "When control arrives"]]);
-  const requires = select(c.requires === "100-percent" ? "100-percent" : "", [["", "Nothing"], ["100-percent", "The 100% list held and the To Do List done"]]);
+  const defDiff = select(["creative", "peaceful", "normal", "hard"].includes(c.defaultDifficulty) ? c.defaultDifficulty : "", [["", "Normal, if allowed"], ["creative", "Creative"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"]]);
+  const clock = select(c.clock === "control" ? "control" : "first-input", [["first-input", "On the first input"], ["control", "When the player gets control"]]);
+  const requires = select(c.requires === "100-percent" ? "100-percent" : "", [["", "Nothing more"], ["100-percent", "The 100% items and the To Do List"]]);
   const end = el("input", { class: "search", value: c.end && c.end !== "end-button" ? c.end : "", placeholder: "end-button", maxlength: 80 });
   const runSpots = spots.filter(s => s.community);
   const spot = select(c.spot || "", [["", "None"], ...runSpots.map(s => [s.id, s.name])]);
@@ -515,8 +520,12 @@ function categoryEditor(x, data, spots, onChange, copy) {
     const now = (c.features.find(y => y.key === f.key) || {}).policy || f.def;
     const s = select(now, [["locked", POLICY_LABEL.locked], ["allowed", POLICY_LABEL.allowed], ...(f.toggle ? [["forced", POLICY_LABEL.forced]] : [])]);
     policies[f.key] = s;
-    return el("tr", null, el("td", null, f.label, f.def !== "locked" ? el("span", { class: "sub" }, " (default: " + POLICY_LABEL[f.def].toLowerCase() + ")") : null), el("td", null, s));
+    s.setAttribute("aria-label", f.label);
+    // The developers' test bridge is no moderator's setting: its row shows only where it is not locked.
+    return el("tr", { hidden: f.key === "bridge" && now === "locked" ? "" : null }, el("td", null, f.label), el("td", null, s));
   });
+  const featureSum = el("summary");
+  const featureBox = el("details", { class: "features" }, featureSum, el("div", { class: "tablewrap" }, el("table", { class: "admin" }, el("tbody", null, featureRows))));
 
   // The moves the tool detects: one answer is the rule in words and the detection.
   const moves = {}, marks = [];
@@ -540,7 +549,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
     for (const box of [s, rules, banned]) box.addEventListener("input", mark);
     marks.push(mark);
     mark();
-    return el("tr", null, el("td", null, name, el("div", { class: "sub" }, m.detects), hint), el("td", null, s));
+    return el("label", { class: "field", title: "Detected as: " + m.detects }, el("span", null, name), el("div", null, s, hint));
   });
   /// What a run may use, as Copy from takes it: the checks, the overlay features with their caps, the moves.
   const settings = () => ({ antisplice: anti.checked, amber: amber.checked, logcap: logcap.value.trim() ? parseInt(logcap.value, 10) : 0,
@@ -556,6 +565,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
     for (const f of s.features) if (policies[f.key]) policies[f.key].value = f.policy;
     for (const m of s.moves) if (moves[m.key]) moves[m.key].value = m.policy;
     for (const m of marks) m();
+    apply();
   });
 
   const msg = el("div", { class: "rowmsg" });
@@ -602,44 +612,67 @@ function categoryEditor(x, data, spots, onChange, copy) {
   const del = actions(confirmButton("Delete category", "Click again: delete it and its versions",
     () => { if (!leaveRefused()) act(del.say, "DELETE", "/categories/" + x.id, again("categories")); }));
 
-  const node = el("div", { class: "catform", onclick: stop },
+  const rows = {
+    defDiff: field("Difficulty picked first", defDiff),
+    clock: field("Clock starts", clock),
+    spawn: field("Suggested plane spawn", spawn),
+    spot: field("Run spot", spot),
+    hash: field("Start hash", startHash, "The spot's start state. No hash: no attempt counts."),
+    requires: field("Run must also show", requires),
+    logcap: field("Log cap", logcap),
+    caps: field("Item caps", caps.box),
+  };
+  /// Shows the rows that apply to what the form says now, and sums up the features.
+  function apply() {
+    const newgame = start.value === "newgame";
+    rows.defDiff.hidden = !newgame && !defDiff.value;
+    rows.clock.hidden = !newgame && clock.value !== "control";
+    rows.spawn.hidden = !newgame && !spawn.value;
+    rows.spot.hidden = newgame && !spot.value;
+    rows.hash.hidden = !spot.value && !startHash.value.trim() && !c.startHash;
+    rows.requires.hidden = endTrigger(end.value) !== "event end-button-crash" && !requires.value;
+    // A saved value keeps its row while it is retyped.
+    rows.logcap.hidden = policies.logs?.value !== "forced" && !logcap.value.trim() && !(c.logcap > 0);
+    rows.caps.hidden = policies.itemcaps?.value !== "forced" && !caps.list.length && !(c.caps || []).length;
+    const open = features.filter(f => policies[f.key].value !== "locked");
+    for (const f of open) policies[f.key].closest("tr").hidden = false;
+    featureSum.textContent = !open.length ? "All locked" : open.length > 3 ? open.length + " not locked"
+      : open.map(f => f.label.replace(/ \(.*/, "") + ": " + POLICY_LABEL[policies[f.key].value].toLowerCase()).join(", ");
+  }
+  apply();
+
+  const node = el("div", { class: "catform cat", onclick: stop },
     changed,
     field("Name", name),
-    field("Status", status, "Published categories are offered in the game's Runs tab."),
-    el("h3", null, "The game"),
+    field("Status", status),
+    el("h3", null, "Game"),
     field("Difficulty", difficulty),
     field("Creative", creative),
     field("Players", multiplayer),
-    field("Start", start, "New game: the run starts as the game's own new game (the runner picks the plane spawn). By hand: the runner starts run mode themselves."),
-    field("New game starts as", defDiff, "The difficulty a new-game start offers first. The others the category allows stay offered, and a runner's own pick wins. One the category does not allow is ignored."),
-    field("Clock starts", clock, "For a new-game start. The first input: any key, button or movement - one held when control arrives counts. When control arrives: the frame the game hands over control."),
-    field("Run ends on", end, "The game event that ends the run, by its name. Empty: end-button, the frame the end button's second press starts either ending. Only a game event - a zone, an item count or a manual end is refused."),
-    field("Run must also show", requires, "100% list: a finished run is judged red unless the plugin's check at the end found the community ruling's items held and the To Do List done. Needs the end set to the plane panel (end-button-crash)."),
-    field("Suggested plane spawn", spawn, "Picked for the runner in the game's Runs tab and marked suggested; they can pick another."),
-    field("Run spot", spot, "The community spot whose Restart starts this category's runs (its start state is the preset save)."),
-    field("Start hash", startHash, "The SHA-256 of the run spot's start state. Only attempts that start from it count; with none set, no attempt counts."),
-    field("Copy from", from, "Replaces the checks, the overlay features with their caps, and the To decide / Allowed / Banned answers below with another category's. Nothing is kept until Save."),
-    el("h3", null, "Checks"),
-    el("label", { class: "check" }, anti, " Anti-splice codes on screen, and the recording's timing checked"),
-    el("label", { class: "check" }, amber, " Accept attempts checked by the video's codes only (offline, gaps)"),
-    el("h3", null, "Overlay features in a run"),
-    el("p", { class: "sub" }, "Locked: unusable during a run. Runner's choice: usable, named on the attempt's page. Forced on: on for everyone, unchangeable (e.g. a manhunt)."),
-    el("div", { class: "tablewrap" }, el("table", { class: "admin" }, el("tbody", null, featureRows))),
-    field("Log cap (when Logs in the inventory is forced on)", logcap, "How many logs everyone's inventory holds; empty = 5."),
-    field("Item caps (when Item caps is forced on)", caps.box,
-      "Type part of an item's name and pick it from the game's items (as the game's Inventory tab does); it starts at the game's own cap. Logs have the log cap above."),
-    el("h3", null, "Moves the tool detects"),
-    el("p", { class: "sub" }, "Banned: added to the rules, and pointed out on a run's page when detected. Allowed: not pointed out. " +
-      "To decide: pointed out only when a line under Other banned moves seems to name it. A run is never rejected for a detected move."),
-    el("div", { class: "tablewrap" }, el("table", { class: "admin" }, el("tbody", null, moveRows))),
-    field("Other banned moves (one per line)", banned, "In words, for what the tool can't detect."),
-    field("Rules (one per line)", rules),
-    c.src ? el("p", { class: "sub" }, "From speedrun.com (" + c.src + "). Last saved by " + x.by + ", " + date(x.at) + ".") : el("p", { class: "sub" }, "Last saved by " + x.by + ", " + date(x.at) + "."),
-    msg,
-    del.box);
+    el("h3", null, "Run"),
+    field("Start", start),
+    rows.defDiff, rows.clock, rows.spawn, rows.spot, rows.hash,
+    field("Run ends on", end, "A game event's name. 100%: end-button-crash."),
+    rows.requires,
+    el("h3", null, "Checks and features"),
+    field("Copy from", from, "Checks, features, caps and moves. Not the rules."),
+    el("label", { class: "check" }, anti, " On-screen codes and timing check"),
+    el("label", { class: "check" }, amber, " Accept attempts checked by the video's codes alone"),
+    el("div", { class: "field" }, el("span", null, "Overlay features"), featureBox),
+    rows.logcap, rows.caps,
+    el("h3", null, "Moves"),
+    el("p", { class: "sub" }, "Banned: added to the rules and pointed out on the run's page. Never rejects a run."),
+    moveRows,
+    el("h3", null, "Rules"),
+    field("Rules", rules, "One per line, as runners read them."),
+    field("Other banned moves", banned, "One per line: what the tool can't detect."),
+    el("div", { class: "catfoot" },
+      el("span", { class: "sub" }, "v" + x.version + " · saved by " + x.by + ", " + date(x.at)),
+      del.box),
+    msg);
   let loaded = state();
   // The caps picker adds and removes by click / Enter, the rest by input / change.
-  for (const ev of ["input", "change", "click", "keyup"]) node.addEventListener(ev, () => onChange());
+  for (const ev of ["input", "change", "click", "keyup"]) node.addEventListener(ev, () => { apply(); onChange(); });
   // saved(): a save went through, so a retry after a later editor fails does not save it again.
   return { node, dirty: () => state() !== loaded, saved: () => { loaded = state(); }, collect, settings, say, name: () => name.value.trim() || x.name };
 }
@@ -677,7 +710,7 @@ function itemCapsPicker(initial) {
     }) : [el("div", { class: "sub" }, "No item caps - the game's own apply.")]));
   }
   function add(item) {
-    if (item.id === 78) { msg.textContent = "Logs have their own cap (Log cap, above)."; return; }
+    if (item.id === 78) { msg.textContent = "Logs have their own cap (Log cap, with Logs in the inventory forced on)."; return; }
     if (list.some(k => k.name === item.name)) { msg.textContent = item.name + " is in the list already."; return; }
     list.push({ name: item.name, cap: item.cap > 0 && item.cap < 9999 ? item.cap : 10 });
     msg.textContent = "Added " + item.name + " at " + (item.cap > 0 ? "the game's cap (" + item.cap + ")" : "10") + " - set the cap you want.";
