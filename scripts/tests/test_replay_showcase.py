@@ -32,6 +32,7 @@ class World(D.YesMan):
         self.on = self.waits = self.card = self.menu = self.walks = self.cave = self.recording = False
         self.spot, self.hooks, self.near, self.mutants = None, [], 0, 0
         self.tick, self.now, self.begun, self.long = lambda s: None, lambda: 0.0, 0.0, 1.0
+        self.draws, self.hangs = True, True       # the ghost; what is put on a rack
         self.loading, self.ready, self.cancelled = False, 0.0, False
         self.t, self.pace, self.stands, self.seen_at = 0.0, 3, False, 0.0     # the replay's clock
 
@@ -116,6 +117,11 @@ class World(D.YesMan):
                     return flag(v)
             if what.endswith("Recorder.State"):
                 return flag("Running" if self.recording else "Idle")
+            if what.endswith("._figureShown") or cmd.endswith("._figureShown"):
+                return flag(self.draws)
+            if cmd.endswith("WeaponRackSlot._storedItemId"):
+                sets = [c.split()[-1] for c in self.said if "WeaponRackSlot._currentAddItem" in c]
+                return flag(sets[-1] if sets and self.hangs else -1)
             if what.endswith("_wornClothingItems"):
                 return ["x = List  (T)", "  [0] 5"]
             if what.endswith("CurrentView"):
@@ -148,6 +154,8 @@ class World(D.YesMan):
         elif "WorldToScreenPoint" in cmd:
             self.under = cmd.split('"')[1].split(".")[0]      # what the arrow will lie on
             return ["returned (500.0, 400.0, 1.0)"]
+        elif cmd.startswith("type Cook "):
+            return ["  #%d /Cook (654.0, 95.0, -711.0) 1 m" % (400 + i) for i in range(self.said.count("press Craft") * self.hangs)]
         elif cmd.startswith("type UICamera"):
             return ["  #7 /HudGui/PauseMenu/Camera (0.0, 0.0, 0.0) 1 m"]
         elif cmd.startswith("type InventoryItemView"):
@@ -290,6 +298,17 @@ class Whole(Case):
         on = max(i for i, c in enumerate(said) if c.endswith("isKinematic true"))
         self.assertLess(on, next(i for i, c in enumerate(said) if i > on and c.endswith("isKinematic false")))
         self.assertLess(next(i for i, c in enumerate(said) if i > on and c.endswith("isKinematic false")), next(i for i, c in enumerate(said) if i > on and c.endswith("CloseResults")))
+
+    def test_a_ghost_that_is_not_drawn_is_said(self):
+        self.world.draws = False
+        code, text = self.show("--only", "ghost")
+        self.assertEqual(code, 1)
+        self.assertIn("the overlay draws no ghost", text)
+
+    def test_a_rack_that_stays_empty_is_said(self):
+        self.world.hangs = False
+        code, text = self.show("--only", "filling")
+        self.assertEqual(text.count("nothing hangs on it"), 2, text)
 
     def test_only_own_names(self):
         self.show()

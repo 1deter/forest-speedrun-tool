@@ -691,8 +691,15 @@ def animals(r):
         go(r, *s.before_it(where, 4, 20), "wait 1.5")
         mark("animal")(r, out)
         go(r, "call %s animalHealth.Hit 500" % h, "wait 4")
+    def bird(r, out):
+        """Three times 3 m from the nearest one, as round 98 found them; it flies off, so each look is short."""
+        for i in (1, 2, 3):
+            r.shared("98_birds_seen").at("lb_Bird", "", 3)(r, out, ["bird-%d" % i])
+            r.g.run("wait 1.7")
+        if not any(n.startswith("bird-") for n in out["at"]):
+            r.stop("no bird is near")
     out = film(r, "e2e-show-animals", say("An animal, hunted"), trying("an animal", game),
-               say("Birds"), mark("birds"), w.at_place(WOOD, "birds", looks=1, gap=6, pitch=-10),
+               say("Birds"), mark("birds"), w.at_place(WOOD, "birds", looks=1, gap=4, pitch=-10), trying("a bird from near", bird),
                say("Geese at the lake"), mark("geese"), w.at_place(w.GEESE, "geese", looks=1, gap=1, pitch=0),
                trying("the geese", beside(r, "newGooseAi", 5, -0.7, 8)), state={"hands": True})
     replay(r, "e2e-show-animals", (at(out, "animal", -1), "The animal in its moves, killed at its moment"), (at(out, "birds"), "The birds of the run, not yours: your own are hidden"),
@@ -723,11 +730,52 @@ def building(r):
            (at(out, "WallDefensiveGate-empty"), "The gate turns, every log with its leaf"))
 
 
+def hang(at, items, most=2):
+    """An act: things put on the weapon rack's slots by the game's own key, as the testers did it (tasks/notes/pc-2026-12-23e-tester2/kr.py);
+    then a close look from the side they were hung from. BuildProbe.Use can't fill this rack: a hung thing is a copy the game makes."""
+    def act(r, out):
+        b, s, hung, front = built(r), side(r), 0, -1
+        for h, p in b.of(r, "WeaponRackSlot", *at)[:6]:
+            for way in (front, -front):
+                said = r.g.run(b.ALL.probe("Stand", p[0], p[2] + 0.9 * way, 0 if way < 0 else 180), "wait 0.4", "set %s WeaponRackSlot._currentAddItem %d" % (h, items[hung]),
+                               "wait 0.15", "press Craft", "wait 0.7", "get %s WeaponRackSlot._storedItemId" % h, errors_ok=True)[-1]
+                if s.value(said) == str(items[hung]):
+                    hung, front = hung + 1, way
+                    break
+            if hung == most:
+                break
+        if not hung:
+            r.stop("nothing hangs on it")
+        print("%d thing(s) hang on the weapon rack" % hung)
+        go(r, b.ALL.probe("Stand", at[0], at[1] + 1.8 * front, 0 if front < 0 else 180), *s.tilt(25), "wait 3")
+    return act
+
+
+def dry(at):
+    """An act: food hung on the drying rack by the game's own key, then a close look."""
+    def act(r, out):
+        b, before = built(r), None
+        for way in (-1, 1):
+            before = len(b.of(r, "Cook", *at))
+            go(r, b.ALL.probe("Stand", at[0], at[1] + 1.4 * way, 0 if way < 0 else 180), "wait 0.6", "press Craft", "wait 0.8", "press Craft", "wait 0.8")
+            if len(b.of(r, "Cook", *at)) > before:
+                return go(r, *side(r).tilt(15), "wait 3")
+        r.stop("nothing hangs on it")
+    return act
+
+
+FOOD = (123, 44, 114)       # what the testers carried as the rack took a piece; 123 is raw meat
+
+
 def filling(r):
-    b, u = built(r), r.shared("36_building_run")
+    b, u, s = built(r), r.shared("36_building_run"), side(r)
+    bow = r.shared("29_used_heard").BOW
     b.clean(r)
-    out = film(r, "e2e-show-filling", say("A weapon rack, filled piece by piece"), u.fill("WeaponRack", WEST, 3, 20), say("A drying rack"), u.fill("DryingRackLite", EAST, 3, 20), state={"hands": True})
-    replay(r, "e2e-show-filling", (1, "Each thing hangs there from its moment on, with the game's own icons"))
+    out = film(r, "e2e-show-filling", say("A weapon rack is built, a bow and an axe are hung on it"), u.up("WeaponRack", WEST), mark("rack"), trying("the weapon rack", hang(WEST, (bow, s.AXE))),
+               say("A drying rack, and food on it"), u.up("DryingRackLite", EAST), mark("dry"), trying("the drying rack", dry(EAST)),
+               state={"hands": True, "prepare": lambda r: [s.add(bow), s.add(s.AXE)] + [s.add(i, 3) for i in FOOD] + ["wait 0.5"]})
+    replay(r, "e2e-show-filling", (1, "The ground is empty, then the rack comes up"), (at(out, "rack"), "The bow and the axe hang there from their moment on"),
+           (at(out, "dry"), "The drying rack fills as it did in the run, with the game's own icons"))
 
 
 def breaking(r):
@@ -858,18 +906,29 @@ def sleep(r):
 
 
 def ghost(r):
-    """The recordings' other use: the best run beside the one going."""
-    f, g = lib(r).first(r), r.g
+    """The recordings' other use: the best run beside the one going. The ghost is not drawn within about 6 m of the camera
+    (GhostBody.NearWhole) and stands for some seconds after its first steps: the runner backs off and lets it go ahead."""
+    f, g, s = lib(r).first(r), r.g, side(r)
     opening(r)
-    r.set("practicerun", "_ghostCfg.Value", "true")
-    r.set("practicerun", "_showLinesCfg.Value", "true")
+    r.option("features.Views", "on")
+    for field, value in (("_ghostCfg.Value", "true"), ("_showLines", "true"), ("_lineBehindCfg.Value", "Through")):    # _showLines: the setting beside it is read at the game's start alone
+        r.set("practicerun", field, value)
     lib(r).calm(r)
+    clear(r)
     r.caption("The same recordings while you run: your best run goes ahead of you as a ghost, with its line on the ground", 8)
     g.run("release all", "tab close", "select " + OPENING, "restart " + OPENING, timeout=300)
     r.until("the wait for the first move", lambda: f.holding(g), 60)
     r.rest(1.5)
-    go(r, "axis Vertical 0.6 7")
-    r.rest(8)
+    go(r, "axis Vertical 1 0.3", "wait 0.4", "axis Vertical -1 1.4", "wait 1.6")
+    seen = 0
+    for _ in range(6):      # it looks round, jumps and swings its axe, then sprints off
+        r.rest(1)
+        seen += "True" in [s.value(b) for b in g.run(*["get %s.%s" % (s.runner(r), n) for n in ("_figureShown", "_lines.HasGhost")], errors_ok=True)]
+    print("the ghost was drawn at %d of 6 looks" % seen)
+    go(r, "hold Run 3", "axis Vertical 1 3")
+    r.rest(3)
+    if not seen:
+        r.stop("the overlay draws no ghost")
     r.caption("That was everything.", 8)
     r.rest(6)
 
