@@ -39,6 +39,7 @@ namespace ForestOverlay.Game
         private Renderer[] _tinted;     // those the game coloured (T-2258)
         private BookTint[] _tint;       // as they are now
         private MaterialPropertyBlock _block;
+        private static readonly int OutlineId = Shader.PropertyToID("_OutlineColor");
         private readonly Dictionary<string, Material> _inks = new Dictionary<string, Material>();
         private ManualLogSource _log;
         private readonly CursorStage _cursor = new CursorStage();
@@ -192,7 +193,8 @@ namespace ForestOverlay.Game
                 if (!c.Any) { _tinted[i].SetPropertyBlock(null); continue; }
                 if (_block == null) _block = new MaterialPropertyBlock();
                 _block.Clear();
-                FigureLook.SetShaderColour(_block, new Vector4(c.R, c.G, c.B, c.A));
+                if (c.Fill) FigureLook.SetShaderColour(_block, new Vector4(c.R, c.G, c.B, c.A));
+                if (c.Outline) FigureLook.SetShaderColour(_block, OutlineId, new Vector4(c.LineR, c.LineG, c.LineB, c.LineA));
                 _tinted[i].SetPropertyBlock(_block);
             }
         }

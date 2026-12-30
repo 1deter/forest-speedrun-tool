@@ -1031,7 +1031,8 @@ the way a click does. Not yet confirmed in game.
 A link and a plan light up under the cursor by a **property block**, not by
 their material (live 2026-12-30): FURNITURE's outline material has alpha 1, its
 block's `_Color` alpha 0.2 (`SelectPageNumber.MyMatPropertyBlock`); the WOOD
-BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098. Their
+BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098, and its
+block holds `_OutlineColor` too. Their
 renderer is off while the cursor is away. A copy of the book has no blocks.
 
 ### The to-do list after an in-place load (IL + bridge, v0.24.188)

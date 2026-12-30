@@ -19,18 +19,23 @@ namespace ForestOverlay.Data
         }
     }
 
-    /// A colour the game gives a part, as the shader has it; all zero = none, it keeps its material's own.
+    /// A colour the game gives a part and one for its outline, as the shader has them; one all zero = none, it keeps its material's own.
     public struct BookTint
     {
-        public float R, G, B, A;
+        public float R, G, B, A, LineR, LineG, LineB, LineA;
 
-        public bool Any { get { return R != 0f || G != 0f || B != 0f || A != 0f; } }
-        public bool Same(BookTint o) { return R == o.R && G == o.G && B == o.B && A == o.A; }
+        public bool Fill { get { return R != 0f || G != 0f || B != 0f || A != 0f; } }
+        public bool Outline { get { return LineR != 0f || LineG != 0f || LineB != 0f || LineA != 0f; } }
+        public bool Any { get { return Fill || Outline; } }
+        public bool Same(BookTint o)
+        {
+            return R == o.R && G == o.G && B == o.B && A == o.A && LineR == o.LineR && LineG == o.LineG && LineB == o.LineB && LineA == o.LineA;
+        }
     }
 
     // ------------------------------------------------------------------
     // What moves in the open book of a run, and what lights up in it (T-2256):
-    // its top tabs rise under the cursor. The values of two kinds of MenuTrack:
+    // its top tabs rise under the cursor. The values of three kinds of MenuTrack:
     //
     //   l  <objects>:<n>=<px>,<py>,<pz>,<qx>,<qy>,<qz>,<qw>,<sx>,<sy>,<sz>;<n>=...
     //      objects of the book, by their number in hierarchy order, that
@@ -38,7 +43,8 @@ namespace ForestOverlay.Data
     //   i  <objects>:<n>=<name>   the material one is drawn with from now on
     //   t  <objects>:<n>=<r>,<g>,<b>,<a>   the colour the game gives it in place of the
     //      material's own, as the shader has it (T-2258: a link under the
-    //      cursor); nothing after the = : the material's own again
+    //      cursor); nothing after the = : the material's own again. Four more
+    //      numbers: its outline's too (T-2259: a plan)
     //
     // One that starts to move is written with its last place at rest too, so
     // that between two values close in time it goes evenly. Before its first
@@ -209,7 +215,7 @@ namespace ForestOverlay.Data
 
         public static string TintText(int objects, int n, BookTint c)
         {
-            return I(objects) + ":" + I(n) + "=" + (c.Any ? N(c.R) + "," + N(c.G) + "," + N(c.B) + "," + N(c.A) : "");
+            return I(objects) + ":" + I(n) + "=" + (c.Any ? N(c.R) + "," + N(c.G) + "," + N(c.B) + "," + N(c.A) + (c.Outline ? "," + N(c.LineR) + "," + N(c.LineG) + "," + N(c.LineB) + "," + N(c.LineA) : "") : "");
         }
 
         private static bool ReadTint(string s, out int n, out BookTint c)
@@ -220,7 +226,8 @@ namespace ForestOverlay.Data
             if (eq <= 0 || !int.TryParse(s.Substring(0, eq), NumberStyles.None, CultureInfo.InvariantCulture, out n)) return false;
             if (eq == s.Length - 1) return true;
             string[] f = s.Substring(eq + 1).Split(',');
-            return f.Length == 4 && UiState.N(f[0], out c.R) && UiState.N(f[1], out c.G) && UiState.N(f[2], out c.B) && UiState.N(f[3], out c.A);
+            return (f.Length == 4 || f.Length == 8) && UiState.N(f[0], out c.R) && UiState.N(f[1], out c.G) && UiState.N(f[2], out c.B) && UiState.N(f[3], out c.A) &&
+                   (f.Length == 4 || (UiState.N(f[4], out c.LineR) && UiState.N(f[5], out c.LineG) && UiState.N(f[6], out c.LineB) && UiState.N(f[7], out c.LineA)));
         }
 
         /// Starts a value of places, or goes on with one.
