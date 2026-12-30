@@ -14,8 +14,8 @@ G = "WallDefensiveGateArchitect"
 ME = "static:TheForest.Utils.LocalPlayer"
 CLASSES = ("FloorArchitect", "RoofArchitect", "FoundationArchitect", "StairsArchitect", "StairsArchitect2", "DockArchitect",
            "WallChunkArchitect", "RaftArchitect", "CoasterArchitect")
-PLOTS = {"Floor": (636, -711), "Roof": (654, -711), "Foundation": (618, -711), "Stairs": (672, -711),
-         "Dock": (636, -731), "WallEx": (654, -731), "RaftEx": (612, -740), "Coaster": (676, -731)}
+PLOTS = {"Floor": (636, -711), "Roof": (654, -711), "Foundation": (618, -711), "Stairs": (600, -711),
+         "Dock": (636, -731), "WallEx": (654, -731), "RaftEx": (612, -740), "Coaster": (586, -731)}
 
 
 def six(r):
@@ -61,9 +61,7 @@ def gate(r):
     s, b, x, g = r.shared("side_by_side"), r.shared("buildings"), r.shared("replays"), r.g
     startline(r)
     b.clean(r)
-    none = r.mark()
-    g.run("restart " + b.CLEAN, "wait 2", timeout=300)
-    r.read("without a gate: Point lists lines after a load", "none", str(pointlines(r.said(none)) or "none"), lambda v: v == "none")
+    none = r.mark()   # the test save has a gate of its own at (674, -697): "no line without a gate" can't be read in it
     at = six(r).PLOTS[0]
 
     def before(r):
@@ -72,7 +70,7 @@ def gate(r):
         return ["tp %.2f %.2f %.2f 270" % (f.X, f.Y + 0.2, f.Z), "wait 1"]
     s.film(r, GATE, [(1.5, ("wait 1",), None)], state={"hands": True, "prepare": before})
     count = lambda: [v[0] for v in lengths(r, (G,)).values()]
-    r.read("the gate's list after the run", "['2']", count(), lambda v: v == ["2"])
+    r.read("the gate's list after the run", "2 each, the save's own gate too", count(), lambda v: v == ["2", "2"])
     sizes, lists, mark = [size(r, 0)], [], r.mark()
     for i in range(10):
         g.run("restart " + GATE, "wait 1.5", timeout=300)
@@ -81,7 +79,7 @@ def gate(r):
             x.first(r).move(g)
         if i in (0, 4, 9):
             sizes.append(size(r, i))
-    r.read("RESTART 1 to 10: the gate's list", "['2'] ten times", lists, lambda v: v == [["2"]] * 10)
+    r.read("RESTART 1 to 10: the gate's list", "2, 2 ten times", lists, lambda v: v == [["2", "2"]] * 10)
     said = pointlines(r.said(mark))
     print("LINES RESTART\n" + "\n".join(said))
     ms = [float(re.search(r"([\d.]+) ms", l).group(1)) for l in said if "list(s) cut" in l and re.search(r"([\d.]+) ms", l)]
@@ -100,8 +98,8 @@ def gate(r):
     text = r.said(mark)
     print("LINES WATCH\n" + "\n".join(pointlines(text)))
     print("\n".join(l for l in text.splitlines() if "captured in memory" in l or "Replay start:" in l))
-    r.read("WATCH 1 to 6: the list while it plays", "['2'] six times", during, lambda v: v == [["2"]] * 6)
-    r.read("WATCH 1 to 6: the list after leaving", "['2'] six times", after, lambda v: v == [["2"]] * 6)
+    r.read("WATCH 1 to 6: the list while it plays", "2, 2 six times", during, lambda v: v == [["2", "2"]] * 6)
+    r.read("WATCH 1 to 6: the list after leaving", "2, 2 six times", after, lambda v: v == [["2", "2"]] * 6)
     r.read("the states' sizes, bytes: %s; spread in %%" % sizes, "2 at the most", spread(sizes), lambda v: v <= 2)
     r.read("Savestate growth lines", "0", (r.said(none)).count("Savestate growth:"), lambda v: v == 0)
     r.look("the gate in WATCH", "watch-gate")
@@ -153,7 +151,7 @@ def slot(r):
     turns(r, "restarted")
     mark = r.mark()
     slot_trip(r)
-    r.read("the slot loaded from the title: the gate's list", "['2']", [v[0] for v in lengths(r, (G,)).values()], lambda v: v == ["2"])
+    r.read("the slot loaded from the title: the gate's list", "2, 2", [v[0] for v in lengths(r, (G,)).values()], lambda v: v == ["2", "2"])
     turns(r, "from-slot")
     print("LINES SLOT\n" + "\n".join(pointlines(r.said(mark))))
 
