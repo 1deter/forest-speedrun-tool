@@ -40,7 +40,7 @@ namespace ForestOverlay.Game
         private float[] _toldAt = new float[0];
         private Material[] _ink = new Material[0];
         private BookTint[] _tint = new BookTint[0];
-        private static readonly int ColourId = Shader.PropertyToID("_Color");
+        private static readonly int ColourId = Shader.PropertyToID("_Color"), OutlineId = Shader.PropertyToID("_OutlineColor");
         private MaterialPropertyBlock _block;
         private float _last, _before;   // when it was last read, and that also after a new page; -1 = not yet
 
@@ -151,9 +151,10 @@ namespace ForestOverlay.Game
                 int k = _onParts[i];
                 if (_parts[k] == null) continue;
                 _parts[k].GetPropertyBlock(_block);
-                Vector4 c = _block.isEmpty ? Vector4.zero : _block.GetVector(ColourId);
+                Vector4 c = _block.isEmpty ? Vector4.zero : _block.GetVector(ColourId), line = _block.isEmpty ? Vector4.zero : _block.GetVector(OutlineId);
                 BookTint now;
                 now.R = c.x; now.G = c.y; now.B = c.z; now.A = c.w;
+                now.LineR = line.x; now.LineG = line.y; now.LineB = line.z; now.LineA = line.w;
                 if (now.Same(_tint[k])) continue;
                 _tint[k] = now;
                 set.Set(t, MenuTrack.Tint, BookMoves.TintText(_all.Length, _of[k], now));

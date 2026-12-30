@@ -1,0 +1,20 @@
+s.over(r, mark); show("over", [l["read"] for l in r.lines[-2:]])
+m=quick("e2e-t113-a",4); show(lines(m,r"PickupKeeper|done in")[-3:][0][-300:], kept())
+def moment(r, film, name, more=()):
+    b=g.run("wait 0.3", s.elapsed(r)); pic("run-"+name); film["at"][name]={"t": s.number(b[-1])}
+s.moment=moment
+def bush(r, out):
+    g.run("tp %.2f %.2f %.2f 270" % (828, 99, -707), "wait 4")
+    at = (828.11, 97.71, -706.56)
+    def far(name):
+        g.run(*s.before_it(at, 4, 20), "wait 1.5"); show(name, [h for h,p in here(6)], kept()); s.moment(r, out, name)
+    far("whole")
+    for n in range(1, 4):
+        left = here(6)
+        if not left: break
+        for back, pitch in ((1, 60), (1.6, 45), (0.6, 75),(1.2,55),(0.8,65)):
+            g.run(*s.before_it(at, back, pitch), "wait 1.2", "hold Take 1.2", "wait 1", errors_ok=True)
+            if len(here(6)) < len(left): break
+        far("after-%d" % n)
+sid2 = "e2e-two-bush"
+film = s.film(r, sid2, [(1.5, bush, None), (0, ("wait 0.5",), None)], state={"hands": True})

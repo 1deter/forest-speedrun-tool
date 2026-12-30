@@ -1,0 +1,8 @@
+def crop(name,box=None,w=900):
+    from PIL import Image
+    im=Image.open(S+"/pics/%s.png"%name).convert("RGB"); W,H=im.size
+    if box: im=im.crop((int(box[0]*W),int(box[1]*H),int(box[2]*W),int(box[3]*H)))
+    im.thumbnail((w,w)); im.save(S+"/pics/%s.jpg"%name,quality=82)
+def mk(x_): return "call %s %s.%s"%(P.e2e.PLUGIN,g.mod("practicerun"),x_)
+F2=0x3c
+globals().update(crop=crop,mk=mk,F2=F2)

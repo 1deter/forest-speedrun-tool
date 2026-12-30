@@ -1,0 +1,3 @@
+at.clear(); real("13"); r.rest(1.2); show("after real R: waits",f.holding(g),"clock",mod.clock(r))
+real("11",0.3); show("after real W: waits",f.holding(g),"clock",mod.clock(r)); snap("a0-way")
+g.run("call %s Create.OpenBook"%mod.ME,"wait 2.2"); show("links",len(mod.links(r))); snap("a1-book")

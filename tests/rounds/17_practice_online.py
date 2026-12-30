@@ -7,14 +7,15 @@ import e2e
 NAME = "Practice page: ONLINE"
 FILES = "both"
 SITE = {}
-LONG, NEXT, EMPTY, BROKEN = ("s-00000000ad%02d" % i for i in (1, 2, 3, 4))
+LONG, NEXT, EMPTY, BROKEN, FULL = ("s-00000000ad%02d" % i for i in (1, 2, 3, 4, 5))
 MINE, BARE = "e2e-r17-mine", "e2e-r17-bare"
-NAMES = {LONG: "Hanging cave to the sinkhole over the long rope and back up by the ladder", NEXT: "Yacht to the vault door", EMPTY: "No times here", BROKEN: "No board here"}
+NAMES = {LONG: "Hanging cave to the sinkhole over the long rope and back up by the ladder", NEXT: "Yacht to the vault door", EMPTY: "No times here", BROKEN: "No board here", FULL: "Bridge from far away"}
 RUNNER = "Thunderstruck Longbow Of The North Caves"
 ONLINE = {sid: (name, RUNNER if sid == LONG else "Tester") for sid, name in NAMES.items()}
 SPLITS = ["Rope down past the first camp of cannibals", "Water passage under the collapsed bridge"]
 CHANGED = "Rope renamed online"
 RUN = 501        # the number of LONG's fastest run on the website
+FULL_RUN = 541
 
 
 def text(sid, first=SPLITS[0]):
@@ -54,7 +55,7 @@ def ready(r):
     if not x.runs(MINE):
         p.on_foot(r, MINE)
     r.site.times.update({LONG: board((RUN, 9.5, RUNNER), (502, 11.25, "Second")), NEXT: board((511, 20.5, "Next one"), (512, 21, "Next two")),
-                         EMPTY: board(), BROKEN: None, MINE: board((521, 8.5, "Other A"), (522, 9.5, "Other B"))})
+                         EMPTY: board(), BROKEN: None, FULL: board(), MINE: board((521, 8.5, "Other A"), (522, 9.5, "Other B"))})
     r.site.slow = 0
     if not x.runs(MINE):
         return r.stop("no run of %s was kept, so the website has none to send" % MINE)
@@ -110,15 +111,15 @@ def offers(shown, *words):
     return [w for w in words if rows_of(shown, w)]
 
 
-def watched(r, what):
-    """ENTER's method on the picked top time, until its replay is on."""
+def watched(r, what, sid=LONG):
+    """ENTER's method on the picked top time of `sid`, until its replay is on."""
     p, v = lib(r), r.shared("replays")
     v.ends_with_step(r)
     p.call(r, "OnlineEnter")
     end = time.time() + 60
     while not v.on(r):
         if time.time() > end:
-            return r.stop("%s: no replay within 60 s; the page says '%s'" % (what, web(r, "WebSpots[%s].Message.text" % where(r, LONG))))
+            return r.stop("%s: no replay within 60 s; the page says '%s'" % (what, web(r, "WebSpots[%s].Message.text" % where(r, sid))))
         time.sleep(0.5)
 
 
@@ -214,6 +215,54 @@ def watch(r):
     watched(r, "ENTER on the run still picked")
     r.read("ENTER's method on it, the page opened again: a replay", "on", "on" if v.on(r) else "off", lambda v: v == "on")
     v.leave(r)
+
+
+def far_start(r):
+    """T-1284, T-1251: Views off, a top time of a spot whose start is a Full load, watched from another spot."""
+    p, v, f = lib(r), r.shared("replays"), r.load("08_first_move")
+    ready(r)
+    r.window(1920, 1080)
+    x = p.files(r)
+    if not x.runs(FULL):
+        y = v.calm(r)
+        r.shared("05_clock_start").make_state(r, FULL, (f.X, y, f.Z), load=True)
+        e2e.segments(r.context(), f.spot(FULL, f.X, y, f.Z, more="restore  = load\n" + p.checkpoints(r, SPLITS, y)))
+        p.on_foot(r, FULL)
+    r.site.times[FULL] = board((FULL_RUN, 9.5, RUNNER))
+    kept = x.runs(FULL)
+    if not kept:
+        r.stop("no run of %s was kept, so the website has none to send" % FULL)
+    for one in kept[:1]:
+        r.site.runs[FULL_RUN] = one.read_bytes()
+    r.option("features.Views", "false")
+    r.g.run("call %s %s.CloseResults" % (e2e.PLUGIN, r.g.mod("runresults")), "tab close", "select " + MINE, "go " + MINE, "wait 2")
+    own = lambda: v.get(r, "Segment.Id", "runtimer").strip('"')
+    if own() != MINE:
+        r.stop("the timer has %s, not %s" % (own(), MINE))
+    state = lambda: v.get(r, "Run.Recorder.State", "runtimer")
+    armed = state()
+    if armed != "Armed":
+        r.stop("%s is %s, not armed" % (MINE, armed))
+    online(r)
+    pick(r, FULL)
+    top(r, FULL_RUN)
+    stood, mark = v.here(r), r.mark()
+    watched(r, "the online run with a Full load start", FULL)
+    r.g.run("wait 1")
+    r.read("Views off, a top time watched from another spot: the spot the timer shows; why ACTIONS can't be shown; the replay's bar", "%s, nothing, drawn" % FULL,
+           [v.get(r, "ViewSpot.Id", "runtimer").strip('"'), v.get(r, "ActionsBlockedNow").strip('"'), v.get(r, "BarShowing")], lambda v: v[0] == FULL and v[1] in ("", "null", "(null)") and v[2] == "True")
+    r.read("the same: does its start load the level", "True", v.get(r, "_watchSpot.StartRestoreWithLoad"), lambda v: v == "True")
+    r.g.run("wait 2")
+    r.look("the timer names '%s', its two splits have times; the bar names it too" % FULL, r.shot("far-replay"))
+    r.g.run("call %s %s.SetView Free" % (e2e.PLUGIN, r.g.mod("practicerun")), "wait 0.5")
+    r.look("FREE CAM, the bar and the key row there", r.shot("far-free"))
+    v.leave(r)
+    r.g.run("wait 1")
+    said = r.said(mark)
+    r.read("the log: the website's run; that spot's start restored", "each once", [said.count("Site run %d (" % FULL_RUN), said.count("Replay camera: start restored,")], lambda v: v == [1, 1])
+    r.read("after ESC's method: the timer's spot, its state; metres from where he stood; metres walked", "%s, %s, under 0.5, above 0.3" % (MINE, armed), [own(), state(), round(e2e.dist(stood, v.here(r)), 1), v.free(r)],
+           lambda v: v[0] == MINE and v[1] == "Armed" and v[2] < 0.5 and v[3] > 0.3)
+    r.look("the timer shows %s again" % MINE, r.shot("far-after"))
 
 
 # --- step 2 ----------------------------------------------------------------------------------------------
@@ -415,6 +464,7 @@ STEPS = [
     ("1", "one spot picked, the next at once", ["T-0878"], at_once, False),
     ("1b", "the page beside its mock, its foot, its empty lines", ["T-0924", "T-0944", "T-0833", "T-0826", "T-0988"], looks, False),
     ("1c", "an online run watched", ["T-0878", "T-1110"], watch, False),
+    ("1f", "an online run with a Full load start, Views off", ["T-1284", "T-1251"], far_start, False),
     ("2", "DOWNLOAD, a change on the website, DUPLICATE", ["T-0833", "T-0983"], download, False),
     ("3", "an own spot and a copy taken away", ["T-1101", "T-0728"], taken_away, False),
     ("4", "Online off and on", ["T-0830", "T-1407"], switched_off, False),

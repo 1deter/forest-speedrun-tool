@@ -254,14 +254,17 @@ def wrong(r, out, name, tag="replay", only=None):
     return [d for d in ALL.differences(then, now) if d[0] in WRONG and not was_there(d)]
 
 
-def same(r, out, names, what, base=None, tag="replay", only=None):
+def same(r, out, names, what, base=None, tag="replay", only=None, skinned=0.0):
     """Each list of the run against the replay's at its time: nothing missing, nothing twice, nothing elsewhere. `base`: a
-    moment before anything changed; what differs there already (grass, stones) does not count later."""
+    moment before anything changed; what differs there already (grass, stones) does not count later. `skinned`: metres a skinned
+    mesh may be off, as its place is the middle of a box whose size differs: a bow that hung right read 0.18 (pc-2026-12-23j-tester2)."""
     side(r).view(r, "FirstPerson")
     known = wrong(r, out, base, tag, only) if base else []
     got = {}
     for name in names:
         d = wrong(r, out, name, tag, only)
+        if d and skinned:
+            d = [x for x in d if not (x[0] == "moved" and x[1].sort == "skinned" and float(x[2].split(" ")[0]) <= skinned)]
         got[name] = None if d is None or known is None else ALL.news(known, d)
         print("%s: %s" % (name, ALL.line_of(got[name]) if got[name] else got[name]))
         for t in sorted({d[1] for d in (got[name] or [])[:12]}):    # where, whose, and all of its kind in both lists: missing, or a second one in the run?
@@ -271,3 +274,25 @@ def same(r, out, names, what, base=None, tag="replay", only=None):
     values = [len(v) if v is not None else None for v in got.values()]
     r.read("%s: meshes, flames and lights that differ from the run at %s (log.txt names them)" % (what, ", ".join(got)), "0 each", values if None not in values else None,
            lambda v: v != [] and set(v) == {0})
+
+
+# --- things on racks ------------------------------------------------------------------------------------------
+
+
+CRAFTED_AXE = 87     # hangs on a weapon rack; the plane axe (80) did not (pc-2026-12-30-tester-2-n531)
+
+
+def place(r, item):
+    """The item's place in the game's own item list, which is what `_currentAddItem` of a weapon rack's slot and of the rock
+    thrower holds (not its id); None when the game does not say."""
+    told = re.search(r"returned (\d+)", " ".join(r.g.run("call static:TheForest.Items.ItemDatabase ItemIndexById %d" % item, errors_ok=True)[0].lines))
+    return int(told.group(1)) if told else None
+
+
+def hung_by_call(r, at, i=0):
+    """The bridge line that hangs the i-th of the drying rack's own foods by the game's own method, where its key hangs nothing; None when there is no rack."""
+    rack = of(r, "DryingRack", *at)
+    if not rack:
+        return None
+    told = r.g.run("get %s DryingRack.foodItems[%d]._cookPrefab" % (rack[0][0], i), errors_ok=True)[0]
+    return None if told.error else "call %s DryingRack.SpawnFoodPrefab %s" % (rack[0][0], r.shared("05_clock_start").handle(r, told))

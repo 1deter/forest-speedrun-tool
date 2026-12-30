@@ -1,0 +1,30 @@
+import subprocess,sys,json,lk
+k=lk.K(r,mod.side(r),None); x=mod.lib(r); f=x.first(r); sd=mod.side(r); SID="e2e-g531-book"
+def real(code,hold=0.1,delay=0.05):
+    q=subprocess.run([sys.executable,"scripts/sendinput.py","key",str(delay),code,str(hold)],capture_output=True,text=True)
+    if q.returncode: show("sendinput",code,q.returncode,(q.stdout+q.stderr)[-200:])
+at={}
+def snap(n):
+    a=mod.clock(r); pic("live-"+n); z=mod.clock(r); at[n]={"t":a,"z":z}
+def turn(l,page,name):
+    t=[q for q in l if q[1] and page in q[1]]
+    if not t: show("no link",page,[q[1] for q in l]); return l
+    g.run("call %s SelectPageNumber.OnClick"%t[0][0],"wait 1.0"); snap(name); return mod.links(r)
+def plans(l,page):
+    q=[z for z in l if z[1] and page in z[1]][0]
+    pg=k.h(k.v("get %s SelectPageNumber.MyPageNew"%q[0])[0]); g.run("call %s SelectPageNumber.OnClick"%q[0],"wait 1.0"); o=[]
+    for z in k.tree(pg,1)[1:]:
+        c=k.v("get %s GameObject.name"%z)[0]
+        if "Gui" in c:
+            p=mod.triple(g.run("get %s Renderer.bounds.center"%z,errors_ok=True)[0]); sp=mod.seen_at(r,mod.ME+" MainCam.",[p])[0]
+            if sp: o.append((c,sp))
+    return o
+globals().update({a:b_ for a,b_ in locals().items() if a not in ("src","env","out")})
+y=x.calm(r); mod.clear(r); g.run("set %s Instance.TimeOfDay 30"%sd.ATMOSPHERE)
+e2e=mod.e2e; e2e.segments(r.context(), x.clock(r).ends(f.spot(SID,f.X,y+0.1,f.Z,end=f.END)))
+g.run("release all","tab close","select "+SID,"restart "+SID,timeout=300); r.until("wait",lambda:f.holding(g),60); r.rest(1)
+globals().update(y=y,e2e=e2e)
+show("waits for the first move",f.holding(g)); real("11",0.6); show("after real W: waits",f.holding(g),"clock",mod.clock(r)); r.rest(1)
+real("13"); r.rest(1.5); show("after real R: waits",f.holding(g),"clock",mod.clock(r)); pic("live-R")
+real("11",0.3); show("after real W: waits",f.holding(g),"clock",mod.clock(r)); snap("a0-way")
+real("30"); g.run("wait 2.5"); show("book open",len(mod.links(r))); snap("a1-book")

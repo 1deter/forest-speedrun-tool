@@ -40,7 +40,7 @@ namespace ForestOverlay.Game
             List<Type> types = new List<Type>(), enabled = new List<Type>();
             List<PartKind> kinds = PartTable.All();
             for (int i = 0; i < kinds.Count; i++) if (!types.Contains(kinds[i].Type)) types.Add(kinds[i].Type);
-            foreach (string name in new[] { "GreebleZone", "GreebleZonesManager", "TheForest.Items.World.PickUp", WorldWatch.ClothingType, "LOD_Base", "animalHealth", "lb_BirdController", "gooseController", "TheForest.UI.VirtualCursor" })
+            foreach (string name in new[] { "GreebleZone", "GreebleZonesManager", "TheForest.Items.World.PickUp", WorldWatch.ClothingType, "LOD_Base", "animalHealth", "lb_BirdController", "gooseController", "TheForest.UI.VirtualCursor", "MultiThrowerItemHolder" })
             {
                 Type t = PartTable.FindType(name);
                 if (t != null && !types.Contains(t)) types.Add(t);

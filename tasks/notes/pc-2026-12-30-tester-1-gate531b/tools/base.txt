@@ -1,0 +1,11 @@
+import re
+S=r.shared("side_by_side"); SH=r.shared("showcase"); g=r.g
+def quick(n,w=2): m=r.mark(); g.run("restore "+n,"wait %g"%w,timeout=200); return m
+def cap(n): g.run("capture "+n,"wait 1.5")
+def full(n):
+    m=r.mark(); g.run("restore %s load"%n,timeout=200); r.until("full load",lambda:re.search(r"Load \d+ finished",r.said(m)),60); g.run("wait 3","tab close"); return m
+def lines(m,p=r"in place: done|PickupKeeper:|Exception|\[Error|Replay world|Rack copies"): return [l[:330] for l in r.said(m).splitlines() if re.search(p,l) and "Bridge #" not in l]
+def qs(n,k):
+    for i in range(k):
+        for l in lines(quick(n)): show(i+1,l)
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})

@@ -169,10 +169,10 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-30 (project mode: merge thread, batch 74; v0.24.530 pre-release, .442-.530
-  wait for the promote):** released T-2649, T-2800, T-2801, T-2662, T-2663, T-2670,
-  T-2257, T-2258. Open: round 36's 300 ms (T-1551), T-2608.md 2, I-1611, I-1284. Not
-  played: T-2609.md 7 (I-1278); T-2160.md and T-2156.md session 4; T-2131.md, T-2129.md,
+- **2026-12-30 (project mode: merge thread, batch 75; v0.24.531 pre-release, .442-.531
+  wait for the promote):** released T-2802, T-2803, T-2804, T-2261, T-2259, T-2260. Open:
+  round 36's 300 ms (T-1551), T-2608.md 2, I-1611, I-1284. Not played: T-2609.md 7
+  (I-1278); T-2162.md session 3, T-2160.md and T-2156.md session 4; T-2131.md, T-2129.md,
   T-2127.md, T-2125.md, T-2122.md, T-2120.md sessions 2 and 3; T-2510.md 1, 3 to 6, 8, 13
   to 15; a gamepad on the sliders. Known: cave cannibals (I-1539, I-1601, I-1603); arrow
   keys on the game's sliders (T-1039); I-1261, I-1262, I-1265, I-1268, I-1269, I-1520,

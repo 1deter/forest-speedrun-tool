@@ -1,0 +1,11 @@
+x.calm(r); A=(620.8,94.3,-712.2); B=(613.9,98.3,-722.6); T=(("A",A),("B",B))
+def hits(p,n):
+    g.run(*S.before_it(p,9,0),"wait 1.5")
+    for i in range(n):
+        w=[q for q in near("TreeHealth",40) if flat(q[1],p)<1.5]
+        if not w: break
+        g.run("call %s TreeHealth.Hit"%w[0][0],"wait 0.4",errors_ok=True)
+globals().update(A=A,B=B,T=T,hits=hits)
+hits(A,9); hits(B,9); g.run("wait 8")
+f=x.first(r); r.shared("05_clock_start").make_state(r,"e2e-g530-cost",(f.X,x.calm(r),f.Z),narrow=True,hands=True)
+show("made"); probe("felled",*T)

@@ -32,6 +32,11 @@ namespace ForestOverlay.Game
     // Restore() knows nothing of it. A pool's object may have it from an earlier taking,
     // OnSpawned doesn't reset it (T-2634).
     //
+    // The game clears away by itself, taken by nobody, a pickup the player owns already
+    // (PickUp.OwnershipCheck, each time its cell is asked; IL). Destroyed, it is asked once;
+    // kept hidden, again and again (live; the caller not traced): it is noted once (T-2803).
+    // By the script, not the object: one with two PickUps has both to be put back.
+    //
     // Armed only once savestates are in use this session (practice), so
     // normal play never keeps hidden objects around.
     // ------------------------------------------------------------------
@@ -288,6 +293,7 @@ namespace ForestOverlay.Game
                 GameObject target = _destroyTarget.GetValue(__instance) as GameObject;
                 Component pickup = __instance as Component;
                 if (target == null || pickup == null) return;
+                if (!target.activeSelf && IsKept(pickup)) return;             // hidden and noted already (T-2803)
                 if (HasIdentifier(target)) return;                            // the serializer owns it
 
                 _disable.SetValue(__instance, true);
@@ -1310,6 +1316,12 @@ namespace ForestOverlay.Game
             StickPlaces.Clear();
             OwnSticks.Clear();
             NewCuts.Clear();
+        }
+
+        private static bool IsKept(Component pickup)
+        {
+            for (int i = 0; i < TakenList.Count; i++) if (ReferenceEquals(TakenList[i].Pickup, pickup)) return true;
+            return false;
         }
 
         private static bool IsTaken(GameObject g)

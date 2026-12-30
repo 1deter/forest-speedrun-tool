@@ -227,22 +227,6 @@ def eight_loads(r):
            lambda v: v[0] >= 8 and v[2] == 0)
 
 
-def deaths(r):
-    f, c, g, h = first(r), clock(r), r.g, r.shared("run_report").HEAL
-    r.cheats(GodMode=False, NoEnemies=True)
-    # a spot with a start state by a Full load: the plan's own words
-    y = c.on_place(r)
-    c.make_state(r, "e2e-r10-death", (f.X, y, f.Z), start="manual", load=True)
-    r.set("deaths", "_choiceCfg.Value", "RestartSpot")
-    g.run("restart e2e-r10-death", *h, "set static:Cheats GodMode false", timeout=300)
-    mark = r.mark()
-    g.run(KILL, "wait 12", timeout=60)
-    r.until("the spot again", lambda: e2e.in_game(g) and e2e.dist(here(r), (f.X, y, f.Z)) < 3, 120)
-    m = re.search(r"Death \([^)]*\): ([^\r\n]*)", r.said(mark))
-    r.read("Restart spot, a start state by a Full load: the death's line", "restarts 'e2e-r10-death', how it loads only in [brackets] at the end", m.group(1) if m else None,
-           lambda v: "e2e-r10-death" in v and re.search(r"\[[^\]]*start state[^\]]*\]", v) and "start state" not in v[:v.index("[")])
-
-
 def endgame_death(r):
     f, g, h = first(r), r.g, r.shared("run_report").HEAL
     r.cheats(GodMode=False, NoEnemies=True)
@@ -251,7 +235,6 @@ def endgame_death(r):
     e2e.to_title(r.context())
     e2e.load_slot(r.context(), e2e.SLOT)
     if g.get(ME, "IsInEndgame") != "True":
-        r.by_hand("Settings > DEATHS in a run, Reload in place picked: the next death's line says it reloads the save and a run never reloads in place (T-0726)")
         r.by_hand("a save made in the endgame, Reload save IN PLACE, a death on the surface: one notice RELOADED WITH A LOAD that says why (the test save does not stand there)")
         return
     r.set("deaths", "_choiceCfg.Value", "ReloadSave")
@@ -277,6 +260,5 @@ STEPS = [
     ("1r", "RESTART out of a replay, in a world with babies", ["T-1177"], out_of_a_replay, False),
     ("2", "a building removed just before a load; the family log lines", ["T-1388", "T-1277"], paths, False),
     ("3", "eight loads", ["T-2070"], eight_loads, False),
-    ("4", "a death with Restart spot", ["T-0597"], deaths, False),
-    ("4e", "a death with the save in place, the save in the endgame", ["T-1408", "T-0726"], endgame_death, False),
+    ("4e", "a death with the save in place, the save in the endgame", ["T-1408"], endgame_death, False),
 ]

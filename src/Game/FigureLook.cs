@@ -162,12 +162,14 @@ namespace ForestOverlay.Game
         /// 2026-12-22: 0.67 read back as 0.406), on a new one it does not. So it is read back.
         /// True when it read back off and was written as a colour (a guard the replay's copies count;
         /// a pale copy was never measured).
-        public static bool SetShaderColour(MaterialPropertyBlock block, Vector4 v)
+        public static bool SetShaderColour(MaterialPropertyBlock block, Vector4 v) { return SetShaderColour(block, ColourId, v); }
+
+        public static bool SetShaderColour(MaterialPropertyBlock block, int id, Vector4 v)
         {
-            block.SetVector(ColourId, v);
-            if (!Off(block.GetVector(ColourId), v)) return false;
+            block.SetVector(id, v);
+            if (!Off(block.GetVector(id), v)) return false;
             Color c = new Color(v.x, v.y, v.z, v.w);
-            block.SetColor(ColourId, QualitySettings.activeColorSpace == ColorSpace.Linear ? c.gamma : c);
+            block.SetColor(id, QualitySettings.activeColorSpace == ColorSpace.Linear ? c.gamma : c);
             return true;
         }
 

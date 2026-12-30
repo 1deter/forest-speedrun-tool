@@ -1031,8 +1031,14 @@ the way a click does. Not yet confirmed in game.
 A link and a plan light up under the cursor by a **property block**, not by
 their material (live 2026-12-30): FURNITURE's outline material has alpha 1, its
 block's `_Color` alpha 0.2 (`SelectPageNumber.MyMatPropertyBlock`); the WOOD
-BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098. Their
+BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098, and its
+block holds `_OutlineColor` too. Their
 renderer is off while the cursor is away. A copy of the book has no blocks.
+
+Key icons on a page stand under `Camera_Book/IconHolderBook` (layer 8), with
+`_follow._inBook`; `HudGui.BookCam` (perspective, 60 degrees, depth 96) draws
+them, `ActionIconCams` is off then. Of 46 pages only CRAFTING has any: Tab and
+two mouse pictures (live 2026-12-30).
 
 ### The to-do list after an in-place load (IL + bridge, v0.24.188)
 
@@ -3840,6 +3846,9 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   pc-2026-12-23e-tester2 on claude/project-thread-hea888); `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
   gets `Cook` objects by IL (the rest live 2026-12-23,
   tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
+  `_currentAddItem` of `WeaponRackSlot` and of `MultiThrowerItemHolder` is the item's place in
+  the item list (`ItemDatabase.ItemIndexById`), not its id; the plane axe (80) hung on no
+  weapon rack, the crafted axe (87) did (live 2026-12-30, pc-2026-12-30-tester-2-n531).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
@@ -3935,6 +3944,26 @@ Without a gate the state kept its size. Coaster, dock, foundation and stairs
 (both kinds) have the same pair of fields and skip the cut the same way; floor,
 roof and raft too, with a second pair, `_holes` / `_holesCount` (IL; their
 growth was not counted). `Game/PointLists` cuts them all.
+
+**What a load in place does to racks** (IL and live by tester-2, 2026-12-30,
+T-2802): `WeaponRackSlot.OnDeserialized` is a coroutine, some frames
+long (no game time): with `_storedItemId` above 0 it hangs a new copy under the
+slot and writes it over `_storedItemGO`; it takes nothing away, and with an empty
+slot it does nothing. So each load in place added a copy (1, 2, 3, 4) that Take
+does not reach, and one hung after the state stayed. An unused slot has no
+children. The explosives holder is six such slots. `MultiItemRack` calls `UpdateRenderers()` (all slots) at once: a slot
+with a child gets no other, an empty one loses its first; a slot that held another
+thing keeps its old look. `MultiThrowerItemHolder` puts a copy under each
+`_renderSlots` entry up to the first empty `_items`, counts `_nextItemIndex` up
+from where it was (it is not in the save), and puts one into each loaded basket (`rockAmmo` of its
+`_anim`); it takes nothing away either; an empty place has no
+children, one never used is switched on, one a rock was taken from is off until a copy is
+put there. It runs at once, inside the load (IL). The caves' door weights
+(`TriggerDoorWeight`: 16 rocks, 1 skull) are `WeaponRackSlot`s too; a load in place hung nothing
+new on these (live, all filled, tester-1, 2026-12-30); one emptied or filled after the state was not looked at. `_upsideDownBaseOffset` of a
+`WeaponRackSlot` is the slot's own transform on the plain rack; an upside-down one
+was not read. `Garden`, `DryingRack` and
+`CookStew` make nothing at a load; `GardenDirtPile` queues its `Growth` once more.
 
 **A lake that is not drawn after a jump** (IL and live, tester-2, 2026-12-30,
 T-2649): while the player's `Buoyancy.InWater` is true, `IsOcean` false and
@@ -7573,7 +7602,9 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   diagonal) of that place, read once; `CullingGridRenderer.OnEnable` takes the
   state of the cell it stands in at that moment, `OnDisable` switches it on.
   `PickUp.OwnershipCheck` destroys or hides a pickup the player owns as
-  soon as its cell is asked. A `GreebleZone` that shows writes 255 (taken) for
+  soon as its cell is asked. One that is kept hidden instead of destroyed is
+  very likely cleared out again at every such look (photo cache 226 after a Full load: 728 times
+  in 22 s, live 2026-12-30; that this look is the caller is from the IL, not traced live). A `GreebleZone` that shows writes 255 (taken) for
   every plant not there as a save is written.
 - **The sinkhole is a hole in the terrain** (2026-10-01): the heights go
   to 0 (the terrain's lowest) over a ~10k-sample pit centred near (161,

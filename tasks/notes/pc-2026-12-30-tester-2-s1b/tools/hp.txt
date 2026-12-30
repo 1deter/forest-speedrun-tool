@@ -1,0 +1,12 @@
+HP=lambda: round(float(g.get("player","PlayerStats.Health").split()[0]),1); globals()["HP"]=HP
+x.calm(r); r.cheats(GodMode=False,NoEnemies=False); g.run("set player PlayerStats.Health 100","set player PlayerStats.HealthTarget 100")
+RR.spawn(r,"male",5); RR.spawn(r,"male",7); g.run("wait 2.5",*CK.angry(g),errors_ok=True)
+h0=HP(); wx=openrow(NEAR); h1=HP(); show("before",h0,h1,short()); clk(*wx); r.until("on",lambda:x.on(r),20); hs=[]
+for k in range(12): hs.append(HP()); time.sleep(.25)
+show("in it",hs); g.run(R25.HIT,"wait .5"); show("hit 20 in it",HP(),x.on(r),g.get("static:Cheats","GodMode")); tap(ESC); time.sleep(1.5); h2=HP(); show("after ESC",h2,x.on(r),short(),g.get("static:Cheats","GodMode"))
+hs=[]
+for k in range(24):
+    g.run(*CK.angry(g),errors_ok=True); hs.append(HP()); time.sleep(.3)
+    if hs[-1]<h2-5: break
+show("then",hs); pic("hp",w=640); show(state())
+r.cheats(GodMode=True,NoEnemies=True); g.run("set player PlayerStats.Health 100","set player PlayerStats.HealthTarget 100")

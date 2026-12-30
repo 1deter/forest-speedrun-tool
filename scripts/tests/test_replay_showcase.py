@@ -32,6 +32,7 @@ class World(D.YesMan):
         self.on = self.waits = self.card = self.menu = self.walks = self.cave = self.recording = False
         self.spot, self.hooks, self.near, self.mutants = None, [], 0, 0
         self.tick, self.now, self.begun, self.long = lambda s: None, lambda: 0.0, 0.0, 1.0
+        self.draws, self.hangs = True, True       # the ghost; what is put on a rack
         self.loading, self.ready, self.cancelled = False, 0.0, False
         self.t, self.pace, self.stands, self.seen_at = 0.0, 3, False, 0.0     # the replay's clock
 
@@ -116,6 +117,17 @@ class World(D.YesMan):
                     return flag(v)
             if what.endswith("Recorder.State"):
                 return flag("Running" if self.recording else "Idle")
+            if cmd.endswith("._figureShown"):
+                return flag(True)        # told of one too near to be drawn as well
+            if cmd.endswith("._figureNear"):
+                return flag(not self.draws)
+            if cmd.endswith("._lines.HasGhost"):
+                return flag(False)
+            if cmd.endswith("Cheats NoEnemies"):
+                return flag([c for c in self.said if "Cheats NoEnemies " in c][-1:] == ["set static:Cheats NoEnemies true"])
+            if cmd.endswith("WeaponRackSlot._storedItemId"):
+                sets = [c.split()[-1] for c in self.said if "WeaponRackSlot._currentAddItem" in c]
+                return flag(int(sets[-1]) - 1000 if sets and self.hangs and int(sets[-1]) >= 1000 else -1)     # it takes a place in the list, never an id
             if what.endswith("_wornClothingItems"):
                 return ["x = List  (T)", "  [0] 5"]
             if what.endswith("CurrentView"):
@@ -145,9 +157,13 @@ class World(D.YesMan):
                 return flag("Page" + cmd.split()[1])
             if what.endswith(("Screen width", "Screen height", " width", " height")) or cmd.endswith(("Screen width", "Screen height")):
                 return flag(1000)
+        elif "ItemDatabase ItemIndexById" in cmd:
+            return ["returned %d" % (1000 + int(cmd.split()[-1]))]
         elif "WorldToScreenPoint" in cmd:
             self.under = cmd.split('"')[1].split(".")[0]      # what the arrow will lie on
             return ["returned (500.0, 400.0, 1.0)"]
+        elif cmd.startswith("type Cook "):
+            return ["  #%d /Cook (654.0, 95.0, -711.0) 1 m" % (400 + i) for i in range(self.said.count("press Craft") * self.hangs)]
         elif cmd.startswith("type UICamera"):
             return ["  #7 /HudGui/PauseMenu/Camera (0.0, 0.0, 0.0) 1 m"]
         elif cmd.startswith("type InventoryItemView"):
@@ -196,7 +212,7 @@ class Case(unittest.TestCase):
             problems, lines = [], []
 
             def __init__(self, game):
-                pass
+                self.g = game
 
             def before(self):
                 case.starts += 1
@@ -290,6 +306,28 @@ class Whole(Case):
         on = max(i for i, c in enumerate(said) if c.endswith("isKinematic true"))
         self.assertLess(on, next(i for i, c in enumerate(said) if i > on and c.endswith("isKinematic false")))
         self.assertLess(next(i for i, c in enumerate(said) if i > on and c.endswith("isKinematic false")), next(i for i, c in enumerate(said) if i > on and c.endswith("CloseResults")))
+
+    def test_a_ghost_that_is_not_drawn_is_said(self):
+        self.world.draws = False
+        code, text = self.show("--only", "ghost")
+        self.assertEqual(code, 1)
+        self.assertIn("the overlay draws no ghost", text)
+
+    def test_a_rack_that_stays_empty_is_said(self):
+        self.world.hangs = False
+        code, text = self.show("--only", "filling")
+        self.assertEqual(text.count("nothing hangs on it"), 2, text)
+        self.assertNotIn("What was hung", text)
+
+    def test_no_cannibal_comes_between_two_parts(self):
+        self.show("--only", "start", "views", "hurt", "--keep-open")
+        sent = [c.split()[-1].lower() for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")]
+        self.assertEqual((set(sent[:-1]), sent[-1]), ({"true"}, "false"))     # on through all parts, back after the last
+
+    def test_the_enemies_stay_off_if_they_were(self):
+        self.world.said.append("set static:Cheats NoEnemies true")
+        self.show("--only", "start", "--keep-open")
+        self.assertEqual({c.split()[-1].lower() for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")}, {"true"})
 
     def test_only_own_names(self):
         self.show()
@@ -388,9 +426,14 @@ class Ended(Case):
                 self.assertIn("stopped on request", text)
                 self.assertNotIn("PROBLEM", text)
                 self.assertNotIn("not shown", text)
+                parts = re.findall(r"^part \d+ of \d+, (\w+):", text, re.M)
+                if parts:    # the part the stop cut short is played again
+                    self.assertIn("to go on from here: --from %s" % parts[-1], text)
                 self.assertEqual(self.cleaned, 1)
                 self.assertFalse(self.world.on or self.world.recording, "a replay or a run is still on")
                 self.assertIn("release all", after)
+                sent = [c for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")]
+                self.assertIn(sent[-1:], ([], ["set static:Cheats NoEnemies false"]))
                 self.assertFalse((self.root / "reports" / "showcase.running").exists())
 
     def test_ctrl_c(self):
