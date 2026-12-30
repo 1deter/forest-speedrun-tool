@@ -133,11 +133,11 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static object View(RunCategory c) => c == null ? null : new
     {
         id = c.Id, name = c.Name, version = c.Version, status = c.Status, difficulty = c.Difficulty, creative = c.Creative,
-        multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
+        difficultyText = c.DifficultyText, multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
         antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
-        // moves: the moderators' ticks ("" = undecided) and the written banned move that may mean it; moveRules: the banned ones in words.
-        moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key) }).ToList(),
+        // moves: the answers ("" = undecided), the written banned move that may mean it and the rule its name contradicts; moveRules: the banned ones in words.
+        moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key), clash = Clash(c, m.Key) }).ToList(),
         moveRules = c.MoveRules(),
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
@@ -265,14 +265,14 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                     if (v?["is-subcategory"]?.GetValue<bool>() == true) { values = v["values"]?["values"] as JsonObject; break; }
             if (values == null || values.Count == 0)
             {
-                var (d0, c0) = GameOf(name, rules);
+                var (d0, c0) = GameOf(name, SplitRules(rules));
                 list.Add(new Seed(id, name, rules, d0, c0, mp));
                 continue;
             }
             foreach (var (valueId, value) in values)
             {
                 string label = ((string)value?["label"] ?? valueId).Trim();
-                var (d, c) = GameOf(label, "");
+                var (d, c) = GameOf(label);
                 // The value's own rules, unless they only name the difficulty the category has already ("Peaceful difficulty").
                 string own = ((string)value?["rules"] ?? "").Replace("\r\n", "\n").Trim();
                 bool saysMore = own.Length > 0 && !own.Trim('.').Equals(label + " difficulty", StringComparison.OrdinalIgnoreCase);
@@ -289,14 +289,16 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         players?["value"] is JsonValue v && v.TryGetValue(out int n) && n > 1;
 
     /// The difficulty and Creative a label names: Peaceful / Normal /
-    /// Hardmode / Creative; anything else is any.
-    public static (string difficulty, string creative) GameOf(string label, string rules)
+    /// Hardmode / Creative; else a rule line that is nothing but "Normal or
+    /// Hardmode" (100%), else any.
+    public static (string difficulty, string creative) GameOf(string label, List<string> rules = null)
     {
         string l = label.ToLowerInvariant();
         if (l.Contains("creative")) return ("any", "yes");
         if (l.Contains("peaceful")) return ("peaceful", "no");
         if (l.Contains("hard")) return ("hard", "no");
         if (l.Contains("normal")) return ("normal", "no");
+        if (rules != null && rules.Any(r => Bare(r).TrimEnd('.').Equals("Normal or Hardmode", StringComparison.OrdinalIgnoreCase))) return (RunCategory.NormalOrHard, "no");
         return ("any", "any");
     }
 
@@ -305,15 +307,21 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public static List<string> SplitRules(string rules) =>
         (rules ?? "").Replace("\r\n", "\n").Split('\n').Select(l => l.TrimEnd()).Where(l => l.Trim().Length > 0).ToList();
 
+    /// A rule line without its list mark: "-No OOB" -> "No OOB".
+    private static string Bare(string rule) => rule.Trim().TrimStart('-', '*', ' ').Trim();
+
     /// The banned moves a rule names: "-No OOB", "No clipping through
-    /// walls (...)", "-No explosives glitch" - lines saying "No" that are not
+    /// walls (...)", "-No explosives glitch", "Player must stay inbounds - No
+    /// out-of-bounds." - lines saying "No" that are not
     /// about co-op, software or the developer mode (checked by the report).
     public static List<string> BannedOf(IEnumerable<string> rules)
     {
         var list = new List<string>();
         foreach (string raw in rules)
         {
-            string l = raw.Trim().TrimStart('-', '*', ' ').Trim();
+            string l = Bare(raw);
+            int also = l.IndexOf(" - No ", StringComparison.OrdinalIgnoreCase);
+            if (also > 0) l = l.Substring(also + 3).TrimEnd('.');
             if (!l.StartsWith("No ", StringComparison.OrdinalIgnoreCase)) continue;
             string what = l.Substring(3).Trim();
             string low = what.ToLowerInvariant();
@@ -321,6 +329,23 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             if (what.Length > 0) list.Add(char.ToUpperInvariant(what[0]) + what.Substring(1));
         }
         return list;
+    }
+
+    /// The moves the rules settle (author, 2026-12-30): one a rule bans by its
+    /// name is banned. Every other move stays undecided, for the moderators.
+    private static void SettleMoves(RunCategory c)
+    {
+        foreach (var m in RunCategory.Moves)
+            c.SetMove(m.Key, c.RuleBanning(m.Key) != null && Clash(c, m.Key) == null ? RunCategory.MoveBanned : "");
+    }
+
+    /// The rule that bans a move the category's own name is about, or null:
+    /// speedrun.com has "No explosives glitch" on Any% Bombs too. Not
+    /// answered by the site: only a moderator knows which of the two is meant.
+    public static string Clash(RunCategory c, string move)
+    {
+        string own = c.Name.Substring(c.Name.LastIndexOf(" - ", StringComparison.Ordinal) + 1);
+        return move == "bomb-boost" && own.Contains("bombs", StringComparison.OrdinalIgnoreCase) ? c.RuleBanning(move) : null;
     }
 
     /// The clock and end the rules of Bathrobe%, Shark% and 100% name
@@ -356,13 +381,27 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     {
         var c = new RunCategory
         {
-            Id = RunCategory.Slug(s.Name), Name = s.Name, Status = "draft", Difficulty = s.Difficulty, Creative = s.Creative,
-            Multiplayer = s.Multiplayer, Source = s.Src,
+            Id = RunCategory.Slug(s.Name), Status = "draft", Source = s.Src,
         };
-        c.Rules.AddRange(SplitRules(s.Rules));
-        c.Banned.AddRange(BannedOf(c.Rules));
-        ApplyOfficial(c);
+        SetUp(c, s);
         return c;
+    }
+
+    /// Everything speedrun.com says about a category, into one no moderator
+    /// has touched: its name, rules, game, players, start and end, and the
+    /// moves its rules settle.
+    private static void SetUp(RunCategory c, Seed s)
+    {
+        c.Name = s.Name;
+        c.Rules.Clear();
+        c.Rules.AddRange(SplitRules(s.Rules));
+        c.Banned.Clear();
+        c.Banned.AddRange(BannedOf(c.Rules));
+        c.Difficulty = s.Difficulty;
+        c.Creative = s.Creative;
+        c.Multiplayer = s.Multiplayer;
+        ApplyOfficial(c);
+        SettleMoves(c);
     }
 
     /// Applies speedrun.com's list: new categories as drafts, changes to
@@ -392,18 +431,16 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             if (row.SrcName == s.Name && row.SrcRules == s.Rules)
             {
                 // Same text from speedrun.com, but a draft nobody has edited
-                // (no version by anyone but the sync) picks up the clock / end /
-                // requires / default difficulty the rules name (T-0645: Bathrobe%,
-                // Shark%, 100% drafts made before the seeds knew them; T-0695),
-                // the new-game start and the players (T-2620).
+                // (no version by anyone but the sync) picks up what an earlier
+                // version of the site did not set up yet (T-0645, T-0695, T-2620,
+                // T-2805: the moves its rules settle).
                 // An admin-edited one keeps its settings.
                 bool plain = !_store.Exists("SELECT 1 FROM category_versions WHERE id = $id AND by != $u", ("$id", row.Id), ("$u", SyncUser));
                 if (plain && row.PendingName == null)
                 {
                     var o = Read(row.Text);
                     string before = o.Format();
-                    o.Multiplayer = s.Multiplayer;
-                    ApplyOfficial(o);
+                    SetUp(o, s);
                     if (o.Format() != before)
                     {
                         Put(o, SyncUser, s.Name, s.Rules);
@@ -417,13 +454,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             if (untouched)
             {
                 var c = Read(row.Text);
-                c.Name = s.Name;
-                c.Rules.Clear();
-                c.Rules.AddRange(SplitRules(s.Rules));
-                c.Banned.Clear();
-                c.Banned.AddRange(BannedOf(c.Rules));
-                c.Multiplayer = s.Multiplayer;
-                ApplyOfficial(c);
+                SetUp(c, s);
                 Put(c, SyncUser, s.Name, s.Rules, true);
                 done.Add("followed speedrun.com: " + s.Name);
             }

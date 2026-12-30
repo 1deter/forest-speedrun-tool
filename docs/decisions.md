@@ -4934,7 +4934,13 @@ means settled between the author and the admin.
 - **A detected move is a hint, never a rejection** (author, admin): a rough
   sieve; the moderators watch the run as always, and the detection is
   adjusted as they find false or missing hints. *Settled*, and as built.
-- **Not answered:** which moves are banned in which category (the admin: too
-  many to go through; they stay undecided until a moderator ticks them),
+- **Every category is configured completely before the moderators see it, and
+  they only skim it before publishing** (author with the admin, passed on
+  2026-12-30). *Settled.* T-2805: whatever a category's own rules on
+  speedrun.com say is filled in, moves included; what they do not say stays
+  undecided and is marked, never guessed; publishing stays a moderator's.
+- **Not answered:** which moves are banned where the written rules name none
+  (the admin: too many to go through; marked "to decide"), what Any% Bombs is
+  (its rules ban the explosives glitch its name is about),
   whether the on-screen code is needed in every category, and fixes that only
   shorten loads or remove stutter in general.

@@ -28,7 +28,8 @@ namespace ForestOverlay.Data
     //   name = Any% - Normal
     //   version = 3
     //   status = published            draft / published / hidden
-    //   difficulty = normal           any / peaceful / normal / hard
+    //   difficulty = normal           any / peaceful / normal / hard, or
+    //                                 "normal, hard": either of the two (100%)
     //   creative = no                 any / yes / no
     //   multiplayer = no              any / yes / no
     //   spot = s-0123456789ab         the community run spot (optional)
@@ -138,12 +139,12 @@ namespace ForestOverlay.Data
             public readonly string Key;       // the detector's kind
             public readonly string Rule;      // the rule in words when banned
             public readonly string Detects;   // what the tool sees, for the moderators
-            public readonly string Stem;      // a written rule holding this says it already
+            public readonly string[] Stems;   // a written "No <stem>" says it already
             public readonly string[] Words;   // words that name it in a written rule (a hint only)
 
-            public Move(string key, string rule, string detects, string stem, params string[] words)
+            public Move(string key, string rule, string detects, string[] stems, params string[] words)
             {
-                Key = key; Rule = rule; Detects = detects; Stem = stem; Words = words;
+                Key = key; Rule = rule; Detects = detects; Stems = stems; Words = words;
             }
         }
 
@@ -151,11 +152,11 @@ namespace ForestOverlay.Data
         /// has none: it is a number, not a move.
         public static readonly Move[] Moves =
         {
-            new Move("bomb-boost", "No bomb boosts", "The game paused while an explosion throws the player.", "bomb boost", "bomb", "explosi", "knockback"),
-            new Move("cave-force-load", "No cave force loads", "A cave loaded from outside, by cutting its entrance's animation short.", "cave force load", "cave"),
-            new Move("fall-damage-cancel", "No fall damage cancels", "A landing fast enough to hurt that did no damage.", "fall damage cancel", "fall damage", "fall-damage", "fall cancel", "slide cancel"),
-            new Move("lift", "No log or wall boosts", "The player lifted or launched by something they built.", "log or wall boost", "log boost", "logboost", "log-boost", "wall boost", "depenetrat"),
-            new Move("clip", "No clipping through walls", "The player on the other side of a solid after an axe smash or beside something they built.", "clipping through walls", "clip"),
+            new Move("bomb-boost", "No bomb boosts", "The game paused while an explosion throws the player.", new[] { "bomb boost", "explosives glitch" }, "bomb", "explosi", "knockback"),
+            new Move("cave-force-load", "No cave force loads", "A cave loaded from outside, by cutting its entrance's animation short.", new[] { "cave force load" }, "cave"),
+            new Move("fall-damage-cancel", "No fall damage cancels", "A landing fast enough to hurt that did no damage.", new[] { "fall damage cancel" }, "fall damage", "fall-damage", "fall cancel", "slide cancel"),
+            new Move("lift", "No log or wall boosts", "The player lifted or launched by something they built.", new[] { "log or wall boost" }, "log boost", "logboost", "log-boost", "wall boost", "depenetrat"),
+            new Move("clip", "No clipping through walls", "The player on the other side of a solid after an axe smash or beside something they built.", new[] { "clipping through walls" }, "clip"),
         };
 
         public static Move FindMove(string key)
@@ -282,15 +283,20 @@ namespace ForestOverlay.Data
         {
             List<string> list = new List<string>();
             for (int i = 0; i < Moves.Length; i++)
-                if (MovePolicy(Moves[i].Key) == MoveBanned && !Says(Rules, "no " + Moves[i].Stem)) list.Add(Moves[i].Rule);
+                if (MovePolicy(Moves[i].Key) == MoveBanned && RuleBanning(Moves[i].Key) == null) list.Add(Moves[i].Rule);
             return list;
         }
 
-        private static bool Says(List<string> lines, string words)
+        /// The written rule that bans the move by its name ("-No explosives
+        /// glitch"), or null.
+        public string RuleBanning(string key)
         {
-            for (int i = 0; i < lines.Count; i++)
-                if (lines[i].IndexOf(words, StringComparison.OrdinalIgnoreCase) >= 0) return true;
-            return false;
+            Move m = FindMove(key);
+            if (m == null) return null;
+            for (int i = 0; i < Rules.Count; i++)
+                for (int j = 0; j < m.Stems.Length; j++)
+                    if (Rules[i].IndexOf("no " + m.Stems[j], StringComparison.OrdinalIgnoreCase) >= 0) return Rules[i];
+            return null;
         }
 
         /// The written banned move that may mean `key` (by its words), or
@@ -362,13 +368,22 @@ namespace ForestOverlay.Data
         // The game the category is played in, against GameSetup's values
         // (Difficulty: Peaceful / Normal / Hard; Game: Standard / Creative).
 
+        /// `difficulty` for either of the two (100%'s "Normal or Hardmode").
+        public const string NormalOrHard = "normal, hard";
+
+        /// The difficulty in words: "Normal", "Normal or Hard"; "" for any.
+        public string DifficultyText
+        {
+            get { return Difficulty == "any" ? "" : Difficulty == NormalOrHard ? "Normal or Hard" : Capital(Difficulty); }
+        }
+
         /// The ways `difficulty`, `creative` and `multiplayer` do not match
         /// the game as the report found it; empty when they all do.
         public List<string> GameMismatch(string difficulty, bool creative, bool multiplayer)
         {
             List<string> bad = new List<string>();
             if (Difficulty != "any" && !SameDifficulty(Difficulty, difficulty))
-                bad.Add("the category is played on " + Capital(Difficulty) + ", the game was " + (string.IsNullOrEmpty(difficulty) ? "not read" : difficulty));
+                bad.Add("the category is played on " + DifficultyText + ", the game was " + (string.IsNullOrEmpty(difficulty) ? "not read" : difficulty));
             if (Creative == "yes" && !creative) bad.Add("the category is played in Creative, the game was not");
             if (Creative == "no" && creative) bad.Add("the category is not played in Creative, the game was");
             if (Multiplayer == "yes" && !multiplayer) bad.Add("the category is multiplayer, the game was single player");
@@ -444,6 +459,7 @@ namespace ForestOverlay.Data
                 case "peaceful": list = new[] { "Peaceful" }; break;
                 case "normal": list = new[] { "Normal" }; break;
                 case "hard": list = new[] { "Hard", "HardSurvival" }; break;
+                case NormalOrHard: list = new[] { "Normal", "Hard", "HardSurvival" }; break;
                 default: list = new[] { "Peaceful", "Normal", "Hard", "HardSurvival" }; break;
             }
             if (Creative == "any" && peacefulOk)
@@ -465,7 +481,7 @@ namespace ForestOverlay.Data
             if (string.IsNullOrEmpty(game)) return false;
             string g = game.ToLowerInvariant();
             if (g == "hardsurvival" || g == "hardmode") g = "hard";
-            return g == category;
+            return g == category || (category == NormalOrHard && (g == "normal" || g == "hard"));
         }
 
         // ------------------------------------------------------------------
@@ -511,7 +527,7 @@ namespace ForestOverlay.Data
                     case "name": c.Name = value.Trim(); break;
                     case "version": int.TryParse(value.Trim(), out c.Version); break;
                     case "status": c.Status = OneOf(value, "draft", "draft", "published", "hidden"); break;
-                    case "difficulty": c.Difficulty = OneOf(value, "any", "any", "peaceful", "normal", "hard"); break;
+                    case "difficulty": c.Difficulty = OneOf(value, "any", "any", "peaceful", "normal", "hard", NormalOrHard); break;
                     case "creative": c.Creative = OneOf(value, "any", "any", "yes", "no"); break;
                     case "multiplayer": c.Multiplayer = OneOf(value, "any", "any", "yes", "no"); break;
                     case "spot": c.Spot = value.Trim(); break;

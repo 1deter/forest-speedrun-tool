@@ -894,7 +894,8 @@ section**, apart from the runners' spots.
   hand: unproven, not wrong; amber not accepted turns it red as for any
   amber). A draft made from speedrun.com, and one nobody has edited, has the
   new-game start already (T-2620, `Categories.ApplyOfficial`; not co-op, not
-  VR%, which the tool can't start yet). The attempt page's *Start* row shows the difficulty and spawn
+  VR%, which the tool can't start yet) and the moves its rules settle
+  (T-2805, `SettleMoves`). The attempt page's *Start* row shows the difficulty and spawn
   (`Categories.SpawnName` - the marker until T-0596 names them; the one
   place to change).
 - **The run's start rule and end** (T-0536): /admin's category form has

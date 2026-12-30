@@ -111,7 +111,7 @@ function rulesBand(title, c, { spawn = "", end = "" } = {}) {
   const rows = [
     ["Time starts", starts.length ? list(starts) : c.start !== "newgame" ? null : c.clock === "control" ? "First control after the plane crash" : "First input after the plane crash"],
     ["Time ends", ends.length ? list(ends) : end],
-    ["Difficulty", c.creative === "yes" ? "Creative" : capital(c.difficulty)],
+    ["Difficulty", c.creative === "yes" ? "Creative" : c.difficultyText || "Any"],
     ["Plane spawn", spawn ? spawn + " suggested" : null],
     ["Not allowed", capital(not.join(", "))],
     ["Also", lines.length ? list(lines) : null],
