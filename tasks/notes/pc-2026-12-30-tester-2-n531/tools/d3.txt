@@ -1,0 +1,10 @@
+base3=drawn(*P3,5); globals()["base3"]=base3
+def gd(tag,at=P3):
+    G=B.of(r,"Garden",*at)[0]; o={k:c for k in range(n) for c in [kids(G[0],"Garden.GrowSpots[%d]"%k)] if c}
+    show(tag,"spots with kids",o,"| piles",[(h,get(h,"GardenDirtPile._slotNum","GardenDirtPile._plantedTime")) for h,_ in B.of(r,"GardenDirtPile",*at)],"| drawn against two piles",diff(base3,drawn(*at,5)))
+globals()["gd"]=gd
+sn=lambda t: mr(t,B.of(r,"MultiItemRack",*P2)[0][0],P2,base2,only=(0,1,2)); globals()["sn"]=sn
+gd("two piles"); m=quick("e2e-h-empty"); show("errors",err(m) or "none"); gd("b: empty state"); sn("b: snack")
+m=quick("e2e-h-empty"); gd("b: again"); 
+m=quick("e2e-h-two"); show("errors",err(m) or "none"); gd("c: state with two after none"); sn("c: snack back"); 
+m=quick("e2e-h-two"); gd("c: again"); sn("c: again")

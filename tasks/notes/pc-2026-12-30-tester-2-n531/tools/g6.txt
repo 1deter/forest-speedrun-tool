@@ -1,0 +1,4 @@
+own=lambda it: re.search(r"returned (-?\d+)",val(g.run("call static:TheForest.Utils.LocalPlayer Inventory.AmountOf %d true"%it,errors_ok=True)[0])).group(1)
+o=own(53); ttake(); th("c: one rock taken, owned %s to %s"%(o,own(53)))
+tak1("ArmorMannequin",0); put1("ArmorMannequin",0,1); key(exp()[0][0],"WeaponRackSlot",(),"Take"); rackput(exp()[0][0],175)
+rep("4: other now"); m=quick("e2e-h-five"); rep("4: loaded")

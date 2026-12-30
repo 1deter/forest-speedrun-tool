@@ -1,0 +1,13 @@
+def idx(it): return re.search(r"returned (-?\d+)"," ".join(g.run("call static:TheForest.Items.ItemDatabase ItemIndexById %d"%it)[0].lines)).group(1)
+def hang(h,p,item,offs=(-0.9,0.9)):
+    n=idx(item)
+    for off in offs:
+        stand(p,off); g.run("set %s WeaponRackSlot._currentAddItem %s"%(h,n),"wait 0.1","press Craft 3","wait 0.8",errors_ok=True)
+        if get(h,"WeaponRackSlot._storedItemId")[0]==str(item): return off
+    return None
+globals().update(idx=idx,hang=hang)
+h,p=W[0]; stand(p,-0.9); cur=get(h,"WeaponRackSlot._currentAddItem")[0]
+show("offers",cur,g.run("call static:TheForest.Items.ItemDatabase ItemById %s"%cur,errors_ok=True)[0].lines[:2])
+show("idx",[(i,idx(i)) for i in (80,79,44,96,230)])
+for i,(j,it) in enumerate(((0,80),(1,79),(2,44))): show(it,hang(*W[j],it)); one("slot %d"%j,W[j][0],base,P1)
+show([ (i,val(g.run("get static:TheForest.Items.ItemDatabase Items[%s]._name"%idx(i),errors_ok=True)[0])) for i in (80,79,44)])

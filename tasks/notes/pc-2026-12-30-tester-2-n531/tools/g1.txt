@@ -1,0 +1,22 @@
+def mk(k): return B.of(r,"MultiItemRack",*Q[k],6)[0][0]
+def key(h,c,sets,k): g.run("set %s %s.enabled true"%(h,c),*["set %s %s.%s %s"%(h,c,a,b) for a,b in sets],"press %s 3"%k,"wait 0.8","set %s %s.enabled false"%(h,c),errors_ok=True)
+def put1(k,slot,j): key(mk(k),"MultiItemRack",(("CurrentSlot",slot),("_currentAddItem",j)),"Craft")
+def tak1(k,slot): key(mk(k),"MultiItemRack",(("CurrentSlot",slot),),"Take")
+def exp(): return [f for f in S.nearest(r,"WeaponRackSlot",60) if f[1][0]<621]
+def rackput(h,it): key(h,"WeaponRackSlot",(("_currentAddItem",idx(it)),),"Craft")
+def raw(): 
+    return {k:drawn(*Q[k],3 if k!="RockThrower" else 6) for k in Q}
+g.run(*[S.add(i,3) for i in (204,92,137,126,129,29,175,53,123)],"tab close",errors_ok=True)
+stand((640.0,0,-718.0),0.0); g.run("wait 1"); bare=raw()
+globals().update(mk=mk,key=key,put1=put1,tak1=tak1,exp=exp,rackput=rackput,raw=raw,bare=bare)
+def rep(tag,ex=True):
+    now=raw()
+    for k in ("ArmorMannequin","SkinRack"):
+        h=mk(k); ids=get(h,*["MultiItemRack._storedItemIds[%d]"%s for s in range(4)]); show(tag,k,"ids",ids,"kids",[len(kids(h,"MultiItemRack._slots[%d]._slotTr"%s)) for s in range(3)],"drawn over bare",diff(bare[k],now[k]))
+    for i,(h,p) in enumerate(exp()[:2]): show(tag,"explosives",i,"id %s go %s"%tuple(get(h,"WeaponRackSlot._storedItemId","WeaponRackSlot._storedItemGO")),kids(h))
+    show(tag,"explosives over bare",diff(bare["ExplosiveHolder"],now["ExplosiveHolder"]))
+    th(tag+" thrower"); show(tag,"thrower over bare",diff(bare["RockThrower"],now["RockThrower"]))
+globals()["rep"]=rep
+cap("e2e-h-empty5")
+put1("ArmorMannequin",0,0); put1("ArmorMannequin",1,1); put1("SkinRack",0,0); put1("SkinRack",1,2)
+rackput(exp()[0][0],29); rackput(exp()[1][0],175)

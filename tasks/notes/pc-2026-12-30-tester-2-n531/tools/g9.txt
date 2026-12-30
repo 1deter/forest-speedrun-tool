@@ -1,0 +1,8 @@
+D=lambda: B.of(r,"DryingRack",*at)[0]
+h,p=D(); fi=[get(h,"DryingRack.foodItems[%d]._itemId"%j)[0] for j in range(8)]; show("takes",[(i,nm(int(i))) for i in fi if i.isdigit()])
+g.run(S.add(int(fi[0]),3),errors_ok=True); stand(p,-0.9)
+for i in range(2): key(h,"DryingRack",(("_currentFoodItemNum",0),),"Craft"); g.run("wait 0.7")
+show("meat",ck()); cap("e2e-h-dry3")
+if ck():
+    for k in (1,2,3): m=quick("e2e-h-dry3"); show("a Q%d"%k,ck(),par.__name__ and len(kids(D()[0],"DryingRack.transform.parent")),err(m) or "no errors")
+    m=quick("e2e-h-five"); show("b empty state",ck()); m=quick("e2e-h-dry3"); show("c back",ck()); m=quick("e2e-h-dry3"); show("c again",ck())

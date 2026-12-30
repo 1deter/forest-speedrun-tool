@@ -1,0 +1,9 @@
+globals()["craft"]=craft; globals()["h"]=h; globals()["p"]=p
+def state(): return get(h,"MultiItemRack.enabled","MultiItemRack.CurrentSlot","MultiItemRack.CurrentAddItemId","MultiItemRack._currentAddItem")
+g.run("call static:TheForest.Utils.LocalPlayer Inventory.RemoveItem 49 4 true true",errors_ok=True)
+show("meds",own(49)) if "own" in globals() else None
+for off in (-0.9,0.9,-1.6):
+    g.run(B.ALL.probe("Stand",p[0],p[2]+off,0 if off<0 else 180),"wait 0.6"); show(off,state())
+    g.run("set %s MultiItemRack.CurrentSlot 0"%h,"wait 0.1","press Take 3","wait 0.8"); sn("take at %g"%off)
+    if get(h,"MultiItemRack._storedItemIds[0]")[0]!="49": break
+globals()["OFF"]=off

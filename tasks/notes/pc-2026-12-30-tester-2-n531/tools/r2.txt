@@ -1,0 +1,10 @@
+W=slots(P1); globals().update(W=W)
+show("bare kids",[kids(h) for h,_ in W[:2]],"upsideDown:",get(W[0][0],"WeaponRackSlot._upsideDownBaseOffset","WeaponRackSlot._storedItemId","WeaponRackSlot._storedItemGO"))
+base=drawn(*P1); globals()["base"]=base
+g.run(*[S.add(i,1) for i in (96,S.AXE,79)],errors_ok=True)
+cap("e2e-h-empty")
+ids=[]
+for (h,p),it in zip(W,(S.AXE,79,96)): ids.append((it,hang(h,p,it)))
+show("hung",ids)
+for i in range(3): one("slot %d"%i,W[i][0],base,P1)
+g.run("call static:TheForest.Items.ItemDatabase ItemById 96"); L=[ (n,val(g.run("call static:TheForest.Items.ItemDatabase ItemIdByName %s"%n,errors_ok=True)[0])) for n in ("FlareGun","flintlock","AxePlane")]; show(L)

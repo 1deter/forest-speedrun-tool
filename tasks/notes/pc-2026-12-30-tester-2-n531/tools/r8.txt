@@ -1,0 +1,8 @@
+own=lambda it: val(g.run("call static:TheForest.Utils.LocalPlayer Inventory.AmountOf %d true"%it,errors_ok=True)[0])
+m=quick("e2e-h-full"); show("errors",err(m) or "none"); all3("c: loaded"); 
+show("owned",[(i,own(i)) for i in (87,79,44)])
+for i in range(3): h,p=W[i]; take(h,p,-0.9)
+all3("c: taken after"); show("owned",[(i,own(i)) for i in (87,79,44)])
+g.run(S.add(56,1)); show("4: spear on slot 2",hang(*W[2],56)); one("4: before",W[2][0],base,P1)
+m=quick("e2e-h-full"); show("errors",err(m) or "none"); all3("4: loaded")
+h,p=W[2]; take(h,p,-0.9); one("4: taken",W[2][0],base,P1)

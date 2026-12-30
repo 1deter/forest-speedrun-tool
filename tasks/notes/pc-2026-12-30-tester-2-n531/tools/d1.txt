@@ -1,0 +1,18 @@
+G=B.of(r,"Garden",*P3)[0]; n=int(get(G[0],"Garden.GrowSpots.Length")[0])
+def gd(tag,at=P3):
+    G=B.of(r,"Garden",*at)[0]; o={}
+    for k in range(n):
+        c=kids(G[0],"Garden.GrowSpots[%d]"%k)
+        if c: o[k]=c
+    piles=B.of(r,"GardenDirtPile",*at)
+    show(tag,"spots with kids",o,"| piles in all",[(h,get(h,"GardenDirtPile._slotNum","GardenDirtPile._plantedTime")) for h,_ in piles],"| over bare",diff(base3,drawn(*at,3)))
+g.run("tab close"); base3=drawn(*P3,3); globals().update(gd=gd,base3=base3,n=n)
+gd("bare"); show("n",n,G,B.of(r,"GardenArchitect",*P3))
+i=0
+for lines in U.tries(r,"Garden",P3,103):
+    g.run(*lines,errors_ok=True); i+=1
+    c=len(B.of(r,"GardenDirtPile",*P3)); show(i,"piles",c)
+    if c>=2 or i>=6: break
+if c==1: g.run(*lines,errors_ok=True)
+gd("planted"); cap("e2e-h-two")
+mr("snack",B.of(r,"MultiItemRack",*P2)[0][0],P2,base2)

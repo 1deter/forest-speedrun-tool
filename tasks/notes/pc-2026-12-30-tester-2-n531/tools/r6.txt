@@ -1,0 +1,6 @@
+def all3(tag):
+    globals()["W"]=slots(P1); 
+    for i in range(3): one("%s slot %d"%(tag,i),W[i][0],base,P1)
+globals()["all3"]=all3
+m=full("e2e-h-full"); all3("full")
+m=quick("e2e-h-empty"); show("errors",err(m) or "none"); all3("b: empty state")

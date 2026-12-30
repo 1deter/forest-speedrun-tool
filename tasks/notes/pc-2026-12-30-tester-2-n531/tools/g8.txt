@@ -1,0 +1,9 @@
+h,p=B.of(r,"DryingRack",*at)[0]
+g.run(S.add(123,5),errors_ok=True); show(get(h,"DryingRack._currentFoodItemNum","DryingRack.foodItems[0]._itemId"),own(123),p)
+for off in (-1.2,1.2,-0.4,0.4):
+    stand((654.0,0,at[1]) if 0 else p,off); g.run("wait 0.4"); e=get(h,"DryingRack.enabled")[0]; g.run("press Craft 3","wait 1","press Craft 3","wait 1",errors_ok=True); show(off,"enabled",e,"meat owned",own(123),ck())
+    if ck(): break
+cap("e2e-h-dry2"); par=lambda: len(kids(h,"DryingRack.transform.parent")); show("kids of the rack",par())
+for k in (1,2,3): m=quick("e2e-h-dry2"); h=B.of(r,"DryingRack",*at)[0][0]; show("a Q%d"%k,ck(),par(),err(m) or "no errors")
+m=quick("e2e-h-five"); h=B.of(r,"DryingRack",*at)[0][0]; show("b empty state",ck(),par())
+m=quick("e2e-h-dry2"); h=B.of(r,"DryingRack",*at)[0][0]; show("c back",ck(),par()); m=quick("e2e-h-dry2"); h=B.of(r,"DryingRack",*at)[0][0]; show("c again",ck(),par())

@@ -1,0 +1,5 @@
+def craft(k,add=None,key="Craft"):
+    q=["set %s MultiItemRack.CurrentSlot %d"%(h,k)]+(["set %s MultiItemRack._currentAddItem %d"%(h,add)] if add is not None else [])
+    g.run(B.ALL.probe("Stand",p[0],p[2]+OFF,0 if OFF<0 else 180),"wait 0.6",*q,"wait 0.1","press %s 3"%key,"wait 0.8",errors_ok=True)
+craft(0,1); sn("4: other thing in slot 0 now")
+m=quick("e2e-h-two"); g.run("call static:TheForest.Utils.LocalPlayer Inventory.RemoveItem 49 4 true true",errors_ok=True); show("errors",err(m) or "none"); sn("4: loaded"); craft(0,key="Take"); sn("4: taken")

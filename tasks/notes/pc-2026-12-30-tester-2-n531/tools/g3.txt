@@ -1,0 +1,12 @@
+def H_(): return B.of(r,"MultiThrowerItemHolder",*Q["RockThrower"],6)[0][0]
+def th(tag):
+    h=H_(); a=get(h,T+"_nextItemIndex",T+"_items[0]",T+"_items[1]",T+"_items[2]",T+"_ammoLoaded[0]",T+"_anim.ammoCount")
+    show(tag,"next %s items %s %s %s ammo0 %s count %s"%tuple(a),"| slots on",get(h,*[T+"_renderSlots[%d].gameObject.activeSelf"%j for j in range(3)]),"kids",[kids(h,T+"_renderSlots[%d]"%j) for j in range(3)],"basket0",get(h,T+"_anim.rockAmmo[0].activeSelf")[0],len(kids(h,T+"_anim.rockAmmo[0].transform")))
+TC="MultiThrowerItemHolder"
+def ttake(): key(H_(),TC,(),"Take")
+def tput(it=53): key(H_(),TC,(("_currentAddItem",idx(it)),),"Craft")
+globals().update(H_=H_,th=th,ttake=ttake,tput=tput)
+ttake(); ttake(); th("emptied"); tput(); tput(); th("two rocks"); 
+g.run("call %s %s.loadItemIntoBasket 53"%(H_(),TC),"wait 1",errors_ok=True); th("one in basket"); tput(); th("and one more")
+cap("e2e-h-five")
+for k in (1,2,3): m=quick("e2e-h-five"); show(k,"errors",err(m) or "none"); th("a Q%d"%k)

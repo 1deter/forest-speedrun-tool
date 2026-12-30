@@ -1,0 +1,34 @@
+import re,collections
+B=r.shared("buildings"); S=r.shared("side_by_side"); U=r.shared("36_building_run"); g=r.g
+val=lambda q: str(S.value(q))[:70] if not q.error else "ERR"
+def get(h,*f): return [val(q) for q in g.run(*["get %s %s"%(h,c) for c in f],errors_ok=True)]
+def kids(h,tr="Transform"):
+    o=[]
+    for i in range(int(get(h,tr+".childCount")[0] or 0)):
+        l=" ".join(g.run("call %s %s.GetChild %d"%(h,tr,i),errors_ok=True)[0].lines); m=re.search(r"'(.*?)'",l); o.append(m.group(1) if m else l[-60:])
+    return o
+def drawn(x,z,rad=3):
+    l=B.listed(r,"holdlist",x,z,rad) or []
+    return collections.Counter(t.mesh for t in l)
+def diff(a,b): return {k:b[k]-a[k] for k in set(a)|set(b) if a[k]!=b[k]}
+def quick(n,w=3): m=r.mark(); g.run("restore "+n,"wait %g"%w,timeout=200); return m
+def cap(n): g.run("capture "+n,"wait 1.5")
+def full(n):
+    m=r.mark(); g.run("restore %s load"%n,timeout=200); r.until("full load",lambda:re.search(r"Load \d+ finished",r.said(m)),60); g.run("wait 3","tab close"); return m
+def err(m): return "\n".join(q[:300] for q in r.said(m).splitlines() if re.search(r"\[Error|Exception",q) and "Bridge" not in q)
+def slots(at): return sorted(B.of(r,"WeaponRackSlot",*at),key=lambda f:f[1][0])
+def stand(p,off): g.run(B.ALL.probe("Stand",p[0],p[2]+off,0 if off<0 else 180),"wait 0.5")
+def rack(tag,at,rad=3):
+    for i,(h,p) in enumerate(slots(at)):
+        a=get(h,"WeaponRackSlot._storedItemId","WeaponRackSlot._storedItemGO","Transform.childCount"); show(tag,"slot",i,"id %s go %s children %s"%tuple(a))
+    return drawn(at[0],at[1],rad)
+def one(tag,h,base,at,rad=3):
+    a=get(h,"WeaponRackSlot._storedItemId","WeaponRackSlot._storedItemGO"); show(tag,"id %s go %s"%tuple(a),"| kids",kids(h),"| drawn over bare",diff(base,drawn(at[0],at[1],rad)))
+def hang(h,p,item):
+    for off in (-0.9,0.9):
+        stand(p,off); g.run("set %s WeaponRackSlot._currentAddItem %d"%(h,item),"wait 0.15","press Craft 3","wait 0.8",errors_ok=True)
+        if get(h,"WeaponRackSlot._storedItemId")[0]==str(item): return off
+    return None
+def take(h,p,off): stand(p,off); g.run("wait 0.3","press Take 3","wait 1",errors_ok=True)
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+show("lib ok")

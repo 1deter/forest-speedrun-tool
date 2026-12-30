@@ -1,0 +1,6 @@
+h,p=W[2]; stand(p,-0.9); g.run("press Take 3","wait 1"); one("b: Take pressed at the left-over gun",h,base,P1)
+show("placing a gun again",hang(h,p,44)); one("b: placed again",h,base,P1)
+m=full("e2e-h-full"); all3("full again")
+for i in range(3):
+    h,p=W[i]; take(h,p,-0.9)
+all3("c: all taken")

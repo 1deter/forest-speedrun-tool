@@ -1,0 +1,16 @@
+nm=lambda i: val(g.run("get static:TheForest.Items.ItemDatabase Items[%s]._name"%idx(i),errors_ok=True)[0])
+got=None
+for it in (87,88,86,138,56):
+    n=nm(it)
+    if "xe" in n or it==56:
+        g.run(S.add(it,1),errors_ok=True); q=hang(*W[0],it); show(it,n,q)
+        if q: got=it; break
+cap("e2e-h-full")
+def three(tag): 
+    for i in range(3): one("%s slot %d"%(tag,i),W[i][0],base,P1)
+    # same handles still?
+three("before")
+for k in (1,2,3):
+    m=quick("e2e-h-full"); globals()["W"]=W=slots(P1); show("after quick",k,"errors:",err(m) or "none",len(W)); 
+    for i in range(3): one("Q%d slot %d"%(k,i),W[i][0],base,P1)
+stand((636.0,0,-713.2),-1.8); g.run("wait 1"); pic("rack-3quick").resize((1280,820)).save("C:/ForestCopies/t2-531/w.jpg")

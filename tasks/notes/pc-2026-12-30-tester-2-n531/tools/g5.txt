@@ -1,0 +1,4 @@
+m=full("e2e-h-five"); th("Full"); ttake(); ttake(); tak1("ArmorMannequin",0); tak1("SkinRack",0)
+for f in exp()[:2]: key(f[0],"WeaponRackSlot",(),"Take")
+rep("c: taken")
+m=quick("e2e-h-five"); show("errors",err(m) or "none"); rep("c: loaded")

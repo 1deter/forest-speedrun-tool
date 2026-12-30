@@ -1,0 +1,11 @@
+nm=lambda i: val(g.run("get static:TheForest.Items.ItemDatabase Items[%s]._name"%idx(i),errors_ok=True)[0])
+K={k:B.of(r,c,*Q[k],6)[0] for k,c in (("ArmorMannequin","MultiItemRack"),("SkinRack","MultiItemRack"),("RockThrower","MultiThrowerItemHolder"),("DryingRackLite","DryingRack"))}
+globals().update(nm=nm,K=K)
+for k in ("ArmorMannequin","SkinRack"):
+    h=K[k][0]
+    for s in range(12):
+        a=get(h,"MultiItemRack._slots[%d]._items.Length"%s,"MultiItemRack._slots[%d]._slotTr"%s,"MultiItemRack._storedItemIds[%d]"%s)
+        if a[0]=="ERR": break
+        show(k,s,a,[(nm(int(i)),i,rr) for j in range(min(int(a[0]),6)) for i,rr in [get(h,"MultiItemRack._slots[%d]._items[%d]._itemId"%(s,j),"MultiItemRack._slots[%d]._items[%d]._renderers.Length"%(s,j))]])
+E=[f for f in S.nearest(r,"WeaponRackSlot",60) if f[1][0]<621]; globals()["E"]=E
+h=E[0][0]; show("expl",get(h,"WeaponRackSlot._fillMode","WeaponRackSlot._positionningSource","WeaponRackSlot._acceptedItemTypes","WeaponRackSlot._itemWhiteList.Length","WeaponRackSlot._upsideDownBaseOffset"),kids(h),[nm(int(i)) +" "+i for j in range(8) for i in get(h,"WeaponRackSlot._itemWhiteList[%d]"%j) if i.isdigit()])

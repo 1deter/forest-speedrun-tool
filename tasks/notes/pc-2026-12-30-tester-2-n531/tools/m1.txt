@@ -1,0 +1,21 @@
+R=B.of(r,"MultiItemRack",*P2)[0]; h,p=R; H2=h
+n=int(get(h,"MultiItemRack._storedItemIds.Length")[0] or 0) if get(h,"MultiItemRack._storedItemIds.Length")[0].isdigit() else 12
+show("rack",h,p,"n",n,[ (k,get(h,"MultiItemRack._slots[%d]._items.Length"%k,"MultiItemRack._slots[%d]._items[0]._itemId"%k,"MultiItemRack._slots[%d]._items[0]._renderers.Length"%k,"MultiItemRack._slots[%d]._slotTr.childCount"%k)) for k in range(3)])
+def mr(tag,h,at,base,rad=2.5,only=None):
+    ids=[]
+    for k in range(20):
+        v=get(h,"MultiItemRack._storedItemIds[%d]"%k)[0]
+        if v=="ERR": break
+        ids.append(v)
+    ks=[k for k,v in enumerate(ids) if v not in("0","-1") or k in (only or ())]
+    show(tag,"ids",",".join(ids),"| kids",{k:kids(h,"MultiItemRack._slots[%d]._slotTr"%k) for k in ks},"| over bare",diff(base,drawn(at[0],at[1],rad)))
+    return ids
+g.run("tab close"); base2=drawn(*P2,2.5); globals().update(mr=mr,base2=base2)
+mr("bare",h,P2,base2)
+i=0
+for lines in U.tries(r,"SnackHolder",P2,123):
+    g.run(*lines,errors_ok=True); i+=1
+    if i>=5: break
+stand(p,-0.9); g.run("wait 0.5"); pic("snack").resize((1280,820)).save("C:/ForestCopies/t2-531/w.jpg")
+mr("tried",h,P2,base2); show(get(h,"MultiItemRack.enabled","MultiItemRack.CurrentSlot","MultiItemRack._currentAddItem","MultiItemRack.CurrentAddItemId"))
+show("rot",[get(h,"MultiItemRack._slots[0]._items[%d]._itemId"%j)[0] for j in range(8)])
