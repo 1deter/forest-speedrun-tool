@@ -211,6 +211,7 @@ def held_colours(r):
     r.g.run("tab close", "wait 1")
     for n, (colour, dark) in enumerate((("White", True), ("Yellow", True), ("Green", True), ("Red", True), ("Blue", True))):
         r.g.run("set %s %d" % (path(r, "inputs", "_colourCfg.Value"), n), "wait 0.3")
+        r.shared("replays").calm(r)     # back where he stood: W walks him
         hold = threading.Thread(target=lambda: r.real("key", 0, W, 8))
         hold.start()
         r.g.run("wait 1")
@@ -242,7 +243,7 @@ def ring(r):
         r.shot("ring-none-" + where)
         hold = threading.Thread(target=lambda: r.real("key", 0, t.SCAN[key], 4.2))
         hold.start()
-        r.g.run("wait 1")
+        r.g.run("wait 1.4")
         tag = "ring-" + where
         r.shot(tag)
         still = hold.is_alive()

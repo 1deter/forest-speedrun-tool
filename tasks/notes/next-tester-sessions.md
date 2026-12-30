@@ -122,7 +122,7 @@ A first play: a step that stops with a line about itself is the script's fault, 
 | `58`, then `58 --alone` | the run file alone: GENERAL, DEATHS, KEYS, typed lines, a first start without a config at 1440p; alone: each control clicked, its value read back | T-0960 T-0748 T-0759 T-0781 T-0955 T-0957 T-2196 T-0739 T-1652 |
 | `56`, then `56 --alone` | other sizes (2560x1664, 1440p, 4K where the screen has it) and looks: notices, colours, times, timer looks; alone: held keys, the hold ring, the timer's key, typing in KEY REMAPS. T-0593 closes only if its 4K step (`1k`) was played | T-0593 T-0880 T-0881 T-0900 T-0761 T-0815 T-1052 T-0779 T-0839 T-1073 T-0993 T-0905 T-0749 T-1050 T-1386 |
 | `26 --only 4s 2n` | a replay at 0.1 to 2 times the speed and left from its end; a run saved without inputs. `2n` starts the game itself: close it first | T-0971 T-1216 |
-| `33 --only 3` | an effigy under a replay of 100 s, then left until it burns out, 12 min in all | T-2151 |
+| `33 --only 3` | an effigy under a replay of 110 s, then left until it burns out, 12 min in all | T-2151 |
 
 ## Sessions 6 to 12: a tester's hand
 
