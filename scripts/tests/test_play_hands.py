@@ -28,12 +28,14 @@ H, P = load("play-hands"), load("play-round")
 
 
 class Game:
+    LIST = "  #-77 TitleSceneMain/TitleScreen/Menu/Panel - SP Save slots/Slots/DynamicAspectRatioContainer/Button - Slot 5/UILabel - Slot Num  [inactive]"
+
     def __init__(self):
         self.lines = []
 
     def run(self, *lines, **k):
         self.lines += lines
-        return [types.SimpleNamespace(cmd=l, error="no" if l == "refused" else None, lines=["TitleScreen #-12"]) for l in lines]
+        return [types.SimpleNamespace(cmd=l, error="no" if l == "refused" else None, lines=[self.LIST if "LoadSaveSlotInfo" in l else "TitleScreen #-12"]) for l in lines]
 
 
 class Hands(unittest.TestCase):
@@ -81,6 +83,14 @@ class Hands(unittest.TestCase):
         run[0] = 2
         fn(t, 5)
         self.assertEqual((shots, len(loads)), (["slots-1", "slots-2"], 3))
+        self.assertEqual([l.split(" ")[-1] for l in self.game.lines if l.startswith("call #-77 ")], ["true", "false"] * 2)
+
+    def test_no_slot_list_no_load(self):
+        fn, t, loads, shots = self.guarded("ok", lambda: [1])
+        self.game.LIST = "0 object(s)"
+        with self.assertRaises(e2e.Abort):
+            fn(t, 5)
+        self.assertEqual((loads, shots), ([], []))
 
     def test_pieces(self):
         r = P.Round(self.game, None, Path(self.tmp.name), lambda *a: None, 35)
