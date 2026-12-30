@@ -63,9 +63,12 @@ def views(r, tag, wanted=()):
         if m:
             near.append((m.group(2).split("/")[-1], m.group(1)))
     near.sort(key=lambda t: t[0] not in wanted)   # the felled ones for certain, and 120 in all
-    for n, h in near[:120]:
-        got = [re.search(r"= ([^\r\n]*)", "\n".join(b.lines)) for b in g.run(*["get %s LOD_Trees.%s" % (h, f) for f in names], errors_ok=True)]
-        fields[n] = [v.group(1).strip() if v else None for v in got]
+    for i in range(0, min(len(near), 120), 25):
+        part = near[i:i + 25]
+        got = [e2e.parse_value(b.lines[0]) if b.lines and " = " in b.lines[0] and not b.error else None
+               for b in g.run(*["get %s LOD_Trees.%s" % (h, f) for _, h in part for f in names], errors_ok=True)]
+        for k, (n, _) in enumerate(part):
+            fields[n] = got[4 * k:4 * k + 4]
     for n in sorted(fields):
         if n in wanted:
             print("VIEW %s, %s: %s" % (tag, n, dict(zip(names, fields[n]))))
