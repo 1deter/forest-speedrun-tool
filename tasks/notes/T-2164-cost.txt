@@ -1,4 +1,5 @@
-import cost,cost2,json,e2e,lib as L
+import cost,cost2,json,os,e2e,lib as L
+os.makedirs(L.S+"/pics",exist_ok=True)
 SID="e2e-g532-book"; res={}
 def act(r,out):
     ix=cost2.begin(r,s,"overlay::SampleActors"); pad=mod.pace(r)
@@ -11,7 +12,7 @@ def act(r,out):
         for q in T: mod.glide(r,q[2],seconds=0.8,pad=pad); g.run("wait 0.2")
     for _ in range(4): w("book, cursor moving",mv)
     def to(word):
-        q=next((z for z in mod.links(r) if word in (z[1] or "")),None)
+        q=next((z for z in mod.links(r) if (z[1] or "")==word or word!="Index" and word in (z[1] or "")),None)
         if q is None: show("no link with",word); return False
         g.run("call %s SelectPageNumber.OnClick"%q[0],"wait 1.5"); return True
     if to("CraftingIndex"):
