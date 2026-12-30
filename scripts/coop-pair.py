@@ -2,6 +2,7 @@
 """Two test copies of the game on this PC in one co-op game, on the one Steam account (T-2805).
 
     python scripts/coop-pair.py try                    # host in copy 2, join from copy 3, start, read both
+    python scripts/coop-pair.py check [wait replay ...]    # the co-op checks, on what `try` or `alone` started (scripts/coop_checks.py)
     python scripts/coop-pair.py read                   # what each side says now
     python scripts/coop-pair.py run host "status"      # bridge commands in one of them (host / join)
     python scripts/coop-pair.py close                  # close both
@@ -11,26 +12,34 @@
     --difficulty Normal                                     Peaceful, Normal or Creative (the buttons proved so far)
 
 The route is the game's own (docs/co-op-replays.md *Can two games on this PC join each other?*): the host opens a
-friends-only lobby for 2, the second copy starts with `+connect_lobby <its number>`, as a Steam invitation does.
-Whether Steam lets one account in twice was not known when this was written: `try` stops at the first step that
-does not come and names it, with the lines the game's own log has about it and a picture of each side.
+friends-only lobby for 2, the second copy starts with `+connect_lobby <its number>`, as a Steam invitation does, and
+NEW is pressed on its invitation screen. Seen to work on the one account 2026-12-30. `try` stops at the first step
+that does not come and names it, with the lines the game's own log has about it and a picture of each side.
+
+Each game is started through explorer.exe, as a double click does: one started from the Claude app's own shell reads
+the app's private registry copy, finds no Steam there and has no co-op (2026-12-30).
 
 Never the main install, and never a game that runs already: both must be test copies, closed, with the Dev build.
 Take both locks first (game-2, game-3) and `alone` if a timed check could run beside it.
-Exit code: 0 done (`try`: both players are in one world), 1 a step did not come or a game gave no answer, 2 not started.
+Exit code: 0 done (`try`: both players are in one world; `check`: all passed), 1 a step did not come or a game gave no answer, 2 not started.
 """
 import argparse
 import contextlib
 import importlib.util
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 
+import coop_checks
 import game_root as G
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TITLE = "TitleSceneMain/TitleScreen"
+INVITED = "Received MP invite"   # the game's own line when the invitation screen comes
 SCREEN = '"UI Root"'
 DIFFICULTIES = {"Peaceful": "OnNewPeacefulGame", "Normal": "OnNewNormalGame", "Creative": "OnNewCreativeGame"}
 # The game's own player, not `status`: that one takes the camera for him at the title and in a load (Game/PlayerRef).
@@ -40,7 +49,6 @@ READS = (("scene", None, None), PLAYER,
          ("server", "static:BoltNetwork", "isServer"),
          ("client", "static:BoltNetwork", "isClient"),
          ("in a lobby", "static:CoopLobby", "IsInLobby"),
-         ("lobby members", "static:CoopLobby", "Instance.MemberCount"),
          ("other players", "static:TheForest.Utils.Scene", "SceneTracker.allPlayerEntities.Count"),
          ("time scale", "static:UnityEngine.Time", "timeScale"))
 LOG_WORDS = re.compile(r"steam|lobby|coop|bolt|p2p|udpkit|connect|kick|refus|denied", re.I)
@@ -60,6 +68,10 @@ class Side:
 
     def run(self, *commands, timeout=60):
         """[(lines, error or None)] of each command."""
+        return self.collect(self.post(*commands), timeout)
+
+    def post(self, *commands):
+        """Hands the commands over and does not wait, so that both games can work at once; collect() has the answers."""
         self.calls += 1
         mark = "__coop_%d_%d__" % (os.getpid(), self.calls)
         there, out = os.path.join(self.bridge, "in.txt"), os.path.join(self.bridge, "out.txt")
@@ -71,6 +83,11 @@ class Side:
         with open(there + ".tmp", "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(("echo from" + mark,) + commands + ("echo to" + mark,)) + "\n")
         os.replace(there + ".tmp", there)
+        return commands[0], mark, start
+
+    def collect(self, posted, timeout=60):
+        first, mark, start = posted
+        there, out = os.path.join(self.bridge, "in.txt"), os.path.join(self.bridge, "out.txt")
         end = self.clock() + timeout
         while self.clock() < end:
             self.sleep(0.25)
@@ -86,7 +103,7 @@ class Side:
             os.remove(there)   # never read later, by another start of the game
         except OSError:
             pass
-        raise Stopped("%s: no answer to %r in %d s" % (self.name, commands[0], timeout))
+        raise Stopped("%s: no answer to %r in %d s" % (self.name, first, timeout))
 
     def get(self, target, path):
         """The value as text, or None when it cannot be read (no lobby yet, no scene yet)."""
@@ -110,15 +127,42 @@ class Side:
         said["player"] = "in the world" if said["scene"].startswith("ForestMain") and said["player"].startswith("(") else "none"
         return said
 
+    @property
+    def log(self):
+        return os.path.join(self.root, "BepInEx", "LogOutput.log")
+
+    def log_size(self):
+        return os.path.getsize(self.log) if os.path.exists(self.log) else 0
+
+    def log_since(self, start):
+        try:
+            with open(self.log, "rb") as f:
+                f.seek(start)
+                return f.read().decode("utf-8", "replace")
+        except OSError:
+            return ""
+
+    def write_spots(self, name, text):
+        folder = os.path.join(self.root, "BepInEx", "config", "ForestOverlay", "segments")
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+
+    def remove_spots(self, name, spot):
+        """A check's own spot file and that spot's runs."""
+        config = os.path.join(self.root, "BepInEx", "config", "ForestOverlay")
+        if os.path.exists(os.path.join(config, "segments", name)):
+            os.remove(os.path.join(config, "segments", name))
+        shutil.rmtree(os.path.join(config, "runs", spot), ignore_errors=True)
+
     def log_tail(self, n=25):
         """The game's own last lines about Steam and the network: the reason, where it gives one. The game writes no
         output_log.txt; they are in BepInEx's log because start() let Unity's lines in (unity_lines)."""
-        path = os.path.join(self.root, "BepInEx", "LogOutput.log")
         try:
-            with open(path, encoding="utf-8", errors="replace") as f:
+            with open(self.log, encoding="utf-8", errors="replace") as f:
                 return [l.strip()[:300] for l in f if LOG_WORDS.search(l) and "Bridge #" not in l][-n:] or ["(nothing about it)"]
         except OSError:
-            return ["(no %s)" % path]
+            return ["(no %s)" % self.log]
 
 
 def replies(text):
@@ -246,10 +290,13 @@ def begin(side, say):
 def pair(h, j, difficulty, launch, say):
     number = host(h, difficulty, launch, say)
     start(j, ["+connect_lobby", number], launch, say, answers)   # it may leave the title by itself
-    until("the second game enters the lobby (Steam refuses, or it still starts: see its picture)", 120,
+    # Its log's line, not only the title: NEW before the invitation is there would have nothing to join
+    until("the second game shows the invitation", 120, lambda: INVITED in j.log_since(0), j.sleep, j.clock)
+    j.do("wait 1", "call %s AutoJoinAfterMPInvite.OnClientNewGame" % TITLE)
+    say("join: invited, NEW pressed")
+    until("the second game enters the lobby (Steam refuses it: see its picture)", 120,
           lambda: j.get("static:CoopLobby", "IsInLobby") == "True", j.sleep, j.clock)
-    say("join: in the lobby; members by host %s, by join %s" % (h.get("static:CoopLobby", "Instance.MemberCount"),
-                                                               j.get("static:CoopLobby", "Instance.MemberCount")))
+    say("join: in the lobby")
     begin(h, say)
     until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
     # isClient may be true before the host has let it in (not known), so it is a step of its own and no proof
@@ -302,17 +349,32 @@ def refusal(roots, pids=G.game_pids):
     return None
 
 
-def launcher():
+def start_file(args, root):
+    """The .cmd explorer.exe opens: the game from its own folder."""
+    return '@echo off\r\ncd /d "%s"\r\nstart "" "%s" %s\r\n' % (root, root.rstrip("\\/") + "\\TheForest.exe", " ".join(args))
+
+
+def launch_outside(args, root):
+    """Starts the game through explorer.exe and presses Play; 0 when it was pressed."""
     spec = importlib.util.spec_from_file_location("launch_with_args", os.path.join(HERE, "launch-with-args.py"))
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m.main
+    launcher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(launcher)
+    path = os.path.join(tempfile.gettempdir(), "coop-start-%s.cmd" % G.copy_number(root))
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(start_file(args, root))
+    subprocess.Popen(["explorer.exe", path])
+    end = time.time() + 120
+    while time.time() < end:
+        time.sleep(0.4)
+        if any(launcher.click_play(pid) for pid in G.game_pids(root)):
+            return 0
+    return 1
 
 
 def main(argv=None, launch=None, pids=G.game_pids, say=print):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("cmd", choices=("try", "alone", "read", "run", "close"))
-    ap.add_argument("rest", nargs="*", help="run: host or join, then the bridge commands")
+    ap.add_argument("cmd", choices=("try", "alone", "check", "read", "run", "close"))
+    ap.add_argument("rest", nargs="*", help="run: host or join, then the bridge commands; check: names (none: all that fit)")
     ap.add_argument("--host", default=r"C:\ForestCopies\2")
     ap.add_argument("--join", default=r"C:\ForestCopies\3")
     ap.add_argument("--difficulty", default="Normal", choices=sorted(DIFFICULTIES))
@@ -326,13 +388,20 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print):
                 say("coop-pair: not started: " + why)
                 return 2
             if a.cmd == "try":
-                pair(h, j, a.difficulty, launch or launcher(), say)
+                pair(h, j, a.difficulty, launch or launch_outside, say)
             else:
-                host(h, a.difficulty, launch or launcher(), say)
+                host(h, a.difficulty, launch or launch_outside, say)
                 begin(h, say)
                 until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
             table(sides, say)
             say("BOTH PLAYERS ARE IN ONE WORLD" if a.cmd == "try" else "CO-OP WITH ONE PLAYER IS ON")
+        elif a.cmd == "check":
+            here = [s if answers(s) else None for s in sides]
+            if here[0] is None or not world(h):
+                say("coop-pair: no host in a world; `try` or `alone` first")
+                return 2
+            second = here[1] if here[1] and h.read()["other players"] == "1" else None
+            return 0 if coop_checks.play(a.rest, h, second, say, stopped=(Stopped,)) else 1
         elif a.cmd == "read":
             return 0 if table(sides, say) else 1
         elif a.cmd == "run":

@@ -29,6 +29,7 @@ class Fake:
         self.root, self.world, self.n = root, world, 0
         self.dir = os.path.join(root, "BepInEx", "config", "ForestOverlay", "bridge")
         self.on, self.args, self.said, self.asked, self.looks = False, [], [], 0, 0
+        self.new = False   # NEW pressed on the invitation screen
         self.screen, self.lobby, self.player = None, False, False
 
     @property
@@ -39,12 +40,12 @@ class Fake:
         w = self.world
         if path == "Transform.position":
             return "(1.0, 2.0, 3.0)" if self.world["old_player"] or self.world_in(self.value("", "isRunning") == "True") else None
-        joined = self.joiner and w["lets_in"]
+        joined = self.joiner and w["lets_in"] and self.new
         connected = joined and w["started"] and w["connects"]
         client = joined and w["started"] and w["starts_client"]
         lobby = joined or self.lobby
         return {"CoopSteamNGUI._currentScreen": self.screen, "IsInLobby": str(bool(lobby)),
-                "Instance.Info.LobbyId": LOBBY if lobby else None, "Instance.MemberCount": "2" if lobby and w["both"]() else "1",
+                "Instance.Info.LobbyId": LOBBY if lobby else None,
                 "isClient": str(bool(client)), "isServer": str(not self.joiner and w["started"]),
                 "isRunning": str(bool(connected or (not self.joiner and w["started"]))), "timeScale": "1",
                 "SceneTracker.allPlayerEntities.Count": "1" if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}[path]
@@ -76,6 +77,8 @@ class Fake:
             self.lobby = True
         if "OnHostStartGame" in line:
             self.world["started"] = True
+        if "OnClientNewGame" in line:
+            self.new = True
         if "Application Quit" in line:
             self.on = False
         return [], None
@@ -102,7 +105,7 @@ class Pair(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="coop-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.world = {"lets_in": True, "connects": True, "starts_client": True, "old_player": False, "started": False, "both": lambda: all(g.on for g in self.games)}
+        self.world = {"lets_in": True, "invites": True, "connects": True, "starts_client": True, "old_player": False, "started": False, "both": lambda: all(g.on for g in self.games)}
         self.games = [Fake(self.copy(n), self.world) for n in (2, 3)]
         self.said, self.now = [], 0.0
         side = C.Side
@@ -138,6 +141,8 @@ class Pair(unittest.TestCase):
             f.write("[Info : ForestOverlay] Bridge #1: get static:CoopLobby\n")
             if heard:
                 f.write("[Info : Unity Log] Loaded a tree\n[Error : Unity Log] CoopLobby: join refused\n")
+                if args and self.world["invites"]:
+                    f.write("[Info : Unity Log] Received MP invite for lobby\n")
         return 0
 
     def pids(self, root):
@@ -177,6 +182,17 @@ class Pair(unittest.TestCase):
             with open(os.path.join(g.root, "BepInEx", "config", "BepInEx.cfg"), encoding="utf-8") as f:
                 self.assertEqual(f.read(), LOADER, "put back")
         self.assertFalse(self.world["started"], "the host does not start without the second")
+
+    def test_no_invitation_screen(self):
+        self.world["invites"] = False
+        code, said = self.go("try")
+        self.assertEqual(code, 1)
+        self.assertIn("STOPPED at: the second game shows the invitation", said)
+        self.assertFalse(self.games[1].new, "NEW is not pressed without it")
+
+    def test_the_game_is_started_from_its_own_folder(self):
+        self.assertEqual(C.start_file(["+connect_lobby", "5"], "C:\\ForestCopies\\3"),
+                         '@echo off\r\ncd /d "C:\\ForestCopies\\3"\r\nstart "" "C:\\ForestCopies\\3\\TheForest.exe" +connect_lobby 5\r\n')
 
     def test_no_connection_after_the_lobby(self):
         self.world["connects"] = False

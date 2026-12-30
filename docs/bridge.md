@@ -450,17 +450,29 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   author does not mind what happens to the slots (2026-12-22, decisions.md
   *Saves*).
 
-## Two copies in one co-op game (T-2805, not yet tried on the PC)
+## Two copies in one co-op game (T-2805)
 
 `python scripts/coop-pair.py try` hosts a friends-only lobby for 2 in
 `C:\ForestCopies\2`, starts `C:\ForestCopies\3` with `+connect_lobby <number>`
-on the same Steam account, starts the game and reads both; a step that does not
-come is named, with a picture of each side and the game's own log lines. `alone`
-hosts with nobody else: `BoltNetwork.isRunning` is true then, which is all the
-tool asks before it lets time run in co-op, so most co-op checks need no second
-player. `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
-never the main install; take `game-2` and `game-3` first. The steps and the
-checks: `tasks/notes/T-2805.md`.
+on the same Steam account, presses NEW on its invitation screen, starts the game
+and reads both; a step that does not come is named, with a picture of each side
+and the game's own log lines. Both players in one world were seen 2026-12-30.
+`alone` hosts with nobody else: `BoltNetwork.isRunning` is true then, which is
+all the tool asks before it lets time run in co-op, so most co-op checks need no
+second player.
+
+`check [names]` plays the co-op checks on what is running
+(`scripts/coop_checks.py`: `wait`, `replay`, `title`, `death`, `seen`, `look`,
+`end`); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
+never the main install; take `game-2` and `game-3` first.
+
+- **A game started from the Claude app's own shell has no Steam** (STEAM NOT
+  INITIALIZED: it reads the app's private registry copy, where Steam has no
+  pid), so no co-op. The script starts both through `explorer.exe`.
+- HOST GAME's last choices (name, players, friends only) are kept in the
+  registry all installs share.
+
+The steps and what each check closes: `tasks/notes/T-2805.md`.
 
 ## Every blueprint against its replay (`scripts/all-blueprints.py`, T-1586)
 
