@@ -1357,7 +1357,7 @@ Written by ModuleHost.cs, Plugin.cs; info / error.
 
 ## `Lake bounds`
 
-Meaning: 
+Meaning: a lake the game had left out of its place after the player jumped out of it, where it is not drawn, was put back (T-2649).
 Written by LakeBounds.cs; info / warning.
 
 - info `Lake bounds: <lake.name> put back, the game had left it <..> outside its own place, where it is not drawn.`
