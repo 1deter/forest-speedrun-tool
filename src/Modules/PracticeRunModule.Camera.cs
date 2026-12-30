@@ -242,7 +242,8 @@ namespace ForestOverlay.Modules
             if (!_camOn) return;
             _camOn = false;
             WatchCost.Left();
-            WorldPace.Release();   // first: what follows may wait in game time
+            PutBack("run's sounds", HushRun);   // before the game's sound is let go: held ones would sound on for a moment
+            WorldPace.Release();   // what follows may wait in game time
             bool loaded = !_replayCam.Active || ReplayEnemies.Restores != _camRestores;
             _worldFollows = false;
             _watchTake = false;

@@ -474,7 +474,7 @@ namespace ForestOverlay.Game
                 bool on = heard && (p.Fire != null ? p.Fire.activeInHierarchy : p.Go.activeInHierarchy) && LoopOurs(p.Loop);
                 if (on == (p.Sound != null)) continue;
                 if (on) { p.Sound = HeldSound.Start(p.Loop, p.Go.transform, _log); if (p.Sound == null) p.Loop = null; }
-                else { UnityEngine.Object.Destroy(p.Sound); p.Sound = null; }
+                else { p.Sound.SetActive(false); UnityEngine.Object.Destroy(p.Sound); p.Sound = null; }   // off at once: destroyed, it sounds to the frame's end
             }
         }
 
