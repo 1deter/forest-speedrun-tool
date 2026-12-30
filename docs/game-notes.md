@@ -3891,7 +3891,7 @@ push along the player's forward (`nudgeTree`).
 lists every `LOD_Trees` that is disabled with `CurrentView == null` as
 `CutDownTreeIds` (negative id = its `LOD_Base` destroyed); `OnDeserialized`
 only enables the manager, whose next `Update` **cuts** each listed tree
-(destroys the view, a `StumpPrefab` only for scale >= 1, fires
+(destroys `CurrentLodTransform`'s object, a `StumpPrefab` only for scale >= 1, fires
 `OnTreeCutDown`, disables `LOD_Trees`) and logs `Turning off N trees`
 (Unity's log only). Nothing ever stands a tree up, so an in-place LoadNow
 left every tree cut since the capture down; the list itself does come
@@ -3902,7 +3902,7 @@ look at whether `LOD_Trees` is on, at `CurrentView` or for a stump: it destroys
 `CurrentLodTransform`'s object only, so a half-cut model (`CurrentView` alone)
 goes on standing after a load in place, and it hangs one more stump under a tree
 felled already (1, 2, 3 after each). The stump's condition is the tree's
-`localScale.x`: a thin pine (0.45) has none after any load. Loose logs are **not** saved: a Full load had
+`localScale.x`: a thin pine (0.45) that stood whole had none after either load. Loose logs are **not** saved: a Full load had
 none of the ten lying at capture.
 
 **Regrowth** is the game's own (`ShelterTrigger.CheckRegrowTrees`, the
