@@ -353,6 +353,27 @@ the direct Rewired read stay 0. Real OS input (`scripts/sendinput.py`)
 reaches all of them. Look scale in that test: about 69 degrees of yaw per
 1000 SendInput counts at the save's sensitivity.
 
+**Mouse look: sensitivity to degrees (IL, 2026-12-30; not yet proved
+live).** `SimpleMouseRotator.GetInput`: `GetAxis("Mouse X")` x
+`Lerp(0.25, 3, PlayerPreferences.MouseSensitivityX)` and the same for Y
+with `MouseSensitivityY` (Y negated by `MouseInvert`); the
+`deltaTime / 0.0222` factor is for `Input.IsGamePad` only. `ClampAngles`
+adds input x `rotationSpeed` x `VirtualCursor.GamepadSensitivityMult` (1
+for a mouse) to `targetAngles`. So degrees per axis unit =
+(0.25 + 2.75 s) x `rotationSpeed`: no frame time, no FOV, no zoom factor.
+`MainRotator.rotationSpeed` is 5 (live, T-1063), written 0.55 / 0.6 / 0
+by a landing, a stuck axe, the chainsaw, an axe on a tree, the sled, and
+back to 5; `CamRotator.rotationSpeed` has not been read. `MouseSmoothing`
+only sets the `SmoothDamp` time, `Clamp(dampingTime x Lerp(0, 10, v) +
+dampingOverride, 0, 0.1)`: where a turn ends does not change. The
+settings are never clamped on load or save (`PlayerPrefs` keys
+`MouseSensitivity`, `MouseSensitivityY` which defaults to X's,
+`MouseSmoothing2`; defaults 0.5, 0.5, 0.1); `Lerp` clamps on read.
+`MouseLook.LookRotation` has no caller in Assembly-CSharp. Not known:
+axis units per mouse count (the 69 degrees per 1000 counts above was
+taken at an unrecorded sensitivity) and whether Windows' pointer speed
+or acceleration reach the axis. Mock: `docs/mocks/mouse-sensitivity.html`.
+
 `ReInput.mapping.Actions` lists **53 actions** (bridge, 2026-10-19,
 T-0344; in mapping order `MenuToggle` first, `Jump` index 5, `ItemSlot1`
 27); polling each by id on `Input.player` (`GetButton(int)` /
