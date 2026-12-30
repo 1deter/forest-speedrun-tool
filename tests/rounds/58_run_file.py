@@ -98,7 +98,7 @@ def first_start(r):
             r.stop("no screen was recorded for the HUD at %dx%d" % size)
     sizes = (m.BIG, m.WIDE, LARGE)
     for size in sizes:
-        at(size)
+        r.window(*size)     # no HUD piece is drawn at the title, so none records the screen there
         r.look("a first start at %dx%d, the title: the title line, one line on the key that opens the menu, nothing else of the overlay" % size, r.shot("first-%d-title" % size[0]))
     e2e.load_slot(r.context(), e2e.SLOT)
     r.g.run("tab close", "wait 8")   # notices go
