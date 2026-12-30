@@ -3900,6 +3900,16 @@ that for every disabled tree not on the restored list after a Quick load,
 destroying its chopped model or falling trunk (a postfix on `DoFallTree`
 remembers the trunk) first.
 
+**A building's list of points** (states read by tester-2, IL by its reading,
+2026-12-30, T-2648; the way it grows not proved live): the `*Architect` of a
+building keeps its corners in `_multiPointsPositions`. As the game saves it
+notes the length in `_multiPointsPositionsCount`; after a load it cuts the
+list back to that, but not where `_initialized` is already true. After a load
+in place the building still stands, so the list of `WallDefensiveGateArchitect`
+came out twice as long each time. The same kind of cut is in the coaster,
+dock, floor, foundation, raft, roof and stairs architects; whether they skip
+it the same way is not read. `Game/PointLists` cuts them all.
+
 **A tree with no model** (live and IL, tester-1, 2026-12-30, T-2647): a tree on
 at `currentLOD` 1 with `isSpawned` off and `CurrentLodTransform` null is not to
 be seen, and stays so: `SetLOD` writes the step whether or not the pool gave a

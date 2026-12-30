@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-362 prefixes from 1973 log calls.
+364 prefixes from 1979 log calls.
 
 ## `ActionRecorder`
 
@@ -2067,6 +2067,17 @@ Written by PlayerTeleport.cs; warning.
 
 - warning `PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.`
 
+## `Point lists`
+
+Meaning: buildings' lists (their corner points) that a load left too long and that were cut back, so a saved state doesn't grow with each load (T-2648). Once at the start: which kinds are looked after.
+Written by PointLists.cs; info / warning.
+
+- info `Point lists: <Pairs.Count> kind(s) of building looked after, by <..>.`
+- warning `Point lists: <failed> list(s) could not be cut <when>: <error>`
+- info `Point lists: <lists> list(s) cut <when>, <gone> extra entries gone (<sb><..>), <..> ms.`
+- warning `Point lists: off, saved states can grow with each Quick load, <..>: <e.Message>`
+- warning `Point lists: the game's members were not found; saved states can grow with each Quick load.`
+
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
@@ -3262,6 +3273,13 @@ Meaning: The watcher's own game kept at WATCH, before the replay's start loads (
 Written by SavestateModule.cs; info.
 
 - info `Savestate captured in memory, <name>: <r.Message>, snapshots <opts.PreMs> ms, <..>, held <..>.`
+
+## `Savestate growth`
+
+Meaning: a saved state is over 1.5 times the last one and 300 KB of text bigger (T-2648). Normal right after loading a much bigger save; again and again in one world it is a fault.
+Written by SavestateBridge.cs; warning.
+
+- warning `Savestate growth: this state is <..>, the last one was <..>. Right after a load of another save or spot that can be so; without one, something in the save is growing.`
 
 ## `Savestate restore`
 
