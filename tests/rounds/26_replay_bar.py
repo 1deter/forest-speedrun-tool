@@ -277,7 +277,8 @@ def speeds(r):
     """T-1216 (T-1210.md part 0, 3, 4 and the way out from the end): the world runs at the replay's speed."""
     x, g = lib(r), r.g
     long_run(r)
-    day = lambda: float(e2e.parse_value(g.run("get " + DAY)[0].lines[0]).split()[0])
+    clock = "get %s time" % TIME     # not the time of day: a replay writes that itself
+    game = lambda: float(e2e.parse_value(g.run(clock)[0].lines[0]).split()[0])
     mark = r.mark()
     x.watch(r, LONG)
     at = "set %s._clock.SpeedIndex" % mod(r)
@@ -288,7 +289,7 @@ def speeds(r):
         seek(r, 3)
         g.run("%s %d" % (at, i))
         pause(r, False)
-        b = g.run("wait 0.3", "get " + DAY, "wait 4", "get " + DAY, "get %s timeScale" % TIME)
+        b = g.run("wait 0.3", clock, "wait 4", clock, "get %s timeScale" % TIME)
         a, z = [float(e2e.parse_value(b[k].lines[0]).split()[0]) for k in (1, 3)]
         got[want], moved[want] = float(e2e.parse_value(b[4].lines[0])), z - a
         if want == 0.1:
@@ -296,7 +297,7 @@ def speeds(r):
             g.run("wait 1")
             r.shot("tenth-b")
     r.read("the replay at 1, 0.1, 0.25, 0.5 and 2 times its speed: the game's time runs at", "the same", list(got.values()), lambda v: all(abs(a - b) < 0.01 for a, b in zip(v, got)))
-    r.read("the same: how far the day moved in 4 s, against once its speed", "0.1, 0.25, 0.5, 2, a fifth more or less", [round(moved[w] / moved[1.0], 2) for w in (0.1, 0.25, 0.5, 2.0)] if moved[1.0] > 0 else None,
+    r.read("the same: how far the game's clock moved in 4 s, against once its speed", "0.1, 0.25, 0.5, 2, a fifth more or less", [round(moved[w] / moved[1.0], 2) for w in (0.1, 0.25, 0.5, 2.0)] if moved[1.0] > 0 else None,
            lambda v: all(0.8 * w <= x <= 1.2 * w for w, x in zip((0.1, 0.25, 0.5, 2.0), v)))
     r.look("a tenth of the speed, 1 s apart: leaves, birds and clouds hardly moved, nothing falls in jerks", "tenth-a", "tenth-b")
     said = [l for l in r.said(mark).splitlines() if "LoadWait" in l]
@@ -304,11 +305,11 @@ def speeds(r):
     seek(r, 99)
     r.until("the end of the replay's bar", lambda: x.get(r, "_clock.AtEnd") == "True", 20)
     g.run("wait 0.5")
-    a = day()
+    a = game()
     g.run("wait 3")
-    r.read("at its end: a replay on, the game's time, how far the day moved in 3 s", "True, 0, 0", [x.on(r), g.get(TIME, "timeScale"), round(day() - a, 4)], lambda v: v == [True, "0", 0])
+    r.read("at its end: a replay on, the game's speed, how far its clock moved in 3 s", "True, 0, 0", [x.on(r), g.get(TIME, "timeScale"), round(game() - a, 4)], lambda v: v == [True, "0", 0])
     x.leave(r)
-    r.read("left from its end: the game's time; metres walked", "1; above 0.3", [g.get(TIME, "timeScale"), x.free(r)], lambda v: v[0] == "1" and v[1] > 0.3)
+    r.read("left from its end: the game's speed; metres walked", "1; above 0.3", [g.get(TIME, "timeScale"), x.free(r)], lambda v: v[0] == "1" and v[1] > 0.3)
 
 
 def no_inputs(r):

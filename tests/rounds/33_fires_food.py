@@ -330,15 +330,25 @@ def effigy(r):
     r.shot("effigy-before")
     age = lambda: s.number(g.run("get %s enableEffigy.timer._startTime" % h)[0])
     now = lambda: s.number(g.run(NOW)[0])
-    clock, began, first = time.time(), age(), now()
+    began, first = age(), now()
     g.run(home(r))
     mark = s.show(r, "e2e-r33-bare")
-    g.run("wait 100", timeout=200)
+    until, start = time.time() + 110, now()
+    while time.time() < until:     # it plays: a paused replay stops the game's time, and nothing would grow older anyway
+        if lib(r).get(r, "_clock.Paused") == "True":
+            g.run("call %s._clock.TogglePause" % s.runner(r))
+        g.run("wait 0.3")
+    stop = now()
     s.over(r, mark)
     ended, last = age(), now()
-    outside = time.time() - clock - 100
+    if None in (began, first, start, stop, ended, last):
+        return r.read("the effigy's own timer and the game's time", "read each time", None, bool)
+    played = stop - start
+    if played < 60:
+        return r.stop("the game's time ran only %.0f s in 110 s of replay: too little to tell" % played)
+    outside = last - first - played
     print("the effigy's start and the game's time, before and after:", began, first, ended, last)
-    r.read("a replay of 100 s: how much older the lit effigy grew in it by its own timer, s", "%.0f at the most, what passed outside the 100 s" % outside, round((last - ended) - (first - began), 1) if None not in (began, first, ended, last) else None, lambda v: -1 <= v <= outside + 1)
+    r.read("%.0f s of the game's time in a replay that played: how much older the lit effigy grew by its own timer, s" % played, "%.0f at the most, what passed outside it" % outside, round((last - ended) - (first - began), 1), lambda v: -1 <= v <= outside + 1)
     lit_after = burns()
     r.read("the effigy's own flag that it is lit, its end still to come: before the replay, after it", "True, True both times", [lit_before, lit_after] if lit_before == ["True", "True"] else None, lambda v: v[0] == v[1])
     g.run(*b.look_at(*B))
@@ -346,7 +356,7 @@ def effigy(r):
     burnt = lambda: not b.of(r, "enableEffigy", *B) or g.get(h, "enableEffigy.lightBool") != "True"
     r.until("the effigy to burn out, 600 s of its own", burnt, 720)
     here = now()
-    r.read("the same effigy left alone: its own seconds until it burnt out, without the replay's 100", "600, 15 more or less", round(here - ended) if None not in (here, ended) else None, lambda v: 585 <= v <= 615)
+    r.read("the same effigy left alone: its own seconds until it burnt out, without the replay's", "600, 15 more or less", round(here - ended) if here is not None else None, lambda v: 585 <= v <= 615)
     g.run(*b.look_at(*B))
     r.look("the effigy burnt out: no flames, no light", r.shot("effigy-out"))
     return None
@@ -361,6 +371,6 @@ STEPS = [
     ("2r", "food on a drying rack", ["T-2296"], rack, False),
     ("2w", "WATCH of a run whose start has cooked meat", ["T-2296"], watched, False),
     ("2p", "a pot of stew", ["T-2296"], pot, False),
-    ("3", "an own lit effigy under a replay of 100 s, then left to burn out (12 min)", ["T-2151"], effigy, False),
+    ("3", "an own lit effigy under a replay of 110 s, then left to burn out (12 min)", ["T-2151"], effigy, False),
 ]
 LEFT = {"T-1630": "a raft broken with its fire: by hand", "T-1890": "what the reading costs beside ten lit fires: round 37's step 4", "T-2296": "the pot; cooked and burnt starts and the count of cooked meals (5), a rack's food that is done (9), a cooked piece on a fire that is out (12): by hand"}

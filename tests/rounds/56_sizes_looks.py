@@ -72,7 +72,7 @@ def lines(r):
             m.typed(r, opens[page]["open"])
             frame = m.take(r, "lines-%s-%d" % (page, size[0]))
             got[size, page] = {m.M.words(t[0].text): t[0].ink for t in reversed(list(frame.texts())) if m.M.words(t[0].text) in s.FIXED + s.SUBS.get(page, ())}, first_line(m, frame)
-            got[size, "k"] = float(r.g.get("static:ForestOverlay.Core.WinPx", "K") or 0)
+            got[size, "k"] = scale(r, size[1])
     k = got[TALL, "k"] / got[m.BIG, "k"] if got[m.BIG, "k"] else 0
     r.read("the menu's scale at 2560x1664 against 1080p", "above 1", round(k, 3) or None, lambda v: v > 1)
     if not k:
@@ -89,6 +89,12 @@ def lines(r):
                     off.append("%s at %.0f, %.0f and not %.0f, %.0f" % (w, b[0], b[1], a[0] * k, want))
         r.read("%s at 2560x1664: its fixed words that don't stand where 1080p has them, %.2f times as large" % (page, k), "none", off if one and two else None, lambda v: v == [])
         r.read("%s at 2560x1664: lines over the first row, at 1080p and here" % page, "as many", [line1, line2] if one and two else None, lambda v: v[0] == v[1])
+
+
+def scale(r, height):
+    said = r.g.run("call static:ForestOverlay.Data.MenuFrame Scale %d" % height)[0]
+    found = re.search(r"returned ([\d.]+)", "\n".join(said.lines))
+    return 0 if said.error or not found else float(found.group(1))
 
 
 def first_line(m, frame):
@@ -115,10 +121,11 @@ def notices(r):
     in_save(r)
     m, x = pages(r), r.shared("files")
     r.window(*m.BIG)
-    quiet = lambda: r.g.run("tab close", "wait 16")
+
+    def quiet():     # a long text stands up to 29 s
+        r.g.run("tab close")
+        r.until("a screen without notices", lambda: not x.notices(r), 45)
     quiet()
-    if x.notices(r):
-        return r.stop("a notice of the overlay's own is on the screen: %s" % x.notices(r))
     for tag, sent, what in (
             ("happened", [("Show", "Happened", "RUN ABORTED", "back at the title screen, kept as unfinished")], "white capitals, then grey, no edge"),
             ("not", [("Show", "NotDone", "RUN NOT STARTED", "pick a difficulty first")], "a red edge, white capitals, then grey"),
@@ -150,8 +157,7 @@ def notices(r):
         r.look("notice %s: %s" % (tag, what), "notice-" + tag)
         if tag != "three":
             quiet()
-    r.g.run("wait 16")
-    r.read("16 s later: the notices left", "none", x.notices(r) if words else None, lambda v: v == [])
+    quiet()
 
 
 def title_line(r):
@@ -205,7 +211,7 @@ def held_colours(r):
     r.g.run("tab close", "wait 1")
     for n, (colour, dark) in enumerate((("White", True), ("Yellow", True), ("Green", True), ("Red", True), ("Blue", True))):
         r.g.run("set %s %d" % (path(r, "inputs", "_colourCfg.Value"), n), "wait 0.3")
-        hold = threading.Thread(target=lambda: r.real("key", 0, W, 2.5))
+        hold = threading.Thread(target=lambda: r.real("key", 0, W, 8))
         hold.start()
         r.g.run("wait 1")
         tag = "held-" + colour.lower()
@@ -225,7 +231,7 @@ def ring(r):
     six, t, five = r.shared("06_timer"), r.shared("20_typed_line"), r.shared("46_switched_off")
     r.window(*pages(r).BIG)
     six.make(r)
-    r.set("mainwindow", "Host.Hotkeys.HoldSeconds.Value", 4)
+    r.set("mainwindow", "Host.Hotkeys.HoldSeconds.Value", 5)     # the longest it takes
     r.set("mainwindow", "Host.Hotkeys.HoldAfterSeconds.Value", 0)
     key = t.free_key(r, pressed=True)
     for name, colour, where in (("practice.goToSpot", (227, 195, 0), "yellow"), ("run.abort", (230, 64, 64), "red")):
@@ -234,9 +240,9 @@ def ring(r):
         six.place(r, six.FIVE)
         r.g.run("axis Vertical 1 0.8", "wait 1", "release all")
         r.shot("ring-none-" + where)
-        hold = threading.Thread(target=lambda: r.real("key", 0, t.SCAN[key], 2.5))
+        hold = threading.Thread(target=lambda: r.real("key", 0, t.SCAN[key], 4.2))
         hold.start()
-        r.g.run("wait 1.5")
+        r.g.run("wait 1")
         tag = "ring-" + where
         r.shot(tag)
         still = hold.is_alive()
@@ -284,6 +290,7 @@ def looks(r):
     r.g.run("setting edit.timer.look Panel", "setting edit.timer.backdrop 70", "wait 0.3", "setting edit.timer.look Compact", "setting edit.timer.backdrop 40", "wait 2.5")
     r.read("PANEL at 70 %, COMPACT at 40 %: each one's own", "0.7, 0.4", drops(), lambda v: v == [0.7, 0.4])
     first = get(r, "mainwindow", h.HUD + "._activeCfg.Value")
+    r.undo("call " + h.path(r, h.HUD + ".StopEditing"))
     r.g.run("call " + h.path(r, "BeginHudEdit"), "wait 0.8", "call " + h.path(r, h.HUD + ".NewProfile"), "call " + h.path(r, h.HUD + ".LeaveLevel"), "wait 1")
     other, there = get(r, "mainwindow", h.HUD + "._activeCfg.Value"), drops()
     r.g.run('call %s "%s"' % (h.path(r, h.HUD + ".SwitchTo"), first), "wait 1")
@@ -355,6 +362,12 @@ def loads(r):
     if two.is_open(r):
         return r.stop("a run is open")
     mark = r.mark()
+    again = "call " + path(r, "mainwindow", "Host._nextSlowReport.Clear")     # the log names a module's slow tick once in 10 s: a small one would hide a long one
+    r.g.run(again)
+
+    def loaded():
+        r.g.run(again)
+        return not two.loading(r) and e2e.in_game(r.g)
     for i in range(3):
         r.g.run("set static:TheForest.Utils.GameSetup Slot %d" % e2e.SLOT)
         said = "\n".join(r.g.run("call %s" % path(r, "deaths", "_loader.LoadSlotWithoutMenu"))[0].lines)
@@ -367,8 +380,8 @@ def loads(r):
             if not two.loading(r):
                 return r.stop("the picture is not of a load")
             r.look("a save loading with no run open: the game's loading screen and nothing of the overlay but its version", "load-alone")
-        r.until("the end of the load", lambda: not two.loading(r) and e2e.in_game(r.g), 120)
-        r.g.run("wait 11")
+        r.until("the end of the load", loaded, 120)
+        r.g.run(*["wait 0.5", again] * 10)
     said = r.said(mark)
     slow = re.findall(r"Slow tick: '(\w+)' took ([\d.]+) ms( - a garbage collection)?", said)
     print("slow ticks:", slow)
@@ -409,7 +422,7 @@ def menu_keys(r):
     return None
 
 
-LEFT = {"T-1053": "NEW LOOK beside a second notice: by hand", "T-0593": "4K only where the PC can show a window that large"}
+LEFT = {"T-0922": "the times of Practice > ONLINE and TOP TIMES: by hand", "T-1053": "NEW LOOK beside a second notice: by hand", "T-0593": "4K only where the PC can show a window that large"}
 
 STEPS = [
     ("1", "pages at 1440p and 2560x1664", ["T-0593"], sizes, False),

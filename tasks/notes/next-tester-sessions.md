@@ -79,8 +79,8 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 |---|---|
 | Sessions 1 to 5 above | 58 |
 | Session S: scripts that exist | 34 |
-| Rounds 42, 56, 58 and new steps of 26 and 33: written on 30 December, not played | 33 |
-| Sessions 6 to 12: a tester's hand | 112 |
+| Rounds 42, 56, 58 and new steps of 26 and 33: written on 30 December, not played | 31 |
+| Sessions 6 to 12: a tester's hand | 114 |
 | Only denis, a gamepad, a second player, a real account, a long run, the moderators | 15 |
 | Joins of releases, close with the rest | 16 |
 | Nothing for a tester to do | 6 |
@@ -120,7 +120,7 @@ A first play: a step that stops with a line about itself is the script's fault, 
 |---|---|---|
 | `42` | Updates against a stand-in for GitHub on the PC: every state beside its mock, a slow line, a cut line, a wrong file, the switch box | T-0760 T-0811 T-0864 T-0907 |
 | `58`, then `58 --alone` | the run file alone: GENERAL, DEATHS, KEYS, typed lines, a first start without a config at 1440p; alone: each control clicked, its value read back | T-0960 T-0748 T-0759 T-0781 T-0955 T-0957 T-2196 T-0739 T-1652 |
-| `56`, then `56 --alone` | other sizes (2560x1664, 1440p, 4K where the screen has it) and looks: notices, colours, times, timer looks; alone: held keys, the hold ring, the timer's key, typing in KEY REMAPS | T-0593 T-0880 T-0881 T-0900 T-0761 T-0815 T-1052 T-0922 T-0779 T-0839 T-1073 T-1053 T-0993 T-0905 T-0749 T-1050 T-1386 |
+| `56`, then `56 --alone` | other sizes (2560x1664, 1440p, 4K where the screen has it) and looks: notices, colours, times, timer looks; alone: held keys, the hold ring, the timer's key, typing in KEY REMAPS. T-0593 closes only if its 4K step (`1k`) was played | T-0593 T-0880 T-0881 T-0900 T-0761 T-0815 T-1052 T-0779 T-0839 T-1073 T-0993 T-0905 T-0749 T-1050 T-1386 |
 | `26 --only 4s 2n` | a replay at 0.1 to 2 times the speed and left from its end; a run saved without inputs. `2n` starts the game itself: close it first | T-0971 T-1216 |
 | `33 --only 3` | an effigy under a replay of 100 s, then left until it burns out, 12 min in all | T-2151 |
 
@@ -146,7 +146,7 @@ The round and step in the first column print the full words as BY HAND lines; a 
 | spots | two of its seven steps (bug-hunt-in-game.md, bcb11fab and fc712b53): a downloaded run spot whose start arrives later, from the local site; two spots around Megan's transformation | T-1384 |
 | a save in the endgame | a load left half way; a placed HUD value dropped with F2 | T-1422 |
 
-### Session 7: Practice, Views and the typed line, by the mouse (22)
+### Session 7: Practice, Views and the typed line, by the mouse (24)
 
 | Where | By hand | Closes |
 |---|---|---|
@@ -157,6 +157,8 @@ The round and step in the first column print the full words as BY HAND lines; a 
 | Settings > KEYS | a key of ZONE EDITOR, REPLAY, FLY and PAINT rebound and used | T-0776 |
 | the zone editor, the freecam | ESC ends it and no pause menu opens; the freecam by its key at the title, then the title's buttons clicked | T-0817 T-1293 |
 | the search menu | a setting picked with Enter, `/` again; ESC on a category's page and in the speedrun.com box; its paint stroke, other runners' names, once with the run file | T-1026 T-2190 T-2192 |
+| Practice > ONLINE, TOP TIMES | after `56`: a time reads the same in both, at 1 and 3 decimals | T-0922 |
+| the title | after `56`: NEW LOOK (a config of an older version) with a second notice beside it, both whole | T-1053 |
 | Practice > ONLINE | DELETE ONLINE of an own spot, its box used by the mouse | T-1101 |
 | Practice > ONLINE | the network off; SAVE HERE, Name, DOWNLOAD and DELETE by the mouse | T-2195 T-2197 |
 | Updates | opened from its notice; the switch with a real download | T-2198 |
