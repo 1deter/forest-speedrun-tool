@@ -10,7 +10,7 @@ Counted from the round scripts and the task file on 2026-12-28: 290 of the plan'
 
 ## The next session
 
-**Lines 1, 3 and 6 were played on 28 December (rounds-tester-2-2026-12-28b.md); left: 4, 5 and 7, and T-1234's finish (60 ms in one play of five).**
+**All of it is played (rounds-tester-2-2026-12-30.md); what is left of it is in that file's *Left*. Before that:** **Lines 1, 3 and 6 were played on 28 December (rounds-tester-2-2026-12-28b.md); left: 4, 5 and 7, and T-1234's finish (60 ms in one play of five).**
 
 Sessions 1 and 2 were played on 27 and 28 December but for this (rounds-tester-2-2026-12-28.md):
 

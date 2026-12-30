@@ -14,3 +14,13 @@ Dev build of 412d7091d (calls itself v0.24.526), game copy 2, slot 5 of saves fo
   - The four pairs of pictures: `lightingtimeofdayoverride night` clearly does what it says. For `terrainrender off`, `forcerain heavy` and `allowpostprocessing off` I can see no clear effect after 2 s; the place (he lay beside a log on bare ground by then) shows little of it. So "a DONE does what its name says" is not shown for these.
   - `10ka` FAIL and `10kc` not read, the script's: F8 sends a run from the Finish screen, and `bind f8 save` is refused with that reason. The step takes the first free key now. T-1443.md's words "`bind f8 save`" are out of date for the same reason.
   - `9j` FAIL: `heal` at the title said No command "heal". The line was opened in the same moment as the game's commands were read (the log: "Command line: opened.", then "156 commands offered"). Now a step of its own, `13t`, once they are read.
+- **22, `--alone --only 10k 13t`, then `--only 8 10 11 13 15`: all right** on this build, pictures looked at. `save` on F1, pressed: COMMAND NOT RUN, save runs from the command line only.
+- T-1443 stays open for one thing: whether a command that answers DONE does what its name says. `killlocalplayer` and `killmefast` were not played.
+
+## Left
+1. T-1234: 53 ms and 60 ms in two of the last plays; someone has to say whether that is a fault or the limit is too tight.
+2. T-1443: the DONE commands looked at one by one, on open ground (`terrainrender off`, `forcerain heavy` with more than 2 s, `allowpostprocessing off`).
+3. T-1424: an ear.
+4. Sessions 3 and 4 of next-tester-sessions.md.
+
+Nothing was sent to speedrun.com or the live site. The saved window size read 1920x1080 in the rounds that say it, as before.
