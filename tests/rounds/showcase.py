@@ -711,17 +711,17 @@ def breaking(r):
         b.must(r, "Fire", *fire)
         b.light(r, *fire)
         b.must(r, "TrapDeadfall", *trap, back=8)
-        b.must(r, "LogCabin", *cabin, back=12, reach=9)
+        b.must(r, "LeafShelter", *cabin, back=8)      # a log cabin can't be aimed: it stays a blueprint
         f = lib(r).first(r)
         return ["tp %.2f %.2f %.2f 270" % (f.X, f.Y + 0.2, f.Z), "wait 1"]
     out = film(r, "e2e-show-breaking",
                say("A burning fire, broken"), keys(*b.look_at(*fire)), mark("fire"), lambda r, out: b.smash(r, *fire), keys("wait 4"),
-               say("A deadfall trap, sprung"), keys(*b.look_at(*trap)), mark("trap"), lambda r, out: b.call(r, "trapTrigger", *trap, "SprungTrap", within=9), keys("wait 3"),
-               say("A log cabin, torn down"), keys(*b.look_at(*cabin, back=14)), mark("cabin"), lambda r, out: b.smash(r, *cabin, within=9), keys("wait 6"),
+               say("A deadfall trap, sprung"), keys(*b.look_at(*trap, back=4)), mark("trap"), lambda r, out: b.call(r, "trapTrigger", *trap, "SprungTrap", within=9), keys("wait 3"),
+               say("A leaf shelter, torn down"), keys(*b.look_at(*cabin, back=7), "wait 1"), mark("cabin"), lambda r, out: b.smash(r, *cabin, within=9), keys("wait 6"),
                state={"hands": True, "prepare": ready})
 
     def slow(r):
-        r.caption("Once more, slowly: every log is its own", 6)
+        r.caption("Once more, slowly: every piece is its own", 6)
         back_to(r, at(out, "cabin"))
         speed(r, QUARTER)
         r.rest(8)
