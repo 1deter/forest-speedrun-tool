@@ -1,38 +1,48 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks were open; 250 since session 1, which is done (`tasks/notes/pc-2026-12-30-tester-2-s1`, `-s1b`, `-s1c`; nothing failed). One tester a session, a fresh one each time. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks were open; 247 since session 1, round 58's second play and round 44's step 2, which are done (`tasks/notes/pc-2026-12-30-tester-2-s1`, `-s1b`, `-s1c`, `-s2`, `-s3`; nothing failed). One tester a session, a fresh one each time. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Session | What | Closes |
 |---|---|---|
-| next | `58 --alone`, `58 --only 3`, `44 --only 2`, `21 --alone --only 4k`: what round 58's first play left | 9 (counted under Session S and New scripts) |
-| 2 | By hand: fights and loads, rounds 35, 9, 10, 19 | 14 |
+| next | what round 58 left, all by script (*Before session 2*) | 6 (counted under Session S and New scripts) |
+| 2a | By hand: fights, round 35 | 9 |
+| 2b | By hand: loads and lines, rounds 9, 10, 19 | 5 |
 | 3 | Round 28: the runner's body, bag, menus | 10 (4 by the script, 6 by its hand lines) |
 | 4 | Rounds 27 and 29, and the lines for the ear | 10 (5 by the script, 5 by hand and ear) |
 | 5 | Four short scripts, all alone | 6 (T-2648 and T-2670 stand outside the plan's 531) |
 
-Sessions 2 to 5 are 38 of the 250. The rest is under *The other 212*. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
+Sessions 2 to 5 are 38 of the 247. The rest is under *The other 209*. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
 ## Before session 2: what round 58 left
 
-1. `58 --alone`: T-0748 T-0759 T-0781 T-0955 T-0957.
-2. `58 --only 3`, mended: T-0739 T-1652. The launcher starts the game in a size of its own, so there is one start, with a config that holds nothing but what keeps the round apart; at each size the HUD is told that this is a new install and records its screen anew. Its title and HUD pictures want a look (3a and 3c were not looked at).
-3. `44 --only 2`: T-0960, the practice file's GENERAL. Two columns are right with both files at 1920x1080 (T-0964, denis's word of 19 December, replaced the contract's one column), one column at 1024x768 and 4:3.
-4. `21 --alone --only 4k`: T-2196's last line, P for the replay's pause. `set feature` was seen on 24 December.
+In this order (first those that need `alone`): `58 --alone`, `44 --alone --only 4k`, `16 --alone --only 2k`, `21 --alone --only 4k`; then beside another tester `58 --only 1`, `4 --only 4 4p`. Once before the first: `python scripts/build-mcp.py` (the launch tool's mend).
+
+1. `58 --only 1`, `58 --alone`, `44 --alone --only 4k`, `16 --alone --only 2k`, `4 --only 4 4p`: T-0748 T-0759 T-0781 T-0955 T-0957. The script now clicks the rows of several controls too (On death's list, logs and item caps, PAINT's colour, keys and CLEAR, RUN LINES with MORE LINES, Edit HUD's timer and inputs; not OPEN, GET KEY and PASTE of GENERAL: they open the browser or read the clipboard), 44's `4k` the held reports' row, 16's `2k` a spot's EDIT page. None of these clicks was played before: a row "not found on the page" is the script's fault until a look says otherwise. Each task's part:
+   - T-0748: `58 --only 1` and `--alone` (1k, 4k), 44's `4k`.
+   - T-0759: `58 --only 1` and `--alone` (1k, 4k), `4 --only 4 4p` (a death with each answer).
+   - T-0781: `58 --alone` (4k). T-0955: 4k and 5k of it, 44's `4k`.
+   - T-0957: `58 --alone` (6k), 16's `2k`.
+2. `21 --alone --only 4k`: T-2196's last line, P for the replay's pause. `set feature` was seen on 24 December.
 
 T-0971 (round 26's `2n`) needs little more: a run with its inputs taken out was seen in session 1 with INPUTS grey, its reason and no tile (T-0820's evidence); the tester who plays `2n` closes it.
 
-## Session 2: a hand on fights and loads
+## Sessions 2a and 2b: a hand on fights and loads
 
-Their scripted steps were right when last played. Round 35's lines first; give the boss her own save.
+Their scripted steps were right when last played. 2a is round 35's lines, 2b the rest; a fresh tester each.
+
+Both are played with `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000` in the background (new, tested on a stand-in only): one start, round 35's locks, guard and clean-up, then pieces of python in the running game (`play-hands.py do < piece.py`). It pictures the slot list and loads nothing until `play-hands.py ok`: the list must say ANONYMOUS, the path alone is not enough. If the start stops because the game reads an account's saves, close Steam (never while the other tester's game runs) and start again. If the tool itself fails, note where and play the lines with the round's scripts and the bridge.
+
+- `step("35_fights", "1")` plays a round's own step and puts it back: `"09_put_back", "2"`, `"10_enemies_deaths", "4e"`, `"19_in_the_world", "6"` likewise. Play it first, its hand line after it. `step("09_put_back", "3")` starts the game anew: its answer is the question about the slot list again; `ok`, then `more`.
+- The boss, last in 2a: `call EndgameEntrance/LoadEndgame SceneLoadTrigger.SetCanLoad true`, the same with `.ForceLoad`, 8 s, `tp -398 -348 432 180` (she appears), `tp -398 -350 404 180` (the cutscene, 65 s). Seen that way in `pc-2026-12-22l-tester2`: the rooms are not drawn, she is; if the panels can't be judged for it, say so and leave T-1074 and T-1075 open.
 
 | Round, step | By hand | Closes |
 |---|---|---|
 | 35, 1 | the kinds that did not come when called (male, vags): each once in a fight, WATCH: the right parts, clean or bloody as in the run; no blood could be made out in the script's pictures | T-1150 T-1176 T-1342 T-1352 |
 | 35, 4 | a deer killed and skinned in a run: skinned at the same moment in the replay | T-1151 T-1191 |
 | 35, boss | the boss's fight, WATCH: she and the panels she breaks at their moments, whole again after ESC; at a freeze in which she turned her copy does not run ahead | T-1074 T-1075 T-1278 |
-| 9, 2 | a panel chopped until it breaks, another hit once, RESTART: both whole; a cannibal's limb and a zone's plant cut, Quick load: as captured | T-1090 T-1046 |
+| **2b:** 9, 2 | a panel chopped until it breaks, another hit once, RESTART: both whole; a cannibal's limb and a zone's plant cut, Quick load: as captured | T-1090 T-1046 |
 | 9, 3 | a glider crash that staggers, RESTART within 0.65 s: walks normally | T-1063 |
 | 10, 4e | a save made in the endgame, Reload save IN PLACE, a death on the surface | T-1408 |
 | 19, 6 | a timed run over stairs, down a rope, through water: its line at the feet, on the water where he swam | T-1149 |
@@ -61,7 +71,7 @@ T-2251 and T-2252 (round 35 step 6) failed or were not read four times by script
 
 T-1234's step 4 is not owed. It read 48 of 50 ms with the allocation tracker on: a later play a little over is no proof of a fault, compare "ours" first (39.5 there, 24.5 without the tracker).
 
-## The other 212
+## The other 209
 
 Sorted on 30 December. Every open task of the plan is in one session, once. A script goes first, so that the PC never waits for a list.
 
@@ -98,7 +108,6 @@ Their steps were right in parts on older builds, or one task needs two rounds' l
 | `46 --only 1 1d`, `47 --only 1`, `48 --only 1 2 3`, `6 --only 2` | switched-off features, one look for every frame, placed values, hint boxes | T-1253 T-0773 T-0757 T-0814 |
 | `48 --alone --only 3k`, `45 --only 5` | the item pickers' names | T-0863 |
 | `21 --alone --only 4k` | P bound to the replay's pause (T-2196.md 8); all else of it was seen, `set feature` on 24 December (`pc-2026-12-24-tester-1dd`) | T-2196 |
-| `44 --only 2` | two columns at 1920x1080 is right, with the run file too: T-0964 replaced the one column (docs/decisions.md, *The columns split by themselves*). The run file's page was seen on 30 December; the practice file's is shown here | T-0960 |
 | `17 --only 2` | an online spot renamed on the site takes the change by itself (its Refresh row is gone) | T-0984 |
 | `41 --only 3b` | the ghost tint's cubes, by eye | T-0735 |
 | `45 --only 6` | the QA tab, by eye; T-2193.md 9 has nothing to look at any more | T-2193 |
@@ -110,8 +119,7 @@ A first play: a step that stops with a line about itself is the script's fault, 
 
 | Commands | What it plays | Closes |
 |---|---|---|
-| `58 --only 3` | a first start without a config at three sizes; mended after its first play on 30 December | T-0739 T-1652 |
-| `58 --alone` | the controls of GENERAL, DEATHS, Settings, Views and Edit HUD each clicked, its value read back | T-0748 T-0759 T-0781 T-0955 T-0957 |
+| `58 --alone` | the controls of GENERAL, DEATHS, Settings, Views and Edit HUD each clicked, its value read back; with `58 --only 1`, `44 --alone --only 4k`, `16 --alone --only 2k`, `4 --only 4 4p` (*Before session 2*) | T-0748 T-0759 T-0781 T-0955 T-0957 |
 | `56`, then `56 --alone` | other sizes (2560x1664, 1440p, 4K where the screen has it) and looks: notices, colours, times, timer looks; alone: held keys, the hold ring, the timer's key, typing in KEY REMAPS. T-0593 closes only if its 4K step (`1k`) was played | T-0593 T-0880 T-0881 T-0900 T-0761 T-0815 T-1052 T-0779 T-0839 T-1073 T-0993 T-0905 T-0749 T-1050 T-1386 |
 | `26 --only 4s 2n` | a replay at 0.1 to 2 times the speed and left from its end; a run saved without inputs. `2n` starts the game itself: close it first | T-0971 T-1216 |
 | `33 --only 3` | an effigy under a replay of 110 s, then left until it burns out, 12 min in all | T-2151 |

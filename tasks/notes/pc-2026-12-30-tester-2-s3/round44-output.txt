@@ -1,0 +1,19 @@
+pass     2a   settings general at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2b   settings general at 1920x1080, then its mock: 6 of 21 shared texts in place, 8 only in the mock, 29 only on the page (settings-general-1920.txt); since the mock: the mock is the run file's: with the practice file OVERLAY FEATURES and KEY HINTS come too, in two columns (T-0960, T-0964); no Refresh lists row (T-0984); a band SPEEDRUN.COM (T-1010) | picture 2b-settings-general-1920, 2b-settings-general-1920-mock
+pass     2c   settings general at 1440x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2d   settings general at 1440x1080: even gaps, straight columns, nothing crowded | picture 2d-settings-general-1440
+pass     2e   settings general at 1440x1080, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2f   settings general at 1440x1080, scrolled 1: even gaps, straight columns, nothing crowded | picture 2f-settings-general-1440-2
+pass     2g   settings general at 1440x1080, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2h   settings general at 1440x1080, scrolled 2: even gaps, straight columns, nothing crowded | picture 2h-settings-general-1440-3
+pass     2i   settings general at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2j   settings general at 1024x768: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 2j-settings-general-1024
+pass     2k   settings general at 1024x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2l   settings general at 1024x768, scrolled 1: even gaps, straight columns, nothing crowded; 5 other small texts, see its .txt | picture 2l-settings-general-1024-2
+pass     2m   settings general at 1024x768, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2n   settings general at 1024x768, scrolled 2: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 2n-settings-general-1024-3
+pass     2o   GENERAL at 1920x1080: screens to its end (4:3 is one column by design, it scrolls) | want 1: nothing to scroll | read 1
+pass     2p   GENERAL, nothing ever sent: which of OPEN's and DELETE's rows stand there | want neither | read []
+pass     2q   GENERAL: a Refresh row | want none | read []
+look     2r   the rows from the top: runner, what is sent, features and key hints at the right | picture 2r-settings-general-1920
+pass     2s   Runs on: how far HOLD BACK RUNS stands under RUNS, in px | want the next row, 20 to 60, to 86 with the note of RUNS between | read 82.7
