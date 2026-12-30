@@ -15,7 +15,7 @@ The bridge's `press Esc` opens no own menu in a replay: `Inventory.TogglePauseMe
 
 ## Round 42, first play: 41 pass, 2 FAIL (the script's), 16 pictures looked at (`updates-beside-mocks.jpg`)
 
-Closed: T-0760 T-0811 T-0864 T-0907. New: I-1625, a notice touches PRACTICE at 1024x768 (`notice-1024.png`).
+Closed: T-0760 T-0811 T-0864 T-0907. New: I-1640, a notice touches PRACTICE at 1024x768 (`notice-1024.png`).
 
 Script faults of `42`:
 - 3a, 3e "a line through ...": the page's vertical rule lies behind the opaque switch box; the check must leave out what a later fill covers.

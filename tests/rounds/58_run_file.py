@@ -70,7 +70,9 @@ def typed_restart(r):
 
 def first_start(r):
     """T-0739, T-1652: a start with no config of the runner's and no HUD profile: only what keeps the round apart stays (the
-    round's site, no account, the bridge, no check for updates), so nothing of a live install is asked or brought back."""
+    round's site, no account, the bridge, no check for updates), so nothing of a live install is asked or brought back.
+    The launcher's Play! starts the game in a size of its own (docs/game-notes.md), so there is one such start; at the other
+    sizes the screen the HUD was made for is unset again (0, as in a new config) and the next frame sets it anew."""
     m, h = pages(r), edit(r)
     if not e2e.CFG.exists():
         return r.stop("there is no config file")
@@ -80,19 +82,26 @@ def first_start(r):
     def fresh():
         e2e.CFG.write_text(round_site.with_values("", keep), encoding="utf-8")
         e2e.remove(list((e2e.CONFIG / "hud").glob("*")))
+    if e2e.in_game(r.g):
+        e2e.to_title(r.context())
+    r.restart_game(fresh)
+    if r.g.get("static:ForestOverlay.Core.PracticePack", "InstallExisted") != "False":
+        return r.stop("the overlay takes this for an install that was there before")
+
+    def at(size):
+        r.window(*size)
+        ui = h.path(r, h.HUD + "._settings.Ui.")
+        r.g.run("set %sRefW 0" % ui, "set %sRefH 0" % ui, "wait 0.5")
+    sizes = (m.BIG, m.WIDE, LARGE)
+    for size in sizes:
+        at(size)
+        r.look("a first start at %dx%d, the title: the title line, one line on the key that opens the menu, nothing else of the overlay" % size, r.shot("first-%d-title" % size[0]))
+    e2e.load_slot(r.context(), e2e.SLOT)
+    r.g.run("tab close", "wait 8")   # notices go
     scale = {}
-    for size in (m.BIG, m.WIDE, LARGE):
-        if e2e.in_game(r.g):
-            e2e.to_title(r.context())
-        r.window(*size)   # the game starts in the size it was closed in
-        r.restart_game(fresh)
-        got = [r.g.get("static:UnityEngine.Screen", n) for n in ("width", "height")]
-        if got != [str(n) for n in size]:
-            return r.stop("the game came back at %s, not %dx%d: a first start at that size was not seen" % ("x".join(got), size[0], size[1]))
+    for size in sizes:
+        at(size)
         tag = "first-%d" % size[0]
-        r.look("a first start at %dx%d, the title: the title line, one line on the key that opens the menu, nothing else of the overlay" % size, r.shot(tag + "-title"))
-        e2e.load_slot(r.context(), e2e.SLOT)
-        r.g.run("tab close", "wait 8")   # notices go
         r.shot(tag)
         r.g.run("notice 5 round 58 measures", "wait 0.3")   # a text it can read: with none on screen no frame is written
         frame = m.take(r, tag + "-measured", 1)
@@ -105,8 +114,10 @@ def first_start(r):
             m.with_mock(r, "hud-default", tag, frame, "the HUD of a first start in play")
         else:
             r.look("the HUD of a first start in play at %dx%d: the title line alone" % size, tag)
-        scale[size] = float(h.get(r, h.HUD + "._settings.Ui.F") or 0)
-    r.read("the HUD's scale of a first start at 1920x1080, 1366x768, 2560x1440", "1, 0.71, 1.33", [round(v, 2) for v in scale.values()], lambda v: v == [1.0, 0.71, 1.33])
+        ui = h.HUD + "._settings.Ui."
+        scale[size] = [int(h.get(r, ui + "RefH") or 0), round(float(h.get(r, ui + "F") or 0), 2)]
+        r.g.run("wait 6")            # that notice goes
+    r.read("the height the HUD of a first start is made for, its scale, at 1920x1080, 1366x768, 2560x1440", "1080 each; 1, 0.71, 1.33", list(scale.values()), lambda v: v == [[1080, 1.0], [1080, 0.71], [1080, 1.33]])
 
 
 def of(r, *starts):
