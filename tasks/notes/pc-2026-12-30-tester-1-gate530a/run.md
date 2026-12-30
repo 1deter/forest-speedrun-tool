@@ -48,3 +48,30 @@ The game's own exit 0.4 s after the finish: `uploads/pending` held the run (163,
     Upload: 20261230_091742_000_e2e-t108-close.foseg sent packed, 159 KB as 12 KB.
     Upload: 20261230_091742_000_e2e-t108-close.foseg -> 1 new, 0 already on the site.
     Upload: 20261230_091742_000_e2e-t108-close.foseg: begun in frame 1, the longest step 12.8 ms (frame 1, before the send), 0 memory clean-up(s) in its steps.
+
+# Session 2 (no other game open)
+
+The rounds print "v0.24.529": the frozen join is not bumped yet, the files played are f88a84e95's.
+
+## Step 1, T-2670 step 1 (round 7 --alone --only 2): PASS, 8 of 8
+
+- `Finish frame: 29.9 ms (frame 75166: scripts 1.2, physics 23.8, drawing 5.1, waiting 0.0; ours 24.5: update 23.1, drawing 1.4 with the finish card 0.7)`; before it 288 frames, 3.5 ms each, the longest 9.3 ms.
+- Longest frame from the finish to 4 s after the send, no memory clean-up in it: 30 ms (want under 50).
+- `Upload: ... begun in frame 75461, the longest step 7.6 ms (frame 75461, read), 0 memory clean-up(s) in its steps.`
+- `Upload: ... sent packed, 2674 KB as 185 KB.` 144 hitches in the log and on the site.
+
+## Step 3's second half, round 55 --alone (step 8, a real ESC): PASS
+
+Real ESC while the start loads: the replay is off, he stands 0.0 m from where he was.
+
+## Not measured
+
+T-2257 steps 1 and 2 (the recorder's worst frame with the book open, a page turn, the first opening after a load), T-2801 step 7 (RESTART's cost on both builds), and a timed spot with real W and R. This session was past its context cap.
+
+## Step 2, round 96 --alone: PASS, 17 of 17, and the 4 pictures looked at
+
+No tree with no model after any load or replay; the fault came up in both loads and was mended (`2 destroyed model(s)`, `1 destroyed model(s)`). 1d, 1j, 1p, 1s: the same trees stand in the run, the replay and the world.
+
+## The PC put back
+
+Settings, plugins and updater equal to the files found (117, 4 and 1 files, none left over); v0.24.529's released files in; my Slot1 removed, the 48 save files as before; runner file: the live site only; window size read back as 2560x1664.
