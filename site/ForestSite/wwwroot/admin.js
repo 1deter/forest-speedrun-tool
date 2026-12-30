@@ -480,7 +480,7 @@ function lastCheck(line) {
 /// One category's form. It does not save itself: the page's unsaved-changes bar calls collect()
 /// (the category to PUT, or null with the reason under the form); onChange runs on every edit.
 /// `copy`: the other categories and what each allows, for Copy from.
-/// A row per setting, and only the rows that apply (T-2809): a new-game setting shows for a
+/// A row per setting, and only the rows that apply (T-2168): a new-game setting shows for a
 /// new-game start, a cap when its feature is forced on, a feature's row when it is not locked.
 /// A row whose setting holds a saved value always shows, and a hidden control still goes into Save.
 function categoryEditor(x, data, spots, onChange, copy) {
@@ -604,7 +604,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
         : el("div", { class: "cols" },
           el("div", null, el("div", { class: "sub" }, "Before"), el("strong", null, x.srcName), el("pre", null, x.srcRules)),
           el("div", null, el("div", { class: "sub" }, "Now"), el("strong", null, x.changed.name), el("pre", null, x.changed.rules))),
-      el("p", { class: "sub" }, "Accept takes the name and rules; the settings here stay as they are."),
+      el("p", { class: "sub" }, "Accept takes the name and rules; a setting changed here stays."),
       a.box);
   }
 

@@ -178,7 +178,7 @@ A "no" is a finding. The source is in brackets.
 54. A form that hides rows by rule or cuts its hints: can each hidden row still be found (the value
     that reveals it is written on the page), does a row never vanish while it is being typed in, and
     is every cut consequence ("empty: nothing counts") still said where it bites? A summary of a fold
-    is counted with every item on: it must stay one or two lines and not repeat the open list. [T-2809 review]
+    is counted with every item on: it must stay one or two lines and not repeat the open list. [T-2168 review]
 
 ### G. First run
 
@@ -421,4 +421,4 @@ and becomes the task's priority: 4 -> P1, 3 -> P2, 2 -> P3, 1 -> P4.
 - 2026-12-25 - T-2559 review (code only, no game: KEYS lone-row lift, replay world labels off the HUD, caps at 11 px): 2 faults recorded on the task (stale values-column box hides labels; a wheel notch that draws the same frame), 1 older fault filed (I-1525). Method: a piece that keeps off a drawn box needs that box's drawn-frame stamp (follow every writer of the rect, in modes and with the HUD hidden); a scroll rule is simulated by compiling the pure class in a scratch project and comparing each step's rows with the step before.
 - 2026-12-25 - T-2563 review (TIMES names at 4:3, no band alone at a page's foot, preview label off the figure; cloud, code only, screen part pending): no fault; 1 design choice parked (narrowed table gaps), notes on the task.
 - 2026-12-27 - T-2619 review (site admin Copy from / Moves the tool detects, board Not allowed; screenshots + code, admin's old look not judged, board at 375 not seen): 6 findings (three severity 2, three severity 1), none filed (returned to the caller).
-- 2026-12-30 - T-2809 review (site admin category form; code, built screenshots, and the real admin.js rendered in headless Chrome at 1366 and 375 with a faked API, no server or login): 9 findings (two severity 2 to 3 lead), none filed (returned to the caller); check 54 added.
+- 2026-12-30 - T-2168 review (site admin category form; code, built screenshots, and the real admin.js rendered in headless Chrome at 1366 and 375 with a faked API, no server or login): 9 findings (two severity 2 to 3 lead), none filed (returned to the caller); check 54 added.
