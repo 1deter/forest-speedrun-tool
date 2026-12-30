@@ -1,0 +1,3 @@
+for n in list(at)[13:]: rep(n)
+for n in ("e2-craft-rest","e6-other","e7-craft-again","e8-shut","e1-craft","c1-plan","c5-away","c2-plan"):
+    mod.cam(r,"set _clock.T %.3f"%((at[n]["t"]+at[n]["z"])/2),"wait 0.1"); pic("jump-"+n)

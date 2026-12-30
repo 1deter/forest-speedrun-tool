@@ -1,0 +1,5 @@
+K="static:ForestOverlay.Game.PickupKeeper"
+def tk(tag): show(tag,[ (q.error or " ".join(q.lines))[:160] for q in g.run("get %s TakenList.Count"%K,errors_ok=True)])
+globals().update(K=K,tk=tk)
+tk("now"); g.run("wait 3"); tk("3 s later")
+cap("e2e-h-after"); qs("e2e-h-after",5); tk("end")

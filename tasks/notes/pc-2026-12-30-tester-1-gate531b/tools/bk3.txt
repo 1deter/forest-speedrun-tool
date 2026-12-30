@@ -1,0 +1,9 @@
+l=mod.links(r); pl=plans(l,"1 0 Build_Fire"); show(pl)
+for i,(n,sp) in enumerate(pl[:3]): over(sp,"d%d-plan"%(i+1))
+l=mod.links(r); l=turn(l,"CraftingIndex","e1-craft"); g.run("wait 1.5"); snap("e2-craft-rest")
+W=mod.side(r).number(g.run("get static:UnityEngine.Screen width")[0]); H=W*9/16
+for n,(a,c) in (("e3-on-tab",(0.38,0.45)),("e4-on-mouse",(0.56,0.59)),("e5-on-mouse2",(0.64,0.32))): over((a*W,c*H),n)
+l=turn(l,"Build_Shelters","e6-other"); l=turn(l,"CraftingIndex","e7-craft-again")
+g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.5"); snap("e8-shut"); g.run("axis Vertical 1 1","wait 1"); snap("e9-way")
+g.run("release all","wait 0.3","tp %.2f %.2f %.2f 270"%(f.END,f.Y,f.Z),"wait 0.3"); r.until("finish",lambda:f.card(g),15); pic("live-card")
+g.run("call %s %s.CloseResults"%(mod.e2e.PLUGIN,g.mod("runresults")),"tab close"); json.dump(at,open("C:/ForestCopies/t112/at.json","w")); show("runs",len(x.files(r).runs(SID)),json.dumps(at))
