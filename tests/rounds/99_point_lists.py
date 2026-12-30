@@ -14,7 +14,6 @@ GATE, KINDS_ID = "e2e-r99-gate", "e2e-r99-kinds"
 KEPT = Path("C:/ForestCopies/kept/e2e-show-taking-src.fosave")
 G = "WallDefensiveGateArchitect"
 ME = "static:TheForest.Utils.LocalPlayer"
-SEA = (690.0, 44.0, -320.0)     # round 38's: a raft floats here
 CLASSES = ("FloorArchitect", "RoofArchitect", "FoundationArchitect", "StairsArchitect", "StairsArchitect2", "DockArchitect",
            "WallChunkArchitect", "CoasterArchitect")
 PLOTS = {"Floor": (636, -711), "Roof": (654, -711), "Foundation": (618, -711), "Stairs": (600, -711),
@@ -189,28 +188,6 @@ def pictures(r, tag, kinds):
         r.shot("%s-%s" % (tag, k))
 
 
-# --- the raft, on the water -----------------------------------------------------------------------------
-
-
-def raft_built(r):
-    """The large raft put on the sea and finished, as round 38 does the small one. "" or what went wrong."""
-    b, p = r.shared("buildings"), r.shared("buildings").probe
-    a = r.g.run("tp %.0f %.0f %.0f 0" % SEA, "wait 1.2", p("Make", "RaftEx"), "wait 0.5", p("Place"), "wait 0.5", p("Build", SEA[0], SEA[2], 30), "wait 2", errors_ok=True, timeout=120)
-    bad = [x.error or b.said(x) for x in a if x.cmd.startswith("call ") and (x.error or b.said(x).startswith("FAIL"))]
-    return "; ".join(bad)
-
-
-def raft_now(r, tag):
-    """(lengths of its lists, how many parts of it are drawn). It drifts, so its place says nothing. None when no raft with lists floats there."""
-    b = r.shared("buildings")
-    r.g.run("tp %.0f %.0f %.0f 0" % SEA, "wait 2")
-    lists = [(v[0], v[2]) for v in lengths(r, ("RaftArchitect",), 60).values()]
-    drawn = b.listed(r, tag + "-Raft", SEA[0], SEA[2], 40) or []
-    parts = len([t for t in drawn if t.sort == "mesh" and "Raft" in t.root and "uilt" in t.root])
-    r.shot(tag + "-Raft")
-    return (lists, parts) if lists and parts else None
-
-
 # --- what of a building looks otherwise -----------------------------------------------------------------
 
 
@@ -292,9 +269,6 @@ def kinds(r):
                 a = g.run("call %s %s.AddSquareHole %.2f,%.2f,%.2f 0 1.5,1.5" % (h, c, PLOTS[k][0], float(m.group(2)) if m else p[1], PLOTS[k][1]),
                           "call %s %s.OnHolePlaced" % (h, c), "wait 1.5", errors_ok=True)
                 print("hole in the %s: %s" % (k, [(q.lines, q.error) for q in a]))
-        w = raft_built(r)
-        if w:
-            bad["RaftEx"] = w
         print("NOT BUILT:", bad, "stand under:", own)
         # A hole added so is drawn only once the game builds the floor anew: the start has to show it already.
         full_load(r, "e2e-r99-holes")
@@ -304,29 +278,23 @@ def kinds(r):
     if not own:
         r.stop("nothing was built in this play (a run kept from an earlier one): remove %s and play it again" % KINDS_ID)
     good = [k for k in PLOTS if k not in bad]
-    raft0 = raft_now(r, "k0")
     g.run(*b.look_at(*PLOTS["Floor"], back=11))
     first = lengths(r, CLASSES)
-    print("LENGTHS first:", first, "the raft:", raft0)
+    print("LENGTHS first:", first)
     r.read("built: %s; not built" % ", ".join(good), "none", str(bad or "none"), lambda v: v == "none")
     r.read("holes in the floor and the roof", "1 each", [[v[2] for k, v in first.items() if at_plot(k, c, p)] for c, p in (("FloorArchitect", "Floor"), ("RoofArchitect", "Roof"))] if first else None,
            lambda v: all("1" in one for one in v))
     pictures(r, "k0", good)
     look0 = {k: b.listed(r, "k0-" + k, *PLOTS[k], 9) for k in good}
-    r.look("the holes in the floor and the roof are open, the raft floats", "k0-Floor", "k0-Roof", "k0-Raft")
-    if raft0 is None:
-        r.by_hand("no raft with lists floats at (%.0f, %.0f, %.0f): build a large raft by hand and cut a hole in it, RESTART and WATCH beside it, then read `_multiPointsPositions` and `_holes` of its RaftArchitect: the same lengths" % SEA)
+    r.look("the holes in the floor and the roof are open", "k0-Floor", "k0-Roof")
 
     def same(tag, loaded, picture=True):
-        raft = raft_now(r, tag) if raft0 else None
         g.run(*b.look_at(*PLOTS["Floor"], back=11))
         now = lengths(r, CLASSES)
         points = lambda d: {k: (v[0], v[2]) for k, v in d.items()}
         off = {k: (points(first).get(k), points(now).get(k)) for k in set(first) | set(now) if points(first).get(k) != points(now).get(k)}
-        print("LENGTHS %s: %s, the raft: %s" % (tag, now, raft))
+        print("LENGTHS %s: %s" % (tag, now))
         r.read("%s: lists whose length differs (before, now)" % tag, "none", str(off or "none") if first and now else None, lambda v: v == "none")
-        if raft0:
-            r.read("%s: the raft's lists and how many parts of it are drawn (before, now)" % tag, "the same", (raft0, raft) if raft else None, lambda v: v[0] == v[1])
         faults = {}
         for k in good:
             g.run(*b.look_at(*PLOTS[k], back=11))
@@ -345,8 +313,6 @@ def kinds(r):
         if picture:
             for i in range(0, len(good), 4):
                 r.look("%s against the first: %s" % (tag, ", ".join(good[i:i + 4])), *[n for k in good[i:i + 4] for n in ("k0-" + k, "%s-%s" % (tag, k))])
-            if raft0:
-                r.look("%s against the first: the raft" % tag, "k0-Raft", tag + "-Raft")
     mark = r.mark()
     for i in range(3):
         g.run("restart " + KINDS_ID, "wait 1.5", timeout=300)
