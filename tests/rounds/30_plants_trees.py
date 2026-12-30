@@ -197,7 +197,7 @@ def far_off(r):
     r.read("the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object (a mushroom's only)", "%d, 1 or more, %s" % (many, "1 or more" if out.get("caps") else "any"),
            [n[0], n[3], n[4]] if n else None, lambda v: v[0] >= many and v[1] >= 1 and (v[2] >= 1 or not out.get("caps")))
     if not out.get("caps"):
-        r.by_hand("no mushroom was found here: two mushrooms taken in a run, WATCH from 60 m or more: each stands until its take and is gone after (T-1210.md, T-1223)")
+        r.by_hand("no mushroom was taken here: two mushrooms taken in a run, WATCH from 60 m or more: each stands until its take and is gone after (T-1210.md, T-1223)")
     names = [k for i in out["taken"] for k in ("take-%d-stands" % i, "take-%d-gone" % i)]
     s.beside(r, out, names, "each thing stands until it is taken and is gone after, seen from a watcher 180 m off")
     r.g.run(*s.stand(r, out["at"][names[0]]["t"]))

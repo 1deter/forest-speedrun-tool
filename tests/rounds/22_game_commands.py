@@ -294,10 +294,12 @@ def quiet(r):
         for text in ("terrainpixelerror 200", "terrainpixelerror 5"):
             play(r, [text])
             v.append(fine())
-        r.read("`terrainpixelerror 200`, then `5`: the ground's own value before, after each", "another one, 200, 5", v, lambda v: v[0] != 200 and v[1:] == [200, 5])
+        r.read("`terrainpixelerror 200`, then `5`: the ground's own value before, after each", "another one, 200, 5", v, lambda v: v[0] == v[0] and v[0] != 200 and v[1:] == [200, 5])
         # It counts by the game's own list of trees; how many it said stand cut, before and after.
         def cut():
-            m = re.search(r"\d+", play(r, ["cutdowntrees count"])[0][2])
+            said = play(r, ["cutdowntrees count"])[0][2]
+            print("`cutdowntrees count` answered:", said)
+            m = re.search(r"\d+", said)
             return int(m.group(0)) if m else None
         v = [cut()]
         play(r, ["cutdowntrees 50"])
