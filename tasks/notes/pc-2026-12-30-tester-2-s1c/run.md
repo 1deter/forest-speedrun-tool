@@ -13,3 +13,13 @@ Dev build of 7c572ed39 (v0.24.530), test copy 2, slot 5, 1920x1080, Steam closed
 A white line from top to bottom in these pictures is the edge of the selected spot's own finish box (gone with `ForestOverlay_ZonePreview` off), no fault.
 The bridge's `press Esc` opens no own menu in a replay: `Inventory.TogglePauseMenu` does (T-2250.md).
 
+## Round 42, first play: 41 pass, 2 FAIL (the script's), 16 pictures looked at (`updates-beside-mocks.jpg`)
+
+Closed: T-0760 T-0811 T-0864 T-0907. New: I-1625, a notice touches PRACTICE at 1024x768 (`notice-1024.png`).
+
+Script faults of `42`:
+- 3a, 3e "a line through ...": the page's vertical rule lies behind the opaque switch box; the check must leave out what a later fill covers.
+- The stand-in's notes begin with `## v0.99.1`, which a real release's never do (build.yml cuts it): so the page ends in a stray line "v0.99.1".
+
+Seen, no fault: the actions are white (ux.md 49), the mocks' yellow. The switch box shades the page but not the title and the tabs, the mock shades all: not judged.
+
