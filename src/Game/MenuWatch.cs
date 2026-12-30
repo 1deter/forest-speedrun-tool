@@ -73,6 +73,7 @@ namespace ForestOverlay.Game
         private static Renderer[] _parts = new Renderer[0];
         private static bool[] _drawn = new bool[0];
         private static TextMesh[] _words = new TextMesh[0];
+        private static int[] _wordPart = new int[0];   // the renderer that draws each
         private static string[] _wordsWere = new string[0];
         private static string _bitsWere;
         private static readonly BookWatch Moves = new BookWatch();
@@ -345,19 +346,22 @@ namespace ForestOverlay.Game
                 _drawn = new bool[_parts.Length];
                 _words = book.GetComponentsInChildren<TextMesh>(true);
                 _wordsWere = new string[_words.Length];
+                Dictionary<GameObject, int> at = new Dictionary<GameObject, int>(_parts.Length);
+                for (int i = 0; i < _parts.Length; i++) at[_parts[i].gameObject] = i;
+                _wordPart = new int[_words.Length];
+                for (int i = 0; i < _words.Length; i++) { int part; _wordPart[i] = at.TryGetValue(_words[i].gameObject, out part) ? part : -1; }
                 _bitsWere = null;
                 Moves.Look(book, _parts, _link);
             }
-            for (int i = 0; i < _parts.Length; i++) _drawn[i] = _parts[i] != null && _parts[i].enabled && _parts[i].gameObject.activeInHierarchy;
-            string bits = MenuTrack.Bits(_drawn, _drawn.Length);
-            if (bits != _bitsWere)
+            bool other = Moves.Shown(_drawn) || _bitsWere == null;
+            if (other)
             {
+                _bitsWere = MenuTrack.Bits(_drawn, _drawn.Length);
                 _nextWords = 0f;   // another page: its numbers with it
                 Moves.Drawn(_drawn);
             }
-            _bitsWere = bits;
-            set.Set(t, MenuTrack.Book, bits);
-            Moves.Read(set, t);
+            set.Set(t, MenuTrack.Book, _bitsWere);
+            if (other || !_reading) Moves.Read(set, t);   // else in the next frame: not both in one
             _reading = true;
             Camera eyes = Camera.main;
             if (eyes != null)
@@ -377,7 +381,7 @@ namespace ForestOverlay.Game
             _nextWords = t + WordsEvery;
             for (int i = 0; i < _words.Length; i++)
             {
-                if (_words[i] == null || !_words[i].gameObject.activeInHierarchy) continue;
+                if (_wordPart[i] < 0 || !_drawn[_wordPart[i]] || _words[i] == null) continue;   // one not drawn is read as it comes on
                 string text = _words[i].text ?? "";
                 if (text == _wordsWere[i]) continue;
                 _wordsWere[i] = text;

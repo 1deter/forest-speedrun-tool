@@ -24,6 +24,8 @@ namespace ForestOverlay.Game
         private const float Step = 1f / 30f;
 
         private Transform[] _all = new Transform[0];
+        private GameObject[] _go = new GameObject[0];
+        private bool[] _active = new bool[0];    // on, with all it hangs on
         private int[] _up = new int[0];          // the number of the one it hangs on
         private int[] _of = new int[0];          // the number of each renderer's object
         private Renderer[] _parts = new Renderer[0];
@@ -50,6 +52,9 @@ namespace ForestOverlay.Game
             _all = book.GetComponentsInChildren<Transform>(true);
             Dictionary<Transform, int> at = new Dictionary<Transform, int>(_all.Length);
             for (int i = 0; i < _all.Length; i++) at[_all[i]] = i;
+            _go = new GameObject[_all.Length];
+            for (int i = 0; i < _all.Length; i++) _go[i] = _all[i].gameObject;
+            _active = new bool[_all.Length];
             _up = new int[_all.Length];
             _link = new bool[_all.Length];
             _listed = new bool[_all.Length];
@@ -65,6 +70,23 @@ namespace ForestOverlay.Game
                     for (int n = _up[at[links[i].transform]]; n > 0 && !_link[n]; n = _up[n]) _link[n] = true;   // the tab may be what it hangs on
             }
             _set = null;
+        }
+
+        /// Which parts are drawn now, of an open book; true = others than `drawn` said.
+        /// Only what hangs on an open page is asked: the closed ones, nearly all of the book, cost no call into the game.
+        public bool Shown(bool[] drawn)
+        {
+            if (_active.Length > 0) _active[0] = true;
+            for (int i = 1; i < _all.Length; i++) _active[i] = _active[_up[i]] && _go[i] != null && _go[i].activeSelf;   // one comes after what it hangs on
+            bool other = false;
+            for (int i = 0; i < drawn.Length; i++)
+            {
+                bool now = _active[_of[i]] && _parts[i] != null && _parts[i].enabled;
+                if (now == drawn[i]) continue;
+                drawn[i] = now;
+                other = true;
+            }
+            return other;
         }
 
         /// Other parts are drawn.
