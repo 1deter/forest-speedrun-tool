@@ -389,6 +389,15 @@ class Dry(unittest.TestCase):
         self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
         self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
 
+    def test_trees_with_no_model(self):
+        """Round 96: a tree that stands unseen is told, a felled one, a far one or one the game keeps empty is not."""
+        m = P.find_round(96)
+        shown, unseen = ["True", "False", "1", "#-98314 'MappleBig_Mid(Clone)003'"], ["True", "False", "1", "null"]
+        self.assertEqual(m.bare({"a": shown, "b": unseen, "c": ["False", "False", "-1", "null"], "d": ["True", "False", "3", "null"], "e": ["True", "True", "1", "null"]}), ["b"])
+        self.assertEqual(m.bare({"a": ["True", "False", "0", "null (destroyed)"]}), ["a"])
+        self.assertIsNone(m.bare({}))
+        self.assertIsNone(m.bare({"a": ["True", None, "1", "null"]}))
+
     def test_dead_birds_once(self):
         """Round 97: a bird the things' recorder kept as well is no pass, nor is a stick it did not take."""
         m = P.find_round(97)
