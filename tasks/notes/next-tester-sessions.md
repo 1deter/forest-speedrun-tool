@@ -1,45 +1,49 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-28: 290 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-28: 281 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
-| Next | Round 7 without 4 and 5; the search's list; round 22 last | 9 | 5, and T-1443 |
+| Being played (28 December) | The suite's rest, two sentences at the title, round 22 last | 4 | T-1443 |
+| 1 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
+| 2 | Round 7's finish again, when the timer thread asks for it | 1 | - |
 | 3 | By hand and by ear: replays | - | 20, and 3 by ear (T-1196 T-1296 T-2292) |
-| 4 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
 
-## The next session
+## Being played by tester-2 on 28 December
 
-Sessions 1 and 2 were played on 27 and 28 December but for this (rounds-tester-2-2026-12-28.md):
-
-1. `7 --alone --only 1 2 2b 3 3b`, in one go, about 15 minutes, on a build with this commit. T-1234 T-1292 T-1232 T-1231. By eye on the local site: T-1230.
-2. Played on 28 December on v0.24.525's code, all right (pc-2026-12-28-tester-1-gate525).
-3. `45 --alone --only 2k` with the list's bar dragged and its track clicked by the mouse: T-1006.
-4. `52 --only 1 1p 5`: T-0471 T-1416.
-5. `47 --only i`, `47 --alone --only 3p`, `48 --only t`: T-1404, and T-1401 with the lines seen on 28 December.
-6. With the mouse: `50`'s `3d` (T-0517), `17`'s `1bj` and `3j` (T-0833 T-0728).
-7. Last: the registry copy, then `22 --alone`: T-1443 stays open for `bind f8 save` and the run file, which its line names; do both there.
+`52 --only 1 1p 5` (T-0471 T-1416); `47 --only i`, `47 --alone --only 3p`, `48 --only t` (T-1404 T-1401); last `22 --alone` (T-1443). What its notes leave open comes before session 1.
 
 Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
 
 T-1404 and T-1401 stay open for one sentence each. At the title the game's item list and key names were there in every start so far, so it never showed. By the code it can still come: with the page opened before the game has made its lists. Rounds 47 and 48 now take the list and the names away at the title for that line and give them back. `47 --only i`, `48 --only t`, a few minutes, on a Dev build with T-2201's change to the bridge (`@` for a plain object): all right closes both (T-1404's CANCEL in a game is in `47 --alone --only 3p`).
 
-### Round 7's eight tasks after three plays
+## Session 1: replays never played by script
+
+Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictures to look at.
+
+1. `28`, then `28 --alone`. T-1193 T-1225 T-1523 T-2290. With its hand lines: T-1219 T-1224 T-1282 T-1291 T-1671 T-2253.
+2. `27`. T-0979 T-0982 T-1221. With its hand line (the bridge spot, the lighter): T-1080 T-1184.
+3. `29`. T-1192 T-1366.
+
+## Session 2: round 7's finish
+
+`7 --alone --only 1 2`, about 9 minutes, on a build with what the timer thread changed; not before it says so. T-1234: the longest frame after the finish under 50 ms, with the send at most 15 ms more. It was 46, 55, 45, 44 and 60 ms in five plays; the overlay's own steps add up to 13 ms by the log, and what the rest is, is not known. The limit stays.
+
+New in step 2, not played yet: the script freezes the run three times for 200 ms (`System.Threading.Thread.Sleep`) and asks for at least those three among the run's frames, and for a row on the site for each frame of 100 ms and more. Asking for one long frame proved too little: a clean-up of the memory (0.1 s, one in one to three minutes) can bring that by chance, and the pictures' freezes are not sure either (three of six reached 100 ms). No clean-up or picture seen in this round so far lasted 200 ms (the longest 138).
+
+Of round 7's tasks these are left besides:
 
 | Task | What it still needs |
 |---|---|
-| T-1234 | One more play of 1 and 2: the finish under 50 ms, with the send at most 15 ms more. |
-| T-1292, T-1232 | Seen in the whole play of 28 December but for one line, the warnings of two dead birds, which is I-1615 and a fault of its own. T-2641 (v0.24.527) mends it: play on a build with it, the warning is judged again. |
-| T-1231 | 2b and 3 of the next play, new in them: the run of 12 s pinned, watched and cleared after a new start, two text runs from before runs were packed. |
-| T-1230 | The same play, then a look at the run's page on the local site: its path and splits. |
 | T-1424 | An ear: WATCH of the long run sounds as the run did. |
 | T-0953 | A run by hand with a cave entry and a death restart, its summary beside the log's Load timing lines; no script does it. |
 | T-1710 | The run file alone (T-1710.md list 1, E and F) and the log inside a problem report's zip; no script does it. |
 
-What was wrong in the script, mended on 28 December and not played since:
+T-1237 and T-1238 are confirmed since 28 December (steps 1, 2b, 3 and 4 on 0a36a9b65), so step 4 is not owed.
+
+How the script measures a finish:
 - A clean-up of the memory after the finish. The game cleans up once in one to three minutes, for 0.1 s, whenever what the run asks for (76 MB in the three minutes with the tracker on) has filled the heap; saving asked for 411 KB of it (27 December; the send and the finish card were not summed). In a window of some seconds it is mostly chance, and it stood in the way of the question. The script now cleans up a second before the finish. The limits stay 50 and 15 ms; a clean-up that still comes then was asked for by the finish and fails the line. A finish that asks for much memory without filling the heap is not caught by that: step 4's `Finish memory` lines say how much, and no limit judges it.
 - He was put into the end by the bridge, so the frame of that jump was in the finish's number. He walks in now; when he can't, the output says so.
-- `FREEZE` was 150 ms, too high: the pictures freeze a run for 131 to 136 ms, so no frame was looked up on the site. It is 100 now, which asks for more rows than before, not fewer.
 - The bombs: he was being hit. He is put 30 m off for each try. The game's own call ends in the same throw as the key, and the recording hears that throw, so such a bomb counts for what a bomb does afterwards (the run, its replay, its file), not for a line about the key itself; the line says which it was (the coordinator, 28 December). No line of rounds 7 and 29 is about the key.
 
 ## Session 3: a hand and an ear
@@ -64,15 +68,7 @@ Rounds 24, 25 and 26 were played on 25 December, their read lines and pictures r
 
 By ear, sound on, in the same session: 27 step 4's line (T-1296), 29 step 3's (T-1196), 34 step 1's crackle (T-2292), 31 step 1's "nothing is heard that was not in the run" (part of T-1226). T-1187 wants 27's lighter, bomb and cave lines as well.
 
-## Session 4: replays never played by script
-
-Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictures to look at.
-
-1. `28`, then `28 --alone`. T-1193 T-1225 T-1523 T-2290. With its hand lines: T-1219 T-1224 T-1282 T-1291 T-1671 T-2253.
-2. `27`. T-0979 T-0982 T-1221. With its hand line (the bridge spot, the lighter): T-1080 T-1184.
-3. `29`. T-1192 T-1366.
-
-## Not in these four, and closing much
+## Not in these, and closing much
 
 - Round 51 (the website) was played on 27 December on a local copy, 14 of its 17 tasks closed, T-0096 dropped as replaced by the redesign (ad2a21103; the coordinator's call, not denis's word). Left: T-1353 (COMPARE with two real YouTube videos, also in a hidden tab: after a pause the picture is the frame the number says), T-0037 (the same page, for denis's eyes).
 - Rounds 42 and 43 (12 tasks) have no script.

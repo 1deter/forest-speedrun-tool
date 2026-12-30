@@ -20,6 +20,7 @@ TRACKER = "static:ForestOverlay.Game.AllocationTracker"
 HITCH = 50          # ms: a frame a player sees (docs/log-lines.md, the Perf line's own limit)
 MORE = 15           # ms the send may add to the longest frame after a finish: what two equal finishes differ by
 FREEZE = 100        # ms: a picture taken in the run freezes it for 130 and more at 1920x1080; it has a row on the site while the run's usual frame is under 40 ms (2.5 times the median)
+STOP, STOPS = 200, (56, 116, 162)     # ms, seconds of the run: freezes of the script's own. A clean-up of the memory (0.1 s, one in one to three minutes) or a picture (138 ms at the most) never lasted that long in this round
 MOMENTS = ("fight-1", "bomb-1", "bag", "fight-2", "bomb-2", "fight-3")
 
 
@@ -116,6 +117,8 @@ def long_run(r, sid, sent=False):
     acts = [(1.5, begin, None), (8, on, "fight-1"), (20, throw("bomb 1"), "bomb-1"), (34, on, None), (46, bag.bag_open, "bag"), (52, bag.bag_shut, None)]
     acts += [(t, on, None) for t in range(60, 95, 8)] + [(96, on, "fight-2"), (108, throw("bomb 2"), "bomb-2")]
     acts += [(t, on, None) for t in range(120, 165, 8)] + [(166, on, "fight-3"), (176, on, None)]
+    if sent:   # what the site is asked for must not hang on chance: three freezes whose length is known
+        acts = sorted(acts + [(t, ("call static:System.Threading.Thread Sleep %d" % STOP,), None) for t in STOPS], key=lambda a: a[0])
     # The enemies come in the wait for the first move: one that comes in the run asks for 5 to 18 MB at once (docs/bridge.md).
     out = s.film(r, sid, acts, state={"hands": True}, armed=fights.called, walk=end)
     got["files"] = [p.name for p in x.runs(sid)]
@@ -224,9 +227,9 @@ def sent(r):
     kept, long_ones = rows(r), got["in_run"]
     print("hitches: the log's summary %s, the site's rows %s, frames of the run over %d ms %s" % (m, kept, FREEZE, long_ones))
     r.read("hitches of the run: in the log's summary, on the site", "the same number", [int(m[-1]), len(kept)] if m and kept is not None else None, lambda v: v[0] == v[1])
-    r.read("frames of %d ms and more in the run (the pictures' freezes): how many, how many of them have no row on the site" % FREEZE, "%d or more, 0" % len(MOMENTS),
-           [len(long_ones), unmatched(long_ones, kept)] if kept is not None and long_ones is not None else None,
-           lambda v: v[0] >= len(MOMENTS) and v[1] == 0)
+    r.read("frames of the run: %d ms and more (the script froze it %d times that long); %d ms and more with no row on the site" % (STOP, len(STOPS), FREEZE), "%d or more, 0" % len(STOPS),
+           [len([ms for ms in long_ones if ms >= STOP]), unmatched(long_ones, kept)] if kept is not None and long_ones is not None else None,
+           lambda v: v[0] >= len(STOPS) and v[1] == 0)
 
 
 # --- WATCH after a new start -----------------------------------------------------------------------------
@@ -293,7 +296,8 @@ def old(r, runner):
     """T-1231: runs written before runs were packed load, play and are packed as well. They get this runner's own line, or
     they would count as somebody else's."""
     x = files(r)
-    e2e.segments(r.context(), (OLD_RUNS / "zz-t153.txt").read_text(encoding="utf-8-sig"))
+    spot = (OLD_RUNS / "zz-t153.txt").read_text(encoding="utf-8-sig")
+    e2e.segments(r.context(), re.sub(r"(?m)^(name\s*= ).*$", lambda m: m.group(1) + OLD, spot, count=1))   # the typed `watch` finds a spot by its name, not its id
     x.runs_folder(OLD).mkdir(parents=True, exist_ok=True)
     had = sorted((OLD_RUNS / OLD).glob("*.run"))
     for p in had:
@@ -301,6 +305,7 @@ def old(r, runner):
         (x.runs_folder(OLD) / p.name).write_bytes(re.sub(r"(?m)^runner\|[^\r\n]*", lambda m: runner, text, count=1).encode("utf-8"))
     r.read("two text runs of 22 December: attempts loaded, files read in, ms", "2, under 1000", listed(r, OLD), lambda c: len(had) == 2 and c[0] == 2 and c[1] < 1000)
     seen(r, OLD, "the better of the two old runs")
+    r.g.run("axis Vertical 1 0.4", "wait 1")   # out of the wait for the first move: a pause inside it packs nothing (I-1620)
     paused(r, OLD, "the two old runs", 2)
 
 
