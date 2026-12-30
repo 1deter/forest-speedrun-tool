@@ -1,0 +1,24 @@
+views before EndCrash Pause
+teammate's second Esc: World
+--- host log
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 1:40.059.
+    [Info   :ForestOverlay] Game event: end-button-crash (crash) frame 147235
+    [Info   :ForestOverlay] Game event: end-button (crash) frame 147235
+    [Info   :ForestOverlay] Run 'newgame-coop-try': ended at 01:40.059, the clock was at 01:41.063.
+    [Info   :ForestOverlay] Run mode: a-1f397eb8ccfd49c9 ended (finished) after 124 step(s), offline; last code SSAG7J.
+    [Info   :ForestOverlay] Run mode: attempt 1 ended - finished 'Co-op try' in 100.06 s; NOT VALID: A game cheat is on: GodMode; The test bridge is on.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 01:40.059 (best) - 0 split time(s) saved, runner '<name>' (r-<id>); load-removed 01:40.059 (no loads).
+    [Info   :ForestOverlay] Game event: endgame-cutscene frame 147237
+    [Info   :ForestOverlay] Game event: end-crash frame 147237
+    [Info   :ForestOverlay] Game event: game-end frame 147237
+--- join log
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 1:32.273.
+    [Info   :ForestOverlay] Game event: end-button-crash (crash) frame 139778
+    [Info   :ForestOverlay] Game event: end-button (crash) frame 139778
+    [Info   :ForestOverlay] Run 'newgame-coop-try': ended at 01:32.273, the clock was at 01:33.276.
+    [Info   :ForestOverlay] Run mode: a-da7caf1740d7372e ended (finished) after 254 step(s), offline; last code AGRFKS.
+    [Info   :ForestOverlay] Run mode: attempt 1 ended - finished 'Co-op try' in 92.27 s; NOT VALID: A game cheat is on: GodMode; The test bridge is on.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 01:32.273 (best) - 0 split time(s) saved, runner '<name>' (r-<id>); load-removed 01:32.273 (no loads).
+    [Info   :ForestOverlay] Game event: endgame-cutscene frame 139780
+    [Info   :ForestOverlay] Game event: end-crash frame 139780
+    [Info   :ForestOverlay] Game event: game-end frame 139780

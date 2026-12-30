@@ -1,0 +1,23 @@
+== teammate with the category picked, F7 [(['OverlayPlugin._host._modules[runmode]._pickedCfg.Value: "" -> "coop-try"'], None), (['StartNewGame(String how, String useDifficulty, String useSpawn) returned "refused: The host starts the next run."'], None)]
+--- join
+    [Info   :ForestOverlay] Run mode: new game start (F7) refused - a co-op run another player hosts.
+== host F7 (['StartNewGame(String how, String useDifficulty, String useSpawn) returned null'], None)
+--- host
+    [Info   :ForestOverlay] Run mode: attempt 2 ended - reset - F7 on a new-game start; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': aborted - reset.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': unfinished after 00:31.854 (reset, 0 split(s) reached) - kept for PB chance and playtime.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': not armed after reload - an official run's clock has run; a new game starts the next run.
+    [Info   :ForestOverlay] Run mode: new game start (F7) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Error  : Unity Log] Coroutine couldn't be started because the the game object 'Panel - Main' is inactive!
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+    [Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'Panel - Main' is inactive!
+                host              join              
+scene           ForestMain_v08    ForestMain_v08    
+player          in the world      in the world      
+bolt running    True              True              
+server          True              False             
+client          False             True              
+in a lobby      True              True              
+other players   1                 1                 
+time scale      1                 1                 
+{'scene': 'ForestMain_v08', 'player': 'in the world', 'bolt running': 'True', 'server': 'True', 'client': 'False', 'in a lobby': 'True', 'other players': '1', 'time scale': '1'}

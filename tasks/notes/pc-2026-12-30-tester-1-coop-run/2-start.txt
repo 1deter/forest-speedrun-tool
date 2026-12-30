@@ -1,0 +1,22 @@
+host: the game starts
+                host              join              
+scene           ForestMain_v08    ForestMain_v08    
+player          in the world      in the world      
+bolt running    True              True              
+server          True              False             
+client          False             True              
+in a lobby      True              True              
+other players   1                 1                 
+time scale      1                 1                 
+--- host
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Run mode: category picked - Co-op try v1 (coop-try).
+[Info   :ForestOverlay] Run mode: new game start (bridge) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - the game's own HOST GAME screen.
+[Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.
+[Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+[Info   :ForestOverlay] Co-op run: the world loads, teammates' tools know the run.
+--- join
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.

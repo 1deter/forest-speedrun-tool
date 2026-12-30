@@ -1,0 +1,13 @@
+host takes it: view EndCrash after about 0.5 s of the second hold; label 1/2
+host alone at the panel: views EndCrash World labels 1/2 0/0
+Esc: host's view Pause
+second Esc: World
+host takes it: view EndCrash after about 0.1 s of the second hold; label 1/2
+teammate confirms, Esc after 1.4 s: view before / after EndCrash Pause
+after it: views EndCrash Pause
+--- host log
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 1:24.558.
+    [Info   :ForestOverlay] Co-op run: no longer every player at the end panel, at 1:25.461.
+--- join log
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 1:16.785.
+    [Info   :ForestOverlay] Co-op run: no longer every player at the end panel, at 1:17.689.
