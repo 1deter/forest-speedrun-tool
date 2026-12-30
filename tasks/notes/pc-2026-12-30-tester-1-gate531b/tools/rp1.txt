@@ -1,0 +1,7 @@
+at=json.load(open("C:/ForestCopies/t112/at.json")); mk=r.mark(); globals().update(mk=mk,at=at)
+def rep(n,tag="rep-"): 
+    v=at[n]; mod.cam(r,"set _clock.T %.3f"%((v["t"]+v["z"])/2),"set _camSnap true","wait 0.4"); pic(tag+n)
+globals().update(rep=rep)
+x.watch(r,SID); mod.cam(r,"set _clock.Paused true","wait 0.4"); show("view",x.get(r,"_camView"))
+for n in list(at)[:13]: rep(n)
+show("\n".join(q[:300] for q in r.said(mk).splitlines() if re.search("Error|Exception|Warning|Replay (book|prompts|world: the run)",q) and "Bridge" not in q))

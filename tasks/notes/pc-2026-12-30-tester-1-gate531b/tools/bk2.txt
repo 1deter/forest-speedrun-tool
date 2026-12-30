@@ -1,0 +1,12 @@
+l=mod.links(r); pad=mod.pace(r); show(sorted({str(q[1]) for q in l})[:40])
+def over(spot,name,sec=0.6): mod.glide(r,spot,seconds=sec,pad=pad); g.run("wait 0.6"); snap(name)
+globals().update(over=over,pad=pad)
+ix=[q for q in l if q[1]=="Index"]
+if ix: g.run("call %s SelectPageNumber.OnClick"%ix[0][0],"wait 1.2"); l=mod.links(r)
+rows=[q for q in l if q[2] and q[2][1]<800]; fu=[q for q in rows if q[1] and "Furniture1" in q[1]][0]; oth=[q for q in rows if q is not fu]
+over(oth[len(oth)//4][2],"b1-link"); over(fu[2],"b2-furniture-link"); over((1100.0,300.0),"b3-away")
+pl=plans(l,"Furniture1"); show("plans",pl)
+for i,(n,sp) in enumerate(pl[:4]): over(sp,"c%d-plan"%(i+1))
+over((1100.0,300.0),"c5-away")
+globals().update(l=mod.links(r))
+show(sorted({str(q[1]) for q in globals()["l"]})[:40]); show(json.dumps(at)[:200])

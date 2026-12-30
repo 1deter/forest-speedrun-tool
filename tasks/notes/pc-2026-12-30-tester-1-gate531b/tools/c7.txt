@@ -1,0 +1,15 @@
+SID="e2e-g531-berry"; at={}; globals().update(SID=SID,at=at)
+def snap(n):
+    a=mod.clock(r); pic("live-"+n); z=mod.clock(r); at[n]={"t":a,"z":z}
+globals().update(snap=snap)
+at.clear()
+g.run("release all","tab close","select "+SID,"restart "+SID,timeout=300); r.until("wait",lambda:f.holding(g),60); r.rest(1)
+real("11",0.3); show("waits",f.holding(g))
+F1=face(826.2,-705.3,828.3,-706.5); FAR=face(824.0,-704.0,828.3,-706.5); globals().update(F1=F1,FAR=FAR)
+g.run(FAR,"wait 1.2"); snap("f0-far-before"); g.run(F1,"wait 1.2"); bush("before"); snap("f1-near-before")
+real("12",1.3); g.run("wait 1.5"); bush("after E"); snap("f2-near-after")
+g.run(FAR,"wait 1.2"); snap("f3-far-after"); bush("far after")
+g.run("call %s Create.OpenBook"%mod.ME,"wait 2"); l=mod.links(r); l=turn(l,"CraftingIndex","g1-craft"); g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.5"); snap("g2-shut-far")
+real("0F"); g.run("wait 2"); snap("h1-bag"); real("0F"); g.run("wait 1.5"); snap("h2-bag-shut")
+g.run("release all","tp %.2f %.2f %.2f 270"%(f.END,f.Y,f.Z),"wait 0.3"); r.until("finish",lambda:f.card(g),15)
+g.run("call %s %s.CloseResults"%(e2e.PLUGIN,g.mod("runresults")),"tab close"); show("ok",len(x.files(r).runs(SID)),json.dumps(at)[:150])

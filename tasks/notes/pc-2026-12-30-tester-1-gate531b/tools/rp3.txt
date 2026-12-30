@@ -1,0 +1,6 @@
+rep("e2-craft-rest","tp0-"); mod.side(r).view(r,"ThirdPerson"); g.run("wait 0.6"); pic("third-craft"); mod.side(r).view(r,"FirstPerson")
+q=lambda: [mod.side(r).number(z) for z in g.run("get static:UnityEngine.Screen width","get static:UnityEngine.Screen height")]
+was=q(); g.run("call static:UnityEngine.Screen SetResolution 1280 720 false","wait 1.5"); show(was,"->",q()); rep("e2-craft-rest","small-"); rep("e7-craft-again","small-")
+g.run("call static:UnityEngine.Screen SetResolution %d %d false"%tuple(was),"wait 1.5"); show("back",q()); rep("e2-craft-rest","big-")
+real("01"); g.run("wait 2"); show("after real ESC the replay is on:",x.on(r),"pause menu:",x.paused_menu(r)); pic("after-esc")
+show("\n".join(q[:300] for q in r.said(mk).splitlines() if re.search("Error|Exception|Warning|Replay (book|prompts|camera: off)",q) and "Bridge" not in q)); show([z for z in g.run("get static:UnityEngine.Time timeScale")[0].lines])
