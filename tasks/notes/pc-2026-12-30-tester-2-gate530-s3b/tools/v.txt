@@ -1,0 +1,15 @@
+K3=[re.match(r"\s*(#-?\d+)",l).group(1) for l in g.run("type ActionIcon 0 max=20",errors_ok=True)[0].lines if "IconHolderBook" in l and "inactive" not in l]; show(K3)
+HG="static:TheForest.Utils.Scene HudGui"
+V=lambda q:" | ".join(q.lines)[:170] if not q.error else "ERR "+str(q.error)[:80]
+def many(h,*c): 
+    for q in g.run(*["get %s %s"%(h,z) for z in c],errors_ok=True): show("   ",V(q))
+def cams(c="BookCam bookUICam ActionIconCams"):
+    for cam in c.split():
+        show("==",cam,V(g.run("get %s.%s"%(HG,cam),errors_ok=True)[0]))
+        many(HG+"."+cam.join(["",""]) ,*[]) 
+        for q in g.run(*["get %s.%s.%s"%(HG,cam,z) for z in ("enabled","gameObject.activeInHierarchy","cullingMask","orthographic","orthographicSize","fieldOfView","depth","transform.position","nearClipPlane","farClipPlane","clearFlags","targetTexture","rect")],errors_ok=True): show("   ",V(q)[-130:])
+globals().update(K3=K3,V=V,cams=cams,HG=HG)
+for h in K3:
+    show("==",h); many(h,"GameObject.name","GameObject.layer","Transform.parent","Transform.position","Transform.lossyScale","ActionIcon._action","ActionIcon._label.text","ActionIcon._label.isVisible","ActionIcon._sprite.spriteName","ActionIcon._sprite.isVisible","ActionIcon._fillSprite","ActionIcon._follow","ActionIcon._follow._target","ActionIcon._follow._inHud","ActionIcon._follow._inBook","ActionIcon._follow._inInventory","ActionIcon._follow._minDepth","ActionIcon._follow._maxDepth")
+    show("\n".join(g.run("fields %s ActionIcon"%h,errors_ok=True)[0].lines)[:900])
+cams()

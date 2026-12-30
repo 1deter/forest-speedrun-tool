@@ -1,0 +1,8 @@
+m=quick("e2e-g530-f",1.5)
+g.run(*S.before_it(A,1.8,30),"call static:TheForest.Utils.LocalPlayer Inventory.Equip 80 false","wait 1.5",errors_ok=True)
+st=[z for z in near("ExplodeTreeStump",15) if flat(z[1],A)<1.5][0][0]
+b("set %s ExplodeTreeStump._hp 1"%st); L.pic("6-axe")
+for i in range(4):
+    g.run("press Fire1 10","wait 1.3"); n=len([z for z in near("ExplodeTreeStump",15) if flat(z[1],A)<1.5]); show("stumps",n)
+    if not n: break
+g.run("wait 1"); L.pic("6-chopped"); probe("6 chopped",*T)

@@ -1,0 +1,4 @@
+m=full("e2e-g530-f"); g.run(*S.before_it(A,9,0),"wait 0.5"); probe("3 F full",*T); L.pic("f-full"); show(tl(m)); 
+for i in (1,2):
+    m=quick("e2e-g530-f",2); probe("3 F quick %d"%i,*T); g.run("wait 1.5"); show(tl(m))
+look(A,"f-quick2")
