@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-361 prefixes from 1972 log calls.
+361 prefixes from 1973 log calls.
 
 ## `ActionRecorder`
 
@@ -2520,6 +2520,7 @@ Written by DialReader.cs, DialShow.cs, PracticeRunModule.ReplayBar.cs, PracticeR
 - info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
 - info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height>.`
 - info `Replay dial: stays in its place (<why>) - the replay bar ends before it.`
+- info `Replay dial: stays in its place (the game places it every frame) - the replay bar ends before it.`
 - warning `Replay dial: not moved, <..>: <e.Message>`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 

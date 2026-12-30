@@ -52,5 +52,32 @@ namespace ForestOverlay.Tests
             l.Forget();
             Assert.Equal(-250f, l.Back(-250f));
         }
+
+        [Fact]
+        public void Placed_again_once_is_forgiven_every_frame_is_counted()
+        {
+            Lifted l = new Lifted();
+            l.Seen(-300f);
+            Assert.Equal(0, l.Replaced);            // not held yet
+            float y = l.At(-300f, 50f);
+            Assert.True(l.Holds(y));
+            l.Seen(y);
+            Assert.Equal(0, l.Replaced);
+            l.Seen(-420f);                          // a new screen size
+            Assert.Equal(1, l.Replaced);
+            Assert.False(l.Holds(-420f));
+            y = l.At(-420f, 50f);
+            l.Seen(y);
+            Assert.Equal(0, l.Replaced);
+            for (int i = 0; i < ReplayBarLayout.DialReplacedMax; i++)
+            {
+                l.Seen(-420f);                      // the game puts it back each frame
+                l.At(-420f, 50f);
+            }
+            Assert.Equal(ReplayBarLayout.DialReplacedMax, l.Replaced);
+            l.Forget();
+            Assert.Equal(0, l.Replaced);
+            Assert.False(l.Holds(-370f));
+        }
     }
 }

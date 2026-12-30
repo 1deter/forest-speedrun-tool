@@ -120,6 +120,10 @@ namespace ForestOverlay.Data
             return l >= screenW * 0.5f && t >= screenH * 0.5f && r <= screenW + 1f && b <= screenH + 1f && r - l <= screenW / 3f;
         }
 
+        /// How many frames in a row the game may place the moved dial again before it is left
+        /// alone for good (T-2652): one is a new screen size, more is the game holding it.
+        public const int DialReplacedMax = 3;
+
         /// How many pixels the game's dial goes up (T-2652) for its lower edge, `ownBottom`
         /// from the screen's top when not moved, to stand clear of the lowest `clear` pixels
         /// of a screen `screenH` high. 0 when it is clear already or nothing is to be cleared;

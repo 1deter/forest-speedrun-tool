@@ -110,14 +110,16 @@ namespace ForestOverlay.Game
         public bool Box(out Rect box)
         {
             float now = Time.unscaledTime;
-            if (now - _boxAt >= 1f || _boxW != Screen.width || _boxH != Screen.height)
+            // once a second; sooner while there is none (the pause menu just closed: it is back at once)
+            if (now - _boxAt >= (_boxOk ? 1f : 0.1f) || _boxW != Screen.width || _boxH != Screen.height)
             {
                 _boxAt = now;
                 if (_boxW != Screen.width || _boxH != Screen.height) _boxSizeAt = now;
                 _boxW = Screen.width;
                 _boxH = Screen.height;
                 _boxWhy = 0;
-                _boxLift = _liftPx;   // what is measured stands this much above its own place
+                // what is measured stands this much above its own place - only if it still is where it was put
+                _boxLift = _stand != null && _lifted.Holds(_stand.localPosition.y) ? _liftPx : 0f;
                 try { _boxOk = Measure(out _box); }
                 catch (Exception) { _boxOk = false; _boxWhy = 3; }
                 if (!_boxOk && ReplayBarLayout.DialLineDue(_boxWhy, _boxWhyLogged, _boxWhy == 4, now - _boxSizeAt))
@@ -201,6 +203,18 @@ namespace ForestOverlay.Game
             UnityEngine.Object hud = _hud != null ? _hud : DialParts.Hud();
             Camera cam = hud == null ? null : _camera != null ? _camera : DialParts.Piece(hud, StatDial.Shown) as Camera;
             if (cam == null || !Stand(hud, cam)) { Unlift(); return false; }
+            // The game placing it again once is a new screen size. Every frame: it holds the dial
+            // itself, and whether our place or its own is drawn is not known - it is left alone
+            // for good, and the replay bar ends before it (T-1609).
+            _lifted.Seen(_stand.localPosition.y);
+            if (_lifted.Replaced >= ReplayBarLayout.DialReplacedMax)
+            {
+                Unlift();
+                _standOk = false;
+                _stand = null;
+                _log.LogInfo("Replay dial: stays in its place (the game places it every frame) - the replay bar ends before it.");
+                return false;
+            }
             float ownBottom = box.yMax + _boxLift;   // where its lower edge is when not moved
             float px = ReplayBarLayout.DialLift(ownBottom, Screen.height, clearPx);
             if (px <= 0f && !_lifted.On) return true;
