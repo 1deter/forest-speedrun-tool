@@ -137,6 +137,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_run_that_begins_in_a_doors_walk_gets_its_mark_after_it()
+        {
+            var side = new CaveSide();
+            side.Begin();
+            side.Walks(false);          // the flag is still the surface's
+            side.Walks(true);
+            Assert.Equal(CaveSide.Missing.None, side.Look(true, "cave06", 10f));
+            Assert.Equal(CaveSide.Missing.Entry, side.Look(true, "cave06", 12f));
+            side.Begin();
+            side.Walks(true);           // the way out
+            side.Look(false, "", 20f);
+            Assert.Equal(CaveSide.Missing.Exit, side.Look(false, "", 22f));
+        }
+
+        [Fact]
         public void A_door_that_sets_the_one_before_the_other_lacks_nothing()
         {
             var side = new CaveSide();

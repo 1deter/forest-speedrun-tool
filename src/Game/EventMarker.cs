@@ -73,12 +73,12 @@ namespace ForestOverlay.Game
                 _log.LogWarning("Replay marks: LocalPlayer.IsInCaves / IsInEndgame not found, a cave entered without its door is not kept.");
         }
 
-        // Not through a door: it sets the flag and the number one after the other.
+        // Where no cave event told the run (Data/CaveSide).
         private void WatchCave(Vector3 pos)
         {
             if (_inCaves == null || _inEndgame == null) return;
             // A recording goes on over a load; the flag says nothing then.
-            if (GameLoading.Now || PlayerRef.AtTitleScreen || RopeClimb.IsEnteringCave()) { _side.Skip(); return; }
+            if (GameLoading.Now || PlayerRef.AtTitleScreen) { _side.Skip(); return; }
             bool inCave, lab;
             try
             {
@@ -87,6 +87,7 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { _side.Skip(); return; }       // no player for a moment
             if (lab) { _side.Skip(); return; }
+            if (RopeClimb.IsEnteringCave()) { _side.Walks(inCave); return; }
             string cave = WorldEvents.PolledCaveId;
             CaveSide.Missing lacks = _side.Look(inCave, cave, Time.time);
             if (lacks == CaveSide.Missing.None) return;

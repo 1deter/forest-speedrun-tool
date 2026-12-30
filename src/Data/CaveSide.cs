@@ -25,8 +25,16 @@ namespace ForestOverlay.Data
             _since = -1f;
         }
 
-        /// The game says nothing worth hearing now (a load, a door's walk, the lab): the wait starts anew after it.
+        /// The game says nothing worth hearing now (a load, the lab): the wait starts anew after it.
         public void Skip() { _since = -1f; }
+
+        /// A door walks the runner through: the number is the other side's already, the flag not yet. A run
+        /// that begins in it began on the flag's side.
+        public void Walks(bool inCave)
+        {
+            if (!_known) Told(inCave, "");
+            _since = -1f;
+        }
 
         /// A mark just written.
         public void Told(bool inCave, string cave)
