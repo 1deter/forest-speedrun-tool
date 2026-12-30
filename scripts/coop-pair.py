@@ -251,26 +251,45 @@ def unity_lines(root):
 
 
 def kept_settings(root):
-    """(the plugin's settings file, the copy of it that a session keeps beside it)."""
+    """(the plugin's settings file, the copy a session keeps beside it, what that copy replaced)."""
     path = os.path.join(root, "BepInEx", "config", "com.deter.forestoverlay.cfg")
-    return path, path + ".coop-pair"
+    return path, path + ".coop-pair", path + ".coop-pair-replaced"
 
 
-def keep_settings(root):
-    """Before a start: the plugin writes the file whole whenever a setting changes, and `check death` changes one."""
-    path, kept = kept_settings(root)
+def keep_settings(side, say):
+    """Before a start: the plugin writes the file whole whenever a setting changes, and `check death` changes one.
+    A copy that a session without `close` left is the older truth: it goes back first."""
+    path, kept, _ = kept_settings(side.root)
+    if not put_settings_back(side, say):
+        raise Stopped("%s: the settings its last session kept could not be put back; not started" % side.name)
     if os.path.exists(path):
         shutil.copyfile(path, kept)
-    elif os.path.exists(kept):
-        os.remove(kept)
 
 
 def put_settings_back(side, say):
-    """Only once the game is closed: it would write its own again."""
-    path, kept = kept_settings(side.root)
-    if os.path.exists(kept):
+    """Only once the game is closed: it would write its own again. What it replaces stays beside it. False when it could not."""
+    path, kept, replaced = kept_settings(side.root)
+    try:
+        if not os.path.exists(kept):
+            return True
+        with open(kept, "rb") as f:
+            before = f.read()
+        now = None
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                now = f.read()
+        if now == before:
+            os.remove(kept)
+            return True
+        if now is not None:
+            os.replace(path, replaced)
         os.replace(kept, path)
-        say("%s: the plugin's settings are as they were before the start" % side.name)
+    except OSError as e:
+        say("%s: THE PLUGIN'S SETTINGS ARE NOT BACK (%s): run `close` again" % (side.name, type(e).__name__))
+        return False
+    say("%s: the plugin's settings are as they were before the start%s" % (side.name, "" if now is None else
+        " (what they replaced: %s)" % os.path.basename(replaced)))
+    return True
 
 
 def at_title(side):
@@ -283,7 +302,7 @@ def at_title(side):
 
 def start(side, args, launch, say, ready):
     say("%s: starting %s" % (side.name, side.root))
-    keep_settings(side.root)
+    keep_settings(side, say)
     with unity_lines(side.root):
         if launch(args, side.root) != 0:
             raise Stopped("%s did not start" % side.name)
@@ -549,7 +568,7 @@ def close(sides, pids, say):
             continue
         if not pids(s.root):
             say("%s: not running" % s.name)
-            put_settings_back(s, say)
+            left = not put_settings_back(s, say) or left
             continue
         try:
             s.run("call static:UnityEngine.Application Quit", timeout=10)
@@ -560,9 +579,9 @@ def close(sides, pids, say):
             s.sleep(1)
         gone = not pids(s.root)
         left = left or not gone
-        say("%s: %s" % (s.name, "closed" if gone else "STILL RUNNING: close it with `game close` from its checkout"))
+        say("%s: %s" % (s.name, "closed" if gone else "STILL RUNNING: close it with `game close` from its checkout, then `close` here again for its settings"))
         if gone:
-            put_settings_back(s, say)
+            left = not put_settings_back(s, say) or left
     return 1 if left else 0
 
 
