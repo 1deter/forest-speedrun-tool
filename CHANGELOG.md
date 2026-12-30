@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.531 - 2026-12-30
+
+- Fixed: Practice: after a Full load, a pickup you already own was counted as taken over and over. That made Quick loads slower and slower, up to several seconds, and filled run files. They now stay as quick as before.
+- Fixed: Practice: things on weapon racks, explosives holders, food racks and rock throwers are there once after a Quick load, a restart or a replay. Each load used to add another copy that couldn't be taken.
+- Fixed: Replays: the round picture at a taken plant or berry goes away with it, in old runs too. Known: berries you left on a bush can be missing in a replay when another one on that bush was taken.
+- New: Replays: the keys on the book's crafting page are shown. New runs only.
+- Fixed: Replays: the outline round a building plan in the book has the game's own colour. New runs only.
+
 ## v0.24.530 - 2026-12-30
 
 - Fixed: Lakes no longer go missing in a replay, or after a restart out of the water.
