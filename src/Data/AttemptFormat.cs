@@ -84,7 +84,8 @@ namespace ForestOverlay.Data
     //   nm / nl / nt / ng / np / nk / nw / ne / nf   every building near the runner as it was drawn (T-1588; Data/SceneSet).
     //   wc / ww                            the clock, weather and wind (T-1212; Data/SkyTrack).
     //   wm|<kind>|<name>|<state>|<t>|<x>|<y>|<z>   what the runner changed in the world: a
-    //                                       pickup taken, a bush cut, a tree chopped (T-1210;
+    //                                       pickup taken ("gone", with its part's name for a berry
+    //                                       of a bush, T-2262), a bush cut, a tree chopped (T-1210;
     //                                       Data/WorldSet). None = none recorded.
     //   perf|1|<ms> ...                    the run's performance summary (T-0953; Data/PerfSummary
     //                                       holds the lines: perf, perf.sys, perf.set, perf.area,

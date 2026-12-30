@@ -3883,6 +3883,8 @@ finish counts as a new best.
   trunk's way is recorded, since the game works it out from physics. Logs and
   sticks lying around belong to the thrown and dropped things (T-1195).
   Left out for now: the leaves and splinters of a cut, berries, mushrooms.
+  A bush's berries share item and place, so the taken one's own name is kept and no
+  other is hidden for it (T-2262); runs from before may hide the wrong one.
 - **Doors, lifts, what breaks, fires, traps, rides, cutscene props** (T-1211,
   T-1213, T-1214, T-1215; thread's choices) go through one recorder and one
   table (`Game/PartTable`), not one per feature: the game's own call that

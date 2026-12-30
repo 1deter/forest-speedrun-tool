@@ -31,6 +31,19 @@ namespace ForestOverlay.Data
         public const string Gone = "gone";
         public const string Lit = "lit";
 
+        /// The state of a taken pickup that is one part of a bigger thing (a berry of a bush: they share id and
+        /// place): "gone Twinberries_01". A thing of its own has a clone's name or no parent, which says nothing: "gone".
+        public static string GoneAs(string name, bool inside)
+        {
+            return inside && !string.IsNullOrEmpty(name) && name.IndexOf("(Clone)", StringComparison.Ordinal) < 0 ? Gone + " " + name : Gone;
+        }
+
+        /// Whether two such states name two parts, so that one can't stand for the other. Runs from before T-2262 name none.
+        public static bool OtherPart(string a, string b)
+        {
+            return a != null && b != null && a.Length > Gone.Length && b.Length > Gone.Length && a != b;
+        }
+
         public static bool IsFire(string kind) { return kind == Burn || kind == Flame; }
 
         public float T;

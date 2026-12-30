@@ -36,6 +36,31 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_taken_berry_says_which_of_its_bush_it_was()
+        {
+            string one = WorldMark.GoneAs("Twinberries_01", true), two = WorldMark.GoneAs("Twinberries_02", true);
+            Assert.Equal("gone Twinberries_01", one);
+            Assert.True(WorldMark.OtherPart(one, two));
+            Assert.False(WorldMark.OtherPart(one, one));
+            // A thing of its own, and a run from before: any of its kind there may stand for it.
+            Assert.Equal(WorldMark.Gone, WorldMark.GoneAs("Rock_High(Clone)001", true));
+            Assert.Equal(WorldMark.Gone, WorldMark.GoneAs("Stick", false));
+            Assert.False(WorldMark.OtherPart(WorldMark.Gone, two));
+            Assert.False(WorldMark.OtherPart(one, WorldMark.Gone));
+
+            WorldSet s = new WorldSet();
+            s.Add(1f, WorldMark.Pickup, Here, "112", one);
+            s.Add(2f, WorldMark.Pickup, Here, "112", two);
+            WorldSet r = new WorldSet();
+            foreach (string line in EveryKind.LinesOf(new Attempt { World = s }).Split('\n'))
+                if (WorldSet.IsLine(line.Split('|')[0])) r.Parse(line.Split('|'));
+            WorldPlay p = new WorldPlay(r);
+            Assert.Equal(2, p.Things.Count);
+            Assert.Equal(one, p.Things[0].First);
+            Assert.Equal(two, p.Things[1].First);
+        }
+
+        [Fact]
         public void A_broken_line_or_one_out_of_order_is_skipped()
         {
             WorldSet s = Run();
