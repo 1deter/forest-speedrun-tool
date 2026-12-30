@@ -478,6 +478,8 @@ def book(r):
         fresh = [l for l in all_ if l[1] not in been] or all_
         there = [l for l in fresh if l[2]] or fresh
         first, then = there[len(there) // 3], there[2 * len(there) // 3]
+        if len(been) == 2:      # the third is the crafting page, the one with keys on it (T-2260)
+            then = next((l for l in all_ if "CraftingIndex" in (l[1] or "")), then)
         pad = pace(r)
         for h, name, spot in ([first] if first is not then else []) + [then]:
             if spot:
