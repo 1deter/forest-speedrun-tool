@@ -5,7 +5,7 @@ import e2e
 NAME = "Practice page: one spot's TIMES and EDIT"
 FILES = "both"
 SITE = {}
-MANY, OTHER, PLAIN, GOLDS, BARE, GONE, DEEP = ("e2e-r16-" + n for n in ("many", "other", "plain", "golds", "bare", "gone", "deep"))
+MANY, OTHER, PLAIN, GOLDS, BARE, GONE, DEEP, ROWS = ("e2e-r16-" + n for n in ("many", "other", "plain", "golds", "bare", "gone", "deep", "rows"))
 SPLITS = ["Rope", "Water"]
 
 
@@ -24,6 +24,7 @@ def ready(r):
         checks = p.checkpoints(r, SPLITS, y, "Keycard")
         e2e.segments(r.context(), "".join(f.spot(s, f.X, y + 0.1, f.Z, more=checks) for s in (MANY, OTHER, GOLDS, GONE)) + f.spot(BARE, f.X, y + 0.1, f.Z)
                      + f.spot(DEEP, f.X, y + 0.1, f.Z, more=p.checkpoints(r, ["Part %d" % i for i in range(1, 13)], y))
+                     + f.spot(ROWS, f.X, y + 0.1, f.Z, more=checks + "\nautosplit = item-53")
                      + "[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = 650.00 95.15 -693.00 270 0\n" % (PLAIN, PLAIN))
     return y
 
@@ -212,11 +213,52 @@ def pointed(r):
     r.look("the hint stands by the grey TIMES, whole", "untimed-hover")
 
 
+def edit_rows(r):
+    """T-0957: each row of EDIT clicked by the real mouse, on a spot of the round's own, so nothing has to go back."""
+    p, m, c = lib(r), r.shared("pages"), r.shared("controls")
+    ready(r)
+    r.window(*m.BIG)
+    p.show(r, ROWS, p.EDIT)
+    k = c.Clicks(r, "EDIT")
+    of = lambda name: lambda: p.field(r, name)
+    runs = lambda name: lambda: r.g.get(e2e.PLUGIN, r.g.mod("practicerun") + "." + name)
+    row = lambda label: lambda f: c.mark(f, label)
+    M, O, D, SPACE, ENTER = "32", "18", "20", "39", "1c"
+    k.row("Name: a letter typed", of("_selected.Name"), c.beside("Name"), keys=(M, ENTER))
+    k.row("Group: a new one typed", of("_selected.Category"), row("Group"), keys=(M, O, D, ENTER))
+    k.row("Start: SAVE HERE", lambda: [p.field(r, "_stripHasState"), p.field(r, "_startStatusLabel.text")], c.word("SAVE HERE"), wait=6)
+    if k.row("Compare to: its list opens", runs("_cmpDd.IsOpen"), row("Compare to")):
+        k.row("Compare to: AVERAGE", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + "._compareCfg.Value"), c.word("Average"))
+    auto = lambda: c.value(r, "edit.spot.autoRestart")
+    k.row("Auto-restart", auto, row("Auto-restart"), back=lambda old: r.g.run("setting edit.spot.autoRestart " + old))
+    k.row("On the site: it says why not", of("_shareStatus.text"), row("On the site"))
+    if k.row("Clock opens", of("_edOpen"), row("Clock")):
+        k.row("Clock: EVENT", of("_selected.Start.Kind"), c.word("EVENT"))
+        k.row("Clock shuts", of("_edOpen"), row("Clock"))
+    if k.row("a checkpoint opens", of("_edOpen"), row(SPLITS[0])):
+        k.row("Hidden in runs", of("_selected.CheckpointHidden[0]"), row("Hidden in runs"))
+        k.row("Order: DOWN", of("_selected.CheckpointNames[0]"), c.word("DOWN", "Order"))
+        k.row("the other one opens in its place", of("_edOpen"), row(SPLITS[1]))     # an open one's name stands twice
+    k.row("a checkpoint's cross", of("_selected.Checkpoints.Count"), c.beside(SPLITS[0]))
+    k.row("+ Checkpoint", of("_selected.Checkpoints.Count"), row("+ Checkpoint"))
+    if k.row("the end opens", of("_edOpen"), row("Keycard")):
+        k.row("the end shuts", of("_edOpen"), lambda f: min((s[::-1] for s in r.shared("edit_hud").spots(f, "Keycard")), default=())[::-1] or None)     # its split name stands lower
+    k.field("Checkpoint states", "practicerun", "_cpCapture.Value", row("Checkpoint states"))
+    k.row("Autosplit: a word typed", of("_autoText"), c.beside("Autosplit"), keys=(SPACE, M, O, D, ENTER))
+    if k.row("TIMED: it asks", of("_confirm.Open"), c.word("TIMED", "EDIT")):
+        p.answer(r, yes=False)
+    zones = lambda: r.g.get(e2e.PLUGIN, r.g.mod("zoneeditor") + "._active")
+    r.undo('call %s %s.Leave "the step ended"' % (e2e.PLUGIN, r.g.mod("zoneeditor")))
+    k.row("Zones: EDIT IN THE WORLD", zones, c.word("EDIT IN THE WORLD"), wait=1)
+    k.done()
+
+
 STEPS = [
     ("1", "TIMES and EDIT beside their mocks", ["T-0762", "T-0896", "T-0825"], two_pages, False),
     ("2", "a spot no longer timed", ["T-0828", "T-0925"], untimed, False),
     ("3", "golds alone, nothing, CLEAR TIMES, DELETE", ["T-0843", "T-0844", "T-0840"], gone, False),
     ("4", "unfinished runs, kept recordings", ["T-1345", "T-0915"], kept, False),
+    ("2k", "EDIT's rows by the mouse", ["T-0957"], edit_rows, True),
     ("5", "real clicks on the box", ["T-0848"], click, True),
     ("2m", "the mouse on the grey TIMES", ["T-0828", "T-0925"], pointed, True),
 ]

@@ -118,5 +118,33 @@ class SliderTracks(unittest.TestCase):
                     self.assertEqual([[round(v) for v in t[:3]] for t in self.round.tracks(f)], [[round(304 * k), round(500 * k), round(width * k)]], (h, width, at))
 
 
+class Rows(unittest.TestCase):
+    """Where tests/rounds/controls.py clicks in a row of several controls."""
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("controls", str(MOCKS.parent / "controls.py"))
+        cls.c = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.c)
+
+    def test_words_of_a_row(self):
+        f = frame(row("Order", 100, 100, 60), row("UP", 400, 101, 20), row("DOWN", 440, 101, 40), row("DOWN", 440, 200, 40), row("PAINT", 10, 10, 50), row("Paint", 100, 150, 50), row("F7", 460, 152, 20))
+        self.assertEqual(self.c.word("DOWN", "Order")(f), (460, 113))
+        self.assertIsNone(self.c.word("DOWN")(f), "it stands twice")
+        self.assertIsNone(self.c.word("LEFT", "Order")(f))
+        self.assertEqual(self.c.beside("Order")(f), (460, 113))
+        self.assertEqual(self.c.beside("Paint")(f), (470, 164))
+        self.assertIsNone(self.c.beside("Erase")(f))
+
+    def test_boxes_of_a_row(self):
+        box = lambda x, y, side, kind="fill": row("", x, y, side, side, kind=kind)
+        paint = [row("Colour", 100, 100, 60)] + [box(300 + 30 * i, 100, 24) for i in range(8)]
+        self.assertEqual(self.c.swatch("Colour", 8, 2)(frame(*paint)), (372, 112))
+        self.assertIsNone(self.c.swatch("Colour", 8, 2)(frame(*paint[:-1])))
+        under = [row("Ahead", 100, 100, 60)] + [box(100 + 30 * i, 130, 18) for i in range(9)]
+        self.assertEqual(self.c.swatch("Ahead", 5, 3, under=True)(frame(*under)), (199, 139))
+        tick = frame(row("Next seconds only", 100, 100, 90), row("5", 460, 100, 10), box(500, 103, 18, "frame"))
+        self.assertEqual(self.c.tick_of("Next seconds only")(tick), (509, 112))
+
+
 if __name__ == "__main__":
     unittest.main()
