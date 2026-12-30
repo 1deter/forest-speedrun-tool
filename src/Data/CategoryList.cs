@@ -92,7 +92,7 @@ namespace ForestOverlay.Data
         private static string SetupLine(RunCategory c)
         {
             List<string> p = new List<string>();
-            if (c.Difficulty != "any") p.Add("on " + char.ToUpperInvariant(c.Difficulty[0]) + c.Difficulty.Substring(1));
+            if (c.Difficulty != "any") p.Add("on " + c.DifficultyText);
             if (c.Creative == "yes") p.Add("in Creative");
             if (c.Creative == "no") p.Add("in survival");
             if (c.Multiplayer == "no") p.Add("single player");

@@ -880,6 +880,19 @@ published** (the moderators publish on /admin; every live category is a
 draft today, so the live site shows nothing yet), and **in their own
 section**, apart from the runners' spots.
 
+- **The category form shows what applies** (T-2168, author 2026-12-30:
+  the page was overloaded with text): a row per setting, no paragraph
+  hints. *Difficulty picked first*, *Clock starts* and *Suggested plane
+  spawn* show for a new-game start, *Run spot* for a by-hand start, *Start
+  hash* with a run spot, *Run must also show* with the end
+  `end-button-crash`, *Log cap* / *Item caps* with their feature forced
+  on; the overlay features are one line (what is not locked; a count past
+  three) that opens
+  into the list, and the developers' test bridge row shows only when not
+  locked. A setting with a saved value always shows, and a hidden control
+  still goes into Save, so a category saved unchanged writes the same
+  text. The list has no Version column (the version is in the form's
+  last line).
 - **A new-game start** (T-0539): /admin's category form has a **Start**
   field (New game / By hand); New game writes `start = newgame`, By hand
   writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`
@@ -892,16 +905,18 @@ section**, apart from the runners' spots.
   difficulty is still `GameMismatch`'s. A `start = newgame` category whose
   attempt has no such line is **amber** (an older plugin or a start by
   hand: unproven, not wrong; amber not accepted turns it red as for any
-  amber). A draft made from speedrun.com, and one nobody has edited, has the
+  amber). A draft made from speedrun.com has the
   new-game start already (T-2620, `Categories.ApplyOfficial`; not co-op, not
-  VR%, which the tool can't start yet). The attempt page's *Start* row shows the difficulty and spawn
+  VR%, which the tool can't start yet) and the moves its rules settle
+  (T-2805, `SettleMoves`); a draft somebody saved gets them too, but for the
+  settings that person changed (T-2809, `SetUpEdited`). The attempt page's *Start* row shows the difficulty and spawn
   (`Categories.SpawnName` - the marker until T-0596 names them; the one
   place to change).
 - **The run's start rule and end** (T-0536): /admin's category form has
-  **Clock starts** (The first input / When control arrives -> `clock =
+  **Clock starts** (On the first input / When the player gets control -> `clock =
   control`; the default writes nothing) and **Run ends on** (a game
   event's name; empty = `end-button`, written as `end = event <name>`
-  otherwise); **New game starts as** writes `difficulty default = <creative |
+  otherwise); **Difficulty picked first** writes `difficulty default = <creative |
   peaceful | normal | hard>` (T-0695; empty writes nothing), which
   `Categories.ApplyOfficial` seeds as creative for Bathrobe% and Shark%
   (untouched drafts too). `Categories.Save` refuses a clock that is neither and an end

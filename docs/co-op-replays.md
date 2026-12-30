@@ -109,7 +109,7 @@ data: ask before a run with it is uploaded.
 
 ## Can two games on this PC join each other?
 
-**Yes, on one Steam account** (played 2026-12-30, T-2805:
+**Yes, on one Steam account** (played 2026-12-30, T-2812:
 `tasks/notes/pc-2026-12-30-tester-2-coop/run.md`): both stood in one world,
 each had the other within 1 cm. From IL before that, and it held:
 
@@ -139,9 +139,11 @@ thing.
 
 ## The live test
 
-`scripts/coop-pair.py try` plays steps 1 to 4 with two test copies (seen to work
-2026-12-30 with NEW pressed by hand, which the script now does), `check look`
-the first of steps 5 and 7 (T-2805, `tasks/notes/T-2805.md`). The rest waits for
+`scripts/coop-pair.py try` plays steps 1 to 4 with two test copies, `check look`
+the first of steps 5 and 7 (T-2812, `tasks/notes/T-2812.md`). Both passed
+2026-12-30: `normCamX` was the same in the host's copy of the player, up and
+down; near 14 cannibals the second game had `activeCannibals` 0 and
+`activeNetCannibals` 14. The rest waits for
 co-op replays, after 1.0. Needs both game locks.
 
 1. Set up the second game: docs/bridge.md, the `game-copy.py make` section.

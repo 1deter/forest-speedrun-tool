@@ -110,15 +110,20 @@ def overlaps(frame):
     return out
 
 
+def hidden(later, part):
+    """Whether one opaque ground drawn after it covers all of the part (a box over the page's own lines)."""
+    return any(r.kind == "fill" and r.alpha >= OPAQUE and min(r.ink[2:]) > 4 and cross(part, cross(r.ink, r.clip)) == part for r in later)
+
+
 def struck(frame):
     """Texts a thin line or a slider's track runs through (a line under a text, or one it stands clear of, is fine)."""
     out = []
     for r, part in frame.texts():
         middle = cross((part[0], r.ink[1] + r.ink[3] * 0.3, part[2], r.ink[3] * 0.4), part)
-        for f in frame.rows:
+        for i, f in enumerate(frame.rows):
             if f.kind == "fill" and f.alpha > SEEN and min(f.ink[2], f.ink[3]) <= 4:
                 shared = cross(middle, cross(f.ink, f.clip))
-                if shared and shared[2] + shared[3] > 3:
+                if shared and shared[2] + shared[3] > 3 and not hidden(frame.rows[i + 1:], shared):
                     out.append(short(r.text))
                     break
     return out

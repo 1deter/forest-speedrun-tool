@@ -1,4 +1,4 @@
-# Two game copies in one co-op game on this PC (T-2805), 2026-12-30, tester 2
+# Two game copies in one co-op game on this PC (T-2812), 2026-12-30, tester 2
 
 **It works: both players stood in one world, on the one Steam account.** Dev build of 33e066312 (v0.24.530) in
 `C:\ForestCopies\2` (host) and `C:\ForestCopies\3` (joined). `C:\ForestCopies\3` was there from 2026-12-22, so

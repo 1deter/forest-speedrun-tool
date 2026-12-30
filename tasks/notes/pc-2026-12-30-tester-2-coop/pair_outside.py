@@ -1,4 +1,4 @@
-"""coop-pair.py with each game started through explorer.exe (T-2805).
+"""coop-pair.py with each game started through explorer.exe (T-2812).
 
 A game started from the Claude app's own shell reads the app's private registry copy, where Steam has no pid:
 SteamAPI_Init() fails and there is no co-op. explorer.exe starts it as a double click does. Same arguments as coop-pair.py.

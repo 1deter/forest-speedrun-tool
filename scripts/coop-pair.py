@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two test copies of the game on this PC in one co-op game, on the one Steam account (T-2805).
+"""Two test copies of the game on this PC in one co-op game, on the one Steam account (T-2812).
 
     python scripts/coop-pair.py try                    # host in copy 2, join from copy 3, start, read both
     python scripts/coop-pair.py check [wait replay ...] [--alone]  # the co-op checks, on what `try` or `alone` started (scripts/coop_checks.py)
@@ -151,12 +151,13 @@ class Side:
         with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
-    def remove_spots(self, name, spot):
-        """A check's own spot file and that spot's runs."""
+    def remove_spots(self, name, *spots):
+        """The checks' own spot file and its spots' runs."""
         config = os.path.join(self.root, "BepInEx", "config", "ForestOverlay")
         if os.path.exists(os.path.join(config, "segments", name)):
             os.remove(os.path.join(config, "segments", name))
-        shutil.rmtree(os.path.join(config, "runs", spot), ignore_errors=True)
+        for spot in spots:
+            shutil.rmtree(os.path.join(config, "runs", spot), ignore_errors=True)
 
     def log_tail(self, n=25):
         """The game's own last lines about Steam and the network: the reason, where it gives one. The game writes no

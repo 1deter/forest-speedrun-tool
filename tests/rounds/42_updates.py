@@ -24,6 +24,10 @@ NEW = "- New: The 100% tab shows everything the category asks for on one screen.
 LONG = NEW.replace("- Fixed", "- Changed: The Inventory tab is gone: track an item as a value in Edit HUD.\n- Fixed") + "- Fixed: The timer keeps its place after a resolution change.\n"
 
 
+# how build.yml closes a release's notes: they begin without a heading, and the page stops at this one
+CLOSING = "\n### SHA-256\n\n```\n%s  ForestOverlay.dll\n```\n" % ("0" * 64)
+
+
 class Releases:
     """One release, as the round sets it. `asked`: the paths the game asked for, in order."""
 
@@ -43,7 +47,7 @@ class Releases:
     def release(self):
         n = self.now
         names = ([RUN, PACK] if n["dll"] else []) + [SUMS]
-        return {"tag_name": "v" + n["version"], "name": "v" + n["version"], "prerelease": True, "body": "## v%s\n\n%s" % (n["version"], n["notes"]) if n["notes"] else "",
+        return {"tag_name": "v" + n["version"], "name": "v" + n["version"], "prerelease": True, "body": "\n%s%s" % (n["notes"], CLOSING) if n["notes"] else "",
                 "assets": [{"name": a, "state": "uploaded", "browser_download_url": "%s/releases/download/v%s/%s" % (self.base, n["version"], a)} for a in names]}
 
     def handler(self):

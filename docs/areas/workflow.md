@@ -536,7 +536,7 @@ python scripts/promote.py 0.24.N [--check|--notes] [--since 0.24.M]  # the autho
 python scripts/thread-check.py [--merge|--upkeep]  # project mode (cloud.md *Before a thread says done*): what a thread owes before its pull request is ready; the merge thread's gates and upkeep read
 python scripts/audit.py [--file]                # the weekly cleanup's finder: dead paths / code / files (skill weekly-cleanup)
 python scripts/play-round.py 5 [--alone] [--list]   # a round of the 1.0 test plan by one command: a line per thing seen, the pictures on a sheet (T-2201; docs/bridge.md *The rounds*)
-python scripts/coop-pair.py try | alone | check | read | close   # two test copies in one co-op game on one Steam account (T-2805; docs/bridge.md *Two copies in one co-op game*)
+python scripts/coop-pair.py try | alone | check | read | close   # two test copies in one co-op game on one Steam account (T-2812; docs/bridge.md *Two copies in one co-op game*)
 python scripts/replay-showcase.py [--list | --from PART | --only PART ... | stop | skip]   # every replay feature shown by itself to someone watching (docs/bridge.md *The rounds*)
 python scripts/page_measure.py <game.tsv> [<mock.tsv>]   # what a ruler can tell of a menu page (docs/bridge.md *A page measured*); node scripts/mock-pages.js <fonts> renders the mocks for it
 python scripts/runner-file.py list | remove http://127.0.0.1:<port>  # the only way at %APPDATA%\ForestOverlay\runner.txt: addresses and "token set / empty", never a token (T-2200)

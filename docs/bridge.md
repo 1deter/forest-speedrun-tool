@@ -450,7 +450,7 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   author does not mind what happens to the slots (2026-12-22, decisions.md
   *Saves*).
 
-## Two copies in one co-op game (T-2805)
+## Two copies in one co-op game (T-2812)
 
 `python scripts/coop-pair.py try` hosts a friends-only lobby for 2 in
 `C:\ForestCopies\2`, starts `C:\ForestCopies\3` with `+connect_lobby <number>`
@@ -462,7 +462,7 @@ all the tool asks before it lets time run in co-op, so most co-op checks need no
 second player.
 
 `check [names]` plays the co-op checks on what is running
-(`scripts/coop_checks.py`: `wait`, `replay`, `title`, `death`, `seen`, `look`,
+(`scripts/coop_checks.py`: `wait`, `replay`, `enemies`, `title`, `death`, `seen`, `look`,
 `end`; `--alone` when only the host is meant, else a missing second player
 refuses); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
 never the main install; take `game-2` and `game-3` first.
@@ -480,7 +480,7 @@ never the main install; take `game-2` and `game-3` first.
 - HOST GAME's last choices (name, players, friends only) are kept in the
   registry all installs share.
 
-The steps and what each check closes: `tasks/notes/T-2805.md`.
+The steps and what each check closes: `tasks/notes/T-2812.md`.
 
 ## Every blueprint against its replay (`scripts/all-blueprints.py`, T-1586)
 
