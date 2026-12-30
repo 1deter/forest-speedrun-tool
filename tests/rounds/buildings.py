@@ -254,14 +254,17 @@ def wrong(r, out, name, tag="replay", only=None):
     return [d for d in ALL.differences(then, now) if d[0] in WRONG and not was_there(d)]
 
 
-def same(r, out, names, what, base=None, tag="replay", only=None):
+def same(r, out, names, what, base=None, tag="replay", only=None, skinned=0.0):
     """Each list of the run against the replay's at its time: nothing missing, nothing twice, nothing elsewhere. `base`: a
-    moment before anything changed; what differs there already (grass, stones) does not count later."""
+    moment before anything changed; what differs there already (grass, stones) does not count later. `skinned`: metres a skinned
+    mesh may be off, as its place is the middle of a box whose size differs: a bow that hung right read 0.18 (pc-2026-12-23j-tester2)."""
     side(r).view(r, "FirstPerson")
     known = wrong(r, out, base, tag, only) if base else []
     got = {}
     for name in names:
         d = wrong(r, out, name, tag, only)
+        if d and skinned:
+            d = [x for x in d if not (x[0] == "moved" and x[1].sort == "skinned" and float(x[2].split(" ")[0]) <= skinned)]
         got[name] = None if d is None or known is None else ALL.news(known, d)
         print("%s: %s" % (name, ALL.line_of(got[name]) if got[name] else got[name]))
         for t in sorted({d[1] for d in (got[name] or [])[:12]}):    # where, whose, and all of its kind in both lists: missing, or a second one in the run?

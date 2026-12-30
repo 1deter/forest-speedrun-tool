@@ -141,8 +141,8 @@ def gates(r):
 HOLD = ("WeaponRack", "ArmorMannequin", "SnackHolder", "DryingRackLite", "Garden")
 
 
-# What the testers carried as these holders took things (pc-2026-12-23j-tester2/s15b.py): a bow, an axe, meat, seeds, bone armour, medicine.
-CARRIED = (79, 80, 123, 103, 205, 207, 230, 204, 44, 114)
+# What the testers carried as these holders took things (pc-2026-12-23j-tester2/s15b.py): a bow, a spear, meat, seeds, bone armour, medicine.
+CARRIED = (79, 56, 123, 103, 205, 207, 230, 204, 44, 114)
 RACK_SLOTS = {"ArmorMannequin": 5, "SnackHolder": 10}
 
 
@@ -168,9 +168,11 @@ def tries(r, kind, at, item):
     stand = lambda p, off: (b.ALL.probe("Stand", p[0], p[2] + off, 0 if off < 0 else 180), "wait 0.5")
     key = ("wait 0.15", "press Craft 3", "wait 0.8")
     if kind == "WeaponRack":
-        for h, p in sorted(b.of(r, "WeaponRackSlot", *at), key=lambda f: f[1][0]):
-            for off in (-0.9, 0.9):
-                yield stand(p, off) + ("set %s WeaponRackSlot._currentAddItem %d" % (h, item),) + key
+        slots = sorted(b.of(r, "WeaponRackSlot", *at), key=lambda f: f[1][0])
+        for ask in ("set %%s WeaponRackSlot._currentAddItem %d" % item, "press Rotate 3"):     # the one wanted, else what the rack offers next
+            for h, p in slots:
+                for off in (-0.9, 0.9):
+                    yield stand(p, off) + (ask.replace("%s", h),) + key
     elif kind in RACK_SLOTS:
         for h, p in b.of(r, "MultiItemRack", *at)[:1]:
             for off in (-0.9, 0.9, -1.6, 1.6):
@@ -219,8 +221,9 @@ def racks(r):
         r.read("%s in the run, by the game's own fields: bare, one thing put on, another" % kind, ways, None if None in held else held, lambda v: len(v) == 3 and v[0] != v[1] and v[1] != v[2])
         if None in held or len(held) < 3 or held[0] == held[1]:
             continue     # nothing went on: its replay proves nothing
-        b.did(r, kind, kind + "-1", "the %s: put a thing on it by hand in a run, WATCH: there at its moment, its icon too" % kind)
-        b.same(r, out, (kind, kind + "-1", kind + "-2"), "%s bare, with one thing, with another" % kind, base=kind + "-empty")
+        for one, two in ((kind, kind + "-1"), (kind + "-1", kind + "-2")):     # held, but is it drawn too? If not, a line by hand
+            b.did(r, one, two, "the %s: put a thing on it by hand in a run, WATCH: there at its moment, its icon too" % kind)
+        b.same(r, out, (kind, kind + "-1", kind + "-2"), "%s bare, with one thing, with another" % kind, base=kind + "-empty", skinned=0.3 if kind == "WeaponRack" else 0.0)
         s.beside(r, out, (kind, kind + "-1", kind + "-2"), "%s: each thing in its place at its moment, the icons and keys at it as in the run" % kind, crop=None)
     s.over(r, mark)
 
