@@ -23,3 +23,14 @@ Script faults of `42`:
 
 Seen, no fault: the actions are white (ux.md 49), the mocks' yellow. The switch box shades the page but not the title and the tabs, the mock shades all: not judged.
 
+## Round 58, first play (not `--alone`): 22 pass, 11 pictures, 1 not read. Nothing closed
+
+- Step 2, 2r (typed `hud`, `rebind`, a restart): right. T-2196 stays open only for `set feature`, not typed here.
+- Step 1 (`run-file-settings.jpg`): nothing cut. T-0960 stays open: its contract says one column for the run file, GENERAL has two at 1920x1080. Look up whether a later task changed it.
+- Step 3 stopped (script): "the game came back at 1920x1080, not 1366x768", so only the 1920x1080 first start was played, and its two pictures (3a, 3c) were not looked at. T-0739, T-1652 open.
+- Step 1's DEATHS mock has RESTART picked, the page DEFAULT: the setting, no fault.
+
+## Left
+
+`58 --alone` (1k, 4k, 5k, 6k): T-0748 T-0759 T-0781 T-0955 T-0957. Step 3 once its window size is mended: T-0739 T-1652. T-0960, T-2196 as above. Session 1 itself is done.
+The session stopped at its context cap. The tools are in `C:/ForestCopies/t2-534`; the saves as they were at the start in `C:/ForestCopies/saves-backup-t2-s1c-start`. The copy has the run file alone installed now: the next round deploys what it needs.
