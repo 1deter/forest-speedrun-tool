@@ -1,0 +1,9 @@
+def swim():
+    g.run("axis Vertical 1 0.3","wait 0.5","release all","tp 712 62 %.1f 270"%pz,"wait 1.3"); return "True" in " ".join(g.run("get player Buoyancy.InWater")[0].lines)
+def bounds_(c): return " ".join(g.run("call static:UnityEngine.Mathf Abs 0")[0].lines)
+globals()["swim"]=swim
+m=r.mark(); ok=swim(); c=re.search(r"#-?\d+"," ".join(g.run("get %s Buoyancy.WaterCollider"%ME)[0].lines)).group(0)
+b("get %s Transform.parent.lossyScale"%c,"get %s Transform.parent.name"%c); w=[]
+for i in range(10):
+    w.append(swim()); g.run(*(["restart e2e-t108-lake","wait 0.5","axis Vertical 1 0.3","wait 0.5"] if i%2 else ["tp 650 97 -693 270","wait 0.4"]),"tp 747 62 %.1f 270"%pz,*S.tilt(20),"wait 0.8",timeout=200); L.pic("shore-%d"%i)
+show("swam",w); show([l[23:300] for l in r.said(m).splitlines() if "Lake bounds" in l or "xception" in l or "[Error" in l])

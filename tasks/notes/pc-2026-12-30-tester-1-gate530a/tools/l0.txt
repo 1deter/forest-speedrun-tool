@@ -1,0 +1,5 @@
+W=r.shared("39_water_birds_rides"); px,py,pz=W.POND; ME="static:TheForest.Utils.LocalPlayer"
+g.run("set static:Cheats GodMode true","set static:Cheats NoEnemies true","tp %.1f %.1f %.1f 0"%(px,py+3,pz),*S.tilt(10)); g.run("wait 2.5")
+b("get %s Transform.position"%ME,"get player Buoyancy.InWater","get %s Buoyancy.WaterCollider"%ME,"fields player Buoyancy" if 0 else "get static:TheForest.Graphics.WaterEngine currentWater","get player Transform.position","get camera Transform.position","get %s Buoyancy.WaterLevel"%ME); L.pic("w0")
+b("hold Crouch 1.5","wait 1.6","get camera Transform.position"); L.pic("w1")
+show("\n".join(l[:300] for l in LOGF.read_text("utf-8","replace").splitlines() if "Lake bounds" in l) or "no Lake bounds line yet")

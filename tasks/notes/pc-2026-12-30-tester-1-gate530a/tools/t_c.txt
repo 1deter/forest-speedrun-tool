@@ -1,0 +1,4 @@
+m=r.mark(); g.run("restore e2e-t108-N","wait 2.5"); probe("1-N"); g.run("restore e2e-t108-F","wait 2"); probe("1-F"); said(m)
+for i in (1,2,3):
+    m=r.mark(); g.run("restore e2e-t108-F","wait 2"); probe("2-F%d"%i); said(m)
+show("logs",len(logs()))

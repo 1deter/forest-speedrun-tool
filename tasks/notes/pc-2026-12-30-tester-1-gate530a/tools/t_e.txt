@@ -1,0 +1,7 @@
+rows=[]
+for i,d in enumerate((0.3,1.2,2.5)):
+    m=r.mark(); g.run("restore e2e-t108-N","wait 2"); g.run(*S.before_it(A,10,10),"wait 0.3")
+    for j in range(HITS): g.run("call %s TreeHealth.Hit"%standing()[0][0],"wait 0.1",errors_ok=True)
+    g.run("wait %.1f"%d); h=H(A); before=val(g.run("get %s LOD_Trees.CurrentView"%h)[0]); kb=kids(h); L.pic("f%d-a"%i); lb=len(logs())
+    q=g.run("restore e2e-t108-F","wait 0.3"); L.pic("f%d-b"%i); g.run(*S.before_it(A,10,10),"wait 1.2"); after=val(g.run("get %s LOD_Trees.CurrentView"%h)[0]); L.pic("f%d-c"%i); l1=len(logs()); g.run("wait 6")
+    show("delay",d,"| falling: view",before,kb,"logs",lb,"| after F: view",after,kids(h),"logs 1.5 s",l1,"8 s",len(logs())); show("  "," / ".join(re.findall(r"trees: [^,|]*[^|]{0,120}",r.said(m)))[:500])
