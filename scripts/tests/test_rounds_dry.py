@@ -387,7 +387,7 @@ class Dry(unittest.TestCase):
         errors, said, lines = self.play(35, game=Lab, only=lambda sid: sid == "7")
         self.assertEqual(errors, [])
         at = lambda word: next(i for i, c in enumerate(said) if word in c)
-        self.assertTrue(at("SetActive true") < at("_runningAction None") < at("ForceLoad") < at("tp -398.00"), said[:30])
+        self.assertTrue(at("SetActive true") < at("_runningAction None") < at("ForceLoad") < at("SetCanLoad false") < at("tp -398.00"), said[:30])
         self.assertIn("call #-60 Area.OnEnter null", said)
         near = [l for l in lines if "her copy from where she was" in l["what"]]
         self.assertEqual([l["status"] for l in near], [P.PASS], lines)
@@ -395,6 +395,29 @@ class Dry(unittest.TestCase):
 
         errors, said, lines = self.play(35, game=lambda root: Lab(root, deaf=True), only=lambda sid: sid == "7")
         self.assertFalse([c for c in said if "ForceLoad" in c], "a load is asked of a trigger that is off")
+        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
+
+    def test_a_crash_without_a_stagger_says_nothing(self):
+        """Round 9's 3g: the bridge's landing cancel off before the fall; no stagger in the forced crash, no pass at all."""
+        class Soft(YesMan):
+            def answer(self, cmd):
+                if re.match(r"get \S+ FpCharacter\.(jumpLand|enforceHighDrag)$", cmd):
+                    return ["x = False  (Boolean)"]
+                return super().answer(cmd)
+        errors, said, lines = self.play(9, game=Soft, only=lambda sid: sid == "3g")
+        self.assertEqual(errors, [])
+        at = lambda word: next(i for i, c in enumerate(said) if word in c)
+        self.assertTrue(at("_landingArmed false") < at("disconnectFromGlider true"), said)
+        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
+        self.assertEqual(len([c for c in said if "disconnectFromGlider true" in c]), 1, "the RESTART is not tried after a crash that did not stagger")
+
+    def test_no_save_outside_the_endgame(self):
+        """Round 10's 4e saves nothing where the game does not count him in the endgame."""
+        class Land(Lab):
+            def answer(self, cmd):
+                return ["x = False  (Boolean)"] if cmd.endswith("IsInEndgame") else super().answer(cmd)
+        errors, said, lines = self.play(10, game=Land, only=lambda sid: sid == "4e")
+        self.assertFalse([c for c in said if "JustSave" in c], "saved though he is not in the endgame")
         self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
 
     def test_the_stand_in_for_the_releases(self):

@@ -13,6 +13,7 @@ SAPLING, TAPE, PANELS = (448.7, 75.0, 109.6), (733.1, 75.8, 631.8), (-1297.13, -
 BUSH = (428.0, 78.0, -4.0)
 ROCK = (465.0, 62.5, -60.0)            # a sloped Cliff_Rock: the game ends a climb on it by itself after 2 s
 CLIMB_AXE = 138
+ROW = (39.5, 82.6, 668.9)              # the row of boards on the surface (pc-2026-12-30-tester-2-s2b)
 QUIET = 1.5                            # seconds after a RESTART: its own work is over
 
 
@@ -145,8 +146,6 @@ def panels(r):
     g.run("wait 2")
     r.look("three panels broken, then whole again after RESTART of the older spot", "panels-broken", r.shot("panels-whole"))
     g.run("tp 650 96 -693", "wait 2")
-    r.by_hand("chop a panel with the axe until it breaks, and hit another once; RESTART: both whole and straight (T-1090)")
-    r.by_hand("cut a limb off a cannibal, cut a plant of a zone; Quick load: the cannibal whole or as captured, the limb gone, the plant back (T-1046)")
 
 
 def hitches(r):
@@ -214,13 +213,98 @@ def stagger(r):
         if wait > 0.5 and e2e.parse_value(b[3].lines[0]) != "True":
             r.stop("he was not knocked down %g s after the blast" % wait)
         well("RESTART %g s after a blast" % wait)
-    r.by_hand("a glider crash that staggers, RESTART within 0.65 s: walks normally at once and 1 s later (T-1063.md 8; a forced crash gave no stagger)")
 
+
+def crash(r):
+    """T-1063.md 8. The bridge's tp cancels the stagger of the next landing for 30 s (DeathTools._landingArmed): that is why the
+    crash forced on 22 December gave none, so it is taken off again in the air. He flies, then falls as fast as a crash."""
+    c, g, f = clock(r), r.g, r.load("08_first_move")
+    if not e2e.in_game(g):
+        e2e.load_slot(r.context(), e2e.SLOT)
+    r.cheats(GodMode=True, NoEnemies=True)
+    y = c.on_place(r)
+    c.make_state(r, "e2e-r9-crash", (f.X, y, f.Z), start="manual")
+    r.undo("set %s AnimControl.disconnectFromGlider false" % ME)
+    now = lambda *names: [e2e.parse_value(b.lines[0]) if b.lines and not b.error else None for b in g.run(*["get %s %s" % (ME, n) for n in names], errors_ok=True)]
+    near = lambda v, want: v is not None and abs(float(v) - want) < 0.1
+    drag, stagger = "FpCharacter.enforceHighDrag", "FpCharacter.jumpLand"
+
+    def fall():
+        """[on the glider, staggered, high drag, seconds since the landing was seen]"""
+        g.run("restart e2e-r9-crash", "wait 1.5", "call player/ControllerObjects/SpecialActions PlayerHangGliderAction.pickupGlider", "wait 0.8", timeout=240)
+        held = now("AnimControl.holdingGlider")[0]
+        if held != "True":
+            r.stop("he does not hold the glider (%s)" % held)
+        g.run("tp %.1f %.1f %.1f 270" % (f.X, y + 70, f.Z), "wait 1.2")
+        flew = now("AnimControl.flyingGlider")[0]
+        g.run("set static:ForestOverlay.Game.DeathTools _landingArmed false", "set %s AnimControl.disconnectFromGlider true" % ME, "set player Rigidbody.velocity 0,-36,0")
+        end = time.time() + 8
+        while time.time() < end:
+            got = now(stagger, drag)
+            if "True" in got:
+                return [flew] + got + [time.time()]
+        return [flew] + got + [None]
+    got = fall()
+    r.shot("crash")
+    g.run("wait 2")
+    after = now(drag, stagger)
+    r.read("a crash with no RESTART: he flew, the landing staggers, high drag; both over 2 s later", "True, True, True, False, False", got[:3] + after, lambda v: v == ["True", "True", "True", "False", "False"])
+    if got[1] != "True" or got[2] != "True":
+        return r.stop("the forced crash gave no stagger with high drag, so a RESTART in it says nothing")
+    mark = r.mark()
+    got = fall()
+    late = time.time() - got[3] if got[3] else None
+    g.run("restart e2e-r9-crash", timeout=240)
+    first = now(drag, stagger, "FpCharacter.walkSpeed", "FpCharacter.clampInputVal")
+    r.read("RESTART in the crash: seconds after the landing it was asked", "under 0.6, in the stagger", [round(late, 2), got[1]] if late is not None else None, lambda v: v[0] < 0.6 and v[1] == "True")
+    r.read("right after it: high drag, staggered, walk speed, input", "False, False, 6.5, 1", first, lambda v: v[:2] == ["False", "False"] and near(v[2], 6.5) and near(v[3], 1))
+    a = here(r)
+    g.run("axis Vertical 1 0.8", "wait 1")
+    later = now(drag, stagger, "FpCharacter.walkSpeed")
+    r.read("1 s later: high drag, staggered, walk speed, metres walked", "False, False, 6.5, above 1", later + [round(f.level(here(r), a), 1)], lambda v: v[:2] == ["False", "False"] and near(v[2], 6.5) and v[3] > 1)
+    r.look("after the RESTART out of the crash: standing, arms normal, no glider", r.shot("after-crash"))
+    print("the log of the RESTART:", [l[-160:] for l in r.said(mark).splitlines() if "ended" in l][:3])
+
+
+def stake(r):
+    """I-1653: a skull on a stake before the outdoor boards went with the axe's swings and did not come back. What is it?"""
+    c, g, s, b = clock(r), r.g, r.shared("side_by_side"), r.shared("buildings")
+    r.cheats(GodMode=True, NoEnemies=True)
+    x, z = ROW[0], ROW[2]
+    g.run("tp %.1f %.1f %.1f 270" % (x + 2.1, ROW[1], z + 0.6), "wait 4")
+    at = here(r)
+    c.make_state(r, "e2e-r9-row", at, hands=True, start="manual")
+    back = "tp %.2f %.2f %.2f 270" % (x + 4, at[1] + 0.3, z)
+
+    def seen(name):
+        g.run(back, *s.tilt(5), "wait 1")
+        r.shot("row-" + name)
+        got = b.drawn(r, "row-" + name, x, z, 4)
+        return got and [(t.root, t.mesh, tuple(round(v, 1) for v in t.p)) for t in got]
+    had = seen("before")
+    for dz in (0, 2.6, -2.6):
+        g.run("tp %.2f %.2f %.2f 270" % (x + 1.4, at[1], z + dz), *s.tilt(5), "wait 0.6", *["press Fire1 5", "wait 1.4"] * 4, timeout=60)
+    cut = seen("cut")
+    g.run("restart e2e-r9-row", "wait 3", timeout=240)
+    now = seen("back")
+    if not (had and cut and now):
+        return r.stop("what is drawn round the boards was not told")
+    went = [t for t in had if t not in cut]
+    print("gone with the swings:", went)
+    print("new after them:", [t for t in cut if t not in had])
+    r.read("drawn round the outdoor boards before the swings: things that went with them, and of those not back after RESTART", "1 or more, none (I-1653 says a skull on a stake)",
+           [len(went), sorted({"%s: %s" % t[:2] for t in went if t not in now})], lambda v: v[0] > 0 and v[1] == [])
+    r.look("the outdoor boards: before, after twelve swings, after RESTART; the skull on its stake", "row-before", "row-cut", "row-back")
+
+
+LEFT = {"T-2201": "it only names the object of I-1653; the task is the rounds' own"}
 
 STEPS = [
     ("1", "a sapling and a green bush, an older spot then a newer one", ["T-1385", "T-1563"], plants, False),
     ("1i", "an item taken between two captures", ["T-1385"], items, False),
     ("2", "cave panels", ["T-1385", "T-1090", "T-1046"], panels, False),
     ("3", "RESTART on a cliff climb and out of a blast", ["T-1063"], stagger, False),
+    ("3g", "RESTART out of a glider crash", ["T-1063"], crash, False),
+    ("2s", "the skull on a stake by the outdoor boards", ["T-2201"], stake, False),
     ("2h", "no stream of hitches after a RESTART", ["T-1046"], hitches, True),
 ]

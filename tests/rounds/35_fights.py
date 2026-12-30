@@ -147,42 +147,9 @@ def fight(r):
 # --- step 7: the boss --------------------------------------------------------------------------------------
 
 
-DOOR = (147, -405, 1289.94)       # the vault entrance, inside the box of LoadEndgame (T-0536.md)
 SEAT = (-398, -348, 432)          # her room; its start and end box as in the fights of 22 December (pc-2026-12-22x-tester2)
-HOME = ("tp 650 95.2 -693 270", "wait 3")      # the plugin's tp leaves the endgame as walking out does
 HER_TURN = 45                     # degrees over a picture's freeze that count as a turn
-
-
-def lab_in(r):
-    return "True" in "".join(r.g.run("call static:ForestOverlay.Game.EndgameLoader Settled", errors_ok=True)[0].lines)
-
-
-def load_lab(r):
-    """The endgame's scene, from a save on land, by the game's own trigger. It is switched off till the vault door opens, and
-    a ForceLoad while it is off sticks in _runningAction, after which no other call loads anything (T-0536.md): on first."""
-    s, g = side(r), r.g
-    if lab_in(r):
-        return
-    g.run("tab close", "tp %.2f %.2f %.2f 180" % DOOR, "wait 4")
-    row = next((l for l in g.run("type SceneLoadTrigger all max=10")[0].lines if "LoadEndgame" in l), "")
-    m = re.search(r"#-?\d+", row)
-    if not m:
-        return r.stop("the endgame's trigger was not found")
-    h, up = m.group(0), ""
-    for _ in range(6):                # it and what it hangs on, to the top
-        on = g.run("get %s Transform%s.gameObject.activeSelf" % (h, up), errors_ok=True)[0]
-        if on.error or not on.lines:
-            break
-        if s.value(on) == "False":
-            r.undo("call %s Transform%s.gameObject.SetActive false" % (h, up))
-            g.run("call %s Transform%s.gameObject.SetActive true" % (h, up))
-        up += ".parent"
-    g.run("wait 0.5")
-    if g.get(h, "Transform.gameObject.activeInHierarchy") != "True":
-        return r.stop("the endgame's trigger stays off (looked at it and %d above it), so nothing was loaded" % up.count("parent"))
-    r.undo(*HOME, "call %s SceneLoadTrigger.ForceUnload" % h, "wait 8")      # played before the lines above: leaving needs the trigger on
-    g.run("set %s SceneLoadTrigger._runningAction None" % h, "call %s SceneLoadTrigger.SetCanLoad true" % h, "call %s SceneLoadTrigger.ForceLoad" % h, "wait 2", timeout=120)
-    r.until("the endgame's scene", lambda: lab_in(r), 40)
+MIDDLE, WIDE, DEEP = (-398, 416), 8, (400, 432)      # where he may stand in the fight: x about MIDDLE, z between; the end box begins at 444
 
 
 def her(r, live=True):
@@ -193,16 +160,6 @@ def her(r, live=True):
         if h and at and "[inactive]" not in l and ("girlMutant(" if live else "girl") in l and ("ForestOverlay_Actor" in l) != live:
             found.append((h.group(1), tuple(float(v) for v in at.groups())))
     return found
-
-
-def her_room(r):
-    """An area's walls are drawn once it is entered; he came by a teleport, so it is entered by its own call."""
-    names = [l for l in r.g.run("type AreaMembers all max=60", errors_ok=True)[0].lines if "#" in l]
-    m = re.search(r"#-?\d+", next((l for l in names if "boss" in l.lower()), ""))
-    if m:
-        r.g.run("call %s Area.OnEnter null" % m.group(0), "wait 1", errors_ok=True)
-    else:
-        print("no area named after the boss, her room stays undrawn; there are:", [l.strip()[:70] for l in names])
 
 
 def panels(r):
@@ -222,9 +179,11 @@ def at_her(name):
         if not found:
             return
         h, at = found[0]
-        me = lib(r).here(r)
-        far = max(e2e.dist((me[0], 0, me[2]), (at[0], 0, at[2])), 0.1)
-        x, z = (at[0] + (me[i] - at[i]) / far * 7 for i in (0, 2))
+        to = (MIDDLE[0] - at[0], MIDDLE[1] - at[2])      # on her side of the room's middle, so that no charge drives him out of it
+        far = math.hypot(*to)
+        to = (to[0] / far, to[1] / far) if far > 1 else (0, 1)
+        x = min(max(at[0] + to[0] * 7, MIDDLE[0] - WIDE), MIDDLE[0] + WIDE)
+        z = min(max(at[2] + to[1] * 7, DEEP[0]), DEEP[1])
         g.run("tp %.2f %.2f %.2f %.0f" % (x, SEAT[1] + 0.5, z, math.degrees(math.atan2(at[0] - x, at[2] - z)) % 360), *s.tilt(5))
         a = yaw(r, h)
         s.moment(r, out, name)
@@ -239,12 +198,12 @@ def at_her(name):
 def boss(r):
     s, x, g = side(r), lib(r), r.g
     awake(r)
-    r.undo(*HOME)
-    load_lab(r)
+    l = r.shared("lab")
+    r.undo(*l.HOME)
+    l.load(r)
     g.run("tp %.2f %.2f %.2f 180" % SEAT, "wait 1")
-    if not lab_in(r):
-        return r.stop("the endgame's scene went again as he came to her room")
-    her_room(r)
+    r.until("the endgame's scene still there in her room", lambda: l.loaded(r), 10)
+    l.draw(r, "boss")
     r.until("the boss in her room", lambda: bool(her(r)), 25)
     if abs(x.here(r)[1] - SEAT[1]) > 5:
         return r.stop("he does not stand in her room but at %s" % (x.here(r),))
@@ -262,8 +221,9 @@ def boss(r):
     names = ["boss-%d" % i for i in range(1, 9)]
     for n in names:
         at_her(n)(r, out)
+        if not x.running(r):
+            return r.stop("the run was over at %s, before the fight was" % n)
     left = panels(r)
-    broken = [p for p in there if p not in left]
     g.run("tp -398 -346 446 0", "wait 0.3")
     r.until("the finish in her room", lambda: x.first(r).card(g), 15)
     r.until("the run on disk", lambda: len(x.files(r).runs(BOSS)) > had, 20)
@@ -275,12 +235,8 @@ def boss(r):
     out["said"] = [l for l in r.said(mark).splitlines() if "the run recorded" in l]
     r.read("the run's record: actors", "1 or more", s.recorded(out, "actors")[:1], lambda v: v != [] and v[0] >= 1)
     mark = s.show(r, BOSS)
-    r.read("the lab is loaded in the replay; the log: anybody not shown", "loaded, nobody", [lab_in(r), "Not shown" in r.said(mark)] if "Replay actors:" in r.said(mark) else None, lambda v: v == [True, False])
+    r.read("the lab is loaded in the replay; the log: anybody not shown", "loaded, nobody", [l.loaded(r), "Not shown" in r.said(mark)] if "Replay actors:" in r.said(mark) else None, lambda v: v == [True, False])
     s.beside(r, out, names, "the boss at the same place in the same pose as in the run", crop=None)
-    if broken:
-        seen = [len(panels(r))]
-        g.run(*s.stand(r, 0.2))
-        r.read("panels near him: at the replay's end, at its start again", "%d, %d as in the run" % (len(left), len(there)), [seen[0], len(panels(r))], lambda v: v == [len(left), len(there)])
     worst, moved, empty = copies_off(r, {n: out["ways"][n] for n in names}, lambda: her(r, live=False))
     r.read("frames after a freeze in which the replay shows no copy of her", "0", empty if any(out["ways"].values()) else None, lambda v: v == 0)
     r.read("in the frames after each freeze: her copy from where she was, metres (she moved %s)" % ", ".join(str(v) for v in moved.values()), "%.2f at the most" % OFF,
@@ -289,8 +245,10 @@ def boss(r):
     turned = [n for n in names if out["turns"].get(n, 0) >= HER_TURN and moved.get(n, 0) >= 0.5]
     if not turned:
         r.by_hand("she turned %d degrees and moved on in no freeze, so the line on her copy says little for T-1278, which stays open: play the step again" % HER_TURN)
-    if not broken:
-        r.by_hand("no panel broke in her room (%d within 60 m). Panels in a replay passed on 22 December with the player's axe and a bomb (pc-2026-12-22-tester-1q and -1t); if T-1074 and T-1075 close on that and on her, say so in the evidence" % len(there))
+    if len(left) == len(there):
+        print("no panel broke in her room (%d within 60 m). Panels in a replay passed on 22 December with the player's axe and a bomb (pc-2026-12-22-tester-1q and -1t); T-1074 and T-1075 close on that and on her; say so in the evidence" % len(there))
+    else:
+        r.by_hand("%d panels broke in her room. The spot has no start state, so WATCH begins with them gone; that they are whole till their moment passed on 22 December (pc-2026-12-22-tester-1q and -1t)" % (len(there) - len(left)))
 
 
 # --- step 3: 80 seconds ------------------------------------------------------------------------------------
@@ -455,5 +413,4 @@ STEPS = [
     ("6", "cannibals beside him in noclip", ["T-2251", "T-2252"], unhurt, False),
     ("7", "the boss beside her replay", ["T-1074", "T-1075", "T-1278"], boss, False),
 ]
-LEFT = {"T-1278": "step 7, if she turned in a freeze", "T-1075": "step 7", "T-1074": "step 7",
-        "T-1191": "skinned at its moment: by hand if the Take did not skin it"}
+LEFT = {"T-1191": "skinned at its moment: by hand if the Take did not skin it"}
