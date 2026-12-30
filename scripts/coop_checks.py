@@ -127,8 +127,15 @@ class Checks:
         return side.log_size()
 
     def said(self, side, mark):
+        """The log since `mark`; None when it does not even hold the bridge's own lines (then "no such line" shows nothing)."""
+        side.run("echo coop-check", "get static:UnityEngine.Time time")
         side.sleep(2.5)
-        return side.log_since(mark)
+        text = side.log_since(mark)
+        return text if "Bridge #" in text else None
+
+    def lines(self, side, mark, pattern):
+        text = self.said(side, mark)
+        return None if text is None else re.findall(pattern, text)
 
     # the checks
 
@@ -158,8 +165,8 @@ class Checks:
         if other:
             self.world_runs("%s waits: the other's world runs on" % side.name, other)
         side.run(KILL, "wait 1")
-        self.read("%s waits: a hit that would kill, by the game's own Hit: health before and after, dead" % side.name, "the same health, not dead",
-                  [before, self.health(side), side.get("player", "PlayerStats.Dead")], lambda v: v[0] == v[1] and v[2] == "False")
+        self.read("%s waits: a hit that would kill, by the game's own Hit: health before and after, dead" % side.name, "the same health (it climbs 0.5 a second), not dead",
+                  [before, self.health(side), side.get("player", "PlayerStats.Dead")], lambda v: 0 <= v[1] - v[0] <= 3 and v[2] == "False")
         now = self.place(side)
         self.read("%s waits: metres he moved" % side.name, "under 0.1", round(far(at, now), 2) if at and now else None, lambda v: v < 0.1)
         side.do("axis Vertical 1 0.4", "wait 0.6", "release all")
@@ -168,7 +175,8 @@ class Checks:
         # The same call does hurt once he moves, or the reading above shows nothing.
         side.do("set player PlayerStats.HealthTarget 100", "set player PlayerStats.Health 100", "call player PlayerStats.Hit 20 true Physical", "wait 0.3")
         self.read("%s moves: a hit of 20 takes health" % side.name, "under 100", self.health(side), lambda v: v < 100)
-        self.read("%s: log lines that the world waits" % side.name, "0", self.said(side, mark).count("the world waits with you"), lambda v: v == 0)
+        self.read("%s: log lines that the world waits" % side.name, "none",
+                  self.lines(side, mark, "the world waits with you"), lambda v: not v)
 
     def replay(self):
         """T-1363: a replay in co-op, from the wait for the first move."""
@@ -188,10 +196,22 @@ class Checks:
         self.call(side, "practicerun", "ToggleReplayCamera")
         try:
             self.until("the replay", on, side, 60)
+            # A tenth of the speed, so that it still plays while it is read (and a world kept at the replay's pace shows)
+            for _ in range(3):
+                self.call(side, "practicerun", "_clock.Slower")
+            if self.value(side, "practicerun", "_clock.Paused") == "True":
+                self.call(side, "practicerun", "_clock.TogglePause")   # it had ended: from the start
+            at = self.number(side, PLUGIN, HOST % ("practicerun", "_clock.T"))
             self.world_runs("the replay plays: the world runs on", side)
             if self.j:
                 self.world_runs("the replay plays: the other's world runs on", self.j)
-            self.read("the replay plays: live enemies it hid", "0", self.number(side, "static:ForestOverlay.Game.ReplayEnemies", "_hidden.Count"), lambda v: v == 0)
+            now = [self.value(side, "practicerun", "_clock.Paused"), at, self.number(side, PLUGIN, HOST % ("practicerun", "_clock.T"))]
+            self.read("the replay did play while that was read: paused, its time before and after", "False, later", now, lambda v: v[0] == "False" and v[2] > v[1])
+            hid = self.number(side, "static:ForestOverlay.Game.ReplayEnemies", "_hidden.Count")
+            if hid:
+                self.read("the replay plays: live enemies it hid", "0", hid, lambda v: v == 0)
+            else:
+                self.say("  told     live enemies it hid: %s (no proof: it hides them only for a run that recorded some, and this one is short, on open ground)" % hid)
             self.look(side, "replay", "the replay in co-op: runner and picture right, live enemies there if any are near")
             if self.value(side, "practicerun", "_clock.Paused") != "True":
                 self.call(side, "practicerun", "_clock.TogglePause")
@@ -232,14 +252,20 @@ class Checks:
         h.do("tp %.2f %.2f %.2f 270" % (X, Y + 0.3, Z), "wait 2")
         j.do("tp %.2f %.2f %.2f 90" % (X - 2.5, Y + 0.3, Z), "wait 2")
         copies = self.animators(h)
+        mine, theirs = [], [[] for _ in copies]
         for name, turn in (("up", 1), ("down", -1)):
             j.do("axis \"Mouse Y\" %d 1.5" % turn, "wait 2", "release all")
             own = self.returned(j, "call %s Animator.GetFloat normCamX" % self.own_animator(j))
             pitch = self.pitch(j)
-            got = [self.returned(h, "call %s Animator.GetFloat normCamX" % c) for c in copies]
-            near = min((g for g in got if g is not None), key=lambda g: abs(g - (own or 0)), default=None)
-            self.read("the second player looks %s (pitch %s): normCamX in his game and in the host's copy of him" % (name, pitch), "within 0.05",
-                      [own, near], lambda v: abs(v[0] - v[1]) < 0.05)
+            mine.append(own)
+            for c, row in zip(copies, theirs):
+                row.append(self.returned(h, "call %s Animator.GetFloat normCamX" % c))
+            self.say("  told     the second player looks %s: pitch %s" % (name, pitch))
+        self.read("the second player looked up, then down: normCamX in his own game", "0.2 apart or more", mine, lambda v: abs(v[0] - v[1]) >= 0.2)
+        whole = [r for r in theirs if None not in r]
+        near = min(whole, key=lambda r: max(abs(a - b) for a, b in zip(r, mine)), default=None) if None not in mine else None
+        self.read("up, then down: normCamX in the host's copy of him", "%s, each within 0.05, and turning with him" % mine, near,
+                  lambda v: max(abs(a - b) for a, b in zip(v, mine)) < 0.05 and abs(v[0] - v[1]) >= 0.1)
         for s in (h, j):
             self.cheats(s, god=True, no_enemies=False)
         for s, dx in ((h, 0), (j, 2)):
@@ -258,10 +284,16 @@ class Checks:
         return m.group(1)
 
     def animators(self, side):
-        """Handles of the objects near him with an animator, his own not among them."""
-        lines, _ = side.run("type Animator 4 max=30")[0]
-        own = self.own_animator(side)
-        return [m for m in re.findall(r"#-?\d+", "\n".join(lines)) if m != own][:12]
+        """Handles of the animators on the other player's object in this game (a row: "#-88  path  (x, y, z)  2.5 m")."""
+        m = re.search(r"'([^']+)'", side.get(WORLD, "SceneTracker.allPlayerEntities[0]") or "")
+        if not m:
+            raise Stop("%s: the other player's object was not read" % side.name)
+        lines, _ = side.run("type Animator 6 max=100")[0]
+        rows = [re.match(r"(#-?\d+)  (.+?)  \(", l) for l in lines]
+        found = [r.group(1) for r in rows if r and m.group(1) in r.group(2).split("/")]
+        if not found:
+            raise Stop("%s: no animator on the other player's object '%s'" % (side.name, m.group(1)))
+        return found
 
     def returned(self, side, command):
         lines, error = side.run(command)[0]
@@ -325,9 +357,9 @@ class Checks:
             self.read("both have taken it: what %s's label said, in turn" % s.name, "2/2 among it", went or None, lambda v: any("2/2" in t for t in v))
         for s in (h, j):
             s.sleep(6)
-            lines = re.findall(r"Game event: ((?:end-|game-end)\S*)", self.said(s, marks[s]))
-            self.read("%s: the end's events in its log" % s.name, "end-button and game-end, each once", lines,
-                      lambda v: sum("end-button" in x for x in v) == 1 and v.count("game-end") == 1)
+            events = self.lines(s, marks[s], r"Game event: ((?:end-|game-end)\S*)")
+            self.read("%s: the end's events in its log" % s.name, "end-button-crash, end-button and game-end, each once", events,
+                      lambda v: [v.count(x) for x in ("end-button-crash", "end-button", "game-end")] == [1, 1, 1])
             self.look(s, "end-2", "the crash cutscene runs")
 
     def death(self):
@@ -346,9 +378,8 @@ class Checks:
             self.read("he is dead", "True", side.get("player", "PlayerStats.Dead"), lambda v: v == "True")
             self.look(side, "death", "the game's own death in co-op")
             side.do("wait 12")
-            said = self.said(side, mark)
             self.read("12 s later: the tool's lines about a reload, a scene loaded", "none",
-                      re.findall(r"Death \([^)]*\)[^\r\n]*|Quick load[^\r\n]*|Load \d+ finished|scene 'TitleScene' loaded", said), lambda v: not v)
+                      self.lines(side, mark, r"Death \([^)]*\)[^\r\n]*|Quick load[^\r\n]*|Load \d+ finished|scene 'TitleScene' loaded"), lambda v: not v)
             self.read("12 s later: still in the co-op game", "True", side.get("static:BoltNetwork", "isRunning"), lambda v: v == "True")
         finally:
             side.do("set %s %s %s" % (PLUGIN, choice, was))

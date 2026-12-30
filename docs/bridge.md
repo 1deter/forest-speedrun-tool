@@ -463,7 +463,8 @@ second player.
 
 `check [names]` plays the co-op checks on what is running
 (`scripts/coop_checks.py`: `wait`, `replay`, `title`, `death`, `seen`, `look`,
-`end`); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
+`end`; `--alone` when only the host is meant, else a missing second player
+refuses); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
 never the main install; take `game-2` and `game-3` first.
 
 - **A game started from the Claude app's own shell has no Steam** (STEAM NOT

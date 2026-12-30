@@ -2,7 +2,7 @@
 """Two test copies of the game on this PC in one co-op game, on the one Steam account (T-2805).
 
     python scripts/coop-pair.py try                    # host in copy 2, join from copy 3, start, read both
-    python scripts/coop-pair.py check [wait replay ...]    # the co-op checks, on what `try` or `alone` started (scripts/coop_checks.py)
+    python scripts/coop-pair.py check [wait replay ...] [--alone]  # the co-op checks, on what `try` or `alone` started (scripts/coop_checks.py)
     python scripts/coop-pair.py read                   # what each side says now
     python scripts/coop-pair.py run host "status"      # bridge commands in one of them (host / join)
     python scripts/coop-pair.py close                  # close both
@@ -377,6 +377,7 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print):
     ap.add_argument("rest", nargs="*", help="run: host or join, then the bridge commands; check: names (none: all that fit)")
     ap.add_argument("--host", default=r"C:\ForestCopies\2")
     ap.add_argument("--join", default=r"C:\ForestCopies\3")
+    ap.add_argument("--alone", action="store_true", help="check: the host alone is meant (else a missing second player refuses)")
     ap.add_argument("--difficulty", default="Normal", choices=sorted(DIFFICULTIES))
     a = ap.parse_args(argv)
     h, j = Side("host", a.host), Side("join", a.join)
@@ -400,7 +401,10 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print):
             if here[0] is None or not world(h):
                 say("coop-pair: no host in a world; `try` or `alone` first")
                 return 2
-            second = here[1] if here[1] and h.read()["other players"] == "1" else None
+            second = None if a.alone else here[1]
+            if not a.alone and (second is None or h.read()["other players"] != "1"):
+                say("coop-pair: the second player is not in the host's world; nothing was checked (`check --alone` for the host alone)")
+                return 2
             return 0 if coop_checks.play(a.rest, h, second, say, stopped=(Stopped,)) else 1
         elif a.cmd == "read":
             return 0 if table(sides, say) else 1

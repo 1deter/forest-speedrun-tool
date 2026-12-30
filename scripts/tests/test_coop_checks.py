@@ -34,6 +34,8 @@ class Side:
 
     def scale(self):
         stands = (self.holding and "stands in the wait" in self.wrong) or (self.paused and "stands in a paused replay" in self.wrong)
+        if self.camera and not self.paused and "the replay's pace" in self.wrong:
+            return self.speed
         return 0 if stands else 1
 
     def post(self, *commands):
@@ -62,12 +64,16 @@ class Side:
 
     def one(self, c):
         self.said.append(c)
+        self.logs += "" if "no log" in self.wrong else "Bridge #1: %s -> ok\n" % c
         if c == self.__dict__.get("dies_at"):
             raise Lost("no answer")
         if c.startswith("wait "):
             t = float(c.split()[1])
             self.now += t
             self.game = getattr(self, "game", 0.0) + t * self.scale()
+            if self.camera and not self.paused:
+                self.t = min(2.2, self.t + t * self.speed)
+                self.paused = self.t == 2.2
         elif c == "press Jump 3":
             self.view = "World"
         elif c.startswith("restart "):
@@ -90,11 +96,13 @@ class Side:
                     self.logs += "Death (Real, ReloadSave): reloads your save.\n"
         elif "ToggleReplayCamera" in c:
             self.camera = not self.camera
-            self.paused = False
+            self.paused, self.t, self.speed = False, 0.0, 1
             if not self.camera and "replay heals" in self.wrong:
                 self.hp = 100.0
         elif "TogglePause" in c:
-            self.paused = True
+            self.paused = not self.paused
+        elif "_clock.Slower" in c:
+            self.speed = {1: 0.5, 0.5: 0.25}.get(self.speed, 0.1)
         elif "_choiceCfg.Value" in c and c.startswith("set"):
             self.choice = c.split()[-1]
         elif c.startswith('axis "Mouse Y"'):
@@ -102,9 +110,12 @@ class Side:
         elif c.endswith("PlayerAnimator"):
             return ["PlayerAnimator() returned #-1 'player_BASE' (Animator)"], None
         elif c.startswith("type Animator"):
-            return ["#-1 player_BASE", "#-2 copy", "#-3 bird"], None
+            return ["#-1  player/player_BASE  (1, 2, 3)  0.1 m", "#-3  seagull  (1, 2, 3)  1.0 m", "#-2  player_net(Clone)/player_BASE  (1, 2, 3)  2.5 m"], None
         elif "GetFloat" in c:
-            angle = {"#-1": getattr(self, "angle", 0.0), "#-3": 5.0}.get(c.split()[1], getattr(self.other, "angle", 0.0) + ("angle" in self.wrong))
+            still = 0.0 if "never turns" in self.wrong | self.other.wrong else None
+            seen = getattr(self.other, "angle", 0.0) + ("angle" in self.wrong)
+            angle = {"#-1": getattr(self, "angle", 0.0), "#-3": seen}.get(c.split()[1], 0.0 if "the copy stands" in self.wrong else seen)
+            angle = angle if still is None else still
             return ["GetFloat(String) returned %.4f" % angle], None
         elif c.startswith("type SceneLoadTrigger"):
             return ["#-5 EndgameEntrance/LoadEndgame"], None
@@ -118,7 +129,8 @@ class Side:
                 self.view, self.ready = "EndCrash", True
                 if self.other and self.other.ready:
                     for s in (self, self.other):
-                        s.logs += "Game event: end-button-crash frame 5\nGame event: end-crash frame 9\nGame event: game-end frame 9\n"
+                        s.logs += ("Game event: end-button-crash (crash) frame 5\n" + ("" if "no end-button" in s.wrong else "Game event: end-button (crash) frame 5\n")
+                                   + "Game event: end-crash frame 9\nGame event: game-end frame 9\n")
         elif c == "press Esc":
             self.view, self.ready = "World", False
         elif c.startswith("get "):
@@ -131,7 +143,7 @@ class Side:
         said = {"time": getattr(self, "game", 0.0), "timeScale": self.scale(), "Inventory.CurrentView": self.view, "Transform.position": "(1.0, 2.0, 3.0)",
                 "SceneTracker.allPlayerEntities[0].transform.position": "(1.0, 2.0, 3.1)", "PlayerStats.Health": self.hp, "PlayerStats.Dead": self.dead,
                 "_restartHold.Holding": self.holding, "Run.Recorder.State": "Running" if self.running else "Idle", "_resultsOpen": self.card,
-                "_camOn": self.camera, "_clock.Paused": self.paused, "_hidden.Count": 0, "_choiceCfg.Value": self.choice, "isRunning": True,
+                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "SceneTracker.allPlayerEntities[0]": "#-9 'player_net(Clone)' (BoltEntity)", "_hidden.Count": int("hides enemies" in self.wrong), "_choiceCfg.Value": self.choice, "isRunning": True,
                 "HudGui.MpEndCrashLabel.text": "%d/2" % n, "activateEndCrash.enabled": True, "width": 1920, "height": 1080, "fullScreen": False, "_multiplayer": True}
         return ([], "null") if path not in said or path in self.wrong else (["%s = %s" % (path, said[path])], None)
 
@@ -175,6 +187,7 @@ class CoopChecks(unittest.TestCase):
         for wrong, name, line in (("stands in the wait", "wait", "host waits: its world runs on"), ("is hit in the wait", "wait", "a hit that would kill"),
                                   ("log says it waits", "wait", "log lines that the world waits"), ("clock never starts", "wait", "starts the clock"),
                                   ("stands in a paused replay", "replay", "the replay is paused: the world runs on"), ("replay heals", "replay", "health before and after it"),
+                                  ("the replay's pace", "replay", "the replay plays: the world runs on"), ("hides enemies", "replay", "live enemies it hid"),
                                   ("reloads", "death", "the tool's lines about a reload")):
             ok, said = self.play(name, wrong=(wrong,))
             self.assertFalse(ok, wrong)
@@ -195,8 +208,22 @@ class CoopChecks(unittest.TestCase):
     def test_the_view_angle_of_a_teammate(self):
         ok, said = self.play("look", two=True)
         self.assertTrue(ok, said)
-        self.assertRegex(said, r"pass .*looks down .*: \[-0.3, -0.3\]")
-        self.assertRegex(self.play("look", wrong=("angle",), two=True)[1], r"FAIL .*looks up")
+        self.assertRegex(said, r"pass .*copy of him: \[0.3, -0.3\]")
+        for wrong in ("angle", "the copy stands"):
+            self.assertRegex(self.play("look", wrong=(wrong,), two=True)[1], r"FAIL .*copy of him", wrong)
+        self.assertRegex(self.play("look", wrong=("never turns",), two=True)[1], r"FAIL .*in his own game")
+
+    def test_an_end_without_end_button_is_a_fail(self):
+        ok, said = self.play("end", wrong=("no end-button",), two=True)
+        self.assertFalse(ok)
+        self.assertRegex(said, r"FAIL +host: the end's events")
+        self.assertRegex(said, r"pass +join: the end's events")
+
+    def test_an_empty_log_is_no_pass(self):
+        for name, line in (("wait", "log lines that the world waits"), ("death", "the tool's lines about a reload")):
+            ok, said = self.play(name, wrong=("no log",))
+            self.assertFalse(ok)
+            self.assertRegex(said, "NOT READ .*" + line)
 
     def test_names(self):
         self.assertFalse(self.play("nothing")[0])

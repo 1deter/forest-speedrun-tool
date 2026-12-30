@@ -285,6 +285,23 @@ class Pair(unittest.TestCase):
         self.assertEqual((code, self.games[0].on), (2, False))
         self.assertIn("SendProblems is on", said)
 
+    def test_check_says_when_the_second_player_is_gone(self):
+        played = []
+        was = C.coop_checks.play
+        self.addCleanup(setattr, C.coop_checks, "play", was)
+        C.coop_checks.play = lambda names, h, j, say, stopped=(): played.append((names, h.name, j and j.name)) or True
+        self.assertEqual(self.go("check")[0], 2, "no game at all")
+        self.go("try")
+        self.assertEqual(self.go("check", "seen")[0], 0)
+        self.games[1].on = False
+        code, said = self.go("check")
+        self.assertEqual(code, 2)
+        self.assertIn("nothing was checked", said)
+        self.assertEqual(self.go("check", "--alone")[0], 0)
+        self.assertEqual(played, [(["seen"], "host", "join"), ([], "host", None)])
+        C.coop_checks.play = lambda *a, **k: False
+        self.assertEqual(self.go("check", "--alone")[0], 1)
+
     def test_close_both(self):
         self.go("try")
         code, said = self.go("close")
