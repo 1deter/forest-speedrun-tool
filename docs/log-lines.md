@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-367 prefixes from 1997 log calls.
+367 prefixes from 1998 log calls.
 
 ## `ActionRecorder`
 
@@ -3559,7 +3559,7 @@ Written by UiSound.cs; warning.
 
 ## `Spikes`
 
-Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame.
+Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame; `memory clean-up` = a garbage collection fell into that frame.
 Written by FrameTimer.cs; info.
 
 - info `Spikes: <text>`
@@ -3973,7 +3973,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried.
+Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: the frame it began in, its longest step in one frame and the garbage collections in its own steps.
 Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
@@ -4000,6 +4000,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
+- info `Upload: <name>: begun in frame <first>, the longest step <..> ms (frame <frame>, <part>), <cleanUps> memory clean-up(s) in its steps.`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`

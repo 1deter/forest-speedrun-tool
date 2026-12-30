@@ -30,7 +30,7 @@ Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictur
 
 ## T-1234, round 7's finish
 
-The longest frame after the finish under 50 ms, with the send at most 15 ms more. It was 46, 55, 45, 44, 60 ms, and 53 with the tracker on, before T-2650 (v0.24.528). With it, played once: 23 ms, and 39 with the send against 38 (pc-2026-12-30-tester-1-gate528). One more play; no limit changes. Right in both closes it; over again goes to the timer thread.
+The longest frame after the finish under 50 ms. On a build with T-2670 step 2 stands by itself: under 50 ms without a memory clean-up, the send's own longest step 10 ms at the most (before it: the send at most 15 ms more than step 1). It was 46, 55, 45, 44, 60 ms, and 53 with the tracker on, before T-2650 (v0.24.528). With it, played once: 23 ms, and 39 with the send against 38 (pc-2026-12-30-tester-1-gate528). One more play; no limit changes. Right in both closes it; over again goes to the timer thread.
 
 Of round 7's tasks these are left besides:
 
@@ -43,7 +43,7 @@ Of round 7's tasks these are left besides:
 T-1237 and T-1238 are confirmed since 28 December (steps 1, 2b, 3 and 4 on 0a36a9b65), so step 4 is not owed.
 
 How the script measures a finish:
-- A clean-up of the memory after the finish. The game cleans up once in one to three minutes, for 0.1 s, whenever what the run asks for (76 MB in the three minutes with the tracker on) has filled the heap; saving asked for 411 KB of it (27 December; the send and the finish card were not summed). In a window of some seconds it is mostly chance, and it stood in the way of the question. The script now cleans up a second before the finish. The limits stay 50 and 15 ms; a clean-up that still comes then was asked for by the finish and fails the line. A finish that asks for much memory without filling the heap is not caught by that: step 4's `Finish memory` lines say how much, and no limit judges it.
+- A clean-up of the memory after the finish. The game cleans up once in one to three minutes, for 0.1 s, whenever what the run asks for (76 MB in the three minutes with the tracker on) has filled the heap; saving asked for 411 KB of it (27 December; the send and the finish card were not summed). In a window of some seconds it is mostly chance, and it stood in the way of the question. The script now cleans up a second before the finish. The limit stays 50 ms; in steps 1 and 4 a clean-up that still comes then was asked for by the finish and fails the line, in step 2, whose window is half a minute, it is printed and not judged (T-2670). A finish that asks for much memory without filling the heap is not caught by that: step 4's `Finish memory` lines say how much, and no limit judges it.
 - He was put into the end by the bridge, so the frame of that jump was in the finish's number. He walks in now; when he can't, the output says so.
 - The bombs: he was being hit. He is put 30 m off for each try. The game's own call ends in the same throw as the key, and the recording hears that throw, so such a bomb counts for what a bomb does afterwards (the run, its replay, its file), not for a line about the key itself; the line says which it was (the coordinator, 28 December). No line of rounds 7 and 29 is about the key.
 
