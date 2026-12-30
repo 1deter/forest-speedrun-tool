@@ -221,7 +221,7 @@ def state_sent(r, mark):
             r.stop("the pause menu did not open")
         for _ in range(60):
             log = r.said(mark)
-            done = queued in log and "sent packed" in log.split(queued)[-1]
+            done = queued in log and re.search(r"Upload: [^\r\n]*%s[^\r\n]* -> \d+ new, \d+ already" % SENT, log.split(queued)[-1]) is not None
             if done:
                 break
             g.run("wait 1")

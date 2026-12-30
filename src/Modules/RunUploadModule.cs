@@ -452,6 +452,7 @@ namespace ForestOverlay.Modules
         private IEnumerator DeleteData()
         {
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
+            while (_busy) yield return null;   // a send on its way could bring a run back; the others wait (Tick)
             long code = 0; string body = null, error = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("DELETE", baseUrl + "/api/runner/data", null, null, _token.Value, RequestTimeout,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
@@ -597,7 +598,7 @@ namespace ForestOverlay.Modules
             TickMove();
             TickLink();
             TickKept();
-            if (_busy || _deleting || !_enabled.Value || _tokenBad) return;
+            if (_busy || _deleting || _deleteBusy || !_enabled.Value || _tokenBad) return;
             if ((_owed.Count > 0 || _longWaits) && NobodyPlays)
             {
                 if (_owed.Count > 0)
@@ -643,6 +644,9 @@ namespace ForestOverlay.Modules
             }
         }
 
+        // A bundle with a start state goes no further now: somebody plays, or a delete waits for this send.
+        private bool Stops { get { return !NobodyPlays || _deleting || _deleteBusy; } }
+
         // One bundle per spot is enough, the newest (its route is the spot's now): the site wants the state, it has the runs.
         private void OweState(string path, string text, RunParts parts)
         {
@@ -673,6 +677,7 @@ namespace ForestOverlay.Modules
             RunParts parts = one.Parts;
             if (one.Again == null)
             {
+                string head = parts != null ? parts.Head : null;
                 At("the start state added");
                 one.Again = WithStartState(parts != null ? parts.Head : one.Text, out one.Id);
                 if (one.Again == null) { _busy = false; yield break; }
@@ -682,10 +687,22 @@ namespace ForestOverlay.Modules
                     parts.Head = one.Again;
                     RunPack work = RunPack.Packing(Encoding.UTF8.GetBytes(one.Again));
                     IEnumerator steps = InSteps(work);
-                    while (steps.MoveNext()) yield return null;
+                    while (steps.MoveNext())
+                    {
+                        if (_deleting || _deleteBusy)
+                        {
+                            // Owed as before; the delete takes it along if it is its spot's.
+                            parts.Head = head;
+                            one.Again = null;
+                            _owed.Insert(0, one);
+                            _busy = false;
+                            yield break;
+                        }
+                        yield return null;
+                    }
                     parts.PackedHead = work.Result;
                 }
-                if (!NobodyPlays) { _owed.Insert(0, one); _busy = false; yield break; }   // the pause is over: written in the next one
+                if (Stops) { _owed.Insert(0, one); _busy = false; yield break; }   // the pause is over: written in the next one
             }
             At("the start state queued");
             string queued = QueueStartState(one.Id, one.Again, parts);
@@ -773,14 +790,14 @@ namespace ForestOverlay.Modules
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
             bool isLong = HasState(text, parts);
             if (isLong && !_long.Contains(path)) _long.Add(path);
-            if (isLong && !NobodyPlays) { _nextTry = 0f; _busy = false; yield break; }   // it stays queued: Oldest leaves it for a pause
+            if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }   // it stays queued: Oldest leaves it for a pause
             if (parts != null)
             {
                 RunPack head = RunPack.Unpacking(parts.PackedHead, RunPack.MaxText);
                 IEnumerator steps = InSteps(head);
-                while (steps.MoveNext()) yield return null;
+                while (steps.MoveNext() && !(isLong && (_deleting || _deleteBusy))) yield return null;
+                if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }   // the pause ended meanwhile: again in the next one
                 if (head.Error != null) { Refuse(path, head.Error); _busy = false; yield break; }
-                if (isLong && !NobodyPlays) { _nextTry = 0f; _busy = false; yield break; }   // the pause ended meanwhile: again in the next one
                 At("the header");
                 parts.HeadIs(head.Result);
             }
@@ -842,8 +859,9 @@ namespace ForestOverlay.Modules
                 if (work != null)
                 {
                     IEnumerator steps = InSteps(work);
-                    while (steps.MoveNext()) yield return null;
+                    while (steps.MoveNext() && !(isLong && (_deleting || _deleteBusy))) yield return null;
                 }
+                if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }
                 if (parts != null && work != null) parts.PackedHead = work.Result;
                 At("joined");
                 small = parts != null ? parts.Packed() : work.Result;
