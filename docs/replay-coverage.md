@@ -107,7 +107,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Far trees, bushes, rocks, small plants beside the runner | yes (seen in game 2026-12-24) | - | - | as up close, wherever the watcher stands (T-1226; that they are there and drawn at any distance: T-2010); loose stones and sticks on open ground: as the run had them, within 40 m of the runner (T-2612, new runs, not yet seen in game) |
 | Bushes bending round the runner | yes, not seen in game yet | - | - | the game's own bend, old runs too (T-2153); paused, only once it plays |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
-| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game); the round picture at a plant goes with it (T-2261, not yet seen in game) |
 | Suitcases, crates, boxes opened or broken | yes | a crate: yes (T-2631, not yet seen in game); else ? | a crate: whole, by the code (not in the save); else ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |

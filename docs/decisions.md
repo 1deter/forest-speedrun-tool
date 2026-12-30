@@ -3551,6 +3551,7 @@ only near the runner. **Build choices of the thread, open to change:**
 - **The pictures at a building's keys are the runner's** (T-2255, thread's pick): the
   watcher's own, at the buildings the replay stands in for, are off in every view, or
   the one over food the runner ate stayed. Third person and FREE CAM show none there.
+  At a plant or thing the run took, the watcher's own goes with it (T-2261).
 - **What the HUD shows at a building** (T-1520, the author's finding of
   2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
   trap's, and every icon of the HUD's own are kept piece by piece as drawn,
