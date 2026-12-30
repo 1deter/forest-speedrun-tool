@@ -564,6 +564,11 @@ namespace ForestOverlay.Data
                 if (a.Signs == null) a.Signs = new SignSet();
                 a.Signs.Parse(p);
             }
+            else if (DrawTrack.IsLine(p[0]))
+            {
+                if (a.Drawn == null) a.Drawn = new DrawTrack();
+                a.Drawn.Parse(p);
+            }
             else if (UiTrack.IsLine(p[0]))
             {
                 if (a.Ui == null) a.Ui = new UiTrack();

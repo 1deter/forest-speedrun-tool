@@ -26,7 +26,8 @@ namespace ForestOverlay.Game
     // item becomes one of them.
     //
     // THE BOOK: which of its parts are drawn (the page, its ticks, what the
-    // cursor is on), the texts on it, and where it is held from the eyes.
+    // cursor is on), the texts on it, where it is held from the eyes, and
+    // what moves or lights up in it (Game/BookWatch).
     // While it opens and closes the game draws another one, in the runner's
     // hand, with an animator of its own (live 2026-12-22, game-notes): that
     // one's state, which goes on up to 0.4 s after the view is World again.
@@ -74,6 +75,8 @@ namespace ForestOverlay.Game
         private static TextMesh[] _words = new TextMesh[0];
         private static string[] _wordsWere = new string[0];
         private static string _bitsWere;
+        private static readonly BookWatch Moves = new BookWatch();
+        private static Type _link;
         private static bool _placed, _reading;   // _reading: the open book is drawn in the run now
         private static GameObject _hand;
         private static Renderer _handLook;
@@ -159,6 +162,8 @@ namespace ForestOverlay.Game
             }
             else missing += " InventoryItemView.OnMouseEnterCollider";
 
+            _link = GameBridge.FindGameType("SelectPageNumber");
+            if (_link == null) missing += " SelectPageNumber";
             _controllerType = GameBridge.FindGameType("survivalBookController");
             if (_controllerType != null)
             {
@@ -239,7 +244,11 @@ namespace ForestOverlay.Game
                 if (_reading && view != _bookView) ClearBook(set, t);   // the bag was opened out of it
                 // The one in the hand and the open one change places in one frame.
                 bool swaps = view == _bookView && (_reading ? _book == null || !_book.activeInHierarchy : _controller != null);
-                if (t < _next && !swaps) return;
+                if (t < _next && !swaps)
+                {
+                    if (_reading && view == _bookView && _book != null) Moves.Read(set, t);
+                    return;
+                }
                 _next = t + ReadEvery;
                 if (bag) ReadBag(set, inv, t);
                 if (view == _bookView) ReadBook(set, t);
@@ -336,12 +345,19 @@ namespace ForestOverlay.Game
                 _drawn = new bool[_parts.Length];
                 _words = book.GetComponentsInChildren<TextMesh>(true);
                 _wordsWere = new string[_words.Length];
+                _bitsWere = null;
+                Moves.Look(book, _parts, _link);
             }
             for (int i = 0; i < _parts.Length; i++) _drawn[i] = _parts[i] != null && _parts[i].enabled && _parts[i].gameObject.activeInHierarchy;
             string bits = MenuTrack.Bits(_drawn, _drawn.Length);
-            if (bits != _bitsWere) _nextWords = 0f;   // another page: its numbers with it
+            if (bits != _bitsWere)
+            {
+                _nextWords = 0f;   // another page: its numbers with it
+                Moves.Drawn(_drawn);
+            }
             _bitsWere = bits;
             set.Set(t, MenuTrack.Book, bits);
+            Moves.Read(set, t);
             _reading = true;
             Camera eyes = Camera.main;
             if (eyes != null)

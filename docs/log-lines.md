@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-362 prefixes from 1973 log calls.
+363 prefixes from 1976 log calls.
 
 ## `ActionRecorder`
 
@@ -2370,7 +2370,9 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
 Written by BookStage.cs, HandBookCopy.cs, PracticeRunModule.Props.cs; info / warning.
 
-- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
+- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded, <..>.`
+- warning `Replay book: its tabs do not move, the run's book has <m.Objects> object(s) and this one <all.Length>.`
+- warning `Replay book: material(s) not found, those parts keep their own: <missing>.`
 - warning `Replay book: not shown, <left> component(s) could not be removed.`
 - warning `Replay book: not shown, <why>.`
 - warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
@@ -2612,6 +2614,13 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 - warning `Replay menus: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay menus: the book in the hand is not recorded, <..> was not found.`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
+
+## `Replay options rows`
+
+Meaning: The run just finished held the overlay's own rows of the game's options pages: how many marks (texts, boxes, icons) and how many changes of what is shown, for its replay (T-2256). None when no options page was open.
+Written by RunTimerModule.Actors.cs; info.
+
+- info `Replay options rows: the run recorded <done.Drawn.Marks.Count> mark(s) of ours in <done.Drawn.Frames.Count> change(s).`
 
 ## `Replay parts`
 

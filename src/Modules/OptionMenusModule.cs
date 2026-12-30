@@ -149,10 +149,10 @@ namespace ForestOverlay.Modules
                 }
                 // the list's clicks, wheel and keys (not on the frame it opened: it has not drawn yet)
                 if (_dd.IsOpen && !opening) Dropdown.BeginFrame();
-                if (e.type == EventType.Repaint) DrawTitle();
+                if (e.type == EventType.Repaint) { DrawTitle(); DrawTape.Begin(); }   // the rows are noted for a run's replay (T-2256); there the title is the watcher's
                 if (!OptionMenus.NguiPopupOpen()) DrawRows(k, e);
             }
-            finally { WinPx.K = 1f; }
+            finally { DrawTape.End(); WinPx.K = 1f; }
         }
 
         private void OpenRow(int row, float k)
