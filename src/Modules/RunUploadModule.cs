@@ -601,7 +601,11 @@ namespace ForestOverlay.Modules
             // _nextTry back to 0, so a new run still goes at once.
             if (next == null) { _nextTry = Time.unscaledTime + EmptyQueueRecheck; return; }
             _busy = true;
+#if DEV
+            Ctx.Runner.StartCoroutine(OnWorker.Longest(Pump(next), Path.GetFileName(next), delegate { return _at; }, Ctx.Log));
+#else
             Ctx.Runner.StartCoroutine(Pump(next));
+#endif
         }
 
         private string Oldest()
@@ -632,26 +636,40 @@ namespace ForestOverlay.Modules
 
         public int PendingCount { get { return Pending().Count; } }
 
+        // The part of the send at work, for the Dev build's line (OnWorker.Longest).
+        private string _at = "";
+
+        [System.Diagnostics.Conditional("DEV")]
+        private void At(string part) { _at = part; }
+
+        // A run's texts are megabytes (a start state's too), so whatever goes over a whole one is done
+        // off the main thread, beside someone playing on (T-2651); the packing has its steps.
         private IEnumerator Pump(string path)
         {
             // One of the two: a bundle's text, or a run in parts, of which only the small ones are looked at.
             string text = null;
             RunParts parts = null;
-            try
+            At("read");
+            OnWorker side = new OnWorker(delegate
             {
                 if (!IsPacked(path)) text = File.ReadAllText(path);
                 else if ((parts = RunParts.Open(File.ReadAllBytes(path))) == null) throw new FormatException("a damaged packed run");
-            }
-            catch (FormatException ex) { Refuse(path, ex.Message); _busy = false; yield break; }
-            catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
+            });
+            while (!side.Done) yield return null;
+            if (side.Error is FormatException) { Refuse(path, side.Error.Message); _busy = false; yield break; }
+            if (side.Error != null) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + side.Error.Message); _busy = false; yield break; }
             if (parts != null)
             {
                 RunPack head = RunPack.Unpacking(parts.PackedHead, RunPack.MaxText);
                 IEnumerator steps = InSteps(head);
                 while (steps.MoveNext()) yield return null;
                 if (head.Error != null) { Refuse(path, head.Error); _busy = false; yield break; }
-                parts.HeadIs(head.Result);
+                At("header");
+                side = new OnWorker(delegate { parts.HeadIs(head.Result); });
+                while (!side.Done) yield return null;
+                if (side.Error != null) { Refuse(path, side.Error.Message); _busy = false; yield break; }
             }
+            At("before the send");
             // Queued with its summary, then the runner turned the switch off: it does not go.
             if (!PerfWithRuns) StripPerf(ref text, parts);
             // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
@@ -668,11 +686,20 @@ namespace ForestOverlay.Modules
                 if (!ok) { _busy = false; yield break; }
             }
 
-            if (text != null && text.Length > MaxBundleBytes)
+            // A long run with much fighting goes without what only a replay shows (its enemies, bodies, bombs
+            // and sounds) rather than not at all (T-1176). The file on disk keeps them.
+            At("size");
+            string bare = null;
+            long size = 0;
+            side = new OnWorker(delegate
             {
-                // A long run with much fighting: it goes without what only a replay shows (its
-                // enemies, bodies, bombs and sounds) rather than not at all (T-1176). The file on disk keeps them.
-                string bare = ActorSet.StripActors(text);
+                if (parts != null) { size = parts.TextLength; return; }
+                if (text.Length > MaxBundleBytes) bare = ActorSet.StripActors(text);
+            });
+            while (!side.Done) yield return null;
+            if (side.Error != null) { Refuse(path, side.Error.Message); _busy = false; yield break; }
+            if (bare != null)
+            {
                 if (bare.Length < text.Length && bare.Length <= MaxBundleBytes)
                 {
                     Ctx.Log.LogInfo("Upload: " + Path.GetFileName(path) + " is larger than " + (MaxBundleBytes >> 20) + " MB with its enemies, bodies, bombs and sounds (" +
@@ -680,7 +707,7 @@ namespace ForestOverlay.Modules
                     text = bare;
                 }
             }
-            long size = parts != null ? parts.TextLength : text.Length;
+            if (parts == null) size = text.Length;
             int most = parts != null ? RunPack.MaxRun : MaxBundleBytes;
             if (size > most) { Refuse(path, "larger than " + (most >> 20) + " MB"); _busy = false; yield break; }
             // The site moves the runner to the random id first; runs queued
@@ -694,8 +721,15 @@ namespace ForestOverlay.Modules
             }
             if (PreviousRunnerIdNow != null && RunnerIdNow != null)
             {
-                if (parts != null) parts.Head = AttemptOwners.Restamp(parts.Head, PreviousRunnerIdNow(), RunnerIdNow());
-                else text = AttemptOwners.Restamp(text, PreviousRunnerIdNow(), RunnerIdNow());
+                At("runner");
+                string fromId = PreviousRunnerIdNow(), toId = RunnerIdNow();
+                side = new OnWorker(delegate
+                {
+                    if (parts != null) parts.Head = AttemptOwners.Restamp(parts.Head, fromId, toId);
+                    else text = AttemptOwners.Restamp(text, fromId, toId);
+                });
+                while (!side.Done) yield return null;
+                if (side.Error != null) { Refuse(path, side.Error.Message); _busy = false; yield break; }
             }
 
             long code = 0; string body = null, error = null;
@@ -704,16 +738,30 @@ namespace ForestOverlay.Modules
             byte[] small = null;
             if (!_plainSite)
             {
-                RunPack work = parts == null ? RunPack.Packing(Encoding.UTF8.GetBytes(text))
-                             : parts.PackedHead == null ? RunPack.Packing(Encoding.UTF8.GetBytes(parts.Head)) : null;
+                At("packing");
+                RunPack work = null;
+                side = new OnWorker(delegate
+                {
+                    if (parts == null) work = RunPack.Packing(Encoding.UTF8.GetBytes(text));
+                    else if (parts.PackedHead == null) work = RunPack.Packing(Encoding.UTF8.GetBytes(parts.Head));
+                });
+                while (!side.Done) yield return null;
+                if (side.Error != null) { Refuse(path, side.Error.Message); _busy = false; yield break; }
                 if (work != null)
                 {
                     IEnumerator steps = InSteps(work);
                     while (steps.MoveNext()) yield return null;
                 }
                 if (parts != null && work != null) parts.PackedHead = work.Result;
-                small = parts != null ? parts.Packed() : work.Result;
+                if (parts == null) small = work.Result;
+                else
+                {
+                    side = new OnWorker(delegate { small = parts.Packed(); });   // the summary is packed here
+                    while (!side.Done) yield return null;
+                    if (side.Error != null) { Refuse(path, side.Error.Message); _busy = false; yield break; }
+                }
             }
+            At("send");
             bool packed = small != null;
             if (packed)
             {
@@ -726,8 +774,15 @@ namespace ForestOverlay.Modules
             }
             if (!packed)
             {
-                if (text == null) text = Encoding.UTF8.GetString(RunPack.Unpack(small ?? parts.Packed(), RunPack.MaxRun));
-                yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), Encoding.UTF8.GetBytes(text),
+                byte[] plain = null;
+                side = new OnWorker(delegate
+                {
+                    if (text == null) text = Encoding.UTF8.GetString(RunPack.Unpack(small ?? parts.Packed(), RunPack.MaxRun));
+                    plain = Encoding.UTF8.GetBytes(text);
+                });
+                while (!side.Done) yield return null;
+                if (side.Error != null) { Refuse(path, side.Error.Message); _busy = false; yield break; }
+                yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.RunsUrl(baseUrl, _postPbs.Value), plain,
                     "text/plain; charset=utf-8", _token.Value, BundleTimeout(text.Length),
                     delegate(long c, string b, string e) { code = c; body = b; error = e; }));
                 if (small != null && SiteProtocol.Classify(code) == UploadOutcome.Done && !_plainSite)
@@ -737,6 +792,7 @@ namespace ForestOverlay.Modules
                 }
             }
 
+            At("answer");
             switch (SiteProtocol.Classify(code))
             {
                 case UploadOutcome.Done:
@@ -749,8 +805,8 @@ namespace ForestOverlay.Modules
                         Ctx.Log.LogInfo("Upload: " + name + " -> the website has the spot's changes" + Skipped(body) + ".");
                         if (SiteProtocol.Field(body, "startstate") == "wanted")
                         {
-                            string spotId, withState = WithStartState(text, out spotId);
-                            if (withState != null) QueueStartState(spotId, withState, null);
+                            IEnumerator steps = AddStartState(text, null);
+                            while (steps.MoveNext()) yield return null;
                         }
                         break;
                     }
@@ -763,18 +819,8 @@ namespace ForestOverlay.Modules
                                     Skipped(body) + ".");
                     if (SiteProtocol.Field(body, "startstate") == "wanted")
                     {
-                        string id, again = WithStartState(parts != null ? parts.Head : text, out id);
-                        if (again == null) break;
-                        if (parts != null)
-                        {
-                            // The state goes in front of the attempt, so the recording still follows its header.
-                            parts.Head = again;
-                            RunPack work = RunPack.Packing(Encoding.UTF8.GetBytes(again));
-                            IEnumerator steps = InSteps(work);
-                            while (steps.MoveNext()) yield return null;
-                            parts.PackedHead = work.Result;
-                        }
-                        QueueStartState(id, again, parts);
+                        IEnumerator steps = AddStartState(text, parts);
+                        while (steps.MoveNext()) yield return null;
                     }
                     break;
                 case UploadOutcome.Refused:
@@ -828,40 +874,51 @@ namespace ForestOverlay.Modules
         /// The same bundle goes again with the state - its runs come back
         /// "already on the site" - once: a bundle that carried one is never
         /// re-sent (SiteProtocol.StartStateResend).
-        private string WithStartState(string bundleText, out string segmentId)
+        private IEnumerator AddStartState(string text, RunParts parts)
         {
-            segmentId = null;
-            try
+            At("start state");
+            string id = null, again = null, why = null;
+            RunPack work = null;
+            IStartStates states = Ctx.StartStates;
+            OnWorker side = new OnWorker(delegate
             {
-                string why;
-                SegmentBundle b = SegmentBundle.Parse(bundleText, out why, null);
-                if (b == null) return null;
-                segmentId = b.Segment.Id;
-                string state = Ctx.StartStates != null ? Ctx.StartStates.ReadStartStateText(b.Segment) : null;
-                string again = SiteProtocol.StartStateResend(bundleText, state, out why);
-                if (again == null) Ctx.Log.LogInfo("Upload: the site has no start state for '" + segmentId + "' - not sent: " + why + ".");
-                return again;
-            }
-            catch (Exception ex)
+                string bundle = parts != null ? parts.Head : text;
+                SegmentBundle b = SegmentBundle.Parse(bundle, out why, null);
+                if (b == null) return;
+                id = b.Segment.Id;
+                again = SiteProtocol.StartStateResend(bundle, states != null ? states.ReadStartStateText(b.Segment) : null, out why);
+                if (again == null || parts == null) return;
+                // The state goes in front of the attempt, so the recording still follows its header.
+                parts.Head = again;
+                work = RunPack.Packing(Encoding.UTF8.GetBytes(again));
+            });
+            while (!side.Done) yield return null;
+            if (side.Error != null) { Ctx.Log.LogWarning("Upload: start state not queued: " + side.Error.Message); yield break; }
+            if (id == null) yield break;   // no bundle
+            if (again == null) { Ctx.Log.LogInfo("Upload: the site has no start state for '" + id + "' - not sent: " + why + "."); yield break; }
+            if (work != null)
             {
-                Ctx.Log.LogWarning("Upload: start state not queued: " + ex.Message);
-                return null;
+                IEnumerator steps = InSteps(work);
+                while (steps.MoveNext()) yield return null;
+                parts.PackedHead = work.Result;
             }
-        }
-
-        private void QueueStartState(string segmentId, string again, RunParts parts)
-        {
-            try
+            string to;
+            try { to = NewPending(id); }
+            catch (Exception ex) { Ctx.Log.LogWarning("Upload: start state not queued: " + ex.Message); yield break; }
+            side = new OnWorker(delegate
             {
-                if (parts == null) SafeFile.WriteAllText(NewPending(segmentId), again, new UTF8Encoding(false));
-                else File.WriteAllBytes(NewPending(segmentId) + AttemptStore.PackedSuffix, parts.Packed());
-                _nextTry = 0f;
-                Ctx.Log.LogInfo("Upload: the site has no start state for '" + segmentId + "' - queued it.");
-            }
-            catch (Exception ex)
-            {
-                Ctx.Log.LogWarning("Upload: start state not queued: " + ex.Message);
-            }
+                if (parts == null) SafeFile.WriteAllText(to, again, new UTF8Encoding(false));
+                else
+                {
+                    // Whole or not there: the game may be closed meanwhile.
+                    File.WriteAllBytes(to + ".tmp", parts.Packed());
+                    File.Move(to + ".tmp", to + AttemptStore.PackedSuffix);
+                }
+            });
+            while (!side.Done) yield return null;
+            if (side.Error != null) { Ctx.Log.LogWarning("Upload: start state not queued: " + side.Error.Message); yield break; }
+            _nextTry = 0f;
+            Ctx.Log.LogInfo("Upload: the site has no start state for '" + id + "' - queued it.");
         }
 
         private bool _registering;
