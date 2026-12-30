@@ -296,12 +296,8 @@
   .catform.cat .field .search { padding: 4px 0; }
   .catform.cat .field .sub, .catform.cat > .sub { font-size: 12px; margin: 0; }
   .catform.cat .check { color: var(--white); font-size: 14px; }
-  .catform.cat td { padding: 5px 6px; }
-  .catform.cat td:first-child { white-space: normal; width: 100%; color: var(--white); }
-  .catform.cat details.features > summary { cursor: pointer; padding-top: 5px; overflow-wrap: anywhere; }
-  .catform.cat details.features[open] > summary { color: var(--muted); margin-bottom: 4px; }
   /* The rules as runners read them, inside the form (category.js rulesBand), and the written lines under it. */
-  .ruleview .bhead { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+  .ruleview .bhead { display: none; }
   .ruleview dl { margin: 0 0 6px; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 16px; border: 1px solid var(--line); padding: 4px 10px; }
   .ruleview dt, .ruleview dd { margin: 0; padding: 5px 0; border-top: 1px solid #141414; }
   .ruleview dt:first-of-type, .ruleview dt:first-of-type + dd { border-top: 0; }
@@ -309,6 +305,8 @@
   .ruleview dd { color: var(--white); overflow-wrap: anywhere; }
   .rulelist { display: grid; gap: 4px; }
   .rulelist .caprow { color: var(--white); font-size: 14px; }
+  .addrule { display: flex; gap: 8px; align-items: center; }
+  .addrule .search { flex: 1 1 auto; }
   @media (max-width: 560px) { .ruleview dl { grid-template-columns: minmax(0, 1fr); } .ruleview dd { border-top: 0; padding-top: 0; } }
   .catfoot { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
   .catfoot .actions { margin-top: 0; }

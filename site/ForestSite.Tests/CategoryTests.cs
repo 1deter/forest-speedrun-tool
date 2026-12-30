@@ -164,12 +164,12 @@ public sealed class CategoryTests : IDisposable
             Assert.Equal(words, Categories.EndWords(evt));
             Assert.DoesNotContain(evt, words);   // a moderator never reads an event's name
         }
-        Assert.Equal("The end button is pressed (either ending)", Categories.EndWords(new RunCategory().EndEvent));
+        Assert.Equal("End button pressed (either ending)", Categories.EndWords(new RunCategory().EndEvent));
         Assert.False(string.IsNullOrEmpty(Categories.EndWords("gold-door")));
         Assert.Null(Categories.EndWords(""));
         // The public view carries the words, for the rules band.
         var view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(new RunCategory { Id = "x", Name = "X", EndEvent = "shark-ragdoll" }));
-        Assert.Equal("A shark is killed", (string)view["endWords"]);
+        Assert.Equal("Shark killed", (string)view["endWords"]);
     }
 
     [Fact]

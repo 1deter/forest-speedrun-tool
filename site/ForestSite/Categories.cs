@@ -135,11 +135,11 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// event keeps it and shows it through EndWords.
     public static readonly (string Event, string Words)[] Ends =
     {
-        (EndgameEvents.EndButton, "The end button is pressed (either ending)"),
-        (EndgameEvents.EndButtonCrash, "The end button is pressed (plane crash ending)"),
-        (EndgameEvents.EndButtonShutdown, "The end button is pressed (shutdown ending)"),
-        ("clothing-30", "The bathrobe is put on"),
-        (EndgameEvents.SharkRagdoll, "A shark is killed"),
+        (EndgameEvents.EndButton, "End button pressed (either ending)"),
+        (EndgameEvents.EndButtonCrash, "End button pressed (plane crash)"),
+        (EndgameEvents.EndButtonShutdown, "End button pressed (shutdown)"),
+        ("clothing-30", "Bathrobe put on"),
+        (EndgameEvents.SharkRagdoll, "Shark killed"),
     };
 
     /// An end event in words, for the rules a runner reads: one of Ends, else

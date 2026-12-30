@@ -899,8 +899,7 @@ section**, apart from the runners' spots.
   saved value always shows. The list has no Version column (the version is
   in the form's last line).
   - **Run ends when** is a select of `Categories.Ends` (the end button:
-    either / plane crash / shutdown ending; the bathrobe put on; a shark
-    killed), never an event's name. A category saved with another event
+    either / plane crash / shutdown; bathrobe put on; shark killed), never an event's name. A category saved with another event
     keeps it, named by `Categories.EndWords` (as a split is named). The
     view's `endWords` and the board's `endName` are those words.
   - **No row, value kept:** *the difficulty picked first* (`difficulty
@@ -916,7 +915,9 @@ section**, apart from the runners' spots.
     *Plane spawn*, *Not allowed*, *Also*. A written line a setting says
     (`ruleKind()`: "Time starts ..." on a new-game start, "Time ends ...",
     a difficulty line, "No Coop" on single player) is not shown; it stays
-    saved until that setting is changed in the form, then it goes. What no
+    saved until that setting is changed in the form, then the setting in
+    words takes its place ("Time ends: ..."), because the game's category
+    list shows the saved lines. What no
     setting says: three ticks (`RULE_TICKS`: no developer mode, no
     third-party software, no out-of-bounds; a tick is on when a line or a
     banned move says it, off removes those) and the other lines as a list
@@ -943,9 +944,9 @@ section**, apart from the runners' spots.
   place to change).
 - **The run's start rule and end** (T-0536): /admin's category form has
   **Clock starts** (On the first input / When the player gets control -> `clock =
-  control`; the default writes nothing) and **Run ends on** (a game
-  event's name; empty = `end-button`, written as `end = event <name>`
-  otherwise); **Difficulty picked first** writes `difficulty default = <creative |
+  control`; the default writes nothing) and **Run ends when** (a choice in
+  words, T-2811; `end-button` writes nothing, another writes `end = event
+  <name>`); the category's `difficulty default = <creative |
   peaceful | normal | hard>` (T-0695; empty writes nothing), which
   `Categories.ApplyOfficial` seeds as creative for Bathrobe% and Shark%
   (untouched drafts too). `Categories.Save` refuses a clock that is neither and an end

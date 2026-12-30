@@ -140,6 +140,7 @@ function rulesBand(title, c, { spawn = "", end = "" } = {}) {
     ["Difficulty", gameWords(c.difficulty, c.creative)],
     ["Players", c.multiplayer === "yes" ? "Multiplayer" : c.multiplayer === "no" ? "Single player" : null],
     ["Plane spawn", spawn ? spawn + " suggested" : null],
+    ["Required", c.requires === "100-percent" ? "The 100% items held and the To Do List done" : null],
     ["Not allowed", capital(not.join(", "))],
     ["Also", lines.length ? list(lines) : null],
   ].filter(([, v]) => v);
