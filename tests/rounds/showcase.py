@@ -698,7 +698,7 @@ def building(r):
 def filling(r):
     b, u = built(r), r.shared("36_building_run")
     b.clean(r)
-    out = film(r, "e2e-show-filling", say("A weapon rack, filled piece by piece"), u.fill("WeaponRack", WEST), say("A drying rack"), u.fill("DryingRackLite", EAST), state={"hands": True})
+    out = film(r, "e2e-show-filling", say("A weapon rack, filled piece by piece"), u.fill("WeaponRack", WEST, 3, 20), say("A drying rack"), u.fill("DryingRackLite", EAST, 3, 20), state={"hands": True})
     replay(r, "e2e-show-filling", (1, "Each thing hangs there from its moment on, with the game's own icons"))
 
 
