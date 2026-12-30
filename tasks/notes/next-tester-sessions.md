@@ -1,16 +1,16 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks were open; 261 since session 1's first two parts (`pc-2026-12-30-tester-2-s1` and `-s1b/run.md`, nothing failed). One tester a session, a fresh one each time. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks were open; 260 since session 1's first two parts (`pc-2026-12-30-tester-2-s1` and `-s1b/run.md`, nothing failed). One tester a session, a fresh one each time. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Session | What | Closes |
 |---|---|---|
 | 1 | What is left of it: `17 --only 1f`, new, then round 26 steps 3 and 6 by hand | 6 |
 | 2 | By hand: fights and loads, rounds 35, 9, 10, 19 | 14 |
 | 3 | Round 28: the runner's body, bag, menus | 10 (4 by the script, 6 by its hand lines) |
-| 4 | Rounds 27 and 29, and the lines for the ear | 11 (5 by the script, 6 by hand and ear) |
+| 4 | Rounds 27 and 29, and the lines for the ear | 10 (5 by the script, 5 by hand and ear) |
 | 5 | Four short scripts, all alone | 6 (T-2648 and T-2670 stand outside the plan's 531) |
 
-Those are 45 of the 261. The rest is under *The other 216*. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
+Those are 44 of the 260. The rest is under *The other 216*. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -50,7 +50,8 @@ T-2251 and T-2252 (round 35 step 6) failed or were not read four times by script
 
 1. `27`: T-0979 T-0982 T-1221. With its hand line (the bridge spot, the lighter): T-1080 T-1184.
 2. `29`: T-1192 T-1366.
-3. By ear: 27 step 4's line (T-1296), 29 step 3's (T-1196), 25 step 4's (T-1360: a replay with sound made to fail, `Failed` over the bridge: the game's own sounds are back, none of the replay's goes on), 34 step 1's crackle (T-2292). Of 31 step 1 "nothing is heard that was not in the run" (part of T-1226). T-1187 wants 27's lighter, bomb and cave lines as well.
+3. By ear: 27 step 4's line (T-1296), 29 step 3's (T-1196), 34 step 1's crackle (T-2292). Of 31 step 1 "nothing is heard that was not in the run" (part of T-1226). T-1187 wants 27's lighter, bomb and cave lines as well.
+4. One extra line, no task waits for it: T-1360 is closed (view, body, time, enemies seen), but nobody listened. With a replay on that makes sounds, its module's `Failed()` over the bridge (round 25 step 4): the game's own sounds are back, none of the replay's goes on. Wrong = a new task.
 
 ## Session 5: four short scripts, alone on the PC
 
@@ -69,7 +70,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 
 | What | Tasks |
 |---|---|
-| Sessions 1 to 5 above | 45 |
+| Sessions 1 to 5 above | 44 |
 | Session S: scripts that exist | 34 |
 | Rounds 42, 56, 58 and new steps of 26 and 33: written on 30 December, not played | 31 |
 | Sessions 6 to 12: a tester's hand | 114 |
