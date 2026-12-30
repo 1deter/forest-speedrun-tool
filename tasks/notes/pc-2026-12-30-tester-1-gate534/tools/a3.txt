@@ -1,0 +1,6 @@
+t0=time.time(); m=r.mark()
+def ord3(tag,l):
+    for n,w in l: q=quick(n,0.1); look3("%s %s (want %d)"%(tag,n[9:],w),False); pk(q,tag+" "+n[9:])
+globals()["ord3"]=ord3; E_,N_="e2e-t120-before2","e2e-t120-nocap2"
+ord3("A",((E_,1),)); pl("a3-back"); h=caps(40)[0][0]; takecap(); cc("A taken again (want 0)"); ord3("A",((E_,1),(N_,0),(E_,1)))
+full(E_); cc("Full load of the earlier (want 1)"); ord3("B",((E_,1),(N_,0),(N_,0),(E_,1))); pl("a3-end"); must(m,"T-2266.3"); show(round(time.time()-t0))

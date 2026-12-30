@@ -1,0 +1,14 @@
+t0=time.time(); m=r.mark(); KW=r"PickupKeeper: \d|TwinPickups:|pickups - removed|SpawnPool|PrefabPool|MissingReference"
+def pk(m,tag): show(tag,"LOG",[l[:330] for l in r.said(m).splitlines() if re.search(KW,l) and "Bridge #" not in l] or "none")
+def clones():
+    L=g.run("find Pool_PickUps max=3",errors_ok=True)[0]; return len([1 for h,n,p in picks(100000,None,0,"libertycap")])
+def look3(tag,late=True):
+    a=cc(tag+" at once"); g.run("axis Vertical 1 0.2","wait 1.6"); b_=cc(tag+" 2 s"); c=None
+    if late: g.run("wait 9"); c=cc(tag+" 11 s")
+    return a,b_,c
+globals().update(pk=pk,look3=look3,clones=clones)
+full("e2e-t116-a"); g.run(*BY); cc("before"); cap("e2e-t120-before"); takecap(); cc("taken"); cap("e2e-t120-nocap"); pl("a1-taken")
+full("e2e-t120-nocap"); cc("Full load"); pk(m,"to the Full load")
+for i in (1,2):
+    q=quick("e2e-t120-nocap",0.1); look3("Quick %d"%i); pk(q,"Quick %d"%i)
+pl("a1-q2"); must(m,"T-2266.1 a"); show(round(time.time()-t0))

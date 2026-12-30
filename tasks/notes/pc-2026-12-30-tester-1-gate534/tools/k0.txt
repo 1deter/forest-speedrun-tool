@@ -1,0 +1,18 @@
+import lib as LB, numpy as np
+from PIL import Image
+def pic(name,box=None):
+    im=LB.pic(name,box); return im
+pic("shared-check"); D14=r.shared("14_cave_doors"); IC="get static:TheForest.Utils.LocalPlayer IsInCaves"
+CUR="get static:TheForest.Utils.LocalPlayer ActiveAreaInfo._currentCave"
+def bright(n): 
+    a=np.asarray(pic(n).convert("RGB")); im=Image.fromarray(a).resize((640,360)); im.save("C:/ForestCopies/t120/out/%s.jpg"%n,quality=82); return round(float(a[200:800,300:1400].mean()),1)
+def rd(tag,n=None):
+    v=[(b.lines or [str(b.error)])[0].split("= ")[-1][:44] for b in g.run(IC,CUR,"get player Transform.position",errors_ok=True)]
+    show(tag,"IsInCaves",v[0],"| cave",v[1],"| body",v[2],"| brightness",bright(n or re.sub(r"\W+","-",tag)))
+RUNS=mod.e2e.GAME_ROOT/"BepInEx/config/ForestOverlay/runs"
+def marks(sid):
+    for f in sorted(RUNS.rglob("*")):
+        if f.is_file() and sid in str(f): 
+            t=f.read_text("utf-8","replace"); show("FILE",f.name,[l[:120] for l in t.splitlines() if l.startswith("e|") and "cave" in l.lower()] or "no cave marks", "of",sum(l.startswith("e|") for l in t.splitlines()),"e| lines")
+def clog(m,tag): show(tag,"LOG",[l[:260] for l in r.said(m).splitlines() if re.search(r"cave switch|Replay marks|unnamed cave|Cave (left|entered)|Entered",l) and "Bridge #" not in l] or "none")
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")}); rd("start")

@@ -1,0 +1,7 @@
+t0=time.time(); m=r.mark()
+def cin(r_,out):
+    g.run("tp 53.52 -18 225.49 0","wait 5"); rd("live, 5 s after tp in"); moment(r,out,"in5"); g.run("wait 5"); rd("live, 10 s in"); moment(r,out,"in10")
+def cout(r_,out):
+    g.run("tp 650 96 -693 0","wait 4.5"); rd("live, out again"); moment(r,out,"out")
+filmK=s.film(r,"e2e-t120-cave",[(2,None,"land"),(0,cin,None),(0,cout,None),(0,("wait 0.5",),"end")]); globals()["filmK"]=filmK
+show(filmK["at"]); marks("e2e-t120-cave"); clog(m,"film"); must(m,"film cave"); show(round(time.time()-t0))

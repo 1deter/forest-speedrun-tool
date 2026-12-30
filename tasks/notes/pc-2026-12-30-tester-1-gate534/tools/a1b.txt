@@ -1,0 +1,4 @@
+t0=time.time(); m=r.mark()
+for i in (3,4,5):
+    q=quick("e2e-t120-nocap",0.1); look3("Quick %d"%i); pk(q,"Quick %d"%i)
+pl("a1-q5"); must(m,"T-2266.1 b"); show(round(time.time()-t0))

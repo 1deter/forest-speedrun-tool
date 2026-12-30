@@ -1,0 +1,5 @@
+t0=time.time(); m=r.mark(); TOP=re.search(r"(#-?\d+)\s+Caves/CaveRopeClimbDowns/Cave4Rope/ropeTriggerTop\s+\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)","\n".join(g.run("type activateClimbTop 100000 max=60")[0].lines)); show(TOP and TOP.groups())
+T4=tuple(float(TOP[i]) for i in (2,3,4)); ORP="static:TheForest.Utils.LocalPlayer AnimControl.onRope"
+def onr(): return g.run("get "+ORP)[0].lines[0].split("= ")[-1][:5]
+globals().update(T4=T4,onr=onr); g.run("tp %.2f %.2f %.2f 8"%(T4[0],T4[1]+0.5,T4[2]),"wait 5"); rd("at the rope's top"); g.run("press Take","wait 5"); show("on the rope by Take:",onr()); rd("after Take")
+g.run("axis Vertical -1 4","wait 4.5"); show("down 4 s",onr()); rd("rope, 4 s down"); show(round(time.time()-t0))
