@@ -21,8 +21,8 @@ namespace ForestOverlay.Game
     // THE SOUNDS run on in real time whatever the time scale is (game-notes
     // *Cutscene sounds under a fast-forward*), so FMOD's master channel group
     // is paused with the world, and goes on where it was. Where the world runs on
-    // for a moment under a replay that stands (Settle), the group is muted
-    // instead: it is silent as well, and what begins then is over by itself.
+    // for a moment under a replay that stands (Settle), the group is only muted:
+    // it is silent as well, and what begins then is over by itself.
     // Not under the pause menu: its buttons click.
     //
     // THE SHINE on pickups goes by real time too: SheenTimeManager.Update
