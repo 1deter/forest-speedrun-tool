@@ -72,7 +72,6 @@ def rates(r):
     r.g.run("call %s Create.OpenBook" % ME, "wait 2")
     r.read("the survival book open: the game's frame limit", "your own setting (%s)" % own, r.g.get(APP, "targetFrameRate") if own else "", lambda v: v == own)
     r.look("the survival book", r.shot("book"))
-    r.by_hand("the mouse moved about in the inventory and in the book: its pointer follows as smoothly as in play")
 
 
 def counted(r):
@@ -90,6 +89,35 @@ def counted(r):
     book = frames()
     r.read("frames a second in play, with the book open%s" % ("" if play > 90 else " (too few in play to tell a stop at 60)"), "over 66, at least two thirds of play's", [play, book] if play > 90 else "",
            lambda v: v[1] > 66 and v[1] >= v[0] * 2 / 3.0)
+
+
+def pointer(r):
+    """The real mouse moved for three seconds in the inventory and in the book: frames meanwhile, and none long."""
+    ready(r)
+    timer = "static:ForestOverlay.Game.FrameTimer"
+    r.undo("set %s SpikeMs %s" % (timer, r.g.get(timer, "SpikeMs")))
+
+    def moved(what):
+        r.real("hover", 0.2, 600, 400)
+        first = r.shot("pointer-%s-1" % what)
+        r.g.run("set %s SpikeMs 34" % timer, "call %s Spikes" % timer)    # what came before is read away
+        hand = threading.Thread(target=lambda: r.real("move", 0.2, 350, 1, 1, 0.01))
+        hand.start()
+        b = r.g.run("wait 0.6", "get static:UnityEngine.Time frameCount", "get static:UnityEngine.Time realtimeSinceStartup", "wait 2",
+                    "get static:UnityEngine.Time frameCount", "get static:UnityEngine.Time realtimeSinceStartup", "call %s Spikes" % timer)
+        hand.join()
+        v = [float(e2e.parse_value(b[i].lines[0])) for i in (1, 2, 4, 5)]
+        print("frames of 34 ms and more, the mouse moving in the %s: %s" % (what, b[6].lines))
+        r.look("the %s, the mouse moved right and down: its pointer went with it" % what, first, r.shot("pointer-%s-2" % what))
+        return round((v[2] - v[0]) / max(0.1, v[3] - v[1]))
+
+    r.undo("call %s Inventory.Close" % ME, "wait 1")
+    r.g.run("call %s Inventory.ToggleInventory" % ME, "wait 1.5")
+    bag = moved("inventory")
+    r.g.run("call %s Inventory.Close" % ME, "wait 1")
+    r.undo("call %s Create.CloseTheBook false" % ME, "wait 1")
+    r.g.run("call %s Create.OpenBook" % ME, "wait 2")
+    r.read("frames a second while the real mouse moves in the inventory, in the book", "over 66, both", [bag, moved("book")], lambda v: min(v) > 66)
 
 
 def held(r):
@@ -127,5 +155,6 @@ STEPS = [
     ("1", "ALL and MISSING beside their mocks", ["T-0752", "T-0892", "T-0899", "T-0934", "T-1004", "T-0910"], tab, False),
     ("3", "the inventory and the book at your frame rate", ["T-0517"], rates, False),
     ("3k", "frames counted with the book open", ["T-0517"], counted, True),
+    ("3m", "the real mouse moved in the inventory and the book", ["T-0517"], pointer, True),
     ("2k", "the held key in play", ["T-0909", "T-0910", "T-1004"], held, True),
 ]

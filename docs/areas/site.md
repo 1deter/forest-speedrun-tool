@@ -31,7 +31,7 @@ packs).
 - `app.js` is the frame only: `el`, `api`, `send`, `runTime` ("0:41.208"),
   the header, and the router. One file per page registers itself:
   `pages.<name> = { tab, wide, old, deep, open(parts) }` - `tab` = the header
-  word lit, `wide` = the 1560 px page, `deep` = how many path parts it takes
+  word lit, `wide` = the 1560 px page (the top bar is that wide on every page), `deep` = how many path parts it takes
   (1), `parts` = the path, split.
   `notFound()` is the one page for missing and private.
   The server sends it as a 404 (`NoPage`); a missing or private run stays 200,

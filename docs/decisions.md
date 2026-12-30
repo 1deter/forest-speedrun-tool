@@ -1070,7 +1070,9 @@ Addendum has the reasoning). The work is tasks T-0456..T-0483, titled
     running 10 s after the ask; the game then quits. Since T-1750 it does
     not ask a Steam that still marks the closed game running after those
     15 s, starts nothing beside an old game still there after 60 s, and a
-    start that fails says what to do (game-notes.md, same
+    start that fails says what to do; no exe start either while the game
+    could not reach Steam (`ActiveProcess` `pid` 0), the same window opens
+    (T-2645) (game-notes.md, same
     section; the thread's choices, no `steam_appid.txt` is ever written).
 - **Community packs are sunset (author, 2026-12-08):** the repo-curated
   `community/*.foseg` packs and their download go; runners' uploaded
@@ -2652,9 +2654,12 @@ parser knows.
   appears. The player's 6 layers and 35 floats cost 2.4 us a read
   (game-notes *A copy of the player's body*), so 16 actors should be near
   0.04 ms; that is an estimate. Membership is a distance pass over one
-  list 5 times a second. Beside a flock of geese (T-2644) 0.1 ms on average
-  and no frame above 0.5 ms: the project thread's own choice (2026-12-28),
-  the author's or the coordinator's to overturn. The reason: 0.035 ms was
+  list 5 times a second. While more than 16 are followed (a flock of geese,
+  T-2644) 0.1 ms on average and no frame above 0.5 ms; up to 16 the limits
+  above stay (the coordinator's message to the merge thread, 2026-12-28 04:15 UTC;
+  the author's to overturn). By the same estimate 9 to 16 followed can cost
+  0.05 to 0.1 ms: read there, it is no fault by itself, the coordinator is asked
+  (the merge thread's own, 2026-12-30). The reason: 0.035 ms was
   read with 6 followed, so about 0.006 ms an actor, and up to 8 more birds
   and geese are followed now.
 - **File size:** a run file is 300-380 KB a minute today and a bundle is
@@ -4442,6 +4447,7 @@ Mock `docs/mocks/T-0961-site.html`; the build follows it once each page is accep
 - **Directions on the site are paths and lists, not sentences:** where something is in the game reads as key, tab, row; features are bullets; no text that assumes the runner already knows (author, 2026-12-22: the sentence form "reads AI coded").
 - **INSTALL** has no ModAPI restart step: the installer is to place the patcher (T-1280). No big heading over a band of the same name, no link the footer already has (author, 2026-12-22).
 - **A runner's name** is the Steam name, or the speedrun.com name once linked; a changed name is fine as long as it stays tied to the same runner id (author, 2026-12-22).
+- **The site's top bar is one width on every page**, COMPARE's 1560 px (author, 2026-12-30: "i kinda prefer it filling the top bar in the compare page vs the rest so if you could make it consistent would be great"); the pages under it keep their own widths.
 - **The site's tables, one standard** (author, 2026-12-22: "we should have a standardized ruling on tabulated data ... apply it everywhere"; the pass's reading of it, on top of *One spacing rule for table columns*): columns as that rule says (32 px gap, 16 on a phone); every column name in the band white at one size; every cell on the first line's baseline with the same space above and below; the name white, numbers (times, places, counts) white, words about the row (who, when) light grey, all data at one size; colour only with a meaning (yellow own, gold the best, green / red a delta, grey a rank number or a tag). In `tasks/notes/T-0961-tools/new.css` under *ONE TABLE STANDARD*.
 - **The account page:** BEST RUNS as drawn, with its own endpoint (author, 2026-12-22: "a nice touch"); speedrun.com can be unlinked on the site too, not only in the game (author, 2026-12-22). Built so UNLINK works from either sign-in: from a game's it drops that game's link, from the key's it drops every game linked to the account, since no one game is signed in (T-1283's reading of it).
 - **A runner signs in on the website from the game with or without a speedrun.com account** (author, 2026-12-22, decision card "Yes, straight from the game"): Settings > General shows Runs on the website > OPEN to everyone who uploads; it was for linked accounts only since T-1010, so the others could not open their own private runs (T-1343).
