@@ -149,7 +149,7 @@ def finish(r, got, tracker):
     ran = [l for l in re.findall(r"Run memory: [^\r\n]*", said) if float(re.match(r"Run memory: ([\d.]+)", l).group(1)) > 170]
     ends = re.findall(r"Finish memory: [^\r\n]*", said)
     later = re.findall(r"Finish memory, the 2 s after:[^\r\n]*", said)
-    for line in ran + ends + later:
+    for line in ran + ends + later + re.findall(r"Finish frame: [^\r\n]*", said):   # that frame beside the second before it (T-2650)
         print(line)
     r.read("the log's memory lines: Finish memory, the 2 s after it, Run memory of the three minutes", "1, 1, 1", [len(ends), len(later), len(ran)], lambda v: v == [1, 1, 1])
     if not (ran and ends and later):

@@ -62,7 +62,7 @@ namespace ForestOverlay.Core
         // its whole texture at 96 px bold, a ~20 ms frame on each start and
         // stop of walking (author: a spike per WASD press). Asked every frame,
         // nothing is ever missing; the call costs nothing once they are in.
-        private static readonly string KeptGlyphs = PrintableAscii();
+        internal static readonly string KeptGlyphs = PrintableAscii();
 
         private static string PrintableAscii()
         {

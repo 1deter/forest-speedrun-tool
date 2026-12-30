@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-360 prefixes from 1966 log calls.
+361 prefixes from 1969 log calls.
 
 ## `ActionRecorder`
 
@@ -803,6 +803,13 @@ Meaning: The type explorer's filtered dump failed (dev).
 Written by TypeExplorer.cs; error.
 
 - error `Filtered dump failed: <ex>`
+
+## `Finish frame`
+
+Meaning: Dev build only (T-2650). Two seconds after a finish: the finish's own frame, then the longest of the second before it (the game's own measure at the same place) and of the frames after it. Each with the engine's phases and `ours`, what the plugin's Update and OnGUI took (no Harmony patches, no other component), ms. `the card was prepared`: the finish screen's letters were drawn ahead and still kept.
+Written by FinishFrame.cs; info.
+
+- info `Finish frame: <..><_cardNote>.`
 
 ## `Finish memory`
 
@@ -2800,7 +2807,9 @@ Written by RunResultsModule.cs; info / warning.
 - info `Results panel: <_resRowsCfg.Value> splits shown.`
 - info `Results panel: <_result.Headline> - <_result.Verdict><..>`
 - info `Results panel: backdrop <..>%.`
+- info `Results panel: made ready ahead of a finish in <..> ms.`
 - info `Results panel: no page to open - <why>`
+- warning `Results panel: not made ready ahead of a finish: <e.Message>`
 - info `Results panel: opened the run's page on the website.`
 - warning `Results panel: the run's page not opened - <ex.Message>`
 

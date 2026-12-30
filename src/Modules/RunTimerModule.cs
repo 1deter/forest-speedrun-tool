@@ -958,7 +958,7 @@ namespace ForestOverlay.Modules
         private void FinishStep(string step)
         {
 #if DEV
-            if (step == null) { RunMemory.End(Ctx.Log); FinishMemory.Begin(); }
+            if (step == null) { FinishFrame.Finished(); RunMemory.End(Ctx.Log); FinishMemory.Begin(); }
             else FinishMemory.Mark(step);
 #endif
         }
