@@ -45,26 +45,31 @@ def trees(r, tag):
     return out
 
 
-def bare(fields):
+def bare(fields, wanted=()):
     """The trees that stand where a model belongs and have none. `fields`: {tree: [enabled, DontSpawn, currentLOD, CurrentLodTransform]} as the
-    bridge says them; None when no tree was read, or a field of one was not."""
-    if not fields or any(None in v for v in fields.values()):
+    bridge says them. A tree of `wanted` (near, and to stand) needs a model at any step; None when one of them was not read, or no tree was."""
+    read = {n: v for n, v in fields.items() if None not in v}
+    if not read or any(n not in read for n in wanted):
         return None
-    return sorted(n for n, (on, never, step, view) in fields.items() if on == "True" and never == "False" and step in ("0", "1", "2") and view.startswith("null"))
+    return sorted(n for n, (on, never, step, view) in read.items() if view.startswith("null") and (n in wanted or on == "True" and never == "False" and step in ("0", "1", "2")))
 
 
 def views(r, tag, wanted=()):
     """Which trees within 80 m stand with no model (T-2647); the fields of `wanted` are printed."""
     g, names, fields = r.g, ("enabled", "DontSpawn", "currentLOD", "CurrentLodTransform"), {}
-    for l in g.run("type CoopTreeId 80 all max=120", errors_ok=True)[0].lines:
+    near = []
+    for l in g.run("type CoopTreeId 80 all max=600", errors_ok=True)[0].lines:
         m = re.match(r"\s*(#-?\d+)\s+Nature_Spawned/(\S+)", l)
         if m:
-            got = [re.search(r"= ([^\r\n]*)", "\n".join(b.lines)) for b in g.run(*["get %s LOD_Trees.%s" % (m.group(1), f) for f in names], errors_ok=True)]
-            fields[m.group(2)] = [v.group(1).strip() if v else None for v in got]
+            near.append((m.group(2).split("/")[-1], m.group(1)))
+    near.sort(key=lambda t: t[0] not in wanted)   # the felled ones for certain, and 120 in all
+    for n, h in near[:120]:
+        got = [re.search(r"= ([^\r\n]*)", "\n".join(b.lines)) for b in g.run(*["get %s LOD_Trees.%s" % (h, f) for f in names], errors_ok=True)]
+        fields[n] = [v.group(1).strip() if v else None for v in got]
     for n in sorted(fields):
         if n in wanted:
             print("VIEW %s, %s: %s" % (tag, n, dict(zip(names, fields[n]))))
-    r.read("%s: of the trees within 80 m, those with no model" % tag, "none", bare(fields), lambda v: v == [])
+    r.read("%s: of up to 120 trees within 80 m, the felled ones among them, those with no model" % tag, "none", bare(fields, wanted), lambda v: v == [])
 
 
 def loaded(r, sid, tag):
@@ -138,7 +143,7 @@ def bombed(r):
     r.g.run("tp %.2f %.2f %.2f 270" % FAR[0], "wait 2")
     views(r, "after the later state, the world", felled)
     met = [m.group(0) for l in met + told for m in re.finditer(r"[1-9]\d* (?:had no model at first|destroyed model\(s\)|tree\(s\) stood with no model)", l)]
-    r.read("the fault came up in these two loads and was mended, by the log (NOT READ: it did not come up, play it again)", "one or more", met or None, lambda v: v != [])
+    r.read("the fault came up in these two loads, by the log; the lines on models tell whether it was mended (NOT READ: it did not come up, play it again)", "one or more", met or None, lambda v: v != [])
     r.look("the world itself after it, no replay: the same trees stand", r.shot("world-after-later"))
     watched(r, out, "after the later state", felled)
 

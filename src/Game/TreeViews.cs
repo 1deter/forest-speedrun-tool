@@ -153,12 +153,14 @@ namespace ForestOverlay.Game
 
         private static bool AskAgain(Behaviour tree)
         {
-            for (int n = 0; n < MostTries && Bare(tree); n++)
+            for (int n = 0; n < MostTries; n++)
             {
                 _stepField.SetValue(tree, -1);
                 _refresh.Invoke(tree, null);
+                // Still at the "no step" set here: the refresh did not take it, so it has no model either.
+                if (_step(tree) != -1 && !Bare(tree)) return true;
             }
-            return !Bare(tree);
+            return false;
         }
 
         /// The pool's own waiting list without the models that are destroyed; how many there were.

@@ -3775,7 +3775,7 @@ Written by TrajectoryView.cs, DebugViewModule.cs; info.
 
 ## `TreeViews`
 
-Meaning: after a load, trees that stood with no model and were asked for one again, and destroyed models taken out of the pool they come from (T-2647). No line: nothing to mend.
+Meaning: after a load, trees that stood with no model and were asked for one again, and destroyed models taken out of the pool they come from (T-2647). Trees mended during the load itself are told in its `trees:` part.
 Written by TreeViews.cs; info / warning.
 
 - info `TreeViews: <dead> destroyed model(s) taken out of the trees' pool, <bare> tree(s) stood with no model, <mended> have one now (<..> ms).`

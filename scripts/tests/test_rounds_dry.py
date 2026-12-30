@@ -397,6 +397,9 @@ class Dry(unittest.TestCase):
         self.assertEqual(m.bare({"a": ["True", "False", "0", "null (destroyed)"]}), ["a"])
         self.assertIsNone(m.bare({}))
         self.assertIsNone(m.bare({"a": ["True", None, "1", "null"]}))
+        self.assertEqual(m.bare({"a": shown, "b": [None] * 4}, ["a"]), [])   # another tree with no LOD_Trees is passed over
+        self.assertIsNone(m.bare({"a": shown}, ["a", "b"]))   # a felled one that was not read
+        self.assertEqual(m.bare({"a": ["True", "False", "-1", "null"], "b": ["True", "False", "-1", "null"]}, ["a"]), ["a"])
 
     def test_dead_birds_once(self):
         """Round 97: a bird the things' recorder kept as well is no pass, nor is a stick it did not take."""

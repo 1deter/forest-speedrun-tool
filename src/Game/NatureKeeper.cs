@@ -773,7 +773,7 @@ namespace ForestOverlay.Game
             int regrown = 0, midChop = 0, bare = 0, unseen = 0;
             UnityEngine.Object[] all = SceneCache.Trees(_treeId);
             Behaviour[] lods = TreeLods(all);
-            // The trees this load fells come down in a later frame, and take models from the pool with them.
+            // The trees this load fells come down in a later frame, so the pool is looked at again then.
             TreeViews.LookLater(lods);
             int wrecks = TreeViews.DropDead();
             for (int i = 0; i < all.Length; i++)
