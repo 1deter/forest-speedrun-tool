@@ -7462,7 +7462,9 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
 - **Weather** (`TheForest.World.WeatherSystem`, `Scene.WeatherSystem`,
   2026-10-01): rolls rain and clouds on its own; an overcast sky
   (`CloudOvercastCurrentValue` 1, `State` Raining) lit the ground ~1.6x
-  darker from above than a clear one (0.1). `AllOff()` stops the rain;
+  darker from above than a clear one (0.1). Even heavy rain is thin streaks, hardly seen
+  by a bright day; they show at `TimeOfDay` 80 against the sky (2026-12-24); `TurnOn` brings
+  no clouds (T-2651, from the code). `AllOff()` stops the rain;
   in `Idle` the overcast does not ease back - set `CloudOvercastCurrentValue`
   itself. `Game/AerialCapture` sets it clear and disables the component
   for a capture (v0.24.179).
