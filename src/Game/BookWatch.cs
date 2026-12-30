@@ -39,6 +39,9 @@ namespace ForestOverlay.Game
         private BookPose[] _was = new BookPose[0];
         private float[] _toldAt = new float[0];
         private Material[] _ink = new Material[0];
+        private BookTint[] _tint = new BookTint[0];
+        private static readonly int ColourId = Shader.PropertyToID("_Color");
+        private MaterialPropertyBlock _block;
         private float _last, _before;   // when it was last read, and that also after a new page; -1 = not yet
 
         private readonly StringBuilder _olds = new StringBuilder(), _news = new StringBuilder();
@@ -135,6 +138,26 @@ namespace ForestOverlay.Game
             if (_olds.Length > 0) set.Set(before, MenuTrack.Lies, _olds.ToString());
             if (_news.Length > 0) set.Set(t, MenuTrack.Lies, _news.ToString());
             ReadInk(set, t, before);
+            ReadTints(set, t);
+        }
+
+        // The links and the plans light up by a property block's colour, not the material's (live 2026-12-30, game-notes).
+        // All of it zero = the block sets none: this Unity can't tell the two apart.
+        private void ReadTints(MenuTrack set, float t)
+        {
+            if (_block == null) _block = new MaterialPropertyBlock();
+            for (int i = 0; i < _onParts.Count; i++)
+            {
+                int k = _onParts[i];
+                if (_parts[k] == null) continue;
+                _parts[k].GetPropertyBlock(_block);
+                Vector4 c = _block.isEmpty ? Vector4.zero : _block.GetVector(ColourId);
+                BookTint now;
+                now.R = c.x; now.G = c.y; now.B = c.z; now.A = c.w;
+                if (now.Same(_tint[k])) continue;
+                _tint[k] = now;
+                set.Set(t, MenuTrack.Tint, BookMoves.TintText(_all.Length, _of[k], now));
+            }
         }
 
         private void ReadInk(MenuTrack set, float t, float before)
@@ -169,6 +192,7 @@ namespace ForestOverlay.Game
             _was = new BookPose[_all.Length];
             _toldAt = new float[_all.Length];
             _ink = new Material[_parts.Length];
+            _tint = new BookTint[_parts.Length];
             _toldInk = new bool[_parts.Length];
         }
     }

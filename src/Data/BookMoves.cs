@@ -19,6 +19,15 @@ namespace ForestOverlay.Data
         }
     }
 
+    /// A colour the game gives a part, as the shader has it; all zero = none, it keeps its material's own.
+    public struct BookTint
+    {
+        public float R, G, B, A;
+
+        public bool Any { get { return R != 0f || G != 0f || B != 0f || A != 0f; } }
+        public bool Same(BookTint o) { return R == o.R && G == o.G && B == o.B && A == o.A; }
+    }
+
     // ------------------------------------------------------------------
     // What moves in the open book of a run, and what lights up in it (T-2256):
     // its top tabs rise under the cursor. The values of two kinds of MenuTrack:
@@ -27,6 +36,9 @@ namespace ForestOverlay.Data
     //      objects of the book, by their number in hierarchy order, that
     //      moved; <objects> is how many the book has
     //   i  <objects>:<n>=<name>   the material one is drawn with from now on
+    //   t  <objects>:<n>=<r>,<g>,<b>,<a>   the colour the game gives it in place of the
+    //      material's own, as the shader has it (T-2258: a link under the
+    //      cursor); nothing after the = : the material's own again
     //
     // One that starts to move is written with its last place at rest too, so
     // that between two values close in time it goes evenly. Before its first
@@ -48,15 +60,24 @@ namespace ForestOverlay.Data
             public readonly KeyList<string> Name = new KeyList<string>(4);
         }
 
-        private readonly List<int> _movers = new List<int>(), _lit = new List<int>();
+        private sealed class Tints
+        {
+            public readonly KeyList<float> T = new KeyList<float>(4);
+            public readonly KeyList<BookTint> Colour = new KeyList<BookTint>(4);
+        }
+
+        private readonly List<int> _movers = new List<int>(), _lit = new List<int>(), _tinted = new List<int>();
         private readonly List<Way> _ways = new List<Way>();
         private readonly List<Looks> _looks = new List<Looks>();
+        private readonly List<Tints> _tints = new List<Tints>();
 
         /// How many objects the run's book has; 0 = none was recorded, -1 = not always the same.
         public int Objects { get; private set; }
         /// Those that have a place, and those that have a material, by number.
         public IList<int> Movers { get { return _movers; } }
         public IList<int> Lit { get { return _lit; } }
+        /// Those the game coloured.
+        public IList<int> Tinted { get { return _tinted; } }
 
         public BookMoves(MenuTrack set)
         {
@@ -98,6 +119,23 @@ namespace ForestOverlay.Data
                 _looks[w].T.Add(c[i].T);
                 _looks[w].Name.Add(v.Substring(eq + 1));
             }
+            at.Clear();
+            c = set.Of(MenuTrack.Tint);
+            for (int i = 0; i < c.Count; i++)
+            {
+                int n;
+                BookTint colour;
+                if (!ReadTint(Body(c[i].Value), out n, out colour)) continue;
+                int w;
+                if (!at.TryGetValue(n, out w))
+                {
+                    at[n] = w = _tints.Count;
+                    _tinted.Add(n);
+                    _tints.Add(new Tints());
+                }
+                _tints[w].T.Add(c[i].T);
+                _tints[w].Colour.Add(colour);
+            }
         }
 
         // The value without its count, which is noted.
@@ -134,6 +172,14 @@ namespace ForestOverlay.Data
             return w.Name[Math.Max(0, Last(w.T, t))];
         }
 
+        /// The colour the one Tinted[i] names had at t; none before the first.
+        public BookTint TintAt(int i, float t)
+        {
+            Tints w = _tints[i];
+            int at = Last(w.T, t);
+            return at < 0 ? new BookTint() : w.Colour[at];
+        }
+
         /// Every material's name in it, each once.
         public List<string> Inks()
         {
@@ -159,6 +205,22 @@ namespace ForestOverlay.Data
         public static string InkText(int objects, int n, string name)
         {
             return I(objects) + ":" + I(n) + "=" + name;
+        }
+
+        public static string TintText(int objects, int n, BookTint c)
+        {
+            return I(objects) + ":" + I(n) + "=" + (c.Any ? N(c.R) + "," + N(c.G) + "," + N(c.B) + "," + N(c.A) : "");
+        }
+
+        private static bool ReadTint(string s, out int n, out BookTint c)
+        {
+            n = 0;
+            c = new BookTint();
+            int eq = s.IndexOf('=');
+            if (eq <= 0 || !int.TryParse(s.Substring(0, eq), NumberStyles.None, CultureInfo.InvariantCulture, out n)) return false;
+            if (eq == s.Length - 1) return true;
+            string[] f = s.Substring(eq + 1).Split(',');
+            return f.Length == 4 && UiState.N(f[0], out c.R) && UiState.N(f[1], out c.G) && UiState.N(f[2], out c.B) && UiState.N(f[3], out c.A);
         }
 
         /// Starts a value of places, or goes on with one.

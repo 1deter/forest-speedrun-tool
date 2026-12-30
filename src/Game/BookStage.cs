@@ -36,6 +36,9 @@ namespace ForestOverlay.Game
         private Renderer[] _lit;        // what BookMoves.Lit names
         private Material[] _own;        // what those wear in the watcher's book
         private string[] _ink;
+        private Renderer[] _tinted;     // those the game coloured (T-2258)
+        private BookTint[] _tint;       // as they are now
+        private MaterialPropertyBlock _block;
         private readonly Dictionary<string, Material> _inks = new Dictionary<string, Material>();
         private ManualLogSource _log;
         private readonly CursorStage _cursor = new CursorStage();
@@ -79,7 +82,7 @@ namespace ForestOverlay.Game
                 catch (Exception e) { _cursor.Clear(); none = e.GetType().Name + ": " + e.Message; }
             if (none != null) log.LogWarning("Replay book: the runner's cursor is not shown, " + none + ".");
             log.LogInfo("Replay book: copy made, " + _parts.Length + " renderer(s), " + _words.Length + " text(s), " + set.Of(MenuTrack.Book).Count + " change(s) recorded, " +
-                        (_moves == null ? "nothing that moves" : _movers.Length + " part(s) placed, " + _lit.Length + " lit") + ".");
+                        (_moves == null ? "nothing that moves" : _movers.Length + " part(s) placed, " + _lit.Length + " lit, " + _tinted.Length + " coloured") + ".");
         }
 
         // Before the copy is stripped: the numbers count its objects as the game's book has them.
@@ -107,6 +110,13 @@ namespace ForestOverlay.Game
                 _own[i] = _lit[i] != null ? _lit[i].sharedMaterial : null;
             }
             FindInks(m.Inks(), book);
+            _tinted = new Renderer[m.Tinted.Count];
+            _tint = new BookTint[_tinted.Length];
+            for (int i = 0; i < _tinted.Length; i++)
+            {
+                Transform t = Under(all, m.Tinted[i]);
+                _tinted[i] = t != null ? t.GetComponent<Renderer>() : null;
+            }
             _moves = m;
         }
 
@@ -170,6 +180,23 @@ namespace ForestOverlay.Game
             }
         }
 
+        private void Tint(float t)
+        {
+            if (_moves == null) return;
+            for (int i = 0; i < _tinted.Length; i++)
+            {
+                if (_tinted[i] == null) continue;
+                BookTint c = _moves.TintAt(i, t);
+                if (c.Same(_tint[i])) continue;
+                _tint[i] = c;
+                if (!c.Any) { _tinted[i].SetPropertyBlock(null); continue; }
+                if (_block == null) _block = new MaterialPropertyBlock();
+                _block.Clear();
+                FigureLook.SetShaderColour(_block, new Vector4(c.R, c.G, c.B, c.A));
+                _tinted[i].SetPropertyBlock(_block);
+            }
+        }
+
         // On, itself and all above it up to the book.
         private static bool Under(Transform t, Transform book)
         {
@@ -212,6 +239,7 @@ namespace ForestOverlay.Game
             }
             Say(t);
             Move(t);
+            Tint(t);
             Transform eye = view.transform, b = _root.transform;
             b.position = eye.TransformPoint(p);
             b.rotation = eye.rotation * new Quaternion(r.X, r.Y, r.Z, r.W);
