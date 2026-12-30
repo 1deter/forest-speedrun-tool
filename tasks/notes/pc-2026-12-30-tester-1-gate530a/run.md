@@ -37,6 +37,10 @@ A = maple at (620.8, 94.3, -712.2), B = thin pine at (613.9, 98.3, -722.6).
 
 - I-1283's place (671.9, 62.2, 402.8), run and replay: water in all four pairs, zoomed out and FREE CAM (`geese-place.jpg`).
 
+## Step 4, a slow website (round 55, `--only 3`): PASS on its first try, no fault of the round
+
+- 3a: replay after 12.8 s, the notice not shown, 1 start fetched, 1 loaded. 3b: the page's last words `Fetching the spot's start...`.
+
 ## Step 5, a game closed at the finish (T-2670 2): PASS
 
 The game's own exit 0.4 s after the finish: `uploads/pending` held the run (163,077 bytes), the local site had been sent nothing. Next start: sent, the queue empty, one run on the site.
