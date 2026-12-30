@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2007 log calls.
+369 prefixes from 2010 log calls.
 
 ## `ActionRecorder`
 
@@ -2019,10 +2019,12 @@ Written by PickupKeeper.cs; info / warning.
 - info `PickupKeeper: <Status>.`
 - info `PickupKeeper: <away> pickup(s) taken since the capture stay away, not in its list: <first><..>.`
 - info `PickupKeeper: <beside> pickup(s) put back that read a step (0.1 m) beside their place in the capture's list.`
+- info `PickupKeeper: <gone> pickup(s) the game had put up anew are away again, gone at this capture.`
 - info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
 - info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away, <away> not at this capture stay away.`
 - info `PickupKeeper: <twice> taken pickup(s) stay hidden, the game's own stands at the same place.`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
+- warning `PickupKeeper: could not keep away <t.Key>: <ex.Message>`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
@@ -3852,10 +3854,11 @@ Written by TreeViews.cs; info / warning.
 
 ## `TwinPickups`
 
-Meaning: A pickup a load had put back is hidden again, as a second one of the game's own stood at the same place (T-2263).
+Meaning: Of two pickups at one place after a load one is hidden: the one we put back, as the game put up its own (T-2263), or the game's own where the capture had none (T-2266).
 Written by TwinPickups.cs; info / warning.
 
 - info `TwinPickups: <b.Target.name> put back by a restore is hidden, the game put up its own (<c.name>) at the same place.`
+- info `TwinPickups: <c.name>, put up anew by the game after a restore, is away again, gone at the capture.`
 - warning `TwinPickups: looking for pickups that stand twice failed, <..>: <e.Message>`
 
 ## `Type explorer scanned`
