@@ -18,6 +18,8 @@ Played on 28 and 30 December and closed: T-0471 T-1416 T-1404 T-1401 (rounds-tes
    - `9p`, new: one command of each kind on open ground by day, a picture before, after 2 s, late (12 s, rain 45 s) and after it was taken back; a few by their number; `killlocalplayer` and `killmefast` last, the save loaded again between them. Judge each row of four pictures: does the command do what its name says? Not played yet, so what a picture should show is a guess from the name.
    - All right leaves the rest of each kind, judged by its answer alone, and those with nothing to see (coop, profiler, logs). That is enough (the coordinator, 30 December): T-1443 may be confirmed if 9 and 9p pass whole, though the script lists it as left over. Its evidence must say that the rest was judged by the answer only.
 
+3. `36 --only 3`, mended on 30 December and not played since: T-1584 T-1587. It put nothing on the racks before: `BuildProbe.Use` only switches pictures on, and what hangs or lies on a weapon rack, a mannequin, a food holder, a drying rack or in a garden is a copy the game makes when it is put there. Now the game's own key puts two things on each, as the testers did by hand, and the holder's own fields say whether they are there. No earlier pass relied on the old way: the step never closed a task, and the passes of 23 December (pc-2026-12-23e-tester2, -23g, -23j) were made with the game's key. T-1552 is then left with a stew in its pot, by hand.
+
 Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
 
 ## Session 1: replays never played by script
