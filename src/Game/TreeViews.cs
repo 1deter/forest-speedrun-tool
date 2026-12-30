@@ -98,8 +98,8 @@ namespace ForestOverlay.Game
         public static void Tick()
         {
             if (_trees == null) return;
-            // Another scene load began meanwhile: these are the old world's trees, and there is no pool for a while (T-2800).
-            if (GameLoading.OperationRunning) { _trees = null; return; }
+            // Another load began meanwhile, or the title: these are the old world's trees, and there is no pool for a while (T-2800).
+            if (GameLoading.Now) { _trees = null; return; }
             if (Time.realtimeSinceStartup - _from < Looks[_look]) return;
             if (Ready && !_failed) LookNow();
             if (++_look >= Looks.Length) _trees = null;
