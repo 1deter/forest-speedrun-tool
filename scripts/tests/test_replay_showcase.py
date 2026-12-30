@@ -210,7 +210,7 @@ class Case(unittest.TestCase):
             problems, lines = [], []
 
             def __init__(self, game):
-                pass
+                self.g = game
 
             def before(self):
                 case.starts += 1
@@ -318,8 +318,14 @@ class Whole(Case):
         self.assertNotIn("What was hung", text)
 
     def test_no_cannibal_comes_between_two_parts(self):
-        self.show("--only", "start", "views", "hurt")
-        self.assertEqual({c.lower() for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")}, {"set static:cheats noenemies true"})
+        self.show("--only", "start", "views", "hurt", "--keep-open")
+        sent = [c.split()[-1].lower() for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")]
+        self.assertEqual((set(sent[:-1]), sent[-1]), ({"true"}, "false"))     # on through all parts, back after the last
+
+    def test_the_enemies_stay_off_if_they_were(self):
+        self.world.said.append("set static:Cheats NoEnemies true")
+        self.show("--only", "start", "--keep-open")
+        self.assertEqual({c.split()[-1].lower() for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")}, {"true"})
 
     def test_only_own_names(self):
         self.show()
@@ -424,6 +430,8 @@ class Ended(Case):
                 self.assertEqual(self.cleaned, 1)
                 self.assertFalse(self.world.on or self.world.recording, "a replay or a run is still on")
                 self.assertIn("release all", after)
+                sent = [c for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")]
+                self.assertIn(sent[-1:], ([], ["set static:Cheats NoEnemies false"]))
                 self.assertFalse((self.root / "reports" / "showcase.running").exists())
 
     def test_ctrl_c(self):

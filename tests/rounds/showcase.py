@@ -775,7 +775,7 @@ def filling(r):
     out = film(r, "e2e-show-filling", say("A weapon rack is built, a bow and an axe are hung on it"), u.up("WeaponRack", WEST), mark("rack"), trying("the weapon rack", hang(WEST, (bow, s.AXE))),
                say("A drying rack, and food on it"), u.up("DryingRackLite", EAST), mark("dry"), trying("the drying rack", dry(EAST)),
                state={"hands": True, "prepare": lambda r: [s.add(bow), s.add(s.AXE)] + [s.add(i, 3) for i in FOOD] + ["wait 0.5"]})
-    replay(r, "e2e-show-filling", (1, "The ground is empty, then the rack comes up"), (at(out, "hung"), "What was hung hangs there from their moment on"),
+    replay(r, "e2e-show-filling", (1, "The ground is empty, then the rack comes up"), (at(out, "hung"), "What was hung hangs there from its moment on"),
            (at(out, "food"), "The drying rack fills as it did in the run, with the game's own icons"))
 
 
