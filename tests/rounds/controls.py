@@ -35,6 +35,7 @@ def target(frame, kind, takes, label, now):
     plain = lambda t: " ".join(t.split())
     rows = [t[0].ink for t in frame.texts() if plain(t[0].text) == plain(label)] or \
            [t[0].ink for t in frame.texts() if words(t[0].text) == words(label)]     # as it is written first: Runs is a row, RUNS a tab
+    rows = [i for i in rows if i[3] < 1.5 * min(j[3] for j in rows)]     # 100% is a row and, in larger type, a tab
     if len(rows) != 1:
         return None
     x, y, w, h = rows[0]
