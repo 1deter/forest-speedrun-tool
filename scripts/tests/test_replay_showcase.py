@@ -117,8 +117,14 @@ class World(D.YesMan):
                     return flag(v)
             if what.endswith("Recorder.State"):
                 return flag("Running" if self.recording else "Idle")
-            if what.endswith("._figureShown") or cmd.endswith("._figureShown"):
-                return flag(self.draws)
+            if cmd.endswith("._figureShown"):
+                return flag(True)        # told of one too near to be drawn as well
+            if cmd.endswith("._figureNear"):
+                return flag(not self.draws)
+            if cmd.endswith("._lines.HasGhost"):
+                return flag(False)
+            if cmd.endswith("Cheats NoEnemies"):
+                return flag([c for c in self.said if "Cheats NoEnemies " in c][-1:] == ["set static:Cheats NoEnemies true"])
             if cmd.endswith("WeaponRackSlot._storedItemId"):
                 sets = [c.split()[-1] for c in self.said if "WeaponRackSlot._currentAddItem" in c]
                 return flag(sets[-1] if sets and self.hangs else -1)
@@ -309,6 +315,11 @@ class Whole(Case):
         self.world.hangs = False
         code, text = self.show("--only", "filling")
         self.assertEqual(text.count("nothing hangs on it"), 2, text)
+        self.assertNotIn("What was hung", text)
+
+    def test_no_cannibal_comes_between_two_parts(self):
+        self.show("--only", "start", "views", "hurt")
+        self.assertEqual({c.lower() for c in self.world.said if c.startswith("set static:Cheats NoEnemies ")}, {"set static:cheats noenemies true"})
 
     def test_only_own_names(self):
         self.show()

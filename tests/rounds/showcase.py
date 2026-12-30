@@ -90,7 +90,6 @@ def film(r, sid, *acts, state=None, day=30, end=None, on_foot=False):
     x, g, s = lib(r), r.g, side(r)
     f = x.first(r)
     r.caption("Getting the next run ready ...", 5)
-    g.run("set static:Cheats NoEnemies true")   # not taken back between two parts: cannibals came in those seconds and stood in the next runs
     y = x.calm(r)
     clear(r)
     r.undo("set %s Instance.TimeOfDay %s" % (s.ATMOSPHERE, g.get(s.ATMOSPHERE, "Instance.TimeOfDay") or day))
@@ -747,6 +746,7 @@ def hang(at, items, most=2):
         if not hung:
             r.stop("nothing hangs on it")
         print("%d thing(s) hang on the weapon rack" % hung)
+        out["at"]["hung"] = out["at"]["rack"]
         go(r, b.ALL.probe("Stand", at[0], at[1] + 1.8 * front, 0 if front < 0 else 180), *s.tilt(25), "wait 3")
     return act
 
@@ -759,6 +759,7 @@ def dry(at):
             before = len(b.of(r, "Cook", *at))
             go(r, b.ALL.probe("Stand", at[0], at[1] + 1.4 * way, 0 if way < 0 else 180), "wait 0.6", "press Craft", "wait 0.8", "press Craft", "wait 0.8")
             if len(b.of(r, "Cook", *at)) > before:
+                out["at"]["food"] = out["at"]["dry"]
                 return go(r, *side(r).tilt(15), "wait 3")
         r.stop("nothing hangs on it")
     return act
@@ -774,8 +775,8 @@ def filling(r):
     out = film(r, "e2e-show-filling", say("A weapon rack is built, a bow and an axe are hung on it"), u.up("WeaponRack", WEST), mark("rack"), trying("the weapon rack", hang(WEST, (bow, s.AXE))),
                say("A drying rack, and food on it"), u.up("DryingRackLite", EAST), mark("dry"), trying("the drying rack", dry(EAST)),
                state={"hands": True, "prepare": lambda r: [s.add(bow), s.add(s.AXE)] + [s.add(i, 3) for i in FOOD] + ["wait 0.5"]})
-    replay(r, "e2e-show-filling", (1, "The ground is empty, then the rack comes up"), (at(out, "rack"), "The bow and the axe hang there from their moment on"),
-           (at(out, "dry"), "The drying rack fills as it did in the run, with the game's own icons"))
+    replay(r, "e2e-show-filling", (1, "The ground is empty, then the rack comes up"), (at(out, "hung"), "What was hung hangs there from their moment on"),
+           (at(out, "food"), "The drying rack fills as it did in the run, with the game's own icons"))
 
 
 def breaking(r):
@@ -923,7 +924,8 @@ def ghost(r):
     seen = 0
     for _ in range(6):      # it looks round, jumps and swings its axe, then sprints off
         r.rest(1)
-        seen += "True" in [s.value(b) for b in g.run(*["get %s.%s" % (s.runner(r), n) for n in ("_figureShown", "_lines.HasGhost")], errors_ok=True)]
+        figure, near, wire = (s.value(b) == "True" for b in g.run(*["get %s.%s" % (s.runner(r), n) for n in ("_figureShown", "_figureNear", "_lines.HasGhost")], errors_ok=True))
+        seen += wire or figure and not near      # one too near to be drawn counts as shown to the overlay
     print("the ghost was drawn at %d of 6 looks" % seen)
     go(r, "hold Run 3", "axis Vertical 1 3")
     r.rest(3)

@@ -249,6 +249,7 @@ class Parts:
             r.pad = None
             try:
                 r.g.ask.begin()
+                r.g.run("set static:Cheats NoEnemies true")   # before a part notes what it was, so none takes it back: cannibals came between two parts
                 fn(r)
                 r._line(P.PASS, title)
             except Skipped:
