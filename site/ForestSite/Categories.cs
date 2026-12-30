@@ -129,11 +129,32 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         };
     }).ToList();
 
+    /// The ends /admin's category form offers, in a moderator's words (T-2811,
+    /// author 2026-12-30: event names are internal, nobody outside knows them):
+    /// the event and what happens in the game. A category saved with another
+    /// event keeps it and shows it through EndWords.
+    public static readonly (string Event, string Words)[] Ends =
+    {
+        (EndgameEvents.EndButton, "End button pressed (either ending)"),
+        (EndgameEvents.EndButtonCrash, "End button pressed (plane crash)"),
+        (EndgameEvents.EndButtonShutdown, "End button pressed (shutdown)"),
+        ("clothing-30", "Bathrobe put on"),
+        (EndgameEvents.SharkRagdoll, "Shark killed"),
+    };
+
+    /// An end event in words, for the rules a runner reads: one of Ends, else
+    /// the event as a split is named ("Cave 2 entry").
+    public static string EndWords(string evt)
+    {
+        foreach (var (e, words) in Ends) if (string.Equals(e, evt, StringComparison.OrdinalIgnoreCase)) return words;
+        return string.IsNullOrEmpty(evt) ? null : Attempts.SplitName(evt + "|1");
+    }
+
     /// The public view of one category's version (the attempt page).
     public static object View(RunCategory c) => c == null ? null : new
     {
         id = c.Id, name = c.Name, version = c.Version, status = c.Status, difficulty = c.Difficulty, creative = c.Creative,
-        difficultyText = c.DifficultyText, multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
+        difficultyText = c.DifficultyText, multiplayer = c.Multiplayer, start = c.Start, clock = c.Clock, end = c.EndEvent, endWords = EndWords(c.EndEvent), requires = c.Requires, defaultDifficulty = c.DefaultDifficulty, spot = c.Spot, startHash = c.StartHash, spawn = c.Spawn,
         antisplice = c.AntiSplice, amber = c.AmberAccepted,
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         // moves: the answers ("" = undecided), the written banned move that may mean it, the rule that bans it and whether the category's name contradicts that rule; moveRules: the banned ones in words.
