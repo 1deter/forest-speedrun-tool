@@ -288,6 +288,7 @@ namespace ForestOverlay.Modules
             TitleLoad.Install(ctx.Log, OverlayPlugin.PluginGuid);
             NatureGuideKeeper.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SlotInfoGuard.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            LakeBounds.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SaveHold.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PointLists.Install(ctx.Log);
             PathfindingWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
@@ -339,6 +340,7 @@ namespace ForestOverlay.Modules
             TitleLoad.Uninstall();
             NatureGuideKeeper.Uninstall();
             SlotInfoGuard.Uninstall();
+            LakeBounds.Uninstall();
             SaveHold.Uninstall();
             PathfindingWatch.Uninstall();
             WreckClearing.Uninstall();

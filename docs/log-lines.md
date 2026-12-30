@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-365 prefixes from 1986 log calls.
+366 prefixes from 1994 log calls.
 
 ## `ActionRecorder`
 
@@ -1355,6 +1355,18 @@ Written by ModuleHost.cs, Plugin.cs; info / error.
 - error `Keys: the hold ring threw and is off until restart (holds still work): <ex>`
 - info `Keys: <..>`
 
+## `Lake bounds`
+
+Meaning: a lake the game had left out of its place after the player jumped out of it, where it is not drawn, was put back (T-2649).
+Written by LakeBounds.cs; info / warning.
+
+- info `Lake bounds: <lake.name> put back, the game had left it <..> outside its own place, where it is not drawn.`
+- warning `Lake bounds: WaterEngine.currentWater not found, or not static; a replay draws a lake by its own bounds only.`
+- warning `Lake bounds: a replay draws a lake by its own bounds only, <..>: <ex.Message>`
+- warning `Lake bounds: off, <..>: <ex.Message>`
+- warning `Lake bounds: stopped, <..>: <ex.Message>`
+- warning `Lake bounds: the game's members not found (<..>); a lake can be missing after a jump out of it.`
+
 ## `Landing after a mid-air restore / teleport`
 
 Meaning: A landing right after a mid-air restore or teleport had its stagger cancelled.
@@ -1689,11 +1701,13 @@ Written by NatureKeeper.cs; info / warning.
 - info `NatureKeeper: <..> tree(s) chopped again as captured (<Pending.Count> still waiting).`
 - warning `NatureKeeper: <Status>`
 - info `NatureKeeper: <Status><..>.`
+- info `NatureKeeper: <dropped> second stump(s) taken away from trees felled before.`
 - warning `NatureKeeper: TreeCutChunk.Fake<..> is not a GameObject; the chunk's look was not set.`
 - warning `NatureKeeper: chopping trees again failed: <ex.Message>`
 - warning `NatureKeeper: keeping a bush failed: <ex.Message>` (x2)
 - warning `NatureKeeper: matching cut saplings' sticks failed: <ex.Message>`
 - warning `NatureKeeper: of <all> bush(es) a restore put back <lost> are gone again, <unseen> near stand with no view (<first>).`
+- warning `NatureKeeper: taking second stumps away failed: <ex.Message>`
 
 ## `Network`
 

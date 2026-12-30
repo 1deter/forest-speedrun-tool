@@ -97,7 +97,10 @@ namespace ForestOverlay.Game
         /// Each frame; does nothing but at the few moments after a load.
         public static void Tick()
         {
-            if (_trees == null || Time.realtimeSinceStartup - _from < Looks[_look]) return;
+            if (_trees == null) return;
+            // Another load began meanwhile, or the title: these are the old world's trees, and there is no pool for a while (T-2800).
+            if (GameLoading.Now) { _trees = null; return; }
+            if (Time.realtimeSinceStartup - _from < Looks[_look]) return;
             if (Ready && !_failed) LookNow();
             if (++_look >= Looks.Length) _trees = null;
         }

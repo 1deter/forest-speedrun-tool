@@ -181,7 +181,11 @@ namespace ForestOverlay.Game
                 if (_set.Water)
                 {
                     _set.InWater(_fx.Water, s.InWater);
-                    if (s.InWater) _set.WaterLevel(_fx.Water, s.WaterLevel);
+                    if (s.InWater)
+                    {
+                        _set.WaterLevel(_fx.Water, s.WaterLevel);
+                        LakeBounds.ForDrawing(_camera.transform);
+                    }
                 }
                 Switch(s.Blood > 0f, s.Frost > 0f, s.Grey, s.InWater);
             }
@@ -242,6 +246,7 @@ namespace ForestOverlay.Game
         {
             if (!_values) return;
             _values = false;
+            LakeBounds.Drawn();
             if (_set.Blood != null) _set.Blood(_blood);
             if (_bloodOn != null) _set.BloodDrawn(_bloodOn, _bloodDrawn);
             if (_set.Frost) _set.Coverage(_fx.Frost, _frost);

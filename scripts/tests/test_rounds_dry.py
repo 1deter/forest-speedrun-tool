@@ -299,7 +299,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 96, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 96, 97, 98, 99]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -310,7 +310,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54, 96, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54, 96, 97, 98, 99]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
@@ -554,6 +554,26 @@ class Buildings(unittest.TestCase):
         self.assertIs(self.same(ground + pooled, ground + ours + ours), False, "two copies")
         self.assertIs(self.same(ground + pooled, ground + pooled + ours), False, "a copy beside the pool's own")
         self.assertIs(self.same(ground, ground + ours), False, "nothing stood there in the run")
+
+    def test_a_building_laid_anew(self):
+        """Round 99: a log rolled where it lies is no fault after a load, and nothing else is let off."""
+        L = P.load_file(P.ROUNDS / "99_point_lists.py", "round_99_test")
+        a = "FloorBuilt(Clone)"
+        half = 0.7071
+        def ask(was, now, loaded=True):
+            left, rolls, levels = L.otherwise(self.b, self.b.ALL.things(was), self.b.ALL.things(now), {a}, loaded)
+            return len(left), rolls, levels
+        log = thing(0, a)
+        self.assertEqual(ask(log, log), (0, 0, 0))
+        self.assertEqual(ask(log, thing(0, a, turn=(half, 0, 0, half))), (0, 1, 0), "rolled")
+        self.assertEqual(ask(log, thing(0, a, turn=(half, 0, 0, half)), loaded=False), (1, 0, 0), "nothing was laid anew")
+        self.assertEqual(ask(log, thing(0, a, turn=(0.3, 0.3, 0.3, 0.854))), (1, 0, 0), "lies across")
+        self.assertEqual(ask(log, thing(0.2, a)), (0, 1, 0))
+        self.assertEqual(ask(log, thing(0.5, a)), (1, 0, 0), "half a metre off")
+        self.assertEqual(ask(log, ""), (1, 0, 0), "gone")
+        self.assertEqual(ask(log, log + log), (1, 0, 0), "twice")
+        self.assertEqual(ask(log, thing(0, a, mesh="log_low")), (0, 0, 1), "its far look")
+        self.assertEqual(ask(log, log + thing(1, "RoofBuilt(Clone)")), (0, 0, 0), "a neighbour's")
 
     def test_a_glint(self):
         """A pickup's glint comes and goes; a building's own icon has to be there."""

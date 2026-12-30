@@ -3891,12 +3891,18 @@ push along the player's forward (`nudgeTree`).
 lists every `LOD_Trees` that is disabled with `CurrentView == null` as
 `CutDownTreeIds` (negative id = its `LOD_Base` destroyed); `OnDeserialized`
 only enables the manager, whose next `Update` **cuts** each listed tree
-(destroys the view, a `StumpPrefab` only for scale >= 1, fires
+(destroys `CurrentLodTransform`'s object, a `StumpPrefab` only for scale >= 1, fires
 `OnTreeCutDown`, disables `LOD_Trees`) and logs `Turning off N trees`
 (Unity's log only). Nothing ever stands a tree up, so an in-place LoadNow
 left every tree cut since the capture down; the list itself does come
 back (bridge: 37 -> 36 entries). A half-chopped tree is not on the list:
-a Full load stands it up. Loose logs are **not** saved: a Full load had
+a Full load stands it up. That `Update` (IL and live, tester-1, 2026-12-30,
+T-2801) switches the manager off, then goes once over the list. It does not
+look at whether `LOD_Trees` is on, at `CurrentView` or for a stump: it destroys
+`CurrentLodTransform`'s object only, so a half-cut model (`CurrentView` alone)
+goes on standing after a load in place, and it hangs one more stump under a tree
+felled already (1, 2, 3 after each). The stump's condition is the tree's
+`localScale.x`: a thin pine (0.45) that stood whole had none after either load. Loose logs are **not** saved: a Full load had
 none of the ten lying at capture.
 
 **Regrowth** is the game's own (`ShelterTrigger.CheckRegrowTrees`, the
@@ -3923,6 +3929,20 @@ Without a gate the state kept its size. Coaster, dock, foundation and stairs
 (both kinds) have the same pair of fields and skip the cut the same way; floor,
 roof and raft too, with a second pair, `_holes` / `_holesCount` (IL; their
 growth was not counted). `Game/PointLists` cuts them all.
+
+**A lake that is not drawn after a jump** (IL and live, tester-2, 2026-12-30,
+T-2649): while the player's `Buoyancy.InWater` is true, `IsOcean` false and
+`WaterCollider` set, `WaterViz.Update` writes the bounds of the
+`MeshFilter.sharedMesh` of the collider's parent (the lake): the centre 2 m
+ahead of `WaterViz` (it is on the main camera), the size kept. It goes by the
+body and never puts them back. After a teleport out of a lake one more Update
+can run with `InWater` still true and the body far off: the bounds stay there
+and Unity culls the whole lake, seen from above or below (2 of 4 tries). The
+centre set back round the eye by hand, in a paused replay, brought it back.
+Not checked: what the bounds are before anyone swims, other lakes, the plain
+player after a teleport. In the paused replay `WaterEngine.currentWater` was
+that lake and `currentUnderWater` true; what sets them was not read.
+`Game/LakeBounds` puts them back (practice file).
 
 **A tree with no model** (live and IL, tester-1, 2026-12-30, T-2647): a tree on
 at `currentLOD` 1 with `isSpawned` off and `CurrentLodTransform` null is not to
