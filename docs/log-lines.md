@@ -3505,7 +3505,7 @@ Written by UiSound.cs; warning.
 
 ## `Spikes`
 
-Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame.
+Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame; `memory clean-up` = a garbage collection fell into that frame.
 Written by FrameTimer.cs; info.
 
 - info `Spikes: <text>`
@@ -3909,7 +3909,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried.
+Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: the frame it began in, its longest step in one frame and the garbage collections in its own steps.
 Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`

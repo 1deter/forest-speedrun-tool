@@ -609,7 +609,7 @@ namespace ForestOverlay.Modules
             string next = Oldest();
             // An empty queue is listed again in a minute, not every 5 s (a
             // folder listing is garbage): every file written here sets
-            // _nextTry back to 0, so a new run still goes within a second.
+            // _nextTry back to 0, so a new run still goes a second after its finish.
             if (next == null) { _nextTry = Time.unscaledTime + EmptyQueueRecheck; return; }
             _busy = true;
             IEnumerator send = Pump(next);
