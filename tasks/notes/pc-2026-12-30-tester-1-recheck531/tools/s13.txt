@@ -1,0 +1,7 @@
+def recipe(n,rem):
+    quick("e2e-t113-b",1)
+    g.run(*((["call %s Inventory.RemoveItem 112 12 true true"%ME] if rem else [])+["tp 832 98.7 -707 270","wait 3"]),errors_ok=True)
+    a=nb(); t=taking(); b1=nb(); cap_(n); h0=[h for h,p in here(6)]; t2=taking(); c=nb(); k112(n+" taken 2"); m=quick(n,2.5)
+    show(n,"rem",rem,"| bush",a,t,b1,"take",t2,c,"| after quick",[h for h,p in here(6)],"before",h0,kept()[-14:-9]); k112("after"); [show(q[:330]) for q in lines(m,r"pickup\(s\)|stick\(s\)")]
+globals()["recipe"]=recipe
+recipe("e2e-t113-f",True)

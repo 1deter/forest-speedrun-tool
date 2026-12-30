@@ -1,0 +1,10 @@
+def rk(tag):
+    a=slots(P1)[:4]; show(tag,[(get(h,"WeaponRackSlot._storedItemId")[0],kids(h)) for h,p in a],{k:v for k,v in diff(base,drawn(*P1)).items()})
+def wt():
+    a=weights(); q=[get(l.split()[0],"WeaponRackSlot._storedItemId","WeaponRackSlot._storedItemGO","Transform.childCount") for l in a]
+    return collections.Counter((i,"empty" if go=="null" else re.sub(r"^#-?\d+ ?","",go)[-45:],c) for i,go,c in q)
+globals().update(rk=rk,wt=wt)
+rk("hung"); w0=wt(); globals()["w0"]=w0; [show("  weights",k,v) for k,v in w0.items()]
+cap_("e2e-t113-s"); m5=r.mark(); globals()["m5"]=m5
+for i in range(3): quick("e2e-t113-s",2); rk("quick %d"%(i+1))
+show("weights the same",wt()==w0)
