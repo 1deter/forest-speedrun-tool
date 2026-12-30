@@ -219,7 +219,7 @@ def on_site(r):
 
 def the_send(said):
     """(the frame it began in, its longest step's frame, ms, the part, memory clean-ups in its steps) of the long run's send, by its own log line; None without it."""
-    m = re.findall(r"Upload: \S*%s\S*: begun in frame (\d+), the longest step ([\d.]+) ms \(frame (\d+), ([^)]*)\), (\d+) memory" % SENT, said)
+    m = re.findall(r"Upload: \S*%s\S*: begun in frame (\d+), the longest step ([\d.]+) ms \(frame (\d+), ([^)]+)\), (\d+) memory" % SENT, said)
     return (int(m[-1][0]), int(m[-1][2]), float(m[-1][1]), m[-1][3], int(m[-1][4])) if m else None
 
 
