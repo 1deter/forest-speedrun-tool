@@ -10,7 +10,7 @@ import unity_prefs
 
 NAME = "The typed line: the game's own commands"
 FILES = "run"
-PRACTICE = ("8", "10", "10k", "11", "13", "15", "9")
+PRACTICE = ("8", "10", "10k", "13t", "11", "13", "15", "9")
 SITE = {}
 TABLE = e2e.ROOT / "tasks" / "notes" / "console-commands-2026-12-22.tsv"
 DAY = "static:TheForestAtmosphere"
@@ -154,7 +154,6 @@ def every(r):
             if unity_prefs.KEPT.exists():
                 print("The game's settings are NOT back yet: %s. With the game closed, play this step again: it puts them back." % unity_prefs.KEPT, flush=True)
                 r.by_hand("THE GAME'S OWN SETTINGS ARE NOT BACK YET (%s): close the game and play this step again, it ends by writing them back" % unity_prefs.KEPT.name)
-    r.read("at the title: `heal`", "STATS NOT FILLED, load a game first", line(r).do(r, "heal"), lambda v: v.startswith("STATS NOT FILLED") and "load a game first" in v)
     e2e.load_slot(r.context(), e2e.SLOT)
     r.by_hand("`killlocalplayer` and `killmefast` in a save you may lose; `killendboss` and `setexitedendgame` are left out, they may count as the ending on Steam")
 
@@ -197,17 +196,21 @@ def wipes(r):
 
 
 def by_key(r):
-    """10's last line: `save` on F8, pressed for real."""
+    """10's last line: `save` on a key, pressed for real."""
     l = line(r)
     lib(r).calm(r)
-    r.undo('call %s "unbind f8" true' % l.path(r, "Execute"), "wait 0.3")
-    said = l.do(r, "bind f8 save")
-    r.read("`bind f8 save`", "F8 BOUND, save", said, lambda v: v == "F8 BOUND, save")
+    keys = r.shared("20_typed_line").SCAN   # F8 itself sends a run from the Finish screen, so `bind` refuses it
+    key = next((t.upper() for t, _ in l.listed(r, "bind ") if t.upper() in keys), None)
+    if key is None:
+        r.stop("no free key for this")
+    r.undo('call %s "unbind %s" true' % (l.path(r, "Execute"), key.lower()), "wait 0.3")
+    said = l.do(r, "bind %s save" % key.lower())
+    r.read("`bind %s save`" % key.lower(), key + " BOUND, save", said, lambda v: v == key + " BOUND, save")
     mark = r.log.mark()
-    r.real("key", 0, "42", 0.05)
+    r.real("key", 0, keys[key], 0.05)
     r.g.run("wait 0.4")
-    r.look("F8 pressed: why nothing was saved, on the screen", r.shot("f8-save"))
-    r.read("F8 pressed: the log", "not done, save runs from the command line only", " ".join(re.findall(r"Command line: ([^\r\n]*save[^\r\n]*)", r.said(mark))),
+    r.look(key + " pressed: why nothing was saved, on the screen", r.shot("key-save"))
+    r.read(key + " pressed: the log", "not done, save runs from the command line only", " ".join(re.findall(r"Command line: ([^\r\n]*save[^\r\n]*)", r.said(mark))),
            lambda v: v.startswith("not done") and "command line only" in v)
 
 
@@ -221,6 +224,14 @@ def run_file(r):
     r.read("%s typed: may each run" % ", ".join(few), "none", [n for n in few if l.shows(r, n + " on")["runs"] == "True"], lambda v: v == [])
     said = r.said(0)
     r.read("`Game console:` lines in the whole log", "0", said.count("Game console:") if "ForestOverlay" in said else None, lambda v: v == 0)
+
+
+def at_title(r):
+    """13's first line. Not right after a start: the line opened while the game's commands are still read knows none of them."""
+    e2e.to_title(r.context())
+    r.until("the game's commands read", lambda: "commands offered" in r.said(0), 60)
+    r.read("at the title: `heal`", "STATS NOT FILLED, load a game first", line(r).do(r, "heal"), lambda v: v.startswith("STATS NOT FILLED") and "load a game first" in v)
+    e2e.load_slot(r.context(), e2e.SLOT)
 
 
 def wrong(r):
@@ -286,6 +297,7 @@ STEPS = [
     ("10", "commands that wipe something", ["T-1443"], wipes, False),
     ("10k", "save on a key, pressed", ["T-1443"], by_key, True),
     ("11", "wrong words, a long answer", ["T-1443"], wrong, False),
+    ("13t", "heal at the title", ["T-1443"], at_title, True),
     ("13", "GAME switched off", ["T-1443"], off, False),
     ("15", "loads after light, clock and speed", ["T-1443"], loads, False),
     ("9", "every offered command once", ["T-1443"], every, True),   # alone: a second game shares the registry
