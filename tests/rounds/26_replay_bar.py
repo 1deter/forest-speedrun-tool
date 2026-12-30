@@ -8,7 +8,7 @@ NAME = "the replay bar and the views"
 FILES = "both"
 
 ME = "static:TheForest.Utils.LocalPlayer"
-LONG = "e2e-r26-long"
+LONG, OLD = "e2e-r26-long", "e2e-r26-old"
 TIMES = (2, 7, 12, 17, 22)      # seconds into the run: a craft, then the pause menu every other time
 DAY = "static:TheForestAtmosphere Instance.TimeOfDay"
 SIZES = ((1920, 1080), (1440, 1080), (1280, 960), (1024, 768))
@@ -134,7 +134,6 @@ def inputs(r):
     x.leave(r)
     g.run("release all", "wait 0.5")
     r.look("after it: no keys drawn", r.shot("no-inputs"))
-    r.by_hand("a run from before v0.24 with no inputs: INPUTS grey, no keys")
 
 
 # --- step 3 ----------------------------------------------------------------------------------------------
@@ -274,14 +273,79 @@ def own_menu(r):
     r.by_hand("a new run in which OPTIONS > GAMEPLAY > ghost building tint is changed (T-2030.md 1 to 4, T-2250.md 1 to 3): the swatches in the run's colours, your own menu on top")
 
 
-LEFT = {"T-0971": "a run saved without inputs: INPUTS grey", "T-1216": "0.1 to 2 times the speed, leaving from the end (T-1210.md part 0)"}
+def speeds(r):
+    """T-1216 (T-1210.md part 0, 3, 4 and the way out from the end): the world runs at the replay's speed."""
+    x, g = lib(r), r.g
+    long_run(r)
+    day = lambda: float(e2e.parse_value(g.run("get " + DAY)[0].lines[0]).split()[0])
+    mark = r.mark()
+    x.watch(r, LONG)
+    at = "set %s._clock.SpeedIndex" % mod(r)
+    r.undo(at + " 3")
+    got, moved = {}, {}
+    for i, want in ((3, 1.0), (0, 0.1), (1, 0.25), (2, 0.5), (4, 2.0)):
+        pause(r)
+        seek(r, 3)
+        g.run("%s %d" % (at, i))
+        pause(r, False)
+        b = g.run("wait 0.3", "get " + DAY, "wait 4", "get " + DAY, "get %s timeScale" % TIME)
+        a, z = [float(e2e.parse_value(b[k].lines[0]).split()[0]) for k in (1, 3)]
+        got[want], moved[want] = float(e2e.parse_value(b[4].lines[0])), z - a
+        if want == 0.1:
+            r.shot("tenth-a")
+            g.run("wait 1")
+            r.shot("tenth-b")
+    r.read("the replay at 1, 0.1, 0.25, 0.5 and 2 times its speed: the game's time runs at", "the same", list(got.values()), lambda v: all(abs(a - b) < 0.01 for a, b in zip(v, got)))
+    r.read("the same: how far the day moved in 4 s, against once its speed", "0.1, 0.25, 0.5, 2, a fifth more or less", [round(moved[w] / moved[1.0], 2) for w in (0.1, 0.25, 0.5, 2.0)] if moved[1.0] > 0 else None,
+           lambda v: all(0.8 * w <= x <= 1.2 * w for w, x in zip((0.1, 0.25, 0.5, 2.0), v)))
+    r.look("a tenth of the speed, 1 s apart: leaves, birds and clouds hardly moved, nothing falls in jerks", "tenth-a", "tenth-b")
+    said = [l for l in r.said(mark).splitlines() if "LoadWait" in l]
+    r.read("lines of LoadWait in the log", "none", said if got else None, lambda v: v == [])
+    seek(r, 99)
+    r.until("the end of the replay's bar", lambda: x.get(r, "_clock.AtEnd") == "True", 20)
+    g.run("wait 0.5")
+    a = day()
+    g.run("wait 3")
+    r.read("at its end: a replay on, the game's time, how far the day moved in 3 s", "True, 0, 0", [x.on(r), g.get(TIME, "timeScale"), round(day() - a, 4)], lambda v: v == [True, "0", 0])
+    x.leave(r)
+    r.read("left from its end: the game's time; metres walked", "1; above 0.3", [g.get(TIME, "timeScale"), x.free(r)], lambda v: v[0] == "1" and v[1] > 0.3)
+
+
+def no_inputs(r):
+    """T-0971: a run saved without its inputs, as one from before they were recorded."""
+    x, g = lib(r), r.g
+    if not r.launched:
+        return r.stop("this step starts the game again: close the game first, the round then starts it itself")
+    source = "%s.Run.Recorder.InputSource" % mod(r, "runtimer")
+    if g.get(*source.split(" ", 1)) in ("", "null"):
+        return r.stop("nothing gives the recorder its inputs")
+    try:
+        g.run("set %s null" % source)
+        x.run_of(r, OLD)
+    finally:     # the recorder has its inputs again with the next start only
+        r.restart_game()
+        e2e.load_slot(r.context(), e2e.SLOT)
+    x.calm(r)
+    r.set("practicerun", "_replayInputsCfg.Value", "true")
+    x.watch(r, OLD)
+    r.read("why INPUTS can't be shown", "INPUTS: this run has no recorded inputs.", x.get(r, "InputsBlockedNow").strip('"'), lambda v: v == "INPUTS: this run has no recorded inputs.")
+    pause(r)
+    seen(r, "old-run", "a run without inputs")
+    r.look("the bar's INPUTS is grey, no keys are drawn", "old-run")
+    x.leave(r)
+    return None
+
+
+LEFT = {"T-0971": "a real key held during that replay: by hand"}
 
 STEPS = [
     ("1", "the bar over a whole run", ["T-0973", "T-1130", "T-0819"], bar, False),
     ("2", "INPUTS and ACTIONS", ["T-0820", "T-0971"], inputs, False),
     ("3", "the views", ["T-1188", "T-1180"], views, False),
     ("4", "paused, a load while paused, Edit HUD", ["T-1216", "T-0970"], stands, False),
+    ("4s", "the world at 0.1 to 2 times the speed, left from the end", ["T-1216"], speeds, False),
     ("5", "FREE CAM at four sizes", ["T-1617"], sizes, False),
     ("6", "his own Esc menu", ["T-2250", "T-2030"], own_menu, False),
+    ("2n", "a run saved without inputs", ["T-0971"], no_inputs, False),
     ("3w", "the wheel, ESC in the window", ["T-1188", "T-0903"], wheel, True),
 ]
