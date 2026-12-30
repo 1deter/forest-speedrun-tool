@@ -1,0 +1,4 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(*BY); cc("before"); cap("e2e-t120-before2"); takecap(); cc("taken"); cap("e2e-t120-nocap2")
+for i in (1,2,3):
+    q=quick("e2e-t120-nocap2",0.1); look3("same session, Quick %d"%i,i!=2); pk(q,"Quick %d"%i)
+pl("a2"); must(m,"T-2266.2"); show(round(time.time()-t0))

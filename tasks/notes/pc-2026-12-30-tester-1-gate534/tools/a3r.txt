@@ -1,0 +1,6 @@
+t0=time.time(); m=r.mark(); E3,N3="e2e-t120-before3","e2e-t120-nocap3"
+full("e2e-t116-a"); g.run(*BY); cc("before"); cap(E3); takecap(); cc("taken"); cap(N3)
+def step3(n,w):
+    q=quick(n,0.1); a=cc("%s (want %d) at once"%(n[9:],w)); g.run("axis Vertical 1 0.2","wait 1.6"); cc("%s (want %d) 2 s"%(n[9:],w)); show("   LOG",[l[:1200] for l in r.said(q).splitlines() if re.search(r"PickupKeeper: \d|TwinPickups:|pickups - |in place: done",l) and "Bridge #" not in l])
+globals()["step3"]=step3; step3(E3,1); step3(N3,0); pl("a3r-later"); g.run("wait 9"); cc("later state, 11 s on (want 0)"); step3(E3,1); step3(N3,0)
+must(m,"T-2266.3 repeat"); show(round(time.time()-t0))

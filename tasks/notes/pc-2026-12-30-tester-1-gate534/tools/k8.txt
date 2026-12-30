@@ -1,0 +1,17 @@
+t0=time.time(); m=r.mark(); g.run("release all","tab close")
+def val1(l): 
+    b=g.run(l,errors_ok=True)[0]; return b.lines[0].split("= ")[-1].split("  ")[0] if b.lines else str(b.error)
+def rin(r_,out):
+    g.run("tp -20.29 60.46 1233.5 188","wait 3"); D=re.search(r"#-?\d+",g.run("get static:TheForest.Utils.LocalPlayer SpecialActions")[0].lines[0])[0]; top=[re.match(r"#-?\d+",l)[0] for l in g.run("find ropeTriggerTop 30")[0].lines if "Cave4Rope" in l][0]
+    show("enter",[b.error or b.lines[:1] for b in g.run("call %s PlayerClimbRopeAction.enterClimbRopeTop %s"%(D,top),"wait 5",errors_ok=True)],"on rope",onr()); pic("rope-a").convert("RGB").resize((640,360)).save("C:/ForestCopies/t120/out/rope-a.jpg")
+    for i in range(14):
+        g.run("axis Vertical -1 1","wait 1.1"); y=val1("get player Transform.position"); ic=val1(IC); show("  down",i,y,ic,val1(CUR),onr())
+        if ic.startswith("True") or onr()!="True"[:5]: break
+    g.run("axis Vertical -1 1.5","wait 3.5"); rd("rope live, in the cave"); moment(r,out,"rope-in")
+def rout(r_,out):
+    for i in range(20):
+        g.run("axis Vertical 1 1","wait 1.1"); o=onr(); show("  up",i,val1("get player Transform.position"),val1(IC),val1(CUR),o)
+        if not o.startswith("True"): break
+    g.run("wait 4"); moment(r,out,"rope-out"); rd("rope live, out again"); show("on rope",onr())
+filmR=s.film(r,"e2e-t120-rope2",[(1.5,None,"land"),(1,rin,None),(0,rout,None),(0,("wait 0.5",),"end")]); globals()["filmR"]=filmR
+show(filmR["at"]); clog(m,"film rope"); must(m,"film rope"); show(round(time.time()-t0))

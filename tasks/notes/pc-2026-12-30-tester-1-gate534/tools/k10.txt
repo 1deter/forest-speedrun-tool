@@ -1,0 +1,6 @@
+t0=time.time(); sid="e2e-t120-start"; m=r.mark(); g.run("release all","tab close","tp %.2f %.2f %.2f %d"%D14.DOOR,"wait 4"); p=D14.here(r)
+mod.e2e.segments(r.context(),"[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = %.2f %.2f %.2f 104 0\nstart    = event cave-enter\nend      = box 638 95 -693 3 60 60\n"%(sid,sid,p[0],p[1]+.1,p[2]))
+g.run("tab close","select "+sid,"restart "+sid,"wait 5","axis Vertical 1 2.5","wait 2.7","press Take","wait 0.6",timeout=200); show("walk began",D14.walking(r)); D14.through(r); EL="get %s %s.Run.Recorder.Elapsed"%(mod.e2e.PLUGIN,g.mod("runtimer"))
+g.run("wait 5"); T1=s.number(g.run(EL)[0]); rd("start run, live in the cave"); show("clock",T1); globals()["filmS"]={"at":{"in":{"t":T1}}}
+f=x.first(r); g.run("release all","tp %.2f %.2f %.2f 270"%(f.END,f.Y,f.Z),"wait 3"); show("finish card",f.card(g)); g.run("wait 2","call %s %s.CloseResults"%(mod.e2e.PLUGIN,g.mod("runresults")),"tab close")
+clog(m,"start on cave-enter"); must(m,"start run"); show(round(time.time()-t0))

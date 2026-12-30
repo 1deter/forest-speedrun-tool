@@ -1,0 +1,4 @@
+t0=time.time(); show([b.lines[:30] or b.error for b in g.run("get static:TheForest.Utils.LocalPlayer ActiveAreaInfo","members ActiveAreaInfo Cave","members TheForest.Utils.LocalPlayer InCaves",errors_ok=True)])
+g.run("tp 53.52 -18 225.49 0","wait 5"); rd("live in the cave, as the game has it")
+for l in ("call player GameObject.SendMessage NotInACave","call player GameObject.SendMessage InACave"): show(l,[b.error for b in g.run(l,"wait 4",errors_ok=True)]); rd(l[-10:]+" sent live")
+show(round(time.time()-t0))

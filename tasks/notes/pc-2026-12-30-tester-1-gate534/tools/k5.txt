@@ -1,0 +1,6 @@
+t0=time.time(); m=r.mark(); g.run("release all","tab close"); lib40=r.shared("40_caves_lab")
+def into(r_,out): D14.walk_in(r); D14.through(r); rd("live, through the door"); g.run("wait 4"); moment(r,out,"door-in"); rd("live, in the cave by the door")
+def back(r_,out):
+    g.run("axis Vertical -1 1.5","wait 1.7","press Take","wait 0.6"); show("walk out began",D14.walking(r)); D14.through(r,inside=False); g.run("wait 3"); moment(r,out,"door-out"); rd("live, out by the door")
+filmD=s.film(r,"e2e-t120-door",[(1.5,None,"land"),(1,into,None),(0,back,None),(0,("wait 0.5",),"end")]); globals()["filmD"]=filmD
+show(filmD["at"]); clog(m,"film door"); must(m,"film door"); show(round(time.time()-t0))
