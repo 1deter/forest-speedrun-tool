@@ -217,7 +217,7 @@ class NoWindows:
 
 class Site:
     url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
-    slow, spots, times, runs, down, data = 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
+    slow, start_wait, start_over, spots, times, runs, down, data = 0, 0, 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
 
     @staticmethod
     def http(method, path, body=None, admin=False):
@@ -299,7 +299,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 96, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 55, 96, 97, 98, 99]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -310,7 +310,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54, 96, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54, 55, 96, 97, 98, 99]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
@@ -341,14 +341,20 @@ class Dry(unittest.TestCase):
             self.assertEqual(m.rows(mock.Mock(site=mock.Mock(data=root))), [1012.5])
         self.assertEqual([m.unmatched([960, 1000, 1045], rows) for rows in ([1000], [998, 1003, 1040], [])], [2, 0, 3])
         self.assertEqual([m.worst(got, 50) for got in ((0, []), (2, [12, 30]), (70, [12]), (70, [12, 80]), None)], [0.0, 30, None, 80, None])
-        r = mock.MagicMock(kept=40.0)
+        r = mock.MagicMock()
         r.site.http.return_value = 200, '"duration":'
-        for after, want in (((2, [12, 52]), 52), ((70, [12, 52]), None), ((70, [12, 60]), 60)):   # 55 is the most: a cut list is no pass
+        spiked = lambda n, *frames: (n, [ms for ms, _ in frames], "Spikes: %d frame(s) of 10 ms or more: " % n + ", ".join("%g ms (frame %d%s)" % (ms, i, ", memory clean-up" if it else "") for i, (ms, it) in enumerate(frames)))
+        own = ("Finish frame: 22.0 ms (frame %d: scripts 1.6)\n[Info] Upload: 1_e2e-r7-sent.foseg.fpk: begun in frame 900, the longest step %s ms (frame 903, read), 1 memory clean-up(s) in its steps.\n")
+        for after, said, want in ((spiked(2, (12, False), (130, True)), own % (700, "7.1"), [(12, True), (7.1, True), ([700, 900], True)]),    # the game's clean-up is not the send's
+                                  (spiked(2, (12, False), (52, False)), own % (900, "10.4"), [(52, False), (10.4, False), ([900, 900], False)]),
+                                  (spiked(70, (12, False), (130, True)), "", [(None, False)] * 3),     # a cut list is no pass
+                                  (spiked(1, (130, True)), own % (700, "0.0"), [(0.0, True), (0.0, True), ([700, 900], True)]),
+                                  (None, "", [(None, False)] * 3)):
             r.reset_mock()
-            with mock.patch.object(m, "long_run", lambda *a, after=after, **k: (None, {"said": "", "in_run": [], "after": after, "longest": 1.0})), \
+            with mock.patch.object(m, "long_run", lambda *a, after=after, said=said, **k: (None, {"said": said, "in_run": [], "after": after, "longest": 1.0})), \
                     mock.patch.object(m, "rows", lambda r: []), contextlib.redirect_stdout(io.StringIO()):
                 m.sent(r)
-            self.assertEqual([c[0][2] for c in r.read.call_args_list if "after the send" in c[0][0]], [want])
+            self.assertEqual([v for v, c in zip(judged(), r.read.call_args_list) if re.search("after the send|own longest step|finish's frame", c[0][0])], want)
         r = mock.MagicMock()
         r.shared.return_value = mock.Mock(SPIKES="call x Spikes", SPIKED=r'(?:returned "?|Spikes: )(\d+) frame')
         for line, want in (("Spikes: 2 frame(s) of 150 ms or more: 980 ms (frame 5), 1010 ms (frame 9: Load)", [980, 1010]), ("Spikes: 0 frame(s) of 10 ms or more", []),
@@ -554,6 +560,26 @@ class Buildings(unittest.TestCase):
         self.assertIs(self.same(ground + pooled, ground + ours + ours), False, "two copies")
         self.assertIs(self.same(ground + pooled, ground + pooled + ours), False, "a copy beside the pool's own")
         self.assertIs(self.same(ground, ground + ours), False, "nothing stood there in the run")
+
+    def test_a_building_laid_anew(self):
+        """Round 99: a log rolled where it lies is no fault after a load, and nothing else is let off."""
+        L = P.load_file(P.ROUNDS / "99_point_lists.py", "round_99_test")
+        a = "FloorBuilt(Clone)"
+        half = 0.7071
+        def ask(was, now, loaded=True):
+            left, rolls, levels = L.otherwise(self.b, self.b.ALL.things(was), self.b.ALL.things(now), {a}, loaded)
+            return len(left), rolls, levels
+        log = thing(0, a)
+        self.assertEqual(ask(log, log), (0, 0, 0))
+        self.assertEqual(ask(log, thing(0, a, turn=(half, 0, 0, half))), (0, 1, 0), "rolled")
+        self.assertEqual(ask(log, thing(0, a, turn=(half, 0, 0, half)), loaded=False), (1, 0, 0), "nothing was laid anew")
+        self.assertEqual(ask(log, thing(0, a, turn=(0.3, 0.3, 0.3, 0.854))), (1, 0, 0), "lies across")
+        self.assertEqual(ask(log, thing(0.2, a)), (0, 1, 0))
+        self.assertEqual(ask(log, thing(0.5, a)), (1, 0, 0), "half a metre off")
+        self.assertEqual(ask(log, ""), (1, 0, 0), "gone")
+        self.assertEqual(ask(log, log + log), (1, 0, 0), "twice")
+        self.assertEqual(ask(log, thing(0, a, mesh="log_low")), (0, 0, 1), "its far look")
+        self.assertEqual(ask(log, log + thing(1, "RoofBuilt(Clone)")), (0, 0, 0), "a neighbour's")
 
     def test_a_glint(self):
         """A pickup's glint comes and goes; a building's own icon has to be there."""

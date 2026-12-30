@@ -1,0 +1,13 @@
+import lib as L, shutil,json,re,os
+SID="e2e-gate-looks"; F=x.files(r); e2e_=__import__("e2e")
+e2e_.segments(r.context(),open("C:/ForestCopies/t106/oldrun/seg.txt",encoding="utf-8").read())
+d=F.runs_folder(SID); d.mkdir(parents=True,exist_ok=True)
+for q in os.listdir("C:/ForestCopies/t106/oldrun/runs"): shutil.copy2("C:/ForestCopies/t106/oldrun/runs/"+q,d/q)
+b("call %s %s.Reload"%(e2e_.PLUGIN,g.mod("practice")))
+show([q.name for q in F.runs(SID)])
+out=json.load(open(L.S+"/looks.json"))
+g.run("tab close","wait 0.5"); L.pic("o-before"); mark=r.mark()
+x.watch(r,SID); g.run("wait 1.5"); L.pic("o-start")
+def seek(t): mod.cam(r,"set _clock.Paused true","set _clock.T %.3f"%t,"set _camSnap true","wait 0.5")
+for n,m in out["at"].items(): seek(m["t"]); L.pic("o-"+n)
+show("\n".join(q[:420] for q in r.said(mark).splitlines() if re.search("Error|Exception|Warning|Replay (options|book)|Replay camera: on|not found|cannot",q)))

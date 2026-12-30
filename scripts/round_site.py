@@ -9,7 +9,8 @@ A round's file may hold, beside NAME, FILES and STEPS:
 
 While it plays, a step may change what the game is answered: `r.site.spots[id]` = another text, `r.site.times[id]` = the
 top times of a spot (`forest-board 1` text; None: the answer is 404), `r.site.runs[number]` = the file of a run on them, `r.site.down` = True (every answer is 503), `r.site.slow` = seconds
-each answer about a spot or a run takes.
+each answer about a spot or a run takes. A spot's start alone (`foseg?state=`, what WATCH fetches): `r.site.start_wait` = seconds
+nothing of it comes, `r.site.start_over` = seconds it takes to arrive, a piece each second.
 
 `Prepared` does the whole set-up around the game, which must be closed at both ends:
   - the site on a free port with an empty data folder, no way out to the internet; a small server before it that
@@ -102,6 +103,9 @@ class Before(BaseHTTPRequestHandler):
         text = [("Content-Type", "text/plain; charset=utf-8")]
         if self.owner.slow and re.match(r"/api/(spots|runs)/", url.path):
             time.sleep(self.owner.slow)
+        start = re.fullmatch(r"/api/spots/[^/]+/foseg", url.path) and "state" in q
+        if start and self.owner.start_wait:
+            time.sleep(self.owner.start_wait)
         if self.owner.down:
             answer = 503, b"down for the round", text
         elif self.command == "GET" and re.fullmatch(r"/api/categories/[^/]+/board\.txt", url.path) and part[3] in self.boards:
@@ -134,7 +138,19 @@ class Before(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         if code != 304 and self.command != "HEAD":
-            self.wfile.write(data)
+            try:
+                self.send(data, self.owner.start_over if start else 0)
+            except OSError:   # the game gave the answer up
+                self.close_connection = True
+
+    def send(self, data, seconds):
+        """The body at once, or in a piece each second."""
+        size = -(-len(data) // max(1, int(seconds))) or 1
+        for at in range(0, len(data), size):
+            if at:
+                time.sleep(1)
+            self.wfile.write(data[at:at + size])
+            self.wfile.flush()
 
     do_GET = do_POST = do_PUT = do_HEAD = do_DELETE = do_PATCH = go
 
@@ -156,6 +172,7 @@ class Site:
     def __init__(self, categories, boards=None, build=True, spots=None, online=None):
         self.s, self.asked = smoke(), []
         self.spots, self.times, self.runs, self.slow, self.down = dict(spots or {}), {}, {}, 0, False
+        self.start_wait = self.start_over = 0
         if build:
             r = subprocess.run(["dotnet", "build", str(Path(self.s.SITE) / "ForestSite.csproj"), "-c", "Release", "-v", "q", "--nologo"],
                                capture_output=True, text=True, encoding="utf-8", errors="replace")

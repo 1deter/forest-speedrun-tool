@@ -79,6 +79,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ALinkHasTheColourTheGameGaveIt()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(5f, MenuTrack.Tint, BookMoves.TintText(1500, 7, new BookTint { R = 0.8f, G = 0.8f, B = 0.8f, A = 0.2f }));
+            m.Set(6f, MenuTrack.Tint, BookMoves.TintText(1500, 7, new BookTint()));
+            m.Set(7f, MenuTrack.Tint, "1500:9=1,2");   // broken
+            BookMoves b = new BookMoves(ThroughTheFile(m));
+            Assert.Equal(1500, b.Objects);
+            Assert.Equal(new[] { 7 }, b.Tinted);
+            Assert.False(b.TintAt(0, 4f).Any);
+            Assert.True(b.TintAt(0, 5.5f).Same(new BookTint { R = 0.8f, G = 0.8f, B = 0.8f, A = 0.2f }));
+            Assert.False(b.TintAt(0, 6f).Any);
+        }
+
+        [Fact]
         public void BrokenValuesAndAnotherBookAreTold()
         {
             MenuTrack m = new MenuTrack();

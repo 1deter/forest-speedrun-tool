@@ -519,7 +519,7 @@ what of the task no step shows). Read those and `sheet1.jpg`; every bridge call 
 beside it, for a line that is not as expected. The tester records the
 evidence. A new round: copy `05_clock_start.py`; its test on a stand-in for
 the game is `scripts/tests/test_play_round.py`, and `test_rounds_dry.py` walks every
-line of rounds 8 to 41, 44 to 50 and 52 and looks up each overlay member they name; what can guard the feature
+line of rounds 8 to 41, 44 to 50, 52, 54, 55 and 96 to 99 and looks up each overlay member they name; what can guard the feature
 for good goes into a journey (`08_first_move.py`), played by the round too.
 The settings file and the HUD profiles are copied before the round's first change and written back
 once the game is closed; a round that was killed leaves the copy
@@ -696,7 +696,8 @@ OverlayPlugin._host._modules[update]._checker.Check`, `wait 8`,
 
 **What one action costs, frame by frame** (T-0072): `call
 static:ForestOverlay.Game.FrameTimer Spikes` returns (and logs `Spikes:`)
-every frame of 25 ms or more since the last call with its frame number
+every frame of 25 ms or more since the last call with its frame number, and
+`memory clean-up` where a garbage collection fell into it (T-2670)
 (`set static:ForestOverlay.Game.FrameTimer SpikeMs 16` for another
 threshold) - call it, act, wait a few seconds, call it again. A stopwatch
 around a call misses what it sets off for later frames (gotcha 108).

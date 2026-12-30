@@ -1,0 +1,22 @@
+import time
+def H(p): return [re.match(r"\s*(#-?\d+)",l).group(1) for l in g.run("type CoopTreeId 30 all max=300")[0].lines if S.PLACE.search(l) and "Nature_Spawned" in l and e2e.dist((float(S.PLACE.search(l).group(1)),0,float(S.PLACE.search(l).group(3))),(p[0],0,p[2]))<1.2][0]
+val=lambda q: str(S.value(q))[:60] if not q.error else "ERR"
+def kids(h,ind="      "):
+    n=int(val(g.run("get %s Transform.childCount"%h)[0]) or 0)
+    for i in range(n):
+        l=" ".join(g.run("call %s Transform.GetChild %d"%(h,i))[0].lines); k=re.search(r"#-?\d+(?= '|  )",l.split("->",1)[-1])
+        if not k: show(ind,"child?",l[:120]); continue
+        k=k.group(0); a=[val(q) for q in g.run("get %s GameObject.activeInHierarchy"%k,"get %s Transform.localScale"%k,"get %s Transform.lossyScale"%k,"get %s Transform.localPosition"%k,errors_ok=True)]
+        show(ind,re.search(r"'(.*?)'",l).group(1) if "'" in l else l[-60:],"on",a[0],"local",a[1],"lossy",a[2],"at",a[3])
+def probe(tag):
+    show("==",tag)
+    for nm,p in (("A half cut",A),("B whole",B)):
+        h=H(p); q=g.run(*["get %s %s"%(h,c) for c in ("LOD_Trees.enabled","LOD_Trees.CurrentView","LOD_Trees.CurrentLodTransform","LOD_Trees.CurrentLOD","LOD_Trees.StumpPrefab","Transform.localScale","Transform.lossyScale")],errors_ok=True)
+        show("  ",nm,h,"| enabled %s | view %s | lod %s | LOD %s | stumpprefab %s | local %s | lossy %s"%tuple(val(z) for z in q)); kids(h)
+        show("      standing/stumps near:",len([z for z in near("TreeHealth") if e2e.dist((z[1][0],0,z[1][2]),(p[0],0,p[2]))<1.5]),len([z for z in near("ExplodeTreeStump") if e2e.dist((z[1][0],0,z[1][2]),(p[0],0,p[2]))<1.5]))
+globals().update(H=H,val=val,kids=kids,probe=probe)
+g.run(*stand,"wait 1"); probe("before"); mk=r.mark()
+g.run("restore e2e-t106-down","wait 2"); g.run(*stand,"wait 0.2"); probe("felled state quick loaded, 2 s"); L.pic("t-1")
+g.run("restore e2e-t106-down","wait 2"); g.run(*stand,"wait 0.2"); probe("the same once more"); L.pic("t-2")
+show("\n".join(q[:260] for q in r.said(mk).splitlines() if re.search("^.{0,30}(trees:|TreeViews)|Error|Exception",q)))
+show([val(q) for q in g.run("find MassDestructionSaveManager")[:1]])

@@ -1,0 +1,9 @@
+h,p=lk_("Lake 13/"); K="set player Rigidbody.isKinematic "
+def put(dy,name,yaw=270):
+    def act(r,out):
+        g.run(K+"true","tp %.1f %.2f %.1f %d"%(p[0]+6,p[1]+dy,p[2],yaw),*S.tilt(0),"wait 1.5"); S.moment(r,out,name); out.setdefault("eye",{})[name]=g.run("get camera Transform.position")[0].lines[0][-40:]
+    return act
+def loose(r,out): g.run(K+"false")
+try: out=S.film(r,"e2e-g530-lake",[(1.5,put(.4,"above"),None),(0,put(-1.0,"half"),None),(0,put(-2.5,"below"),None),(0,put(.4,"again"),None),(0,loose,None),(0,("wait 0.3",),"end")],state={"hands":True})
+finally: g.run(K+"false")
+globals()["LO"]=out; show(out.get("eye"),{k:round(v["t"],1) for k,v in out["at"].items()})

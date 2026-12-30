@@ -1,0 +1,7 @@
+def tw(m): return "\n".join(filter(None,[(re.search(r"trees: [^|]*",q) or [""])[0][:400] for q in r.said(m).splitlines() if "Savestate restore" in q]+[q[:300] for q in r.said(m).splitlines() if re.search("second stump|TreeViews:|\[Error|Exception",q) and "Steam" not in q]))
+globals().update(tw=tw)
+m=quick("e2e-g530-n",2); probe("4 N quick",*T); look(A,"n-quick"); show(tw(m))
+m=quick("e2e-g530-w",2); probe("4 W quick after N",*T); show(tw(m))
+m=quick("e2e-g530-f",2); probe("F quick after W",*T); show(tw(m))
+m=quick("e2e-g530-w",2); probe("4 W quick after F",*T); look(A,"w-quick"); look(B,"w-quickB"); show(tw(m))
+m=full("e2e-g530-n"); g.run(*S.before_it(A,9,0),"wait 0.5"); probe("4 N full",*T); L.pic("n-full"); show(tw(m))

@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.530 - 2026-12-30
+
+- Fixed: Lakes no longer go missing in a replay, or after a restart out of the water.
+- Fixed: Practice: a half-cut tree goes down when you Quick load a state in which it is felled, and stumps no longer pile up inside each other.
+- New: A replay of an online run lists that run's own splits, also for a spot you don't have or have in another version.
+- New: WATCH loads the start of an online spot you haven't downloaded.
+- Changed: A finished run is sent a second after the finish, so sending adds nothing to the finish's own frame. A game closed before that sends it at its next start.
+- Changed: Recording with the survival book open costs less.
+- Fixed: Replays: a link under the cursor in the book has the game's own faint colour, not white. New runs only. Known: the outline round a building plan is light blue in a replay, and the keys on the crafting page are missing.
+
 ## v0.24.529 - 2026-12-30
 
 - Fixed: Practice: saved states no longer double in size with every replay where a defensive gate stands. That made a replay take 20 seconds and more to start. A state you saved while it was swollen stays slow until you save it anew.

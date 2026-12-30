@@ -1,0 +1,9 @@
+import lib as L
+h=fq[0]; P_="%s SelectPageNumber.MyMatPropertyBlock"%h
+b(*["call %s.%s"%(P_,c) for c in ("GetVector _Color","GetColor _Color","GetVector _TintColor","GetTexture _MainTex","isEmpty")],"get %s.isEmpty"%P_,*["get %s Transform.localScale.%s"%(h,c) for c in "xyz"])
+g.run("call %s SelectPageNumber.OnClick"%h,"wait 1.5"); L.pic("k-page")
+l2=mod.links(r); cx,cy=fq[2]; near_=sorted([z for z in l2 if z[2]],key=lambda z:(z[2][0]-cx)**2+(z[2][1]-cy)**2)
+show("cursor",[round(v) for v in fq[2]]); show([(z[0],z[1],[round(v) for v in z[2]]) for z in near_[:6]])
+bk_=k.h(k.v("get %s SelectPageNumber.MyPageNew"%h)[0]); show(k.up(bk_)); globals()["pg"]=bk_
+for z in k.tree(bk_,2)[:40]:
+    i=g.run("inspect %s"%z)[0].lines; show(i[0][:110],"|",[q.strip() for q in i if re.match(r"\s{4,}\S",q)][1:9])

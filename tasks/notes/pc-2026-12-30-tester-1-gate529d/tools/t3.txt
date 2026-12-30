@@ -1,0 +1,2 @@
+for i in (1,2):
+    g.run("restore e2e-t106-down","wait 2"); g.run(*stand,"wait 0.2"); probe("quick load %d over the already felled trees"%i); L.pic("t-%d"%(3+i))

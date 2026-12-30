@@ -51,6 +51,7 @@ namespace ForestOverlay.Game
         private const int SpikeCap = 64;
         private static readonly int[] _spikeFrame = new int[SpikeCap];
         private static readonly float[] _spikeLen = new float[SpikeCap];
+        private static readonly bool[] _spikeCleaned = new bool[SpikeCap];   // a memory clean-up fell into it
         private static int _spikes, _spikesLost;
         /// What ran in a frame, by its number ("" = not known): the game
         /// profiler's long calls while it is on (Dev), for Spikes().
@@ -154,7 +155,7 @@ namespace ForestOverlay.Game
                 float dt = Time.unscaledDeltaTime * 1000f;
                 if (dt >= SpikeMs)
                 {
-                    if (_spikes < SpikeCap) { _spikeFrame[_spikes] = Time.frameCount - 1; _spikeLen[_spikes] = dt; _spikes++; }
+                    if (_spikes < SpikeCap) { _spikeFrame[_spikes] = Time.frameCount - 1; _spikeLen[_spikes] = dt; _spikeCleaned[_spikes] = CleanUpsInLast > 0; _spikes++; }
                     else _spikesLost++;
                 }
                 // The load test: a fixed cost on the main thread, inside the
@@ -221,7 +222,7 @@ namespace ForestOverlay.Game
         }
 
         /// Dev (bridge): the frames of at least SpikeMs since the last call
-        /// ("frame N: M ms", the frame that took them), then a new list.
+        /// ("M ms (frame N)", the frame that took them; "(frame N, memory clean-up)" where one fell into it), then a new list.
         public static string Spikes()
         {
             System.Text.StringBuilder sb = new System.Text.StringBuilder();
@@ -230,6 +231,7 @@ namespace ForestOverlay.Game
             {
                 string ran = SpikeDetail != null ? SpikeDetail(_spikeFrame[i]) : "";
                 sb.Append(i == 0 ? ": " : ", ").Append(_spikeLen[i].ToString("0")).Append(" ms (frame ").Append(_spikeFrame[i])
+                  .Append(_spikeCleaned[i] ? ", memory clean-up" : "")
                   .Append(ran.Length > 0 ? ": " + ran : "").Append(')');
             }
             if (_spikesLost > 0) sb.Append(", ").Append(_spikesLost).Append(" more not kept");

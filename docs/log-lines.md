@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-365 prefixes from 1986 log calls.
+367 prefixes from 1998 log calls.
 
 ## `ActionRecorder`
 
@@ -1355,6 +1355,18 @@ Written by ModuleHost.cs, Plugin.cs; info / error.
 - error `Keys: the hold ring threw and is off until restart (holds still work): <ex>`
 - info `Keys: <..>`
 
+## `Lake bounds`
+
+Meaning: a lake the game had left out of its place after the player jumped out of it, where it is not drawn, was put back (T-2649).
+Written by LakeBounds.cs; info / warning.
+
+- info `Lake bounds: <lake.name> put back, the game had left it <..> outside its own place, where it is not drawn.`
+- warning `Lake bounds: WaterEngine.currentWater not found, or not static; a replay draws a lake by its own bounds only.`
+- warning `Lake bounds: a replay draws a lake by its own bounds only, <..>: <ex.Message>`
+- warning `Lake bounds: off, <..>: <ex.Message>`
+- warning `Lake bounds: stopped, <..>: <ex.Message>`
+- warning `Lake bounds: the game's members not found (<..>); a lake can be missing after a jump out of it.`
+
 ## `Landing after a mid-air restore / teleport`
 
 Meaning: A landing right after a mid-air restore or teleport had its stagger cancelled.
@@ -1689,11 +1701,13 @@ Written by NatureKeeper.cs; info / warning.
 - info `NatureKeeper: <..> tree(s) chopped again as captured (<Pending.Count> still waiting).`
 - warning `NatureKeeper: <Status>`
 - info `NatureKeeper: <Status><..>.`
+- info `NatureKeeper: <dropped> second stump(s) taken away from trees felled before.`
 - warning `NatureKeeper: TreeCutChunk.Fake<..> is not a GameObject; the chunk's look was not set.`
 - warning `NatureKeeper: chopping trees again failed: <ex.Message>`
 - warning `NatureKeeper: keeping a bush failed: <ex.Message>` (x2)
 - warning `NatureKeeper: matching cut saplings' sticks failed: <ex.Message>`
 - warning `NatureKeeper: of <all> bush(es) a restore put back <lost> are gone again, <unseen> near stand with no view (<first>).`
+- warning `NatureKeeper: taking second stumps away failed: <ex.Message>`
 
 ## `Network`
 
@@ -2466,7 +2480,7 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - warning `Replay camera: did not start.`
 - info `Replay camera: endgame at <..> s - <..>.`
 - warning `Replay camera: ending it for a restore failed: <..>: <e.Message>`
-- info `Replay camera: left where the start state puts you - no spawn point.`
+- info `Replay camera: left where the start state puts you - <..>.`
 - info `Replay camera: not put back - <..>.`
 - info `Replay camera: not started - <error>.`
 - info `Replay camera: not started - <why> while the cave came in.`
@@ -3495,6 +3509,15 @@ Written by PracticeRunModule.ExtraLines.cs, PracticeRunModule.Site.cs; info / wa
 - warning `Site run <id> (<runner>): <why>`
 - info `Site run <id> (<runner>, <..>): <a.Samples.Count> samples - to watch.`
 - info `Site run <id>: not played, the overlay was closed or a run began while it was fetched.`
+- info `Site run <id>: shown on the website's version of '<on.Id>' - <..>.`
+
+## `Site spot`
+
+Meaning: The start state of a spot (or of a version of it) that is not here, fetched for the replay of an online run, or why the replay goes without it.
+Written by PracticeRunModule.Site.cs; info / warning.
+
+- info `Site spot '<on.Id>': its start fetched for the replay (<..> KB).`
+- warning `Site spot '<on.Id>': no start for the replay - <why>.`
 
 ## `SlidingDoorKeeper`
 
@@ -3536,7 +3559,7 @@ Written by UiSound.cs; warning.
 
 ## `Spikes`
 
-Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame.
+Meaning: Dev (bridge `call static:ForestOverlay.Game.FrameTimer Spikes`): every frame of 25 ms or more since the last call, with its frame number - what one action costs frame by frame; `memory clean-up` = a garbage collection fell into that frame.
 Written by FrameTimer.cs; info.
 
 - info `Spikes: <text>`
@@ -3950,7 +3973,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried.
+Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: the frame it began in, its longest step in one frame and the garbage collections in its own steps.
 Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
@@ -3977,6 +4000,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
+- info `Upload: <name>: begun in frame <first>, the longest step <..> ms (frame <frame>, <part>), <cleanUps> memory clean-up(s) in its steps.`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`

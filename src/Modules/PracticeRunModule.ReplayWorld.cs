@@ -439,7 +439,7 @@ namespace ForestOverlay.Modules
             }
             if (_fromTitle)
             {
-                _titleSpot = spot;
+                _titleSpot = WatchSpotFromSite ? null : spot;   // the website's copy is no spot to arm (T-2662)
                 _titleCave = _practice.CaveNow();
             }
             if (error != null)
@@ -668,7 +668,7 @@ namespace ForestOverlay.Modules
             _titleSpot = null;
             if (s == null || !s.HasSpawn)
             {
-                Ctx.Log.LogInfo("Replay camera: left where the start state puts you - no spawn point.");
+                Ctx.Log.LogInfo("Replay camera: left where the start state puts you - " + (s == null ? "the spot is not here" : "no spawn point") + ".");
                 return;
             }
             if (!_practice.CaveNow().Same(_titleCave)) _practice.SwitchCave(_titleCave);

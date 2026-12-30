@@ -1123,6 +1123,7 @@ namespace ForestOverlay.Game
             try
             {
                 _loadSavedLevel.Invoke(null, new object[] { data });
+                TreeViews.Forget();   // the look a Quick load just before had planned; this load plans its own
                 return null;
             }
             catch (Exception ex)

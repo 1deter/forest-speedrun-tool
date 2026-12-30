@@ -1,0 +1,7 @@
+def once(i,view=None):
+    m=r.mark(); g.run("tp 712 62 %.1f 270"%pz,"wait 1.2","restart e2e-t108-lake","wait 1",timeout=200); x.watch(r,"e2e-t108-lake"); s=S.runner(r)
+    for nm in ("above","half","below"):
+        g.run("set %s._clock.T %.2f"%(s,OUT["at"][nm]["t"]+0.1),"set %s._camSnap true"%s,"set %s._clock.Paused true"%s,"wait 0.5"); L.pic("lake-%d-%s"%(i,nm))
+    x.leave(r); show(i,[l[23:300] for l in r.said(m).splitlines() if "Lake bounds" in l or "xception" in l or "[Error" in l])
+globals()["once"]=once
+for i in (1,2): once(i)

@@ -536,7 +536,7 @@ namespace ForestOverlay.Modules
                     b.Attempts.Add(t);
                 }
                 SafeFile.WriteAllText(NewPending(segment.Id), b.Write(), new UTF8Encoding(false));   // a full disk queues no half run
-                _nextTry = 0f;
+                SendSoon();
                 if (anyPerf) PerfQueued();
             }
             catch (Exception ex)
@@ -571,7 +571,7 @@ namespace ForestOverlay.Modules
                 RunParts up = run.In(NewBundle(segment));
                 if (!PerfWithRuns) up.Tail = PerfSummary.Strip(up.Tail);
                 RunParts.WriteFile(NewPending(segment.Id) + AttemptStore.PackedSuffix, up.Pieces());
-                _nextTry = 0f;
+                SendSoon();
                 if (PerfSummary.Has(up.Tail)) PerfQueued();
             }
             catch (Exception ex)
@@ -584,6 +584,17 @@ namespace ForestOverlay.Modules
 
         private const float EmptyQueueRecheck = 60f;
 
+        // A finished run stands in the queue's folder from its finish on (a game closed before the send sends it at
+        // its next start); reading it back was 7 ms of the finish's own frame, so the send begins a second later (T-2670).
+        private const float AfterFinish = 1f;
+        private float _sendFrom;
+
+        private void SendSoon()
+        {
+            _nextTry = 0f;
+            _sendFrom = Time.unscaledTime + AfterFinish;
+        }
+
         public override void Tick()
         {
             TickMergeNotice();
@@ -593,16 +604,50 @@ namespace ForestOverlay.Modules
             TickMove();
             TickLink();
             TickKept();
-            if (_busy || _deleting || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry) return;
+            if (_busy || _deleting || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry || Time.unscaledTime < _sendFrom) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
             // An empty queue is listed again in a minute, not every 5 s (a
             // folder listing is garbage): every file written here sets
-            // _nextTry back to 0, so a new run still goes at once.
+            // _nextTry back to 0, so a new run still goes a second after its finish.
             if (next == null) { _nextTry = Time.unscaledTime + EmptyQueueRecheck; return; }
             _busy = true;
-            Ctx.Runner.StartCoroutine(Pump(next));
+            IEnumerator send = Pump(next);
+#if DEV
+            send = Measured(send, Path.GetFileName(next));
+#endif
+            Ctx.Runner.StartCoroutine(send);
         }
+
+        private string _at = "";   // the part of a send at work, for the Dev build's line
+
+        [System.Diagnostics.Conditional("DEV")]
+        private void At(string part) { _at = part; }
+
+#if DEV
+        // What a send costs beside a player, said once it ends: its longest stretch in one frame, and the memory
+        // clean-ups that fell into its own work (the others are the game's or another module's, T-2670). The frame's
+        // number stands beside FrameTimer's Spikes. A request counts only up to its own first wait.
+        private IEnumerator Measured(IEnumerator send, string name)
+        {
+            double most = 0.0;
+            int first = Time.frameCount, frame = first, cleanUps = 0;
+            string part = "";
+            for (;;)
+            {
+                int before = GC.CollectionCount(0);
+                long from = System.Diagnostics.Stopwatch.GetTimestamp();
+                bool more = send.MoveNext();
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                cleanUps += GC.CollectionCount(0) - before;
+                if (ms > most) { most = ms; frame = Time.frameCount; part = _at; }
+                if (!more) break;
+                yield return send.Current;
+            }
+            Ctx.Log.LogInfo("Upload: " + name + ": begun in frame " + first + ", the longest step " + most.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
+                            " ms (frame " + frame + ", " + part + "), " + cleanUps + " memory clean-up(s) in its steps.");
+        }
+#endif
 
         private string Oldest()
         {
@@ -637,6 +682,7 @@ namespace ForestOverlay.Modules
             // One of the two: a bundle's text, or a run in parts, of which only the small ones are looked at.
             string text = null;
             RunParts parts = null;
+            At("read");
             try
             {
                 if (!IsPacked(path)) text = File.ReadAllText(path);
@@ -650,8 +696,10 @@ namespace ForestOverlay.Modules
                 IEnumerator steps = InSteps(head);
                 while (steps.MoveNext()) yield return null;
                 if (head.Error != null) { Refuse(path, head.Error); _busy = false; yield break; }
+                At("the header");
                 parts.HeadIs(head.Result);
             }
+            At("before the send");
             // Queued with its summary, then the runner turned the switch off: it does not go.
             if (!PerfWithRuns) StripPerf(ref text, parts);
             // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
@@ -712,8 +760,10 @@ namespace ForestOverlay.Modules
                     while (steps.MoveNext()) yield return null;
                 }
                 if (parts != null && work != null) parts.PackedHead = work.Result;
+                At("joined");
                 small = parts != null ? parts.Packed() : work.Result;
             }
+            At("the send");
             bool packed = small != null;
             if (packed)
             {
@@ -737,6 +787,7 @@ namespace ForestOverlay.Modules
                 }
             }
 
+            At("the answer");
             switch (SiteProtocol.Classify(code))
             {
                 case UploadOutcome.Done:

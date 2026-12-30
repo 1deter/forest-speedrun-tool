@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
         private Attempt _camFailedFor;   // said once a run
         Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
         Segment IRunTimerListener.WatchedSpot { get { return _camOn && _watchTake ? _watchSpot : null; } }
+        bool IRunTimerListener.WatchedSpotFromSite { get { return _camOn && _watchTake && WatchSpotFromSite; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
 
         void IRunTimerListener.SeekWatch(float t)
