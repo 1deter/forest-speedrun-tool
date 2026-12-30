@@ -162,7 +162,8 @@ namespace ForestOverlay.Modules
             // once, or it goes on under the replay's first pictures (T-2325).
             Vector3 drawn;
             float trailed = AnimReader.BodyPlace(out drawn) ? Vector3.Distance(drawn, Ctx.Player.Transform.position) : 0f;
-            Ctx.Bridge.SnapView();
+            // Not in a run still going: WATCH may yet be refused below, and nothing has just moved them.
+            if (_timer.Run.Recorder.State != RunRecorder.RunState.Running) Ctx.Bridge.SnapView();
             // The arms' copy is made before the camera is flown (its offset from the head is read off the live view camera).
             _watchTake = take;
             _armsFailed = false;

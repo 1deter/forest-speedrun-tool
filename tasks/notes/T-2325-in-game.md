@@ -18,7 +18,8 @@ once more just before a camera draws.
 2. **The log's lines** (gate), one pair for each replay: `Replay camera: on - ... the runner's body was X m from
    the runner.` X above 1 at least once proves the cause: the body really was on its way. `Replay camera: off - ...
    view put right before drawing by Y m at most.` Any Y passes, write both down: a Y near 0 says the first half
-   of the fix is enough, a large Y says the second half was needed.
+   of the fix is enough, a large Y says the second half was needed. Y is metres only: a view
+   that was only turned reads 0, so the pictures decide.
 3. **WATCH from far off**: walk or go at least 50 m from the spot's start, WATCH its run. The first picture is
    through the runner's eyes. ESC: the runner stands where they were, the view in their head.
 4. **The other flown views**: in a replay the third person view turns and zooms, FREE CAM flies, both without
