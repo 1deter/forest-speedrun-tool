@@ -21,7 +21,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
     The buildings' lists of points are cut back to their saved length
     (`Game/PointLists`, T-2648): a defensive gate's came back doubled.
     A thing on a weapon rack, a rock thrower's holder or a food or armour rack
-    is there once and as captured (`Game/RackCopies`, T-2802, not yet seen in game).
+    is there once and as captured (`Game/RackCopies`, T-2802, seen in game 2026-12-30).
     A lake the player is taken out of gets its own bounds back, else it may
     not be drawn (`Game/LakeBounds`, T-2649).
     Restart closes the game's pause menu / inventory first
