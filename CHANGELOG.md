@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.532 - 2026-12-30
+
+- Fixed: Replays: when a berry was taken, the replay hides that berry and leaves the others on the bush. New runs only. Known: a plant that stands twice in your own world (after a teleport away from it) can leave one standing in the replay, and a berry can be missing from its bush after a replay there. A Full load puts both right.
+- New: Runs: a category can be played on Normal or Hard, as 100% is. Both are offered to start on.
+- Fixed: Runs: a banned move that the category's own rules already name is no longer listed twice.
+
 ## v0.24.531 - 2026-12-30
 
 - Fixed: Practice: after a Full load, a pickup you already own was counted as taken over and over. That made Quick loads slower and slower, up to several seconds, and filled run files. They now stay as quick as before.
