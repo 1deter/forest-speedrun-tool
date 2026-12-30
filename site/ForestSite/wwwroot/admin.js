@@ -362,9 +362,7 @@ function categoryText(c) {
   return lines.join("\n") + "\n";
 }
 
-/// The end field as the category's `end` value: an event's name becomes "event <name>";
-/// anything typed as a trigger (zone ..., item ..., manual) goes as it is, and the server
-/// says why it is refused. Empty = the default (the end button).
+/// An end event's name as the category's `end` value: "event <name>". Empty = the default (the end button).
 function endTrigger(typed) {
   const v = String(typed ?? "").trim();
   if (!v) return "";
@@ -477,14 +475,27 @@ function lastCheck(line) {
   return isNaN(d) ? "Not checked yet" : "Checked " + d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
+/// The written rules a moderator ticks instead of typing: the lines speedrun.com's categories
+/// share that no setting says. [the line a tick adds, what marks a rule line or a banned move as it].
+const RULE_TICKS = [
+  ["No developer mode", /^no developer mode/i],
+  ["No third-party software", /^no third[- ]party/i],
+  ["No out-of-bounds", /^(no (oob|out[- ]of[- ]bounds)\b|player must stay inbounds)/i],
+];
+/// True when a written rule line, or a banned move (kept without its "No"), is that tick's rule.
+const tickSays = (re, text, banned) => re.test(banned ? "No " + text : ruleWords(text));
+
 /// One category's form. It does not save itself: the page's unsaved-changes bar calls collect()
 /// (the category to PUT, or null with the reason under the form); onChange runs on every edit.
 /// `copy`: the other categories and what each allows, for Copy from.
 /// A row per setting, and only the rows that apply (T-2168): a new-game setting shows for a
-/// new-game start, a cap when its feature is forced on, a feature's row when it is not locked.
-/// A row whose setting holds a saved value always shows, and a hidden control still goes into Save.
+/// new-game start, an overlay feature when it is not locked. A row whose setting holds a saved
+/// value always shows, and a setting with no row (the difficulty picked first, a locked feature)
+/// is written back as it was saved.
+/// The rules are not typed (T-2811): the band under RULES is what runners read, made from the
+/// settings by category.js rulesBand; the written lines no setting covers are ticks or a list.
 function categoryEditor(x, data, spots, onChange, copy) {
-  const c = x.category, features = data.features, spawns = data.spawns || [];
+  const c = x.category, features = data.features, spawns = data.spawns || [], ends = data.ends || [];
   const stop = e => e.stopPropagation();
   const field = (label, input, hint) => el("label", { class: "field" }, el("span", null, label), el("div", null, input, hint ? el("span", { class: "sub" }, hint) : null));
   const select = (value, options) => {
@@ -494,14 +505,19 @@ function categoryEditor(x, data, spots, onChange, copy) {
   };
   const name = el("input", { class: "search", value: c.name, maxlength: 80 });
   const status = select(c.status, [["draft", "Draft"], ["published", "Published (offered in game)"], ["hidden", "Hidden"]]);
-  const difficulty = select(c.difficulty, [["any", "Any"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"], ["normal, hard", "Normal or Hard"]]);
-  const creative = select(c.creative, [["any", "Either"], ["no", "Survival only"], ["yes", "Creative only"]]);
+  // One control for the stored difficulty + creative pair (T-2810; category.js GAME_CHOICES). Left alone, the saved pair is
+  // written back as it was; a pair no game can match is its own choice until another is picked.
+  const game0 = gameChoice(c.difficulty, c.creative);
+  const difficulty = select(game0, [...GAME_CHOICES, ...(game0 ? [] : [["", "Creative on " + c.difficultyText + " (no game matches)"]])]);
+  const game = () => { const [d, cr] = (difficulty.value || "|").split("|"); return difficulty.value === game0 ? { difficulty: c.difficulty, creative: c.creative } : { difficulty: d, creative: cr }; };
   const multiplayer = select(c.multiplayer, [["any", "Either"], ["no", "Single player"], ["yes", "Multiplayer"]]);
-  const start = select(c.start === "newgame" ? "newgame" : "byhand", [["byhand", "By hand"], ["newgame", "New game"]]);
-  const defDiff = select(["creative", "peaceful", "normal", "hard"].includes(c.defaultDifficulty) ? c.defaultDifficulty : "", [["", "Normal, if allowed"], ["creative", "Creative"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"]]);
-  const clock = select(c.clock === "control" ? "control" : "first-input", [["first-input", "On the first input"], ["control", "When the player gets control"]]);
+  const start0 = c.start === "newgame" ? "newgame" : "byhand", clock0 = c.clock === "control" ? "control" : "first-input";
+  const start = select(start0, [["byhand", "By hand"], ["newgame", "New game"]]);
+  const clock = select(clock0, [["first-input", "On the first input"], ["control", "When the player gets control"]]);
   const requires = select(c.requires === "100-percent" ? "100-percent" : "", [["", "Nothing more"], ["100-percent", "The 100% items and the To Do List"]]);
-  const end = el("input", { class: "search", value: c.end && c.end !== "end-button" ? c.end : "", placeholder: "end-button", maxlength: 80 });
+  // What ends the run, in words (Categories.Ends); an event saved from outside this list stays, named as a split is.
+  const end0 = c.end || "end-button";
+  const end = select(end0, [...ends.map(e => [e.event, e.words]), ...(ends.some(e => e.event === end0) ? [] : [[end0, c.endWords || end0]])]);
   const runSpots = spots.filter(s => s.community);
   const spot = select(c.spot || "", [["", "None"], ...runSpots.map(s => [s.id, s.name])]);
   if (c.spot && !runSpots.some(s => s.id === c.spot)) spot.append(el("option", { value: c.spot, selected: "" }, c.spot + " (not a community spot now)"));
@@ -510,43 +526,52 @@ function categoryEditor(x, data, spots, onChange, copy) {
   const spawn = select(c.spawn || "", [["", "None"], ...spawns.map(s => [s.marker, s.name])]);
   const anti = el("input", { type: "checkbox", checked: c.antisplice ? "" : null });
   const amber = el("input", { type: "checkbox", checked: c.amber ? "" : null });
-  const banned = el("textarea", { rows: 4 }, c.banned.join("\n"));
   // The numbers a forced feature applies (a manhunt host sets them).
   const logcap = el("input", { class: "search", type: "number", min: 1, max: 99, value: c.logcap > 0 ? c.logcap : "", placeholder: "5" });
   const caps = itemCapsPicker(c.caps || []);
-  const rules = el("textarea", { rows: 8 }, c.rules.join("\n"));
+
+  // The overlay features: every one is locked in a run, and the run tool holds none of them (official runs start with the
+  // run tool alone), so a locked one has no row. One a category unlocked or forced (the Manhunt draft) shows, to be seen and changed.
   const policies = {};
   const featureRows = features.map(f => {
     const now = (c.features.find(y => y.key === f.key) || {}).policy || f.def;
     const s = select(now, [["locked", POLICY_LABEL.locked], ["allowed", POLICY_LABEL.allowed], ...(f.toggle ? [["forced", POLICY_LABEL.forced]] : [])]);
     policies[f.key] = s;
-    s.setAttribute("aria-label", f.label);
-    // The developers' test bridge is no moderator's setting: its row shows only where it is not locked.
-    return el("tr", { hidden: f.key === "bridge" && now === "locked" ? "" : null }, el("td", null, f.label), el("td", null, s));
+    const row = field(f.label, s);
+    row.hidden = now === "locked";
+    return row;
   });
-  const featureSum = el("summary");
-  const featureBox = el("details", { class: "features" }, featureSum, el("div", { class: "tablewrap" }, el("table", { class: "admin" }, el("tbody", null, featureRows))));
+  const featureHead = el("h3", null, "Overlay features");
+
+  // The written rules as they were saved; ticks, Remove and Add change these two lists.
+  const ruleList = c.rules.slice(), bannedList = c.banned.slice();
+  const drop = (list, test) => { for (let i = list.length - 1; i >= 0; i--) if (test(list[i])) list.splice(i, 1); };
+  const noWords = l => ruleWords(l).replace(/^no\s+/i, "").toLowerCase();
 
   // The moves the tool detects: one answer is the rule in words and the detection.
-  const moves = {}, marks = [];
+  const moves = {}, marks = [], settles = [], saved = {};
   const moveRows = data.moves.map(m => {
-    const now = c.moves.find(y => y.key === m.key) || {};
+    const now = saved[m.key] = c.moves.find(y => y.key === m.key) || {};
     const s = select(now.policy || "", [["", "To decide"], ["allowed", "Allowed"], ["banned", "Banned"]]);
     const name = capital(m.rule.replace(/^No /, ""));   // the rule's own words: "Bomb boosts"
     s.setAttribute("aria-label", name);
     moves[m.key] = s;
-    // Marked while nobody has answered; the written line that bans it is named until it is banned here or the line is gone.
+    // Allowed: a written line that bans the move goes, the answer is the rule now (Copy from settles it too).
+    const settle = () => {
+      if (s.value !== "allowed") return;
+      drop(ruleList, l => l === now.rule);
+      drop(bannedList, b => b === now.written);
+    };
+    s.addEventListener("change", settle);
+    settles.push(settle);
+    // Marked while nobody has answered; a written line that bans it is quoted until it is answered.
     const hint = el("div", { class: "why" });
     const mark = () => {
       s.classList.toggle("open", !s.value);
-      const has = (box, line) => line && box.value.split("\n").some(l => l.trim() === line.trim());
-      const quote = line => "\"" + line.replace(/^[\s*-]+/, "") + "\"";
-      hint.textContent = s.value === "banned" ? ""
-        : has(rules, now.rule) ? "Rules say " + quote(now.rule) + (now.clash ? " on " + x.name.split(" - ").pop() : "") + ". Allowed? Delete that line from Rules and Other banned moves."
-        : has(banned, now.written) ? "Other banned moves has " + quote(now.written) + ". Is it this move? Answer here and delete the line." : "";
+      const line = ruleList.includes(now.rule) ? now.rule : bannedList.includes(now.written) ? now.written : "";
+      hint.textContent = s.value || !line ? "" : "The rules say \"" + ruleWords(line) + "\"" + (now.clash ? " on " + x.name.split(" - ").pop() : "") + ".";
       hint.hidden = !hint.textContent;
     };
-    for (const box of [s, rules, banned]) box.addEventListener("input", mark);
     marks.push(mark);
     mark();
     return el("label", { class: "field", title: "Detected as: " + m.detects }, el("span", null, name), el("div", null, s, hint));
@@ -564,20 +589,46 @@ function categoryEditor(x, data, spots, onChange, copy) {
     caps.set(s.caps);
     for (const f of s.features) if (policies[f.key]) policies[f.key].value = f.policy;
     for (const m of s.moves) if (moves[m.key]) moves[m.key].value = m.policy;
-    for (const m of marks) m();
+    for (const settle of settles) settle();
     apply();
   });
+
+  /// The category as the form says it now (Categories.View's shape, for the band and for Save).
+  function current() {
+    const out = {
+      id: x.id, name: name.value.trim(), status: status.value, ...game(), multiplayer: multiplayer.value,
+      start: start.value === "newgame" ? "newgame" : "hand", clock: clock.value, end: end.value, endWords: end.selectedOptions[0]?.textContent || "", requires: requires.value,
+      defaultDifficulty: c.defaultDifficulty || "", spot: spot.value, startHash: startHash.value.trim().toLowerCase(), spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
+      features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
+      moves: data.moves.map(m => ({ key: m.key, policy: moves[m.key].value })),
+    };
+    // A written line about a setting that was changed here goes with the old value: the setting says it now.
+    // ("Time starts ..." stays for a by-hand start, where no setting says when.)
+    const moved = { start: (start.value !== start0 || clock.value !== clock0) && start.value === "newgame", end: end.value !== end0,
+      difficulty: difficulty.value !== game0, players: multiplayer.value !== c.multiplayer };
+    // Its place takes the setting in words, so the game's category list (it shows the saved lines) still says it.
+    const said = { start: "Time starts: " + (clock.value === "control" ? "first control" : "first input") + " after the plane crash", end: "Time ends: " + out.endWords,
+      difficulty: difficulty.value === "any|any" ? "Runner can choose any difficulty" : difficulty.selectedOptions[0]?.textContent || "", players: multiplayer.value === "no" ? "No Coop" : "" };
+    const done = {};
+    out.rules = ruleList.flatMap(l => {
+      const kind = ruleKind(l);
+      if (!moved[kind]) return [l];
+      if (done[kind] || !said[kind]) return [];
+      done[kind] = true;
+      return [said[kind]];
+    });
+    out.banned = bannedList.slice();
+    out.moveRules = data.moves.filter(m => moves[m.key].value === "banned" && !out.rules.includes(saved[m.key].rule)).map(m => m.rule);
+    return out;
+  }
 
   const msg = el("div", { class: "rowmsg" });
   const say = t => { msg.textContent = t; };
   function collect() {
-    const out = {
-      id: x.id, name: name.value.trim(), status: status.value, difficulty: difficulty.value, creative: creative.value, multiplayer: multiplayer.value,
-      start: start.value, clock: clock.value, end: end.value.trim(), requires: requires.value, defaultDifficulty: defDiff.value, spot: spot.value, startHash: startHash.value.trim().toLowerCase(), spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
-      banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
-      features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
-      moves: data.moves.map(m => ({ key: m.key, policy: moves[m.key].value })),
-    };
+    if (!addRule()) return null;   // a rule typed and not yet added
+    const out = current();
+    out.start = start.value;
+    if (out.end === "end-button") out.end = "";   // the default writes no line
     if (!out.name) { say("A name, please."); return null; }
     const lc = logcap.value.trim() ? parseInt(logcap.value, 10) : 0;
     if (logcap.value.trim() && !(lc >= 1 && lc <= 99)) { say("The log cap is 1-99 (empty: 5)."); return null; }
@@ -589,8 +640,8 @@ function categoryEditor(x, data, spots, onChange, copy) {
     return out;
   }
   // What the form says now, compared with what it opened with.
-  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, requires.value, defDiff.value, spot.value, startHash.value, spawn.value,
-    anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value), data.moves.map(m => moves[m.key].value)]);
+  const state = () => JSON.stringify([name.value, status.value, difficulty.value, multiplayer.value, start.value, clock.value, end.value, requires.value, spot.value, startHash.value, spawn.value,
+    anti.checked, amber.checked, bannedList, more.value.trim(), logcap.value, caps.list, ruleList, features.map(f => policies[f.key].value), data.moves.map(m => moves[m.key].value)]);
 
   let changed = null;
   if (x.changed) {
@@ -612,34 +663,80 @@ function categoryEditor(x, data, spots, onChange, copy) {
   const del = actions(confirmButton("Delete category", "Click again: delete it and its versions",
     () => { if (!leaveRefused()) act(del.say, "DELETE", "/categories/" + x.id, again("categories")); }));
 
+  // The rules: the band runners read, then what no setting says - three ticks and the other written lines.
+  const band = el("div", { class: "ruleview" });
+  const ticks = RULE_TICKS.map(([line, re]) => {
+    const box = el("input", { type: "checkbox" });
+    // On click, not change: the form's own click listener draws the ticks from the lists right after.
+    box.addEventListener("click", () => {
+      if (box.checked) ruleList.push(line);
+      else { drop(ruleList, l => tickSays(re, l)); drop(bannedList, b => tickSays(re, b, true)); }
+    });
+    return { box, re, node: el("label", { class: "check" }, box, " " + line) };
+  });
+  const others = el("div", { class: "rulelist" });
+  const more = el("input", { class: "search", placeholder: "Add a rule", "aria-label": "Add a rule", maxlength: 200 });
+  /// Adds what is typed in the box. False, with why under the form, when a setting says that rule.
+  function addRule() {
+    const text = more.value.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+    if (!text) return true;
+    const kind = ruleKind(text);
+    const setting = { start: start.value === "newgame" ? "Clock starts" : "", end: "Run ends when", difficulty: "Difficulty", players: "Players" }[kind];
+    if (setting) { say("\"" + text + "\" is a setting: " + setting + "."); return false; }
+    if (!ruleList.some(l => ruleWords(l).toLowerCase() === ruleWords(text).toLowerCase())) ruleList.push(text);
+    more.value = "";
+    say("");
+    return true;
+  }
+  more.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addRule(); } });
+  const addBox = el("div", { class: "addrule" }, more, el("button", { class: "chip", type: "button", onclick: addRule }, "Add"));
+  let othersKey = null;
+  /// The written lines with no setting, tick or banned move of their own, each with Remove.
+  function renderOthers(now) {
+    const ticked = (t, banned) => RULE_TICKS.some(([, re]) => tickSays(re, t, banned));
+    const byMove = (t, which) => data.moves.some(m => moves[m.key].value === "banned" && saved[m.key][which] === t);
+    const row = (text, remove) => el("div", { class: "caprow" }, el("span", { class: "name" }, text),
+      el("button", { class: "chip", type: "button", "aria-label": "Remove " + text, onclick: remove }, "Remove"));
+    const lines = now.rules.filter(l => ruleWords(l) && !ruleCovered(l, now) && !ticked(l) && !byMove(l, "rule"));
+    // A banned move is listed by its "No ..." line when it has one.
+    const loose = bannedList.filter(b => !ticked(b, true) && !byMove(b, "written") && !now.rules.some(l => /^no\s+/i.test(ruleWords(l)) && noWords(l) === b.toLowerCase()));
+    // Drawn again only when the list changed: a Remove button keeps its focus and its click while other fields are edited.
+    const key = JSON.stringify([lines, loose]);
+    if (key === othersKey) return;
+    othersKey = key;
+    others.replaceChildren(
+      ...lines.map(l => row(ruleWords(l), () => { drop(ruleList, r => r === l); if (/^no\s+/i.test(ruleWords(l))) drop(bannedList, b => b.toLowerCase() === noWords(l)); })),
+      ...loose.map(b => row("No " + b, () => drop(bannedList, y => y === b))));
+  }
+
   const rows = {
-    defDiff: field("Difficulty picked first", defDiff),
     clock: field("Clock starts", clock),
     spawn: field("Suggested plane spawn", spawn),
     spot: field("Run spot", spot),
     hash: field("Start hash", startHash, "The spot's start state. No hash: no attempt counts."),
     requires: field("Run must also show", requires),
     logcap: field("Log cap", logcap),
-    caps: field("Item caps", caps.box),
+    caps: field("Capped items", caps.box),
   };
-  /// Shows the rows that apply to what the form says now, and sums up the features.
+  /// Shows the rows that apply to what the form says now, and draws the rules again.
   function apply() {
     const newgame = start.value === "newgame";
-    rows.defDiff.hidden = !newgame && !defDiff.value;
     rows.clock.hidden = !newgame && clock.value !== "control";
     rows.spawn.hidden = !newgame && !spawn.value;
     rows.spot.hidden = newgame && !spot.value;
     rows.hash.hidden = !spot.value && !startHash.value.trim() && !c.startHash;
-    rows.requires.hidden = endTrigger(end.value) !== "event end-button-crash" && !requires.value;
+    rows.requires.hidden = end.value !== "end-button-crash" && !requires.value && !c.requires;
     // A saved value keeps its row while it is retyped.
     rows.logcap.hidden = policies.logs?.value !== "forced" && !logcap.value.trim() && !(c.logcap > 0);
     rows.caps.hidden = policies.itemcaps?.value !== "forced" && !caps.list.length && !(c.caps || []).length;
-    const open = features.filter(f => policies[f.key].value !== "locked");
-    for (const f of open) policies[f.key].closest("tr").hidden = false;
-    featureSum.textContent = !open.length ? "All locked" : open.length > 3 ? open.length + " not locked"
-      : open.map(f => f.label.replace(/ \(.*/, "") + ": " + POLICY_LABEL[policies[f.key].value].toLowerCase()).join(", ");
+    features.forEach((f, i) => { if (policies[f.key].value !== "locked") featureRows[i].hidden = false; });
+    featureHead.hidden = featureRows.every(r => r.hidden) && rows.logcap.hidden && rows.caps.hidden;
+    for (const m of marks) m();
+    const now = current();
+    for (const t of ticks) t.box.checked = now.rules.some(l => tickSays(t.re, l)) || bannedList.some(b => tickSays(t.re, b, true));
+    renderOthers(now);
+    band.replaceChildren(rulesBand("", now, { spawn: spawn.value ? spawn.selectedOptions[0].textContent : "", end: now.endWords }));
   }
-  apply();
 
   const node = el("div", { class: "catform cat", onclick: stop },
     changed,
@@ -647,29 +744,28 @@ function categoryEditor(x, data, spots, onChange, copy) {
     field("Status", status),
     el("h3", null, "Game"),
     field("Difficulty", difficulty),
-    field("Creative", creative),
     field("Players", multiplayer),
     el("h3", null, "Run"),
     field("Start", start),
-    rows.defDiff, rows.clock, rows.spawn, rows.spot, rows.hash,
-    field("Run ends on", end, "A game event's name. 100%: end-button-crash."),
+    rows.clock, rows.spawn, rows.spot, rows.hash,
+    field("Run ends when", end),
     rows.requires,
-    el("h3", null, "Checks and features"),
-    field("Copy from", from, "Checks, features, caps and moves. Not the rules."),
+    el("h3", null, "Checks"),
+    field("Copy from", from, "Checks and moves. Not the rules."),
     el("label", { class: "check" }, anti, " On-screen codes and timing check"),
     el("label", { class: "check" }, amber, " Accept attempts checked by the video's codes alone"),
-    el("div", { class: "field" }, el("span", null, "Overlay features"), featureBox),
-    rows.logcap, rows.caps,
+    featureHead, featureRows, rows.logcap, rows.caps,
     el("h3", null, "Moves"),
-    el("p", { class: "sub" }, "Banned: added to the rules and pointed out on the run's page. Never rejects a run."),
+    el("p", { class: "sub" }, "Pointed out on a run's page. Never rejects a run."),
     moveRows,
-    el("h3", null, "Rules"),
-    field("Rules", rules, "One per line, as runners read them."),
-    field("Other banned moves", banned, "One per line: what the tool can't detect."),
+    el("h3", null, "Rules, as runners read them"),
+    band,
+    el("div", { class: "field" }, el("span", null, "More rules"), el("div", null, ticks.map(t => t.node), others, addBox)),
     el("div", { class: "catfoot" },
       el("span", { class: "sub" }, "v" + x.version + " · saved by " + x.by + ", " + date(x.at)),
       del.box),
     msg);
+  apply();
   let loaded = state();
   // The caps picker adds and removes by click / Enter, the rest by input / change.
   for (const ev of ["input", "change", "click", "keyup"]) node.addEventListener(ev, () => { apply(); onChange(); });
