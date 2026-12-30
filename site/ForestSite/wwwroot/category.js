@@ -111,13 +111,32 @@ function rulesBand(title, c, { spawn = "", end = "" } = {}) {
   const rows = [
     ["Time starts", starts.length ? list(starts) : c.start !== "newgame" ? null : c.clock === "control" ? "First control after the plane crash" : "First input after the plane crash"],
     ["Time ends", ends.length ? list(ends) : end],
-    ["Difficulty", c.creative === "yes" ? "Creative" : c.difficultyText || "Any"],
+    ["Difficulty", gameWords(c.difficulty, c.creative)],
     ["Plane spawn", spawn ? spawn + " suggested" : null],
     ["Not allowed", capital(not.join(", "))],
     ["Also", lines.length ? list(lines) : null],
   ].filter(([, v]) => v);
   return el("div", { class: "rules" }, el("div", { class: "bhead" }, title),
     el("dl", null, rows.map(([k, v]) => [el("dt", null, k), el("dd", null, v)]).flat()));
+}
+
+/// What a category is played on. Creative is one of the difficulties (author, 2026-12-30, T-2810),
+/// stored as two values: `difficulty` (any / peaceful / normal / hard / "normal, hard") and
+/// `creative` (any / yes / no). A Creative game reads Peaceful, so "Creative as well" can only be
+/// said where Peaceful is allowed. Each choice: [difficulty|creative, its words]; /admin's form offers these.
+const GAME_CHOICES = [["any|any", "Any"], ["peaceful|no", "Peaceful"], ["normal|no", "Normal"], ["hard|no", "Hard"], ["any|yes", "Creative"],
+  ["normal, hard|no", "Normal or Hard"], ["peaceful|any", "Peaceful or Creative"], ["any|no", "Peaceful, Normal or Hard"]];
+
+/// The choice a stored pair means; "" for one no game can match (Creative on Normal or Hard).
+function gameChoice(difficulty, creative) {
+  const d = difficulty || "any";
+  if (creative === "yes") return d === "any" || d === "peaceful" ? "any|yes" : "";
+  return d + "|" + (creative === "no" || (d !== "any" && d !== "peaceful") ? "no" : "any");
+}
+
+function gameWords(difficulty, creative) {
+  const found = GAME_CHOICES.find(g => g[0] === gameChoice(difficulty, creative));
+  return found ? found[1] : "Creative";
 }
 
 /// Only speedrun.com's own pages are linked (the stored link is speedrun.com's API data).

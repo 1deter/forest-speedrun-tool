@@ -880,6 +880,17 @@ published** (the moderators publish on /admin; every live category is a
 draft today, so the live site shows nothing yet), and **in their own
 section**, apart from the runners' spots.
 
+- **Creative is one of the difficulties** (T-2810, author 2026-12-30): the
+  category form has one **Difficulty** select and no Creative row. Its
+  choices are every meaning the stored pair (`difficulty`, `creative`) can
+  have: Any, Peaceful, Normal, Hard, Creative (`any` + `yes`), Normal or
+  Hard, Peaceful or Creative (`peaceful` + `any`), "Peaceful, Normal or
+  Hard" (`any` + `no`); `category.js` `GAME_CHOICES` / `gameChoice()`. A
+  Creative game reads Peaceful, so "Creative as well" exists only where
+  Peaceful is allowed. A select left alone saves the pair it had; a pair no
+  game matches (Creative on Normal / Hard) is its own marked choice. The
+  rules band's Difficulty row uses the same words (`gameWords()`). The
+  format and the judging are unchanged.
 - **The category form shows what applies** (T-2168, author 2026-12-30:
   the page was overloaded with text): a row per setting, no paragraph
   hints. *Difficulty picked first*, *Clock starts* and *Suggested plane

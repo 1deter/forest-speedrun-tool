@@ -494,8 +494,11 @@ function categoryEditor(x, data, spots, onChange, copy) {
   };
   const name = el("input", { class: "search", value: c.name, maxlength: 80 });
   const status = select(c.status, [["draft", "Draft"], ["published", "Published (offered in game)"], ["hidden", "Hidden"]]);
-  const difficulty = select(c.difficulty, [["any", "Any"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"], ["normal, hard", "Normal or Hard"]]);
-  const creative = select(c.creative, [["any", "Either"], ["no", "Survival only"], ["yes", "Creative only"]]);
+  // One control for the stored difficulty + creative pair (T-2810; category.js GAME_CHOICES). Left alone, the saved pair is
+  // written back as it was; a pair no game can match is its own choice until another is picked.
+  const game0 = gameChoice(c.difficulty, c.creative);
+  const difficulty = select(game0, [...GAME_CHOICES, ...(game0 ? [] : [["", "Creative on " + c.difficultyText + " (no game matches)"]])]);
+  const game = () => { const [d, cr] = (difficulty.value || "|").split("|"); return difficulty.value === game0 ? { difficulty: c.difficulty, creative: c.creative } : { difficulty: d, creative: cr }; };
   const multiplayer = select(c.multiplayer, [["any", "Either"], ["no", "Single player"], ["yes", "Multiplayer"]]);
   const start = select(c.start === "newgame" ? "newgame" : "byhand", [["byhand", "By hand"], ["newgame", "New game"]]);
   const defDiff = select(["creative", "peaceful", "normal", "hard"].includes(c.defaultDifficulty) ? c.defaultDifficulty : "", [["", "Normal, if allowed"], ["creative", "Creative"], ["peaceful", "Peaceful"], ["normal", "Normal"], ["hard", "Hard"]]);
@@ -572,7 +575,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
   const say = t => { msg.textContent = t; };
   function collect() {
     const out = {
-      id: x.id, name: name.value.trim(), status: status.value, difficulty: difficulty.value, creative: creative.value, multiplayer: multiplayer.value,
+      id: x.id, name: name.value.trim(), status: status.value, ...game(), multiplayer: multiplayer.value,
       start: start.value, clock: clock.value, end: end.value.trim(), requires: requires.value, defaultDifficulty: defDiff.value, spot: spot.value, startHash: startHash.value.trim().toLowerCase(), spawn: spawn.value, antisplice: anti.checked, amber: amber.checked, src: c.src,
       banned: banned.value.split("\n").map(s => s.trim()).filter(Boolean), rules: rules.value.split("\n").map(s => s.trimEnd()).filter(s => s.trim()),
       features: features.map(f => ({ key: f.key, policy: policies[f.key].value })),
@@ -589,7 +592,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
     return out;
   }
   // What the form says now, compared with what it opened with.
-  const state = () => JSON.stringify([name.value, status.value, difficulty.value, creative.value, multiplayer.value, start.value, clock.value, end.value, requires.value, defDiff.value, spot.value, startHash.value, spawn.value,
+  const state = () => JSON.stringify([name.value, status.value, difficulty.value, multiplayer.value, start.value, clock.value, end.value, requires.value, defDiff.value, spot.value, startHash.value, spawn.value,
     anti.checked, amber.checked, banned.value, logcap.value, caps.list, rules.value, features.map(f => policies[f.key].value), data.moves.map(m => moves[m.key].value)]);
 
   let changed = null;
@@ -647,7 +650,6 @@ function categoryEditor(x, data, spots, onChange, copy) {
     field("Status", status),
     el("h3", null, "Game"),
     field("Difficulty", difficulty),
-    field("Creative", creative),
     field("Players", multiplayer),
     el("h3", null, "Run"),
     field("Start", start),

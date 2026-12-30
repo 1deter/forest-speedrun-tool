@@ -4947,3 +4947,12 @@ means settled between the author and the admin.
   (its rules ban the explosives glitch its name is about),
   whether the on-screen code is needed in every category, and fixes that only
   shorten loads or remove stutter in general.
+
+## Answers 2026-12-30 (project chat, on the live admin page)
+
+- **Creative is a difficulty, not a setting beside it** (author, 2026-12-30:
+  "difficulty and creative are the same option, creative is a difficulty
+  option"). T-2810: one Difficulty control on /admin's category form and the
+  same words in a category's public rules. The stored `difficulty` and
+  `creative` values and the judging stay (the plugin reads them); a free
+  multi-select of modes is still T-0607's.
