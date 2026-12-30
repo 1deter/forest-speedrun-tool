@@ -24,6 +24,16 @@ namespace ForestOverlay.Data
             return standing ? 0f : speed;
         }
 
+        public enum Sound { On, Muted, Paused }
+
+        /// The world's sounds with `scale`, what Scale said. A replay that stands is silent always: paused where the world
+        /// stands too; while the game settles something they are muted, or all that began meanwhile would come at once later (T-2808).
+        public static Sound Sounds(bool standing, bool pauseMenu, float scale)
+        {
+            if (!standing || pauseMenu) return Sound.On;
+            return scale == 0f ? Sound.Paused : Sound.Muted;
+        }
+
         /// The physics step for a time scale: finer in slow motion, or things
         /// that fall would move five times a second at a tenth of the speed.
         public static float FixedStep(float normal, float scale)

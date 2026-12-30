@@ -77,7 +77,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         All().Where(c => c.Status == "published").OrderBy(c => c.Name, StringComparer.OrdinalIgnoreCase).ToList();
 
     /// What the plugin fetches: the published categories, in name order.
-    public string PublishedText() => RunCategory.Format(Published());
+    /// The game's list. Each category's rule lines are the ones the site shows (RuleLines, T-2813):
+    /// the game's category list prints a category's rule lines as they come.
+    public string PublishedText() => RunCategory.Format(Published().Select(AsShown).ToList());
 
     /// The published list's ETag: a hash of its text (quoted, as HTTP has it).
     public static string ETag(string text) =>
@@ -148,6 +150,87 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     {
         foreach (var (e, words) in Ends) if (string.Equals(e, evt, StringComparison.OrdinalIgnoreCase)) return words;
         return string.IsNullOrEmpty(evt) ? null : Attempts.SplitName(evt + "|1");
+    }
+
+    // --- the rules as runners read them (T-2811, T-2813) -------------------------------
+    // The C# twin of wwwroot/category.js (ruleWords, ruleKind, ruleCovered, gameWords,
+    // rulesBand): the site's band is drawn there, the game's lines are made here. A
+    // change to one is a change to both (CategoryTests.RuleLines_*).
+
+    private static readonly System.Text.RegularExpressions.RegexOptions I = System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant;
+    private static bool Is(string line, string pattern) => System.Text.RegularExpressions.Regex.IsMatch(line, pattern, I);
+
+    /// A written rule without its dash and last full stop.
+    public static string RuleWords(string line) =>
+        System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(line ?? "", @"^[\s*-]+", ""), @"[\s.]+$", "");
+
+    /// What a written rule is about, when a setting can say it: start, end, difficulty, players; "" for the rest.
+    public static string RuleKind(string line)
+    {
+        string l = RuleWords(line);
+        const string d = "(peaceful|normal|hard(mode)?|creative)";
+        if (Is(l, @"^time starts\b")) return "start";
+        if (Is(l, @"^time ends\b") || Is(l, @"^crashing the plane$")) return "end";
+        if (Is(l, @"^runner (can )?chooses? (any )?difficulty$")) return "difficulty";
+        if (Is(l, "^" + d + @"((\s*,\s*|\s+or\s+|\s+and\s+)" + d + ")*$")) return "difficulty";
+        if (Is(l, @"^no co-?op$")) return "players";
+        return "";
+    }
+
+    /// True when a setting of the category says what the written rule says: the line is not shown.
+    public static bool RuleCovered(string line, RunCategory c) => RuleKind(line) switch
+    {
+        "start" => c.StartsAsNewGame,   // by hand, no setting says when
+        "end" => Is(RuleWords(line), @"^time ends\b") || c.EndEvent == EndgameEvents.EndButtonCrash,
+        "players" => c.Multiplayer == "no",
+        "difficulty" => true,
+        _ => false,
+    };
+
+    /// What the category is played on, Creative among the difficulties (T-2810; category.js GAME_CHOICES).
+    public static string GameWords(RunCategory c)
+    {
+        string d = c.Difficulty;
+        if (c.Creative == "yes") return "Creative";
+        bool creativeToo = c.Creative != "no" && (d == "any" || d == "peaceful");
+        return d switch
+        {
+            "any" => creativeToo ? "Any" : "Peaceful, Normal or Hard",
+            "peaceful" => creativeToo ? "Peaceful or Creative" : "Peaceful",
+            _ => c.DifficultyText,
+        };
+    }
+
+    /// The category's rules as lines, in the band's order: the settings in words, then the
+    /// written lines no setting covers. The moves answered as banned are not here: the game
+    /// and the band add them (RunCategory.MoveRules).
+    public static List<string> RuleLines(RunCategory c)
+    {
+        var lines = c.Rules.Where(l => !RuleCovered(l, c)).Select(RuleWords).Where(l => l.Length > 0).ToList();
+        var starts = lines.Where(l => Is(l, @"^time starts\b")).ToList();
+        var not = lines.Where(l => Is(l, @"^no\s+")).ToList();
+        var rest = lines.Except(starts).Except(not).ToList();
+        foreach (string b in c.Banned)
+            if (!not.Any(n => n.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) not.Add("No " + b);
+        var r = new List<string>();
+        if (c.StartsAsNewGame) r.Add("Time starts: " + (c.StartsAtControl ? "First control" : "First input") + " after the plane crash");
+        else r.AddRange(starts);
+        r.Add("Time ends: " + EndWords(c.EndEvent));
+        r.Add("Difficulty: " + GameWords(c));
+        if (c.Multiplayer != "any") r.Add("Players: " + (c.Multiplayer == "yes" ? "Multiplayer" : "Single player"));
+        if (c.NeedsHundredPercent) r.Add("Required: The 100% items held and the To Do List done");
+        r.AddRange(not);
+        r.AddRange(rest);
+        return r;
+    }
+
+    /// A copy of the category whose rule lines are RuleLines: what the game is sent.
+    public static RunCategory AsShown(RunCategory c)
+    {
+        var copy = RunCategory.Parse(RunCategory.Format(new[] { c }))[0];
+        copy.Rules.Clear();
+        copy.Rules.AddRange(RuleLines(c));
+        return copy;
     }
 
     /// The public view of one category's version (the attempt page).

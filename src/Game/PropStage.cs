@@ -126,8 +126,9 @@ namespace ForestOverlay.Game
                     else r.SeePlain();
                 }
                 r.Show(move, by, o.From, false, o, t);
-                // A fuse is silent while the replay stands still or jumps.
-                r.Sound(move == EffectMove.Advance);
+                // A fuse is silent while the replay stands still or jumps. Standing, it is held with
+                // all other sounds (Game/WorldPace) and goes on from its place; a jump ends it.
+                if (move != EffectMove.Hold || !WorldPace.Silent) r.Sound(move == EffectMove.Advance);
                 if (move == EffectMove.Off) Free(_thingOf, i);
             }
             for (int i = _set.Blasts.Count - 1; i >= 0; i--)

@@ -923,6 +923,15 @@ section**, apart from the runners' spots.
     banned move says it, off removes those) and the other lines as a list
     with Remove and an *Add a rule* box. Answering a move *Allowed* removes
     the written line that banned it. The public band is the same function.
+  - **The game reads the same rules** (T-2813): `/api/categories.txt`
+    sends each category with `Categories.RuleLines` as its `rule` lines
+    (`AsShown`): "Time starts: ...", "Time ends: ...", "Difficulty: ...",
+    "Players: ...", "Required: ...", then the written lines no setting
+    covers, a banned move without a line as "No ...". The game's category
+    list prints rule lines as they come and adds the ticked moves itself.
+    `RuleLines` is the C# twin of `rulesBand()`: change both together
+    (`CategoryTests.RuleLines_TheGameIsSentWhatTheSiteShows`). The stored
+    category, its version and the admin view keep the written lines.
 - **A new-game start** (T-0539): /admin's category form has a **Start**
   field (New game / By hand); New game writes `start = newgame`, By hand
   writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`

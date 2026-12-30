@@ -1,0 +1,23 @@
+import numpy as np, threading
+from PIL import Image, ImageChops
+PID=re.search(r"TheForest.exe\s+(\d+)",subprocess.run(["tasklist"],capture_output=True,text=True).stdout)[1]
+MET="C:/ForestCopies/t118/out/m%d.txt"; MN_=[0]
+def met(ms):
+    MN_[0]+=1; f=MET%MN_[0]; p=subprocess.Popen(["powershell","-NoProfile","-ExecutionPolicy","Bypass","-File","C:/ForestCopies/t118/h/meter.ps1",PID,str(ms),f]); 
+    return (p,f,time.time())
+def rd(q,tag,frm=None,to=None):
+    q[0].wait(); L=open(q[1]).read().split("\n")
+    if "no session" in L[0]: show("LEVEL",tag,L[0]); return None
+    a=np.array([[float(v) for v in l.split()] for l in L if l.strip()]); a=a[(a[:,0]>=(frm or 0))&(a[:,0]<=(to or 9e12))]
+    if not len(a): show("LEVEL",tag,"no samples"); return None
+    v=a[:,1]; loud=a[v>=1e-4]; show("LEVEL",tag,"%.1f s, max %.4f mean %.4f, %d%% silent%s"%(a[-1,0]-a[0,0],v.max(),v.mean(),100*(v<1e-4).mean(),"; sound from %.2f to %.2f s of it"%(loud[0,0]-a[0,0],loud[-1,0]-a[0,0]) if len(loud) else "")); return v
+def level(tag,ms=2000): return rd(met(ms),tag)
+WP="get static:ForestOverlay.Game.WorldPace "
+def val(*l): return [(b.lines[0].split(" = ")[-1].split("  ")[0] if b.lines and " = " in b.lines[0] else "?"+str(b.error or b.lines)[:60]) for b in g.run(*l,errors_ok=True)]
+def st(): return dict(zip(("sound","scale","paused","T","onSounds"),val(WP+"_sound","get static:UnityEngine.Time timeScale","get %s._clock.Paused"%s.runner(r),"get %s._clock.T"%s.runner(r),"get %s._sounds._on.Count"%s.runner(r))))
+def sounds(tag,most=40,only=""):
+    L=g.run("call static:ForestOverlay.Game.StandProbe Sounds",errors_ok=True)[0]; L=L.lines or [str(L.error)]; show("SOUNDS",tag,len(L),"lines, moved",sum("MOVED" in l for l in L)); show("\n".join("   "+l[:200] for l in L if re.search(only,l)) if only else "\n".join("   "+l[:200] for l in L[:most]))
+def sp(tag): real("39",0.06); time.sleep(.3); show("SPACE:",tag,st())
+def shine(): return val(WP+"Shine._shown")[0]
+R27=mod.__dict__.get("nope") or r.shared("27_body_hands"); R29=r.shared("29_used_heard")
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")}); show("u0 ok",PID,level("live, now",1500) is not None)

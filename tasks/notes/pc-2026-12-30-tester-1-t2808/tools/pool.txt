@@ -1,0 +1,9 @@
+t0=time.time()
+def q1(*c): return [(b.error or " / ".join(b.lines))[:260] for b in g.run(*c,errors_ok=True)]
+small("three")
+H=[re.match(r"\s*(#-?\d+)",l)[1] for l in g.run("find M_libertycapclustertall 60")[0].lines if "(Clone)" in l and "1444.6" in l]; show(H)
+pool=re.search(r"#-?\d+",q1("find Pool_PickUps 99999")[0]); show(q1("find Pool_PickUps 99999"))
+sp=pool[0]; globals()["sp"]=sp
+for h in H: show(h,q1("call %s SpawnPool.IsSpawned %s"%(sp,h)))
+show(q1("fields %s SpawnPool"%sp)); show(q1("get %s SpawnPool._perPrefabPoolOptions"%sp,"get %s SpawnPool._prefabPools"%sp,"get %s SpawnPool.prefabPools"%sp))
+show(q1("members PathologicalGames.PrefabPool"))

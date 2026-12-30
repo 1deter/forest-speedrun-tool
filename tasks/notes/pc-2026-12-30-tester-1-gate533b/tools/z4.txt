@@ -1,0 +1,7 @@
+W_T=filmC["at"]["water"]["t"]+.5; SID="e2e-t116-tour"
+def at_water(tag): show(tag,st()); level(tag,1500)
+x.watch(r,SID); s.view(r,"FirstPerson"); time.sleep(3); show("WATCH, never held",st()); g.run("set %s._clock.T %.2f"%(s.runner(r),W_T),"wait 3"); at_water("1 plays by the water, never held")
+sp("pause (real)"); time.sleep(2); level("2 plain pause",800); sp("play (real)"); at_water("3 after a plain pause")
+x.leave(r); time.sleep(1); level("live after ESC-like leave",800)
+globals()["m5"]=s.show(r,SID); s.view(r,"FirstPerson"); time.sleep(5); show("held 5 s at the start",st()); sp("play (real)"); g.run("set %s._clock.T %.2f"%(s.runner(r),W_T),"wait 3"); at_water("4 HELD AT THE START, then SPACE, by the water")
+sp("pause (real)"); time.sleep(1); sp("play (real)"); at_water("5 one more pause and SPACE")

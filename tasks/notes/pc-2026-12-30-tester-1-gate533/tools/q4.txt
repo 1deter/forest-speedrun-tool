@@ -1,0 +1,3 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(*BY); cc("before"); cap("e2e-t116-near")
+for i in (1,2): takecap(); cc("taken"); quick("e2e-t116-near",1); cc("quick at once"); g.run("axis Vertical 1 0.2","wait 2"); cc("later")
+pl("cap-q"); takecap(); cc("taken, last"); must(m,"T-2263.4 cap"); show(round(time.time()-t0))

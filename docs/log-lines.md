@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2024 log calls.
+370 prefixes from 2028 log calls.
 
 ## `ActionRecorder`
 
@@ -2042,6 +2042,7 @@ Written by PickupKeeper.cs; info / warning.
 - info `PickupKeeper: <beside> pickup(s) put back that read a step (0.1 m) beside their place in the capture's list.`
 - info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
 - info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away, <away> not at this capture stay away.`
+- info `PickupKeeper: <twice> taken pickup(s) stay hidden, the game's own stands at the same place.`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
@@ -2825,7 +2826,8 @@ Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatc
 - warning `Replay world: some of the watcher's own things run on under a replay, <..>: <e.Message>`
 - warning `Replay world: some of the watcher's own things run on under a replay, not found:<missing>.`
 - info `Replay world: the watcher's own stood still for <..> s of the game's time, <_foods.Count> on a fire or rack, <_effigies.Count> effigies, <late> call(s) put off.`
-- warning `Replay world: FMOD's setPaused not found - the sounds go on while a replay stands.`
+- warning `Replay world: FMOD's <method> <on> was answered with <said>.`
+- warning `Replay world: FMOD's <method> not found - the sounds go on while a replay stands.`
 - warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`
 - info `Replay world: the game's time is its own again (x<..>).`
@@ -3872,6 +3874,14 @@ Written by TreeViews.cs; info / warning.
 - warning `TreeViews: LOD_Base's members not found; a tree that comes back with no model stays unseen.`
 - warning `TreeViews: looking for trees with no model failed, <..>: <e.Message>`
 - warning `TreeViews: the trees' pool was not found; destroyed models stay in it.`
+
+## `TwinPickups`
+
+Meaning: A pickup a load had put back is hidden again, as a second one of the game's own stood at the same place (T-2263).
+Written by TwinPickups.cs; info / warning.
+
+- info `TwinPickups: <b.Target.name> put back by a restore is hidden, the game put up its own (<c.name>) at the same place.`
+- warning `TwinPickups: looking for pickups that stand twice failed, <..>: <e.Message>`
 
 ## `Type explorer scanned`
 

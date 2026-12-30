@@ -19,6 +19,13 @@ namespace ForestOverlay.Data
             _to.Add(back);
         }
 
+        /// The spans of another thing that stood in for this one count too.
+        public void Join(TakenSpans other)
+        {
+            _from.AddRange(other._from);
+            _to.AddRange(other._to);
+        }
+
         /// Whether it was gone at a capture with this mark.
         public bool Covers(int mark)
         {

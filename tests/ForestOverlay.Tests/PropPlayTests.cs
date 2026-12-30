@@ -9,6 +9,14 @@ namespace ForestOverlay.Tests
     // ------------------------------------------------------------------
     public class PropPlayTests
     {
+        [Fact]
+        public void It_stands_only_without_a_jump()
+        {
+            Assert.True(PropPlay.Stands(5f, 5f, 0f));
+            Assert.False(PropPlay.Stands(5f, 7f, 0f));       // dragged in a pause
+            Assert.False(PropPlay.Stands(5f, 5.01f, 0.01f)); // plays
+        }
+
         [Theory]
         [InlineData(9.0f, 9.1f, false, EffectMove.Off, 0f)]        // before it
         [InlineData(9.95f, 10.05f, false, EffectMove.Jump, 0.05f)] // it starts

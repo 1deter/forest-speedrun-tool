@@ -1,0 +1,254 @@
+## game 533
+--- p1
+pos ['Transform.position = (650, 95.05, -693)  (Vector3)']
+quick loads [(['173'], ['0.50']), (['237'], ['0.53']), (['169'], ['0.46']), (['193'], ['0.49'])]
+after full [(['204'], ['0.53']), (['174'], ['0.47'])]
+loads LINES none
+loads WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line"] 2
+69
+--- p2
+start BERRIES 3 ['01', '02', '03']
+T-2264.1 round 1 BERRIES 3 ['01', '02', '03']
+T-2264.1 round 2 BERRIES 3 ['01', '02', '03']
+T-2264.1 round 3 BERRIES 3 ['01', '02', '03']
+T-2264.1 LINES none
+T-2264.1 WARN/ERR [] 0
+74
+--- p3
+b0 {'01': ('on', 'True  (B'), '02': ('on', 'True  (B'), '03': ('on', 'True  (B')}
+took 02 True
+b1 {'01': ('on', 'True  (B'), '02': ('on', 'True  (B'), '03': ('off', 'True  (B')}
+took 01 True
+b2 {'01': ('on', 'True  (B'), '02': ('off', 'True  (B'), '03': ('off', 'True  (B')}
+took 03 None
+b3 {'01': ('on', 'True  (B'), '02': ('off', 'True  (B'), '03': ('off', 'True  (B')}
+{'b0': {'t': 9.5818}, 'b1': {'t': 17.8927}, 'b2': {'t': 26.0011}, 'b3': {'t': 51.8966}, 'end': {'t': 53.7428}}
+film b3 LINES none
+film b3 WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line", "[Warning:ForestOverlay] Site board 'e2e-t116-b3|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_03', count 30 -> 30 (max 30).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_02', count 30 -> 30 (max 30)."] 5
+97
+--- p4
+start BERRIES 3 ['01', '02', '03']
+replay on after real ESC False
+T-2264.2 round 1 BERRIES 3 ['01', '02', '03']
+replay on after real ESC False
+T-2264.2 round 2 BERRIES 3 ['01', '02', '03']
+replay on after real ESC False
+T-2264.2 round 3 BERRIES 3 ['01', '02', '03']
+T-2264.2 LINES none
+T-2264.2 WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."] 1
+106
+--- p5
+before BERRIES 3 ['01', '02', '03']
+took True
+taken BERRIES 2 ['01', '02']
+Full load BERRIES 2 ['01', '02']
+Full load, 12 s on BERRIES 2 ['01', '02']
+Quick load BERRIES 2 ['01', '02']
+Quick, 11 s on BERRIES 2 ['01', '02']
+T-2264.3 berry LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 2 the scene load since the capture brought back (taken before the capture: PassengerManifest x1, Axe Plane x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.', "[Info   :ForestOverlay] Savestate restore 'e2e-t116-two': pickups - removed 2 the scene load since the capture brought back (taken before the capture: PassengerManifest x1, Axe Plane x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture."]
+T-2264.3 berry WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_03', count 30 -> 30 (max 30).", '[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.'] 3
+81
+--- p6
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1099236 item 276 count 7 -> 7
+taken CAPS 0 []
+Full load CAPS 0 []
+12 s on CAPS 0 []
+Quick load CAPS 1 ['lone)002/mushroomTrigger']
+11 s on CAPS 1 ['lone)002/mushroomTrigger']
+T-2264.3 cap LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.']
+T-2264.3 cap WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 2
+91
+--- q1
+run CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1341956 item 276 count 7 -> 7
+run, taken CAPS 0 []
+{'mushroom-0': {'t': 7.2653}, 'mushroom-1': {'t': 21.5585}, 'end': {'t': 23.199}}
+film mu LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: Small Rock x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.']
+film mu WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line", "[Warning:ForestOverlay] Site board 'e2e-t116-mu|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 3
+69
+--- q2
+full, by it CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1480762 item 276 count 7 -> 7
+round 1 taken CAPS 0 []
+round 1 RESTART at once CAPS 1 ['lone)002/mushroomTrigger']
+round 1 2 s after the first move CAPS 1 ['lone)002/mushroomTrigger']
+round 1 4 s CAPS 1 ['lone)002/mushroomTrigger']
+  real E on #-1499212 item 276 count 7 -> 7
+round 2 taken CAPS 0 []
+round 2 RESTART at once CAPS 1 ['lone)003/mushroomTrigger']
+round 2 2 s after the first move CAPS 1 ['lone)003/mushroomTrigger']
+round 2 4 s CAPS 1 ['lone)003/mushroomTrigger']
+  real E on #-1514178 item 276 count 7 -> 7
+round 3 taken CAPS 0 []
+round 3 RESTART at once CAPS 1 ['lone)004/mushroomTrigger']
+round 3 2 s after the first move CAPS 1 ['lone)004/mushroomTrigger']
+round 3 4 s CAPS 1 ['lone)004/mushroomTrigger']
+last take
+  real E on #-1528750 item 276 count 7 -> 7
+taken CAPS 0 []
+T-2263.1/2 LINES ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.', "[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)004) at the same place.']
+T-2263.1/2 WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)002', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)003', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Site board 'e2e-t116-mu|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)004', count 7 -> 7 (max 10)."] 6
+124
+--- q3
+T-2263.3 WATCH mushroom-0 CAPS 1 ['lone)005/mushroomTrigger']
+T-2263.3 WATCH mushroom-1 CAPS 1 ['lone)005/mushroomTrigger']
+T-2263.3 WATCH mushroom-0 CAPS 1 ['lone)005/mushroomTrigger']
+after ESC, own CAPS 1 ['lone)005/mushroomTrigger']
+T-2263.3 LINES ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 2 the scene load since the capture brought back (taken before the capture: PassengerManifest x1, Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)005) at the same place.']
+T-2263.3 WARN/ERR [] 0
+29
+--- q4
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1686828 item 276 count 7 -> 7
+taken CAPS 0 []
+quick at once CAPS 1 ['lone)002/mushroomTrigger']
+later CAPS 1 ['lone)002/mushroomTrigger']
+  real E on #-1697502 item 276 count 7 -> 7
+taken CAPS 0 []
+quick at once CAPS 1 ['lone)003/mushroomTrigger']
+later CAPS 1 ['lone)003/mushroomTrigger']
+  real E on #-1708106 item 276 count 7 -> 7
+taken, last CAPS 0 []
+T-2263.4 cap LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+T-2263.4 cap WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)002', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)003', count 7 -> 7 (max 10)."] 4
+85
+--- q5
+[('s/Stick_High(Clone)001/Trigger', (277.97, 65.35, 1109.77)), ('s/Stick_High(Clone)004/Trigger', (270.89, 65.14, 1118.71)), ('s/Stick_High(Clone)002/Trigger', (281.23, 66.44, 1127.62))]
+before STICKS 1
+  real E on #-1840754 item 57 count 14 -> 15
+taken STICKS 0
+quick at once STICKS 1
+later STICKS 1
+  real E on #-1840754 item 57 count 14 -> 15
+taken STICKS 0
+quick at once STICKS 1
+later STICKS 1
+  real E on #-1840754 item 57 count 14 -> 15
+taken, last STICKS 0
+berry before BERRIES 3 ['01', '02', '03']
+took True
+taken BERRIES 2 ['01', '02']
+quick at once BERRIES 3 ['01', '02', '03']
+later BERRIES 3 ['01', '02', '03']
+took True
+taken BERRIES 2 ['01', '03']
+quick at once BERRIES 3 ['01', '02', '03']
+later BERRIES 3 ['01', '02', '03']
+took again True
+last BERRIES 2 ['01', '02']
+T-2263.4 stick, berry LINES none
+T-2263.4 stick, berry WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_03', count 30 -> 30 (max 30).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_02', count 30 -> 30 (max 30).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_03', count 30 -> 30 (max 30)."] 5
+99
+--- q6
+whole {'01': ('on', 'True  (B'), '02': ('on', 'True  (B'), '03': ('on', 'True  (B')}
+took True
+after-1 {'01': ('on', 'True  (B'), '02': ('on', 'True  (B'), '03': ('off', 'True  (B')}
+full own 01T 02T 03T  | whole 01T 02T 03T  | after-1 01T 02T 03F  | whole 01T 02T 03T  | after-1 01T 02T 03F  | ESC 01T 02T 03T 
+none own 01T 02T 03T  | whole 01T 02T 03T  | after-1 01T 02T 03F  | whole 01T 02T 03T  | after-1 01T 02T 03F  | ESC 01T 02T 03T 
+T-2262 LINES none
+T-2262 WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Site board 'e2e-t116-b1|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_03', count 30 -> 30 (max 30)."] 4
+142
+--- r1
+Full load CAPS with renderers []
+Quick 1 at once CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+Quick 1, 3 s CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+Quick 2 at once CAPS with renderers []
+Quick 2, 3 s CAPS with renderers []
+repeat T-2264.3 cap LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).']
+repeat T-2264.3 cap WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line"] 2
+["[Info   :ForestOverlay] Savestate restore 'e2e-t116-nocap' in place: done in 235 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put b", '[Info   :ForestOverlay] NatureKeeper: 24 second stump(s) taken away from trees felled before.', "[Info   :ForestOverlay] Savestate restore 'e2e-t116-nocap' in place: done in 232 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put b", '[Info   :ForestOverlay] NatureKeeper: 24 second stump(s) taken away from trees felled before.']
+48
+--- r2
+['[Info   :ForestOverlay] Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 0 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-435.4, 124.4, 1444.6)']
+after a Full load mushroom-0 CAPS with renderers [('pclustertall(Clone)001/mushroomTrigger', ['True'])]
+after a Full load mushroom-1 CAPS with renderers [('pclustertall(Clone)001/mushroomTrigger', ['False'])]
+after a Full load mushroom-0 CAPS with renderers [('pclustertall(Clone)001/mushroomTrigger', ['True'])]
+after a Full load after ESC CAPS with renderers []
+  real E on #-2445030 item 276 count 7 -> 7
+RESTART CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+['[Info   :ForestOverlay] Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 0 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-435.4, 124.4, 1444.6)']
+after take, away, RESTART mushroom-0 CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+after take, away, RESTART mushroom-1 CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['False'])]
+after take, away, RESTART mushroom-0 CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+after take, away, RESTART after ESC CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+repeat T-2263.3 LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: Small Rock x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.', "[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 2 the scene load since the capture brought back (taken before the capture: PassengerManifest x1, Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: Axe Plane x1).', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.', "[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 2 the scene load since the capture brought back (taken before the capture: PassengerManifest x1, Axe Plane x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture."]
+repeat T-2263.3 WARN/ERR ["[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Site board 'e2e-t116-mu|9844e2d9': Cannot connect to destination host."] 2
+110
+--- r3
+quick loads again [(['236'], ['0.53']), (['235'], ['0.51']), (['235'], ['0.52']), (['233'], ['0.52']), (['237'], ['0.52']), (['235'], ['0.52']), (['236'], ['0.52']), (['248'], ['0.53'])]
+76
+--- r4
+RESTART CAPS with renderers [('pclustertall(Clone)001/mushroomTrigger', ['True'])]
+E for 0.08 s: count 7 -> 7, standing 1
+E for 0.15 s: count 7 -> 7, standing 1
+E for 0.25 s: count 7 -> 7, standing 1
+[]
+short E LINES none
+short E WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-mu|9844e2d9': Cannot connect to destination host."] 1
+## game 532
+--- p1
+pos ['Transform.position = (650, 95.05, -693)  (Vector3)']
+quick loads [(['160'], ['0.48']), (['219'], ['0.50']), (['163'], ['0.45']), (['160'], ['0.44'])]
+after full [(['180'], ['0.49']), (['165'], ['0.45'])]
+loads LINES none
+loads WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line"] 2
+68
+--- p6o
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-377380 item 276 count 7 -> 7
+taken CAPS 0 []
+Full load CAPS 0 []
+TwinPickups in this build: no type 'ForestOverlay.Game.TwinPickups' (try: types ForestOverlay.Game.TwinPickups)
+12 s on CAPS 0 []
+Quick load CAPS 1 ['lone)002/mushroomTrigger']
+11 s on CAPS 1 ['lone)002/mushroomTrigger']
+T-2264.3 cap LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.']
+T-2264.3 cap WARN/ERR ["[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line"] 2
+88
+--- r1
+Full load CAPS with renderers []
+Quick 1 at once CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+Quick 1, 3 s CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+Quick 2 at once CAPS with renderers []
+Quick 2, 3 s CAPS with renderers []
+repeat T-2264.3 cap LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 2 the scene load since the capture brought back (taken before the capture: Small Rock x1, MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).']
+repeat T-2264.3 cap WARN/ERR [] 0
+["[Info   :ForestOverlay] Savestate restore 'e2e-t116-nocap' in place: done in 287 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put b", '[Info   :ForestOverlay] NatureKeeper: 24 second stump(s) taken away from trees felled before.', "[Info   :ForestOverlay] Savestate restore 'e2e-t116-nocap' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put b", '[Info   :ForestOverlay] NatureKeeper: 24 second stump(s) taken away from trees felled before.']
+48
+--- r3
+quick loads again [(['186'], ['0.47']), (['191'], ['0.47']), (['167'], ['0.45']), (['166'], ['0.45']), (['169'], ['0.45']), (['166'], ['0.45']), (['166'], ['0.45']), (['183'], ['0.47'])]
+75
+## game 533b
+--- p1
+pos ['Transform.position = (650, 95.05, -693)  (Vector3)']
+quick loads [(['168'], ['0.48']), (['164'], ['0.45']), (['168'], ['0.45']), (['163'], ['0.45'])]
+after full [(['183'], ['0.50']), (['160'], ['0.44'])]
+loads LINES none
+loads WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line"] 2
+68
+--- p6o
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-375710 item 276 count 7 -> 7
+taken CAPS 0 []
+Full load CAPS 0 []
+TwinPickups in this build: yes
+12 s on CAPS 0 []
+Quick load CAPS 1 ['lone)002/mushroomTrigger']
+11 s on CAPS 1 ['lone)002/mushroomTrigger']
+T-2264.3 cap LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: Small Rock x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.']
+T-2264.3 cap WARN/ERR ["[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line"] 2
+89
+--- r1
+Full load CAPS with renderers []
+Quick 1 at once CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+Quick 1, 3 s CAPS with renderers [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+Quick 2 at once CAPS with renderers []
+Quick 2, 3 s CAPS with renderers []
+repeat T-2264.3 cap LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).']
+repeat T-2264.3 cap WARN/ERR [] 0
+["[Info   :ForestOverlay] Savestate restore 'e2e-t116-nocap' in place: done in 300 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put b", '[Info   :ForestOverlay] NatureKeeper: 24 second stump(s) taken away from trees felled before.', "[Info   :ForestOverlay] Savestate restore 'e2e-t116-nocap' in place: done in 169 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put b", '[Info   :ForestOverlay] NatureKeeper: 24 second stump(s) taken away from trees felled before.']
+49
+--- r3
+quick loads again [(['190'], ['0.48']), (['167'], ['0.44']), (['168'], ['0.44']), (['168'], ['0.45']), (['167'], ['0.45']), (['166'], ['0.45']), (['167'], ['0.45']), (['194'], ['0.48'])]
+75

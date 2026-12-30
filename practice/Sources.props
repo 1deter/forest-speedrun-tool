@@ -99,6 +99,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/TreeViews.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PointLists.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/RackCopies.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/TwinPickups.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PaintDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PanelKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PathfindingWatch.cs" />
@@ -195,6 +196,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayLabels.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayPace.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ShineHold.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/WorldPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpotGrid.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />

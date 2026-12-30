@@ -40,6 +40,9 @@ namespace ForestOverlay.Data
             return played > 0f && Plays(prev, now, played);
         }
 
+        /// It stands where it stood: no jump, and not playing.
+        public static bool Stands(float prev, float now, float played) { return played == 0f && now == prev; }
+
         /// A sound due at `at` starts in this frame: only when the clock
         /// played over it, so a jump past ten explosions is silent.
         public static bool Crossed(float at, float prev, float now, float played)

@@ -57,17 +57,18 @@ def click_play(pid):
     return True
 
 
-def main():
-    args = sys.argv[1:]
-    exe = os.path.join(ROOT, "TheForest.exe")
+def main(args=None, root=ROOT):
+    """Starts the game in `root` (scripts/coop-pair.py names one); 0 when Play was pressed."""
+    args = sys.argv[1:] if args is None else list(args)
+    exe = os.path.join(root, "TheForest.exe")
     if not os.path.isfile(exe):
         print("no " + exe)
         return 1
-    why = unfit_settings(ROOT)
+    why = unfit_settings(root)
     if why:
         print("not started: " + why)
         return 1
-    p = subprocess.Popen([exe] + args, cwd=ROOT)
+    p = subprocess.Popen([exe] + args, cwd=root)
     deadline = time.time() + 120
     while time.time() < deadline:
         time.sleep(0.4)
