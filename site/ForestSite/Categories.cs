@@ -387,8 +387,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         return c;
     }
 
-    /// Everything speedrun.com says about a category, into one no moderator
-    /// has touched: its name, rules, game, players, start and end, and the
+    /// Everything `s` says about a category, into it: its name, rules, game, players, start and end, and the
     /// moves its rules settle.
     private static void SetUp(RunCategory c, Seed s)
     {
@@ -453,10 +452,11 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     {
         var mine = Read(c.Format());
         string rules = string.Join("\n", mine.Rules);
-        // A subcategory's game is its label's; a whole category's may be in its rules (100%).
-        var (d, creative) = s.Src.Contains('/') ? (s.Difficulty, s.Creative) : GameOf(s.Name, mine.Rules);
-        SetUp(c, s with { Rules = rules, Difficulty = d, Creative = creative });
-        c.Name = mine.Name;
+        // The game is its label's, a whole category's may be in its rules (100%); under another
+        // name than speedrun.com's (Keep ours, or a person's) it stays as it is.
+        var (d, creative) = mine.Name != s.Name ? (mine.Difficulty, mine.Creative)
+            : s.Src.Contains('/') ? (s.Difficulty, s.Creative) : GameOf(s.Name, mine.Rules);
+        SetUp(c, s with { Name = mine.Name, Rules = rules, Difficulty = d, Creative = creative });
         foreach (var p in changed) p.Copy(mine, c);
     }
 

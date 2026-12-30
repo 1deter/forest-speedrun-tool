@@ -758,7 +758,7 @@ Decided with the author (2026-10-02):
 - **speedrun.com sync**: daily + "Check speedrun.com now". New ones are
   drafts; a category nobody edited follows speedrun.com by itself; an
   edited one shows "speedrun.com changed this" (before / now) with Accept
-  (name + rules taken, settings kept) or Keep ours; one removed there is
+  (name + rules taken, changed settings kept) or Keep ours; one removed there is
   marked (Accept hides it). A draft comes set up (T-2620): the new-game
   start, the players speedrun.com allows (up to 4 on Bathrobe% and Shark%:
   either), a subcategory's own rule text when it says more than the
@@ -766,7 +766,8 @@ Decided with the author (2026-10-02):
   plugin from before T-2805 reads it as any), and the moves its rules settle
   (below). A draft somebody has saved gets the same, except each setting a
   person changed in any version and its name and rules (T-2809,
-  `SetUpEdited`); a published or hidden one is never touched. A moderator looks it over and publishes it (decisions.md
+  `SetUpEdited`); the players follow speedrun.com by themselves in a draft
+  unless a person set them (Accept is for the name and rules only); a published or hidden one is never touched. A moderator looks it over and publishes it (decisions.md
   *The moderators' feedback, interim*).
 - **One role**: any admin edits categories, every save in the activity
   log (author: "i'll leave it up to you"; 5-10 active runners - admin /

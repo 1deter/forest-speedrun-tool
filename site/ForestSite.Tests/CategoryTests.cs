@@ -200,6 +200,17 @@ public sealed class CategoryTests : IDisposable
         Assert.Empty(cats.Apply(changed));
         Assert.Equal((false, RunCategory.NormalOrHard), (cats.Current(hundred).Rules.Contains("-New rule"), cats.Current(hundred).Difficulty));
 
+        // A renamed subcategory, the new name declined: its game stays with the name it kept.
+        string creative = RunCategory.Slug("Any% Glitchless - Creative");
+        var e = cats.Current(creative); e.SetPolicy("godmode", RunCategory.Allowed);
+        Assert.Null(cats.Save(creative, e.Format(), "maks").error);
+        var renamed = changed.Select(s => s.Name == "Any% Glitchless - Creative" ? s with { Name = "Any% Glitchless - Hardmode 2", Difficulty = "hard", Creative = "no" } : s).ToList();
+        cats.Apply(renamed);
+        Assert.True(cats.DismissSource(creative));
+        Assert.Empty(cats.Apply(renamed));
+        Assert.Equal(("Any% Glitchless - Creative", "any", "yes"), (cats.Current(creative).Name, cats.Current(creative).Difficulty, cats.Current(creative).Creative));
+        changed = renamed;
+
         // Published or hidden: not touched.
         foreach (string status in new[] { "published", "hidden" })
         {
