@@ -23,6 +23,8 @@ namespace ForestOverlay.Game
     // where the state has none. The thrower's old copies go at once, the game
     // has made the new ones by then. A multi rack's place with another thing
     // is emptied and filled by the game's own `UpdateRenderers`, one frame apart.
+    // The weights of the caves' doors are the same slots, but a load hung
+    // nothing new there (live, 17 filled ones): they are left alone (T-2804).
     // ------------------------------------------------------------------
     internal static class RackCopies
     {
@@ -112,7 +114,7 @@ namespace ForestOverlay.Game
                 {
                     Component c = all[i] as Component;
                     // Empty ones too: a load just before may still hang its copy there.
-                    if (c == null) continue;
+                    if (c == null || IsDoorWeight(c.transform)) continue;
                     Slot s = new Slot();
                     s.On = c;
                     s.Old = _slotGo.GetValue(c) as GameObject;
@@ -211,6 +213,12 @@ namespace ForestOverlay.Game
             }
             if (keep == null) _slotGo.SetValue(s.On, null);
             return true;
+        }
+
+        private static bool IsDoorWeight(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name.StartsWith("TriggerDoorWeight", StringComparison.Ordinal)) return true;
+            return false;
         }
 
         private static void Under(Array places, List<GameObject> into)

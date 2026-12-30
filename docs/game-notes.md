@@ -3958,7 +3958,9 @@ thing keeps its old look. `MultiThrowerItemHolder` puts a copy under each
 from where it was (it is not in the save), and puts one into each loaded basket (`rockAmmo` of its
 `_anim`); it takes nothing away either; an empty place has no
 children, one never used is switched on, one a rock was taken from is off until a copy is
-put there. It runs at once, inside the load (IL). `_upsideDownBaseOffset` of a
+put there. It runs at once, inside the load (IL). The caves' door weights
+(`TriggerDoorWeight`: 16 rocks, 1 skull) are `WeaponRackSlot`s too; a load in place hung nothing
+new on these (live, all filled, tester-1, 2026-12-30); one emptied or filled after the state was not looked at. `_upsideDownBaseOffset` of a
 `WeaponRackSlot` is the slot's own transform on the plain rack; an upside-down one
 was not read. `Garden`, `DryingRack` and
 `CookStew` make nothing at a load; `GardenDirtPile` queues its `Growth` once more.
@@ -7600,7 +7602,9 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   diagonal) of that place, read once; `CullingGridRenderer.OnEnable` takes the
   state of the cell it stands in at that moment, `OnDisable` switches it on.
   `PickUp.OwnershipCheck` destroys or hides a pickup the player owns as
-  soon as its cell is asked. A `GreebleZone` that shows writes 255 (taken) for
+  soon as its cell is asked. One that is kept hidden instead of destroyed is
+  very likely cleared out again at every such look (photo cache 226 after a Full load: 728 times
+  in 22 s, live 2026-12-30; that this look is the caller is from the IL, not traced live). A `GreebleZone` that shows writes 255 (taken) for
   every plant not there as a save is written.
 - **The sinkhole is a hole in the terrain** (2026-10-01): the heights go
   to 0 (the terrain's lowest) over a ~10k-sample pit centred near (161,
