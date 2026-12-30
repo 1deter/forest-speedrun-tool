@@ -467,6 +467,9 @@ second player.
 refuses); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
 never the main install; take `game-2` and `game-3` first.
 
+- **Hosting can bring up a Windows Firewall question** that takes the keys from
+  every game (2026-12-30). Only denis answers it. The script names it and does
+  not start a copy no firewall rule names (`--may-ask` overrides).
 - **A game started from the Claude app's own shell has no Steam** (STEAM NOT
   INITIALIZED: it reads the app's private registry copy, where Steam has no
   pid), so no co-op. The script starts both through `explorer.exe`.

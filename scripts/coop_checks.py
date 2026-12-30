@@ -159,14 +159,15 @@ class Checks:
         self.cheats(side, god=False, no_enemies=False)
         self.spot(side)
         mark = self.mark(side)
+        side.do("set player PlayerStats.HealthTarget 60", "set player PlayerStats.Health 60")   # it climbs to its target, so both
         self.waiting(side)
         at, before = self.place(side), self.health(side)
         self.world_runs("%s waits: its world runs on" % side.name, side)
         if other:
             self.world_runs("%s waits: the other's world runs on" % side.name, other)
         side.run(KILL, "wait 1")
-        self.read("%s waits: a hit that would kill, by the game's own Hit: health before and after, dead" % side.name, "the same health (it climbs 0.5 a second), not dead",
-                  [before, self.health(side), side.get("player", "PlayerStats.Dead")], lambda v: 0 <= v[1] - v[0] <= 3 and v[2] == "False")
+        self.read("%s waits: a hit that would kill, by the game's own Hit: health before and after, dead" % side.name, "the same health, not dead",
+                  [before, self.health(side), side.get("player", "PlayerStats.Dead")], lambda v: abs(v[1] - v[0]) <= 0.5 and v[2] == "False")
         now = self.place(side)
         self.read("%s waits: metres he moved" % side.name, "under 0.1", round(far(at, now), 2) if at and now else None, lambda v: v < 0.1)
         side.do("axis Vertical 1 0.4", "wait 0.6", "release all")
@@ -199,8 +200,9 @@ class Checks:
             # A tenth of the speed, so that it still plays while it is read (and a world kept at the replay's pace shows)
             for _ in range(3):
                 self.call(side, "practicerun", "_clock.Slower")
+            side.do("set %s %s 0" % (PLUGIN, HOST % ("practicerun", "_clock.T")))   # the run is about 1.2 s: 12 s from here
             if self.value(side, "practicerun", "_clock.Paused") == "True":
-                self.call(side, "practicerun", "_clock.TogglePause")   # it had ended: from the start
+                self.call(side, "practicerun", "_clock.TogglePause")   # it had ended
             at = self.number(side, PLUGIN, HOST % ("practicerun", "_clock.T"))
             self.world_runs("the replay plays: the world runs on", side)
             if self.j:

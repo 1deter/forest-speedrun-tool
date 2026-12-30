@@ -54,6 +54,9 @@ READS = (("scene", None, None), PLAYER,
 LOG_WORDS = re.compile(r"steam|lobby|coop|bolt|p2p|udpkit|connect|kick|refus|denied", re.I)
 
 
+FIREWALL = r"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules"
+
+
 class Stopped(Exception):
     """A step that did not come: its name and what is known."""
 
@@ -287,8 +290,9 @@ def begin(side, say):
     say("host: the game starts")
 
 
-def pair(h, j, difficulty, launch, say):
+def pair(h, j, difficulty, launch, say, screen=lambda: None):
     number = host(h, difficulty, launch, say)
+    screen()   # hosting is when Windows asks
     start(j, ["+connect_lobby", number], launch, say, answers)   # it may leave the title by itself
     # Its log's line, not only the title: NEW before the invitation is there would have nothing to join
     until("the second game shows the invitation", 120, lambda: INVITED in j.log_since(0), j.sleep, j.clock)
@@ -349,6 +353,74 @@ def refusal(roots, pids=G.game_pids):
     return None
 
 
+def firewall_rules():
+    """Windows' own firewall rules as text; None when they cannot be read."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, FIREWALL) as key:
+            return [str(winreg.EnumValue(key, i)[1]) for i in range(winreg.QueryInfoKey(key)[1])]
+    except (ImportError, OSError):
+        return None
+
+
+def unruled(roots, rules):
+    """The folders whose game no rule names: Windows can put its firewall question up for those."""
+    named = {os.path.normcase(os.path.expandvars(m)) for r in rules for m in re.findall(r"\|App=([^|]+)", r)}
+    return [r for r in roots if os.path.normcase(r.rstrip("\\/") + "\\TheForest.exe") not in named]
+
+
+def windows():
+    """[(title, program, in front)] of the visible windows with a title, front first."""
+    import ctypes
+    import ctypes.wintypes as wt
+    u, k = ctypes.WinDLL("user32"), ctypes.WinDLL("kernel32")
+    u.GetForegroundWindow.restype = wt.HWND
+    k.OpenProcess.restype, k.CloseHandle.argtypes = wt.HANDLE, [wt.HANDLE]
+    k.QueryFullProcessImageNameW.argtypes = [wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)]
+    front, found = u.GetForegroundWindow(), []
+
+    def one(hwnd, _):
+        title, pid, name = ctypes.create_unicode_buffer(256), wt.DWORD(), "?"
+        u.GetWindowTextW(wt.HWND(hwnd), title, 256)
+        if not u.IsWindowVisible(wt.HWND(hwnd)) or not (title.value or hwnd == front):
+            return True
+        u.GetWindowThreadProcessId(wt.HWND(hwnd), ctypes.byref(pid))
+        handle = k.OpenProcess(0x1000, False, pid.value)   # PROCESS_QUERY_LIMITED_INFORMATION
+        if handle:
+            path, size = ctypes.create_unicode_buffer(1024), wt.DWORD(1024)
+            if k.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(size)):
+                name = path.value.rsplit("\\", 1)[-1]
+            k.CloseHandle(handle)
+        found.append((title.value, name, hwnd == front))
+        return True
+    u.EnumWindows(ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)(one), 0)
+    return found
+
+
+def in_the_way(rows):
+    """What lies over the games: a Windows question by its title or program, and any window in front that is no game.
+    The firewall's question is known by the word and by rundll32.exe, which shows it on Windows 10; what shows it on
+    this PC was not seen, so the window in front is named whatever it is."""
+    said = []
+    for title, program, front in rows:
+        if re.search(r"firewall|windows security", title, re.I) or program.lower() == "rundll32.exe":
+            said.append("A WINDOWS QUESTION IS OPEN: '%s' (%s)%s. It can take the keys and the mouse from every game; only denis answers it, never a script or a tester"
+                        % (title, program, ", in front" if front else ""))
+        elif front and program.lower() != "theforest.exe":
+            said.append("in front of the games: '%s' (%s)" % (title, program))
+    return said
+
+
+def name_what_is_in_the_way(look, say):
+    try:
+        rows = look()
+    except (AttributeError, ImportError, OSError):   # no Windows here
+        say("the PC's screen: its windows were not read")
+        return
+    for line in in_the_way(rows):
+        say("the PC's screen: " + line)
+
+
 def start_file(args, root):
     """The .cmd explorer.exe opens: the game from its own folder."""
     return '@echo off\r\ncd /d "%s"\r\nstart "" "%s" %s\r\n' % (root, root.rstrip("\\/") + "\\TheForest.exe", " ".join(args))
@@ -371,12 +443,13 @@ def launch_outside(args, root):
     return 1
 
 
-def main(argv=None, launch=None, pids=G.game_pids, say=print):
+def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rules, look=windows):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cmd", choices=("try", "alone", "check", "read", "run", "close"))
     ap.add_argument("rest", nargs="*", help="run: host or join, then the bridge commands; check: names (none: all that fit)")
     ap.add_argument("--host", default=r"C:\ForestCopies\2")
     ap.add_argument("--join", default=r"C:\ForestCopies\3")
+    ap.add_argument("--may-ask", action="store_true", help="try, alone: start a copy no firewall rule names, though Windows may then ask denis")
     ap.add_argument("--alone", action="store_true", help="check: the host alone is meant (else a missing second player refuses)")
     ap.add_argument("--difficulty", default="Normal", choices=sorted(DIFFICULTIES))
     a = ap.parse_args(argv)
@@ -388,13 +461,22 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print):
             if why:
                 say("coop-pair: not started: " + why)
                 return 2
+            known = rules()
+            new = unruled([s.root for s in sides], known or [])
+            if known is None:
+                say("the firewall's rules were not read: Windows may ask about a game")
+            elif new and not a.may_ask:
+                say("coop-pair: not started: no firewall rule names the game in %s, so Windows may put its question over the screen, where it "
+                    "takes the keys from every game until denis answers it. Ask denis first; --may-ask starts all the same" % " and ".join(new))
+                return 2
             if a.cmd == "try":
-                pair(h, j, a.difficulty, launch or launch_outside, say)
+                pair(h, j, a.difficulty, launch or launch_outside, say, lambda: name_what_is_in_the_way(look, say))
             else:
                 host(h, a.difficulty, launch or launch_outside, say)
                 begin(h, say)
                 until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
             table(sides, say)
+            name_what_is_in_the_way(look, say)
             say("BOTH PLAYERS ARE IN ONE WORLD" if a.cmd == "try" else "CO-OP WITH ONE PLAYER IS ON")
         elif a.cmd == "check":
             here = [s if answers(s) else None for s in sides]
@@ -421,6 +503,7 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print):
             return close(sides, pids, say)
     except Stopped as e:
         say("STOPPED at: %s" % e)
+        name_what_is_in_the_way(look, say)
         what_is_known(sides, say)
         return 1
     return 0

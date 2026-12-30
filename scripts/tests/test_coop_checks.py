@@ -22,7 +22,7 @@ class Side:
         self.name, self.wrong, self.bridge = name, set(wrong), name
         self.now = 0.0
         self.view, self.holding, self.running, self.card = "PlaneCrash", False, False, False
-        self.camera, self.paused, self.hp, self.dead = False, False, 100.0, False
+        self.camera, self.paused, self.hp, self.target, self.dead = False, False, 90.0, 100.0, False
         self.choice, self.spots, self.said, self.logs = "GameDeath", {}, [], ""
         self.ready, self.other, self.posted = False, None, None
 
@@ -31,6 +31,17 @@ class Side:
 
     def sleep(self, s):
         self.now += s
+
+    def passes(self, t):
+        self.now += t
+        self.game = getattr(self, "game", 0.0) + t * self.scale()
+        if self.camera and not self.paused:
+            self.t = min(1.2, self.t + t * self.speed)
+            self.paused = self.t == 1.2
+        if not self.dead:
+            self.hp = min(self.target, self.hp + 0.5 * t)
+        if self.other and not self.other.dead:
+            self.other.hp = min(self.other.target, self.other.hp + 0.5 * t)
 
     def scale(self):
         stands = (self.holding and "stands in the wait" in self.wrong) or (self.paused and "stands in a paused replay" in self.wrong)
@@ -64,16 +75,13 @@ class Side:
 
     def one(self, c):
         self.said.append(c)
+        if not c.startswith("wait "):
+            self.passes(0.15)   # a command and its answer
         self.logs += "" if "no log" in self.wrong else "Bridge #1: %s -> ok\n" % c
         if c == self.__dict__.get("dies_at"):
             raise Lost("no answer")
         if c.startswith("wait "):
-            t = float(c.split()[1])
-            self.now += t
-            self.game = getattr(self, "game", 0.0) + t * self.scale()
-            if self.camera and not self.paused:
-                self.t = min(2.2, self.t + t * self.speed)
-                self.paused = self.t == 2.2
+            self.passes(float(c.split()[1]))
         elif c == "press Jump 3":
             self.view = "World"
         elif c.startswith("restart "):
@@ -86,11 +94,15 @@ class Side:
             self.card = True
         elif "CloseResults" in c:
             self.card = False
+        elif c.startswith("set player PlayerStats.HealthTarget "):
+            self.target = float(c.split()[-1])
+        elif "_clock.T " in c and c.startswith("set "):
+            self.t = float(c.split()[-1])
         elif c.startswith("set player PlayerStats.Health "):
             self.hp = float(c.split()[-1])
         elif "PlayerStats.Hit" in c:
             if not self.holding or "is hit in the wait" in self.wrong:
-                self.hp = max(0.0, self.hp - float(c.split()[3]))
+                self.hp = self.target = max(0.0, self.hp - float(c.split()[3]))
                 self.dead = self.hp == 0
                 if self.dead and "reloads" in self.wrong:
                     self.logs += "Death (Real, ReloadSave): reloads your save.\n"
@@ -98,7 +110,7 @@ class Side:
             self.camera = not self.camera
             self.paused, self.t, self.speed = False, 0.0, 1
             if not self.camera and "replay heals" in self.wrong:
-                self.hp = 100.0
+                self.hp = self.target = 100.0
         elif "TogglePause" in c:
             self.paused = not self.paused
         elif "_clock.Slower" in c:
@@ -178,7 +190,7 @@ class CoopChecks(unittest.TestCase):
         self.assertEqual((self.h.choice, self.h.spots), ("GameDeath", {}), "put back")
 
     def test_two_players(self):
-        ok, said = self.play("seen", "wait", "end", two=True)
+        ok, said = self.play("seen", "wait", "replay", "end", two=True)
         self.assertTrue(ok, said)
         self.assertIn("join waits: the other's world runs on", said)
         self.assertRegex(said, r"pass +both have taken it: what join's label said")

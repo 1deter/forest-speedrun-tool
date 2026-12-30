@@ -108,6 +108,8 @@ class Pair(unittest.TestCase):
         self.world = {"lets_in": True, "invites": True, "connects": True, "starts_client": True, "old_player": False, "started": False, "both": lambda: all(g.on for g in self.games)}
         self.games = [Fake(self.copy(n), self.world) for n in (2, 3)]
         self.said, self.now = [], 0.0
+        self.rules = ["v2.30|Action=Allow|Dir=In|App=%s\\TheForest.exe|Name=x|" % g.root for g in self.games]
+        self.windows = [("TheForest", "TheForest.exe", True), ("Notes", "notepad.exe", False)]
         side = C.Side
 
         def quick(name, root):
@@ -151,7 +153,8 @@ class Pair(unittest.TestCase):
     def go(self, *argv):
         self.said = []
         code = C.main(list(argv) + ["--host", self.games[0].root, "--join", self.games[1].root],
-                      launch=self.launch, pids=self.pids, say=self.said.append)
+                      launch=self.launch, pids=self.pids, say=self.said.append,
+                      rules=lambda: self.rules, look=lambda: self.windows)
         return code, "\n".join(self.said)
 
     def test_both_in_one_world(self):
@@ -301,6 +304,38 @@ class Pair(unittest.TestCase):
         self.assertEqual(played, [(["seen"], "host", "join"), ([], "host", None)])
         C.coop_checks.play = lambda *a, **k: False
         self.assertEqual(self.go("check", "--alone")[0], 1)
+
+    def test_a_firewall_question_is_named(self):
+        code, said = self.go("try")
+        self.assertNotIn("the PC's screen", said)
+        for g in self.games:
+            g.on = False
+        self.world["started"] = False
+        self.assertIn("in front of the games: '' (consent.exe)", "".join(C.in_the_way([("", "consent.exe", True)])))
+        self.windows = [("Windows Security Alert", "rundll32.exe", True)] + self.windows[1:]
+        code, said = self.go("alone")
+        self.assertRegex(said, r"A WINDOWS QUESTION IS OPEN: 'Windows Security Alert' .*only denis answers it")
+        self.assertNotIn("Notes", said)
+
+    def test_a_copy_no_rule_names_is_not_started_unasked(self):
+        self.rules = self.rules[:1] + ["v2.30|Action=Allow|App=C:\\Other\\TheForest.exe|"]
+        code, said = self.go("try")
+        self.assertEqual((code, self.games[0].on), (2, False))
+        self.assertIn(self.games[1].root, said)
+        self.assertNotIn(self.games[0].root, said)
+        self.assertEqual(self.go("try", "--may-ask")[0], 0)
+
+    def test_unread_rules_and_windows_are_said(self):
+        self.rules = None
+
+        def none():
+            raise OSError
+        said = []
+        C.name_what_is_in_the_way(none, said.append)
+        self.assertIn("not read", said[0])
+        code, said = self.go("try")
+        self.assertEqual(code, 0, said)
+        self.assertIn("rules were not read", said)
 
     def test_close_both(self):
         self.go("try")
