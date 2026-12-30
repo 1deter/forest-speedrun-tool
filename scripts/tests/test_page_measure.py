@@ -131,9 +131,12 @@ class Rows(unittest.TestCase):
         self.assertEqual(self.c.word("DOWN", "Order")(f), (460, 113))
         self.assertIsNone(self.c.word("DOWN")(f), "it stands twice")
         self.assertIsNone(self.c.word("LEFT", "Order")(f))
-        self.assertEqual(self.c.beside("Order")(f), (460, 113))
-        self.assertEqual(self.c.beside("Paint")(f), (470, 164))
-        self.assertIsNone(self.c.beside("Erase")(f))
+        line = lambda x, y: row("", x, y, 400, 1, kind="fill")
+        two = frame(row("Name", 100, 100, 60), row("mine", 420, 101, 40), row("Clock", 600, 100, 60), row("INPUT", 900, 101, 40), line(90, 140), line(590, 140), line(90, 180))
+        self.assertEqual(self.c.beside("Name")(two), (440, 113), "a first row has no line of its own; the other column's text is not its value")
+        self.assertEqual(self.c.beside("Clock")(two), (920, 113))
+        self.assertIsNone(self.c.beside("Erase")(two))
+        self.assertIsNone(self.c.beside("Order")(f), "no line, so its end is not known")
 
     def test_boxes_of_a_row(self):
         box = lambda x, y, side, kind="fill": row("", x, y, side, side, kind=kind)

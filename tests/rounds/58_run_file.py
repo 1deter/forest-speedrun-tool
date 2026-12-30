@@ -11,6 +11,7 @@ FILES = "run"
 PRACTICE = ("4k", "5k", "6k")
 SITE = {}
 LARGE = (2560, 1440)
+LOGS = "Logs in the inventory"
 NOT_CLICKED = ("site.delete",)
 SEEN = "ShowSpeed"     # a value of the HUD, off in a new install, on screen as soon as it is on
 VERSION = re.compile(r"v?\d+\.\d+\.\d+\S*$", re.I)
@@ -141,20 +142,31 @@ def of(r, *starts):
     return {k: v for k, v in lib(r).declared(r).items() if k.startswith(starts) and v[0] not in ("Action", "Part") and k not in NOT_CLICKED}
 
 
-# Rows of several controls (SettingKind.Part) and who clicks them; views.replay.values draws nothing (T-0886).
-CLICKED = {"row.general.heldproblems": "round 44, step 4k", "edit.inputs.keys": "round 48's own step, played below", "views.replay.values": "draws nothing"}
+# Rows of several controls (SettingKind.Part) that no `done` names, and why.
+CLICKED = {"row.general.heldproblems": "round 44, step 4k", "edit.inputs.keys": "round 48's own step, played below", "views.replay.values": "draws nothing (T-0886)",
+           "speedrun.key": "said by hand: its words open the browser or read the clipboard"}
 ENTER, STICK, EIGHT = "1c", ("1f", "14", "17", "2e", "25"), "09"
 
 
 def parts(r, name, done, *starts):
-    """Says which rows of several controls the page has that nothing here clicks."""
+    """Says which rows of several controls the pages have that nothing here clicks; `starts`: "" for every id."""
     shown = lib(r).declared(r)
-    left = sorted(k for k, v in shown.items() if k.startswith(starts) and v[0] == "Part" and k not in done and k not in CLICKED)
+    left = sorted(k for k, v in shown.items() if k.startswith(starts) and v[0] == "Part" and k not in done and k not in CLICKED and (starts != ("",) or not k.startswith(("views.", "edit."))))
     r.read("%s: rows of several controls that no script clicks" % name, "none", left if any(k.startswith(starts) for k in shown) else None, lambda v: v == [])
 
 
 def field(r, module, path):
     return lambda: r.g.get(e2e.PLUGIN, r.g.mod(module) + "." + path)
+
+
+def general(r, scroll):
+    k = lib(r).Clicks(r, "GENERAL", scroll)
+    r.undo("call %s %s.CancelEdit" % (e2e.PLUGIN, r.g.mod("settings")))
+    k.row("Name: typing begins", field(r, "settings", "_edit"), lib(r).beside("Name"))
+    r.g.run("call %s %s.CancelEdit" % (e2e.PLUGIN, r.g.mod("settings")), "wait 0.3")
+    k.done()
+    r.by_hand("GENERAL, not clicked: OPEN of the website and GET KEY open the browser, PASTE reads the clipboard for a speedrun.com key (T-1010 has them)")
+    return ("general.runner",)
 
 
 def on_death(r, scroll):
@@ -170,6 +182,11 @@ def item_caps(r, scroll):
     """+ Item, 'stick' typed and Enter; a number typed; the cross."""
     c = lib(r)
     k, n = c.Clicks(r, "ITEM CAPS", scroll), field(r, "inventorytools", "_caps.Count")
+    k.field("Logs: its tick", "inventorytools", "_logsCfg.Value", lambda f: c.mark(f, LOGS))
+    r.set("inventorytools", "_logsCfg.Value", "true")     # the number is grey while it is off
+    was = field(r, "inventorytools", "_logCapCfg.Value")()
+    k.field("Logs: its number typed", "inventorytools", "_logCapCfg.Value", c.word(was, LOGS), keys=(EIGHT if was != "8" else "0a", ENTER))
+    k.field("ITEM CAPS: the band's tick", "inventorytools", "_capsOnCfg.Value", lambda f: c.mark(f, "ITEM CAPS"))
     r.set("inventorytools", "_capsOnCfg.Value", "true")     # its rows are grey while it is off
     before = int(n() or 0)
     try:
@@ -189,7 +206,7 @@ def item_caps(r, scroll):
             if int(n() or 0) >= last:
                 break
     k.done()
-    return ("game.itemcaps.rows",)
+    return ("game.itemcaps.rows", "row.game.logs")
 
 
 def paint(r, scroll):
@@ -200,13 +217,27 @@ def paint(r, scroll):
     for one in ("Paint", "Erase", "Undo"):
         m.typed(r, "open settings paint")
         k.row("%s: its key cap opens KEYS" % one, field(r, "settings", "_page"), c.beside(one))
+    m.typed(r, "open settings paint")
+    dots, own = field(r, "paint", "Current.Count"), int(field(r, "paint", "Current.Count")() or 0)
+    if own == 0:
+        now = "%s %s.Current." % (e2e.PLUGIN, r.g.mod("paint"))
+        r.g.run("call %sBeginStroke 0 0.1" % now, *["call %sAddPoint %d,95,-693 0,1,0" % (now, 648 - i) for i in range(3)], "call %sEndStroke" % now, "wait 0.4")
+    ask = r.g.mod("settings") + "._ask."
+    if k.row("MARKS: CLEAR asks", field(r, "settings", "_ask.Open"), c.word("CLEAR")):
+        r.g.run("call %s %s%s" % (e2e.PLUGIN, ask, "Yes" if own == 0 else "Back"), "wait 0.6")
+        if own == 0:
+            r.read("CLEAR answered yes: dots left", "0", dots(), lambda v: v == "0")
     k.done()
-    return ("paint.colour", "paint.keys")
+    return ("paint.colour", "paint.keys", "row.paint.marks")
 
 
 def run_lines(r):
     c = lib(r)
     k = c.Clicks(r, "RUN LINES")
+    k.field("LINES: the band's tick", "practicerun", "_showLines", lambda f: c.mark(f, "LINES"))
+    r.set("practicerun", "_showLines", "true")      # the page's rows are grey while it is off
+    for one in ("Best", "Last", "Best segments"):
+        k.field("MORE LINES: " + one, "practicerun", "_extraCfg.Value", lambda f, w=one: c.mark(f, w))
     k.field("Keep after fail", "practicerun", "_keepFailedCfg.Value", lambda f: c.mark(f, "Keep after fail"))
     r.set("practicerun", "_lineBySpeedCfg.Value", "false")
     k.field("Colour: BY SPEED", "practicerun", "_lineBySpeedCfg.Value", c.word("BY SPEED", "Colour"))
@@ -222,12 +253,12 @@ def run_lines(r):
             k.field("Label shows: " + one, "practicerun", "_markFieldsCfg.Value", c.word(one, "Label shows"))
     k.row("Checkpoints: OFF", marks, c.word("OFF", "Checkpoints"))
     k.done()
-    return ("views.thisrun.keepfail", "views.compared.colour", "views.compared.ahead", "views.compared.checkpoints")
+    return ("views.thisrun.keepfail", "views.compared.colour", "views.compared.ahead", "views.compared.checkpoints", "views.morelines.rows")
 
 
 def timer_rows(r):
     c = lib(r)
-    k = c.Clicks(r, "Edit HUD timer")
+    k = c.Clicks(r, "Edit HUD timer", r.g.mod("mainwindow") + ".Host.Hud.Widgets._frame.S")
     if r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".ReferenceKind") not in ("Best", "Last", "Runner"):
         r.stop("Compare to is not one the live delta works with: its tick is grey")
     k.field("Live delta", "runtimer", "_liveDeltaCfg.Value", lambda f: c.mark(f, "Live delta"))
@@ -256,7 +287,7 @@ def inputs_rows(r):
     return ("edit.inputs.colour",)
 
 
-ROWS = {"DEATHS": on_death, "GAME": item_caps, "PAINT": paint}
+ROWS = {"GENERAL": general, "DEATHS": on_death, "GAME": item_caps, "PAINT": paint}
 
 
 def settings(r, names, practice=True):
@@ -264,17 +295,16 @@ def settings(r, names, practice=True):
     m = pages(r)
     r.window(*m.BIG)
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
-    scroll = r.g.mod("settings") + "._frame.S"
+    scroll, clicked = r.g.mod("settings") + "._frame.S", ()
     for name, starts in names:
         if name == "DEATHS":
             r.set("deaths", "_choiceCfg.Value", "ReloadSave")   # its rows are grey at DEFAULT
         m.typed(r, "open settings " + name.lower())
         r.g.run("wait 1")
         lib(r).click_all(r, name, of(r, *starts), scroll)
-        done = ROWS[name](r, scroll) if practice and name in ROWS else ()
-        if done:
-            m.typed(r, "open settings " + name.lower())
-        parts(r, name, done, *starts)
+        if name in ROWS and (practice or name == "GENERAL"):
+            clicked += ROWS[name](r, scroll)
+    parts(r, "Settings", clicked, "")
 
 
 GENERAL = ("site.", "net.", "perf.", "hints.", "row.general.")     # row.general.runs, row.general.perf: what is sent
@@ -296,10 +326,9 @@ def views(r):
     v.page(r, v.LINES)
     lib(r).click_all(r, "RUN LINES", of(r, "views.lines.", "views.thisrun.", "views.compared."))
     done = run_lines(r)
-    parts(r, "RUN LINES", done, "views.lines.", "views.thisrun.", "views.compared.")
+    parts(r, "RUN LINES and REPLAY", done, "views.")
     v.page(r, v.REPLAY)
     lib(r).click_all(r, "REPLAY", of(r, "views.replay."))
-    parts(r, "REPLAY", (), "views.replay.")
 
 
 def edit_hud(r):

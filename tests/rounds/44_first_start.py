@@ -205,6 +205,10 @@ def answered(r):
     r.undo("problems restore")
     state = lambda: [int(get(r, "problems", "_held.Count") or 0), get(r, "problems", "OfferOpen"), get(r, "problems", "_offered.Value")]
 
+    r.g.run("call %s %s.ReadHeld" % (e2e.PLUGIN, r.g.mod("problems")))
+    if state()[0]:
+        return r.stop("%d reports are held already and this step deletes what is held: send or delete them first" % state()[0])
+
     def offer(text):
         """Its row on GENERAL, one report made and held: where a word of it stands."""
         r.g.run("tab close", "problems off", "set %s %s._offered.Value false" % (e2e.PLUGIN, r.g.mod("problems")))

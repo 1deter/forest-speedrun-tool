@@ -236,7 +236,7 @@ def edit_rows(r):
         k.row("Clock: EVENT", of("_selected.Start.Kind"), c.word("EVENT"))
         k.row("Clock shuts", of("_edOpen"), row("Clock"))
     if k.row("a checkpoint opens", of("_edOpen"), row(SPLITS[0])):
-        k.row("Hidden in runs", of("_selected.CheckpointHidden[0]"), row("Hidden in runs"))
+        k.row("Hidden in runs", of("_selected.CheckpointHidden.Count"), row("Hidden in runs"))     # its list is empty until one is hidden
         k.row("Order: DOWN", of("_selected.CheckpointNames[0]"), c.word("DOWN", "Order"))
         k.row("the other one opens in its place", of("_edOpen"), row(SPLITS[1]))     # an open one's name stands twice
     k.row("a checkpoint's cross", of("_selected.Checkpoints.Count"), c.beside(SPLITS[0]))

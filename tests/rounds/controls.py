@@ -116,11 +116,20 @@ def word(text, label=None):
     return at
 
 
+def end_of(frame, row):
+    """Where the row that a point is in ends: the nearest hairline over or under it (a first row has none of its own), as wide
+    as every row of its column. A page may have two."""
+    lines = [f.ink for f in frame.rows if f.kind == "fill" and f.ink[3] <= 2 and f.ink[2] > 100 and f.ink[0] <= row[0] <= f.ink[0] + f.ink[2] and abs(row[1] - f.ink[1]) < 60]
+    own = min(lines, key=lambda i: abs(row[1] - i[1])) if lines else None
+    return own[0] + own[2] + 4 if own else 0
+
+
 def beside(label):
-    """The rightmost text of the label's row: a typed value, a key cap, a list's pick."""
+    """The rightmost text of the label's own row: a typed value, a key cap, a cross."""
     def at(frame):
         row = mark(frame, label)
-        found = [t[0].ink for t in frame.texts() if row and t[0].ink[0] > row[0] and abs(t[0].ink[1] + t[0].ink[3] / 2 - row[1]) < 8]
+        end = end_of(frame, row) if row else 0
+        found = [t[0].ink for t in frame.texts() if row and row[0] < t[0].ink[0] and t[0].ink[0] + t[0].ink[2] <= end and abs(t[0].ink[1] + t[0].ink[3] / 2 - row[1]) < 8]
         last = max(found, key=lambda i: i[0] + i[2]) if found else None
         return (last[0] + last[2] / 2, last[1] + last[3] / 2) if last else None
     return at

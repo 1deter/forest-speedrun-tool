@@ -16,7 +16,7 @@ The tester who saw a thing writes its evidence and closes it (`tasks.py evidence
 
 ## Before session 2: what round 58 left
 
-1. `58 --only 1`, `58 --alone`, `44 --alone --only 4k`, `16 --alone --only 2k`, `4 --only 4 4p`: T-0748 T-0759 T-0781 T-0955 T-0957. The script now clicks the rows of several controls too (On death's list, item caps, PAINT's colour and keys, RUN LINES, Edit HUD's timer and inputs), 44's `4k` the held reports' row, 16's `2k` a spot's EDIT page. None of these clicks was played before: a row "not found on the page" is the script's fault until a look says otherwise. Each task's part:
+1. `58 --only 1`, `58 --alone`, `44 --alone --only 4k`, `16 --alone --only 2k`, `4 --only 4 4p`: T-0748 T-0759 T-0781 T-0955 T-0957. The script now clicks the rows of several controls too (On death's list, logs and item caps, PAINT's colour, keys and CLEAR, RUN LINES with MORE LINES, Edit HUD's timer and inputs; not OPEN, GET KEY and PASTE of GENERAL: they open the browser or read the clipboard), 44's `4k` the held reports' row, 16's `2k` a spot's EDIT page. None of these clicks was played before: a row "not found on the page" is the script's fault until a look says otherwise. Each task's part:
    - T-0748: `58 --only 1` and `--alone` (1k, 4k), 44's `4k`.
    - T-0759: `58 --only 1` and `--alone` (1k, 4k), `4 --only 4 4p` (a death with each answer).
    - T-0781: `58 --alone` (4k). T-0955: 4k and 5k of it, 44's `4k`.
