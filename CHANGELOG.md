@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.533 - 2026-12-30
+
+- Fixed: Practice: loading a state no longer removes berries, plants or mushrooms nobody took. After a Quick load of an older state they could be gone until the next Full load.
+- Fixed: Practice: a mushroom or stick you took no longer stands there twice after a restart or in a replay. Known: a mushroom you took before saving a state can still be back after the first Quick load of that state.
+- Fixed: Replays: in a paused replay the glint on pickups stands still and nothing is heard, also just after WATCH or a jump on the bar. A burning torch or a bomb's fuse goes on after the pause instead of starting over. Known: a very short sound can slip through after a long free camera flight.
+- Changed: Runs: a category's rules in the game are the same lines the website shows.
+
 ## v0.24.532 - 2026-12-30
 
 - Fixed: Replays: when a berry was taken, the replay hides that berry and leaves the others on the bush. New runs only. Known: a plant that stands twice in your own world (after a teleport away from it) can leave one standing in the replay, and a berry can be missing from its bush after a replay there. A Full load puts both right.
