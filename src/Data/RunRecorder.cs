@@ -263,6 +263,9 @@ namespace ForestOverlay.Data
         /// The game's cards over the inventory (T-1281; see UiTrack). Null as Bag.
         public UiTrack Ui;
 
+        /// What the overlay drew over the game's options pages (T-2256; see DrawTrack). Null as Bag.
+        public DrawTrack Drawn;
+
         /// The game's icons over buildings and blueprints that the runner saw (T-1551; see SignSet).
         /// Null for runs from before; empty for one that saw none.
         public SignSet Signs;
@@ -629,6 +632,14 @@ namespace ForestOverlay.Data
             if (State != RunState.Running || Current == null) return null;
             if (Current.Ui == null) Current.Ui = new UiTrack();
             return Current.Ui;
+        }
+
+        /// What the overlay drew over the running run's options pages, made at the first use; null when no run is going.
+        public DrawTrack Drawn()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Drawn == null) Current.Drawn = new DrawTrack();
+            return Current.Drawn;
         }
 
         /// The running run's menus, made at the first use; null when no run is going.

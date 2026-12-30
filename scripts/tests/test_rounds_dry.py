@@ -299,7 +299,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 96, 97, 98]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -310,7 +310,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54, 96, 97, 98]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
@@ -388,6 +388,53 @@ class Dry(unittest.TestCase):
             self.assertEqual(m.under(frame(), frame(line("fill", 480, 240, 300, bottom - 240, (7.9, 7.9, 7.9))), "1920X1080"), want)
         self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
         self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
+
+    def test_trees_with_no_model(self):
+        """Round 96: a tree that stands unseen is told, a felled one, a far one or one the game keeps empty is not."""
+        m = P.find_round(96)
+        shown, unseen = ["True", "False", "1", "#-98314 'MappleBig_Mid(Clone)003'"], ["True", "False", "1", "null"]
+        self.assertEqual(m.bare({"a": shown, "b": unseen, "c": ["False", "False", "-1", "null"], "d": ["True", "False", "3", "null"], "e": ["True", "True", "1", "null"]}), ["b"])
+        self.assertEqual(m.bare({"a": ["True", "False", "0", "null (destroyed)"]}), ["a"])
+        self.assertIsNone(m.bare({}))
+        self.assertIsNone(m.bare({"a": ["True", None, "1", "null"]}))
+        self.assertEqual(m.bare({"a": shown, "b": [None] * 4}, ["a"]), [])   # another tree with no LOD_Trees is passed over
+        self.assertIsNone(m.bare({"a": shown}, ["a", "b"]))   # a felled one that was not read
+        self.assertEqual(m.bare({"a": ["True", "False", "-1", "null"], "b": ["True", "False", "-1", "null"]}, ["a"]), ["a"])
+
+    def test_trees_with_no_model_as_the_bridge_says_them(self):
+        """Round 96 reads `path = value  (Type)`: 60 trees in several calls, one of them unseen, whether it was felled or not."""
+        m, told = P.find_round(96), []
+        near = ["Felled_1"] + ["Other_%d" % i for i in range(2, 61)]
+
+        class Block:
+            error = None
+
+            def __init__(self, *lines):
+                self.lines = list(lines)
+
+        class Bridge:
+            unseen = None
+
+            def run(self, *commands, errors_ok=False):
+                if commands[0].startswith("type "):
+                    return [Block(*["  #-%d  Nature_Spawned/%s  (1, 2, 3)  40.0 m" % (i, n) for i, n in enumerate(near)])]
+                out = []
+                for c in commands:
+                    n, f = near[int(c.split()[1][2:])], c.split(".")[-1]
+                    out.append(Block("LOD_Trees.%s = %s" % (f, {"enabled": "True  (Boolean)", "DontSpawn": "False  (Boolean)", "currentLOD": "1  (Int32)"}.get(
+                        f, "null" if n == self.unseen else "#-9 'X_Mid(Clone)001'  (Transform)"))))
+                return out
+
+        class Round:
+            g = Bridge()
+
+            def read(self, what, limit, value, holds):
+                told.append(value)
+
+        r = Round()
+        for r.g.unseen in (None, "Felled_1", "Other_2", "Other_60"):
+            m.views(r, "now", {"Felled_1"})
+        self.assertEqual(told, [[], ["Felled_1"], ["Other_2"], ["Other_60"]])
 
     def test_dead_birds_once(self):
         """Round 97: a bird the things' recorder kept as well is no pass, nor is a stick it did not take."""

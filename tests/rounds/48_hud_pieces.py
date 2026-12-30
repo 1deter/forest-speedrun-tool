@@ -44,6 +44,7 @@ def waiting(r):
     h, m = lib(r), pages(r)
     r.window(*m.BIG)
     r.undo("call " + h.path(r, h.HUD + ".StopEditing"), "tab close")
+    on(r, "inputs")   # off, it asks the game for no names and shows no keys
     r.set("inputs", "_namesCfg.Value", "true")
     h.to(r, "inputs")
     said = [t for t in m.texts_of([m.take(r, "names-title")]) if t.startswith("NAMES SHOW")]

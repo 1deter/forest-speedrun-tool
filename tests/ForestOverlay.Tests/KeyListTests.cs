@@ -90,8 +90,8 @@ namespace ForestOverlay.Tests
             "SceneSet.Meshes", "SceneSet.Looks", "SoundSet.Names", "SoundSet._first", "SoundSet._runs", "UiTrack.StateLines", "UiTrack.Told", "UiTrack.Kinds",
             "Attempt.Marks",   // capped (RunMarkLog.Cap)
             "BodyTrack.Fires", "BodyTrack.FireMarks",   // capped: 8 flames a body, two marks each (BodyTrack.MaxFires)
-            // Scratch, used again: a body's moved bones, a path's readings since its last key.
-            "BodySet._movedBones", "MovePath._open",
+            // Scratch, used again: a body's moved bones, a path's readings since its last key, the marks drawn last.
+            "BodySet._movedBones", "MovePath._open", "DrawTrack._last",
             // Made for the playback, or at the finish.
             "AnimTrack._byFloat", "AnimTrack._byLayer", "MenuTrack._hand", "PerfSummary.AreaPhases", "PerfSummary.Areas", "PerfSummary.Bursts",
             "PerfSummary.Hitches", "PerfSummary.Loads", "PerfSummary.Settings", "PerfSummary.SplitPhases", "PerfSummary.Splits",

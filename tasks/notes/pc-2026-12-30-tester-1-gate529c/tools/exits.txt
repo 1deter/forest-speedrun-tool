@@ -1,0 +1,24 @@
+import re,e2e
+m=mod.side(r).runner(r); LONG="e2e-gate-long"
+def dl(w):
+    h=[q.split()[0] for q in " | ".join(g.run("find HealthBars")[0].lines).split(" | ") if "HealthBars (1)" in q][0]
+    show(w, g.run("get %s Transform.localPosition"%h)[0].lines[0][-40:])
+globals()["dl"]=dl
+def up(): mod.cam(r,"call TouchBar","wait 0.4")
+exec(open(L.S+"/walk.txt").read())
+mark=r.mark(); g.run("tab close","wait 0.3"); dl("before")
+# restart of the spot in the replay
+x.watch(r,LONG); g.run("wait 0.8"); up(); dl("up"); L.pic("x1-up")
+g.run("restart "+LONG,timeout=300); g.run("wait 3"); show("cam",g.run("get %s._camOn"%m)[0].lines); dl("after restart"); L.pic("x2-restart")
+# WATCH again in the replay
+x.watch(r,LONG); g.run("wait 0.8"); up(); dl("up"); 
+x.ask(r,LONG); g.run("wait 3"); show("cam",g.run("get %s._camOn"%m,"get %s._clock.T"%m)[0].lines); L.pic("x3-again"); up(); dl("again, up"); mod.out_of(r); g.run("wait 1"); dl("out"); L.pic("x4-out")
+# T-2660 6: WATCH while a timed run goes
+g.run("restart "+LONG,"wait 1","axis Vertical 1 0.6","wait 1.5",timeout=300); L.pic("y1-running")
+x.ask(r,LONG); r.until("replay",lambda:x.on(r),60); g.run("wait 1.0"); L.pic("y2-replay"); g.run("wait 1.5"); L.pic("y3-replay")
+mod.out_of(r); g.run("wait 1"); L.pic("y4-after"); g.run("wait 2"); L.pic("y5-after")
+# title and load again
+x.watch(r,LONG); g.run("wait 0.6"); up(); dl("up, before the title")
+t=r.context(); e2e.to_title(t); L.pic("x5-title"); e2e.load_slot(t,1); x.calm(r); g.run("wait 2","tab close"); dl("after title and load"); L.pic("x6-loaded")
+x.watch(r,LONG); g.run("wait 0.8"); up(); dl("next replay up"); L.pic("x7-next"); mod.out_of(r); g.run("wait 1"); dl("next replay out")
+show("\n".join(q[:260] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay dial",q)))

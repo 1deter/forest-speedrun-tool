@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-361 prefixes from 1969 log calls.
+365 prefixes from 1986 log calls.
 
 ## `ActionRecorder`
 
@@ -2067,6 +2067,17 @@ Written by PlayerTeleport.cs; warning.
 
 - warning `PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.`
 
+## `Point lists`
+
+Meaning: buildings' lists (their corner points) that a load left too long and that were cut back, so a saved state doesn't grow with each load (T-2648). Once at the start: which kinds are looked after.
+Written by PointLists.cs; info / warning.
+
+- info `Point lists: <Pairs.Count> kind(s) of building looked after, by <..>.`
+- warning `Point lists: <failed> list(s) could not be cut <when>: <error>`
+- info `Point lists: <lists> list(s) cut <when>, <gone> extra entries gone (<sb><..>), <..> ms.`
+- warning `Point lists: off, saved states can grow with each Quick load, <..>: <e.Message>`
+- warning `Point lists: the game's members were not found; saved states can grow with each Quick load.`
+
 ## `Practice`
 
 Meaning: Practice spots: imported, renamed for a duplicate id, a file not importable, or edits autosaved to the spot file (T-0217; the names are the entries written).
@@ -2370,7 +2381,9 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
 Written by BookStage.cs, HandBookCopy.cs, PracticeRunModule.Props.cs; info / warning.
 
-- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
+- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded, <..>.`
+- warning `Replay book: its tabs do not move, the run's book has <m.Objects> object(s) and this one <all.Length>.`
+- warning `Replay book: material(s) not found, those parts keep their own: <missing>.`
 - warning `Replay book: not shown, <left> component(s) could not be removed.`
 - warning `Replay book: not shown, <why>.`
 - warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
@@ -2417,8 +2430,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: <note>, the runner back at the door, <..>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
-- info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: off - <why>, at <..> s; view put right before drawing by <..> m at most.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>; the runner's body was <..> m from the runner.`
 - info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`
@@ -2510,14 +2523,18 @@ Written by BagStage.cs, PromptWatch.cs, UiStage.cs, UiWatch.cs, PracticeRunModul
 
 ## `Replay dial`
 
-Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen, which the replay bar ends before (T-1609), or why that was not measured.
-Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen or why that was not measured; whether it moves up while the replay bar shows (T-2652), in which object, or why it stays and the bar ends before it (T-1609).
+Written by DialReader.cs, DialShow.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
 - info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
+- info `Replay dial: moves up while the replay bar shows, in '<common.name>'.`
 - warning `Replay dial: not found, left as they are:<missing>.`
 - info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
-- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
+- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height>.`
+- info `Replay dial: stays in its place (<why>) - the replay bar ends before it.`
+- info `Replay dial: stays in its place (the game places it every frame) - the replay bar ends before it.`
+- warning `Replay dial: not moved, <..>: <e.Message>`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
 ## `Replay far views`
@@ -2612,6 +2629,13 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 - warning `Replay menus: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay menus: the book in the hand is not recorded, <..> was not found.`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
+
+## `Replay options rows`
+
+Meaning: The run just finished held the overlay's own rows of the game's options pages: how many marks (texts, boxes, icons) and how many changes of what is shown, for its replay (T-2256). None when no options page was open.
+Written by RunTimerModule.Actors.cs; info.
+
+- info `Replay options rows: the run recorded <done.Drawn.Marks.Count> mark(s) of ours in <done.Drawn.Frames.Count> change(s).`
 
 ## `Replay parts`
 
@@ -3263,6 +3287,13 @@ Written by SavestateModule.cs; info.
 
 - info `Savestate captured in memory, <name>: <r.Message>, snapshots <opts.PreMs> ms, <..>, held <..>.`
 
+## `Savestate growth`
+
+Meaning: a saved state is over 1.5 times the last one and 300 KB of text bigger (T-2648). Normal right after loading a much bigger save; again and again in one world it is a fault.
+Written by SavestateBridge.cs; warning.
+
+- warning `Savestate growth: this state is <..>, the last one was <..>. Right after a load of another save or spot that can be so; without one, something in the save is growing.`
+
 ## `Savestate restore`
 
 Meaning: An in-place or load restore's steps: what it removed, put back or found different from the capture.
@@ -3772,6 +3803,16 @@ Written by TrajectoryView.cs, DebugViewModule.cs; info.
 - info `Trajectory preview: <..>.`
 - info `Trajectory preview: off.`
 - info `Trajectory preview: on.`
+
+## `TreeViews`
+
+Meaning: after a load, trees that stood with no model and were asked for one again, and destroyed models taken out of the pool they come from (T-2647). Trees mended during the load itself are told in its `trees:` part.
+Written by TreeViews.cs; info / warning.
+
+- info `TreeViews: <dead> destroyed model(s) taken out of the trees' pool, <bare> tree(s) stood with no model, <mended> have one now (<..> ms).`
+- warning `TreeViews: LOD_Base's members not found; a tree that comes back with no model stays unseen.`
+- warning `TreeViews: looking for trees with no model failed, <..>: <e.Message>`
+- warning `TreeViews: the trees' pool was not found; destroyed models stay in it.`
 
 ## `Type explorer scanned`
 

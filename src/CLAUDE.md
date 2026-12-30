@@ -78,6 +78,8 @@ needs another's state set first is registered after it.
   `RegisteringAlso` when two offer it); anything but its key that runs a
   bind's action asks `HotkeyMap.Shown` first. Code only borrowed from another
   feature works with that one off (a replay flies without Views).
+- **A change to what a replay shows updates its part of the showcase**
+  (`tests/rounds/showcase.py`; docs/bridge.md *The rounds of the test plan*).
 - **Lay panels out vertically**, not packed across a row at fixed offsets —
   that clips on narrow widths.
 - **If it can fail invisibly, show why on screen.** A dead toggle, an empty

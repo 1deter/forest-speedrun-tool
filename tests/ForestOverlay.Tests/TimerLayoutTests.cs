@@ -236,6 +236,16 @@ namespace ForestOverlay.Tests
             Assert.Equal(SplitColours.Lighter(SplitColours.DefaultBehind), p[(int)SplitColour.BehindGaining]);
         }
     
+        [Theory]
+        [InlineData(true, false, false, true)]    // aborted: the clock stands, grey
+        [InlineData(true, true, false, false)]    // the next run goes
+        [InlineData(true, false, true, false)]    // WATCH aborted the run: the clock is the watched run's
+        [InlineData(false, false, false, false)]
+        public void ClockIsStoppedOnlyForAnAbortedRunOnScreen(bool aborted, bool running, bool watching, bool stopped)
+        {
+            Assert.Equal(stopped, TimerLayout.ClockStopped(aborted, running, watching));
+        }
+
         [Fact]
         public void TheComparisonIsNamedUnderTheCategory()
         {
