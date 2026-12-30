@@ -25,7 +25,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
 /* --- the frame ----------------------------------------------------------- */
 
 .page { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-.wide .page { max-width: 1560px; }   /* body.wide: a page with a map or videos */
+.wide .page, header.top .page { max-width: 1560px; }   /* body.wide: a page with a map or videos; the top bar is that wide on every page */
 
 header.top { padding: 20px 0 16px; border-bottom: 1px solid var(--rule); }
 .line { display: flex; align-items: baseline; gap: 40px; }
