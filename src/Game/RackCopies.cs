@@ -58,7 +58,7 @@ namespace ForestOverlay.Game
         private static readonly List<Component> Refill = new List<Component>();
         private static bool _through;
         private static float _from;
-        private static int _refillAt, _gone;
+        private static int _refillAt, _gone, _stuck;
 
         public static void Install(ManualLogSource log)
         {
@@ -98,7 +98,7 @@ namespace ForestOverlay.Game
             Throwers.Clear();
             Refill.Clear();
             _through = false;
-            _gone = 0;
+            _gone = _stuck = 0;
         }
 
         /// Right before a load in place.
@@ -111,8 +111,8 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < all.Length; i++)
                 {
                     Component c = all[i] as Component;
-                    // Empty now: the load puts on the one it has, and none is left over.
-                    if (c == null || c.transform.childCount == 0) continue;
+                    // Empty ones too: a load just before may still hang its copy there.
+                    if (c == null) continue;
                     Slot s = new Slot();
                     s.On = c;
                     s.Old = _slotGo.GetValue(c) as GameObject;
@@ -141,7 +141,11 @@ namespace ForestOverlay.Game
                     Throwers.Add(t);
                 }
             }
-            catch (Exception e) { Fail("noting what lies on the racks", e); }
+            catch (Exception e)
+            {
+                Fail("noting what lies on the racks", e);
+                Forget();
+            }
         }
 
         /// The load is through: the game's own calls at it have run, but a weapon rack's hangs its copy some frames later.
@@ -149,12 +153,13 @@ namespace ForestOverlay.Game
         {
             _through = true;
             _from = Time.realtimeSinceStartup;
-            try
-            {
-                for (int i = 0; i < Throwers.Count; i++) if (Throwers[i].On != null) Clear(Throwers[i]);
-                for (int i = 0; i < Multis.Count; i++) if (Multis[i].On != null) Empty(Multis[i]);
-            }
-            catch (Exception e) { Fail("clearing the racks", e); }
+            // One that fails must not keep the others from their things.
+            for (int i = 0; i < Throwers.Count; i++)
+                try { if (Throwers[i].On != null) Clear(Throwers[i]); }
+                catch (Exception e) { Fail("clearing a rock thrower", e); }
+            for (int i = 0; i < Multis.Count; i++)
+                try { if (Multis[i].On != null) Empty(Multis[i]); }
+                catch (Exception e) { Fail("emptying a rack", e); }
             Throwers.Clear();
             Multis.Clear();
             _refillAt = Time.frameCount;
@@ -164,20 +169,24 @@ namespace ForestOverlay.Game
         public static void Tick()
         {
             if (!_through) return;
-            try
+            if (Refill.Count > 0 && Time.frameCount > _refillAt)
             {
-                if (Refill.Count > 0 && Time.frameCount > _refillAt)
-                {
-                    for (int i = 0; i < Refill.Count; i++) if (Refill[i] != null) _update.Invoke(Refill[i], null);
-                    Refill.Clear();
-                }
-                float seconds = Time.realtimeSinceStartup - _from;
-                for (int i = Slots.Count - 1; i >= 0; i--)
-                    if (Slots[i].On == null || Done(Slots[i], seconds)) Slots.RemoveAt(i);
+                for (int i = 0; i < Refill.Count; i++)
+                    try { if (Refill[i] != null) _update.Invoke(Refill[i], null); }
+                    catch (Exception e) { Fail("filling a rack", e); }
+                Refill.Clear();
             }
-            catch (Exception e) { Fail("clearing the racks", e); return; }
+            float seconds = Time.realtimeSinceStartup - _from;
+            for (int i = Slots.Count - 1; i >= 0; i--)
+            {
+                bool done = true;
+                try { done = Slots[i].On == null || Done(Slots[i], seconds); }
+                catch (Exception e) { Fail("clearing a weapon rack", e); }
+                if (done) Slots.RemoveAt(i);
+            }
             if (Slots.Count > 0 || Refill.Count > 0) return;
             if (_gone > 0) _log.LogInfo("Rack copies: " + _gone + " thing(s) the state doesn't hold, or holds once, taken off racks after the load.");
+            if (_stuck > 0) _log.LogWarning("Rack copies: " + _stuck + " place(s) on weapon racks not hung anew within " + RackStep.MostSeconds.ToString("0") + " s of the load; left as they are.");
             Forget();
         }
 
@@ -190,7 +199,7 @@ namespace ForestOverlay.Game
             if (what == RackStep.Do.Wait) return false;
             if (what == RackStep.Do.LeaveIt)
             {
-                _log.LogWarning("Rack copies: a weapon rack was not hung anew within " + RackStep.MostSeconds.ToString("0") + " s of the load; left as it is.");
+                _stuck++;
                 return true;
             }
             Transform t = s.On.transform, keep = what == RackStep.Do.KeepNew ? now.transform : null, own = _slotBase.GetValue(s.On) as Transform;
@@ -241,7 +250,16 @@ namespace ForestOverlay.Game
             }
             // Not in the save and only ever counted up at a load. Rocks lie from the first place on.
             int[] items = _throwItems.GetValue(t.On) as int[];
-            if (items != null) _throwNext.SetValue(t.On, RackStep.Leading(items));
+            if (items == null) return;
+            int filled = RackStep.Leading(items);
+            _throwNext.SetValue(t.On, filled);
+            // A place a rock was taken from is off. By the IL the game's own load switches it on with the copy; so in any case.
+            Array places = _throwSlots.GetValue(t.On) as Array;
+            for (int i = 0; places != null && i < places.Length && i < filled; i++)
+            {
+                Transform place = At(places, i);
+                if (place != null && !place.gameObject.activeSelf) place.gameObject.SetActive(true);
+            }
         }
 
         private static void Empty(Multi m)
@@ -251,10 +269,10 @@ namespace ForestOverlay.Game
             if (other.Count == 0) return;
             int[] held = (int[])ids.Clone();
             for (int i = 0; i < other.Count; i++) ids[other[i]] = 0;
+            Refill.Add(m.On);   // the old model goes at the frame's end, and with one there the game makes none
             try { _update.Invoke(m.On, null); }
             finally { held.CopyTo(ids, 0); }
             _gone += other.Count;
-            Refill.Add(m.On);   // the old model goes at the frame's end, and with one there the game makes none
         }
 
         private static void Drop(GameObject g)
@@ -267,7 +285,6 @@ namespace ForestOverlay.Game
         {
             if (e is TargetInvocationException && e.InnerException != null) e = e.InnerException;
             _log.LogWarning("Rack copies: " + doing + " failed, " + e.GetType().Name + ": " + e.Message);
-            Forget();
         }
     }
 }

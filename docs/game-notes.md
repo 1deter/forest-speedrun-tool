@@ -3948,7 +3948,10 @@ thing keeps its old look. `MultiThrowerItemHolder` puts a copy under each
 `_renderSlots` entry up to the first empty `_items`, counts `_nextItemIndex` up
 from where it was (it is not in the save), and puts one into each loaded basket (`rockAmmo` of its
 `_anim`); it takes nothing away either; an empty place has no
-children, one never used is switched on, one a rock was taken from is off. `Garden`, `DryingRack` and
+children, one never used is switched on, one a rock was taken from is off until a copy is
+put there. It runs at once, inside the load (IL). `_upsideDownBaseOffset` of a
+`WeaponRackSlot` is the slot's own transform on the plain rack; an upside-down one
+was not read. `Garden`, `DryingRack` and
 `CookStew` make nothing at a load; `GardenDirtPile` queues its `Growth` once more.
 
 **A lake that is not drawn after a jump** (IL and live, tester-2, 2026-12-30,

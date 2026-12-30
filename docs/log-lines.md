@@ -2295,8 +2295,8 @@ Meaning: copies of weapons, food or rocks that a load in place left over on rack
 Written by RackCopies.cs; info / warning.
 
 - info `Rack copies: <_gone> thing(s) the state doesn't hold, or holds once, taken off racks after the load.`
+- warning `Rack copies: <_stuck> place(s) on weapon racks not hung anew within <..> s of the load; left as they are.`
 - warning `Rack copies: <doing> failed, <..>: <e.Message>`
-- warning `Rack copies: a weapon rack was not hung anew within <..> s of the load; left as it is.`
 - warning `Rack copies: not found:<missing>; things on those racks may be there twice after a Quick load.`
 
 ## `Recording`
