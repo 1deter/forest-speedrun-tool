@@ -64,6 +64,10 @@ namespace ForestOverlay.Game
             log.LogInfo("Replay pause menu: ready, " + _blurs.Count + " blur(s).");
         }
 
+        /// The overlay's own rows are drawn over the menu's picture this frame (T-2256): the hand is then drawn by Over, after them.
+        public bool RowsOver { set { _hand.Above = value; } }
+        public void Over() { _hand.Over(); }
+
         /// The runner's menu is up at t.
         public bool At(float t) { return _menus != null && _menus.ValueAt(MenuTrack.View, t) == "Pause"; }
 

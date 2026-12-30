@@ -682,7 +682,6 @@ namespace ForestOverlay.Modules
             // One of the two: a bundle's text, or a run in parts, of which only the small ones are looked at.
             string text = null;
             RunParts parts = null;
-            At("read");
             try
             {
                 if (!IsPacked(path)) text = File.ReadAllText(path);
@@ -696,10 +695,8 @@ namespace ForestOverlay.Modules
                 IEnumerator steps = InSteps(head);
                 while (steps.MoveNext()) yield return null;
                 if (head.Error != null) { Refuse(path, head.Error); _busy = false; yield break; }
-                At("the header");
                 parts.HeadIs(head.Result);
             }
-            At("before the send");
             // Queued with its summary, then the runner turned the switch off: it does not go.
             if (!PerfWithRuns) StripPerf(ref text, parts);
             // Not told yet: the notice first (the runner can switch off before it goes), the send at the next pump.
@@ -760,10 +757,8 @@ namespace ForestOverlay.Modules
                     while (steps.MoveNext()) yield return null;
                 }
                 if (parts != null && work != null) parts.PackedHead = work.Result;
-                At("joined");
                 small = parts != null ? parts.Packed() : work.Result;
             }
-            At("the send");
             bool packed = small != null;
             if (packed)
             {
@@ -787,7 +782,6 @@ namespace ForestOverlay.Modules
                 }
             }
 
-            At("the answer");
             switch (SiteProtocol.Classify(code))
             {
                 case UploadOutcome.Done:

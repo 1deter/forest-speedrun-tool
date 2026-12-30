@@ -1,21 +1,24 @@
 # The next tester-2 sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-28: 281 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-30: 277 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
 
 | Session | What | Closes by the script | More with its mouse or hand lines |
 |---|---|---|---|
-| Being played (28 December) | The suite's rest, two sentences at the title, round 22 last | 4 | T-1443 |
+| 0 | The game's commands by their pictures; round 7's finish on v0.24.528 or later | 1 (T-1234) | T-1443 |
 | 1 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
-| 2 | Round 7's finish again, when the timer thread asks for it | 1 | - |
 | 3 | By hand and by ear: replays | - | 20, and 3 by ear (T-1196 T-1296 T-2292) |
 
-## Being played by tester-2 on 28 December
+## Session 0: what is left of the last list
 
-`52 --only 1 1p 5` (T-0471 T-1416); `47 --only i`, `47 --alone --only 3p`, `48 --only t` (T-1404 T-1401); last `22 --alone` (T-1443). What its notes leave open comes before session 1.
+Played on 28 and 30 December and closed: T-0471 T-1416 T-1404 T-1401 (rounds-tester-2-2026-12-30.md). Left of it, on a Dev build with this commit, both alone on the PC:
+
+1. `7 --alone --only 1 2`, about 9 minutes, in a fresh start of the game: T-1234, below.
+2. `22 --alone --only 9 9p`, about 35 minutes by guess, in a save that may be lost: T-1443. Before it a copy of the game's registry key to a file, as last time (never import it).
+   - `9` plays every offered command once, reads after each (but the few that hurt him, played last) whether the ground is still drawn, and takes a picture after every eight. It names the command that takes the ground away. On 30 December denis's screenshot of a test game had no ground; which command did it is not proved.
+   - `9p`, new: one command of each kind on open ground by day, a picture before, after 2 s, late (12 s, rain 45 s) and after it was taken back; a few by their number; `killlocalplayer` and `killmefast` last, the save loaded again between them. Judge each row of four pictures: does the command do what its name says? Not played yet, so what a picture should show is a guess from the name.
+   - All right leaves the rest of each kind, judged by its answer alone, and those with nothing to see (coop, profiler, logs). Whether that is enough to close T-1443 is the coordinator's call.
 
 Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
-
-T-1404 and T-1401 stay open for one sentence each. At the title the game's item list and key names were there in every start so far, so it never showed. By the code it can still come: with the page opened before the game has made its lists. Rounds 47 and 48 now take the list and the names away at the title for that line and give them back. `47 --only i`, `48 --only t`, a few minutes, on a Dev build with T-2201's change to the bridge (`@` for a plain object): all right closes both (T-1404's CANCEL in a game is in `47 --alone --only 3p`).
 
 ## Session 1: replays never played by script
 
@@ -25,11 +28,9 @@ Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictur
 2. `27`. T-0979 T-0982 T-1221. With its hand line (the bridge spot, the lighter): T-1080 T-1184.
 3. `29`. T-1192 T-1366.
 
-## Session 2: round 7's finish
+## T-1234, round 7's finish
 
-`7 --alone --only 1 2`, about 9 minutes, on a build with what the timer thread changed; not before it says so. T-1234: the longest frame after the finish under 50 ms. Since T-2670 step 2 stands by itself: under 50 ms without a memory clean-up, the send's own longest step 10 ms at the most. It was 46, 55, 45, 44 and 60 ms in five plays; the overlay's own steps add up to 13 ms by the log, and what the rest is, is not known. The limit stays.
-
-New in step 2, not played yet: the script freezes the run three times for 200 ms (`System.Threading.Thread.Sleep`) and asks for at least those three among the run's frames, and for a row on the site for each frame of 100 ms and more. Asking for one long frame proved too little: a clean-up of the memory (0.1 s, one in one to three minutes) can bring that by chance, and the pictures' freezes are not sure either (three of six reached 100 ms). No clean-up or picture seen in this round so far lasted 200 ms (the longest 138).
+The longest frame after the finish under 50 ms. On a build with T-2670 step 2 stands by itself: under 50 ms without a memory clean-up, the send's own longest step 10 ms at the most (before it: the send at most 15 ms more than step 1). It was 46, 55, 45, 44, 60 ms, and 53 with the tracker on, before T-2650 (v0.24.528). With it, played once: 23 ms, and 39 with the send against 38 (pc-2026-12-30-tester-1-gate528). One more play; no limit changes. Right in both closes it; over again goes to the timer thread.
 
 Of round 7's tasks these are left besides:
 

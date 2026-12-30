@@ -149,6 +149,7 @@ namespace ForestOverlay.Core
         public static void Label(Rect r, string text, GUIStyle s)
         {
             if (BlockFrame.Note(r)) return;
+            if (DrawTape.On) DrawTape.Label(r, text, s);
             if (K == 1f) { GUI.Label(r, text, s); return; }
             int d = _depth;
             Push(s);
@@ -159,6 +160,7 @@ namespace ForestOverlay.Core
         public static void Label(Rect r, GUIContent c, GUIStyle s)
         {
             if (BlockFrame.Note(r)) return;
+            if (DrawTape.On) DrawTape.Label(r, c.text, s);
             if (K == 1f) { GUI.Label(r, c, s); return; }
             int d = _depth;
             Push(s);
@@ -289,6 +291,7 @@ namespace ForestOverlay.Core
 
         public static void DrawTexture(Rect r, Texture t)
         {
+            if (DrawTape.On) DrawTape.Fill(r, t);
             if (K == 1f && HairlineDrawn(r, t)) return;
             GUI.DrawTexture(Px(r), t);
         }

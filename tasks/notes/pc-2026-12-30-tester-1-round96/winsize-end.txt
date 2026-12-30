@@ -1,0 +1,4 @@
+2026-12-30 03:57:24
+Screenmanager Resolution Width_h182942802 = 2560
+Screenmanager Resolution Height_h2627697771 = 1664
+Screenmanager Is Fullscreen mode_h3981298716 = 0

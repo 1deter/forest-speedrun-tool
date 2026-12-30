@@ -4687,7 +4687,11 @@ he has played with it:
   long line. "On hover" cannot be a mouse move: the mouse looks or turns the
   view, and is never unlocked in play.
 - **Nothing is left on screen while they are away** (no thin progress line:
-  the timer has the time, check 23b). How to bring them back is the key row
+  the timer has the time, check 23b). It did not until T-2660: a replay's timer
+  was drawn without its clock, which the bar was to carry (ui-pass.md, third
+  round, 2026-12-16), and the author saw a timer that "doesn't seem to be working"
+  (2026-12-30). The clock is back under the splits, the watched run's time in
+  the live timer's look, bar up or away, so the panel never changes height. How to bring them back is the key row
   seen at the start and the tick's hint.
 - **Views > REPLAY > Auto-hide bar**, a tick, on by default; off keeps them
   up, as before. `[Runs] ReplayBarAutoHide`.
@@ -4700,13 +4704,18 @@ he has played with it:
 - **Telling the runner's from the watcher's** (the inventory decision of
   2026-12-22 named the replay bar for it): with the bar away the replay's
   title at the top, which stays, does that.
-- **The game's dial stays where the game draws it, and the bar ends before
-  it** (T-1609; seen in T-1601's check: the dial stood over the right end of
-  the timeline). The dial is measured on the screen (`Game/DialShow.Box`), and
-  each row of the bar that is level with it, the timeline first, ends 14 px
-  (1080 p) before its left edge, the same through the whole replay, also while
-  the runner's dial is off in a book or a menu. SHOW HUD off, or a dial that
-  cannot be measured: the full width as before.
+- **The timeline is the full width, and the game's dial moves up while the
+  bar shows** (the author, 2026-12-30, T-2652: "since when did the replay bar
+  not fit the screen width?", and to moving the dial up instead: "sure, it just
+  looks awkward otherwise"). This replaces T-1609, where the bar ended before
+  the dial (the dial had stood over the right end of the timeline in T-1601's
+  check). The dial is measured on the screen (`Game/DialShow.Box`) and stands
+  clear above the room the bar and its key row take (`DialShow.Lift`); as the
+  bar fades it slides back, and it is in its exact own place when the bar is
+  away, a window is over the replay, and however the replay ends. Outside a
+  replay nothing is touched. Only where the dial cannot be moved does T-1609's
+  rule still hold: each row of the bar level with it ends 14 px (1080 p) before
+  it. SHOW HUD off, or a dial that cannot be measured: nothing is moved.
 - **A mark's label and count stay clear of the keys** (T-1617, the thread's
   pick): the label stands over the key row where the row reaches it, and the
   input overlay is lifted 24 px (1080 p) more for it (38 with the key hints off); the timeline stands 2 px
@@ -4760,10 +4769,15 @@ thread's pick, for him to change after a look:
 - **The game's own menu, piece by piece**: the list with what is lit up, the
   options pages with the runner's settings, slides and fades, over the blurred
   world, with a cursor on the runner's way. First person only, as the bag.
-- **Option rows look as the game has them**, arrows and bars, not as the
-  overlay's own dropdowns and sliders, which are not the game's to copy. What
-  they say is what the runner read: WINDOWED at Window mode, and the numbers
-  the overlay puts at contrast and brightness.
+- **Option rows look as the runner had them** (T-2256; the author, 2026-12-30:
+  the mouse rows "seem to be recorded as the game's own UI rather than the
+  tool's"): the overlay's dropdowns, sliders, numbers and open lists, drawn
+  again from what it drew in the run. The game's own controls under them are
+  not recorded any more. The overlay's title line above them is the watcher's
+  own, and the little cubes of an open tint list are missing. New runs only.
+- **The book's tabs rise under the cursor** as in the run (T-2256; the author,
+  2026-12-30): every part of the book that moves or changes its material while
+  it is open is recorded, not a list of names. New runs only.
 - **Nothing of ours is drawn into the world while it is up** (T-1671): run
   lines, markers, outlines, hitboxes, paint and zones lay over the menu.
 - **The cursor is the pointing hand** the player has there: the picture the

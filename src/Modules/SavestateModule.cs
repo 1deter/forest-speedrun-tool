@@ -289,6 +289,7 @@ namespace ForestOverlay.Modules
             NatureGuideKeeper.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SlotInfoGuard.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SaveHold.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            PointLists.Install(ctx.Log);
             PathfindingWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             // The keepers' scene searches, kept between restores, and the
             // re-created plane wreck's crash clearing skipped (T-0148).
@@ -2508,6 +2509,8 @@ namespace ForestOverlay.Modules
                             (Time.realtimeSinceStartup - start).ToString("F1") + " s" +
                             (missing.Length > 0 ? " - gave up waiting for " + missing : " until the captured scenes were loaded") +
                             (rope.Length > 0 ? " | " + rope : "") + ".");
+            // A state saved while a Quick load let the buildings' lists grow (T-2648).
+            PointLists.Mend(true, "after the load");
             SearchPickups(true);
             RemoveTakenPickups(f, false);
             RemakeDropped(f);
@@ -2521,6 +2524,7 @@ namespace ForestOverlay.Modules
             // Trees half-chopped at capture are chopped again once their view is up.
             try
             {
+                _nature.LookAtTrees();
                 string chopped = _nature.ChopAgain(f != null ? f.Chopped : null);
                 if (chopped.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + chopped + ".");
             }

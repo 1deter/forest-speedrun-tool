@@ -54,6 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import game_root as G  # noqa: E402 - which install this checkout drives (T-0641)
+import unity_prefs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JOURNEYS = ROOT / "tests" / "e2e"
@@ -773,8 +774,11 @@ def main(argv=None):
     try:
         return suite(a, journeys)
     finally:
-        if took:
-            L.release_lock(lock, a.by)
+        try:
+            window_back()
+        finally:
+            if took:
+                L.release_lock(lock, a.by)
 
 
 def refusal(main):
@@ -789,6 +793,22 @@ def shared_locks():
     return loop
 
 
+def keep_window():
+    """The author's saved window size, before the suite starts the game (I-1285). An open game: said that it is not kept."""
+    if os.name == "nt":
+        print("e2e: " + unity_prefs.OwnWindow().keep()[1], flush=True)
+
+
+def window_back():
+    """However the suite ended, a kept size goes back once the game is closed; a suite leaves it open mostly, so then
+    the one who closes it is told how."""
+    own = unity_prefs.OwnWindow()
+    if os.name != "nt" or not own.kept()[0]:
+        return
+    print("e2e: " + ("the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back"
+                     if own.runs() is not False and not own.kept()[1] else own.back()[1]), flush=True)
+
+
 def suite(a, journeys):
     game, log = Game(), Log()
     started = datetime.datetime.now()
@@ -797,6 +817,7 @@ def suite(a, journeys):
         ensure_cli()
         status = game.call("status")
         fresh_launch = False  # the launch journey restarts the game unless this run just (re)started it
+        keep_window()
         if "game: not running" in status:
             print("e2e: launching the game", flush=True)
             print("  " + game.call("game", {"action": "launch"}).replace("\n", "\n  "), flush=True)

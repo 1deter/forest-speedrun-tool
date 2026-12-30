@@ -74,6 +74,10 @@ namespace ForestOverlay.Data
             return text.Substring(0, keep) + text.Substring(end);
         }
 
+        /// The clock is the stopped one of an aborted run (drawn grey): not while a run goes, nor
+        /// in a replay, whose clock is the watched run's (WATCH aborts the run that was on, T-2660).
+        public static bool ClockStopped(bool aborted, bool running, bool watching) { return aborted && !running && !watching; }
+
         /// The line under the category that names the comparison (the mock's
         /// VS YOUR PB): your own comparisons say "your", a board run or a
         /// runner's splits by name. After a finish the PB compared against

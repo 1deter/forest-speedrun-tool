@@ -10,6 +10,7 @@ namespace ForestOverlay.Data
     // WinPx scaling and show seams; a Unicode glyph may not exist in the
     // game's font). The chevrons are Data/ChevronImage's.
     // ------------------------------------------------------------------
+    // A run's file holds their numbers (Data/DrawTrack): a new one goes at the end, and into Core/DrawTape.Draw's check.
     public enum IconKind { ChevronDown, ChevronUp, ChevronRight, ChevronLeft, Cross, ArrowUpRight, Reset, Ring, Dot }
 
     public static class IconImage
