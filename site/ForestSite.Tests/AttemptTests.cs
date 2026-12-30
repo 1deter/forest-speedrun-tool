@@ -2773,6 +2773,158 @@ public sealed class AttemptTests : IDisposable
         }
     }
 
+    // --- co-op (T-2807) ------------------------------------------------------------
+
+    private const string TeamWord = "0123456789abcdef";
+
+    private static RunCategory CoopCategory()
+    {
+        var c = new RunCategory { Id = "co-op-any", Name = "Co-op Any%", Version = 1, Status = "published", Start = RunCategory.StartNewGame, Multiplayer = "yes" };
+        c.Rules.Add("Limit 5 players");
+        return c;
+    }
+
+    private static RunReport CoopReport(int players = 2, string word = TeamWord)
+    {
+        var rep = new RunReport { Attempt = 1, Started = "Normal", PluginVersion = Since, GameHash = RunReport.KnownGameHashes[0], Difficulty = "Normal", Multiplayer = true,
+                                  Category = "co-op-any", CategoryVersion = 1, NewGameDifficulty = "Normal", NewGameSpawn = "planecrashPos14", Team = word, TeamPlayers = players };
+        rep.NewGameHash = rep.ExpectedNewGameHash();
+        return rep;
+    }
+
+    /// A co-op log as the plugin writes it: control at 0, the first input at 500, n/n at
+    /// `readyMs`, the cutscene 1.03 s later and the final timer the one of n/n.
+    private static string CoopLog(string id, string runner, string nonce, long readyMs, RunReport report, bool ready = true, long early = 0)
+    {
+        var c = new AttemptChain();
+        c.Header(id, runner, "Runner", Since, "co-op-any", "newgame Normal planecrashPos14", "h", "seed", new DateTime(2026, 12, 12, 12, 0, 0, DateTimeKind.Utc));
+        long end = readyMs + 1_030;
+        long Timer(long ms) => ms >= 490 ? ms - 490 : -1;
+        var lines = new List<(long ms, int order, Action write)>();
+        for (long ms = 0; ms < end; ms += 1000) { long at = ms; lines.Add((at, 2, () => c.Step(at, Timer(at), true, 0, 0, 0, at))); }
+        if (nonce != null) lines.Add((300, 0, () => c.Nonce(300, nonce)));
+        lines.Add((500, 1, () => c.Event(500, 10, "first-input", true, 0, 0, 0, "the runner took control")));
+        if (ready) lines.Add((readyMs, 1, () => c.Event(readyMs, Timer(readyMs), CoopRun.Ready, true, 0, 0, 0, "2/2")));
+        lines.Add((end, 1, () => c.Event(end, -1, "end-button", true, 0, 0, 0, "crash")));
+        foreach (var l in lines.OrderBy(l => l.ms).ThenBy(l => l.order)) l.write();
+        c.End(end + 1, "finished", Timer(readyMs) - early);
+        return c.Text + AttemptChain.ReportMarker + "\n" + report.Format();
+    }
+
+    [Fact]
+    public void StartEnd_Coop_EndsWhenEveryPlayerIsAtThePanel()
+    {
+        List<string> Off(bool ready = true, long early = 0)
+        {
+            var r = AttemptChain.Read(CoopLog(AId(1), Runner, null, 9_500, CoopReport(), ready, early));
+            Assert.Null(r.Error);
+            Assert.Empty(Attempts.Implausibles(r));   // steps read past the final timer are no contradiction
+            return Attempts.StartEnd(r, CoopCategory());
+        }
+        Assert.Empty(Off());
+        Assert.Contains("never shows every player", Assert.Single(Off(ready: false)));
+        Assert.Contains("3.0 s before every player", Assert.Single(Off(early: 3_000)));
+        Assert.Empty(Off(early: -1_030));   // the time of the cutscene: later, never better
+    }
+
+    [Fact]
+    public void Judge_Coop_WantsATeamWithinTheLimit()
+    {
+        string Bad(RunReport r) => string.Join("|", Categories.Judge(r, CoopCategory()).Where(f => f.Level == "bad").Select(f => f.Text));
+        Assert.Equal("", Bad(CoopReport()));
+        Assert.Equal("", Bad(CoopReport(5)));
+        Assert.Contains("allows 5", Bad(CoopReport(6)));
+        Assert.Contains("no other player", Bad(CoopReport(1)));
+        var single = CoopReport(word: "");
+        single.NewGameHash = single.ExpectedNewGameHash();
+        Assert.Contains("not started as a co-op run", Bad(single));
+        Assert.Equal(0, Categories.PlayerLimit(new[] { "No limit on players" }));
+    }
+
+    [Fact]
+    public void CoopBoard_ATeamOnce_TimedByItsSlowest_OnlyWhenEveryPlayerIsIn()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var store = new Store(dir);
+            var categories = new Categories(store, () => Issued);
+            Assert.Null(categories.Save("co-op-any", CoopCategory().Format(), "admin").error);
+            var a = new Attempts(store, dir, () => Issued, categories);
+            JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
+            void Up(int n, string runner, long readyMs, RunReport rep, bool ready = true) =>
+                Assert.Equal(200, a.Log(runner, AId(n), CoopLog(AId(n), runner, Json(a.Start(runner, AId(n), "co-op-any", "").Body)!["nonce"]!.GetValue<string>(), readyMs, rep, ready)).Status);
+            CategoryBoardData Board(string runner, string view = "top") => CategoryBoard.Parse(a.CategoryBoardText("co-op-any", null, view, runner));
+            const string Runner3 = "r-00000000000000cc";
+
+            Up(1, Runner, 3_000, CoopReport());
+            Assert.Equal("green", Json(a.View(AId(1)))!["verdict"]!.GetValue<string>());
+            // Alone so far: on nobody's board, in the runner's own list.
+            Assert.Empty(Board(Runner).Runs);
+            Assert.Null(Board(Runner).You);
+            Assert.Equal("amber", Assert.Single(Board(Runner, "mine").Runs).Verdict);
+            Assert.Empty(Board(Runner2, "mine").Runs);
+
+            // The teammate started moving later or finished later: the longest time counts, one row for both.
+            Up(2, Runner2, 3_400, CoopReport());
+            foreach (string who in new[] { Runner, Runner2 })
+            {
+                var row = Assert.Single(Board(who).Runs);
+                Assert.Equal((1, AId(2), 2_910L, who), (row.Rank, row.AttemptId, row.TimerMs, row.RunnerId));
+                Assert.Contains(" + ", row.Name);
+                Assert.Equal(AId(2), Board(who).You.AttemptId);
+                Assert.Single(Board(who, "mine").Runs);
+                Assert.Equal(1, Assert.Single(a.BestOf(who)).Place);
+            }
+            Assert.Null(Board(Runner3).You);
+            Assert.Equal(1, Json(a.Official())!.AsArray().Single()!["count"]!.GetValue<int>());
+            // Both attempts' pages name the team's place.
+            foreach (int n in new[] { 1, 2 }) Assert.Equal(1, Json(a.View(AId(n)))!["board"]!["place"]!.GetValue<int>());
+
+            // Another team with one of them, faster; then a run whose teammate's attempt is red.
+            Up(3, Runner, 2_000, CoopReport(word: "aaaaaaaaaaaaaaaa"));
+            Up(4, Runner3, 2_100, CoopReport(word: "aaaaaaaaaaaaaaaa"));
+            Up(5, Runner, 1_500, CoopReport(word: "bbbbbbbbbbbbbbbb"));
+            Up(6, Runner2, 1_500, CoopReport(word: "bbbbbbbbbbbbbbbb"), ready: false);
+            var both = Board(Runner);
+            Assert.Equal(new[] { AId(4), AId(2) }, both.Runs.Select(r => r.AttemptId).ToArray());
+            Assert.Equal(AId(4), both.You.AttemptId);
+            Assert.Equal(AId(2), Board(Runner2).You.AttemptId);
+            // Three were in the game, two sent it: waits for the third.
+            Up(7, Runner, 1_200, CoopReport(3, "cccccccccccccccc"));
+            Up(8, Runner2, 1_200, CoopReport(3, "cccccccccccccccc"));
+            Assert.Equal(2, Board(Runner).Runs.Count);
+            // One player's two attempts are not a team.
+            Up(9, Runner3, 1_100, CoopReport(word: "dddddddddddddddd"));
+            Up(10, Runner3, 1_100, CoopReport(word: "dddddddddddddddd"));
+            Assert.Equal(2, Board(Runner3).Runs.Count);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void MergeTeams_ARowPerTeam_SpeedruncomsTeamIsTheToolsWhenAllAreLinked()
+    {
+        SpeedrunRuns.SrcRun Src(string id, long ms, params string[] players) =>
+            new(id, "co-op-any", players.Select(p => new SpeedrunRuns.Player(p, p.ToUpperInvariant())).ToList(), ms, "2026-01-01", "https://www.speedrun.com/x/run/" + id);
+        SpeedrunRuns.ToolRun Tool(long ms) => new("a1", Runner2, "A + B", ms, 1, "green", 1, new long[0], new[] { Runner2, Runner });
+        string Link(string p) => p == "a" ? Runner : p == "b" ? Runner2 : null;
+        var src = new[] { Src("r1", 60_000, "b", "a"), Src("r2", 70_000, "a", "b"), Src("r3", 65_000, "a", "z"), Src("r4", 90_000, "z", "a") };
+
+        var rows = SpeedrunRuns.MergeTeams(new[] { Tool(60_400) }, src, Link, Runner);
+        Assert.Equal(new[] { ("tool", "A + B", 1), ("speedrun.com", "A + Z", 2) }, rows.Select(r => (r.Source, r.Name, r.Rank)).ToArray());
+        Assert.Equal("r1", rows[0].SrcRunId);
+        Assert.Equal(Runner, rows[1].RunnerId);
+        // speedrun.com's is faster: its row, the tool's under it.
+        rows = SpeedrunRuns.MergeTeams(new[] { Tool(80_000) }, src, Link, null);
+        Assert.Equal(("speedrun.com", 60_000L, "a1", ""), (rows[0].Source, rows[0].TimerMs, rows[0].Tool.AttemptId, rows[0].RunnerId));
+        Assert.Equal(2, rows.Count);
+    }
+
     [Fact]
     public async Task AttemptView_CarriesThePathForTheMapReplay()
     {
