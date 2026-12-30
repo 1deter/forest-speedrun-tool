@@ -90,28 +90,55 @@ async function categoryPage(id) {
   if (key) [...view.querySelectorAll("[data-key]")].find(e => e.dataset.key === key)?.focus({ preventScroll: true });
 }
 
-/// A category's rules as a band that opens in place (.open): when the time
-/// starts and ends, the game it is played in, what is not allowed, the rest.
-/// The moderators write them as lines ("-Time starts when ...", "-No OOB"),
-/// each kept in their words; the category's own fields fill what no line says.
+/// A line of written rules without its dash and last full stop.
+function ruleWords(line) { return String(line || "").replace(/^[\s*-]+/, "").replace(/[\s.]+$/, ""); }
+
+/// What a written rule is about, when a setting can say it: "start", "end", "difficulty",
+/// "players"; "" for the rest.
+function ruleKind(line) {
+  const l = ruleWords(line);
+  if (/^time starts\b/i.test(l)) return "start";
+  if (/^time ends\b/i.test(l) || /^crashing the plane$/i.test(l)) return "end";
+  if (/^runner (can )?chooses? (any )?difficulty$/i.test(l)) return "difficulty";
+  if (/^(peaceful|normal|hard(mode)?|creative)((\s*,\s*|\s+or\s+|\s+and\s+)(peaceful|normal|hard(mode)?|creative))*$/i.test(l)) return "difficulty";
+  if (/^no co-?op$/i.test(l)) return "players";
+  return "";
+}
+
+/// True when a setting of the category already says what the written rule says: the band's row
+/// is made from the setting and the line is not shown (author, 2026-12-30, T-2811: the rules a
+/// runner reads come from the category's configuration). `c`: Categories.View.
+function ruleCovered(line, c) {
+  const kind = ruleKind(line);
+  if (kind === "start") return c.start === "newgame";   // by hand, no setting says when
+  if (kind === "end") return /^time ends\b/i.test(ruleWords(line)) || c.end === "end-button-crash";
+  if (kind === "players") return c.multiplayer === "no";
+  return kind === "difficulty";
+}
+
+/// A category's rules as a band that opens in place (.open), made from its settings: when the
+/// time starts (a new-game start) and ends, the difficulty, the players, the plane spawn, what
+/// is not allowed. The written lines no setting covers follow in the moderators' words ("-No
+/// OOB" under Not allowed, the rest under Also); /admin's form shows the same band while editing.
 /// `c`: Categories.View; spawn: its suggested plane spawn's name; end: its end event in words.
 function rulesBand(title, c, { spawn = "", end = "" } = {}) {
-  const lines = c.rules.map(l => l.replace(/^[\s*-]+/, "").replace(/[\s.]+$/, "")).filter(Boolean);
+  const lines = c.rules.filter(l => !ruleCovered(l, c)).map(ruleWords).filter(Boolean);
   const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
   const take = re => {
     const found = lines.filter(l => re.test(l));
     for (const l of found) lines.splice(lines.indexOf(l), 1);
     return found.map(l => l.replace(re, ""));
   };
-  const starts = take(/^time starts\b[\s:,]*/i), ends = take(/^time ends\b[\s:,]*/i), not = take(/^no\s+/i);
+  const starts = take(/^time starts\b[\s:,]*/i), not = take(/^no\s+/i);
   const add = m => { if (!not.some(n => n.toLowerCase().includes(m.toLowerCase()))) not.push(m); };
   c.banned.forEach(add);
   for (const r of c.moveRules || []) add(r.replace(/^No /, ""));   // the moves answered as banned
   const list = items => items.map(t => el("div", null, capital(t)));
   const rows = [
-    ["Time starts", starts.length ? list(starts) : c.start !== "newgame" ? null : c.clock === "control" ? "First control after the plane crash" : "First input after the plane crash"],
-    ["Time ends", ends.length ? list(ends) : end],
+    ["Time starts", c.start === "newgame" ? (c.clock === "control" ? "First control after the plane crash" : "First input after the plane crash") : starts.length ? list(starts) : null],
+    ["Time ends", end || c.endWords],
     ["Difficulty", gameWords(c.difficulty, c.creative)],
+    ["Players", c.multiplayer === "yes" ? "Multiplayer" : c.multiplayer === "no" ? "Single player" : null],
     ["Plane spawn", spawn ? spawn + " suggested" : null],
     ["Not allowed", capital(not.join(", "))],
     ["Also", lines.length ? list(lines) : null],

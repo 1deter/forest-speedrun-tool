@@ -891,19 +891,37 @@ section**, apart from the runners' spots.
   game matches (Creative on Normal / Hard) is its own marked choice. The
   rules band's Difficulty row uses the same words (`gameWords()`). The
   format and the judging are unchanged.
-- **The category form shows what applies** (T-2168, author 2026-12-30:
-  the page was overloaded with text): a row per setting, no paragraph
-  hints. *Difficulty picked first*, *Clock starts* and *Suggested plane
-  spawn* show for a new-game start, *Run spot* for a by-hand start, *Start
-  hash* with a run spot, *Run must also show* with the end
-  `end-button-crash`, *Log cap* / *Item caps* with their feature forced
-  on; the overlay features are one line (what is not locked; a count past
-  three) that opens
-  into the list, and the developers' test bridge row shows only when not
-  locked. A setting with a saved value always shows, and a hidden control
-  still goes into Save, so a category saved unchanged writes the same
-  text. The list has no Version column (the version is in the form's
-  last line).
+- **The category form shows what applies** (T-2168, T-2811; author
+  2026-12-30: the page was overloaded with text): a row per setting, no
+  paragraph hints. *Clock starts* and *Suggested plane spawn* show for a
+  new-game start, *Run spot* for a by-hand start, *Start hash* with a run
+  spot, *Run must also show* with the plane crash ending. A setting with a
+  saved value always shows. The list has no Version column (the version is
+  in the form's last line).
+  - **Run ends when** is a select of `Categories.Ends` (the end button:
+    either / plane crash / shutdown ending; the bathrobe put on; a shark
+    killed), never an event's name. A category saved with another event
+    keeps it, named by `Categories.EndWords` (as a split is named). The
+    view's `endWords` and the board's `endName` are those words.
+  - **No row, value kept:** *the difficulty picked first* (`difficulty
+    default`; Bathrobe% and Shark% keep `creative`) and every **overlay
+    feature that is locked** - official runs start with the run tool alone,
+    which holds none of them, so a lock changes nothing. A feature a
+    category unlocked or forced (the Manhunt draft: logs, item caps, fast
+    building) shows as its own row with its caps. The form writes both
+    back as saved.
+  - **The rules are not typed.** Under RULES the form draws
+    `category.js` `rulesBand()` live: *Time starts* (a new-game start, from
+    the clock), *Time ends* (the end in words), *Difficulty*, *Players*,
+    *Plane spawn*, *Not allowed*, *Also*. A written line a setting says
+    (`ruleKind()`: "Time starts ..." on a new-game start, "Time ends ...",
+    a difficulty line, "No Coop" on single player) is not shown; it stays
+    saved until that setting is changed in the form, then it goes. What no
+    setting says: three ticks (`RULE_TICKS`: no developer mode, no
+    third-party software, no out-of-bounds; a tick is on when a line or a
+    banned move says it, off removes those) and the other lines as a list
+    with Remove and an *Add a rule* box. Answering a move *Allowed* removes
+    the written line that banned it. The public band is the same function.
 - **A new-game start** (T-0539): /admin's category form has a **Start**
   field (New game / By hand); New game writes `start = newgame`, By hand
   writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`

@@ -155,6 +155,24 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void EndWords_EveryOfferedEndIsAKnownEvent_AndAnotherEventKeepsAName()   // T-2811
+    {
+        foreach (var (evt, words) in Categories.Ends)
+        {
+            Assert.True(RunCategory.ParseEnd("event " + evt, out string name, out string error), error);
+            Assert.Equal(evt, name);
+            Assert.Equal(words, Categories.EndWords(evt));
+            Assert.DoesNotContain(evt, words);   // a moderator never reads an event's name
+        }
+        Assert.Equal("The end button is pressed (either ending)", Categories.EndWords(new RunCategory().EndEvent));
+        Assert.False(string.IsNullOrEmpty(Categories.EndWords("gold-door")));
+        Assert.Null(Categories.EndWords(""));
+        // The public view carries the words, for the rules band.
+        var view = System.Text.Json.JsonSerializer.SerializeToNode(Categories.View(new RunCategory { Id = "x", Name = "X", EndEvent = "shark-ragdoll" }));
+        Assert.Equal("A shark is killed", (string)view["endWords"]);
+    }
+
+    [Fact]
     public void Sync_ADraftSomebodySaved_TakesWhatNobodyChanged_KeepsWhatTheyDid()   // T-2809: the live 100% draft
     {
         var cats = New();
