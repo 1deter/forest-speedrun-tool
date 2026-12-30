@@ -3909,7 +3909,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: its longest step in one frame, which frame and part, and whether nobody played then (T-2651).
+Meaning: A run upload to the site: how many new / already there, refused, or retried.
 Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
@@ -3936,7 +3936,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
-- info `Upload: <name>: the longest step <..> ms (frame <frame>, <part>)<..>`
+- info `Upload: <name>: begun in frame <first>, the longest step <..> ms (frame <frame>, <part>), <cleanUps> memory clean-up(s) in its steps.`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`

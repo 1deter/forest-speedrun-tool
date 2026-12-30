@@ -452,7 +452,6 @@ namespace ForestOverlay.Modules
         private IEnumerator DeleteData()
         {
             string baseUrl = SiteProtocol.TrimUrl(_url.Value);
-            while (_busy) yield return null;   // a send on its way could bring a run back; the others wait (Tick)
             long code = 0; string body = null, error = null;
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("DELETE", baseUrl + "/api/runner/data", null, null, _token.Value, RequestTimeout,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
@@ -464,10 +463,6 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogWarning("Upload: delete of this runner's runs not made: " + (error ?? "HTTP " + code + " " + (SiteProtocol.Field(body, "error") ?? "")).Trim() + ".");
                 yield break;
             }
-            // What waits for a pause has a deleted run in it: it would bring that back.
-            _owed.Clear();
-            foreach (string waits in _long) TryDelete(waits);
-            _long.Clear();
             long runs = Math.Max(0L, SiteProtocol.Number(body, "runs")), attempts = Math.Max(0L, SiteProtocol.Number(body, "attempts"));
             _deleteStatus = "Deleted: " + runs + (runs == 1 ? " run, " : " runs, ") + attempts + (attempts == 1 ? " attempt." : " attempts.");
             Ctx.Log.LogInfo("Upload: the website deleted " + runs + " runs and " + attempts + " attempts of this runner.");
@@ -493,7 +488,6 @@ namespace ForestOverlay.Modules
                 SafeFile.WriteAllText(Path.Combine(_pendingDir, DateTime.UtcNow.ToString("yyyyMMdd_HHmmss") + "_" + (_seq++).ToString("000") + tail),
                                   b.Write(), new UTF8Encoding(false));
                 foreach (string old in older) TryDelete(old);   // once the new one is whole
-                DropOwed(Safe(segment.Id));   // an older edit's too: its route is not the spot's any more
                 _nextTry = 0f;
                 Ctx.Log.LogInfo("Upload: the changes to '" + segment.Id + "' queued for the website.");
                 return true;
@@ -542,7 +536,7 @@ namespace ForestOverlay.Modules
                     b.Attempts.Add(t);
                 }
                 SafeFile.WriteAllText(NewPending(segment.Id), b.Write(), new UTF8Encoding(false));   // a full disk queues no half run
-                _nextTry = 0f;
+                SendSoon();
                 if (anyPerf) PerfQueued();
             }
             catch (Exception ex)
@@ -577,7 +571,7 @@ namespace ForestOverlay.Modules
                 RunParts up = run.In(NewBundle(segment));
                 if (!PerfWithRuns) up.Tail = PerfSummary.Strip(up.Tail);
                 RunParts.WriteFile(NewPending(segment.Id) + AttemptStore.PackedSuffix, up.Pieces());
-                _nextTry = 0f;
+                SendSoon();
                 if (PerfSummary.Has(up.Tail)) PerfQueued();
             }
             catch (Exception ex)
@@ -590,6 +584,17 @@ namespace ForestOverlay.Modules
 
         private const float EmptyQueueRecheck = 60f;
 
+        // A finished run stands in the queue's folder from its finish on (a game closed before the send sends it at
+        // its next start); reading it back was 7 ms of the finish's own frame, so the send begins a second later (T-2670).
+        private const float AfterFinish = 1f;
+        private float _sendFrom;
+
+        private void SendSoon()
+        {
+            _nextTry = 0f;
+            _sendFrom = Time.unscaledTime + AfterFinish;
+        }
+
         public override void Tick()
         {
             TickMergeNotice();
@@ -599,116 +604,19 @@ namespace ForestOverlay.Modules
             TickMove();
             TickLink();
             TickKept();
-            if (_busy || _deleting || _deleteBusy || !_enabled.Value || _tokenBad) return;
-            if ((_owed.Count > 0 || _longWaits) && NobodyPlays)
-            {
-                if (_owed.Count > 0)
-                {
-                    StateOwed one = _owed[0];
-                    _owed.RemoveAt(0);
-                    _busy = true;
-                    Go(SendState(one), "start state of " + one.Spot);
-                    return;
-                }
-                _longWaits = false;
-                _nextTry = 0f;
-            }
-            if (Time.unscaledTime < _nextTry) return;
+            if (_busy || _deleting || !_enabled.Value || _tokenBad || Time.unscaledTime < _nextTry || Time.unscaledTime < _sendFrom) return;
             _nextTry = Time.unscaledTime + 5f;
             string next = Oldest();
             // An empty queue is listed again in a minute, not every 5 s (a
             // folder listing is garbage): every file written here sets
-            // _nextTry back to 0, so a new run still goes at once.
+            // _nextTry back to 0, so a new run still goes within a second.
             if (next == null) { _nextTry = Time.unscaledTime + EmptyQueueRecheck; return; }
             _busy = true;
-            Go(Pump(next), Path.GetFileName(next));
-        }
-
-        // --- a spot's start state, sent when nobody plays (T-2651) ------------------------
-        // A start state is some hundred KB of text: adding it to a bundle, and that bundle's own send, cost a frame
-        // of 35 to 39 ms each on the main thread, some 25 s after a finish, with the runner playing on. No
-        // worker thread: decisions.md *Saved runs are packed* (T-0612). So they wait for a pause, a window of
-        // ours, a load or the title screen, and never fall into an official attempt. Owed ones are not kept
-        // over a restart of the game: the site asks again at the spot's next run.
-
-        private sealed class StateOwed { public string Spot, Text, Id, Again; public RunParts Parts; }   // Again: the bundle with the state, once made
-        private readonly List<StateOwed> _owed = new List<StateOwed>();
-        private readonly List<string> _long = new List<string>();   // queued files with a start state in them
-        private bool _longWaits;   // only such ones are queued: Tick looks for a pause, not in the folder
-
-        private bool NobodyPlays
-        {
-            get
-            {
-                if (Ctx.Run.Active && Ctx.Run.AttemptOpen) return false;
-                return Host.AnyPanelOpen() || PlayerRef.AtTitleScreen || PackPace.Free;
-            }
-        }
-
-        // A bundle with a start state goes no further now: somebody plays, or a delete waits for this send.
-        private bool Stops { get { return !NobodyPlays || _deleting || _deleteBusy; } }
-
-        // One bundle per spot is enough, the newest (its route is the spot's now): the site wants the state, it has the runs.
-        private void OweState(string path, string text, RunParts parts)
-        {
-            // after NewPending's time and number (and EnqueueSpot's mark)
-            string spot = Path.GetFileNameWithoutExtension(PlainName(path));
-            if (spot.Length > 20) spot = spot.Substring(19);
-            spot = spot.Substring(spot.StartsWith(SpotMark, StringComparison.Ordinal) ? SpotMark.Length : 1);
-            DropOwed(spot);
-            _owed.Add(new StateOwed { Spot = spot, Text = text, Parts = parts });
-        }
-
-        private void DropOwed(string spot)
-        {
-            for (int i = _owed.Count - 1; i >= 0; i--) if (_owed[i].Spot == spot) _owed.RemoveAt(i);
-        }
-
-        // A queued bundle with a start state in it, told by its size or its first lines: one of before a restart of the game too.
-        private static bool HasState(string text, RunParts parts)
-        {
-            if (parts != null) return parts.PackedHead != null && RunPack.TextLength(parts.PackedHead) > LongHead;
-            return text.IndexOf("\n[startstate]", 0, Math.Min(text.Length, LongHead), StringComparison.Ordinal) >= 0;
-        }
-
-        private const int LongHead = 64 * 1024;   // a spot's lines and a run's header are a few KB
-
-        private IEnumerator SendState(StateOwed one)
-        {
-            RunParts parts = one.Parts;
-            if (one.Again == null)
-            {
-                string head = parts != null ? parts.Head : null;
-                At("the start state added");
-                one.Again = WithStartState(parts != null ? parts.Head : one.Text, out one.Id);
-                if (one.Again == null) { _busy = false; yield break; }
-                if (parts != null)
-                {
-                    // The state goes in front of the attempt, so the recording still follows its header.
-                    parts.Head = one.Again;
-                    RunPack work = RunPack.Packing(Encoding.UTF8.GetBytes(one.Again));
-                    IEnumerator steps = InSteps(work);
-                    while (steps.MoveNext())
-                    {
-                        if (_deleting || _deleteBusy)
-                        {
-                            // Owed as before; the delete takes it along if it is its spot's.
-                            parts.Head = head;
-                            one.Again = null;
-                            _owed.Insert(0, one);
-                            _busy = false;
-                            yield break;
-                        }
-                        yield return null;
-                    }
-                    parts.PackedHead = work.Result;
-                }
-                if (Stops) { _owed.Insert(0, one); _busy = false; yield break; }   // the pause is over: written in the next one
-            }
-            At("the start state queued");
-            string queued = QueueStartState(one.Id, one.Again, parts);
-            if (queued != null) _long.Add(queued);
-            _busy = false;
+            IEnumerator send = Pump(next);
+#if DEV
+            send = Measured(send, Path.GetFileName(next));
+#endif
+            Ctx.Runner.StartCoroutine(send);
         }
 
         private string _at = "";   // the part of a send at work, for the Dev build's line
@@ -716,44 +624,37 @@ namespace ForestOverlay.Modules
         [System.Diagnostics.Conditional("DEV")]
         private void At(string part) { _at = part; }
 
-        private void Go(IEnumerator send, string name)
-        {
 #if DEV
-            send = Longest(send, name);
-#endif
-            Ctx.Runner.StartCoroutine(send);
-        }
-
-#if DEV
-        // A send's longest stretch in one frame, said once it ends; the frame's number stands beside FrameTimer's
-        // Spikes. A request counts only up to its own first wait.
-        private IEnumerator Longest(IEnumerator send, string name)
+        // What a send costs beside a player, said once it ends: its longest stretch in one frame, and the memory
+        // clean-ups that fell into its own work (the others are the game's or another module's, T-2670). The frame's
+        // number stands beside FrameTimer's Spikes. A request counts only up to its own first wait.
+        private IEnumerator Measured(IEnumerator send, string name)
         {
             double most = 0.0;
-            int frame = 0;
+            int first = Time.frameCount, frame = first, cleanUps = 0;
             string part = "";
             for (;;)
             {
+                int before = GC.CollectionCount(0);
                 long from = System.Diagnostics.Stopwatch.GetTimestamp();
                 bool more = send.MoveNext();
                 double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                cleanUps += GC.CollectionCount(0) - before;
                 if (ms > most) { most = ms; frame = Time.frameCount; part = _at; }
                 if (!more) break;
                 yield return send.Current;
             }
-            Ctx.Log.LogInfo("Upload: " + name + ": the longest step " + most.ToString("0.0") + " ms (frame " + frame + ", " + part + ")" + (NobodyPlays ? ", nobody played at its end." : "."));
+            Ctx.Log.LogInfo("Upload: " + name + ": begun in frame " + first + ", the longest step " + most.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
+                            " ms (frame " + frame + ", " + part + "), " + cleanUps + " memory clean-up(s) in its steps.");
         }
 #endif
 
         private string Oldest()
         {
             List<string> files = Pending();
-            if (files.Count == 0) { _long.Clear(); return null; }
+            if (files.Count == 0) return null;
             files.Sort(StringComparer.Ordinal);
-            for (int i = 0; i < files.Count; i++)
-                if (!_long.Contains(files[i]) || NobodyPlays) return files[i];
-            _longWaits = true;
-            return null;
+            return files[0];
         }
 
         // A queued upload is a bundle's text, or, of a run packed while it was played, `<name>.foseg.fpk`.
@@ -789,15 +690,11 @@ namespace ForestOverlay.Modules
             }
             catch (FormatException ex) { Refuse(path, ex.Message); _busy = false; yield break; }
             catch (Exception ex) { Ctx.Log.LogWarning("Upload: cannot read " + Path.GetFileName(path) + ": " + ex.Message); _busy = false; yield break; }
-            bool isLong = HasState(text, parts);
-            if (isLong && !_long.Contains(path)) _long.Add(path);
-            if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }   // it stays queued: Oldest leaves it for a pause
             if (parts != null)
             {
                 RunPack head = RunPack.Unpacking(parts.PackedHead, RunPack.MaxText);
                 IEnumerator steps = InSteps(head);
-                while (steps.MoveNext() && !(isLong && Stops)) yield return null;
-                if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }   // the pause ended meanwhile: again in the next one
+                while (steps.MoveNext()) yield return null;
                 if (head.Error != null) { Refuse(path, head.Error); _busy = false; yield break; }
                 At("the header");
                 parts.HeadIs(head.Result);
@@ -860,9 +757,8 @@ namespace ForestOverlay.Modules
                 if (work != null)
                 {
                     IEnumerator steps = InSteps(work);
-                    while (steps.MoveNext() && !(isLong && Stops)) yield return null;
+                    while (steps.MoveNext()) yield return null;
                 }
-                if (isLong && Stops) { _nextTry = 0f; _busy = false; yield break; }
                 if (parts != null && work != null) parts.PackedHead = work.Result;
                 At("joined");
                 small = parts != null ? parts.Packed() : work.Result;
@@ -904,7 +800,8 @@ namespace ForestOverlay.Modules
                         Ctx.Log.LogInfo("Upload: " + name + " -> the website has the spot's changes" + Skipped(body) + ".");
                         if (SiteProtocol.Field(body, "startstate") == "wanted")
                         {
-                            OweState(path, text, null);   // at once with the window open, where a spot is edited
+                            string spotId, withState = WithStartState(text, out spotId);
+                            if (withState != null) QueueStartState(spotId, withState, null);
                         }
                         break;
                     }
@@ -916,7 +813,20 @@ namespace ForestOverlay.Modules
                     Ctx.Log.LogInfo("Upload: " + name + " -> " + added + " new, " + existing + " already on the site" +
                                     Skipped(body) + ".");
                     if (SiteProtocol.Field(body, "startstate") == "wanted")
-                        OweState(path, text, parts);
+                    {
+                        string id, again = WithStartState(parts != null ? parts.Head : text, out id);
+                        if (again == null) break;
+                        if (parts != null)
+                        {
+                            // The state goes in front of the attempt, so the recording still follows its header.
+                            parts.Head = again;
+                            RunPack work = RunPack.Packing(Encoding.UTF8.GetBytes(again));
+                            IEnumerator steps = InSteps(work);
+                            while (steps.MoveNext()) yield return null;
+                            parts.PackedHead = work.Result;
+                        }
+                        QueueStartState(id, again, parts);
+                    }
                     break;
                 case UploadOutcome.Refused:
                     if (spotOnly)   // no run to keep: the next edit sends the spot again
@@ -990,22 +900,18 @@ namespace ForestOverlay.Modules
             }
         }
 
-        /// The queued file; null when it could not be written.
-        private string QueueStartState(string segmentId, string again, RunParts parts)
+        private void QueueStartState(string segmentId, string again, RunParts parts)
         {
             try
             {
-                string to = NewPending(segmentId) + (parts != null ? AttemptStore.PackedSuffix : "");
-                if (parts == null) SafeFile.WriteAllText(to, again, new UTF8Encoding(false));
-                else File.WriteAllBytes(to, parts.Packed());
+                if (parts == null) SafeFile.WriteAllText(NewPending(segmentId), again, new UTF8Encoding(false));
+                else File.WriteAllBytes(NewPending(segmentId) + AttemptStore.PackedSuffix, parts.Packed());
                 _nextTry = 0f;
                 Ctx.Log.LogInfo("Upload: the site has no start state for '" + segmentId + "' - queued it.");
-                return to;
             }
             catch (Exception ex)
             {
                 Ctx.Log.LogWarning("Upload: start state not queued: " + ex.Message);
-                return null;
             }
         }
 
@@ -1217,7 +1123,6 @@ namespace ForestOverlay.Modules
             if (code == 401) _tokenBad = true;
             bool gone = code == 200 || code == 404;
             int dropped = gone ? DropPending(segmentId) : 0;   // or the next send would bring it straight back
-            if (gone) DropOwed(Safe(segmentId));
             string text = SiteProtocol.DeleteSpotMessage(code, body, error);
             report(text);   // the dropped queue files are the log's (T-1068)
             Ctx.Log.LogInfo("Delete: '" + segmentId + "' on " + baseUrl + " - " + (code == 0 ? error : "HTTP " + code) +

@@ -683,7 +683,8 @@ OverlayPlugin._host._modules[update]._checker.Check`, `wait 8`,
 
 **What one action costs, frame by frame** (T-0072): `call
 static:ForestOverlay.Game.FrameTimer Spikes` returns (and logs `Spikes:`)
-every frame of 25 ms or more since the last call with its frame number
+every frame of 25 ms or more since the last call with its frame number, and
+`memory clean-up` where a garbage collection fell into it (T-2670)
 (`set static:ForestOverlay.Game.FrameTimer SpikeMs 16` for another
 threshold) - call it, act, wait a few seconds, call it again. A stopwatch
 around a call misses what it sets off for later frames (gotcha 108).

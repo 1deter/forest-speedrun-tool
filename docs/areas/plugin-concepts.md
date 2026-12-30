@@ -383,9 +383,7 @@ concept before changing its feature. Where the code lives:
   upload of a route with a `startstate = <hash>` line and no data on the
   site is answered `startstate: "wanted"`, and the plugin queues the same
   bundle again with its `[startstate]` once (`SiteProtocol.
-  StartStateResend`; `Upload: the site has no start state for ...`), while
-  nobody plays (a pause, a window of ours, a load, the title; never in an
-  official attempt; T-2651: it costs a frame of about 40 ms). The
+  StartStateResend`; `Upload: the site has no start state for ...`). The
   site keeps it per route only from the route's owner (a copy of someone
   else's spot stays teleport-only) and when its data hash matches; Add writes
   it as the segment's own (`Website spots: added '<id>', start state.`).
