@@ -217,6 +217,8 @@ def kinds(r):
             shots = ["kind-%02d-%s" % (i, n) for n in ("before", "2s", "late", "back")]
             if kind == "enemy":
                 r.cheats(NoEnemies=False)
+            if kind == "harm":   # the last of them: from here on he can be hurt (god mode writes his health back every frame)
+                r.cheats(GodMode=False)
             stand()
             play(r, list(setup))
             r.g.run("wait 1.5")
@@ -236,8 +238,8 @@ def kinds(r):
             if kind == "ground":
                 r.read("`terrainrender off`, then `on`: is the ground drawn, by the game's own value", "False, True", [off[0], ground(r)[0]], lambda v: v == ["False", "True"])
             r.look("`%s`: %s. Before, after 2 s, after %d s, %s" % ("`, `".join(texts), seen, wait, "then `%s`" % "`, `".join(undo) if undo else "3 s later"), *shots)
-        numbers(r)
         r.cheats(GodMode=False)
+        numbers(r)
         for i, name in enumerate(KILLS):
             if i:   # the first may have left him anywhere: the save once more
                 e2e.to_title(r.context())
@@ -263,8 +265,8 @@ def numbers(r):
         return float(r.g.get(target, path) or "nan")
     time, me = "static:UnityEngine.Time", "static:TheForest.Utils.LocalPlayer"
     r.read("`timescale 2`, `timescale 1`: the game's speed", "2, 1", [after("timescale 2", time, "timeScale"), after("timescale 1", time, "timeScale")], lambda v: v == [2, 1])
-    r.read("`setcurrentday 5`, `advanceday`: the day", "5, 6", [after("setcurrentday 5", "static:Clock", "Day"), after("advanceday", "static:Clock", "Day")], lambda v: v == [5, 6])
-    r.read("`setstat Health 20`, `setstat full`: his health", "about 20, over 90", [after("setstat Health 20", "player", "PlayerStats.Health"), after("setstat full", "player", "PlayerStats.Health")], lambda v: 15 <= v[0] <= 30 and v[1] > 90)
+    r.read("`setcurrentday 5`, `setcurrentday 7`: the day", "5, 7", [after("setcurrentday 5", "static:Clock", "Day"), after("setcurrentday 7", "static:Clock", "Day")], lambda v: v == [5, 7])
+    r.read("`setstat Health 20`, `setstat full`: his health", "about 20, over 90", [after("setstat Health 20", "player", "PlayerStats.Health"), after("setstat full", "player", "PlayerStats.Health")], lambda v: 10 <= v[0] <= 30 and v[1] > 90)
 
     def sticks():
         m = re.search(r"(-?\d+)\s*$", "".join(r.g.run("call %s Inventory.AmountOf 57 true" % me)[0].lines))

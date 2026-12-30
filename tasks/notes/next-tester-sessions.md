@@ -15,7 +15,7 @@ Played on 28 and 30 December and closed: T-0471 T-1416 T-1404 T-1401 (rounds-tes
 1. `7 --alone --only 1 2`, about 9 minutes, in a fresh start of the game: T-1234, below.
 2. `22 --alone --only 9 9p`, about 35 minutes by guess, in a save that may be lost: T-1443. Before it a copy of the game's registry key to a file, as last time (never import it).
    - `9` plays every offered command once, reads after each whether the ground is still drawn, and takes a picture after every eight. It names the command that takes the ground away. On 30 December denis's screenshot of a test game had no ground; which command did it is not proved.
-   - `9p`, new: one command of each kind on open ground by day, a picture before, after 2 s, late (12 s, rain 45 s) and after it was taken back; a few by their number; `killlocalplayer` and `killmefast` last, each in a freshly loaded save. Judge each row of four pictures: does the command do what its name says? Not played yet, so what a picture should show is a guess from the name.
+   - `9p`, new: one command of each kind on open ground by day, a picture before, after 2 s, late (12 s, rain 45 s) and after it was taken back; a few by their number; `killlocalplayer` and `killmefast` last, the save loaded again between them. Judge each row of four pictures: does the command do what its name says? Not played yet, so what a picture should show is a guess from the name.
    - All right leaves the rest of each kind, judged by its answer alone, and those with nothing to see (coop, profiler, logs). Whether that is enough to close T-1443 is the coordinator's call.
 
 Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
