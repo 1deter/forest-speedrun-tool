@@ -33,7 +33,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TITLE = "TitleSceneMain/TitleScreen"
 SCREEN = '"UI Root"'
 DIFFICULTIES = {"Peaceful": "OnNewPeacefulGame", "Normal": "OnNewNormalGame", "Creative": "OnNewCreativeGame"}
-READS = (("scene", None, None),
+# The game's own player, not `status`: that one takes the camera for him at the title and in a load (Game/PlayerRef).
+PLAYER = ("player", "static:TheForest.Utils.LocalPlayer", "Transform.position")
+READS = (("scene", None, None), PLAYER,
          ("bolt running", "static:BoltNetwork", "isRunning"),
          ("server", "static:BoltNetwork", "isServer"),
          ("client", "static:BoltNetwork", "isClient"),
@@ -105,7 +107,7 @@ class Side:
             else:
                 m = re.search(r"scene '([^']*)'", "\n".join(lines))
                 said[what] = m.group(1) if m else "?"
-                said["player"] = "in the world" if re.search(r"^player \(", "\n".join(lines), re.M) else "none"
+        said["player"] = "in the world" if said["scene"].startswith("ForestMain") and said["player"].startswith("(") else "none"
         return said
 
     def log_tail(self, n=25):
@@ -261,7 +263,7 @@ def table(sides, say):
         except Stopped:   # it died between the two
             said.append({})
     say("%-16s%s" % ("", "".join("%-18s" % s.name for s in sides)))
-    for what in ["scene", "player"] + [w for w, t, _ in READS if t]:
+    for what in [w for w, _, _ in READS]:
         say("%-16s%s" % (what, "".join("%-18s" % r.get(what, "no answer") for r in said)))
     return all(said)
 

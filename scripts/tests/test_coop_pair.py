@@ -37,6 +37,8 @@ class Fake:
 
     def value(self, target, path):
         w = self.world
+        if path == "Transform.position":
+            return "(1.0, 2.0, 3.0)" if self.world_in(self.value("", "isRunning") == "True") else None
         joined = self.joiner and w["lets_in"]
         connected = joined and w["started"] and w["connects"]
         lobby = joined or self.lobby
@@ -61,7 +63,7 @@ class Fake:
         if line == "status":
             up = self.value("", "isRunning") == "True"
             return ["scene '%s', frame 9, time 1.0, timeScale 1" % ("ForestMain" if up else "TitleScene"),
-                    "player (1.0, 2.0, 3.0)" if self.world_in(up) else "player not found",
+                    "player (1.0, 2.0, 3.0)",   # the camera, when there is no player
                     "practice: test bridge: call X (x%d)" % self.n if self.n > 2 else "practice: clean", "savestates idle, 3 kept"], None
         if line.startswith("get "):
             path = line.split(" ")[-1]
@@ -167,6 +169,7 @@ class Pair(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("STOPPED at: the second game enters the lobby", said)
         self.assertIn("CoopLobby: join refused", said)
+        self.assertRegex(said, r"player +none +none")
         self.assertNotIn("Loaded a tree", said)
         self.assertNotIn("Bridge #", said)
         for g in self.games:
