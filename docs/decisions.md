@@ -2656,7 +2656,9 @@ parser knows.
   0.04 ms; that is an estimate. Membership is a distance pass over one
   list 5 times a second. While more than 16 are followed (a flock of geese,
   T-2644) 0.1 ms on average and no frame above 0.5 ms; up to 16 the limits
-  above stay (the coordinator, 2026-12-28; the author's to overturn). The reason: 0.035 ms was
+  above stay (the coordinator's message to the merge thread, 2026-12-28 04:15 UTC;
+  the author's to overturn). By the same estimate 9 to 16 followed can cost
+  0.06 to 0.1 ms: read there, the coordinator decides. The reason: 0.035 ms was
   read with 6 followed, so about 0.006 ms an actor, and up to 8 more birds
   and geese are followed now.
 - **File size:** a run file is 300-380 KB a minute today and a bundle is
