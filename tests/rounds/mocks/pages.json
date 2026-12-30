@@ -40,5 +40,15 @@
   "edithud-item": {"mock": "T-0712-lists.html#item", "open": "", "tasks": ["T-0912"], "since": ""},
   "lists-peek": {"mock": "T-0712-lists.html#peek", "open": "", "tasks": ["T-0752", "T-0910"], "since": "what is missing is the save's own"},
   "hud-default": {"mock": "T-0712-hud.html#default", "open": "", "tasks": ["T-0739"], "since": "with the practice file the title says PRACTICE"},
-  "hud-placed": {"mock": "T-0712-hud.html#filled", "open": "", "tasks": ["T-0757"], "since": "the values are the test's own"}
+  "hud-placed": {"mock": "T-0712-hud.html#filled", "open": "", "tasks": ["T-0757"], "since": "the values are the test's own"},
+  "deaths-run": {"mock": "T-0712-deaths.html#run", "open": "open settings deaths", "tasks": ["T-0759"], "since": ""},
+  "settings-keys-run": {"mock": "T-0712-settings.html#keys", "open": "open settings keys", "tasks": ["T-0748"], "since": "two columns keep a line between them (T-0963)"},
+  "updates-ok": {"mock": "T-0712-updates.html#prac", "open": "open updates", "tasks": ["T-0760"], "since": "the version is the build's own"},
+  "updates-new": {"mock": "T-0712-updates.html#new", "open": "open updates", "tasks": ["T-0760"], "since": "the mock is the run file's: with the practice file PRACTICE is underlined; the version is the test's own"},
+  "updates-long": {"mock": "T-0712-updates.html#long", "open": "open updates", "tasks": ["T-0760"], "since": "as updates-new"},
+  "updates-dl": {"mock": "T-0712-updates.html#dl", "open": "open updates", "tasks": ["T-0760"], "since": "as updates-new; the bar stands where the download is"},
+  "updates-ready": {"mock": "T-0712-updates.html#ready", "open": "open updates", "tasks": ["T-0760"], "since": "as updates-new"},
+  "updates-fail": {"mock": "T-0712-updates.html#fail", "open": "open updates", "tasks": ["T-0760"], "since": "as updates-new"},
+  "updates-err": {"mock": "T-0712-updates.html#err", "open": "open updates", "tasks": ["T-0760"], "since": "as updates-new; the change lines stand only once a release was read"},
+  "updates-switch": {"mock": "T-0712-updates.html#sw", "open": "open updates", "tasks": ["T-0907", "T-0990"], "since": "the other way round: from the practice tool to the run tool"}
 }

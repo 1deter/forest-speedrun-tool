@@ -1,0 +1,11 @@
+x.watch(r,SID); mod.cam(r,"set _clock.Paused true","wait 0.6")
+def looks(tag):
+    q=[z for z in g.run("type PickUp 40 max=30",errors_ok=True)[0].lines if "Twinb" in z]
+    for z in q:
+        h=re.search(r"#-?\d+",z)[0]; nm=re.search(r"Clone\)(\d+)/Twinberries_(\d+)",z).groups(); o=[]
+        for c in k.tree(h,3):
+            a=V("get %s GameObject.name"%c,"get %s Renderer.enabled"%c,"get %s GameObject.activeInHierarchy"%c,"get %s MeshFilter.sharedMesh"%c)
+            if a[1]!="ERR": o.append("%s draws %s on %s mesh %s"%(a[0],a[1],a[2],a[3][-24:]))
+        if nm[0]=="005" or nm==("002","01"): show(tag,nm,o)
+for n in ("f0-far-before","f3-far-after"): rep(n,"z-"); looks(n)
+real("01"); g.run("wait 1.5"); looks("own after ESC")

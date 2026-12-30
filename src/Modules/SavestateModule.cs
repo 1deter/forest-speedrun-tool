@@ -291,6 +291,7 @@ namespace ForestOverlay.Modules
             LakeBounds.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SaveHold.Install(ctx.Log, OverlayPlugin.PluginGuid);
             PointLists.Install(ctx.Log);
+            RackCopies.Install(ctx.Log);
             PathfindingWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             // The keepers' scene searches, kept between restores, and the
             // re-created plane wreck's crash clearing skipped (T-0148).
@@ -383,6 +384,7 @@ namespace ForestOverlay.Modules
             DrainWrites();
             _gameSave.Tick();
             if (_nature != null) _nature.Tick();
+            RackCopies.Tick();
 
             // A reset that closed the book: free a pitch lock it left
             // (Game/BookClose), once no restore is running.

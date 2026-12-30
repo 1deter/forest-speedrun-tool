@@ -17,8 +17,8 @@ namespace ForestOverlay.Game
     // and goes with UnregisterIcon. Known from its first moment, run or
     // not, so one that is up when the run starts is in it.
     //
-    // WHAT: those in the world (the HUD's, the book's and the bag's own are
-    // left out), while they are drawn: ten times a second where they are,
+    // WHAT: those in the world and on the book's pages (the HUD's and the bag's
+    // own are left out: Game/UiWatch), while they are drawn: ten times a second where they are,
     // and every frame of a hold how full the bar is.
     //
     // THE PICTURE at one (live 2026-12-23: the disk over a shelter's V) is not
@@ -45,6 +45,7 @@ namespace ForestOverlay.Game
             public float HoldFrom, HoldV;
             public MeshRenderer Picture;       // what the game draws at its place itself; null = nothing
             public bool PictureLooked;
+            public bool Settled;               // of the book: it was on in the frame before
         }
 
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -474,7 +475,7 @@ namespace ForestOverlay.Game
                 Pictures.Clear();
                 _boardsNext = 0f;
                 for (int i = 0; i < Boards.Count; i++) { Boards[i].Track = null; Boards[i].Number = 0; }
-                for (int i = 0; i < Icons.Count; i++) { Icons[i].Track = null; Icons[i].Holding = false; Icons[i].HoldV = 0f; Icons[i].NextRead = 0f; Icons[i].PictureLooked = false; }
+                for (int i = 0; i < Icons.Count; i++) { Icons[i].Track = null; Icons[i].Holding = false; Icons[i].HoldV = 0f; Icons[i].NextRead = 0f; Icons[i].PictureLooked = Icons[i].Settled = false; }
             }
             bool hold = _alpha() > 0f;
             for (int i = Icons.Count - 1; i >= 0; i--)
@@ -512,18 +513,22 @@ namespace ForestOverlay.Game
         private static void ReadOne(PromptSet set, Icon n, float t)
         {
             object follow = _follow(n.Shown);
-            bool seen = n.Shown.gameObject.activeInHierarchy && follow as UnityEngine.Object != null && !Is(_inHud, follow) && !Is(_inBook, follow) && !Is(_inBag, follow);
+            bool seen = n.Shown.gameObject.activeInHierarchy && follow as UnityEngine.Object != null && !Is(_inHud, follow) && !Is(_inBag, follow);
+            bool book = seen && Is(_inBook, follow);
+            Vector3 page = Vector3.zero;
+            if (book) seen = OnPage(n, out page);
             if (!seen)
             {
+                if (!book) n.Settled = false;
                 if (n.Track != null) End(n, t);
                 return;   // looked at again in the next frame: it can come on at any time
             }
             n.NextRead = t + ReadEvery;
             float drop = _drop != null ? _drop(follow) : 0f;
-            Vector3 p = Where(n, follow, drop);
+            Vector3 p = book ? page : Where(n, follow, drop);
             Component fill = _fill(n.Shown) as Component;
             int flags = (fill != null && fill.gameObject.activeInHierarchy ? PromptSet.FillShown : 0) |
-                        (On(_sideArrow, n.Shown) ? PromptSet.SideArrow : 0) | (On(_middleArrow, n.Shown) ? PromptSet.MiddleArrow : 0);
+                        (On(_sideArrow, n.Shown) ? PromptSet.SideArrow : 0) | (On(_middleArrow, n.Shown) ? PromptSet.MiddleArrow : 0) | (book ? PromptSet.InBook : 0);
             string name = ActionName(n.Shown);
             if (n.Track != null && (n.Track.Flags != flags || n.Track.Action != name)) End(n, t);
             if (n.Track == null)
@@ -532,7 +537,21 @@ namespace ForestOverlay.Game
             if (n.Track == null) return;
             n.Track.Size = n.Shown.transform.lossyScale.x;   // the last one: it may grow in
             set.Move(n.Track, t, p);
-            if (n.Track.Picture < 0) ReadPicture(set, n, p);
+            if (!book && n.Track.Picture < 0) ReadPicture(set, n, p);
+        }
+
+        // A key on a page of the open book, where the game's camera for it shows it. Not in its first frame: the
+        // game may put it in its place only then.
+        private static bool OnPage(Icon n, out Vector3 at)
+        {
+            at = Vector3.zero;
+            Camera c = GameHud.BookCamera();
+            if (c == null || !c.isActiveAndEnabled || Screen.height <= 0) { n.Settled = false; return false; }
+            Vector3 v = c.WorldToViewportPoint(n.Shown.transform.position);
+            at = PromptSet.Book((v.x - 0.5f) * Screen.width / Screen.height, v.y - 0.5f, v.z);
+            bool was = n.Settled;
+            n.Settled = true;
+            return was && v.z > 0f;
         }
 
         private static readonly Dictionary<int, int> Pictures = new Dictionary<int, int>();   // a mesh -> its number in this run

@@ -62,6 +62,7 @@ class Ask:
 
     def __init__(self):
         self.stopped = False
+        self.enemies = None    # Cheats.NoEnemies as the show found it
 
     def begin(self):
         """A part begins: a skip asked before it (in a clean-up, in the game's start) was meant for the one before."""
@@ -99,6 +100,16 @@ class ShowGame(P.LoggedGame):
             raise
         self.ask.look()
         return text
+
+    def no_enemies(self):
+        """For the whole show; enemies_back() after its last part."""
+        if self.ask.enemies is None:
+            self.ask.enemies = self.get("static:Cheats", "NoEnemies").lower()
+        self.run("set static:Cheats NoEnemies true")
+
+    def enemies_back(self):
+        if self.ask.enemies is not None:
+            self.run("set static:Cheats NoEnemies %s" % self.ask.enemies)
 
     def run(self, *lines, timeout=None, errors_ok=False):
         out, part, size = [], [], 0
@@ -233,6 +244,7 @@ class Parts:
 
     def __init__(self, mod, parts, say, alone=False):
         self.alone, self.mod, self.parts, self.say, self.begun, self.took, self.wrong = alone, mod, parts, say, [], {}, []
+        self.cut = None    # the part a stop ended
         self.all = [p[0] for p in mod.PARTS]
 
     def steps(self):
@@ -248,12 +260,15 @@ class Parts:
             r.pad = None
             try:
                 r.g.ask.begin()
+                r.g.no_enemies()      # before the part notes what it was, so none takes it back: cannibals came between two parts
                 fn(r)
                 r._line(P.PASS, title)
             except Skipped:
                 raise
             except Exception:
-                if not r.g.ask.stopped:
+                if r.g.ask.stopped:
+                    self.cut = pid
+                else:
                     self.wrong.append(pid)
                 raise
             finally:
@@ -300,8 +315,18 @@ def shown(mod, parts, a, folder, say, ask):
 @contextlib.contextmanager
 def as_a_show(ask):
     """play-round with this file's game and round; Ctrl+C asks for the stop."""
-    was, ShowGame.ask = (P.LoggedGame, P.Round), ask
-    P.LoggedGame, P.Round = ShowGame, Show
+    was, ShowGame.ask = (P.LoggedGame, P.Round, e2e.Hygiene), ask
+
+    class Clean(e2e.Hygiene):
+        """The clean-up after a start of the game, however it ended: the enemies too."""
+
+        def after(self, attempts):
+            try:
+                self.g.enemies_back()
+            except (e2e.Fail, e2e.Abort) as err:
+                print("the enemies' setting could not be put back (it was NoEnemies %s): %s" % (ask.enemies, P.short(err)))
+            super().after(attempts)
+    P.LoggedGame, P.Round, e2e.Hygiene = ShowGame, Show, Clean
 
     def stop(*_):
         ask.stopped = True
@@ -312,7 +337,7 @@ def as_a_show(ask):
     try:
         yield
     finally:
-        P.LoggedGame, P.Round = was
+        P.LoggedGame, P.Round, e2e.Hygiene = was
         if old is not None:
             signal.signal(signal.SIGINT, old)
 
@@ -400,7 +425,7 @@ def main(argv=None):
             say("not shown whole: " + ", ".join(wrong))
         for p in problems:
             say("PROBLEM  " + p)
-        left = [p[0] for p in parts if p[0] not in show.begun]
+        left = [p[0] for p in parts if p[0] == show.cut or p[0] not in show.begun]
         if left:
             say("to go on from here: --from %s" % left[0])
         say("all the rest: %s" % (folder / "log.txt"))

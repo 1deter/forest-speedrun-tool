@@ -94,6 +94,21 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APlansOutlineHasAColourOfItsOwn()
+        {
+            BookTint both = new BookTint { R = 0.1f, G = 0.1f, B = 0.2f, A = 0.1f, LineR = 0.3f, LineG = 0.2f, LineB = 0.4f, LineA = 0.5f };
+            BookTint line = new BookTint { LineA = 0.5f };
+            MenuTrack m = new MenuTrack();
+            m.Set(5f, MenuTrack.Tint, BookMoves.TintText(1500, 7, both));
+            m.Set(6f, MenuTrack.Tint, BookMoves.TintText(1500, 7, line));
+            m.Set(7f, MenuTrack.Tint, "1500:7=1,2,3,4,5");   // broken
+            BookMoves b = new BookMoves(ThroughTheFile(m));
+            Assert.True(b.TintAt(0, 5f).Same(both));
+            Assert.True(b.TintAt(0, 9f).Same(line));
+            Assert.False(b.TintAt(0, 9f).Fill);
+        }
+
+        [Fact]
         public void BrokenValuesAndAnotherBookAreTold()
         {
             MenuTrack m = new MenuTrack();

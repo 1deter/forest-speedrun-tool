@@ -1,0 +1,5 @@
+g.run(*s.before_it(p,1.5,40),"wait 1"); cap_("e2e-t113-m"); show("sticks",own(57),"hairspray",own(291))
+for i in range(2):
+    b0=own(291); t=grab_(p); b1=own(291); small("hair-t%d"%i) if i==0 else 0; quick("e2e-t113-m",2); show(i+1,"took",t,"bag",b0,"->",b1,"| Quick load: there",len(at_(p)),"bag",own(291),kept()[-14:-9])
+small("hair-back")
+t=grab_(p); show("taken again",t,"bag",own(291)); cap_("e2e-t113-n"); quick("e2e-t113-n",2); show("taken before the state, after Quick load: there",len(at_(p)),"bag",own(291),kept()[-14:-9]); quick("e2e-t113-m",2); show("the older state: there",len(at_(p)))

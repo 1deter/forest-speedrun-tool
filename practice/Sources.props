@@ -98,6 +98,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/NatureKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/TreeViews.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PointLists.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/RackCopies.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PaintDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PanelKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PathfindingWatch.cs" />

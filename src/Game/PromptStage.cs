@@ -17,6 +17,9 @@ namespace ForestOverlay.Game
     // with the key the watcher has bound, and the game's own prompts, their
     // pool and their holds are never touched.
     //
+    // THE KEYS ON THE BOOK (T-2260: the crafting page's) the same, before a copy of
+    // the book's camera, where the run had them on the screen.
+    //
     // THE GAME'S own prompts, for the body that stands held, are hidden in
     // every view while a replay is on (HideGame): their camera is held off,
     // and the game itself says at the end whether it is on (ShowGame).
@@ -26,7 +29,7 @@ namespace ForestOverlay.Game
         private sealed class Copy
         {
             public GameObject Go;
-            public bool Text;
+            public bool Text, Book;
             public string Kind;
             public Component Sprite, Label, Fill;
             public GameObject SideArrow, MiddleArrow;
@@ -60,6 +63,8 @@ namespace ForestOverlay.Game
         private ManualLogSource _log;
         private GameObject _root;
         private Camera _cam;
+        private GameObject _bookRoot;   // of the keys on the book; null = the run has none
+        private Camera _bookCam;
         private string _said = "";
 
         // --- the game's own ---------------------------------------------------------
@@ -114,7 +119,30 @@ namespace ForestOverlay.Game
             _cam.transform.localPosition = Vector3.zero;
             _cam.transform.localRotation = Quaternion.identity;
             _cam.enabled = false;
+            SetBook(set);
             log.LogInfo("Replay prompts: " + set.Prompts.Count + " recorded, " + Models.Count + " kind(s) of icon to copy" + Names() + ".");
+        }
+
+        private void SetBook(PromptSet set)
+        {
+            bool any = false;
+            for (int i = 0; i < set.Prompts.Count && !any; i++) any = (set.Prompts[i].Flags & PromptSet.InBook) != 0;
+            if (!any) return;
+            Camera game = GameHud.BookCamera();
+            if (game == null) { Say("the keys on the book are not shown, the book's camera was not found"); return; }
+            _bookRoot = new GameObject("ForestOverlay_BookKeys");
+            UnityEngine.Object.DontDestroyOnLoad(_bookRoot);
+            GameHud.StandCopy(_bookRoot.transform, UiTrack.Holder + 2);   // past the cards that count up (Game/UiStage)
+            _bookRoot.layer = Models[0].gameObject.layer;
+            _bookRoot.AddComponent(_panel);
+            GameObject eye = new GameObject("ForestOverlay_BookKeysCamera");
+            eye.transform.SetParent(_bookRoot.transform, false);
+            _bookCam = eye.AddComponent<Camera>();
+            _bookCam.CopyFrom(game);
+            _bookCam.depth = game.depth - 0.5f;   // the runner's cursor over them
+            _bookCam.transform.localPosition = Vector3.zero;
+            _bookCam.transform.localRotation = Quaternion.identity;
+            _bookCam.enabled = false;
         }
 
         private static string Names()
@@ -138,14 +166,22 @@ namespace ForestOverlay.Game
                 if (!keep) { c.Prompt = -1; if (c.Go != null) c.Go.SetActive(false); if (c.Picture != null) c.Picture.SetActive(false); }
             }
             for (int k = 0; k < n; k++) Draw(_on[k], t, view);
-            bool keys = false;
-            for (int k = 0; k < n; k++) if ((_set.Prompts[_on[k]].Flags & PromptSet.NoKey) == 0) keys = true;
+            bool keys = false, book = false;
+            for (int k = 0; k < n; k++)
+            {
+                int f = _set.Prompts[_on[k]].Flags;
+                if ((f & PromptSet.InBook) != 0) book = true;
+                else if ((f & PromptSet.NoKey) == 0) keys = true;
+            }
             if (_cam.enabled != keys) _cam.enabled = keys;
+            if (_bookCam != null && _bookCam.enabled != book) _bookCam.enabled = book;
         }
 
         private void Draw(int at, float t, Camera view)
         {
             PromptTrack q = _set.Prompts[at];
+            bool book = (q.Flags & PromptSet.InBook) != 0;
+            if (book && _bookCam == null) return;
             Copy c = null;
             for (int i = 0; i < _copies.Count && c == null; i++) if (_copies[i].Prompt == at) c = _copies[i];
             if (c == null)
@@ -155,6 +191,14 @@ namespace ForestOverlay.Game
                 c.Prompt = at;
                 c.LookNext = 0f;
                 if (c.Go != null) Dress(c, q);
+            }
+            if (book)
+            {
+                Vector3 on = PromptSet.OnBook(q.At(t));
+                if (!c.Go.activeSelf) c.Go.SetActive(true);
+                c.Go.transform.localPosition = GameHud.Before(_bookCam, on.x, on.y, on.z);
+                if (c.Fill != null && c.Fill.gameObject.activeSelf) SetFill(c, q.FillAt(t));
+                return;
             }
             PictureAt(c, q, t);
             if (c.Go == null) return;
@@ -265,9 +309,10 @@ namespace ForestOverlay.Game
             bool text = (bool)_usesText.Invoke(null, new[] { action });
             Component model = Model(q.Icon, text);
             string kind = PropSet.KindOf(model.name);
+            bool book = (q.Flags & PromptSet.InBook) != 0;
             for (int i = 0; i < _copies.Count; i++)
-                if (_copies[i].Prompt < 0 && _copies[i].Text == text && _copies[i].Kind == kind) return _copies[i];
-            Copy c = Make(model, text, kind);
+                if (_copies[i].Prompt < 0 && _copies[i].Text == text && _copies[i].Book == book && _copies[i].Kind == kind) return _copies[i];
+            Copy c = Make(model, text, kind, book);
             _copies.Add(c);
             return c;
         }
@@ -286,7 +331,7 @@ namespace ForestOverlay.Game
             return fits ?? Models[0];
         }
 
-        private Copy Make(Component model, bool text, string kind)
+        private Copy Make(Component model, bool text, string kind, bool book)
         {
             GameObject holder = new GameObject("ForestOverlay_Holder");
             holder.SetActive(false);
@@ -298,6 +343,7 @@ namespace ForestOverlay.Game
                 go.SetActive(false);
                 Component icon = go.GetComponent(_icon);
                 c.Text = text;
+                c.Book = book;
                 c.Kind = kind;
                 c.Sprite = Part(icon, "_sprite") as Component;
                 c.Label = Part(icon, "_label") as Component;
@@ -312,7 +358,7 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < scripts.Length; i++) if (scripts[i] != null && !_widget.IsInstanceOfType(scripts[i])) left++;
                 if (left > 0) Say(left + " script(s) stay on the copy of '" + kind + "'");
                 go.name = "ForestOverlay_Prompt_" + kind;
-                go.transform.SetParent(_root.transform, false);
+                go.transform.SetParent(book ? _bookRoot.transform : _root.transform, false);
                 go.transform.localRotation = Quaternion.identity;
                 c.Go = go;
             }
@@ -367,6 +413,9 @@ namespace ForestOverlay.Game
             if (_root != null) UnityEngine.Object.Destroy(_root);
             _root = null;
             _cam = null;
+            if (_bookRoot != null) UnityEngine.Object.Destroy(_bookRoot);
+            _bookRoot = null;
+            _bookCam = null;
             _set = null;
             _said = "";
         }

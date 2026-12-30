@@ -960,6 +960,7 @@ namespace ForestOverlay.Game
                     else carriedNow = null;
                 }
                 CarriedLogs.Arm(false);
+                RackCopies.Before();
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");
@@ -993,7 +994,10 @@ namespace ForestOverlay.Game
             {
                 PointLists.Mend(true, "after the load in place");
                 WatchCost.Lap("building lists cut");
+                RackCopies.After();
+                WatchCost.Lap("racks cleared");
             }
+            else RackCopies.Forget();
 
             if (unloaded)
             {

@@ -1,0 +1,15 @@
+mark = s.show(r, sid2)
+show([l for l in r.said(mark).splitlines() if "Replay world: the run" in l])
+s.view(r,"FirstPerson")
+from PIL import Image
+rows=[]
+for n in ("whole","after-1","after-2","after-3"):
+    g.run(*s.stand(r,film["at"][n]["t"])); time.sleep(.3); pic("rep-"+n)
+    a=[]
+    for k in ("run-","rep-"):
+        im=Image.open("C:/ForestCopies/t113/h/pics/"+k+n+".png").convert("RGB"); W,H=im.size; a.append(im.crop((int(.3*W),int(.2*H),int(.7*W),int(.8*H))).resize((560,int(560*.6*H/(.4*W)))))
+    rows.append(a)
+h=rows[0][0].size[1]; S_=Image.new("RGB",(2240,h*2))
+for i,a in enumerate(rows):
+    for j,im in enumerate(a): S_.paste(im,((i%2)*1120+j*560,(i//2)*h))
+S_.save("C:/ForestCopies/t113/out/bush.jpg",quality=85); show(S_.size)
