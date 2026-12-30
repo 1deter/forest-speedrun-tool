@@ -54,9 +54,8 @@ namespace ForestOverlay.Game
             _pauses = AuditWatch.PauseToggles;
             _paused = AuditWatch.PauseOpen;
             _pausedAt = Time.unscaledTime;
-            Bind();
-            try { _side.Told(InCave(), WorldEvents.PolledCaveId); }
-            catch (Exception ex) { Say(ex); }
+            Bind();             // before the run, not in its first frame
+            _side.Begin();
         }
 
         private void Bind()
@@ -74,14 +73,22 @@ namespace ForestOverlay.Game
                 _log.LogWarning("Replay marks: LocalPlayer.IsInCaves / IsInEndgame not found, a cave entered without its door is not kept.");
         }
 
-        private static bool InCave() { return _inCaves != null && _inEndgame != null && _inCaves() && !_inEndgame(); }
-
         // Not through a door: it sets the flag and the number one after the other.
         private void WatchCave(Vector3 pos)
         {
-            if (_inCaves == null || _inEndgame == null || _inEndgame() || RopeClimb.IsEnteringCave()) return;
+            if (_inCaves == null || _inEndgame == null) return;
+            // A recording goes on over a load; the flag says nothing then.
+            if (GameLoading.Now || PlayerRef.AtTitleScreen || RopeClimb.IsEnteringCave()) { _side.Skip(); return; }
+            bool inCave, lab;
+            try
+            {
+                inCave = _inCaves();
+                lab = _inEndgame();
+            }
+            catch (Exception) { _side.Skip(); return; }       // no player for a moment
+            if (lab) { _side.Skip(); return; }
             string cave = WorldEvents.PolledCaveId;
-            CaveSide.Missing lacks = _side.Look(_inCaves(), cave, Time.time);
+            CaveSide.Missing lacks = _side.Look(inCave, cave, Time.time);
             if (lacks == CaveSide.Missing.None) return;
             bool enters = lacks == CaveSide.Missing.Entry;
             _rec.RecordEvent(enters ? WorldEvents.CaveEnter : WorldEvents.CaveExit, WorldEvents.CaveLabel(enters ? cave : _side.Cave) ?? EventNames.CaveNoNumber, pos);

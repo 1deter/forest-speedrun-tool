@@ -220,7 +220,7 @@ namespace ForestOverlay.Data
         /// The cave state at time `t`: `start` (the world's at time 0) moved
         /// on by every cave-enter / cave-exit up to then. An entry into a
         /// cave the label does not know changes nothing, one that says
-        /// "no number" does.
+        /// so (CaveNoNumber) does.
         public CaveState At(IList<RunEvent> events, float t, CaveState start)
         {
             if (!ReferenceEquals(events, _events) || t < _at || !start.Same(_start))

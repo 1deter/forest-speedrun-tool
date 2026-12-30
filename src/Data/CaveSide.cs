@@ -11,16 +11,27 @@ namespace ForestOverlay.Data
 
         public enum Missing { None, Entry, Exit }
 
-        private bool _in;
+        private bool _known, _in;
         private string _cave = "";
         private float _since = -1f;
 
         /// The cave the track has the runner in; "" for one without a number, or none.
         public string Cave { get { return _cave; } }
 
-        /// What the run begins in, or a mark just written.
+        /// A run begins: in whatever the first Look says.
+        public void Begin()
+        {
+            _known = false;
+            _since = -1f;
+        }
+
+        /// The game says nothing worth hearing now (a load, a door's walk, the lab): the wait starts anew after it.
+        public void Skip() { _since = -1f; }
+
+        /// A mark just written.
         public void Told(bool inCave, string cave)
         {
+            _known = true;
             _in = inCave;
             _cave = inCave ? cave ?? "" : "";
             _since = -1f;
@@ -29,6 +40,7 @@ namespace ForestOverlay.Data
         /// The mark the track lacks now; the caller writes it and tells. `cave` "" = no number.
         public Missing Look(bool inCave, string cave, float now)
         {
+            if (!_known) Told(inCave, cave);
             bool other = inCave && !string.IsNullOrEmpty(cave) && cave != _cave;
             if (inCave == _in && !other) { _since = -1f; return Missing.None; }
             if (_since < 0f || now < _since) _since = now;

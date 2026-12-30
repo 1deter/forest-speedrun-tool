@@ -121,6 +121,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_load_or_the_lab_starts_the_wait_anew_and_a_run_begins_as_it_stands()
+        {
+            var side = new CaveSide();
+            side.Begin();
+            Assert.Equal(CaveSide.Missing.None, side.Look(true, "cave06", 5f));
+            Assert.Equal("cave06", side.Cave);
+            side.Look(false, "", 10f);
+            side.Skip();                                                    // a load, or the lab
+            Assert.Equal(CaveSide.Missing.None, side.Look(false, "", 60f));
+            Assert.Equal(CaveSide.Missing.Exit, side.Look(false, "", 62f));
+            side.Begin();
+            Assert.Equal(CaveSide.Missing.None, side.Look(false, "", 70f));
+            Assert.Equal(CaveSide.Missing.None, side.Look(false, "", 80f));
+        }
+
+        [Fact]
         public void A_door_that_sets_the_one_before_the_other_lacks_nothing()
         {
             var side = new CaveSide();

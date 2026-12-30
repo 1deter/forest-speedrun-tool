@@ -32,7 +32,7 @@ namespace ForestOverlay.Data
         public const string CaveExit = "cave-exit";
 
         /// A mark's detail for a cave the game gives no number (Data/CaveSide).
-        public const string CaveNoNumber = "no number";
+        public const string CaveNoNumber = "unnamed cave";
         public const string Clothing = "clothing";
         public const string Passenger = "passenger";
         public const string HoldInteract = "hold-interact";
