@@ -41,3 +41,25 @@ Lines whole:
 - `lossyScale` of the lakes: 3.67 to 31.1 (Lake 13: 7.52, 14.66, 7.29).
 - Lines whole: `Lake bounds: default Instance put back, the game had left it 15 outside its own place, where it is not drawn.`, the same with 25, 44 and 77 (77: RESTART out of the cave). No warning with that prefix. The 12 RESTARTs of step 5 out of Lakes 13 and 4 gave a line at most for one of them each: read by the bounds, not by the line.
 - The run's "half" picture has the eye 0.7 m above the water, so half in was not looked at here.
+
+## The keys on the book's CRAFTING page (a read for later, no run)
+
+Own book, page `14 0 Info_CraftingIndex`. Three active `ActionIcon`s, all with `_follow._inBook` true, `_inHud` and `_inInventory` false, `_minDepth` 1, `_maxDepth` 20.
+Path: `HudGui/HUD_Ngui/Camera_Book/IconHolderBook`, layer 8, lossyScale 0.0028. Targets below `SurvivalBook/Pages/14 0 Info_CraftingIndex/`, layer 22. All widgets `isVisible` true.
+
+| Icon | World position | `_action` | `_label` | `_sprite` | `_follow._target`, its position | Viewport in BookCam |
+|---|---|---|---|---|---|---|
+| `LabelAction(Clone)` | (50.51, 86.95, 413.93) | Inventory | `Tab` | `c_button` | `ActionIcon - Inventory` (648.46, 96.60, -693.21) | (0.38, 0.45, 2.57) |
+| `SpriteAction(Clone)` | (51.44, 87.32, 413.46) | Combine | none (null) | `Right_Mouse_Button` | `ActionIcon - Combine` (648.39, 96.70, -692.94) | (0.56, 0.59, 2.10) |
+| `SpriteAction(Clone)` | (51.74, 86.67, 413.42) | Combine | none (null) | `Right_Mouse_Button` | `ActionIcon - Combine` (648.49, 96.51, -692.85) | (0.64, 0.32, 2.06) |
+
+| Camera | on / active | mask | orthographic | size | fieldOfView | depth | near, far | position |
+|---|---|---|---|---|---|---|---|---|
+| `HudGui.BookCam` = `Camera_Book` | yes / yes | 256 (layer 8) | no | 5 | 60 | 96 | 0.1, 6 | (51.16, 87.11, 411.36) |
+| `HudGui.bookUICam` | a GameObject field: **the same `Camera_Book`** | | | | | | | |
+| `HudGui.ActionIconCams` = `ActionIconCamera` | **off** / yes | 256 | no | 1.6 | 60 | 95 | 0.01, 40 | (60.01, 86.96, 414.95) |
+
+Both cameras clear Depth, no target texture. In `ActionIconCams` the icons are behind it: (5.04, 0.51, -1.02), (3.30, 0.29, -1.49), (3.13, 0.66, -1.53).
+
+**Whose picture: `BookCam`'s.** Off, or its object (`bookUICam`) off: `Tab` and both mouse pictures are gone, nothing else changes; back on: they are back (`keys-bookcam-off-on-off-on.jpg`, off, on, object off, on).
+**Other pages with keys: none.** 46 pages opened by their links, each read 0.4 s after: icons in `IconHolderBook` on the CRAFTING page alone.
