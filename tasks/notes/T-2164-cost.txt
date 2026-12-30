@@ -1,0 +1,28 @@
+import cost,cost2,json,e2e,lib as L
+SID="e2e-g532-book"; res={}
+def act(r,out):
+    ix=cost2.begin(r,s,"overlay::SampleActors"); pad=mod.pace(r)
+    def w(n,mv=None): res.setdefault(n,[]).append(cost.win(r,s,ix,mv))
+    w("first opening",lambda:g.run("call %s Create.OpenBook"%mod.ME,"wait 3"))
+    l=mod.links(r); ix0=[q for q in l if q[1]=="Index"]
+    if ix0: g.run("call %s SelectPageNumber.OnClick"%ix0[0][0],"wait 1.5"); l=mod.links(r)
+    T=[q for q in l if q[2] and q[2][1]>860][:4]; show("links",len(l),"used",[q[1] for q in T])
+    def mv():
+        for q in T: mod.glide(r,q[2],seconds=0.8,pad=pad); g.run("wait 0.2")
+    for _ in range(4): w("book, cursor moving",mv)
+    def to(word):
+        q=next((z for z in mod.links(r) if word in (z[1] or "")),None)
+        if q is None: show("no link with",word); return False
+        g.run("call %s SelectPageNumber.OnClick"%q[0],"wait 1.5"); return True
+    if to("CraftingIndex"):
+        L.pic("crafting")
+        for _ in range(4): w("CRAFTING page, still")
+        def round_():
+            for q in [z for z in mod.links(r) if z[2]][:4]: mod.glide(r,q[2],seconds=0.8,pad=pad); g.run("wait 0.2")
+        for _ in range(4): w("CRAFTING page, cursor moving",round_)
+        if to("Index"):
+            for _ in range(4): w("index again, still")
+    g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.5"); cost.off(r)
+out=mod.film(r,SID,act,state={"hands":True})
+for n,v in res.items():
+    q=[z.get("RunRecorder.SampleActors") for z in v]; show("%-20s mean %s | worst %s | calls %s"%(n,[z[0] for z in q],[z[1] for z in q],[z[2] for z in q]))
