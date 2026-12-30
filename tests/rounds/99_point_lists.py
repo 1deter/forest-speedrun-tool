@@ -114,15 +114,15 @@ def turns(r, tag):
     h = found[0][0]
     g.run(*b.look_at(*at, back=9))
     lists = {}
-    for name, shut in (("shut0", None), ("open", False), ("shut", True)):
+    for name, shut in (("built", None), ("turned", True), ("back", False)):   # it is built in the place Openning leaves it in
         if shut is not None:
             g.run("call %s WallDefensiveGate.ToggleDoorStatusAction %s" % (h, str(shut).lower()), "set %s WallDefensiveGate._alpha 0" % h,
                   "set %s WallDefensiveGate._currentAction %s" % (h, "Closing" if shut else "Openning"), "set %s WallDefensiveGate.enabled true" % h, "wait 2.5", errors_ok=True)
         lists[name] = b.listed(r, "%s-%s" % (tag, name), *at, 9)
         r.shot("%s-%s" % (tag, name))
     diff = lambda a, c: len([d for d in b.ALL.differences(lists[a], lists[c]) if d[0] in b.WRONG and b.MADE.search(d[1].root)]) if lists[a] and lists[c] else None
-    r.read("%s: things of the gate that differ, shut to open, shut to shut again" % tag, "some, 0", [diff("shut0", "open"), diff("shut0", "shut")], lambda v: v[0] > 0 and v[1] == 0)
-    r.look("%s: shut, open, shut" % tag, "%s-shut0" % tag, "%s-open" % tag, "%s-shut" % tag)
+    r.read("%s: things of the gate that differ, as built to turned, as built to turned back" % tag, "some, 0", [diff("built", "turned"), diff("built", "back")], lambda v: v[0] > 0 and v[1] == 0)
+    r.look("%s: as built, turned, back" % tag, "%s-built" % tag, "%s-turned" % tag, "%s-back" % tag)
 
 
 def slot_trip(r):
