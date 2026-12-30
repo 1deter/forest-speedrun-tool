@@ -4,13 +4,14 @@ own settings in the registry come back with it. Played by scripts/play-round.py.
 import csv
 import os
 import re
+import time
 
 import e2e
 import unity_prefs
 
 NAME = "The typed line: the game's own commands"
 FILES = "run"
-PRACTICE = ("8", "10", "10k", "13t", "11", "13", "15", "9", "9p")
+PRACTICE = ("8", "10", "10k", "13t", "11", "13", "15", "9", "9p", "9n")
 SITE = {}
 TABLE = e2e.ROOT / "tasks" / "notes" / "console-commands-2026-12-22.tsv"
 DAY = "static:TheForestAtmosphere"
@@ -42,13 +43,13 @@ KINDS = (
     ("ground's detail", "hills far off are coarser", (), ("terrainpixelerror 200",), 12, ("terrainpixelerror 5",)),
     ("clock", "night", (), ("lightingtimeofdayoverride night",), 8, ("lightingtimeofdayoverride off",)),
     ("lamp", "a light round him in the night", ("lightingtimeofdayoverride night",), ("cavelight on",), 6, ("cavelight off", "lightingtimeofdayoverride off")),
-    ("rain", "heavy rain", (), ("forcerain heavy",), 45, ("forcerain sunny",)),
+    ("rain", "heavy rain", (), ("forcerain heavy",), 70, ("forcerain sunny",)),
     ("numbers", "the frame rate on the screen", (), ("togglefpsdisplay",), 6, ("togglefpsdisplay",)),
     ("body", "his body's outline", (), ("capsulemode on",), 6, ("capsulemode off",)),
     ("things", "sticks before him", (), ("spawnpickup 57", "spawnitem 57"), 6, ()),
     ("blueprint", "a fire's blueprint before him", (), ("selectblueprint Fire",), 6, ("cancelallghosts",)),
     ("animal", "a deer", (), ("spawnanimal deer",), 6, ("killallanimals",)),
-    ("enemy", "an armsy", (), ("spawnmutant armsy",), 8, ("killallenemies",)),
+    ("enemy", "an armsy", (), ("spawnmutant armsy",), 8, ("killclosestenemy",)),
     ("grass", "the grass round him is cut", (), ("cutgrass 20",), 8, ()),
     ("trees", "trees fall or lie", (), ("cutdowntrees 50",), 15, ()),
     ("harm", "he is hit and poisoned", (), ("fakehitplayer", "poison"), 5, ()),
@@ -278,6 +279,65 @@ def numbers(r):
     r.read("sticks in the bag: at first, after `removeitem 57`, `additem 57`, `removeitem 57`", "the third more than the second, the last less than the third", None if None in held else held, lambda v: v[2] > v[1] and v[3] < v[2])
 
 
+def quiet(r):
+    """Step 9n: those whose doing no picture showed on 30 December (rain, ground's detail, trees, poison), read as numbers, and the armsy taken away again."""
+    def body(names):
+        need = ("forcerain", "terrainpixelerror", "cutdowntrees", "poison", "spawnmutant", "killclosestenemy")
+        gone = [n for n in need if n not in names]
+        if gone:
+            return r.read("offered: " + ", ".join(need), "all", "not offered: " + ", ".join(gone), lambda v: False)
+        f, sky, land = lib(r).first(r), "static:TheForest.Utils.Scene", "static:UnityEngine.Terrain"
+        r.g.run("release all", "tp %.2f %.2f %.2f 270" % (f.X, f.Y, f.Z), "wait 1")
+        play(r, ["time noon"])
+        fine = lambda: float(r.g.get(land, "activeTerrain.heightmapPixelError") or "nan")
+        v = [fine()]
+        for text in ("terrainpixelerror 200", "terrainpixelerror 5"):
+            play(r, [text])
+            v.append(fine())
+        r.read("`terrainpixelerror 200`, then `5`: the ground's own value before, after each", "another one, 200, 5", v, lambda v: v[0] != 200 and v[1:] == [200, 5])
+        # It counts by the game's own list of trees; how many it said stand cut, before and after.
+        def cut():
+            m = re.search(r"\d+", play(r, ["cutdowntrees count"])[0][2])
+            return int(m.group(0)) if m else None
+        v = [cut()]
+        play(r, ["cutdowntrees 50"])
+        r.g.run("wait 8")
+        v.append(cut())
+        print("trees cut, by `cutdowntrees count` before and after `cutdowntrees 50`:", v)
+        r.read("`cutdowntrees 50`: trees cut by the game's own count, before and after", "50 more", None if None in v else v, lambda v: 45 <= v[1] - v[0] <= 55)
+        weather = lambda: [r.g.get(sky, "WeatherSystem." + n) for n in ("State", "CurrentType")]
+        was = weather()
+        play(r, ["forcerain heavy"])
+        start, now = time.time(), weather()
+        while now[0] != "Raining" and time.time() - start < 120:   # the clouds grow first, some 40 s (game-notes, Weather)
+            r.g.run("wait 4")
+            now = weather()
+        r.read("`forcerain heavy`: the weather before; within 2 minutes (it took %d s)" % (time.time() - start), "not Raining; Raining, Heavy", [was, now], lambda v: v[0][0] != "Raining" and v[1] == ["Raining", "Heavy"])
+        r.look("`forcerain heavy`: thin streaks of rain, the light darker", r.shot("rain"))
+        play(r, ["forcerain sunny"])
+        r.cheats(NoEnemies=False)
+        r.g.run("wait 1")
+        enemies = lambda: {h for h, _ in r.shared("side_by_side").nearest(r, "EnemyHealth", 40)}
+        before = enemies()
+        play(r, ["spawnmutant armsy"])
+        r.g.run("wait 3")
+        came = enemies() - before
+        done = play(r, ["killclosestenemy"])
+        r.read("`spawnmutant armsy`: enemies more within 40 m; then `killclosestenemy`: answered done", "1 or more, yes", [len(came), done[0][1]], lambda v: v[0] >= 1 and v[1] is True)
+        r.cheats(GodMode=False, NoEnemies=True)
+        r.g.run("wait 5")
+        play(r, ["setstat full"])
+        health = lambda: float(r.g.get("player", "PlayerStats.Health") or "nan")
+        v = [health()]
+        r.g.run("wait 15")
+        v.append(health())
+        play(r, ["poison"])
+        r.g.run("wait 15")
+        v.append(health())
+        r.read("his health at first, after 15 s, and 15 s after `poison`", "the first two alike, the last less", v, lambda v: abs(v[0] - v[1]) < 0.5 and v[2] < v[1] - 0.5)
+    thrown_away(r, body)
+
+
 # --- the rest --------------------------------------------------------------------------------------------
 
 
@@ -410,7 +470,7 @@ def loads(r):
                "yes, 150, 2; no, about 0, 1", [changed, now], lambda v: v[0][0] == "yes" and abs(v[0][1] - 150) < 3 and v[0][2] == 2 and v[1][0] == "no" and (v[1][1] < 12 or v[1][1] > 355) and v[1][2] == 1)
 
 
-LEFT = {"T-1443": "9p shows one command of each kind; the rest of a kind, and those with nothing to see (coop, profiler, logs), are taken by their answer in step 9 alone"}
+LEFT = {"T-1443": "9 and 9p passed on 30 December but for what 9n reads: 9n whole closes it. 9p shows one command of each kind; the rest of a kind, and those with nothing to see (coop, profiler, logs), are taken by their answer in step 9 alone"}
 
 STEPS = [
     ("14", "the run file has none of it", ["T-1443"], run_file, True),
@@ -423,4 +483,5 @@ STEPS = [
     ("15", "loads after light, clock and speed", ["T-1443"], loads, False),
     ("9", "every offered command once", ["T-1443"], every, True),   # alone: a second game shares the registry
     ("9p", "one command of each kind by its picture", ["T-1443"], kinds, True),   # the same
+    ("9n", "what no picture shows, as numbers", ["T-1443"], quiet, True),   # the same
 ]

@@ -156,8 +156,9 @@ def take_all(r, out):
     prompt is up, then holds Take. No GrabEnter is called: that brought up a second prompt, beside the one the hold went to."""
     s, g = side(r), r.g
     g.run("tp %.2f %.2f %.2f 270" % (MEADOW[0], MEADOW[1] + 1, MEADOW[2]), "wait 5")
-    all_of_them = s.nearest(r, "PickUp", 60, "ushroom")[:2] + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1] + s.nearest(r, "PickUp", 60, "marigold")[:1]
-    out["taken"] = []
+    caps = s.nearest(r, "PickUp", 60, "ushroom")[:2]
+    all_of_them = caps + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1] + s.nearest(r, "PickUp", 60, "marigold")[:1]
+    out["taken"], out["caps"] = [], 0
 
     def prompted():
         """The pickup whose key the game shows now, None without one."""
@@ -180,6 +181,7 @@ def take_all(r, out):
             continue
         s.moment(r, out, "take-%d-gone" % i)
         out["taken"].append(i)
+        out["caps"] += i < len(caps)
 
 
 def far_off(r):
@@ -192,8 +194,10 @@ def far_off(r):
     where = lib(r).here(r)
     r.read("the watcher stands this far from the taken things, metres", "over 100", round(lib(r).flat(where, MEADOW)), lambda v: v > 100)
     n = begun(r, mark)
-    r.read("the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object", "%d, 1 or more, 1 or more" % many, [n[0], n[3], n[4]] if n else None,
-           lambda v: v[0] >= many and v[1] >= 1 and v[2] >= 1)
+    r.read("the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object (a mushroom's only)", "%d, 1 or more, %s" % (many, "1 or more" if out.get("caps") else "any"),
+           [n[0], n[3], n[4]] if n else None, lambda v: v[0] >= many and v[1] >= 1 and (v[2] >= 1 or not out.get("caps")))
+    if not out.get("caps"):
+        r.by_hand("no mushroom was found here: two mushrooms taken in a run, WATCH from 60 m or more: each stands until its take and is gone after (T-1210.md, T-1223)")
     names = [k for i in out["taken"] for k in ("take-%d-stands" % i, "take-%d-gone" % i)]
     s.beside(r, out, names, "each thing stands until it is taken and is gone after, seen from a watcher 180 m off")
     r.g.run(*s.stand(r, out["at"][names[0]]["t"]))
