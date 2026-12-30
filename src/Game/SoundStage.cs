@@ -10,7 +10,9 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // A run's sounds played again in its replay (T-1196): each event the
     // game played, at its place, when the replay's clock plays over its
-    // start. A jump on the bar is silent; a pause stops what runs on.
+    // start. A jump on the bar is silent. A pause holds what runs on with all
+    // other sounds (Game/WorldPace), so it goes on from its place; where
+    // that is off (co-op, the pause menu) it stops and starts anew (T-2808).
     //
     // A one-shot goes through the game's own one-shot call (Game/UiSound),
     // so its mix, its volume settings and its hearing distance apply. One
@@ -57,6 +59,7 @@ namespace ForestOverlay.Game
             if (_set == null) return;
             float prev = _prev;
             _prev = t;
+            if (PropPlay.Stands(prev, t, played) && WorldPace.Silent) return;
             bool runs = PropPlay.Runs(prev, t, played);
 
             if (runs)

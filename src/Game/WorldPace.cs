@@ -58,6 +58,9 @@ namespace ForestOverlay.Game
         private static PropertyInfo _fmodInstance;
         private static FieldInfo _fmodLowLevel;
 
+        /// Nothing of the game's sound is heard: the replay stands.
+        public static bool Silent { get { return _on && _sound != ReplayPace.Sound.On; } }
+
         /// Told at every way out, the watchdog's too: what else the replay holds in the game's world.
         public static Action Released;
 
@@ -158,8 +161,10 @@ namespace ForestOverlay.Game
         private static void Tell(object group, string method, bool on)
         {
             MethodInfo set = group != null ? group.GetType().GetMethod(method, new[] { typeof(bool) }) : null;
-            if (set != null) set.Invoke(group, new object[] { on });
-            else if (on && _log != null) _log.LogWarning("Replay world: FMOD's " + method + " not found - the sounds go on while a replay stands.");
+            string said = set != null ? Convert.ToString(set.Invoke(group, new object[] { on })) : "OK";
+            if (said != "OK" && _log != null) _log.LogWarning("Replay world: FMOD's " + method + " " + on + " was answered with " + said + ".");
+            if (set != null) return;
+            if (on && _log != null) _log.LogWarning("Replay world: FMOD's " + method + " not found - the sounds go on while a replay stands.");
         }
 
         private static void Bind()

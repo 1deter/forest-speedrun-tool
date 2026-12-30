@@ -3849,8 +3849,8 @@ finish counts as a new best.
 - **Exceptions** (thread): at the start until the restore's enemies are placed
   and its despawns through (as for the first move, T-1179), and for 1.5 s after a cave or lab
   switch the game runs at 1 or more even in a paused replay, since it places
-  enemies and streams areas on its own time. The same once a free camera that flew over 30 m comes
-  to rest in a pause. Nothing is heard meanwhile (T-2808): the sounds are muted there, not paused, so what
+  enemies and streams areas on its own time. The same after a far jump on the bar in a pause, and once
+  a free camera that flew over 30 m comes to rest in one. Nothing is heard meanwhile (T-2808): the sounds are muted there, not paused, so what
   starts then does not come all at once later. The pause menu keeps its own 0
   and 1, and the sounds are on under it so its buttons click. In co-op the
   time scale is not touched, as the game's own pause doesn't.

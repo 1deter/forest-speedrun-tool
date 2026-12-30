@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-368 prefixes from 2002 log calls.
+368 prefixes from 2003 log calls.
 
 ## `ActionRecorder`
 
@@ -2804,6 +2804,7 @@ Written by BushVisitor.cs, StandStill.cs, WorldPace.cs, WorldStage.cs, WorldWatc
 - warning `Replay world: some of the watcher's own things run on under a replay, <..>: <e.Message>`
 - warning `Replay world: some of the watcher's own things run on under a replay, not found:<missing>.`
 - info `Replay world: the watcher's own stood still for <..> s of the game's time, <_foods.Count> on a fire or rack, <_effigies.Count> effigies, <late> call(s) put off.`
+- warning `Replay world: FMOD's <method> <on> was answered with <said>.`
 - warning `Replay world: FMOD's <method> not found - the sounds go on while a replay stands.`
 - warning `Replay world: putting it back failed: <..>: <e.Message>`
 - info `Replay world: the game's time follows the replay (was x<..>).`
