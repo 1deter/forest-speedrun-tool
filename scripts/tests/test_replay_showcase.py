@@ -91,6 +91,8 @@ class World(D.YesMan):
             self.on = False
         elif ".CancelWatch " in cmd:
             self.cancelled = True
+        elif cmd.endswith(".AbortRun"):
+            self.recording = False
         elif cmd.endswith("CloseResults"):
             self.card = False
         elif cmd == "press Esc":

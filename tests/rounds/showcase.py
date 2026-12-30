@@ -71,6 +71,12 @@ def trying(what, act):
     return tried
 
 
+def clear(r):
+    """The slot's own gate stands in the first run's way, and on v0.24.528 every WATCH doubles its saved points until the
+    game stands still for seconds: away with it, in the game's memory alone (nothing is saved)."""
+    r.trying("the gate in the way", lambda: go(r, *["destroy " + h for h, _ in side(r).nearest(r, "WallDefensiveGateArchitect", 100000)] + ["wait 0.3"]))
+
+
 def film(r, sid, *acts, state=None, day=30, end=None, on_foot=False):
     """A run of its own spot with the acts one after the other; {"at": {name: {"t": seconds of the run}}}. `state`: the
     words of make_state, None for a spot with no start state; `end`: its end box's x; `on_foot`: he walks into it."""
@@ -78,6 +84,7 @@ def film(r, sid, *acts, state=None, day=30, end=None, on_foot=False):
     f = x.first(r)
     r.caption("Getting the next run ready ...", 5)
     y = x.calm(r)
+    clear(r)
     r.undo("set %s Instance.TimeOfDay %s" % (s.ATMOSPHERE, g.get(s.ATMOSPHERE, "Instance.TimeOfDay") or day))
     g.run("set %s Instance.TimeOfDay %s" % (s.ATMOSPHERE, day), "wait 0.3")
     if state is not None:
