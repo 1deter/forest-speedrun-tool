@@ -32,6 +32,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheStartIsFetchedOnlyWhenTheRunsVersionIsNotHere()
+        {
+            Segment mine = Spot("s-1", "event cave-enter"), site = Spot("s-1", "event cave-exit");
+            Assert.False(OnlineRunFile.NeedsStart(null, null, false));
+            Assert.False(OnlineRunFile.NeedsStart(site, null, false));   // the spot has no start state
+            site.StartState = "ab";
+            Assert.True(OnlineRunFile.NeedsStart(site, null, false));
+            Assert.False(OnlineRunFile.NeedsStart(site, site, false));   // the spot here: its own business
+            mine.StartState = "cd";
+            Assert.True(OnlineRunFile.NeedsStart(site, mine, true));     // another start
+            mine.StartState = "AB";
+            Assert.False(OnlineRunFile.NeedsStart(site, mine, true));    // the same start, other splits
+            Assert.True(OnlineRunFile.NeedsStart(site, mine, false));    // named here, its file is gone
+        }
+
+        [Fact]
         public void AWebsiteRunIsShownOnTheVersionItWasMadeOn()
         {
             Segment mine = Spot("s-1", "event cave-enter"), site = Spot("s-1", "event cave-exit");

@@ -3773,7 +3773,13 @@ questions; the author answered them on cards on 2026-12-21:
   author asked for both; "as recorded" being the default is the
   coordinator's reading, not the author's words.
 - **An online run whose spot is not on this PC:** WATCH fetches the spot's
-  start state from the site, then loads and plays.
+  start state from the site, then loads and plays. Built in T-2663 for a spot
+  that is not here and for a run made on another version than the one here. The
+  start goes to a file of its own (`savestates/replay/start.fosave`), so
+  neither your spots nor their starts change. No answer in 20 s, or no such
+  start there: the replay plays as before, and the site is asked for that start
+  again after 5 minutes at the earliest. From the title screen the watcher ends
+  where the start puts them, nothing armed (thread's call).
 - **A watched run shows its own splits** (author's question 2026-12-30, the
   coordinator's go; T-2662): the timer lists the splits of the spot version the
   run was made on, also when the watcher has no copy of the spot or another

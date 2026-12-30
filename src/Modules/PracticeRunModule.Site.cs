@@ -294,32 +294,54 @@ namespace ForestOverlay.Modules
         public void WatchOnlineRun(long id, string runner, Segment spot, Segment site, Say say, System.Func<bool> stillPicked)
         {
             Attempt a;
-            if (_onlineRuns.TryGetValue(id, out a)) { say(WatchOnlineNow(id, runner, a, spot, site)); return; }
+            if (_onlineRuns.TryGetValue(id, out a) && (Watching(a) || !StartMissing(OnlineRunFile.SpotOf(a, spot, site), spot)))
+            {
+                say(WatchOnlineNow(id, runner, a, spot, site));
+                return;
+            }
             if (_onlineFetching != 0) return;
             if (string.IsNullOrEmpty(SiteUrl)) { say("No website address."); return; }
             _onlineFetching = id;
             _runAtFetch = GoingRun;
-            say("Fetching the run...");
-            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, spot, site, say, stillPicked));
+            say(a == null ? "Fetching the run..." : FetchingStart);
+            Ctx.Runner.StartCoroutine(WatchOnlineRoutine(id, runner, a, spot, site, say, stillPicked));
         }
 
-        private IEnumerator WatchOnlineRoutine(long id, string runner, Segment spot, Segment site, Say say, System.Func<bool> stillPicked)
+        private IEnumerator WatchOnlineRoutine(long id, string runner, Attempt a, Segment spot, Segment site, Say say, System.Func<bool> stillPicked)
         {
-            Attempt a = null;
-            string error = null, why;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, id), 30f,
-                delegate(long c, Attempt run, string err) { a = run; error = err; }));
-            _onlineFetching = 0;
-            a = OnlineRunFile.Watchable(a, error, runner, out why);
+            try
+            {
+                IEnumerator inner = WatchOnlineBody(id, runner, a, spot, site, say, stillPicked);
+                while (inner.MoveNext()) yield return inner.Current;
+            }
+            finally { _onlineFetching = 0; }
+        }
+
+        private IEnumerator WatchOnlineBody(long id, string runner, Attempt a, Segment spot, Segment site, Say say, System.Func<bool> stillPicked)
+        {
             if (a == null)
             {
-                say(why);
-                Ctx.Log.LogWarning("Site run " + id + " (" + runner + "): " + why);
-                yield break;
+                string error = null, why;
+                yield return Ctx.Runner.StartCoroutine(WebRequest.GetRun(SiteBoard.RunFileUrl(SiteUrl, id), 30f,
+                    delegate(long c, Attempt run, string err) { a = run; error = err; }));
+                a = OnlineRunFile.Watchable(a, error, runner, out why);
+                if (a == null)
+                {
+                    say(why);
+                    Ctx.Log.LogWarning("Site run " + id + " (" + runner + "): " + why);
+                    yield break;
+                }
+                OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
+                Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
             }
-            OnlineRunFile.Remember(_onlineRuns, _onlineOrder, id, a);
-            Ctx.Log.LogInfo("Site run " + id + " (" + runner + ", " + Format(a.Duration) + "): " + a.Samples.Count + " samples - to watch.");
             if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
+            Segment on = OnlineRunFile.SpotOf(a, spot, site);
+            if (StartMissing(on, spot))
+            {
+                say(FetchingStart);
+                yield return Ctx.Runner.StartCoroutine(FetchStart(on));
+                if (stillPicked != null && !stillPicked()) { say(""); yield break; }
+            }
             // The overlay was closed meanwhile, or a run began: he plays, and a WATCH now would end his run
             // and take the screen from him (T-1361). It is cached: the next WATCH plays at once.
             if (!Host.AnyPanelOpen() || (GoingRun != null && !ReferenceEquals(GoingRun, _runAtFetch)))
@@ -345,6 +367,42 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Site run " + id + ": shown on the website's version of '" + on.Id + "' - " + (spot == null ? "the spot is not here" : "the one here is another version") + ".");
             }
             return WatchAttempt(a, SiteName(id, runner), on);
+        }
+
+        // --- the start of a spot, or of a version of it, that is not here (T-2663) ---
+        private const string FetchingStart = "Fetching the spot's start...";
+        private const float StartTimeout = 20f, StartRetryAfter = 300f;
+        private string _noStartFor = "";   // the start the website did not give
+        private float _noStartUntil;
+
+        /// WATCH has to ask the website for `on`'s start: not here, not lent before, not refused a moment ago.
+        private bool StartMissing(Segment on, Segment here)
+        {
+            SavestateModule states = Host.Find<SavestateModule>();
+            if (states == null || !OnlineRunFile.NeedsStart(on, here, here != null && states.HasStartState(here)) || states.LentStartFits(on)) return false;
+            return on.StartState != _noStartFor || Time.unscaledTime >= _noStartUntil;
+        }
+
+        /// Without it (no answer, another version there by now) the replay plays in the world as it is, or
+        /// from the start of the version here.
+        private IEnumerator FetchStart(Segment on)
+        {
+            long code = 0;
+            string body = null, error = null;
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteSpots.FileUrl(SiteUrl, on.Id), null, null, null, StartTimeout,
+                delegate(long c, string b, string e) { code = c; body = b; error = e; }));
+            string why = null;
+            SegmentBundle bundle = code == 200 && body != null ? SegmentBundle.Parse(body, out why, null) : null;
+            if (bundle != null) why = Host.Find<SavestateModule>().LendStart(on, bundle.StartState);
+            else why = why ?? error ?? "answer " + code;
+            if (why == null)
+            {
+                Ctx.Log.LogInfo("Site spot '" + on.Id + "': its start fetched for the replay (" + (bundle.StartState.Length / 1024) + " KB).");
+                yield break;
+            }
+            _noStartFor = on.StartState;
+            _noStartUntil = Time.unscaledTime + StartRetryAfter;
+            Ctx.Log.LogWarning("Site spot '" + on.Id + "': no start for the replay - " + why + ".");
         }
 
         private Attempt _runAtFetch;
