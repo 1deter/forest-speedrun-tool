@@ -322,6 +322,13 @@ namespace ForestOverlay.Modules
             _bag.Clear();
         }
 
+        private void HushRun()
+        {
+            _sounds.Hush();
+            if (_props != null) _props.Hush();
+            if (_arms != null && _arms.Fx != null) _arms.Fx.Quiet();
+        }
+
         private void EndReplaySounds()
         {
             if (_soundsFor == null) return;

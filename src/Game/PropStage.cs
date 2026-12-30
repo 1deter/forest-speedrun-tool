@@ -147,6 +147,13 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// The replay is about to end: no fuse and no blast is heard from here on.
+        public void Hush()
+        {
+            for (int i = 0; i < _things.Count; i++) _things[i].Sound(false);
+            for (int i = 0; i < _blasts.Count; i++) _blasts[i].Sound(false);
+        }
+
         /// One of the copies has this sound on itself.
         public bool Plays(string path)
         {

@@ -40,6 +40,10 @@ namespace ForestOverlay.Data
             return played > 0f && Plays(prev, now, played);
         }
 
+        /// It went elsewhere, not on by itself. A hitch is no jump: what sounds then sounds on.
+        public static bool Jumped(float prev, float now, float played) { return Math.Abs(now - prev - played) > JumpFrom; }
+        private const float JumpFrom = 0.05f;
+
         /// It stands where it stood: no jump, and not playing.
         public static bool Stands(float prev, float now, float played) { return played == 0f && now == prev; }
 

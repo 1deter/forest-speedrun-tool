@@ -146,11 +146,12 @@ namespace ForestOverlay.Game
                 MethodInfo get = sys != null ? sys.GetType().GetMethod("getMasterChannelGroup") : null;
                 object[] a = { null };
                 if (get != null) get.Invoke(sys, a);
-                // What silences first, so that nothing is heard between the two.
-                if (want == ReplayPace.Sound.Muted) Tell(a[0], "setMute", true);
+                // Paused is mute too: muted only as the pause ended, 0.1 s was heard in two of four
+                // free camera flights (T-2814). What silences comes first, what lets go last.
+                if (was == ReplayPace.Sound.On) Tell(a[0], "setMute", true);
                 if (want == ReplayPace.Sound.Paused) Tell(a[0], "setPaused", true);
-                if (was == ReplayPace.Sound.Muted) Tell(a[0], "setMute", false);
                 if (was == ReplayPace.Sound.Paused) Tell(a[0], "setPaused", false);
+                if (want == ReplayPace.Sound.On) Tell(a[0], "setMute", false);
             }
             catch (Exception e)
             {

@@ -10,6 +10,16 @@ namespace ForestOverlay.Tests
     public class PropPlayTests
     {
         [Fact]
+        public void A_jump_ends_a_short_sound_and_a_hitch_does_not()
+        {
+            Assert.True(PropPlay.Jumped(5f, 7f, 0f));          // dragged in a pause
+            Assert.True(PropPlay.Jumped(30f, 0.02f, 0.02f));   // from the end to the start
+            Assert.False(PropPlay.Jumped(5f, 5f, 0f));         // stands
+            Assert.False(PropPlay.Jumped(5f, 5.016f, 0.016f));
+            Assert.False(PropPlay.Jumped(5f, 6.2f, 1.2f));     // a hitch
+        }
+
+        [Fact]
         public void It_stands_only_without_a_jump()
         {
             Assert.True(PropPlay.Stands(5f, 5f, 0f));
