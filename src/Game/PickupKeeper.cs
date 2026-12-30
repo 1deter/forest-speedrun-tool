@@ -555,11 +555,10 @@ namespace ForestOverlay.Game
                     PickupMatch.Entry e;
                     foreach (string key in present) if (PickupMatch.TryParse(key, out e)) _spots.Add(e);
                 }
-                Vector3 at = t.Target.transform.position;
-                if (PickupMatch.SpotTaken(_spots, at, SameSpot)) return false;
-                // From another world places differ a little: one of its kind close by may be this one.
-                PickupMatch.Entry kind;
-                if (_captureMark < 0 && PickupMatch.TryParse(t.Key, out kind) && PickupMatch.KindNear(_spots, kind.Id, at, MatchNear)) return false;
+                // No wider look for a state from another world: a pool's things stand where their scene object or
+                // zone's seed says, the same after every load (game-notes *Greebles*: to 1 cm), and one of its
+                // kind beside it says nothing of this one (sticks, cash).
+                if (PickupMatch.SpotTaken(_spots, t.Target.transform.position, SameSpot)) return false;
                 Component own = TwinPickups.Of(t.Pickup, t.Target);
                 float until = Time.time + TwinPickups.GoneFor;
                 if (own != null) return TakeInstead(t.Pickup, own, until);

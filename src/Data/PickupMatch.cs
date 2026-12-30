@@ -136,14 +136,6 @@ namespace ForestOverlay.Data
                    !captured.Contains(key) && !ListedBeside(captured, key);
         }
 
-        /// Whether one of this item is listed within `within` of `position`.
-        public static bool KindNear(IList<Entry> captured, int id, Vector3 position, float within)
-        {
-            for (int i = 0; i < captured.Count; i++)
-                if (captured[i].Id == id && (captured[i].Position - position).sqrMagnitude <= within * within) return true;
-            return false;
-        }
-
         /// Whether two of a pool's objects are made from one prefab: "Stick(Clone)002" and "Stick(Clone)011".
         public static bool SamePrefab(string a, string b)
         {
