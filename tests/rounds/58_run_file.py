@@ -71,13 +71,13 @@ def typed_restart(r):
 def first_start(r):
     """T-0739, T-1652: a start with no config of the runner's and no HUD profile: only what keeps the round apart stays (the
     round's site, no account, the bridge, no check for updates), so nothing of a live install is asked or brought back.
-    The launcher's Play! starts the game in a size of its own (docs/game-notes.md), so there is one such start; at the other
-    sizes the screen the HUD was made for is unset again (0, as in a new config) and the next frame sets it anew."""
+    The launcher's Play! starts the game in a size of its own (docs/game-notes.md), so there is one such start; at each
+    size the screen the HUD was made for is unset (0, as in a new config) and the next frame records it anew."""
     m, h = pages(r), edit(r)
     if not e2e.CFG.exists():
         return r.stop("there is no config file")
     keep = dict(round_site.GAME_CONFIG)
-    keep.update({("Diagnostics", "TestBridge"): "true", ("Network", "CheckAtStartup"): "false", ("Site", "Url"): r.site.url})
+    keep.update({("Diagnostics", "TestBridge"): "true", ("Network", "CheckAtStartup"): "false", ("Site", "Url"): r.site.url, ("General", "FreshSlate"): "1"})     # else it is an old look's config: reset, NEW LOOK
 
     def fresh():
         e2e.CFG.write_text(round_site.with_values("", keep), encoding="utf-8")
@@ -85,13 +85,17 @@ def first_start(r):
     if e2e.in_game(r.g):
         e2e.to_title(r.context())
     r.restart_game(fresh)
-    if r.g.get("static:ForestOverlay.Core.PracticePack", "InstallExisted") != "False":
-        return r.stop("the overlay takes this for an install that was there before")
+    # The bridge needs a config, so the overlay takes this for an install that was there: told otherwise before the HUD asks
+    new = "static:ForestOverlay.Core.PracticePack InstallExisted"
+    r.undo("set %s true" % new)
+    r.g.run("set %s false" % new)
 
     def at(size):
         r.window(*size)
         ui = h.path(r, h.HUD + "._settings.Ui.")
         r.g.run("set %sRefW 0" % ui, "set %sRefH 0" % ui, "wait 0.5")
+        if h.get(r, h.HUD + "._settings.Ui.RefW") in ("", "0"):
+            r.stop("no screen was recorded for the HUD at %dx%d" % size)
     sizes = (m.BIG, m.WIDE, LARGE)
     for size in sizes:
         at(size)
@@ -115,9 +119,9 @@ def first_start(r):
         else:
             r.look("the HUD of a first start in play at %dx%d: the title line alone" % size, tag)
         ui = h.HUD + "._settings.Ui."
-        scale[size] = [int(h.get(r, ui + "RefH") or 0), round(float(h.get(r, ui + "F") or 0), 2)]
+        scale[size] = [int(h.get(r, ui + "RefW") or 0), int(h.get(r, ui + "RefH") or 0), round(float(h.get(r, ui + "F") or 0), 2)]
         r.g.run("wait 6")            # that notice goes
-    r.read("the height the HUD of a first start is made for, its scale, at 1920x1080, 1366x768, 2560x1440", "1080 each; 1, 0.71, 1.33", list(scale.values()), lambda v: v == [[1080, 1.0], [1080, 0.71], [1080, 1.33]])
+    r.read("the screen the HUD of a first start is made for (1080 high in this one's shape), its scale, at 1920x1080, 1366x768, 2560x1440", "1920x1080, 1; 1921x1080, 0.71; 1920x1080, 1.33", list(scale.values()), lambda v: v == [[1920, 1080, 1.0], [1921, 1080, 0.71], [1920, 1080, 1.33]])
 
 
 def of(r, *starts):

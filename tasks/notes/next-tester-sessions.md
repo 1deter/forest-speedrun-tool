@@ -17,7 +17,7 @@ The tester who saw a thing writes its evidence and closes it (`tasks.py evidence
 ## Before session 2: what round 58 left
 
 1. `58 --alone`: T-0748 T-0759 T-0781 T-0955 T-0957.
-2. `58 --only 3`, mended: T-0739 T-1652. The launcher starts the game in a size of its own, so there is now one real first start; at the other sizes the HUD's reference is unset and set anew, as a first start there does. Its title and HUD pictures want a look (3a and 3c were not looked at).
+2. `58 --only 3`, mended: T-0739 T-1652. The launcher starts the game in a size of its own, so there is one start, with a config that holds nothing but what keeps the round apart; at each size the HUD is told that this is a new install and records its screen anew. Its title and HUD pictures want a look (3a and 3c were not looked at).
 3. `44 --only 2`: T-0960, the practice file's GENERAL. Two columns are right with both files at 1920x1080 (T-0964, denis's word of 19 December, replaced the contract's one column), one column at 1024x768 and 4:3.
 4. `21 --alone --only 4k`: T-2196's last line, P for the replay's pause. `set feature` was seen on 24 December.
 
