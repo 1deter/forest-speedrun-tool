@@ -213,15 +213,30 @@ def far_off(r):
 
 
 def into(name, kind, word):
-    """Stands in the nearest plant of the kind for four seconds."""
+    """Walks from 8 m off into the nearest plant of the kind and stands in it for four seconds. Not put beside it: a bush reaches over 4 m, and
+    one a `tp` ends in is hit at the leap's speed, as by no player (tasks/notes/pc-2026-12-26-tester-1-run520b/run.md)."""
     def act(r, out):
-        s, g = side(r), r.g
+        s, x, g = side(r), lib(r), r.g
         found = s.nearest(r, kind, 60, word)
         out.setdefault("in", {})[name] = bool(found)
         if not found:
             return
         at = found[0][1]
-        g.run(*s.before_it(at, 2.5, 10), "wait 1.5", "axis Vertical 1 0.6", "wait 3")
+        try:
+            y = x.first(r).ground(g, at[0] + 8, at[2], at[1] + 2.4)
+        except e2e.Fail as e:
+            print(e)
+            y = at[1] + 0.8
+        # The leap stays in the runner's speed, as the bushes feel it, for some seconds.
+        g.run("tp %.2f %.2f %.2f 270" % (at[0] + 8, y + 0.2, at[2]), *s.tilt(10), "wait 5")
+        a = x.here(r)
+        g.run("axis Vertical 1 0.5", "wait 0.8")
+        b = x.here(r)
+        pace = x.flat(a, b) / 0.5 if a and b else 0
+        if pace > 0.5:
+            g.run("axis Vertical 1 %.2f" % min(6.0, max(0.1, (x.flat(b, at) - 1.3) / pace)), "wait 3")
+        here = x.here(r)
+        out.setdefault("off", {})[name] = x.flat(here, at) if here else None
         s.moment(r, out, name + "-in")
         g.run("wait 1")
     return act
@@ -233,6 +248,8 @@ def bend(r):
     names = [n + "-in" for n in ("bush", "fern") if out.get("in", {}).get(n)]
     if not names:
         return r.stop("no bush and no fern near the rounds' place")
+    off = out.get("off", {})
+    r.read("how far from the plant's middle he came to stand, walking: %s" % off, "under 2.5 m each", list(off.values()) if off and None not in off.values() else None, lambda v: max(v) < 2.5)
     mark = s.show(r, BEND)
     s.view(r, "FirstPerson")
     shots = []
