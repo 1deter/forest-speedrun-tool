@@ -480,6 +480,7 @@ namespace ForestOverlay.Game
         {
             _clearedAway = 0;
             TwinPickups.Begin();
+            _spots = null;
             int away = 0, beside = 0, twice = 0, gone = 0;
             string first = "";
             int restored = 0, now = TakenList.Count > 0 ? Now() : -1;
@@ -525,13 +526,18 @@ namespace ForestOverlay.Game
                 }
                 TakenList.RemoveAt(i);
             }
+            // Those it takes again now have their place watched too.
+            int again = TakeAgain(present, _captureMark);
+            for (int i = TakenList.Count - 1; again > 0 && i >= 0; i--, again--)
+                if (StaysGone(TakenList[i], present, capturedAt)) gone++;
             if (gone > 0) _log.LogInfo("PickupKeeper: " + gone + " pickup(s) the game had put up anew are away again, gone at this capture.");
             if (twice > 0) _log.LogInfo("PickupKeeper: " + twice + " taken pickup(s) stay hidden, the game's own stands at the same place.");
             if (beside > 0) _log.LogInfo("PickupKeeper: " + beside + " pickup(s) put back that read a step (0.1 m) beside their place in the capture's list.");
             if (away > 0) _log.LogInfo("PickupKeeper: " + away + " pickup(s) taken since the capture stay away, not in its list: " + first + (away > 1 ? ", ..." : "") + ".");
-            TakeAgain(present, _captureMark);
             return restored;
         }
+
+        private static List<PickupMatch.Entry> _spots;     // the present list of this restore, read when first asked
 
         // T-2266: as a state loads, the game puts up another where one was taken before the state was made
         // (live: a mushroom, 4 of 4). That one is taken in its place, now or when it comes; true for now.
@@ -542,6 +548,14 @@ namespace ForestOverlay.Game
             try
             {
                 if (!PickupMatch.SaysGone(present, t.Key, PathOf(t.Target.transform), capturedAt)) return false;
+                // Another item on the spot: a greeble that drew anew, nothing was taken.
+                if (_spots == null)
+                {
+                    _spots = new List<PickupMatch.Entry>();
+                    PickupMatch.Entry e;
+                    foreach (string key in present) if (PickupMatch.TryParse(key, out e)) _spots.Add(e);
+                }
+                if (PickupMatch.SpotTaken(_spots, t.Target.transform.position, SameSpot)) return false;
                 Component own = TwinPickups.Of(t.Pickup, t.Target);
                 if (own != null) return TakeInstead(t.Pickup, own);
                 TwinPickups.Gone(t.Pickup, t.Target);
@@ -1843,7 +1857,11 @@ namespace ForestOverlay.Game
                 counts[live[i].Id] = k + 1;
                 // A pooled clone goes back to its pool the game's way (as
                 // when picked up); a placed pickup is destroyed.
-                if (clone) _clearOut.Invoke(c, new object[] { false });
+                if (clone)
+                {
+                    _clearOut.Invoke(c, new object[] { false });
+                    TwinPickups.Gone(c, target);          // nor what the game puts up there next (T-2266)
+                }
                 else UnityEngine.Object.Destroy(target);
                 n++;
             }
