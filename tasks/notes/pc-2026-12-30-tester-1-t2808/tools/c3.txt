@@ -1,0 +1,4 @@
+t0=time.time(); globals()["m5"]=s.show(r,"e2e-t116-tour"); s.view(r,"FirstPerson")
+for nm in ("soda","water","cave"):
+    g.run("set %s._clock.T %.4f"%(s.runner(r),filmC["at"][nm]["t"]),"set %s._camSnap true"%s.runner(r)); poll("jump to "+nm,10); g.run("wait 1.6"); show(nm,st()); level(nm+" paused",1200); movers(nm); diff(nm,3)
+show(round(time.time()-t0))

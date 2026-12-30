@@ -1,0 +1,12 @@
+t0=time.time(); g.run("tp 277.6 68 1108.7 0","wait 3"); globals()["m5"]=s.show(r,"e2e-t116-tour"); s.view(r,"FirstPerson"); g.run(*s.stand(r,filmC["at"]["cave"]["t"]),"wait 3")
+cave("replay standing in the cave"); show("mean %.1f"%np.asarray(pic("j4").convert("RGB"))[200:800,300:1400].mean()); show([q.lines or q.error for q in g.run("get static:TheForest.Utils.LocalPlayer Transform.position",s.camera(r),errors_ok=True)])
+s.over(r,m5); g.run("wait 1")
+def bb(tag):
+    o=[]
+    for h,n,p in picks(100000,None,0,"Twinberries"):
+        if abs(p[0]-828.11)<.5 and abs(p[2]+706.56)<.5: o.append(n.split("/")[-2][-12:]+"/"+n[-2:] if "/" in n else n)
+    show(tag,len(o),sorted(o))
+globals()["bb"]=bb; B="tp 828 99 -707 270"; A_="tp -435 126 1444 0"; globals().update(B=B,A_=A_)
+full("e2e-t116-a"); g.run(B,"wait 5"); bb("B1 start")
+for i in (1,2,3): g.run(A_,"wait 6",B,"wait 4"); bb("B1 round %d"%i)
+show(round(time.time()-t0))

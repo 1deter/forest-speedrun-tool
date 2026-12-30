@@ -1,0 +1,5 @@
+t0=time.time()
+for back,pitch in ((1,60),(1.4,45),(0.6,75)):
+    g.run(*s.before_it(MP,back,pitch),"wait 0.8"); real("12",1.2); time.sleep(.6)
+    if not there(MP,MW,30): break
+pst("taken, near"); g.run(AWAY,"wait 8"); pst("taken, away"); g.run("restart e2e-t116-mu","wait 0.3",timeout=200); pst("RESTART at once"); cnt("at once"); g.run("axis Vertical 1 0.2","wait 3"); pst("later"); cnt("later"); show(round(time.time()-t0))

@@ -1,0 +1,4 @@
+t0=time.time()
+g.run(*s.stand(r,14.0)); level("paused, jumped to 14 s",2000); show(heads(),st())
+s.view(r,"Free"); level("paused, free camera",1500); g.run("hold W","wait 1","release W",errors_ok=True); level("paused, free camera moved",2000); show(st())
+real("01",0.05); time.sleep(1); show("ESC in replay:",st()); level("after ESC",1500); small("b5-esc"); show(round(time.time()-t0))

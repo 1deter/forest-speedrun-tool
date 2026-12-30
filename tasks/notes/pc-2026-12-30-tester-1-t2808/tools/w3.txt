@@ -1,0 +1,1 @@
+t0=time.time(); seen("e2e-t116-mu",film6,"with three",shots=True); show(round(time.time()-t0))

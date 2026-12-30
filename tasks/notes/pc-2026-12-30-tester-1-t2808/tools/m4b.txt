@@ -1,0 +1,9 @@
+t0=time.time()
+for back,pitch in ((1,60),(1.4,45),(0.6,75)):
+    g.run(*s.before_it(MP,back,pitch),"wait 0.8"); real("12",1.2); time.sleep(.6)
+    if not there(MP,MW,30): break
+cnt("taken"); g.run("tp 277.6 68 1108.7 0","wait 8"); cnt("away")
+m=r.mark(); g.run("restart e2e-t116-mu","wait 0.5",timeout=200); cnt("RESTART at once"); show(lines(m,"PickupKeeper|NatureKeeper"))
+g.run("axis Vertical 1 0.2","wait 4"); cnt("RESTART later"); small("m4b")
+g.run("tp 277.6 68 1108.7 0","wait 8"); cnt("away again"); g.run("tp -435.4 124.8 1444.7 0","wait 4","axis Vertical 1 0.2","wait 1"); cnt("back")
+show(round(time.time()-t0))
