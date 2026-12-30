@@ -141,18 +141,69 @@ def gates(r):
 HOLD = ("WeaponRack", "ArmorMannequin", "SnackHolder", "DryingRackLite", "Garden")
 
 
+# What the testers carried as these holders took things (pc-2026-12-23j-tester2/s15b.py): a bow, a spear, meat, seeds, bone armour, medicine.
+CARRIED = (79, 56, 123, 103, 205, 207, 230, 204, 44, 114)
+RACK_SLOTS = {"ArmorMannequin": 5, "SnackHolder": 10}
+
+
+def holds(r, kind, at):
+    """What it holds by the game's own fields; None when that is not told."""
+    b, s, get = built(r), side(r), lambda *lines: r.g.run(*lines, errors_ok=True)
+    if kind in ("DryingRackLite", "Garden"):     # each thing on them is an object of its own
+        owner, thing = ("DryingRack", "Cook") if kind == "DryingRackLite" else ("Garden", "GardenDirtPile")
+        return sorted(h for h, _ in b.of(r, thing, *at)) if b.of(r, owner, *at) else None
+    if kind == "WeaponRack":
+        slots = sorted(b.of(r, "WeaponRackSlot", *at), key=lambda f: f[1][0])
+        got = [s.value(x) for x in get(*["get %s WeaponRackSlot._storedItemId" % h for h, _ in slots])] if slots else [None]
+    else:
+        rack = b.of(r, "MultiItemRack", *at)
+        got = [s.value(x) for x in get(*["get %s MultiItemRack._storedItemIds[%d]" % (rack[0][0], k) for k in range(RACK_SLOTS[kind])])] if rack else [None]
+    return None if None in got else got
+
+
+def tries(r, kind, at, item):
+    """The bridge lines of each way to put one more thing on it with the game's own key, from both sides of it. BuildProbe.Use
+    can't: what hangs or lies there is a copy the game makes in that moment, not a picture that is switched on."""
+    b = built(r)
+    stand = lambda p, off: (b.ALL.probe("Stand", p[0], p[2] + off, 0 if off < 0 else 180), "wait 0.5")
+    key = ("wait 0.15", "press Craft 3", "wait 0.8")
+    if kind == "WeaponRack":
+        slots = sorted(b.of(r, "WeaponRackSlot", *at), key=lambda f: f[1][0])
+        for ask in ("set %%s WeaponRackSlot._currentAddItem %d" % item, "press Rotate 3"):     # the one wanted, else what the rack offers next
+            for h, p in slots:
+                for off in (-0.9, 0.9):
+                    yield stand(p, off) + (ask.replace("%s", h),) + key
+    elif kind in RACK_SLOTS:
+        for h, p in b.of(r, "MultiItemRack", *at)[:1]:
+            for off in (-0.9, 0.9, -1.6, 1.6):
+                for k in range(3):
+                    yield stand(p, off) + ("set %s MultiItemRack.CurrentSlot %d" % (h, k),) + key
+    else:
+        for _, p in b.of(r, "DryingRack" if kind == "DryingRackLite" else "Garden", *at)[:1]:
+            for off in (-1.4, 1.4, -0.4, 0.4, -2.2, 2.2):
+                yield stand(p, off) + (('axis "Mouse Y" -1 0.13', "wait 0.6") if kind == "Garden" else ()) + key
+
+
 def fill(kind, at, back=2.2, pitch=0):
-    """One more thing on it, and another: BuildProbe.Use shows the next one in each holder."""
+    """One thing put on it by the game's own key, then another; out["held"] says what it held bare, after one, after both."""
     def act(r, out):
-        b, g = built(r), r.g
+        b, s, g = built(r), side(r), r.g
         up(kind, at)(r, out)
         if out["wrong"][kind]:
             return
-        g.run(b.ALL.probe("Stand", at[0], at[1] - back, 0), *(side(r).tilt(pitch) if pitch else ()), "wait 1.2")
+        g.run(*[s.add(i, 5) for i in CARRIED], errors_ok=True)
+        held = out.setdefault("held", {})[kind] = [holds(r, kind, at)]
         for i in (1, 2):
-            said = b.said(g.run(b.ALL.probe("Use", at[0], at[1], 5, r.folder / ("%s-use-%d.log" % (kind, i))), "wait 1.5")[0])
-            print(kind, said)
+            now = held[-1]
+            for lines in tries(r, kind, at, CARRIED[i - 1]):
+                g.run(*lines, errors_ok=True)
+                now = holds(r, kind, at)
+                if now != held[-1]:
+                    break
+            held.append(now)
+            g.run(b.ALL.probe("Stand", at[0], at[1] - back, 0), *(s.tilt(pitch) if pitch else ()), "wait %g" % (30 if kind == "Garden" else 1.2), timeout=90)   # a plant just set has no size yet
             b.seen("%s-%d" % (kind, i), *at, 5)(r, out)
+        print(kind, "held", held)
     return act
 
 
@@ -165,13 +216,16 @@ def racks(r):
         if out["wrong"].get(kind):
             r.by_hand("%s could not be put up here (%s): fill one in a run by hand, WATCH: each thing at its moment" % (kind, out["wrong"][kind]))
             continue
-        changed = [b.did(r, x, y, "the %s: put a thing on it by hand in a run, WATCH: there at its moment, its icon too" % kind) for x, y in ((kind, kind + "-1"), (kind + "-1", kind + "-2"))]
-        if not any(changed):
-            continue
-        b.same(r, out, (kind, kind + "-1", kind + "-2"), "%s bare, with one thing more, with another" % kind, base=kind + "-empty")
+        held = out.get("held", {}).get(kind) or [None]
+        ways = "each other than the one before"
+        r.read("%s in the run, by the game's own fields: bare, one thing put on, another" % kind, ways, None if None in held else held, lambda v: len(v) == 3 and v[0] != v[1] and v[1] != v[2])
+        if None in held or len(held) < 3 or held[0] == held[1]:
+            continue     # nothing went on: its replay proves nothing
+        for one, two in ((kind, kind + "-1"), (kind + "-1", kind + "-2")):     # held, but is it drawn too? If not, a line by hand
+            b.did(r, one, two, "the %s: put a thing on it by hand in a run, WATCH: there at its moment, its icon too" % kind)
+        b.same(r, out, (kind, kind + "-1", kind + "-2"), "%s bare, with one thing, with another" % kind, base=kind + "-empty", skinned=0.3 if kind == "WeaponRack" else 0.0)
         s.beside(r, out, (kind, kind + "-1", kind + "-2"), "%s: each thing in its place at its moment, the icons and keys at it as in the run" % kind, crop=None)
     s.over(r, mark)
-    r.by_hand("a real bow and a gun hung on a weapon rack, bone armour on the mannequin, meat on a drying rack, seeds in a garden, a stew with two things in its pot: in a run, WATCH after loading the save from before: each at its moment, its icon too")
 
 
 # --- step 4: counts ----------------------------------------------------------------------------------------------
@@ -305,4 +359,4 @@ STEPS = [
     ("5", "the house over a hut, near and far", ["T-1551"], house, False),
     ("5m", "frames beside 20 buildings", ["T-1551"], many, True),
 ]
-LEFT = {"T-1580": "a gate with two leaves, a real victim: by hand", "T-1585": "a gate with two leaves: by hand", "T-1552": "a stew and real things on the racks: by hand", "T-1551": "an older run: by hand; step 10's comparison with v0.24.499: not done, round 37 step 3 measures the building recorder on against off, the house icons' own cost is measured nowhere"}
+LEFT = {"T-1580": "a gate with two leaves, a real victim: by hand", "T-1585": "a gate with two leaves: by hand", "T-1552": "a stew with two things in its pot, in a run and its replay: by hand", "T-1551": "an older run: by hand; step 10's comparison with v0.24.499: not done, round 37 step 3 measures the building recorder on against off, the house icons' own cost is measured nowhere"}
