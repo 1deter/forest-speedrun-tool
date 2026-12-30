@@ -3776,9 +3776,11 @@ questions; the author answered them on cards on 2026-12-21:
   start state from the site, then loads and plays. Built in T-2663 for a spot
   that is not here and for a run made on another version than the one here. The
   start goes to a file of its own (`savestates/replay/start.fosave`), so
-  neither your spots nor their starts change. No answer in 20 s, or no such
-  start there: the replay plays as before, and the site is asked for that start
-  again after 5 minutes at the earliest. From the title screen the watcher ends
+  neither your spots nor their starts change. Nothing from the site for 5 s
+  (the coordinator, 2026-12-30: a 20 s wait was taken for a hang), or no such
+  start there: the replay plays as before, says so, and the site is asked for
+  that start again after 5 minutes at the earliest. While data keeps coming the
+  fetch may take longer, `Fetching the spot's start...` on the page. From the title screen the watcher ends
   where the start puts them, nothing armed (thread's call).
 - **A watched run shows its own splits** (author's question 2026-12-30, the
   coordinator's go; T-2662): the timer lists the splits of the spot version the

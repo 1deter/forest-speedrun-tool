@@ -217,7 +217,7 @@ class NoWindows:
 
 class Site:
     url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
-    slow, spots, times, runs, down, data = 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
+    slow, start_wait, start_over, spots, times, runs, down, data = 0, 0, 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
 
     @staticmethod
     def http(method, path, body=None, admin=False):
@@ -299,7 +299,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 96, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 55, 96, 97, 98]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -310,7 +310,7 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54, 96, 97, 98]:
+        for number in [*range(7, 41), 41, *range(44, 51), 54, 55, 96, 97, 98]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
