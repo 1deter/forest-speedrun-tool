@@ -778,7 +778,7 @@ Decided with the author (2026-10-02):
   nothing is ever answered *allowed* by the site, and Any% Bombs stays
   undecided, as its name contradicts its rule (`Categories.Clash`). /admin
   shows an undecided move as "To decide" with a yellow edge and counts them on
-  the list. Banned gives the rule in words (`MoveRules`, "No bomb
+  the list, where Any% Bombs also reads "rules contradict name". Banned gives the rule in words (`MoveRules`, "No bomb
   boosts") on the board, the run's page and in the game's rules, and the
   detected move is pointed out on the run's page; allowed is not pointed out.
   /admin's *Copy from* fills in the checks, overlay features, caps and moves
