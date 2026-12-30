@@ -254,6 +254,7 @@ namespace ForestOverlay.Modules
             PutBack("runner's lights", _lightsHide.Show);    // and before a new copy is made of him (WATCH pressed again, in OnGUI)
             _runnerHidLogged = false;
             PutBack("bottom-left lines", GameHudLines.Show);
+            if (_dialShow != null) PutBack("dial's place", _dialShow.Unlift);   // exactly where the game had it (T-2652)
             PutBack("key prompts", PromptStage.ShowGame);
             PutBack("held sounds", HeldSounds.Release);
             if (Ctx.Replay != null) Ctx.Replay.On = false;
@@ -363,6 +364,7 @@ namespace ForestOverlay.Modules
             _replayCam.InputEnabled = free && !panel;
             _replayCam.LookOff = _cursorFree;   // the mouse looks only while the cursor is locked
             PublishReplayShow();
+            LiftDial();
 
             float dt = Time.frameCount < _clockRunsFrom ? 0f : Time.unscaledDeltaTime;
             if (!BarShowing) _barScrub = false;   // hidden mid-drag: never leave the clock held
