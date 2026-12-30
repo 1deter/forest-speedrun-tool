@@ -47,8 +47,8 @@ namespace ForestOverlay.Game
     //
     // A NEW-GAME preset (T-0595, Data/RunPreset.IsNewGame) is not a load:
     // it goes to Game/NewGameStart (the game's own New Game, the spawn
-    // pinned, the opening fast-forwarded under a cover). Busy and Tick
-    // cover both.
+    // pinned, the opening fast-forwarded under a cover). A co-op one goes to
+    // Game/CoopRunStart (the game's own lobby). Busy and Tick cover all.
     // ------------------------------------------------------------------
     public sealed class RunStartLoad : IRunStart
     {
@@ -71,6 +71,7 @@ namespace ForestOverlay.Game
         private float _since;
         private string _what = "";
         private readonly NewGameStart _newGame;
+        private readonly CoopRunStart _coop;
         private readonly NestedLoad _step = new NestedLoad();
         private RunPreset _waiting;   // asked while another load runs: starts after it
         private float _waitSince;
@@ -79,6 +80,7 @@ namespace ForestOverlay.Game
         {
             _log = log;
             _newGame = new NewGameStart(log, harmonyId);
+            _coop = new CoopRunStart(log, _newGame);
             try
             {
                 TitleLoad.Install(log, harmonyId);
@@ -87,7 +89,7 @@ namespace ForestOverlay.Game
             catch (Exception ex) { _log.LogWarning("Run start: " + ex.Message); }
         }
 
-        public bool Busy { get { return _busy || _waiting != null || _newGame.Busy; } }
+        public bool Busy { get { return _busy || _waiting != null || _newGame.Busy || _coop.Busy; } }
 
         /// A new-game start's cover is up: Plugin.OnGUI draws it first.
         public bool CoverNow { get { return _newGame.CoverNow; } }
@@ -187,7 +189,7 @@ namespace ForestOverlay.Game
             if (!Busy) MendStep();
             if (preset != null && preset.IsNewGame)
             {
-                string why = _busy ? "a run start is already loading" : _newGame.Start(preset, done);
+                string why = _busy || Busy ? "a run start is already loading" : preset.Coop ? _coop.Start(preset, done) : _newGame.Start(preset, done);
                 if (why == null) return;
                 _log.LogWarning("Run start: '" + preset.Name + "' did not start - " + why + ".");
                 if (done != null) done(why);
@@ -201,7 +203,7 @@ namespace ForestOverlay.Game
 
         private string Begin(RunPreset p)
         {
-            if (_busy || _newGame.Busy) return "a run start is already loading";
+            if (_busy || _newGame.Busy || _coop.Busy) return "a run start is already loading";
             if (!_bound)
             {
                 _log.LogWarning("Run start error: the game's load members were not all bound (see the Run start lines at load).");
@@ -265,6 +267,7 @@ namespace ForestOverlay.Game
         public void Tick()
         {
             _newGame.Tick();
+            _coop.Tick();
             if (_waiting != null) { TickWaiting(); return; }
             if (!_busy) return;
             float took = Time.realtimeSinceStartup - _since;

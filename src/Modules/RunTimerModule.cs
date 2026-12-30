@@ -454,6 +454,7 @@ namespace ForestOverlay.Modules
             }
         }
 
+        public Func<float> EndTime { get; set; }
         public Action<string> Aborted { get; set; }
 
         /// Timing ticked off (T-0786): the spot becomes plain, as PlaceAtSpot makes it with Timing
@@ -1009,6 +1010,11 @@ namespace ForestOverlay.Modules
         private void FinishRun()
         {
             FinishStep(null);
+            if (EndTime != null)
+            {
+                float now = Run.Elapsed, at = EndTime();
+                if (Run.Recorder.EndAt(at)) Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': ended at " + Format(at) + ", the clock was at " + Format(now) + ".");
+            }
             if (_beforeFinish != null && Run.Recorder.State == RunRecorder.RunState.Running)
             {
                 try { _beforeFinish(); }

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-368 prefixes from 2002 log calls.
+369 prefixes from 2023 log calls.
 
 ## `ActionRecorder`
 
@@ -277,6 +277,26 @@ Written by ClipWatch.cs; info / warning.
 - warning `ClipWatch: <Status>.`
 - warning `ClipWatch: playerAnimatorControl.doingGroundChop not found - clips are never reported.`
 - info `ClipWatch: the capsule's centre crossed <what> from (<..>, <..>, <..>) to (<..>, <..>, <..>), <_insideSteps> step(s) inside.`
+
+## `Co-op run`
+
+Meaning: an official co-op run's start through the game's own lobby (host and teammate), and its end: when this screen showed every player at the end panel.
+Written by CoopGame.cs, CoopRunStart.cs, RunModeModule.Coop.cs; info / warning.
+
+- warning `Co-op run: not found in this game:<missing>.`
+- warning `Co-op run: the lobby's data was not <what>: <..>`
+- warning `Co-op run: the players at the end panel were not read: <..>`
+- info `Co-op run: '<name>' - <error>.`
+- warning `Co-op run: '<name>' did not start - <error>.`
+- info `Co-op run: '<p.Name>' (<..>) - <..>the game's own HOST GAME screen<..>.`
+- info `Co-op run: <..> control after <..> s, <..> player(s) in the game<slot>; <..>.`
+- warning `Co-op run: continuation failed: <ex.Message>`
+- info `Co-op run: joined '<p.Name>' (<..>) through the lobby - the attempt starts at control.`
+- info `Co-op run: the lobby is open and carries the run for the teammates' tools.`
+- info `Co-op run: the world loads<..>.`
+- info `Co-op run: <..>.`
+- info `Co-op run: the host started an official run (<invite.CategoryId> v<invite.CategoryVersion>) - no attempt here: <..>.`
+- warning `Co-op run: the players at the end panel were not seen - the run ends as the cutscene starts.`
 
 ## `Collectibles refresh`
 
@@ -2898,6 +2918,7 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<..>': abort key with no run going - nothing aborted; a new game starts the next run.`
 - info `Run '<..>': aborted - <cause>.`
 - info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
+- info `Run '<..>': ended at <..>, the clock was at <..>.`
 - info `Run '<..>': manual split key ignored - an official run <..> by its category's rule.`
 - info `Run '<..>': not armed after <cause> - an official run's clock has run; a new game starts the next run.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
@@ -3006,11 +3027,13 @@ Written by RunMode.cs, RunIntegrity.cs, RunModeModule.Categories.cs, RunModeModu
 - info `Run mode: new game pick - <cat.Name>, <difficulty>, <..>.`
 - info `Run mode: new game start (<how>) - <cat.Name> v<cat.Version>, <preset.NewGameDifficulty>, <..> (<preset.NewGameSpawn>), start state <preset.Hash>.`
 - info `Run mode: new game start (<how>) refused - <why>`
+- info `Run mode: new game start (<how>) refused - a co-op run another player hosts.`
 - info `Run mode: new game start (F7) refused - <NewGamePick.NoNewGame>`
 - info `Run mode: new game start (F7) refused - no category picked.`
 - info `Run mode: new game start refused - the practice pack is loaded.`
 - warning `Run mode: no run timer - the new game's clock is not armed.`
 - info `Run mode: restart on death - <cat.Name>, <again.NewGameDifficulty>, <again.NewGameSpawn>.`
+- info `Run mode: restart on death - a co-op run another player hosts: the host starts the next.`
 - warning `Run mode: restart on death - no new game to restart; F7 starts the next.`
 - info `Run mode: the clock starts <..> and the run ends on the event <cat.EndEvent>.`
 - warning `Run mode: the game's cheats were not read for PLAY's warning: <ex.Message>`
@@ -3078,13 +3101,15 @@ Written by RunReset.cs, RunStartLoad.cs; info / warning.
 ## `Run start error`
 
 Meaning: Why a run start failed, in full (T-0543): the runner's line (`Run not started - ...`) names no exception; the game's Resume, game setup, pause menu exit or title screen exception with its stack (new-game starts too), the load's members not bound, or no run start service (its set-up failed when the plugin loaded).
-Written by NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs, RunModeModule.NewGame.cs, RunModeModule.SpotStart.cs; warning.
+Written by CoopRunStart.cs, NewGameStart.cs, RunStartLoad.cs, PracticeModule.cs, RunModeModule.NewGame.cs, RunModeModule.SpotStart.cs; warning.
 
+- warning `Run start error: <pick>`
 - warning `Run start error: <_pickError>`
 - warning `Run start error: <bind>`
+- warning `Run start error: <error>`
 - warning `Run start error: <patch>`
-- warning `Run start error: the pause menu's exit refused <..>`
-- warning `Run start error: the title screen refused <..>`
+- warning `Run start error: the pause menu's exit refused <..>` (x2)
+- warning `Run start error: the title screen refused <..>` (x2)
 - warning `Run start error: the game setup refused <..>`
 - warning `Run start error: the game's Resume threw <..>`
 - warning `Run start error: the game's load members were not all bound (see the Run start lines at load).`

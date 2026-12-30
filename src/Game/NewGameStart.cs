@@ -158,6 +158,7 @@ namespace ForestOverlay.Game
 
         // Game members (IL, bridge 2026-12-09).
         private Type _titleType, _menuMainType, _difficultyType, _gameTypes, _cutsceneType;
+        private MethodInfo _onCoOp, _onMpHost;   // co-op's two buttons
         private MethodInfo _onSinglePlayer, _onNewGame, _onExitMenu, _setGameType, _setSlot;
         private PropertyInfo _slotProp;
         private FieldInfo _overrideSite, _setSite, _fpCharacter, _inventory, _atmInstance, _timeOfDay;
@@ -323,6 +324,72 @@ namespace ForestOverlay.Game
             }
             Enter(Phase.Loading);
             return null;
+        }
+
+        // ------------------------------------------------------------------
+        // What a co-op start shares with this one (Game/CoopRunStart): the
+        // title's buttons, the site pick, the control moment and the axe.
+        // ArmPick arms the pick alone: no cover, no skip, no held input.
+
+        /// Null when ready. `p` null (a teammate): members only, no site pinned.
+        internal string ArmPick(RunPreset p)
+        {
+            if (Busy) return "a run start is already loading";
+            string error = Bind();
+            if (error == null && (_onCoOp == null || _onMpHost == null)) error = "TitleScreen.OnCoOp / OnMpHost not found";
+            if (error == null && p != null) error = Install();
+            if (error != null) { _log.LogWarning("Run start error: " + error); return NotSetUp; }
+            if (p == null) return null;
+            if (PlaneSites.Find(p.NewGameSpawn) == null) return "unknown plane spawn " + p.NewGameSpawn;
+            _preset = p;
+            _pickNote = "(the site pick was not seen)";
+            _pickError = null;
+            _armed = this;
+            return null;
+        }
+
+        internal void DisarmPick() { if (!Busy) _armed = null; }
+        internal string PickNote { get { return _pickNote; } }
+        internal string PickError { get { return _pickError; } }
+        internal bool InPlane { get { return Planecrash(); } }
+        internal bool HasControl { get { return AtControl(); } }
+        internal bool TitleReady { get { return PlayerRef.AtTitleScreen && TitleLoad.FindTitle(_titleType) != null; } }
+        internal string SlotNone() { return SlotToNone(); }
+        internal string Axe() { return GiveAxe(); }
+
+        internal string ExitToTitle()
+        {
+            UnityEngine.Object menu = FindMenuMain();
+            if (menu == null) return "the pause menu's exit was not found";
+            try { _onExitMenu.Invoke(menu, null); return null; }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));
+                return "the game could not start this run, try again or tell the author";
+            }
+        }
+
+        /// The title's MULTIPLAYER, HOST, New Game at `difficulty`: the game's HOST GAME screen comes.
+        internal string HostAtTitle(string difficulty)
+        {
+            UnityEngine.Object title = TitleLoad.FindTitle(_titleType);
+            if (title == null) return "the title screen was not found";
+            try
+            {
+                bool creative;
+                string load = RunPreset.LoadDifficulty(difficulty, out creative);
+                TitleLoad.NotePress();
+                _onCoOp.Invoke(title, null);
+                _onMpHost.Invoke(title, null);
+                _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, creative ? "Creative" : "Standard") });
+                _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, load) });
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Run start error: the title screen refused " + (ex.InnerException ?? ex));
+                return "the game could not start this run, try again or tell the author";
+            }
         }
 
         /// Once a frame (RunStartLoad.Tick).
@@ -524,7 +591,7 @@ namespace ForestOverlay.Game
 
         // Runner lines (T-0543): what happened and what to do, never a member name or an exception.
         private const string NotSetUp = "run starts did not set up in this game - restart the game; if it stays, tell the author";
-        private const string PickFailed = "the start spot could not be set, so the game picked its own - restart the spot; if it keeps happening, tell the author";
+        internal const string PickFailed = "the start spot could not be set, so the game picked its own - restart the spot; if it keeps happening, tell the author";
 
         private string Install()
         {
@@ -932,6 +999,8 @@ namespace ForestOverlay.Game
                 if (_titleType != null)
                 {
                     _onSinglePlayer = _titleType.GetMethod("OnSinglePlayer", Inst, null, Type.EmptyTypes, null);
+                    _onCoOp = _titleType.GetMethod("OnCoOp", Inst, null, Type.EmptyTypes, null);
+                    _onMpHost = _titleType.GetMethod("OnMpHost", Inst, null, Type.EmptyTypes, null);
                     // OnNewGame(DifficultyModes): the enum lives in TheForest.Commons.
                     foreach (MethodInfo m in _titleType.GetMethods(Inst))
                     {

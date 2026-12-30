@@ -38,7 +38,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("", CategoryList.NotRunnable(NewGame()));
             RunCategory hand = new RunCategory { Id = "h", Name = "H" };
             Assert.Equal(CategoryList.NotYet, CategoryList.NotRunnable(hand));
-            Assert.Equal(CategoryList.CoopNotYet, CategoryList.NotRunnable(NewGame(mp: "yes")));
+            Assert.Equal("", CategoryList.NotRunnable(NewGame(mp: "yes")));
             RunCategory refused = NewGame();
             refused.Refused.Add("clock: x");
             Assert.Equal(CategoryList.NeedsUpdate, CategoryList.NotRunnable(refused));
@@ -101,6 +101,7 @@ namespace ForestOverlay.Tests
             RunCategory coop = NewGame(mp: "yes");
             var c = CategoryList.Rules(coop);
             Assert.Contains(c, l => l.Contains("longest"));
+            Assert.Contains(c, l => l.Contains("2/2"));
             Assert.DoesNotContain(c, l => l.ToLowerInvariant().Contains("see "));
         }
 

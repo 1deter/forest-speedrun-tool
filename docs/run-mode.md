@@ -411,8 +411,34 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     (`RunModeModule.EndAttempt`), not the time after the report file was
     written. /admin's category form has *Clock starts* and *Run ends on*.
   - Not yet (follow-up tasks): the runner's own splits (the split
-    editor), marks, co-op's n/n end, and the end events of Bathrobe%,
+    editor), marks, and the end events of Bathrobe%,
     Shark% and 100% checked live.
+- **A co-op category's run** (T-2806; built from the code, NOT yet seen with
+  two players). *The host* presses HOST (or F7) on the category's page:
+  the pause menu's exit to the title when in game, then the title's own way
+  to the game's HOST GAME screen at the category's difficulty
+  (`Game/CoopRunStart`), where the tool stops - name, players, private,
+  CREATE LOBBY and START GAME are the host's clicks. The plane spawn is
+  pinned as in single player. No skip, fast-forward, cover or mute: the
+  players share the game's clock, so the opening is the game's own; the
+  plane axe is given at control as in every run start. *A teammate* joins
+  the lobby as usual and presses nothing: the host's tool writes one line
+  into the Steam lobby's data (`Data/CoopInvite`: category, version,
+  difficulty, spawn, a random team word) and theirs reads it once a second
+  (`RunModeModule.Coop.cs`), so their attempt opens when they get control.
+  Nothing goes over the game's own network. A teammate with the practice
+  file loaded, or without the category, gets a notice and no attempt.
+  *Clock:* each player's own first input. *End:* the clock's value of the
+  frame this player's screen shows every player at the end panel
+  (`Data/EndReady`, read as the game counts it), dropped when someone
+  leaves with Esc, used when the cutscene starts about a second later.
+  Log events `all-ready` (`2/2`) and `all-ready-off`; report line
+  `team = <word> <players>` (the most seen); the start's hash covers
+  `coop newgame <difficulty> <spawn> mechanism 1`. *Restart:* the host's F7
+  goes back to HOST GAME with a new team word; a teammate cannot restart
+  ("The host starts the next run."). Leaving the lobby ends the start
+  without a notice. A co-op death never ends an attempt (the game's own
+  respawn).
 - **A new-game category in the run file** (T-0539; author 2026-12-09:
   standard categories start as the game's own new game). A category with
   `start = newgame` (`RunCategory.Start`) needs no run spot: on the

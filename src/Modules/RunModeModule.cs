@@ -81,6 +81,7 @@ namespace ForestOverlay.Modules
             InitCodes(ctx);
             InitCategories(ctx);
             InitNewGame(ctx);
+            InitCoop();
             ctx.RunRestart = this;   // T-0617: a death restarts a new-game run through its new game
             InitMoves(ctx);
             InitAudit(ctx);
@@ -119,6 +120,7 @@ namespace ForestOverlay.Modules
             if (PlayerRef.AtTitleScreen && _attemptOpen && !reloading) EndAttempt("back to the title screen (a reset)", "title screen");
             TickAudit(loaded);
             TickNewGame();
+            TickCoop();
             _loaded = loaded;
 
             // Only while the attempt plays: a save loading after a reset is
@@ -389,6 +391,8 @@ namespace ForestOverlay.Modules
                 string enemies = RunIntegrity.AllowEnemiesCreative();
                 if (enemies.Length > 0 && enemies != _report.CreativeEnemies) { _report.CreativeEnemies = enemies; _reportDirty = true; }
             }
+
+            WatchTeam();
 
             int cheats = _report.Cheats.Count;
             if (!_otherGame) RunIntegrity.ReadCheats(_report.Cheats, RunIntegrity.IsCreative());

@@ -999,6 +999,15 @@ namespace ForestOverlay.Data
             Current.Samples.Add(s);
         }
 
+        /// The run ended at `seconds`, before now (co-op's n/n, T-2806): the
+        /// clock goes back there. Never forward. True when it moved.
+        public bool EndAt(float seconds)
+        {
+            if (State != RunState.Running || !(seconds > 0f) || seconds >= Elapsed) return false;
+            _elapsed = seconds;
+            return true;
+        }
+
         /// Ends the attempt and returns it, or null if none was running.
         public Attempt Finish()
         {
