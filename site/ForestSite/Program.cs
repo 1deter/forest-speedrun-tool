@@ -1083,6 +1083,7 @@ admin.MapDelete("/allowed", (string kind, string text) =>
 admin.MapGet("/categories", () => Results.Json(new { list = categories.AdminList(), lastSync = categories.LastSync(),
     features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, toggle = f.Toggle, def = f.Default }),
     moves = RunCategory.Moves.Select(m => new { key = m.Key, rule = m.Rule, detects = m.Detects }),
+    ends = Categories.Ends.Select(e => new { @event = e.Event, words = e.Words }),
     spawns = PlaneSites.ByName().Select(i => new { marker = PlaneSites.All[i].Marker, name = PlaneSites.All[i].Name }) }));
 admin.MapPut("/categories/{id}", async (HttpContext c, string id) =>
 {

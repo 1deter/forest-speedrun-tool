@@ -880,19 +880,49 @@ published** (the moderators publish on /admin; every live category is a
 draft today, so the live site shows nothing yet), and **in their own
 section**, apart from the runners' spots.
 
-- **The category form shows what applies** (T-2168, author 2026-12-30:
-  the page was overloaded with text): a row per setting, no paragraph
-  hints. *Difficulty picked first*, *Clock starts* and *Suggested plane
-  spawn* show for a new-game start, *Run spot* for a by-hand start, *Start
-  hash* with a run spot, *Run must also show* with the end
-  `end-button-crash`, *Log cap* / *Item caps* with their feature forced
-  on; the overlay features are one line (what is not locked; a count past
-  three) that opens
-  into the list, and the developers' test bridge row shows only when not
-  locked. A setting with a saved value always shows, and a hidden control
-  still goes into Save, so a category saved unchanged writes the same
-  text. The list has no Version column (the version is in the form's
-  last line).
+- **Creative is one of the difficulties** (T-2810, author 2026-12-30): the
+  category form has one **Difficulty** select and no Creative row. Its
+  choices are every meaning the stored pair (`difficulty`, `creative`) can
+  have: Any, Peaceful, Normal, Hard, Creative (`any` + `yes`), Normal or
+  Hard, Peaceful or Creative (`peaceful` + `any`), "Peaceful, Normal or
+  Hard" (`any` + `no`); `category.js` `GAME_CHOICES` / `gameChoice()`. A
+  Creative game reads Peaceful, so "Creative as well" exists only where
+  Peaceful is allowed. A select left alone saves the pair it had; a pair no
+  game matches (Creative on Normal / Hard) is its own marked choice. The
+  rules band's Difficulty row uses the same words (`gameWords()`). The
+  format and the judging are unchanged.
+- **The category form shows what applies** (T-2168, T-2811; author
+  2026-12-30: the page was overloaded with text): a row per setting, no
+  paragraph hints. *Clock starts* and *Suggested plane spawn* show for a
+  new-game start, *Run spot* for a by-hand start, *Start hash* with a run
+  spot, *Run must also show* with the plane crash ending. A setting with a
+  saved value always shows. The list has no Version column (the version is
+  in the form's last line).
+  - **Run ends when** is a select of `Categories.Ends` (the end button:
+    either / plane crash / shutdown; bathrobe put on; shark killed), never an event's name. A category saved with another event
+    keeps it, named by `Categories.EndWords` (as a split is named). The
+    view's `endWords` and the board's `endName` are those words.
+  - **No row, value kept:** *the difficulty picked first* (`difficulty
+    default`; Bathrobe% and Shark% keep `creative`) and every **overlay
+    feature that is locked** - official runs start with the run tool alone,
+    which holds none of them, so a lock changes nothing. A feature a
+    category unlocked or forced (the Manhunt draft: logs, item caps, fast
+    building) shows as its own row with its caps. The form writes both
+    back as saved.
+  - **The rules are not typed.** Under RULES the form draws
+    `category.js` `rulesBand()` live: *Time starts* (a new-game start, from
+    the clock), *Time ends* (the end in words), *Difficulty*, *Players*,
+    *Plane spawn*, *Not allowed*, *Also*. A written line a setting says
+    (`ruleKind()`: "Time starts ..." on a new-game start, "Time ends ...",
+    a difficulty line, "No Coop" on single player) is not shown; it stays
+    saved until that setting is changed in the form, then the setting in
+    words takes its place ("Time ends: ..."), because the game's category
+    list shows the saved lines. What no
+    setting says: three ticks (`RULE_TICKS`: no developer mode, no
+    third-party software, no out-of-bounds; a tick is on when a line or a
+    banned move says it, off removes those) and the other lines as a list
+    with Remove and an *Add a rule* box. Answering a move *Allowed* removes
+    the written line that banned it. The public band is the same function.
 - **A new-game start** (T-0539): /admin's category form has a **Start**
   field (New game / By hand); New game writes `start = newgame`, By hand
   writes nothing. The report's `newgame = <difficulty> <spawn> <hash>`
@@ -914,9 +944,9 @@ section**, apart from the runners' spots.
   place to change).
 - **The run's start rule and end** (T-0536): /admin's category form has
   **Clock starts** (On the first input / When the player gets control -> `clock =
-  control`; the default writes nothing) and **Run ends on** (a game
-  event's name; empty = `end-button`, written as `end = event <name>`
-  otherwise); **Difficulty picked first** writes `difficulty default = <creative |
+  control`; the default writes nothing) and **Run ends when** (a choice in
+  words, T-2811; `end-button` writes nothing, another writes `end = event
+  <name>`); the category's `difficulty default = <creative |
   peaceful | normal | hard>` (T-0695; empty writes nothing), which
   `Categories.ApplyOfficial` seeds as creative for Bathrobe% and Shark%
   (untouched drafts too). `Categories.Save` refuses a clock that is neither and an end

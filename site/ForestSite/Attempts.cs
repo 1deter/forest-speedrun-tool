@@ -332,7 +332,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     // --- a run's page: its splits, its place, its comparisons (T-1303) --------------
 
     /// A category's end event in words.
-    private static string EndOf(RunCategory cat) => cat == null ? null : SplitName(cat.EndEvent + "|1");
+    private static string EndOf(RunCategory cat) => cat == null ? null : Categories.EndWords(cat.EndEvent);
 
     /// The published category an attempt names, by id or (an older log) by name; null = none.
     private RunCategory PublishedCategory(string category) =>
@@ -860,7 +860,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view = d.View,
             runners = d.Runners, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
-            category = Categories.View(b.Category), endName = EndgameEvents.Label(b.Category.EndEvent), srcUrl = speedrun?.BoardUrl(b.Category) ?? "",
+            category = Categories.View(b.Category), endName = Categories.EndWords(b.Category.EndEvent), srcUrl = speedrun?.BoardUrl(b.Category) ?? "",
             you = Run(d.You), runs = d.Runs.Select(Run).ToList(),
         };
     }
@@ -943,7 +943,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         {
             id = d.CategoryId, name = b.Category.Name, difficulty = d.Difficulty, difficulties = b.Offered, view,
             runners = rows.Count, spawn = d.SuggestedSpawn, spawnName = d.SuggestedSpawn.Length > 0 ? PlaneSites.NameOf(d.SuggestedSpawn) : "",
-            category = Categories.View(b.Category), endName = EndgameEvents.Label(b.Category.EndEvent), srcUrl = speedrun.BoardUrl(b.Category),
+            category = Categories.View(b.Category), endName = Categories.EndWords(b.Category.EndEvent), srcUrl = speedrun.BoardUrl(b.Category),
             you = Row(b.Person == null ? null : rows.FirstOrDefault(r => r.RunnerId == b.Person)), runs = rows.Select(Row).ToList(),
         };
     }

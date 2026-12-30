@@ -4949,3 +4949,29 @@ means settled between the author and the admin.
   (its rules ban the explosives glitch its name is about),
   whether the on-screen code is needed in every category, and fixes that only
   shorten loads or remove stutter in general.
+
+## Answers 2026-12-30 (project chat, on the live admin page)
+
+- **Creative is a difficulty, not a setting beside it** (author, 2026-12-30:
+  "difficulty and creative are the same option, creative is a difficulty
+  option"). T-2810: one Difficulty control on /admin's category form and the
+  same words in a category's public rules. The stored `difficulty` and
+  `creative` values and the judging stay (the plugin reads them); a free
+  multi-select of modes is still T-0607's.
+- **The rules a runner reads are generated from the category's settings**
+  (author, 2026-12-30: "i don't see the point of a bunch of extra text boxes
+  that will just get messy"). T-2811: the two text boxes are gone from
+  /admin; the form shows the generated rules. Imported lines no setting
+  covers are kept: three recurring ones are ticks, the rest a short list.
+- **Event names are internal, a moderator never reads one** (author,
+  2026-12-30). T-2811: *Run ends when* is a list of what happens in the game.
+- **"Difficulty picked first" is not a moderator's setting** (author,
+  2026-12-30: no point beside the difficulty). T-2811: off the form; the
+  saved value stays (Bathrobe% and Shark% offer Creative first).
+- **The overlay feature locks are redundant and off the form** (author's
+  question, 2026-12-30; answered from the code: official runs start with
+  the run tool alone, which holds none of the 16 features). T-2811.
+- **Manhunt stays a draft; making it an official run is after 1.0** (author,
+  2026-12-30: "more of a gimmick qol feature for later that we can deal
+  with after 1.0"). Its three forced features (logs in the inventory, item
+  caps, fast building) are practice tools the run tool cannot apply.
