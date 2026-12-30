@@ -1,0 +1,7 @@
+wx=openrow(CAVE); m=r.mark(); clk(*wx); time.sleep(.3)
+q=g.run(*(["go "+R25.BARE,"wait 0.15"]*24),errors_ok=True,timeout=60)
+show([str(b_.error or "taken") for b_ in q[::2]])
+time.sleep(2.5); h=R25.has(r); show(h==before,h["hand"],h["keycards"],x.on(r),doors.in_cave(r),state())
+for l in r.said(m).splitlines():
+    if ("Replay camera:" in l and any(w in l for w in ("walls","on -","off -","bag","back at","own game is","waiting","stats","hands"))) or (": go " in l and "Still" not in l) or "bag" in l: show(l[24:190])
+pic("k3",w=700)

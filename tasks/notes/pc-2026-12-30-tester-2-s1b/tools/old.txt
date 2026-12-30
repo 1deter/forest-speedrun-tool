@@ -1,0 +1,9 @@
+OLD="e2e-r26-old"; globals()["OLD"]=OLD; RD=P.e2e.CONFIG/"runs"
+src=(RD/"s-7e572a000001"/"20261222_054507_20.352.run").read_text("utf-8-sig").splitlines()
+keep=[l for l in src if l.split("|")[0] in ("anchor","recorded","duration","s","l","v","channels")]; keep[0]="anchor|"+OLD
+(RD/OLD).mkdir(exist_ok=True); (RD/OLD/"20261222_054507_20.352.run").write_text("\n".join(keep)+"\n",encoding="utf-8-sig")
+P.e2e.segments(r.context(),"[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = 650 95.3 -686 270 0\nstart    = event first-input\nend      = zone 600 95 -686 2\n"%(OLD,OLD))
+g.run("wait 1"); r.set("inputs","_on.Value","false"); show("inputs show",x.get(r,"_on.Value","inputs"),x.get(r,"_replayInputsCfg.Value"))
+wx=openrow(OLD); m=r.mark(); clk(*wx); r.until("on",lambda:x.on(r),20); time.sleep(.8); pic("o1",w=640); pic("o1b",(0,.6,1,1),1300); show(x.get(r,"InputsBlockedNow"))
+tap(0x03); time.sleep(.5); pic("o2",w=640); show(x.files(r).notices(r)); q=clicktext("INPUTS"); clk(q.ink[0]+20,q.ink[1]+8); time.sleep(.4); show([l[24:120] for l in r.said(m).splitlines() if "inputs" in l.lower() and "Bridge" not in l])
+tap(ESC); time.sleep(2.5); show(x.on(r))

@@ -1,0 +1,12 @@
+TAB=0x0f; KF=0x21; KE=0x12; globals().update(TAB=TAB,KF=KF,KE=KE)
+def round_(lbl):
+    f1=FU(); hp=lambda:float(g.get("player","PlayerStats.Health").split()[0]); tap(KE,hold=.8); time.sleep(1.2); show(lbl,"E held: food",round(FU()-f1,4),"thirst",g.get("player","PlayerStats.Thirst")); pic(lbl+"e",w=640)
+    tap(TAB,hold=.15); time.sleep(1.5); show("TAB",VIEW()); pic(lbl+"i",w=640)
+    if VIEW()=="Inventory": tap(TAB,hold=.15); time.sleep(1.5); show("TAB again",VIEW())
+    tap(KF,hold=.15); time.sleep(1.8); show("F",VIEW()); pic(lbl+"b",w=640)
+    if VIEW()=="Book": tap(KF,hold=.15); time.sleep(1.5); show("F again",VIEW())
+globals()["round_"]=round_
+g.run("tp 312.9 101.2 -818.2 90","wait 1.5"); wx=openrow(BERRY); clk(*wx); r.until("on",lambda:x.on(r),20); time.sleep(.5)
+round_("r"); show("SPACE x1 rise",ups(lambda:tap(0x39)),"on",x.on(r)); tap(ESC); time.sleep(2.5); show("--- after ESC",x.on(r),state()["at"])
+round_("a"); show("SPACE rise",ups(lambda:tap(0x39)))
+sheet(["re","ri","rb","ae","ai","ab"],"s",3,560)
