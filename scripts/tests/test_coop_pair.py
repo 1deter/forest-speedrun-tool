@@ -2,7 +2,9 @@
 
     python scripts/tests/test_coop_pair.py
 """
+import contextlib
 import importlib.util
+import io
 import os
 import shutil
 import sys
@@ -108,7 +110,7 @@ class Pair(unittest.TestCase):
         self.world = {"lets_in": True, "invites": True, "connects": True, "starts_client": True, "old_player": False, "started": False, "both": lambda: all(g.on for g in self.games)}
         self.games = [Fake(self.copy(n), self.world) for n in (2, 3)]
         self.said, self.now = [], 0.0
-        self.rules = ["v2.30|Action=Allow|Dir=In|App=%s\\TheForest.exe|Name=x|" % g.root for g in self.games]
+        self.rules = ["v2.30|Action=Allow|Active=TRUE|Dir=In|App=%s\\TheForest.exe|Name=x|" % g.root for g in self.games]
         self.windows = [("TheForest", "TheForest.exe", True), ("Notes", "notepad.exe", False)]
         side = C.Side
 
@@ -316,9 +318,29 @@ class Pair(unittest.TestCase):
         code, said = self.go("alone")
         self.assertRegex(said, r"A WINDOWS QUESTION IS OPEN: 'Windows Security Alert' .*only denis answers it")
         self.assertNotIn("Notes", said)
+        self.assertRegex(said, r"(?s)is open\n[^\n]*QUESTION.*the game starts.*QUESTION", "after hosting, and at the end")
+        said = self.go("check", "--alone", "death")[1]
+        self.assertIn("QUESTION", said, "after the checks")
+
+    def test_a_question_is_named_at_a_stop(self):
+        self.world["lets_in"] = False
+        self.windows = [("Windows Security Alert", "rundll32.exe", True)]
+        said = self.go("try")[1]
+        self.assertRegex(said, r"(?s)STOPPED at:[^\n]*\n[^\n]*QUESTION")
+
+    def test_a_title_the_console_cannot_write_ends_nothing(self):
+        out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        self.windows = [("\u2733 Claude Code", "claude.exe", True)]
+        with contextlib.redirect_stdout(out):
+            code = C.main(["try", "--host", self.games[0].root, "--join", self.games[1].root], launch=self.launch, pids=self.pids,
+                          rules=lambda: self.rules, look=lambda: self.windows)
+        out.flush()
+        self.assertEqual(code, 0)
+        self.assertIn("\u2733 Claude Code", out.buffer.getvalue().decode("utf-8"))
 
     def test_a_copy_no_rule_names_is_not_started_unasked(self):
-        self.rules = self.rules[:1] + ["v2.30|Action=Allow|App=C:\\Other\\TheForest.exe|"]
+        self.rules = self.rules[:1] + ["v2.30|Action=Allow|Active=TRUE|Dir=In|App=C:\\Other\\TheForest.exe|"]
+        self.rules += ["v2.30|Active=%s|Dir=%s|App=%s\\TheForest.exe|" % (on, way, self.games[1].root) for on, way in (("FALSE", "In"), ("TRUE", "Out"))]
         code, said = self.go("try")
         self.assertEqual((code, self.games[0].on), (2, False))
         self.assertIn(self.games[1].root, said)

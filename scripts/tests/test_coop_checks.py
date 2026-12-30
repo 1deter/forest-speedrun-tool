@@ -18,6 +18,8 @@ class Lost(Exception):
 class Side:
     """A game that does what the checks expect; `wrong` names what it does otherwise."""
 
+    costs = 0.15   # seconds a command takes
+
     def __init__(self, name, wrong=()):
         self.name, self.wrong, self.bridge = name, set(wrong), name
         self.now = 0.0
@@ -76,7 +78,7 @@ class Side:
     def one(self, c):
         self.said.append(c)
         if not c.startswith("wait "):
-            self.passes(0.15)   # a command and its answer
+            self.passes(self.costs)   # a command and its answer
         self.logs += "" if "no log" in self.wrong else "Bridge #1: %s -> ok\n" % c
         if c == self.__dict__.get("dies_at"):
             raise Lost("no answer")
@@ -194,6 +196,12 @@ class CoopChecks(unittest.TestCase):
         self.assertTrue(ok, said)
         self.assertIn("join waits: the other's world runs on", said)
         self.assertRegex(said, r"pass +both have taken it: what join's label said")
+
+    def test_a_slow_bridge_fails_nothing(self):
+        self.addCleanup(setattr, Side, "costs", Side.costs)
+        for Side.costs in (0.3, 0.45):
+            ok, said = self.play("wait", "replay", two=True)
+            self.assertTrue(ok, said)
 
     def test_each_fault_is_a_fail(self):
         for wrong, name, line in (("stands in the wait", "wait", "host waits: its world runs on"), ("is hit in the wait", "wait", "a hit that would kill"),

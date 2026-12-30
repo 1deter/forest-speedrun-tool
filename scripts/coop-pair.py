@@ -266,7 +266,7 @@ def start(side, args, launch, say, ready):
         until("%s started" % side.name, 120, lambda: ready(side), side.sleep, side.clock)
 
 
-def host(side, difficulty, launch, say):
+def host(side, difficulty, launch, say, screen):
     """The host's lobby, every step proved live 2026-12-13 (docs/game-notes.md *The host's lobby screen*)."""
     start(side, [], launch, say, at_title)
     side.do("call %s TitleScreen.OnCoOp" % TITLE, "wait 1", "call %s TitleScreen.OnMpHost" % TITLE, "wait 1",
@@ -278,6 +278,7 @@ def host(side, difficulty, launch, say):
     until("the host's lobby", 60, lambda: side.get("static:CoopLobby", "IsInLobby") == "True", side.sleep, side.clock)
     number = until("the host lobby's number", 20, lambda: lobby_number(side), side.sleep, side.clock)
     say("host: lobby %s is open" % number)
+    screen()   # hosting is when Windows asks
     return number
 
 
@@ -290,9 +291,8 @@ def begin(side, say):
     say("host: the game starts")
 
 
-def pair(h, j, difficulty, launch, say, screen=lambda: None):
-    number = host(h, difficulty, launch, say)
-    screen()   # hosting is when Windows asks
+def pair(h, j, difficulty, launch, say, screen):
+    number = host(h, difficulty, launch, say, screen)
     start(j, ["+connect_lobby", number], launch, say, answers)   # it may leave the title by itself
     # Its log's line, not only the title: NEW before the invitation is there would have nothing to join
     until("the second game shows the invitation", 120, lambda: INVITED in j.log_since(0), j.sleep, j.clock)
@@ -365,7 +365,8 @@ def firewall_rules():
 
 def unruled(roots, rules):
     """The folders whose game no rule names: Windows can put its firewall question up for those."""
-    named = {os.path.normcase(os.path.expandvars(m)) for r in rules for m in re.findall(r"\|App=([^|]+)", r)}
+    named = {os.path.normcase(os.path.expandvars(m)) for r in rules
+             if "|Active=TRUE|" in r and "|Dir=In|" in r for m in re.findall(r"\|App=([^|]+)", r)}
     return [r for r in roots if os.path.normcase(r.rstrip("\\/") + "\\TheForest.exe") not in named]
 
 
@@ -453,8 +454,11 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
     ap.add_argument("--alone", action="store_true", help="check: the host alone is meant (else a missing second player refuses)")
     ap.add_argument("--difficulty", default="Normal", choices=sorted(DIFFICULTIES))
     a = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):   # a window's title can hold what a Windows code page cannot
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     h, j = Side("host", a.host), Side("join", a.join)
     sides = [h] if a.cmd == "alone" else [h, j]
+    screen = lambda: name_what_is_in_the_way(look, say)
     try:
         if a.cmd in ("try", "alone"):
             why = refusal([s.root for s in sides], pids)
@@ -470,13 +474,13 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
                     "takes the keys from every game until denis answers it. Ask denis first; --may-ask starts all the same" % " and ".join(new))
                 return 2
             if a.cmd == "try":
-                pair(h, j, a.difficulty, launch or launch_outside, say, lambda: name_what_is_in_the_way(look, say))
+                pair(h, j, a.difficulty, launch or launch_outside, say, screen)
             else:
-                host(h, a.difficulty, launch or launch_outside, say)
+                host(h, a.difficulty, launch or launch_outside, say, screen)
                 begin(h, say)
                 until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
             table(sides, say)
-            name_what_is_in_the_way(look, say)
+            screen()
             say("BOTH PLAYERS ARE IN ONE WORLD" if a.cmd == "try" else "CO-OP WITH ONE PLAYER IS ON")
         elif a.cmd == "check":
             here = [s if answers(s) else None for s in sides]
@@ -487,7 +491,9 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
             if not a.alone and (second is None or h.read()["other players"] != "1"):
                 say("coop-pair: the second player is not in the host's world; nothing was checked (`check --alone` for the host alone)")
                 return 2
-            return 0 if coop_checks.play(a.rest, h, second, say, stopped=(Stopped,)) else 1
+            good = coop_checks.play(a.rest, h, second, say, stopped=(Stopped,))
+            screen()
+            return 0 if good else 1
         elif a.cmd == "read":
             return 0 if table(sides, say) else 1
         elif a.cmd == "run":
@@ -503,7 +509,7 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
             return close(sides, pids, say)
     except Stopped as e:
         say("STOPPED at: %s" % e)
-        name_what_is_in_the_way(look, say)
+        screen()
         what_is_known(sides, say)
         return 1
     return 0
