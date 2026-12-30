@@ -86,7 +86,7 @@ T-1234's step 4 is not owed. It read 48 of 50 ms with the allocation tracker on:
 | Others | 4 | T-0227 (the plan itself), T-0555 (the suite run), T-0712, T-2210 |
 
 Single ones worth knowing:
-- T-1223 (round 30 step 2): on v0.24.530 a berry and a marigold were right from 179 m, but the task is about mushrooms and the meadow had none. Two mushrooms by hand; the script no longer fails for their lack. The marigold's icon that stays is I-1623.
+- T-1223 (round 30 step 2): on v0.24.530 a berry and a marigold were right from 179 m, but the task is about mushrooms and the meadow had none. Two mushrooms by hand; the script no longer fails for their lack. The marigold's icon that stays is I-1622.
 - T-1552: a stew with two things in its pot, in a run and its replay, by hand.
 - T-1424 an ear on the long run's WATCH; T-0953 a run by hand with a cave entry and a death restart; T-1710 the run file alone (T-1710.md list 1, E and F) and the log in a problem report's zip.
 - T-0782 T-0954 T-0960 T-0985: open though their steps were right, for what their last lines name.
