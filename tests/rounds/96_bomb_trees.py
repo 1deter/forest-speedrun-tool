@@ -65,7 +65,7 @@ def views(r, tag, wanted=()):
     near.sort(key=lambda t: t[0] not in wanted)   # the felled ones for certain, and 120 in all
     for i in range(0, min(len(near), 120), 25):
         part = near[i:i + 25]
-        got = [e2e.parse_value(b.lines[0]) if b.lines and " = " in b.lines[0] and not b.error else None
+        got = [e2e.parse_value(b.lines[0]) if b.lines and " = " in b.lines[0] else None
                for b in g.run(*["get %s LOD_Trees.%s" % (h, f) for _, h in part for f in names], errors_ok=True)]
         for k, (n, _) in enumerate(part):
             fields[n] = got[4 * k:4 * k + 4]
