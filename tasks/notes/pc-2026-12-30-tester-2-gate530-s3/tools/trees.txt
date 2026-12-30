@@ -1,0 +1,23 @@
+import re, time, lib as L
+S=mod.side(r); near=lambda k,m=40,w="": S.nearest(r,k,m,w)
+flat=lambda a,b: ((a[0]-b[0])**2+(a[2]-b[2])**2)**.5
+def H(p): return [m.group(1) for l in g.run("type CoopTreeId 60 all max=400")[0].lines for m in [re.match(r"\s*(#-?\d+)",l)] for q in [S.PLACE.search(l)] if m and q and "Nature_Spawned" in l and flat([float(v) for v in q.groups()],p)<1.2][0]
+val=lambda q: str(S.value(q))[:60] if not q.error else "ERR"
+def kids(h):
+    o=[]
+    for i in range(int(val(g.run("get %s Transform.childCount"%h)[0]) or 0)):
+        l=" ".join(g.run("call %s Transform.GetChild %d"%(h,i))[0].lines); m=re.search(r"'(.*?)'",l); o.append(m.group(1) if m else l[-50:])
+    return o
+def probe(tag,*T):
+    for nm,p in T:
+        h=H(p); q=g.run(*["get %s %s"%(h,c) for c in ("LOD_Trees.enabled","LOD_Trees.CurrentView","LOD_Trees.CurrentLOD")],errors_ok=True)
+        show(tag,nm,"enabled %s | view %s | LOD %s"%tuple(val(z) for z in q),"| children",kids(h),"| standing",len([z for z in near("TreeHealth") if flat(z[1],p)<1.5]),"stumps",len([z for z in near("ExplodeTreeStump") if flat(z[1],p)<1.5]))
+def look(p,name): g.run("tab close",*S.before_it(p,9,0),"wait 1.2"); return L.pic(name)
+def tl(m): return "\n".join(q[:420] for q in r.said(m).splitlines() if re.search(r"trees:|second stump|TreeViews|\[Error|Exception|not found",q) and "Bridge" not in q)
+def quick(n,w=2): m=r.mark(); g.run("restore "+n,"wait %g"%w,timeout=200); return m
+def full(n):
+    m=r.mark(); g.run("restore %s load"%n,timeout=200); r.until("full load",lambda:re.search(r"Load \d+ finished",r.said(m)),60); g.run("wait 3","tab close"); return m
+globals().update({k:v for k,v in locals().items() if k in ("S","near","flat","H","val","kids","probe","look","tl","quick","full")})
+x.calm(r)
+t=[z for z in near("TreeHealth",90) ]; show(len(t),t[:12])
+for z in t[:12]: show(z[1],val(g.run("get %s GameObject.name"%z[0])[0]),val(g.run("get %s Transform.localScale"%z[0],errors_ok=True)[0]))
