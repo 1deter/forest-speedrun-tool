@@ -17,21 +17,22 @@ namespace ForestOverlay.Game
     // session of loads. One list doubled each time: `_multiPointsPositions`
     // of a defensive gate, the same two points 131,000 times over.
     //
-    // HOW (IL, tester's reading): the game notes the list's length as it saves
-    // (`_multiPointsPositionsCount`) and cuts the list back to it after a
-    // load, but not on a building that is already set up. A Quick load keeps
-    // the buildings that stand, so there nothing was cut, and the next save
-    // noted the longer list.
+    // HOW (counted live, and IL by the tester's reading): a load in place gives
+    // the list back twice as long as the state holds it. The game notes the
+    // length as it saves (`_multiPointsPositionsCount`) and cuts the list back
+    // to it after a load, but not on a building that is already set up, as one
+    // that stands through a load in place is. The next save notes the longer list.
     //
-    // WHAT: after our loads each such list is cut to the note, as the game
-    // does. A state saved while the list was already too long has a note just
+    // WHAT: after a Quick load and a Full load each such list is cut to the note,
+    // as the game does. A note of 0 cuts nothing: the building stands as it is. A state saved while the list was already too long has a note just
     // as long, so points that repeat as a whole are cut to one set.
-    // Any list of a building with a `<name>Count` beside it is taken, so the
-    // other kinds need no table of names.
+    // Only the two lists whose `<name>Count` is known to be such a note.
     // ------------------------------------------------------------------
     internal static class PointLists
     {
         private const BindingFlags Own = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+
+        private static readonly string[] Names = { "_multiPointsPositions", "_holes" };
 
         private sealed class Pair
         {
@@ -83,6 +84,7 @@ namespace ForestOverlay.Game
                 FieldInfo[] fields = b.GetFields(Own);
                 for (int i = 0; i < fields.Length; i++)
                 {
+                    if (Array.IndexOf(Names, fields[i].Name) < 0) continue;
                     Type l = fields[i].FieldType;
                     if (!l.IsGenericType || l.GetGenericTypeDefinition() != typeof(List<>)) continue;
                     FieldInfo count = b.GetField(fields[i].Name + "Count", Own);

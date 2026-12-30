@@ -49,6 +49,13 @@ namespace ForestOverlay.Tests
         public void WhatIsBuiltStays()
         {
             Assert.Equal(5, PointRepeat.After(new List<Vector3> { A, B, C, new Vector3(1f, 2f, 9f), A }, 5));   // a closed floor
+            List<Vector3> round = new List<Vector3>();
+            for (int i = 0; i < 16; i++) round.Add(new Vector3(i % 4, 2f, i / 8));   // rows that come back over the same places
+            round.Add(round[0]);
+            Assert.Equal(17, PointRepeat.After(round, 17));
+            round.RemoveAt(16);
+            round[15] = A;
+            Assert.Equal(16, PointRepeat.After(round, 16));
             Assert.Equal(2, PointRepeat.After(Times(1, A, B), 0));
             Assert.Equal(2, PointRepeat.After(Times(1, A, B), 9));   // a note of more than there is
             Assert.Equal(4, PointRepeat.After(Times(2, A, B), 0));   // no note, twice only: left alone
