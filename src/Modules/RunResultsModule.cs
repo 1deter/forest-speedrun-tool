@@ -190,6 +190,7 @@ namespace ForestOverlay.Modules
             if (_timer == null) throw new System.InvalidOperationException("no RunTimerModule (registered before this module)");
             _timer.Results = this;
             _upload = Host.Find<RunUploadModule>();
+            Font.textureRebuilt += OnFontRebuilt;
             ConfigFile c = ctx.Config;
             _resultsCfg = c.Bind("Splits", "ResultsPanel", true, "Show a results panel when a timed run finishes (practice or run mode).");
             _resX = c.Bind("Splits", "ResultsX", -1f, "Results panel position from the left, in pixels (-1 = centred).");
@@ -1281,8 +1282,79 @@ namespace ForestOverlay.Modules
         public override void DrawScreen()
         {
             Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
+#if DEV
+            bool shown = OnScreen && Event.current != null && Event.current.type == EventType.Repaint;
+            if (shown) FinishFrame.CardBegins();
+#endif
             try { DrawResults(HudEditing); }
+            finally
+            {
+                GUI.matrix = outer;
+#if DEV
+                if (shown) FinishFrame.CardEnds(Prepared);
+#endif
+            }
+        }
+
+        // --- The card made ready ahead of a finish (T-2650) -------------------------------
+        // Its first drawing builds its styles, compiles its code and puts each of its letter sizes into the
+        // font's texture, which may be rebuilt for it (gotcha 107: 20 ms once). That was in the frame of the
+        // finish, with a player looking. So the sample is drawn below the screen's edge once, at the title screen,
+        // and again in the wait for a start when the font lost its letters since. Never while a run is timed.
+
+        private bool _cardDrawn, _cardCold = true, _cardFailed;
+        private Font _cardFont;
+        private float _cardScale, _cardNext;
+        private const float CardEvery = 30f;   // s: a font that keeps losing them is not asked in every frame
+
+        private bool Prepared { get { return _cardDrawn && !_cardCold && _cardScale == HudUi.F; } }
+
+        private void OnFontRebuilt(Font f)
+        {
+            if (ReferenceEquals(f, _cardFont)) _cardCold = true;
+        }
+
+        /// With the overlay's HUD off the screen too (a loading screen, the title): the best time for it.
+        public override void DrawScreenAlways()
+        {
+            if (_cardFailed || Event.current == null || Event.current.type != EventType.Repaint) return;
+            if (_resultsOpen || HudEditing || Prepared || !_resultsCfg.Value) return;
+            RunRecorder.RunState state = _timer.Run.Recorder.State;
+            if (state == RunRecorder.RunState.Running || (_cardDrawn && state != RunRecorder.RunState.Armed)) return;
+            float from = Time.realtimeSinceStartup;
+            if (from < _cardNext) return;
+            _cardNext = from + CardEvery;
+            Matrix4x4 outer = Host.Hud.Settings.BeginScaled();
+            try
+            {
+                PrepareCard();
+                Ctx.Log.LogInfo("Results panel: made ready ahead of a finish in " + ((Time.realtimeSinceStartup - from) * 1000f).ToString("0.0") + " ms.");
+            }
+            catch (System.Exception e)
+            {
+                _cardFailed = true;   // the finish draws it as it would have
+                Ctx.Log.LogWarning("Results panel: not made ready ahead of a finish: " + e.Message);
+            }
             finally { GUI.matrix = outer; }
+        }
+
+        private void PrepareCard()
+        {
+            _timer.Styles.Ensure();
+            EnsureResultStyles();
+            EnsureRowStyles();
+            _cardFont = _resHeadStyle.font != null ? _resHeadStyle.font : GUI.skin.font;
+            _cardScale = HudUi.F;
+            _cardDrawn = true;
+            CrispText.Keep(_resHeadStyle, "0123456789:.");
+            GUIStyle[] words = { _resTitleStyle, _resVsStyle, _resTagPlain, _resHeading, _resLabel, _resLineValue, _resCap, _resKeyWords, _rName, _rCell };
+            for (int i = 0; i < words.Length; i++) CrispText.Keep(words[i], HudWidgets.KeptGlyphs);
+            FillResultSample();
+            RefreshKeyCaps();
+            float w = ResPanelW(_resWidth.Value, 360f) - 2f * PadX, y = HudUi.VH + 50f;
+            ResultsBody(0f, y, w, false);
+            ResultsBody(0f, y, w, true);
+            _cardCold = false;   // last: its own letters may have rebuilt the texture on the way
         }
 
         // --- Edit HUD's Finish screen page (T-0743) --------------------------------------
