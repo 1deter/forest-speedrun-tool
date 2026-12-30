@@ -258,12 +258,15 @@ class Checks:
     def enemies(self):
         """T-1363: a run that recorded cannibals, replayed in co-op: the live ones stay, they are the others' too."""
         side, sid = self.h, SID + "-camp"
+        if self.value(side, "practicerun", "_replayActorsCfg.Value") != "True":
+            raise Stop("replays show no recorded enemies ([Runs] ReplayActors is not on), so nothing would be shown")
         self.outside(side)
         self.cheats(side, god=True, no_enemies=False)
         self.spot(side)
-        side.do("tp %.1f %.1f %.1f 180" % CAMP)
+        side.do("tp %.1f %.1f %.1f 180" % CAMP, "wait 8")
         near = lambda: self.number(side, WORLD, "MutantControler.activeCannibals.Count")
-        self.until("cannibals at the camp", lambda: (near() or 0) > 0, side, 60)
+        # As tests/rounds/10_enemies_deaths.py: active is not yet near, and a run records those within 60 m
+        self.until("three cannibals at the camp", lambda: (near() or 0) >= 3, side, 60)
         self.waiting(side, sid)
         self.play_run(side, *CAMP)
         kinds = [self.value(side, "runtimer", "ReferenceAttempt.Actors.Actors[%d].Kind" % i)

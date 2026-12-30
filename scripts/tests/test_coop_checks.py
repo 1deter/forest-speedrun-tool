@@ -166,7 +166,7 @@ class Side:
         said = {"time": getattr(self, "game", 0.0), "timeScale": self.scale(), "Inventory.CurrentView": self.view, "Transform.position": "(1.0, 2.0, 3.0)",
                 "SceneTracker.allPlayerEntities[0].transform.position": "(1.0, 2.0, 3.1)", "PlayerStats.Health": self.hp, "PlayerStats.Dead": self.dead,
                 "_restartHold.Holding": self.holding, "Run.Recorder.State": "Running" if self.running else "Idle", "_resultsOpen": self.card,
-                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "SceneTracker.allPlayerEntities[0]": "#-9 'player_net(Clone)' (BoltEntity)", "MutantControler.activeCannibals.Count": 14, "ReferenceAttempt.Actors.Actors.Count": 2, "ReferenceAttempt.Actors.Actors[0].Kind": "animal:rabbit",
+                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "SceneTracker.allPlayerEntities[0]": "#-9 'player_net(Clone)' (BoltEntity)", "MutantControler.activeCannibals.Count": 14, "_replayActorsCfg.Value": "actors are off" not in self.wrong, "ReferenceAttempt.Actors.Actors.Count": 2, "ReferenceAttempt.Actors.Actors[0].Kind": "animal:rabbit",
                 "ReferenceAttempt.Actors.Actors[1].Kind": "animal:deer" if "no enemy recorded" in self.wrong else "mutant_male", "_hidden.Count": int("hides enemies" in self.wrong), "_choiceCfg.Value": self.choice, "isRunning": True,
                 "HudGui.MpEndCrashLabel.text": "%d/2" % n, "activateEndCrash.enabled": True, "width": 1920, "height": 1080, "fullScreen": False, "_multiplayer": True}
         return ([], "null") if path not in said or path in self.wrong else (["%s = %s" % (path, said[path])], None)
@@ -259,6 +259,9 @@ class CoopChecks(unittest.TestCase):
         ok, said = self.play("enemies", wrong=("no enemy recorded",))
         self.assertFalse(ok)
         self.assertRegex(said, r"STOPPED .*recorded no enemy \(\['animal:rabbit', 'animal:deer'\]\)")
+
+    def test_replays_without_actors_prove_nothing(self):
+        self.assertRegex(self.play("enemies", wrong=("actors are off",))[1], "STOPPED .*ReplayActors is not on")
 
     def test_timing_is_switched_on(self):
         ok, said = self.play("wait", wrong=("timing is off",))
