@@ -421,7 +421,7 @@ namespace ForestOverlay.Modules
             if (error != null)
             {
                 _newGame = null;
-                if (error == CoopRun.LeftLobby) { if (Ctx.Run.Active) Ctx.Run.End(error); return; }   // the host's own choice: no notice
+                if (error == CoopRun.LeftLobby) { _lobbyTeam = ""; if (Ctx.Run.Active) Ctx.Run.End(error); return; }   // the host's own choice: no notice
                 Ctx.Log.LogWarning("Run mode: the new game did not start - no attempt: " + error);
                 if (Ctx.Run.Active) Ctx.Run.End("the new game did not start: " + error);
                 NotStarted(error);

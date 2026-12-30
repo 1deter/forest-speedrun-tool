@@ -428,7 +428,11 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   (`RunModeModule.Coop.cs`), so their attempt opens when they get control.
   Nothing goes over the game's own network. A teammate with the practice
   file loaded, or without the category, gets a notice and no attempt.
-  *Clock:* each player's own first input. *End:* the clock's value of the
+  One who joins with CONTINUE (a saved character) gets the notice too: a run
+  needs a new one. *Clock:* each player's own first input. When control comes
+  differs between players (the game waits a fixed 1.3 s for the host, a random
+  1.5 to 2.5 s for a teammate), but no clock runs before its player's input,
+  so that wait is in nobody's time. *End:* the clock's value of the
   frame this player's screen shows every player at the end panel
   (`Data/EndReady`, read as the game counts it), dropped when someone
   leaves with Esc, used when the cutscene starts about a second later.

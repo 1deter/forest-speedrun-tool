@@ -74,13 +74,13 @@ namespace ForestOverlay.Game
             _since = Time.realtimeSinceStartup;
             _invited = _sawPlane = false;
             _nextInvite = 0f;
+            string cheats = RunReset.ModeCheats();
             if (p.Joined)
             {
                 Enter(Phase.Lobby);
-                _log.LogInfo("Co-op run: joined '" + p.Name + "' (" + p.Describe() + ") through the lobby - the attempt starts at control.");
+                _log.LogInfo("Co-op run: joined '" + p.Name + "' (" + p.Describe() + ") through the lobby - the attempt starts at control" + (cheats.Length > 0 ? "; cheats off first: " + cheats : "") + ".");
                 return null;
             }
-            string cheats = RunReset.ModeCheats();
             bool fromGame = !PlayerRef.AtTitleScreen;
             string error = fromGame ? _newGame.ExitToTitle() : Host();
             if (error != null) { Stop(); return error; }
@@ -121,7 +121,7 @@ namespace ForestOverlay.Game
                     return;
                 case Phase.Lobby:
                     if (PlayerRef.AtTitleScreen) { Finish(CoopRun.LeftLobby); return; }
-                    if (AtLobbyScene) { Invite(now); return; }
+                    if (AtLobbyScene) { InLobby(now); return; }
                     if (!CoopGame.Running) return;   // between the two scenes
                     Enter(Phase.Opening);
                     _log.LogInfo("Co-op run: the world loads" + (_preset.Joined ? "" : _invited ? ", teammates' tools know the run" : "; the lobby did NOT take the run's line - teammates' tools do not know the run") + ".");
@@ -129,19 +129,34 @@ namespace ForestOverlay.Game
                 case Phase.Opening:
                     if (PlayerRef.AtTitleScreen) { Finish("the game went back to the title before control"); return; }
                     if (_newGame.InPlane) { _sawPlane = true; return; }
-                    if ((_sawPlane || _preset.Joined) && _newGame.HasControl) Control(now);
+                    if (!_newGame.HasControl) return;
+                    // A teammate's saved character stands at the wreck without the plane before.
+                    if (_preset.Joined && CoopGame.SavedCharacter) Finish(CoopRun.OldCharacter);
+                    else if (_sawPlane) Control(now);
+                    // Seen too late (the category list came after the opening): never a start in the middle of a game.
+                    else if (now - _phaseSince > ScreenTimeout) Finish("the start of the game was missed");
                     return;
             }
         }
 
         private static bool AtLobbyScene { get { return SceneManager.GetActiveScene().name == LobbyScene; } }
 
-        // The host's line for the teammates' tools, until the lobby reads it back.
-        private void Invite(float now)
+        // The host's line for the teammates' tools, looked at once a second: BACK
+        // and CREATE LOBBY make another lobby without leaving this scene, and it
+        // gets the line too. A teammate who left that lobby waits for no run.
+        private void InLobby(float now)
         {
-            if (_preset.Joined || _invited || now < _nextInvite) return;
+            if (now < _nextInvite) return;
             _nextInvite = now + InviteEvery;
+            CoopInvite there = CoopInvite.Parse(CoopGame.ReadInvite());
+            if (_preset.Joined)
+            {
+                if (there == null || there.Team != _preset.Team) Finish(CoopRun.LeftLobby);
+                return;
+            }
+            if (there != null && there.Team == _preset.Team) return;
             string line = _preset.Invite;
+            _invited = false;
             if (!CoopGame.WriteInvite(line) || CoopGame.ReadInvite() != line) return;
             _invited = true;
             _log.LogInfo("Co-op run: the lobby is open and carries the run for the teammates' tools.");

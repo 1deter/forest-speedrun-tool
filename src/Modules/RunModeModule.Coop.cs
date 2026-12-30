@@ -32,6 +32,9 @@ namespace ForestOverlay.Modules
         /// An open attempt of a co-op run that another player hosts.
         private bool JoinedAttempt { get { return _attemptOpen && _newGame != null && _newGame.Joined; } }
 
+        /// A teammate's game reads Standard in a hosted Creative one (IL, T-2806.md 7): the lobby's line says it.
+        private bool JoinedCreative { get { return _newGame != null && _newGame.Joined && _newGame.NewGameDifficulty == RunPreset.CreativeName; } }
+
         private static RunPreset CoopPreset(RunCategory cat, string difficulty, string spawn)
         {
             RunPreset p = RunPreset.CoopGame(cat.Name, difficulty, spawn);

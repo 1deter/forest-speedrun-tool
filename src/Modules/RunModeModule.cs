@@ -327,7 +327,7 @@ namespace ForestOverlay.Modules
             _report.CategoryVersion = cat != null ? cat.Version : 0;
             FillNewGameReport(_report);
             _report.Difficulty = RunIntegrity.Difficulty();
-            _report.Creative = RunIntegrity.IsCreative();
+            _report.Creative = RunIntegrity.IsCreative() || JoinedCreative;
             if (_report.Creative) _report.CreativeEnemies = RunIntegrity.AllowEnemiesCreative();   // T-0708
             _report.Multiplayer = RunIntegrity.IsMultiplayer();
             RunIntegrity.Gather(_report, OverlayPlugin.PluginGuid, Ctx.PluginPath);

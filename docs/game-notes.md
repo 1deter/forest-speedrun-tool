@@ -878,6 +878,16 @@ screen's name / player count / friends-only inputs; ~6 s to `_currentScreen
   The readers of `PlanePosition` are `PlaneCrashController
   .SetupCrashedPlane_MP` and `TriggerCutScene.FinalizePlanePosition`: a
   client places the wreck where the host's state says (not seen live).
+- *IL (2026-12-30, T-2806; more in tasks/notes/T-2806.md).* The lobby stays
+  joined after the game starts, until the exit to the menu or the end
+  cutscene; BACK from the host's lobby destroys it and shows HOST GAME again
+  without a scene load. A client in a new game runs the same plane opening
+  (its stand-up waits a random 1.5 to 2.5 s, the host's a fixed 1.3 s); with a
+  saved character (`GameSetup.Init` = `Continue` on that client) there is no
+  plane. A client's `GameSetup.Difficulty` is the host's once the server info
+  arrives; `GameSetup.Game` is never sent, so a client of a Creative game
+  reads Standard. `SceneTracker.allPlayerEntities` holds the other players
+  only; `EndDeactivate` is view 12.
 - *Live, one sample.* A hosted Normal new game with `overrideCrashSite`
   true and `setCrashSite` 5 set on `planecrash_ANIM_crash/HullTop/Hull`
   during the load (the object answered roughly 10 s after `OnHostStartGame`;

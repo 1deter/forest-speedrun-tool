@@ -291,7 +291,7 @@ Written by CoopGame.cs, CoopRunStart.cs, RunModeModule.Coop.cs; info / warning.
 - info `Co-op run: '<p.Name>' (<..>) - <..>the game's own HOST GAME screen<..>.`
 - info `Co-op run: <..> control after <..> s, <..> player(s) in the game<slot>; <..>.`
 - warning `Co-op run: continuation failed: <ex.Message>`
-- info `Co-op run: joined '<p.Name>' (<..>) through the lobby - the attempt starts at control.`
+- info `Co-op run: joined '<p.Name>' (<..>) through the lobby - the attempt starts at control<..>.`
 - info `Co-op run: the lobby is open and carries the run for the teammates' tools.`
 - info `Co-op run: the world loads<..>.`
 - info `Co-op run: <..>.`

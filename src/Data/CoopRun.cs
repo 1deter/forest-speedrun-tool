@@ -93,6 +93,7 @@ namespace ForestOverlay.Data
         /// The host went back from the lobby: no run, and nothing went wrong.
         public const string LeftLobby = "the lobby was left before the game started";
         public const string NotInList = "the host's category is not in your list yet";
+        public const string OldCharacter = "joined with a saved character, a run needs a new one";
         public const string HostStarts = "The host starts the next run.";
 
         /// Event kinds of the attempt log.

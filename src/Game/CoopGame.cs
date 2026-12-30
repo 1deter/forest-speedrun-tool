@@ -31,7 +31,7 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static bool _bound, _lobbyFailed, _viewFailed;
         private static Func<bool> _running, _client;
-        private static PropertyInfo _inLobby;
+        private static PropertyInfo _inLobby, _init;
         private static MemberInfo _lobbyInstance, _lobbyInfo, _lobbyId;
         private static MethodInfo _setData, _getData;
         private static FieldInfo _tracker, _inventory;
@@ -95,7 +95,10 @@ namespace ForestOverlay.Game
                     if (all[i].Name == "GetState" && all[i].IsGenericMethodDefinition && all[i].GetParameters().Length == 0)
                         _getState = all[i].MakeGenericMethod(state);
             }
+            Type setup = GameBridge.FindGameType("TheForest.Utils.GameSetup");
+            if (setup != null) _init = setup.GetProperty("Init", Stat);
             string missing = "";
+            if (_init == null) missing += " GameSetup.Init";
             if (_running == null || _client == null) missing += " BoltNetwork.isRunning/isClient";
             if (_inLobby == null || _lobbyId == null) missing += " CoopLobby.Instance.Info.LobbyId";
             if (_setData == null || _getData == null) missing += " SteamMatchmaking.SetLobbyData/GetLobbyData";
@@ -121,6 +124,19 @@ namespace ForestOverlay.Game
             object lobby = Get(_lobbyInstance, null);
             object info = lobby != null ? Get(_lobbyInfo, lobby) : null;
             return info != null ? Get(_lobbyId, info) : null;
+        }
+
+        /// This player goes in with a saved character (CONTINUE on the invitation
+        /// screen; the game itself turns it to New when there is none). Settled
+        /// by the time the player stands in the world (IL, tasks/notes/T-2806.md 7).
+        public static bool SavedCharacter
+        {
+            get
+            {
+                Bind();
+                try { return _init != null && _init.GetValue(null, null).ToString() == "Continue"; }
+                catch (Exception) { return false; }
+            }
         }
 
         /// The host's line into the lobby's data. False: no lobby yet, or it did not take.
