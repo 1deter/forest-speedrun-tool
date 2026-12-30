@@ -336,10 +336,12 @@ namespace ForestOverlay.Modules
             }
             if (stillPicked != null && !stillPicked()) { say(""); yield break; }   // let go or another picked meanwhile: cached only
             Segment on = OnlineRunFile.SpotOf(a, spot, site);
+            bool noStart = false;
             if (StartMissing(on, spot))
             {
                 say(FetchingStart);
                 yield return Ctx.Runner.StartCoroutine(FetchStart(on));
+                noStart = _noStartFor == on.StartState;
                 if (stillPicked != null && !stillPicked()) { say(""); yield break; }
             }
             // The overlay was closed meanwhile, or a run began: he plays, and a WATCH now would end his run
@@ -350,6 +352,8 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Site run " + id + ": not played, the overlay was closed or a run began while it was fetched.");
                 yield break;
             }
+            // only here, where the replay goes on: never over play (the checks above)
+            if (noStart) Ctx.Notice.Show(NoticeKind.NotDone, "SPOT'S START NOT FETCHED", NoticeRules.Grey("The replay plays without it."));
             say(WatchOnlineNow(id, runner, a, spot, site));
         }
 
@@ -398,13 +402,13 @@ namespace ForestOverlay.Modules
             else why = why ?? error ?? "answer " + code;
             if (why == null)
             {
+                _noStartFor = "";
                 Ctx.Log.LogInfo("Site spot '" + on.Id + "': its start fetched for the replay (" + (bundle.StartState.Length / 1024) + " KB).");
                 yield break;
             }
             _noStartFor = on.StartState;
             _noStartUntil = Time.unscaledTime + StartRetryAfter;
             Ctx.Log.LogWarning("Site spot '" + on.Id + "': no start for the replay - " + why + ".");
-            Ctx.Notice.Show(NoticeKind.NotDone, "SPOT'S START NOT FETCHED", NoticeRules.Grey("The replay plays without it."));
         }
 
         private Attempt _runAtFetch;
