@@ -1,0 +1,13 @@
+g.run("axis Vertical 1 0.2","wait 0.5"); full("e2e-t115-a")
+B={}; t0=time.time()
+for x in range(-1000,1351,300):
+    for z in range(-1100,1451,300):
+        if time.time()-t0>270: break
+        g.run("tp %d 260 %d 0"%(x,z),"wait 1.6",errors_ok=True)
+        for h,n,p in picks(300,None,0,""):
+            if re.search(r"berr",n,re.I): B.setdefault(re.sub(r"\d+$","",n.split("/")[-2]).replace("(Clone)",""),{}).setdefault(tuple(round(q,1) for q in p),set()).add("/".join(n.split("/")[-3:]))
+globals()["B"]=B
+for k,v in B.items():
+    show(k,len(v),"bushes"); 
+    for p,s_ in list(v.items())[:3]: show("   ",p,sorted(s_))
+show(round(time.time()-t0))
