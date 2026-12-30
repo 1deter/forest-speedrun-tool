@@ -155,6 +155,38 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void RuleLines_TheGameIsSentWhatTheSiteShows()   // T-2813; the twin of category.js rulesBand
+    {
+        var c = RunCategory.Parse("[category]\nid = glitchless-normal\nname = Any% Glitchless - Normal\nversion = 4\nstatus = published\ndifficulty = normal\ncreative = no\nmultiplayer = no\nstart = newgame\n" +
+            "move clip = banned\nmove lift = banned\nbanned = OOB\nbanned = Sequence breaks\n" +
+            "rule = -Time starts when player movement occurs\nrule = -Time ends when the \"E\" interact disappears from the screen, starting the cutscene.\nrule = - Normal\nrule = -No Coop\n" +
+            "rule = -No OOB\nrule = -No clipping through walls (including if you stay in bounds i.e.: entering Sahara)\nrule = -No developer mode\nrule = -Limit 5 players\n")[0];
+        Assert.Equal(new[]
+        {
+            "Time starts: First input after the plane crash", "Time ends: End button pressed (either ending)", "Difficulty: Normal", "Players: Single player",
+            "No OOB", "No clipping through walls (including if you stay in bounds i.e.: entering Sahara)", "No developer mode", "No Sequence breaks", "Limit 5 players",
+        }, Categories.RuleLines(c));
+
+        // What the game prints: those lines, then the ticked move no written line bans; the written clip line stops a double.
+        var sent = Categories.AsShown(c);
+        var inGame = CategoryList.Rules(sent);
+        Assert.Equal(Categories.RuleLines(c).Concat(new[] { "No log or wall boosts" }), inGame);
+        // Nothing but the rule lines differs, and the stored category is not touched.
+        Assert.Equal(4, sent.Version);
+        Assert.Equal(c.Banned, sent.Banned);
+        Assert.Equal("banned", sent.MovePolicy("clip"));
+        Assert.Equal(8, c.Rules.Count);
+
+        // By hand nothing says when the time starts: the written line stays. Creative is a difficulty.
+        var coop = RunCategory.Parse("[category]\nid = coop\nname = Co-op\nversion = 1\ndifficulty = any\ncreative = yes\nmultiplayer = yes\nend = event shark-ragdoll\n" +
+            "rule = -Time starts first player starts moving\nrule = Runner chooses difficulty.\n")[0];
+        Assert.Equal(new[] { "Time starts first player starts moving", "Time ends: Shark killed", "Difficulty: Creative", "Players: Multiplayer" }, Categories.RuleLines(coop));
+        Assert.Equal("Peaceful or Creative", Categories.GameWords(new RunCategory { Difficulty = "peaceful" }));
+        Assert.Equal("Peaceful, Normal or Hard", Categories.GameWords(new RunCategory { Creative = "no" }));
+        Assert.Equal("Normal or Hard", Categories.GameWords(new RunCategory { Difficulty = RunCategory.NormalOrHard }));
+    }
+
+    [Fact]
     public void EndWords_EveryOfferedEndIsAKnownEvent_AndAnotherEventKeepsAName()   // T-2811
     {
         foreach (var (evt, words) in Categories.Ends)
