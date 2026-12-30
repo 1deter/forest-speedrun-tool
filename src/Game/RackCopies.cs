@@ -13,10 +13,10 @@ namespace ForestOverlay.Game
     // WHY (live and IL, tester-2, 2026-12-30): a weapon rack's place hangs a
     // new copy of its weapon after every load and forgets the one it had: 1,
     // 2, 3, 4 flare guns after three Quick loads. One hung after the state was
-    // made stays though the place is empty, and can't be taken. The holder at
-    // a rock thrower does the same (IL). A food or armour rack looks whether
+    // made stays though the place is empty, and can't be taken. The rack
+    // and the baskets of a rock thrower do the same. A food or armour rack looks whether
     // something is there, but keeps the old look where the state holds another
-    // thing (IL). The game's own load builds them anew, so it is never seen there.
+    // thing. The game's own load builds them anew, so it is never seen there.
     //
     // WHAT: before the load what is there is noted. After it a weapon rack's
     // old copies go once the new one hangs, so nothing blinks, and at once
@@ -49,7 +49,7 @@ namespace ForestOverlay.Game
 
         private static ManualLogSource _log;
         private static Type _slot, _multi, _thrower;
-        private static FieldInfo _slotId, _slotGo, _slotBase, _multiIds, _throwItems, _throwAmmo, _throwNext, _throwSlots, _throwAnim, _baskets;
+        private static FieldInfo _slotId, _slotGo, _slotBase, _multiIds, _throwItems, _throwNext, _throwSlots, _throwAnim, _baskets;
         private static MethodInfo _update;
 
         private static readonly List<Slot> Slots = new List<Slot>();
@@ -76,12 +76,11 @@ namespace ForestOverlay.Game
             if (_multiIds == null || _update == null) _multi = null;
             _thrower = PartTable.FindType("MultiThrowerItemHolder");
             _throwItems = Need(_thrower, "_items", ref missing);
-            _throwAmmo = Need(_thrower, "_ammoLoaded", ref missing);
             _throwNext = Need(_thrower, "_nextItemIndex", ref missing);
             _throwSlots = Need(_thrower, "_renderSlots", ref missing);
             _throwAnim = Need(_thrower, "_anim", ref missing);
             _baskets = _throwAnim != null ? Need(_throwAnim.FieldType, "rockAmmo", ref missing) : null;
-            if (_throwItems == null || _throwAmmo == null || _throwNext == null || _throwSlots == null || _baskets == null) _thrower = null;
+            if (_throwItems == null || _throwNext == null || _throwSlots == null || _baskets == null) _thrower = null;
             if (missing.Length > 0) log.LogWarning("Rack copies: not found:" + missing + "; things on those racks may be there twice after a Quick load.");
         }
 
@@ -240,22 +239,9 @@ namespace ForestOverlay.Game
                 g.SetActive(false);
                 Drop(g);
             }
-            int[] items = _throwItems.GetValue(t.On) as int[], ammo = _throwAmmo.GetValue(t.On) as int[];
-            int filled = RackStep.Leading(items);
-            Off(_throwSlots.GetValue(t.On) as Array, items, filled);
-            Off(Baskets(t.On), ammo, 0);
-            // Only ever counted up at a load.
-            if (items != null) _throwNext.SetValue(t.On, filled);
-        }
-
-        // An empty place is switched off, as the game leaves it when a rock is taken.
-        private static void Off(Array places, int[] held, int from)
-        {
-            for (int i = from; places != null && held != null && i < places.Length && i < held.Length; i++)
-            {
-                Transform t = held[i] > 0 ? null : At(places, i);
-                if (t != null && t.gameObject.activeSelf) t.gameObject.SetActive(false);
-            }
+            // Not in the save and only ever counted up at a load. Rocks lie from the first place on.
+            int[] items = _throwItems.GetValue(t.On) as int[];
+            if (items != null) _throwNext.SetValue(t.On, RackStep.Leading(items));
         }
 
         private static void Empty(Multi m)
