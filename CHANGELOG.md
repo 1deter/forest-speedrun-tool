@@ -9,6 +9,16 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.529 - 2026-12-30
+
+- Fixed: Practice: saved states no longer double in size with every replay where a defensive gate stands. That made a replay take 20 seconds and more to start. A state you saved while it was swollen stays slow until you save it anew.
+- Fixed: Practice: trees felled by a bomb stand again after a load, and are there at a replay's start. Known: a half-cut tree stays standing after a Quick load of a state in which it is felled.
+- Fixed: The timer shows the running time while you watch a replay.
+- Fixed: Replays: the first picture no longer shows the runner's body from behind.
+- New: Replays: the book's tabs rise under the runner's cursor, and the options pages show the overlay's own rows. New runs only. Known: a link in the book lights up white all over, in the game only its outline does.
+- Changed: Replays: the timeline spans the full width again. The game's stat dial moves up while the replay bar shows.
+- Changed: Practice: old runs are packed in a pause before the first move too.
+
 ## v0.24.528 - 2026-12-30
 
 - Fixed: Replays: the whole flock of geese is there. Up to 16 birds and geese are recorded at once, before it was 8. New runs only.
