@@ -1,38 +1,30 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks are open. One tester a session, a fresh one each time. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks were open; 261 since session 1's first two parts (`pc-2026-12-30-tester-2-s1` and `-s1b/run.md`, nothing failed). One tester a session, a fresh one each time. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Session | What | Closes |
 |---|---|---|
-| 1 | By hand: rounds 24, 25, 26, into, in and out of a replay | 20 |
+| 1 | What is left of it: `17 --only 1f`, new, then round 26 steps 3 and 6 by hand | 6 |
 | 2 | By hand: fights and loads, rounds 35, 9, 10, 19 | 14 |
 | 3 | Round 28: the runner's body, bag, menus | 10 (4 by the script, 6 by its hand lines) |
-| 4 | Rounds 27 and 29, and the lines for the ear | 10 (5 by the script, 5 by hand and ear) |
+| 4 | Rounds 27 and 29, and the lines for the ear | 11 (5 by the script, 6 by hand and ear) |
 | 5 | Four short scripts, all alone | 6 (T-2648 and T-2670 stand outside the plan's 531) |
 
-Those are 58 of the 274. The rest is under *The other 216*. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
+Those are 45 of the 261. The rest is under *The other 216*. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
-## Session 1: a hand on rounds 24, 25 and 26
+## Session 1: what is left
 
-Played on 25 December, their read lines and pictures right; these tasks wait only for the lines below. The full words are the scripts' own BY HAND lines. A round takes its spots and runs away when it ends; whether `--keep-open` leaves them has not been tried, so try that first, else record own ones.
+1. `17 --only 1f`, new on 30 December, not played: an ONLINE top time whose start is a Full load, Views off, watched from another spot. T-1284 T-1251 (all else of both was seen by hand).
+2. By hand, with the tools and the "How to go on" of `tasks/notes/pc-2026-12-30-tester-2-s1b/run.md` (F7 starts a new game in that copy, R is the replay's restart: bind the spot's restart to each for T-1180's line):
 
 | Round, step | By hand | Closes |
 |---|---|---|
-| 24, 1m | title: WATCH by a click, ESC, by ENTER, ESC, EXIT TO MENU: the mouse is free | T-0974 T-0978 |
-| 24, 2 | WATCH by the mouse and ESC at once, four times | T-1143 |
-| 24, 2c | RESTART into the cave, WATCH within a second; WATCH from the surface, F2 over the paused game | T-1302 |
-| 24, 4 | a finish card up, then WATCH and ESC; a free recording; an ONLINE top time | T-1284 |
-| 24, 5 | Views off: V, fly, SPACE, ESC; WATCH an ONLINE top time | T-1251 |
-| 25, 1 | Logs in the inventory on, 20 stored, WATCH, ESC | T-1351 |
-| 25, 3 | GO on another spot while a replay loads; the same with a keycard | T-1357 T-1420 |
-| 25, 4 | near live cannibals, a replay made to fail | T-1360 |
-| 25, 5 | beside a berry bush: Use and Jump in a replay, then after ESC | T-1100 T-1102 |
-| 26, 1 | a blueprint placed, WATCH, ESC: its GATHER line | T-0819 T-0973 T-1130 |
-| 26, 2 | a run from before v0.24 without inputs | T-0820 |
-| 26, 3 | V, R, F7, SPACE at the end | T-1180 T-1188 |
-| 26, 6 | the ghost tint changed in a run | T-2030 T-2250 |
+| 26, 3 | V, the bar's words, the real wheel over its border, R, F7, SPACE at the end, Views > REPLAY's Camera | T-1180 T-1188 |
+| 26, 6 | the ghost tint changed in a run (T-2030.md 1 to 4, T-2250.md 1 to 3) | T-2030 T-2250 |
+
+T-0971 (round 26's `2n`) needs little more: a run with its inputs taken out was seen in session 1 with INPUTS grey, its reason and no tile (T-0820's evidence); the tester who plays `2n` closes it.
 
 ## Session 2: a hand on fights and loads
 
@@ -58,7 +50,7 @@ T-2251 and T-2252 (round 35 step 6) failed or were not read four times by script
 
 1. `27`: T-0979 T-0982 T-1221. With its hand line (the bridge spot, the lighter): T-1080 T-1184.
 2. `29`: T-1192 T-1366.
-3. By ear: 27 step 4's line (T-1296), 29 step 3's (T-1196), 34 step 1's crackle (T-2292). Of 31 step 1 "nothing is heard that was not in the run" (part of T-1226). T-1187 wants 27's lighter, bomb and cave lines as well.
+3. By ear: 27 step 4's line (T-1296), 29 step 3's (T-1196), 25 step 4's (T-1360: a replay with sound made to fail, `Failed` over the bridge: the game's own sounds are back, none of the replay's goes on), 34 step 1's crackle (T-2292). Of 31 step 1 "nothing is heard that was not in the run" (part of T-1226). T-1187 wants 27's lighter, bomb and cave lines as well.
 
 ## Session 5: four short scripts, alone on the PC
 
@@ -77,7 +69,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 
 | What | Tasks |
 |---|---|
-| Sessions 1 to 5 above | 58 |
+| Sessions 1 to 5 above | 45 |
 | Session S: scripts that exist | 34 |
 | Rounds 42, 56, 58 and new steps of 26 and 33: written on 30 December, not played | 31 |
 | Sessions 6 to 12: a tester's hand | 114 |
