@@ -258,7 +258,7 @@ def write_outside(path, values):
     """Writes {name: number} as the rest of the PC has them, through WMI. True when Windows took each."""
     sets = "; ".join("if ($r.SetDWORDValue($u, $k, '%s', [uint32]%d).ReturnValue -ne 0) { exit 1 }" % (n, v) for n, v in sorted(values.items()))
     ask = ("$ErrorActionPreference = 'Stop'; $u = [uint32]2147483651; $k = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value + '\\%s'; "
-           "$r = [wmiclass]'root\default:StdRegProv'; %s; exit 0") % (path, sets)
+           "$r = [wmiclass]'root\\default:StdRegProv'; %s; exit 0") % (path, sets)
     try:
         return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ask], capture_output=True, text=True, timeout=60).returncode == 0
     except (OSError, subprocess.SubprocessError):
@@ -339,5 +339,9 @@ class OwnWindow:
         if changed and not (self.write(SavedWindow.PATH, changed) and all(self.now().get(n) == v for n, v in values.items())):
             return False, "the author's window size is NOT back: it is %s, kept is %s (%s). Set it in the game's own Options, in a game started from Steam" % (
                 self.words(self.now()), self.words(values), self.file)
-        self.file.unlink()
-        return True, "the author's window size is %s, %s" % (self.words(values), "put back; it was %s" % self.words(now) if changed else "as it was")
+        line = "the author's window size is %s, %s" % (self.words(values), "put back; it was %s" % self.words(now) if changed else "as it was")
+        try:
+            self.file.unlink()
+        except OSError as e:
+            return False, "%s; but %s could not be deleted (%s): delete it, or the next `keep` takes it up" % (line, self.file, e)
+        return True, line

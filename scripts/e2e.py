@@ -774,8 +774,11 @@ def main(argv=None):
     try:
         return suite(a, journeys)
     finally:
-        if took:
-            L.release_lock(lock, a.by)
+        try:
+            window_back()
+        finally:
+            if took:
+                L.release_lock(lock, a.by)
 
 
 def refusal(main):
@@ -791,21 +794,19 @@ def shared_locks():
 
 
 def keep_window():
-    """The author's saved window size, before the suite starts the game (I-1285)."""
+    """The author's saved window size, before the suite starts the game (I-1285). An open game: said that it is not kept."""
     if os.name == "nt":
         print("e2e: " + unity_prefs.OwnWindow().keep()[1], flush=True)
 
 
-def window_back(game):
-    """It goes back once the game is closed; the suite leaves it open, so then the one who closes it is told how."""
+def window_back():
+    """However the suite ended, a kept size goes back once the game is closed; a suite leaves it open mostly, so then
+    the one who closes it is told how."""
     own = unity_prefs.OwnWindow()
     if os.name != "nt" or not own.kept()[0]:
         return
-    try:
-        closed = "game: not running" in game.call("status")
-    except (Fail, Abort):
-        closed = False
-    print("e2e: " + (own.back()[1] if closed else "the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back"), flush=True)
+    print("e2e: " + ("the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back"
+                     if own.runs() is not False else own.back()[1]), flush=True)
 
 
 def suite(a, journeys):
@@ -816,8 +817,8 @@ def suite(a, journeys):
         ensure_cli()
         status = game.call("status")
         fresh_launch = False  # the launch journey restarts the game unless this run just (re)started it
+        keep_window()
         if "game: not running" in status:
-            keep_window()
             print("e2e: launching the game", flush=True)
             print("  " + game.call("game", {"action": "launch"}).replace("\n", "\n  "), flush=True)
             fresh_launch = True
@@ -876,7 +877,6 @@ def suite(a, journeys):
     for p in hygiene.problems:
         print("hygiene: PROBLEM " + p)
 
-    window_back(game)
     passed = all(r[1] == "pass" for r in results) and not hygiene.problems
     path = write_report(started, results, hygiene, passed, a)
     summary = "%d/%d journeys passed%s%s" % (sum(1 for r in results if r[1] == "pass"), len(results),

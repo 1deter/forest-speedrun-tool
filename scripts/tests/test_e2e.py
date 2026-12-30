@@ -3,7 +3,9 @@ sent.txt and the local attempt reports. The journeys themselves need the game (p
 
     python scripts/tests/test_e2e.py
 """
+import contextlib
 import importlib.util
+import io
 import os
 import re
 import sys
@@ -387,6 +389,47 @@ class SpotFile(unittest.TestCase):
     def test_other_ids_stay_as_they_are(self):
         self.assertEqual(self.OLD, E.without_spots(self.OLD, E.spot_ids("[segment]\nid = e2e-ab\n")))
         self.assertEqual(self.OLD, E.without_spots(self.OLD, E.spot_ids("# no spot")))
+
+
+class AuthorsWindow(unittest.TestCase):
+    """The author's saved window size around the suite (I-1285), on a stand-in for Windows and the registry."""
+
+    def said(self, do, kept=True, runs=False):
+        own = mock.Mock()
+        own.kept.return_value = ({"a": 1} if kept else {}, False)
+        own.runs.return_value = runs
+        own.keep.return_value, own.back.return_value = (True, "KEPT"), (True, "PUT BACK")
+        out = io.StringIO()
+        with mock.patch.object(E.os, "name", "nt"), mock.patch.object(E.unity_prefs, "OwnWindow", return_value=own), \
+                contextlib.redirect_stdout(out):
+            do()
+        return out.getvalue(), own
+
+    def test_the_size_goes_back_only_with_the_game_closed(self):
+        self.assertIn("PUT BACK", self.said(E.window_back)[0])
+        for runs in (True, None):
+            said, own = self.said(E.window_back, runs=runs)
+            self.assertIn("window-size.py back", said)
+            own.back.assert_not_called()
+        self.assertEqual("", self.said(E.window_back, kept=False)[0])
+
+    def test_it_is_said_before_the_game_is_looked_at_and_after_a_suite_that_could_not_start(self):
+        """The game answers, then the launch fails: main still says what to do about the size."""
+        game, locks = mock.Mock(), mock.Mock()
+        game.call.side_effect = lambda tool, args=None: "game: not running" if tool == "status" else self.stop()
+        journey = mock.Mock(ID="x", SMOKE=True)
+        with mock.patch.object(E, "Game", return_value=game), mock.patch.object(E, "ensure_cli"), \
+                mock.patch.object(E, "load_journeys", return_value=[journey]), mock.patch.object(E, "refusal", return_value=None), \
+                mock.patch.object(E, "shared_locks", return_value=locks):
+            said, own = self.said(lambda: self.assertEqual(2, E.main([])), runs=True)
+        self.assertLess(said.index("KEPT"), said.index("launching"))
+        self.assertIn("cannot start", said)
+        self.assertIn("window-size.py back", said)
+        locks.release_lock.assert_called_once()
+
+    @staticmethod
+    def stop():
+        raise E.Fail("no start")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,7 @@
 """scripts/unity_prefs.py: the game's settings come back byte for byte, also after a play that was cut off."""
+import contextlib
+import importlib.util
+import io
 import os
 import struct
 import sys
@@ -319,6 +322,29 @@ class OwnWindow(unittest.TestCase):
         right, line = self.own.keep()
         self.assertFalse(right)
         self.assertIn("NOT kept", line)
+
+    def test_a_file_that_cannot_be_deleted_is_said_not_raised(self):
+        self.own.keep()
+        with mock.patch.object(Path, "unlink", side_effect=PermissionError("in use")):
+            right, line = self.own.back()
+        self.assertFalse(right)
+        self.assertIn("could not be deleted", line)
+
+    def test_window_size_says_the_line_and_answers_for_it(self):
+        spec = importlib.util.spec_from_file_location("window_size", Path(U.__file__).with_name("window-size.py"))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+
+        def run(what):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                return tool.main([what], self.own), out.getvalue()
+        self.assertEqual(run("back")[0], 1)
+        self.assertEqual(run("keep")[0], 0)
+        self.real.update(size(1920, 1080))
+        self.assertEqual(run("show"), (0, "window size: now 1920x1080; kept: 2560x1664\n"))
+        self.assertEqual(run("back")[0], 0)
+        self.assertEqual(self.real, size(2560, 1664))
 
     def test_the_command_names_each_value_and_asks_the_service(self):
         with mock.patch.object(U.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
