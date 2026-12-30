@@ -213,7 +213,10 @@ def other_version(r):
         own.write_bytes((x.STATES / (MINE + ".fosave")).read_bytes())
         was = own.stat().st_mtime_ns
         e2e.segments(r.context(), f.spot(WEB, f.X, y, f.Z, more=r.shared("practice_page").checkpoints(r, OTHER, y)))
-        r.g.run("select " + WEB, "wait 0.5")
+        # the timer shows the spot last started: picking it in the list is not enough
+        r.g.run("tab close", "restart " + WEB, timeout=300)
+        r.until("the wait for the first move at the spot here", lambda: f.holding(r.g), 60)
+        r.g.run("wait 0.5")
         mine = [OTHER[0].upper()]
         r.read("another version of the spot here, picked: the timer's splits", "HERE ONE and the finish", rows(r), lambda n: n[:1] == mine and len(n) == 2)
         picked(r)
