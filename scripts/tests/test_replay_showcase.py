@@ -167,7 +167,7 @@ class World(D.YesMan):
             # Two things of each kind stand 0.4 m apart at the place of the rounds, near every plot asked for is one too.
             return ["  #%d /World/%s (%s, 95.0, %s) 3.0 m" % ((i, w) + at) for i, (w, at) in enumerate(
                 ((w, at) for at in (("640.0", "-702.0"), ("636.0", "-711.0"), ("654.0", "-711.0"), ("618.0", "-711.0"), ("690.0", "-320.0"))
-                 for w in ("Thing_High", "Thing_Cut_mutant_sapling_ushroom_erries_Stick")), 30)]
+                 for w in ("Thing_High", "Thing_Cut_mutant_sapling_ushroom_erries_Stick_shark")), 30)]
         return super().answer(cmd)
 
     @staticmethod
@@ -275,6 +275,21 @@ class Whole(Case):
     def test_no_real_pointer_beside_another_game(self):
         code, text = self.show("--only", "menus")
         self.assertEqual((code, self.moved), (0, []), text)
+
+    def test_the_body_is_let_go_when_no_animal_is_near(self):
+        looks = []
+
+        def hook(cmd):
+            if cmd.startswith("type newGooseAi"):
+                looks.append(1)
+                if len(looks) > 1:
+                    raise E.Fail("none")
+        self.world.hooks = [hook]
+        self.show("--only", "animals")
+        said = self.world.said
+        on = max(i for i, c in enumerate(said) if c.endswith("isKinematic true"))
+        self.assertLess(on, next(i for i, c in enumerate(said) if i > on and c.endswith("isKinematic false")))
+        self.assertLess(next(i for i, c in enumerate(said) if i > on and c.endswith("isKinematic false")), next(i for i, c in enumerate(said) if i > on and c.endswith("CloseResults")))
 
     def test_only_own_names(self):
         self.show()

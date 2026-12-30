@@ -328,7 +328,7 @@ def tell(word, wait=240):
         return 2
     asked_file().write_text(word, encoding="utf-8")
     if word != "stop":
-        print("asked: the next part begins in a few seconds")
+        print("asked: the part that plays now ends in a few seconds and the next begins (between two parts a skip does nothing)")
         return 0
     print("asked: the replay or run ends within some seconds, then everything goes back and the game closes ...", flush=True)
     end = time.time() + wait

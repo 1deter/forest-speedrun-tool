@@ -652,20 +652,22 @@ def burning(r):
            (at(out, "enemy-lit"), "The flames go with the cannibal, and with its body when it falls"))
 
 
-def beside(r, kind, back, up, pitch):
+def beside(r, kind, back, up, pitch, word=""):
     """An act: twice, some seconds each, `back` metres east of the nearest one, his feet `up` above it, held there: the water
     would lift him to its surface, where all is a blur."""
     s, hold = side(r), "set player Rigidbody.isKinematic "
     r.undo(hold + "false")
 
     def act(r, out):
-        for _ in range(2):
-            found = s.nearest(r, kind, 200)
-            if not found:
-                r.stop("none is near")
-            x, y, z = found[0][1]
-            go(r, hold + "true", *s.go_to((x + back, y + up, z), 270, pitch), "wait 3.5")
-        go(r, hold + "false")
+        try:
+            for _ in range(2):
+                found = s.nearest(r, kind, 200, word)
+                if not found:
+                    r.stop("none is near")
+                x, y, z = found[0][1]
+                go(r, hold + "true", *s.go_to((x + back, y + up, z), 270, pitch), "wait 3.5")
+        finally:
+            go(r, hold + "false")      # or the rest of the run plays frozen
     return act
 
 
@@ -693,7 +695,7 @@ def water(r):
     s, w = side(r), r.shared("39_water_birds_rides")
     pond = (w.POND[0], w.POND[1] + 1.5, w.POND[2])
     out = film(r, "e2e-show-water", say("Fish in the pond"), mark("pond"), w.at_place(pond, "pond", looks=1, gap=1, pitch=40), trying("the fish", beside(r, "Fish", 3, 0.4, 35)),
-               say("Sharks"), mark("sharks"), w.at_place(w.SHARK, "sea", looks=1, gap=2, pitch=5), trying("the sharks", beside(r, "Fish", 5, -1.5, 0)),
+               say("Sharks"), mark("sharks"), w.at_place(w.SHARK, "sea", looks=1, gap=2, pitch=5), trying("the sharks", beside(r, "Fish", 5, -1.5, 0, "shark")),
                say("Under water"), mark("under"), keys(*DEEP, "wait 3"), state={"hands": True})
     replay(r, "e2e-show-water", (at(out, "pond"), "The same fish"), (at(out, "sharks"), "The sharks, where they swam"), (at(out, "under"), "The look under water, and the air left"))
 
@@ -808,7 +810,7 @@ def sky(r):
     day = "set %s Instance.TimeOfDay %%d" % s.ATMOSPHERE
     grey = lambda v: ["set %s.CloudOvercast%sValue %s" % (WEATHER, w, v) for w in ("Current", "Target")] + ["call %s.CloudOvercastMat.SetFloat OvercastAmount %s" % (WEATHER, v)]
     dry = ("call %s.AllOff" % WEATHER, "set %s.Raining false" % WEATHER)
-    r.undo(*dry, *grey(0.1)[:2])
+    r.undo(*dry, *grey(0.1))
 
     def up(r, out):
         go(r, "tp %.2f %.2f %.2f 60" % (f.X, f.Y + 0.2, f.Z), *s.tilt(-20), "wait 0.5")
