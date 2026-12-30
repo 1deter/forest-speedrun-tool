@@ -1,0 +1,21 @@
+import cost,cost2,json,e2e,importlib; importlib.reload(cost2)
+o=r.shared("41_game_options"); SID="e2e-gate-cost2"; res={}
+def act(r,out):
+    ix=cost2.begin(r,s,cost2.REC); show(ix); pad=None
+    def w(n,mv=None,k=4): res[n]=[cost.win(r,s,ix,mv) for _ in range(k)]
+    w("still",None,1)
+    g.run("call %s Create.OpenBook"%mod.ME,"wait 2.5"); l=mod.links(r); pad=mod.pace(r)
+    ix0=[q for q in l if q[1]=="Index"]
+    if ix0: g.run("call %s SelectPageNumber.OnClick"%ix0[0][0],"wait 1.5"); l=mod.links(r)
+    T=[q for q in l if q[2] and q[2][1]>860][:5]
+    out["at"]["book"]={"t":mod.clock(r)}
+    def mv():
+        for q in T: mod.glide(r,q[2],seconds=0.8,pad=pad); g.run("wait 0.2")
+    w("book",mv,3); out["at"]["bookend"]={"t":mod.clock(r)}
+    g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.5")
+    cost.off(r)
+out=mod.film(r,SID,act,state={"hands":True})
+for n,v in res.items(): show(n,*[json.dumps(q) for q in v])
+import os
+show("size",[(p.name,p.stat().st_size) for p in x.files(r).runs(SID)])
+json.dump(out["at"],open(L.S+"/cost-at2.json","w")); show(json.dumps(out["at"]))

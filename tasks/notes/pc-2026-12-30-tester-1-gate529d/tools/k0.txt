@@ -1,0 +1,8 @@
+import lk, importlib; importlib.reload(lk); k=lk.K(r,s,None); globals()["k"]=k
+g.run("call %s Create.OpenBook"%mod.ME,"wait 2"); l=mod.links(r); ix=[q for q in l if q[1]=="Index"]
+if ix: g.run("call %s SelectPageNumber.OnClick"%ix[0][0],"wait 1.2"); l=mod.links(r)
+q=[z for z in l if z[1]=="6 0 Build_Furniture1" and z[2] and z[2][1]<800][0]; globals()["fq"]=q; globals()["ll"]=l
+u=k.up(q[0]); show([(n,i) for _,n,i in u]); globals()["fu"]=u
+b("fields %s SelectPageNumber"%q[0],"get %s Renderer.sharedMaterials"%q[0],"get %s Renderer.sharedMaterials.Length"%q[0],"get %s SelectPageNumber.HighlightMaterial"%q[0],"call %s SelectPageNumber.HighlightMaterial.GetInstanceID"%q[0])
+hm=k.h(k.v("get %s SelectPageNumber.HighlightMaterial"%q[0])[0]); b("get %s Material.name"%hm,"get %s name"%hm,"get %s shader.name"%hm,"call %s GetInstanceID"%hm,"call %s GetColor _Color"%hm,"get %s color"%hm)
+show(len(k.tree(q[0])))

@@ -1,0 +1,4 @@
+import time
+mk=r.mark(); g.run("restore e2e-t106-down load","wait 2",timeout=200)
+r.until("full load",lambda:re.search(r"Load \d+ finished",r.said(mk)),50); time.sleep(3)
+g.run("tab close",*stand,"wait 1"); probe("felled state FULL loaded"); L.pic("t-3")
