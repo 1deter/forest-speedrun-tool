@@ -219,7 +219,8 @@ namespace ForestOverlay.Data
 
         /// The cave state at time `t`: `start` (the world's at time 0) moved
         /// on by every cave-enter / cave-exit up to then. An entry into a
-        /// cave the label does not name changes nothing.
+        /// cave the label does not know changes nothing, one that says
+        /// so (CaveNoNumber) does.
         public CaveState At(IList<RunEvent> events, float t, CaveState start)
         {
             if (!ReferenceEquals(events, _events) || t < _at || !start.Same(_start))
@@ -241,7 +242,7 @@ namespace ForestOverlay.Data
                 else if (e.Kind == EventNames.CaveEnter)
                 {
                     string id = EventNames.CaveIdOf(e.Detail);
-                    if (id != null) _cave = new CaveState(true, id);
+                    if (id != null || e.Detail == EventNames.CaveNoNumber) _cave = new CaveState(true, id ?? "");
                 }
                 else if (e.Kind == RunAudit.Endgame && e.Detail == BusEvents.EndgameEnteredText) _lab = true;
             }
