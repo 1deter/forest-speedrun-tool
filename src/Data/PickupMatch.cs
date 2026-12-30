@@ -111,6 +111,21 @@ namespace ForestOverlay.Data
             return r;
         }
 
+        public const string PoolRoot = "Pooling";
+        /// How far from the place of a capture its list tells about pooled things (m).
+        public const float CloneReach = 50f;
+        // Bushes, plants and mushrooms are flat pictures with nothing to take from 10 m on (game-notes
+        // *LOD ranges*, small bushes and pickups; less at a low frame rate): beyond this, one that is not
+        // in the list may just have been too far off.
+        private const float PlantReach = 8f;
+
+        /// The same for one thing by its full path; 0 for one that is no pool's.
+        public static float PoolReach(string path)
+        {
+            if (!path.StartsWith(PoolRoot + "/", StringComparison.Ordinal)) return 0f;
+            return path.StartsWith(PoolRoot + "/Pool_Greebles/", StringComparison.Ordinal) ? CloneReach : PlantReach;
+        }
+
         /// Whether two of a pool's objects are made from one prefab: "Stick(Clone)002" and "Stick(Clone)011".
         public static bool SamePrefab(string a, string b)
         {

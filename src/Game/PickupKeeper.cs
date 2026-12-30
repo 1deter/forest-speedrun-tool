@@ -259,6 +259,7 @@ namespace ForestOverlay.Game
             catch (Exception) { }
             TakenList.Clear();
             PutBacks.Clear();
+            TwinPickups.Forget();
             TimerStarts.Clear();
             HungTimers.Clear();
             RemadeFrom.Clear();
@@ -1721,6 +1722,7 @@ namespace ForestOverlay.Game
             List<GameObject> targets = new List<GameObject>();
             List<PickupMatch.Entry> live = new List<PickupMatch.Entry>();
             List<bool> layerRock = new List<bool>();
+            List<string> paths = new List<string>();
             HashSet<string> seen = new HashSet<string>();
             UnityEngine.Object[] all = Loaded(pickUp);
             for (int i = 0; i < all.Length; i++)
@@ -1751,7 +1753,9 @@ namespace ForestOverlay.Game
                 pickups.Add(c);
                 targets.Add(target);
                 live.Add(e);
-                layerRock.Add(LayerRocks.IsLayerRock(PathOf(target.transform)));
+                string path = PathOf(target.transform);
+                paths.Add(path);
+                layerRock.Add(LayerRocks.IsLayerRock(path));
             }
             // T-0532: layer rocks take no part in the matching (they would
             // claim a zone rock's entry), and are never removed below.
@@ -1769,7 +1773,11 @@ namespace ForestOverlay.Game
                 // same positions). A greeble can re-roll its item, so a clone
                 // on a spot the capture had anything on stays; and only near
                 // the captured spot, where its zone was surely loaded then.
-                bool clone = target.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0 ||
+                // A pool's thing can hold several: a berry has a plain name, its bush is
+                // the clone. Taken for one placed by hand, berries nobody took were destroyed
+                // wherever the runner went after a load (I-1290, T-2264).
+                float within = PickupMatch.PoolReach(paths[i]);
+                bool clone = within > 0f || target.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0 ||
                              c.gameObject.name.IndexOf("(Clone)", StringComparison.Ordinal) >= 0;
                 if (clone && placedOnly) { if (skipped != null) skipped[1]++; continue; }
                 // T-0532: the player's own GreebleLayer rocks (Pooling/
@@ -1779,7 +1787,8 @@ namespace ForestOverlay.Game
                 if (clone && layerRock[i]) { if (skipped != null) skipped[1]++; continue; }
                 if (clone)
                 {
-                    bool near = (live[i].Position - capturedAt).sqrMagnitude <= CloneRadius * CloneRadius;
+                    if (within <= 0f) within = PickupMatch.CloneReach;
+                    bool near = (live[i].Position - capturedAt).sqrMagnitude <= within * within;
                     if (!near || _clearOut == null || PickupMatch.SpotTaken(captured, live[i].Position, SameSpot))
                     { if (skipped != null) skipped[1]++; continue; }
                 }
@@ -1799,7 +1808,6 @@ namespace ForestOverlay.Game
 
         private const float MatchNear = 2.5f;
         private const float SameSpot = 0.1f;
-        private const float CloneRadius = 50f;
 
         private static string KeyFor(Component pickup, GameObject target)
         {

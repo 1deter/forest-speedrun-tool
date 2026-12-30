@@ -158,6 +158,19 @@ namespace ForestOverlay.Tests
             Assert.False(PickupMatch.ListedBeside(list, "junk"));
         }
 
+        // T-2264: a berry has no "(Clone)" in its own name and was taken for one placed by hand.
+        [Theory]
+        [InlineData("Pooling/Pool_Bushes/TwinBerryBush_High(Clone)005/Twinberries_03", 8f)]
+        [InlineData("Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001", 8f)]
+        [InlineData("Pooling/Pool_Greebles/Coins(Clone)", 50f)]
+        [InlineData("C6_Props/Desk/Keycard", 0f)]
+        [InlineData("Pooling2/Keycard", 0f)]
+        [InlineData("Stick(Clone)", 0f)]
+        public void HowFarACapturesListTells(string path, float reach)
+        {
+            Assert.Equal(reach, PickupMatch.PoolReach(path));
+        }
+
         [Theory]
         [InlineData("M_libertycapclustertall(Clone)001", "M_libertycapclustertall(Clone)012", true)]
         [InlineData("Stick_Greeble_01(Clone)001", "Stick_Greeble_02(Clone)001", false)]

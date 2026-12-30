@@ -44,6 +44,7 @@ namespace ForestOverlay.Game
 
         private static readonly List<Back> Backs = new List<Back>();
         private static readonly Dictionary<Transform, List<Standing>> Pools = new Dictionary<Transform, List<Standing>>();
+        private static readonly List<Transform> Turns = new List<Transform>();   // the pools with one put back, each once
         private static Transform _pool;         // the one Tick is in
         private static int _next, _last;
         private static bool _failed;
@@ -52,7 +53,15 @@ namespace ForestOverlay.Game
         private static Transform PoolOf(GameObject target)
         {
             Transform t = target.transform, pool = t.parent;
-            return pool != null && pool != t.root && t.root.name == "Pooling" ? pool : null;
+            return pool != null && pool.parent != null && pool.parent == t.root && t.root.name == PickupMatch.PoolRoot ? pool : null;
+        }
+
+        public static void Forget()
+        {
+            Backs.Clear();
+            Pools.Clear();
+            Turns.Clear();
+            _pool = null;
         }
 
         /// Before a restore's first Of: what stands is read anew.
@@ -128,9 +137,10 @@ namespace ForestOverlay.Game
                 _next = 0;
                 _pool = null;
                 if (Backs.Count == 0) return;
-                if (++_last >= Backs.Count) _last = 0;
-                // The next pool: one of another put back thing, all have their turn.
-                _pool = Backs[_last].Pool;
+                Turns.Clear();
+                for (int i = 0; i < Backs.Count; i++) if (!Turns.Contains(Backs[i].Pool)) Turns.Add(Backs[i].Pool);
+                if (++_last >= Turns.Count) _last = 0;
+                _pool = Turns[_last];
             }
             for (int n = 0; n < AFrame && _next < _pool.childCount; n++, _next++)
             {
