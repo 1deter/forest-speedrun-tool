@@ -1,0 +1,35 @@
+PL=re.compile(r"(#-?\d+)\s+(.*?)\s+\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)")
+def picks(m,at=None,d=.6,word=""):
+    o=[]
+    for l in g.run("type PickUp %g max=5000"%m,errors_ok=True)[0].lines:
+        q=PL.search(l)
+        if q:
+            p=tuple(float(q[i]) for i in (3,4,5))
+            if word.lower() in q[2].lower() and (at is None or sum((a-b)**2 for a,b in zip(p,at))**.5<d): o.append((q[1],q[2],p))
+    return o
+def rend(h):
+    t=re.search(r"#-?\d+",g.run("get %s PickUp._destroyTarget"%h,errors_ok=True)[0].lines[0] if g.run("get %s PickUp._destroyTarget"%h,errors_ok=True)[0].lines else ""); t=t.group(0) if t else h
+    L=g.run("inspect "+t,errors_ok=True)[0].lines; hs=[t]+[re.search(r"#-?\d+",l).group(0) for l in L if "{" in l and "Renderer" in l and "illBoard" not in l]
+    v=[(b.lines or [""])[0].split(" = ")[-1].split()[0] for b in g.run(*["get %s Renderer.enabled"%z for z in hs],errors_ok=True) if not b.error and b.lines]
+    return v
+def there(at,word,m=100000): return [(n.split("/")[-2][-22:]+"/"+n.split("/")[-1],rend(h)) for h,n,p in picks(m,at,.8,word)]
+def take(out,name,tp,word,pick=0,m=30):
+    g.run("tp "+tp,"wait 5"); c=picks(m,None,0,word)
+    if not c: show(name,"NOT FOUND"); return
+    h,n,p=c[pick]; out.setdefault("things",{})[name]=(p,word,n)
+    g.run(*s.before_it(p,1.4,45),"wait 1.2"); show(name,n,p,there(p,word,30)); moment(r,out,name+"-0")
+    for back,pitch in ((1,60),(1.4,45),(0.6,75),(1.6,35),(0.8,65)):
+        g.run(*s.before_it(p,back,pitch),"wait 0.8"); real("12",1.2); time.sleep(.6)
+        if h not in [z[0] for z in picks(30)]: break
+    else: show(name,"NOT TAKEN")
+    g.run(*s.before_it(p,1.4,45),"wait 0.8"); show("   after",there(p,word,30)); moment(r,out,name+"-1")
+def berries3(r_,out):
+    g.run("tp 828 99 -707 270","wait 4"); globals()["PAR"]=parent(); far(out,"b0")
+    for n in range(3): show("took",grab1()); far(out,"b%d"%(n+1))
+def others(r_,out):
+    take(out,"marigold","830 99 -701 270","marigold"); take(out,"rock","823 97 -701 270","Rock_High")
+    take(out,"meds","356 70 1040 0","Meds"); take(out,"soda","356 70 1040 0","SodaCan")
+    take(out,"dynamite","53.52 -18 225.49 0","Dynamite")
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+film2=s.film(r,"e2e-t114-many",[(1.5,berries3,None),(0,others,None),(0,("wait 0.5",),"end")],state={"hands":True}); globals()["film2"]=film2
+show("\n".join(wm("e2e-t114-many")))
