@@ -159,7 +159,7 @@ def silent(r):
         r.look("the replay in the world as it is, the notice on it", r.shot("silent"))
         r.read("the timer's splits all the same", "SITE ONE, SITE TWO and the finish", rows(r), site_rows)
         v.leave(r)
-        r.g.run("wait 5")       # the first notice is gone
+        r.until("the first notice to go", lambda: NOTICE not in x.notices(r), 20)
         picked(r)
         took, said = enter(r)
         r.read("watched again within 5 minutes: seconds, the notice", "under 3, shown", [took, x.notice(r, NOTICE)], lambda n: n[0] < 3 and n[1])
@@ -289,7 +289,7 @@ STEPS = [
     ("3", "the start coming slowly", ["T-2663"], slowly, False),
     ("4", "the overlay closed while it comes", ["T-2663"], closed_meanwhile, False),
     ("5", "another version of the spot here", ["T-2662", "T-2663"], other_version, False),
-    ("6", "the same version here", ["T-2662", "T-2663"], same_version, False),
-    ("7", "from the title screen", ["T-2663"], from_title, False),
+    ("6", "from the title screen", ["T-2663"], from_title, False),
+    ("7", "the same version here (last: it downloads the spot)", ["T-2662", "T-2663"], same_version, False),
     ("8", "a real ESC while the start loads", ["T-2663"], esc_while_loading, True),
 ]
