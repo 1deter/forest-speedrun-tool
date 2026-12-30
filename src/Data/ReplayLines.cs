@@ -10,7 +10,7 @@ namespace ForestOverlay.Data
     // open, the inventory screen and its cards, the icons over places. One line a call, with a cursor per list,
     // while the run is still recorded; the formats stand at the top of
     // PropTrack, SoundTrack, BodyTrack, PromptTrack, MenuTrack, BagTrack,
-    // UiTrack, SignTrack.
+    // UiTrack, DrawTrack, SignTrack.
     //
     // Held back until it can no longer change: the bar of a prompt being
     // held, and a prompt's size when it is not the one it came with (it may
@@ -19,7 +19,7 @@ namespace ForestOverlay.Data
     // ------------------------------------------------------------------
     internal sealed class ReplayLines
     {
-        internal const int Sections = 9;
+        internal const int Sections = 10;
 
         // How far one thing is written.
         internal struct Item
@@ -54,7 +54,7 @@ namespace ForestOverlay.Data
         private readonly Kind _props = new Kind(), _bodies = new Kind(), _prompts = new Kind(), _parts = new Kind(), _signs = new Kind();
         private readonly List<int> _running = new List<int>();   // sounds that run on and are not over
         private readonly List<int> _way = new List<int>();       // how many places of each are written
-        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves, _pictures, _told, _kinds, _looks;
+        private int _blasts, _names, _sounds, _run, _menus, _mats, _pieces, _states, _changes, _moves, _pictures, _told, _kinds, _looks, _marks, _frames;
         private bool _signsSaid;
         private readonly int[] _menuNext = new int[MenuTrack.Kinds];
 
@@ -73,6 +73,7 @@ namespace ForestOverlay.Data
                 case 5: return _a.Menus != null && _a.Menus.Line(to, ref _menus, _menuNext);
                 case 6: return _a.Bag != null && Bag(to, _a.Bag, ref idle);
                 case 7: return _a.Ui != null && Ui(to, _a.Ui);
+                case 8: return _a.Drawn != null && _a.Drawn.Line(to, ref _marks, ref _frames);
                 default: return _a.Signs != null && Sign(to, _a.Signs, ref idle);
             }
         }

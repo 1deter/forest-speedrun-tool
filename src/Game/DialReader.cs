@@ -26,7 +26,7 @@ namespace ForestOverlay.Game
             "HealthBar", "HealthBarTarget", "StaminaBar", "EnergyBar", "ColdArmorBar", "ArmorBar", "Stomach", "Hydration",
         };
 
-        public const string Marks = "ArmorNibbles", Switch = "ToggleableHud";
+        public const string Marks = "ArmorNibbles", Switch = "ToggleableHud", Lines = "Grid";
         private const string FillAmount = "fillAmount";
 
         /// The game's HudGui, null before a save is loaded.

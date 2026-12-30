@@ -43,8 +43,8 @@ namespace ForestOverlay.Game
     // game's view is Pause: every text and picture of it that is switched on, looked for ten times a second,
     // since the game makes the options pages at the first click on OPTIONS. Its panels fade and cut off by
     // themselves, so what counts is whether the game shows a piece (UIWidget.isVisible) and how strongly
-    // (finalAlpha). The option rows our own dropdowns and sliders are drawn over (Game/OptionMenus) are in it
-    // as the game has them.
+    // (finalAlpha). Of the option rows the overlay draws (Game/OptionMenus) it has only what the
+    // game still shows, their names; our part is in the run as it was drawn (Game/MenuTape).
     //
     // PIECES MADE LATER (the ring of a repair: clones made at the first one, IL
     // and live): a drawn piece on which, or beside which, more hangs than when it was
@@ -85,7 +85,6 @@ namespace ForestOverlay.Game
             public int Kids, OverKids;  // how many hung on them when they were listed
             public bool Made;           // by the game while playing
             public Transform Base;      // of a line: the piece it hangs on; null = its place is from the card
-            public Component Panel;     // of the pause menu: the panel it is drawn in
             public bool Seen;
         }
 
@@ -137,9 +136,9 @@ namespace ForestOverlay.Game
         private static bool _bound, _off;
         private static UiTrack _offFor;   // the run whose reading failed; the next one is tried again (T-1365)
         private static string _missing = "";
-        private static Type _widget, _label, _sprite, _texture, _panel;
+        private static Type _widget, _label, _sprite, _texture;
         private static Func<object, bool> _visible;             // of a widget; null = not found, as the next two
-        private static Func<object, float> _whole, _panelWhole;  // finalAlpha of a widget, of a panel
+        private static Func<object, float> _whole;  // finalAlpha of a widget
         private static Func<object, int> _width, _height;
         private static Func<object, Color> _color;
         private static Func<object, string> _text, _spriteName;
@@ -425,10 +424,8 @@ namespace ForestOverlay.Game
             _spriteName = Get<string>(_sprite, "spriteName");
             _fill = Get<float>(_sprite, "fillAmount");
             _picture = Get<Texture>(_texture, "mainTexture");
-            _panel = GameBridge.FindGameType("UIPanel");
             _visible = _widget != null ? FastField.InstanceProperty<bool>(_widget.GetProperty("isVisible", Inst)) : null;
             _whole = Alpha(_widget);
-            _panelWhole = Alpha(_panel);
         }
 
         private static Func<object, float> Alpha(Type type)
@@ -632,7 +629,6 @@ namespace ForestOverlay.Game
             if (c.Known == null) c.Known = new Dictionary<Component, Piece>();
             Found.Clear();
             Found.AddRange(c.Root.GetComponentsInChildren(_widget, false));
-            OptionMenus.Numbers(Found);   // off in the game, ours is drawn there
             List<Component> on = Found;
             List<Piece> now = new List<Piece>(on.Count);
             for (int k = 0; k < on.Count; k++)
@@ -641,7 +637,6 @@ namespace ForestOverlay.Game
                 if (!c.Known.TryGetValue(on[k], out p))
                 {
                     p = Pieces(new List<Component> { on[k] }, new List<uint> { BagTrack.PathHash(PathTo(c.Root.transform, on[k].transform)) })[0];
-                    for (Transform at = on[k].transform; _panel != null && at != null && p.Panel == null; at = at.parent) p.Panel = at.GetComponent(_panel);
                     c.Known[on[k]] = p;
                 }
                 if (!p.Label && !p.Sprite && !p.Texture) continue;   // it draws nothing
@@ -664,24 +659,15 @@ namespace ForestOverlay.Game
         private static readonly List<Component> Found = new List<Component>();
 
         // Whether the player sees a piece of the pause menu, and in which colour, its panel's fade in it.
-        private static bool InPause(Piece p, out Color tint, out string number, out Vector3 away)
+        private static bool InPause(Piece p, out Color tint)
         {
             tint = Color.clear;
-            number = null;
-            away = Vector3.zero;
             if (p.C == null) return false;
-            if (!p.C.gameObject.activeInHierarchy)
-            {
-                if (!p.Label || !OptionMenus.Number(p.C, out number, out away)) return false;
-                tint = _color(p.C);
-                if (p.Panel != null && _panelWhole != null) tint.a *= _panelWhole(p.Panel);
-                return tint.a > 0.001f;
-            }
-            bool ours = OptionMenus.Cleared(p.C, out tint) || (!p.On.enabled && OptionMenus.Covers(p.On));
-            if (!ours && (!p.On.enabled || (_visible != null && !_visible(p.C)))) return false;
-            if (tint.a <= 0f) tint = _color(p.C);
-            if (!ours) { if (_whole != null) tint.a = _whole(p.C); }
-            else if (p.Panel != null && _panelWhole != null) tint.a *= _panelWhole(p.Panel);   // off, so the game keeps no count of its own
+            if (!p.C.gameObject.activeInHierarchy) return false;
+            if (!p.On.enabled) return OptionMenus.SwatchOf(p.C) != null;   // the tint row's box: off, but its cubes are drawn; kept as clear
+            if (_visible != null && !_visible(p.C)) return false;
+            tint = _color(p.C);
+            if (_whole != null) tint.a = _whole(p.C);
             return tint.a > 0.001f;
         }
 
@@ -970,8 +956,7 @@ namespace ForestOverlay.Game
         private static void ReadPiece(UiTrack set, Card c, int card, Piece p, float t, Vector3 late)
         {
             Color seen = Color.clear;
-            string number = null;
-            if (card == UiTrack.Pause ? !InPause(p, out seen, out number, out late) : !Drawn(p))
+            if (card == UiTrack.Pause ? !InPause(p, out seen) : !Drawn(p))
             {
                 if (p.Drawn) set.Hide(t, p.Track);
                 p.Drawn = false;
@@ -985,7 +970,7 @@ namespace ForestOverlay.Game
                 s.W = _width(p.C);
                 s.H = _height(p.C);
                 tint = card == UiTrack.Pause ? seen : _color(p.C);
-                if (p.Label) s.Text = number ?? (card == UiTrack.Pause ? OptionMenus.Shown(p.C, _text(p.C)) : _text(p.C));
+                if (p.Label) s.Text = _text(p.C);
                 else if (card == UiTrack.Pause) s.Text = OptionMenus.SwatchOf(p.C);   // of a box, as a picture has no words
                 if (p.Sprite) { s.Pic = _spriteName(p.C); s.Fill = _fill(p.C); }
                 if (p.Texture)

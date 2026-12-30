@@ -1,0 +1,8 @@
+2026-12-30 03:35:17
+Screenmanager Resolution Width_h182942802 = 1920
+Screenmanager Resolution Height_h2627697771 = 1080
+Screenmanager Is Fullscreen mode_h3981298716 = 0
+UnitySelectMonitor_h17969598 = 0
+Quality_v016_ScreenSpaceReflection_h1634595366 = 1
+Quality_v016_LightmapResolution_h1638483237 = 128
+Quality_v016_ScatterResolution_h2386277345 = 7

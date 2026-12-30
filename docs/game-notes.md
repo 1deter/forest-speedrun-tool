@@ -1910,7 +1910,9 @@ game) puts them right at once; it leaves `velRef`, which the game's own
 player by about speed x 0.06 s (0.15 m walking, 0.8 m running, falls too);
 not on a rope or under root motion (IL: there it is set, not eased), nor while
 the component is off (a ride, a cutscene). A run holds where the body was drawn
-since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's middle (4.7 high), the
+since T-1626 (`bl`, `Data/BodyLagTrack`). A flown camera hangs on that body too: what moves the body
+after our LateUpdate carries the view along for that picture (T-2325, from the code, not yet seen in
+game), so `FreeCamBehaviour` writes its place again as a camera begins to cull. The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
@@ -3732,12 +3734,20 @@ tasks/notes/pc-2026-12-22-il/health-dial.md.
   refills the lungs, each frame; `StomachStarvation` found on or off resets
   the hunger's timers. So never switch the game's own.
 - `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
-- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; not
-  proved live): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
+- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; seen
+  working in the author's picture of v0.24.528, 2026-12-30: the bar ended before the dial): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
   `EnergyBar`, `ColdArmorBar`, `ArmorBar`, `Stomach`, `Hydration`; `UIWidget.worldCorners`,
   used live on the option menus' sprites) through `GuiCamC`. From a tester's
   picture at 1400 x 787 (2026-12-23): about x 1200 to 1330, y 612 to 742. A
   box not at the lower right is not built on.
+- **Moving it** (T-2652, `Game/DialShow.Lift`; not proved live): the object
+  all the ring sprites hang in is found by walking up from them, and its
+  `localPosition.y` is set each frame. Not known: its name, whether the game
+  anchors it (the code takes a place the game sets meanwhile as the new own
+  place; placed again three frames running, the dial is left alone until the
+  next HUD and the bar ends before it), and whether the crouch eye, which hangs under the prompts' camera,
+  sits on the dial. It is left alone when the dial's camera, `HudGui.Grid` or
+  the HUD itself hang in the same object.
 - The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
   pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
 

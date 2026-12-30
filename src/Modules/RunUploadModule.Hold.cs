@@ -134,6 +134,7 @@ namespace ForestOverlay.Modules
             if (_releaseBusy || _tokenBad || now < _nextReleaseTry) return;
             if (_busy || _attemptBusy || _moveBusy) return;   // a held file may be on its way
             _nextReleaseTry = now + 2f;
+            if (_longWaits && !NobodyPlays) return;   // what is queued waits for a pause (T-2159): not read whole beside a player
             if (HeldQueued() > 0)
             {
                 string w = SiteProtocol.HeldWaitingWords + (_enabled.Value || _attemptsOn.Value ? "" : " Uploads are off, so they wait.");

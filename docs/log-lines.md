@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-365 prefixes from 1985 log calls.
+366 prefixes from 1993 log calls.
 
 ## `ActionRecorder`
 
@@ -1357,7 +1357,7 @@ Written by ModuleHost.cs, Plugin.cs; info / error.
 
 ## `Lake bounds`
 
-Meaning: a lake the game had left out of its place after the player jumped out of it, where it is not drawn, was put back (T-2649).
+Meaning: 
 Written by LakeBounds.cs; info / warning.
 
 - info `Lake bounds: <lake.name> put back, the game had left it <..> outside its own place, where it is not drawn.`
@@ -2393,7 +2393,9 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 Meaning: The survival book in a replay (T-1193): its copy made, or why it is not shown.
 Written by BookStage.cs, HandBookCopy.cs, PracticeRunModule.Props.cs; info / warning.
 
-- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded.`
+- info `Replay book: copy made, <_parts.Length> renderer(s), <_words.Length> text(s), <..> change(s) recorded, <..>.`
+- warning `Replay book: its tabs do not move, the run's book has <m.Objects> object(s) and this one <all.Length>.`
+- warning `Replay book: material(s) not found, those parts keep their own: <missing>.`
 - warning `Replay book: not shown, <left> component(s) could not be removed.`
 - warning `Replay book: not shown, <why>.`
 - warning `Replay book: not shown, the run's book has other parts (<..>) than this one (<_on.Length>).`
@@ -2440,8 +2442,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: <note>, the runner back at the door, <..>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
-- info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: off - <why>, at <..> s; view put right before drawing by <..> m at most.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>; the runner's body was <..> m from the runner.`
 - info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`
@@ -2533,14 +2535,18 @@ Written by BagStage.cs, PromptWatch.cs, UiStage.cs, UiWatch.cs, PracticeRunModul
 
 ## `Replay dial`
 
-Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen, which the replay bar ends before (T-1609), or why that was not measured.
-Written by DialReader.cs, DialShow.cs, PracticeRunModule.Sky.cs; info / warning.
+Meaning: The game's health dial in a replay (T-1219): how many of its pieces show the run's values, which this build has not, or why it is not recorded or not shown; and where it stands on the screen or why that was not measured; whether it moves up while the replay bar shows (T-2652), in which object, or why it stays and the bar ends before it (T-1609).
+Written by DialReader.cs, DialShow.cs, PracticeRunModule.ReplayBar.cs, PracticeRunModule.Sky.cs; info / warning.
 
 - warning `Replay dial: not recorded, a reading failed: <..>: <e.Message>`
 - info `Replay dial: <_parts.Count> pieces show the run's values<..>.`
+- info `Replay dial: moves up while the replay bar shows, in '<common.name>'.`
 - warning `Replay dial: not found, left as they are:<missing>.`
 - info `Replay dial: not measured on the screen (<why>) - the replay bar keeps its full width.`
-- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height> - the replay bar ends before it.`
+- info `Replay dial: on the screen at <..>, <..> to <..>, <..> of <Screen.width> x <Screen.height>.`
+- info `Replay dial: stays in its place (<why>) - the replay bar ends before it.`
+- info `Replay dial: stays in its place (the game places it every frame) - the replay bar ends before it.`
+- warning `Replay dial: not moved, <..>: <e.Message>`
 - warning `Replay dial: the watcher's own stays, <..>: <e.Message>`
 
 ## `Replay far views`
@@ -2635,6 +2641,13 @@ Written by MenuWatch.cs, RunTimerModule.Actors.cs; info / warning.
 - warning `Replay menus: off for this run, a reading failed: <..>: <e.Message>`
 - warning `Replay menus: the book in the hand is not recorded, <..> was not found.`
 - info `Replay menus: the run recorded <done.Menus.Count> change(s): <..> of the view, <..> under the cursor, <..> on the mat, <..> in the book.`
+
+## `Replay options rows`
+
+Meaning: The run just finished held the overlay's own rows of the game's options pages: how many marks (texts, boxes, icons) and how many changes of what is shown, for its replay (T-2256). None when no options page was open.
+Written by RunTimerModule.Actors.cs; info.
+
+- info `Replay options rows: the run recorded <done.Drawn.Marks.Count> mark(s) of ours in <done.Drawn.Frames.Count> change(s).`
 
 ## `Replay parts`
 
@@ -3949,7 +3962,7 @@ Written by UpdaterPatcher.cs, UpdateChecker.cs, UpdaterInstaller.cs; info / warn
 
 ## `Upload`
 
-Meaning: A run upload to the site: how many new / already there, refused, or retried.
+Meaning: A run upload to the site: how many new / already there, refused, or retried. Dev build, after each send: its longest step in one frame, which frame and part, and whether nobody played then (T-2159).
 Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, RunUploadModule.Hold.cs, RunUploadModule.Kept.cs, RunUploadModule.cs; info / warning.
 
 - info `Upload: opened '<s.Id>' on the website.`
@@ -3976,6 +3989,7 @@ Written by PracticeModule.Edit.cs, RunModeModule.Codes.cs, RunTimerModule.cs, Ru
 - warning `Upload: <name> not sent: <..>; retry in <..> s.`
 - warning `Upload: <name> refused - <why> (moved to uploads/refused).`
 - info `Upload: <name> sent packed, <..> KB as <..> KB.`
+- info `Upload: <name>: the longest step <..> ms (frame <frame>, <part>)<..>`
 - info `Upload: <texts.Count> saved run(s) of '<seg.Id>' queued in <files> file(s).`
 - info `Upload: Discord posts of new personal bests <..>.`
 - info `Upload: bridge <how> the one-time send question: <answer>.`

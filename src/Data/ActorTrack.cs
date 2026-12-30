@@ -763,7 +763,7 @@ namespace ForestOverlay.Data
                 {
                     // "w", a break, is an actor line too, and stays.
                     string first = text.Substring(at, len).TrimEnd('\r');
-                    actor = IsLine(first) || PropSet.IsLine(first) || SoundSet.IsLine(first) || BodySet.IsLine(first) || PromptSet.IsLine(first) || MenuTrack.IsLine(first) || BagTrack.IsLine(first) || UiTrack.IsLine(first) || SignSet.IsLine(first);
+                    actor = IsLine(first) || PropSet.IsLine(first) || SoundSet.IsLine(first) || BodySet.IsLine(first) || PromptSet.IsLine(first) || MenuTrack.IsLine(first) || BagTrack.IsLine(first) || UiTrack.IsLine(first) || DrawTrack.IsLine(first) || SignSet.IsLine(first);
                 }
                 if (actor)
                 {
