@@ -226,7 +226,7 @@ class Site:
 
 
 class Dry(unittest.TestCase):
-    def play(self, number, mute=False, game=None):
+    def play(self, number, mute=False, game=None, only=lambda sid: True):
         """Every step of the round; the errors it ended in, the commands it sent, its lines."""
         now = [1000.0]
 
@@ -235,7 +235,7 @@ class Dry(unittest.TestCase):
         clock = types.SimpleNamespace(sleep=tick, time=lambda: (tick(0.05), now[0])[1], strftime=lambda *a: "x")
         errors, said, lines = [], [], []
         mod = P.find_round(number)
-        for sid, what, tasks, fn, alone in mod.STEPS:
+        for sid, what, tasks, fn, alone in [s for s in mod.STEPS if only(s[0])]:
             with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()):
                 root = Path(root)
                 config = root / "config" / "ForestOverlay"
@@ -312,6 +312,23 @@ class Dry(unittest.TestCase):
                 self.assertEqual(sorted(parts - words), [], "names the overlay does not have")
                 firsts = {m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]\.(\w+)", c)}
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
+
+    def test_the_run_file_alone_is_asked_for_nothing_it_lacks(self):
+        """A step played without the practice file: no bridge command and no module of that file. Rounds 1 to 6 need more of a game than this one has."""
+        src = E.ROOT / "src" / "Modules"
+        mine = re.search(r"string\[\] Mine =\s*\{(.*?)\};", (src / "PracticeBridgeModule.cs").read_text(encoding="utf-8-sig"), re.S).group(1)
+        words = set(re.findall(r'"(\w+)"', mine))
+        files = re.findall(r"src/Modules/([\w*]+\.cs)", (E.ROOT / "practice" / "Sources.props").read_text(encoding="utf-8-sig"))
+        ids = {i for f in files for p in src.glob(f) for i in re.findall(r'override string Id [^"\n]*"(\w+)"|string TabId = "(\w+)"', p.read_text(encoding="utf-8-sig")) for i in i if i}
+        self.assertTrue({"tp", "spots", "restart"} <= words and {"deathtools", "practicerun"} <= ids, (words, ids))
+        for number in [n for n in range(7, 100) if list(P.ROUNDS.glob("%02d_*.py" % n))]:
+            mod = P.find_round(number)
+            if mod.FILES != "run":
+                continue
+            with self.subTest(number):
+                _, said, _ = self.play(number, only=lambda sid: sid not in getattr(mod, "PRACTICE", ()))
+                self.assertEqual(sorted({c for c in said if c.split(" ")[0] in words}), [], "commands of the practice file")
+                self.assertEqual(sorted({m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]", c)} & ids), [], "modules of the practice file")
 
     def test_a_mute_game_never_passes(self):
         for number in [*range(7, 43), *range(44, 51), 54, 55, 58, 96, 97, 98, 99]:

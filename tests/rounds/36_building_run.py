@@ -186,7 +186,7 @@ def tries(r, kind, at, item):
                 yield stand(p, off) + (('axis "Mouse Y" -1 0.13', "wait 0.6") if kind == "Garden" else ()) + key
         call = b.hung_by_call(r, at, CARRIED.index(item)) if kind == "DryingRackLite" else None
         if call:     # its key hung nothing for tester-2 in three tries (2026-12-30)
-            print("the drying rack: the key hung nothing, the game's own call does it")
+            r.rack_by_call = True
             yield (call, "wait 0.8")
 
 
@@ -218,6 +218,8 @@ def racks(r):
     b.clean(r)
     out = s.film(r, RACKS, [(1.5 if i == 0 else 0, fill(k, at), None) for i, (k, at) in enumerate(zip(HOLD, PLOTS))] + [(0, ("wait 0.5",), "end")], state={"hands": True})
     mark = s.show(r, RACKS)
+    if getattr(r, "rack_by_call", False):
+        r.by_hand("the drying rack: its key hung nothing for this script, the game's own call hung the food; hang a piece of meat on one by its key in a run, WATCH")
     for kind in HOLD:
         if out["wrong"].get(kind):
             r.by_hand("%s could not be put up here (%s): fill one in a run by hand, WATCH: each thing at its moment" % (kind, out["wrong"][kind]))

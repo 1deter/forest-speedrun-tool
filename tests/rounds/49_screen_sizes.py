@@ -1,6 +1,7 @@
 """Round 49 of the test plan (final-test-plan.md): the overlay on screens of other sizes and shapes, a new install's HUD,
 the menu's fixed lines against the mocks. Played by scripts/play-round.py."""
 import json
+import re
 import threading
 
 import e2e
@@ -249,7 +250,7 @@ def new_install(r):
         texts = [m.M.words(t[0].text) for t in frame.texts()]
         if not any("ROUND 49 MEASURES" in t for t in texts):
             return r.stop("the notice the frame is known by was not read: %s" % texts[:3])
-        extra = [t[0].text for t in frame.texts() if "ROUND 49 MEASURES" not in m.M.words(t[0].text) and not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or t[0].text.strip().lower().startswith("v"))]
+        extra = [t[0].text for t in frame.texts() if "ROUND 49 MEASURES" not in m.M.words(t[0].text) and not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or re.match(r"v?\d+\.\d+\.\d+", t[0].text.strip(), re.I))]
         r.read("the default look in play at %dx%d: texts beside the title line" % size, "none", extra, lambda v: v == [])
         if size == m.BIG:
             m.with_mock(r, "hud-default", tag, frame, "the default look in play")

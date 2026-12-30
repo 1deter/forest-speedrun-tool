@@ -1,6 +1,8 @@
 """Round 58 of the test plan's scripts: the run file alone (its pages, its typed line, a first start with no config), then
 with the practice file each control of the settings pages clicked by the real mouse. On a website of the round's own; the
 config and the overlay's folder come back whole. Played by scripts/play-round.py."""
+import re
+
 import e2e
 import round_site
 
@@ -10,6 +12,7 @@ PRACTICE = ("4k", "5k", "6k")
 SITE = {}
 LARGE = (2560, 1440)
 NOT_CLICKED = ("site.delete",)
+VERSION = re.compile(r"v?\d+\.\d+\.\d+\S*$", re.I)
 
 
 def pages(r):
@@ -43,7 +46,7 @@ def own_pages(r):
 def typed(r):
     """T-2196.md 1, 2, 5: `hud` and `rebind` with the run file."""
     in_save(r)
-    r.shared("21_typed_menu").hud(r)
+    r.shared("21_typed_menu").hud(r, in_save)     # round 21's own way in needs the practice file
     l, t = r.shared("line"), r.shared("20_typed_line")
     r.undo('call %s "rebind abort run default" true' % l.path(r, "Execute"))
     before = [i for n, i in l.listed(r, "rebind ") if n == "abort run"]
@@ -52,8 +55,8 @@ def typed(r):
     r.read("`rebind abort run %s`" % key, "ABORT RUN, > %s" % key, said, lambda v: v.startswith("ABORT RUN") and ("> " + key.upper()) in v.upper())
     said = l.do(r, "rebind abort run none")
     r.read("`rebind abort run none`", "NO KEY", said, lambda v: "NO KEY" in v.upper())
-    said = l.do(r, 'rebind abort run "mouse 0"')
-    r.read("`rebind abort run \"mouse 0\"`: the answer, the key it has", "refused, none still", [said, [i for n, i in l.listed(r, "rebind ") if n == "abort run"]],
+    said = l.do(r, "rebind abort run mouse 0")
+    r.read("`rebind abort run mouse 0`: the answer, the key it has", "refused, none still", [said, [i for n, i in l.listed(r, "rebind ") if n == "abort run"]],
            lambda v: v[0] != "" and ">" not in v[0] and len(v[1]) == 1 and "mouse" not in v[1][0].lower())
     l.do(r, "rebind abort run default")
     r.read("`rebind abort run default`: its key as before", str(before), [i for n, i in l.listed(r, "rebind ") if n == "abort run"] if before else None, lambda v: v == before)
@@ -62,7 +65,7 @@ def typed(r):
 def typed_restart(r):
     """T-2196.md 7."""
     in_save(r)
-    r.shared("21_typed_menu").restart(r)
+    r.shared("21_typed_menu").restart(r, in_save)
 
 
 def first_start(r):
@@ -96,7 +99,7 @@ def first_start(r):
         texts = [t[0].text for t in frame.texts()]
         if not any("ROUND 58 MEASURES" in m.M.words(t) for t in texts):
             return r.stop("the notice the frame is known by was not read: %s" % texts[:3])
-        extra = [t for t in texts if "ROUND 58 MEASURES" not in m.M.words(t) and m.M.words(t) not in ("FOREST OVERLAY", "PRACTICE") and not t.strip().lower().startswith("v")]
+        extra = [t for t in texts if "ROUND 58 MEASURES" not in m.M.words(t) and m.M.words(t) not in ("FOREST OVERLAY", "PRACTICE") and not VERSION.match(t.strip())]
         r.read("the HUD of a first start in play at %dx%d: texts beside the title line" % size, "none", extra, lambda v: v == [])
         if size == m.BIG:
             m.with_mock(r, "hud-default", tag, frame, "the HUD of a first start in play")
@@ -107,7 +110,7 @@ def first_start(r):
 
 
 def of(r, *starts):
-    return {k: v for k, v in lib(r).declared(r).items() if k.startswith(starts) and v[0] != "Action" and k not in NOT_CLICKED}
+    return {k: v for k, v in lib(r).declared(r).items() if k.startswith(starts) and v[0] not in ("Action", "Part") and k not in NOT_CLICKED}
 
 
 def settings(r, names):
@@ -123,7 +126,7 @@ def settings(r, names):
         lib(r).click_all(r, name, of(r, *starts), r.g.mod("settings") + "._frame.S")
 
 
-GENERAL = ("site.", "net.", "perf.", "hints.")
+GENERAL = ("site.", "net.", "perf.", "hints.", "row.general.")     # row.general.runs, row.general.perf: what is sent
 
 
 def run_controls(r):

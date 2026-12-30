@@ -29,6 +29,9 @@ def words(text):
 
 def target(frame, kind, takes, label, now):
     """Where to click so that the setting changes: (x, y), None when its row is not on this frame."""
+    if kind == "Choice" and not words(label):     # a page's first row, its choices alone
+        found = [[t[0].ink for t in frame.texts() if words(t[0].text) == words(one)] for one in takes.split("|") if words(one) != words(now)]
+        return next(((i[0][0] + i[0][2] / 2, i[0][1] + i[0][3] / 2) for i in found if len(i) == 1), None)
     rows = [t[0].ink for t in frame.texts() if words(t[0].text) == words(label)]
     if len(rows) != 1:
         return None
@@ -72,12 +75,16 @@ def click_all(r, name, ids, scroll=None):
             if not at:
                 continue
             del left[sid]
+            back = "setting %s %s" % (sid, now)
+            r.undo(back)     # a stop before it is put back below
             r.real("click", 0.2, round(at[0]), round(at[1]), "left", 0.06)
             r.g.run("wait 0.4")
             (changed if value(r, sid) != now else dead).append(sid)
             r.g.run("setting %s %s" % (sid, "up" if kind == "Stepper" else now), "wait 0.2", errors_ok=True)
             if value(r, sid) != now:
                 stuck.append(sid)
+            else:
+                r._undo.remove((back,))
         if not left or not scroll or r.g.get(e2e.PLUGIN, scroll + ".First") == r.g.get(e2e.PLUGIN, scroll + ".MaxFirst"):
             break
         r.g.run("call %s %s.Step 9" % (e2e.PLUGIN, scroll), "wait 0.4")

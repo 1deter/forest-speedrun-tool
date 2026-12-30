@@ -1,6 +1,6 @@
 """Round 42 of the test plan (final-test-plan.md): the Updates page in every state, against a stand-in for GitHub's releases
 that the round runs on this PC (Dev build: UpdateChecker.BaseOverride; laid out as src/Data/UpdateUrls.cs says). The game
-never asks GitHub: the address stays the round's own until the game closes. What it downloads is the plugin that runs
+never asks GitHub: a round's config checks nothing at a start (round_site.GAME_CONFIG), and the address stays the round's own until the game closes. What it downloads is the plugin that runs
 already, so a file left behind by a crash would install the same version; the round deletes it. By hand and not here: the
 switch and the restart themselves (T-0606, T-0990, T-1750), a game with ModAPI (T-1387). Played by scripts/play-round.py."""
 import hashlib
@@ -226,9 +226,11 @@ def downloads(r):
         try:
             r.until("the last download to end", lambda: get(r, "_tagText.text") not in ("DOWNLOADING", "CHECKING"), 70)
         finally:
-            e2e.remove(pending())
             s.offer(e2e.expected_version(), OK)
-    check(r)
+            try:
+                check(r)     # ends the page's own next try too, which would write the files again
+            finally:
+                e2e.remove(pending())
     r.read("the round's downloads deleted, checked again: the tag, the files left", "UP TO DATE, none", [line(r)[1], len([p for p in pending() if p.exists()])], lambda v: v == ["UP TO DATE", 0])
 
 

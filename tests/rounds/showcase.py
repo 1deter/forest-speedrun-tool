@@ -768,6 +768,7 @@ def dry(at):
                 return go(r, *side(r).tilt(15), "wait 3")
         call = b.hung_by_call(r, at)       # its key hung nothing for tester-2 (2026-12-30): the game's own method then
         if call:
+            print("the drying rack: its key hung nothing, the game's own call does it")
             go(r, call, "wait 0.8")
         if not call or len(b.of(r, "Cook", *at)) <= before:
             r.stop("nothing hangs on it")
