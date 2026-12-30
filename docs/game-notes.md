@@ -3896,7 +3896,13 @@ only enables the manager, whose next `Update` **cuts** each listed tree
 (Unity's log only). Nothing ever stands a tree up, so an in-place LoadNow
 left every tree cut since the capture down; the list itself does come
 back (bridge: 37 -> 36 entries). A half-chopped tree is not on the list:
-a Full load stands it up. Loose logs are **not** saved: a Full load had
+a Full load stands it up. That `Update` (IL and live, tester-1, 2026-12-30,
+T-2801) switches the manager off, then goes once over the list. It does not
+look at whether `LOD_Trees` is on, at `CurrentView` or for a stump: it destroys
+`CurrentLodTransform`'s object only, so a half-cut model (`CurrentView` alone)
+goes on standing after a load in place, and it hangs one more stump under a tree
+felled already (1, 2, 3 after each). The stump's condition is the tree's
+`localScale.x`: a thin pine (0.45) has none after any load. Loose logs are **not** saved: a Full load had
 none of the ten lying at capture.
 
 **Regrowth** is the game's own (`ShelterTrigger.CheckRegrowTrees`, the
