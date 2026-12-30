@@ -18,6 +18,10 @@ namespace ForestOverlay.Data
         /// The cave the track has the runner in; "" for one without a number, or none.
         public string Cave { get { return _cave; } }
 
+        /// The side is known; InCave which one the track has.
+        public bool Known { get { return _known; } }
+        public bool InCave { get { return _in; } }
+
         /// A run begins: in whatever the first Look says.
         public void Begin()
         {

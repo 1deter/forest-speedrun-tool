@@ -23,8 +23,8 @@ namespace ForestOverlay.Game
     // pool's objects each frame after it, since the game's own can come later.
     // The other way round, one gone at the capture: what the game puts up in its
     // place within 10 s of the load is taken too (T-2266). That can be the very
-    // object: a load unloads what stands and the game puts it up again after the
-    // restore's step, so its place is watched, not the object. A part of a pool's
+    // object: likely a load unloads what stands and the game puts it up again
+    // after the restore's step, so its place is watched, not the object. A part of a pool's
     // object (a bush's berry) is looked at itself.
     // ------------------------------------------------------------------
     internal static class TwinPickups
