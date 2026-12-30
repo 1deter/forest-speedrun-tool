@@ -2658,7 +2658,8 @@ parser knows.
   T-2644) 0.1 ms on average and no frame above 0.5 ms; up to 16 the limits
   above stay (the coordinator's message to the merge thread, 2026-12-28 04:15 UTC;
   the author's to overturn). By the same estimate 9 to 16 followed can cost
-  0.06 to 0.1 ms: read there, the coordinator decides. The reason: 0.035 ms was
+  0.05 to 0.1 ms: read there, it is no fault by itself, the coordinator is asked
+  (the merge thread's own, 2026-12-30). The reason: 0.035 ms was
   read with 6 followed, so about 0.006 ms an actor, and up to 8 more birds
   and geese are followed now.
 - **File size:** a run file is 300-380 KB a minute today and a bundle is
