@@ -806,7 +806,7 @@ def window_back():
     if os.name != "nt" or not own.kept()[0]:
         return
     print("e2e: " + ("the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back"
-                     if own.runs() is not False else own.back()[1]), flush=True)
+                     if own.runs() is not False and not own.kept()[1] else own.back()[1]), flush=True)
 
 
 def suite(a, journeys):

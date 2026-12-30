@@ -394,9 +394,9 @@ class SpotFile(unittest.TestCase):
 class AuthorsWindow(unittest.TestCase):
     """The author's saved window size around the suite (I-1285), on a stand-in for Windows and the registry."""
 
-    def said(self, do, kept=True, runs=False):
+    def said(self, do, kept=True, runs=False, old=False):
         own = mock.Mock()
-        own.kept.return_value = ({"a": 1} if kept else {}, False)
+        own.kept.return_value = ({"a": 1} if kept else {}, old)
         own.runs.return_value = runs
         own.keep.return_value, own.back.return_value = (True, "KEPT"), (True, "PUT BACK")
         out = io.StringIO()
@@ -412,6 +412,21 @@ class AuthorsWindow(unittest.TestCase):
             self.assertIn("window-size.py back", said)
             own.back.assert_not_called()
         self.assertEqual("", self.said(E.window_back, kept=False)[0])
+
+    def test_a_size_too_old_is_never_promised(self):
+        """`back` itself says that it is not used, also with the game open."""
+        said, own = self.said(E.window_back, runs=True, old=True)
+        own.back.assert_called_once()
+        self.assertNotIn("window-size.py back", said)
+
+    def test_a_game_open_at_the_start_is_said_too(self):
+        game = mock.Mock()
+        game.call.return_value = "game: running"
+        with mock.patch.object(E, "Game", return_value=game), mock.patch.object(E, "ensure_cli"), \
+                mock.patch.object(E, "Hygiene", side_effect=E.Fail("enough")):
+            said, own = self.said(lambda: E.suite(mock.Mock(), []))
+        own.keep.assert_called_once()
+        self.assertIn("KEPT", said)
 
     def test_it_is_said_before_the_game_is_looked_at_and_after_a_suite_that_could_not_start(self):
         """The game answers, then the launch fails: main still says what to do about the size."""
