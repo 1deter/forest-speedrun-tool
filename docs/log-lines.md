@@ -2417,8 +2417,8 @@ Written by PracticeModule.Replay.cs, PracticeRunModule.Camera.cs, PracticeRunMod
 - info `Replay camera: <note>, the runner back at the door, <..>.`
 - info `Replay camera: <..>.`
 - info `Replay camera: not started - <grey>.`
-- info `Replay camera: off - <why>, at <..> s.`
-- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>.`
+- info `Replay camera: off - <why>, at <..> s; view put right before drawing by <..> m at most.`
+- info `Replay camera: on - <..> of <..> s, <src.Looks.Count> look sample(s), <..> body place(s), <..> screen change(s), <src.Samples.Count> position(s), view <..>. <_replayCam.LastReport>; the runner's body was <..> m from the runner.`
 - info `Replay camera: the game's bottom-left lines off screen.`
 - info `Replay camera: the game's own key prompts hidden.`
 - info `Replay camera: the overlay closed to the game.`

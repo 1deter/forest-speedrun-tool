@@ -1910,7 +1910,9 @@ game) puts them right at once; it leaves `velRef`, which the game's own
 player by about speed x 0.06 s (0.15 m walking, 0.8 m running, falls too);
 not on a rope or under root motion (IL: there it is set, not eased), nor while
 the component is off (a ride, a cutscene). A run holds where the body was drawn
-since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's middle (4.7 high), the
+since T-1626 (`bl`, `Data/BodyLagTrack`). A flown camera hangs on that body too: what moves the body
+after our LateUpdate carries the view along for that picture (T-2325, from the code, not yet seen in
+game), so `FreeCamBehaviour` writes its place again as a camera begins to cull. The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's

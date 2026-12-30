@@ -158,6 +158,11 @@ namespace ForestOverlay.Modules
             Camera cam = Camera.main;
             if (cam == null) { CamRefused("No main camera.", "no camera yet"); return; }
             WatchCost.Lap("inventory and book closed");
+            // The game eases the body, with the camera on it, to where the start put the runner: there at
+            // once, or it goes on under the replay's first pictures (T-2325).
+            Vector3 drawn;
+            float trailed = AnimReader.BodyPlace(out drawn) ? Vector3.Distance(drawn, Ctx.Player.Transform.position) : 0f;
+            Ctx.Bridge.SnapView();
             // The arms' copy is made before the camera is flown (its offset from the head is read off the live view camera).
             _watchTake = take;
             _armsFailed = false;
@@ -210,7 +215,7 @@ namespace ForestOverlay.Modules
             SetCamStatus("");
             Ctx.Log.LogInfo("Replay camera: on - " + (take ? "the recording" : "'" + _timer.Segment.Id + "' comparison run") + " of " + _clock.Duration.ToString("0.00") + " s, " +
                             src.Looks.Count + " look sample(s), " + (src.BodyLag != null ? src.BodyLag.Keys.Count : 0) + " body place(s), " + (src.Screen != null ? src.Screen.Keys.Count : 0) + " screen change(s), " + src.Samples.Count + " position(s), view " +
-                            ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + ".");
+                            ReplayCamera.Label(_camView) + ". " + _replayCam.LastReport + "; the runner's body was " + trailed.ToString("0.00") + " m from the runner.");
             _cursorFree = false;   // locked: the key row names RIGHT CLICK CURSOR (T-0783)
             ResetBarTuck();
             // WATCH takes the screen as the zone editor does: the window and the pause menu under it close,
@@ -268,7 +273,7 @@ namespace ForestOverlay.Modules
             _timer.MarkSplitsDirty();   // the panel and the timer go back to the live run
             string unasked = NoticeRules.ReplayEndedWhy(why);
             if (unasked != null) Ctx.Notice.Show(NoticeKind.Happened, "REPLAY ENDED", unasked);
-            Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s.");
+            Ctx.Log.LogInfo("Replay camera: off - " + why + ", at " + _clock.T.ToString("0.00") + " s; view put right before drawing by " + _replayCam.Farthest.ToString("0.00") + " m at most.");
             PutBack("runner's health", delegate { StatsBack(end, loaded); });
             if (end == ReplayEnd.PutBack) { PutBack("runner", PutRunnerBackThen); PutBack("trees where they stand", _farCells.DrawNow); PutBack("armed spot", PrimeAgain); }
             else if (end == ReplayEnd.Stay) _placeKept = false;
