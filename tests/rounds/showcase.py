@@ -73,8 +73,15 @@ def trying(what, act):
 
 def clear(r):
     """The slot's own gate stands in the first run's way, and on v0.24.528 every WATCH doubles its saved points until the
-    game stands still for seconds: away with it, in the game's memory alone (nothing is saved)."""
-    r.trying("the gate in the way", lambda: go(r, *["destroy " + h for h, _ in side(r).nearest(r, "WallDefensiveGateArchitect", 100000)] + ["wait 0.3"]))
+    game stands still for seconds: away with it, in the game's memory alone (nothing is saved). Slot 5 of the anonymous
+    saves has a wall with a door on the way too."""
+    s, f = side(r), lib(r).first(r)
+
+    def away():
+        gates = s.nearest(r, "WallDefensiveGateArchitect", 100000)
+        walls = [(h, p) for h, p in s.nearest(r, "PrefabIdentifier", 60, "Ex_WallChunkBuilt") if FAR_END - 3 < p[0] < f.X and abs(p[2] - f.Z) < 4]
+        go(r, *["destroy " + h for h, _ in gates + walls] + ["wait 0.3"])
+    r.trying("the gate in the way", away)
 
 
 def film(r, sid, *acts, state=None, day=30, end=None, on_foot=False):
@@ -83,6 +90,7 @@ def film(r, sid, *acts, state=None, day=30, end=None, on_foot=False):
     x, g, s = lib(r), r.g, side(r)
     f = x.first(r)
     r.caption("Getting the next run ready ...", 5)
+    g.run("set static:Cheats NoEnemies true")   # not taken back between two parts: cannibals came in those seconds and stood in the next runs
     y = x.calm(r)
     clear(r)
     r.undo("set %s Instance.TimeOfDay %s" % (s.ATMOSPHERE, g.get(s.ATMOSPHERE, "Instance.TimeOfDay") or day))

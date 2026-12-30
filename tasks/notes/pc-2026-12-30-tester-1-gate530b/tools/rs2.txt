@@ -1,0 +1,8 @@
+g.run("restart e2e-g530-cost",timeout=60); g.run("wait 2"); probe("F spot",*T); rows=[]
+for i in range(8):
+    S.longest(r); m=r.mark(); g.run("restart e2e-g530-cost",timeout=60); g.run("wait 1"); w=S.longest(r); sd=r.said(m)
+    rows.append((float((re.findall(r"after the load: ([\d.]+) ms",sd) or [0])[0]),float((re.findall(r"done in ([\d.]+) ms",sd) or [0])[0]),w))
+    if i==0: show("\n".join(q[:260] for q in sd.splitlines() if re.search("after the load: |second stump",q)))
+import statistics as st_
+show("after the load / done in / worst frame, ms:",rows); show("medians",[st_.median([z[j] for z in rows if z[j] is not None]) for j in range(3)])
+probe('end',*T)

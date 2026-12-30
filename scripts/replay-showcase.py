@@ -233,6 +233,7 @@ class Parts:
 
     def __init__(self, mod, parts, say, alone=False):
         self.alone, self.mod, self.parts, self.say, self.begun, self.took, self.wrong = alone, mod, parts, say, [], {}, []
+        self.cut = None    # the part a stop ended
         self.all = [p[0] for p in mod.PARTS]
 
     def steps(self):
@@ -253,7 +254,9 @@ class Parts:
             except Skipped:
                 raise
             except Exception:
-                if not r.g.ask.stopped:
+                if r.g.ask.stopped:
+                    self.cut = pid
+                else:
                     self.wrong.append(pid)
                 raise
             finally:
@@ -400,7 +403,7 @@ def main(argv=None):
             say("not shown whole: " + ", ".join(wrong))
         for p in problems:
             say("PROBLEM  " + p)
-        left = [p[0] for p in parts if p[0] not in show.begun]
+        left = [p[0] for p in parts if p[0] == show.cut or p[0] not in show.begun]
         if left:
             say("to go on from here: --from %s" % left[0])
         say("all the rest: %s" % (folder / "log.txt"))
