@@ -294,7 +294,7 @@ namespace ForestOverlay.Modules
         public void WatchOnlineRun(long id, string runner, Segment spot, Segment site, Say say, System.Func<bool> stillPicked)
         {
             Attempt a;
-            if (_onlineRuns.TryGetValue(id, out a) && (Watching(a) || !StartMissing(OnlineRunFile.SpotOf(a, spot, site), spot)))
+            if (_onlineRuns.TryGetValue(id, out a) && (Watching(a) || WatchLoading || !StartMissing(OnlineRunFile.SpotOf(a, spot, site), spot)))
             {
                 say(WatchOnlineNow(id, runner, a, spot, site));
                 return;
@@ -361,7 +361,8 @@ namespace ForestOverlay.Modules
         private string WatchOnlineNow(long id, string runner, Attempt a, Segment spot, Segment site)
         {
             Segment on = OnlineRunFile.SpotOf(a, spot, site);
-            if (on != null && !ReferenceEquals(on, spot))
+            // not on a STOP, nor on a WATCH refused because another still loads: the one on keeps its spot
+            if (on != null && !ReferenceEquals(on, spot) && !Watching(a) && !WatchLoading)
             {
                 _siteSpot = on;
                 Ctx.Log.LogInfo("Site run " + id + ": shown on the website's version of '" + on.Id + "' - " + (spot == null ? "the spot is not here" : "the one here is another version") + ".");
@@ -389,7 +390,7 @@ namespace ForestOverlay.Modules
         {
             long code = 0;
             string body = null, error = null;
-            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteSpots.FileUrl(SiteUrl, on.Id), null, null, null, StartTimeout,
+            yield return Ctx.Runner.StartCoroutine(WebRequest.Send("GET", SiteSpots.FileUrl(SiteUrl, on.Id, on.StartState), null, null, null, StartTimeout,
                 delegate(long c, string b, string e) { code = c; body = b; error = e; }));
             string why = null;
             SegmentBundle bundle = code == 200 && body != null ? SegmentBundle.Parse(body, out why, null) : null;
@@ -403,6 +404,7 @@ namespace ForestOverlay.Modules
             _noStartFor = on.StartState;
             _noStartUntil = Time.unscaledTime + StartRetryAfter;
             Ctx.Log.LogWarning("Site spot '" + on.Id + "': no start for the replay - " + why + ".");
+            Ctx.Notice.Show(NoticeKind.NotDone, "SPOT'S START NOT FETCHED", NoticeRules.Grey("The replay plays without it."));
         }
 
         private Attempt _runAtFetch;
