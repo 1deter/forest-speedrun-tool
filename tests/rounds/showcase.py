@@ -341,6 +341,7 @@ def body(r):
 # --- the runner's pointer: in the bag, the book and the pause menu ---
 
 
+CRAFTED = 87             # the crafted axe: the mat makes none for somebody who has one
 ARROW = "static:TheForest.UI.VirtualCursor Instance._position"   # the arrow over the bag and the book, y from the bottom
 
 
@@ -443,7 +444,7 @@ def bag(r):
     out = film(r, "e2e-show-bag",
                say("The runner's bag: the arrow goes from thing to thing, each lights up and shows its card"), mark("bag"), m.bag_open, keys("wait 1"), trying("the cards in the bag", cards),
                say("A stick, a rock and a rope go on the mat, then the cog: a crafted axe"), mark("mat"), trying("an axe made", made), keys("wait 2"), m.bag_shut, keys("wait 1.2"),
-               state={"hands": True, "prepare": lambda r: m.packed(r) + [s.add(s.ROPE, 2), "wait 0.3"]})
+               state={"hands": True, "prepare": lambda r: m.packed(r) + [s.add(s.ROPE, 2), "call %s Inventory.RemoveItem %d 1 true false" % (ME, CRAFTED), "wait 0.3"]})
     r.trying("ACTIONS on", lambda: r.set("practicerun", "_replayActionsCfg.Value", "true"))
     r.trying("SPLITS on", lambda: r.set("practicerun", "_replaySplitsCfg.Value", "true"))
     replay(r, "e2e-show-bag", (at(out, "bag", -0.5), "The game's own bag with the RUNNER's things in it, not yours: their arrow, the thing it lights, its card"),
@@ -558,7 +559,7 @@ def prompts(r):
 
 def throws(r):
     h, s = r.shared("29_used_heard"), side(r)
-    out = film(r, "e2e-show-throws",
+    out = film(r, "e2e-show-throws", keys(*s.tilt(8)),       # a little down: what lands stays in the picture
                say("An arrow"), mark("arrow"), trying("the arrow", h.shoot), say("A spear"), mark("spear"), trying("the spear", h.spear),
                say("A molotov"), mark("molotov"), trying("the molotov", h.molotov), keys("wait 1"), say("A flare"), mark("flare"), trying("the flare", h.flare),
                say("A bomb"), mark("bomb"), trying("the bomb", h.bomb), mark("lands"), keys("wait 6"), state={"hands": True})
