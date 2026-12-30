@@ -1,0 +1,219 @@
+"""scripts/coop-pair.py without a game: two stand-ins answer over real bridge files, one lets the other in or refuses it.
+
+    python scripts/tests/test_coop_pair.py
+"""
+import importlib.util
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, SCRIPTS)
+import game_root as G  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("coop_pair_under_test", os.path.join(SCRIPTS, "coop-pair.py"))
+C = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(C)
+
+LOBBY = "109775241234567890"
+SETTINGS = "[Diagnostics]\nTestBridge = true\n[Site]\nUrl = http://127.0.0.1:1\nSendRuns = false\n"
+
+
+class Fake:
+    """A game: takes in.txt, answers in out.txt as BridgeModule.Run writes it."""
+
+    def __init__(self, root, world):
+        self.root, self.world, self.n = root, world, 0
+        self.dir = os.path.join(root, "BepInEx", "config", "ForestOverlay", "bridge")
+        self.on, self.args, self.said = False, [], []
+        self.screen, self.lobby, self.player = None, False, False
+
+    @property
+    def joiner(self):
+        return "+connect_lobby" in self.args
+
+    def value(self, target, path):
+        w = self.world
+        joined = self.joiner and w["lets_in"]
+        connected = joined and w["started"] and w["connects"]
+        lobby = joined or self.lobby
+        return {"CoopSteamNGUI._currentScreen": self.screen, "IsInLobby": str(bool(lobby)),
+                "Instance.Info.LobbyId": LOBBY if lobby else None, "Instance.MemberCount": "2" if lobby and w["both"]() else "1",
+                "isClient": str(bool(connected)), "isServer": str(not self.joiner and w["started"]),
+                "isRunning": str(bool(connected or (not self.joiner and w["started"]))), "timeScale": "1",
+                "SceneTracker.allPlayerEntities.Count": "1" if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}[path]
+
+    def answer(self, line):
+        self.said.append(line)
+        if line == "status":
+            up = self.value("", "isRunning") == "True"
+            return ["scene '%s', frame 9, time 1.0, timeScale 1" % ("ForestMain" if up else "TitleScene"),
+                    "player (1.0, 2.0, 3.0)" if up else "player not found", "practice: clean"], None
+        if line.startswith("get "):
+            path = line.split(" ")[-1]
+            v = self.value("", path)
+            return ([], "null at " + path) if v is None else (["%s = %s  (T)" % (path, v)], None)
+        if "OnNewNormalGame" in line:
+            self.screen = "LobbySetup"
+        if "OnHostLobbySetup" in line:
+            self.lobby = True
+        if "OnHostStartGame" in line:
+            self.world["started"] = True
+        if "Application Quit" in line:
+            self.on = False
+        return [], None
+
+    def tick(self):
+        path = os.path.join(self.dir, "in.txt")
+        if not self.on or not os.path.exists(path):
+            return
+        with open(path, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        os.remove(path)
+        with open(os.path.join(self.dir, "out.txt"), "a", encoding="utf-8", newline="\n") as f:
+            for line in lines:
+                self.n += 1
+                if line.startswith("echo "):
+                    f.write(line[5:] + "\n")
+                    continue
+                said, error = self.answer(line)
+                f.write("> #%d %s\n" % (self.n, line) + "".join(s + "\n" for s in said))
+                f.write("< #%d %s\n" % (self.n, "error: %s (0 ms)" % error if error else "ok (0 ms)"))
+
+
+class Pair(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="coop-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.world = {"lets_in": True, "connects": True, "started": False, "both": lambda: all(g.on for g in self.games)}
+        self.games = [Fake(self.copy(n), self.world) for n in (2, 3)]
+        self.said, self.now = [], 0.0
+        side = C.Side
+
+        def quick(name, root):
+            return side(name, root, sleep=self.sleep, clock=lambda: self.now)
+        C.Side = quick
+        self.addCleanup(setattr, C, "Side", side)
+
+    def copy(self, n):
+        root = os.path.join(self.tmp, str(n))
+        cfg = os.path.join(root, "BepInEx", "config")
+        os.makedirs(cfg)
+        os.makedirs(os.path.join(root, "TheForest_Data"))
+        for path, text in ((os.path.join(cfg, "com.deter.forestoverlay.cfg"), SETTINGS), (os.path.join(root, G.COPY_MARKER), "%d\n" % n),
+                           (os.path.join(root, "TheForest_Data", "output_log.txt"), "Loaded a tree\nCoopLobby: join refused\n")):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+        return root
+
+    def sleep(self, seconds):
+        self.now += seconds
+        for g in self.games:
+            g.tick()
+
+    def launch(self, args, root):
+        g = next(g for g in self.games if G.same_folder(g.root, root))
+        g.on, g.args = True, list(args)
+        return 0
+
+    def pids(self, root):
+        return [1 for g in self.games if g.on and G.same_folder(g.root, root)]
+
+    def go(self, *argv):
+        self.said = []
+        code = C.main(list(argv) + ["--host", self.games[0].root, "--join", self.games[1].root],
+                      launch=self.launch, pids=self.pids, say=self.said.append)
+        return code, "\n".join(self.said)
+
+    def test_both_in_one_world(self):
+        code, said = self.go("try")
+        self.assertEqual(code, 0, said)
+        self.assertIn("BOTH PLAYERS ARE IN ONE WORLD", said)
+        self.assertEqual(self.games[1].args, ["+connect_lobby", LOBBY])
+        self.assertRegex(said, r"other players +1 +1")
+        self.assertRegex(said, r"client +False +True")
+
+    def test_the_lobby_is_friends_only_for_two(self):
+        self.go("try")
+        said = self.games[0].said
+        made = next(i for i, l in enumerate(said) if "OnHostLobbySetup" in l)
+        self.assertTrue(any("_privateOnlyToggle.value true" in l for l in said[:made]))
+        self.assertTrue(any("_playerCountInput.value 2" in l for l in said[:made]))
+
+    def test_steam_refuses_the_second_entry(self):
+        self.world["lets_in"] = False
+        code, said = self.go("try")
+        self.assertEqual(code, 1)
+        self.assertIn("STOPPED at: the second game enters the lobby", said)
+        self.assertIn("CoopLobby: join refused", said)
+        self.assertNotIn("Loaded a tree", said)
+        self.assertFalse(self.world["started"], "the host does not start without the second")
+
+    def test_no_connection_after_the_lobby(self):
+        self.world["connects"] = False
+        code, said = self.go("try")
+        self.assertEqual(code, 1)
+        self.assertIn("STOPPED at: the second game connects to the host", said)
+
+    def test_a_dead_second_game_is_named(self):
+        real = self.launch
+        self.launch = lambda args, root: real(args, root) if not args else 1
+        code, said = self.go("try")
+        self.assertEqual(code, 1)
+        self.assertIn("STOPPED at: join did not start", said)
+        self.assertIn("no answer", said)
+
+    def test_alone_needs_no_second_copy(self):
+        shutil.rmtree(self.games[1].root)
+        code, said = self.go("alone")
+        self.assertEqual(code, 0, said)
+        self.assertIn("CO-OP WITH ONE PLAYER IS ON", said)
+        self.assertFalse(self.games[1].on)
+
+    def test_never_the_main_install_nor_a_running_game(self):
+        self.games[0].on = True
+        code, said = self.go("try")
+        self.assertEqual((code, self.games[1].on), (2, False))
+        self.assertIn("already runs", said)
+        self.games[0].on = False
+        os.remove(os.path.join(self.games[1].root, G.COPY_MARKER))
+        code, said = self.go("try")
+        self.assertEqual((code, self.games[0].on), (2, False))
+        self.assertIn("no test copy", said)
+        self.assertEqual(self.go("close")[0], 1)
+
+    def test_settings_that_send_are_refused(self):
+        with open(os.path.join(self.games[1].root, "BepInEx", "config", "com.deter.forestoverlay.cfg"), "a", encoding="utf-8") as f:
+            f.write("SendProblems = true\n")
+        code, said = self.go("try")
+        self.assertEqual((code, self.games[0].on), (2, False))
+        self.assertIn("SendProblems is on", said)
+
+    def test_close_both(self):
+        self.go("try")
+        code, said = self.go("close")
+        self.assertEqual((code, [g.on for g in self.games]), (0, [False, False]), said)
+        self.assertLess(said.index("join: closed"), said.index("host: closed"))
+
+    def test_run_says_an_error(self):
+        self.go("try")
+        code, said = self.go("run", "join", "status", "get static:BoltNetwork isClient")
+        self.assertEqual(code, 0)
+        self.assertIn("isClient = True", said)
+        self.assertEqual(self.go("run", "nobody", "status")[0], 2)
+
+    def test_an_unread_command_is_taken_back(self):
+        with self.assertRaises(C.Stopped):
+            C.Side("host", self.games[0].root).run("status", timeout=1)
+        self.assertFalse(os.path.exists(os.path.join(self.games[0].dir, "in.txt")))
+
+    def test_replies(self):
+        text = "> #1 get a b\nb = \"x y\"  (String)\n< #1 ok (0 ms)\n> #2 bad\n< #2 error: no (such) thing (1 ms)\n> #3 cut"
+        self.assertEqual(C.replies(text), [(['b = "x y"  (String)'], None), ([], "no (such) thing")])
+        self.assertEqual(C.value('b = "x y"  (String)'), "x y")
+
+
+if __name__ == "__main__":
+    unittest.main()

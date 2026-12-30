@@ -1,0 +1,330 @@
+#!/usr/bin/env python3
+"""Two test copies of the game on this PC in one co-op game, on the one Steam account (T-2805).
+
+    python scripts/coop-pair.py try                    # host in copy 2, join from copy 3, start, read both
+    python scripts/coop-pair.py read                   # what each side says now
+    python scripts/coop-pair.py run host "status"      # bridge commands in one of them (host / join)
+    python scripts/coop-pair.py close                  # close both
+    python scripts/coop-pair.py alone                  # host only and start: co-op with one player
+
+    --host C:\\ForestCopies\\2 --join C:\\ForestCopies\\3     the two copies (scripts/game-copy.py make)
+    --difficulty Normal                                     Peaceful, Normal or Creative (the buttons proved so far)
+
+The route is the game's own (docs/co-op-replays.md *Can two games on this PC join each other?*): the host opens a
+friends-only lobby for 2, the second copy starts with `+connect_lobby <its number>`, as a Steam invitation does.
+Whether Steam lets one account in twice was not known when this was written: `try` stops at the first step that
+does not come and names it, with the lines the game's own log has about it and a picture of each side.
+
+Never the main install, and never a game that runs already: both must be test copies, closed, with the Dev build.
+Take both locks first (game-2, game-3) and `alone` if a timed check could run beside it.
+Exit code: 0 both players are in one world, 1 a step did not come, 2 could not start.
+"""
+import argparse
+import importlib.util
+import os
+import re
+import sys
+import time
+
+import game_root as G
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TITLE = "TitleSceneMain/TitleScreen"
+SCREEN = '"UI Root"'
+DIFFICULTIES = {"Peaceful": "OnNewPeacefulGame", "Normal": "OnNewNormalGame", "Creative": "OnNewCreativeGame"}
+READS = (("scene", None, None),
+         ("bolt running", "static:BoltNetwork", "isRunning"),
+         ("server", "static:BoltNetwork", "isServer"),
+         ("client", "static:BoltNetwork", "isClient"),
+         ("in a lobby", "static:CoopLobby", "IsInLobby"),
+         ("lobby members", "static:CoopLobby", "Instance.MemberCount"),
+         ("other players", "static:TheForest.Utils.Scene", "SceneTracker.allPlayerEntities.Count"),
+         ("time scale", "static:UnityEngine.Time", "timeScale"))
+LOG_WORDS = re.compile(r"steam|lobby|coop|bolt|p2p|udpkit|connect|kick|refus|denied", re.I)
+
+
+class Stopped(Exception):
+    """A step that did not come: its name and what is known."""
+
+
+class Refused(Exception):
+    """Not started at all."""
+
+
+class Side:
+    """One of the two games, over the files of its own test bridge (docs/bridge.md)."""
+
+    def __init__(self, name, root, sleep=time.sleep, clock=time.time):
+        self.name, self.root, self.sleep, self.clock = name, os.path.abspath(root), sleep, clock
+        self.bridge = os.path.join(root, "BepInEx", "config", "ForestOverlay", "bridge")
+        self.calls = 0
+
+    def run(self, *commands, timeout=60):
+        """[(lines, error or None)] of each command."""
+        self.calls += 1
+        mark = "__coop_%d_%d__" % (os.getpid(), self.calls)
+        there, out = os.path.join(self.bridge, "in.txt"), os.path.join(self.bridge, "out.txt")
+        os.makedirs(self.bridge, exist_ok=True)
+        if os.path.exists(there):
+            raise Stopped("%s does not read its bridge (in.txt still lies there)" % self.name)
+        start = os.path.getsize(out) if os.path.exists(out) else 0
+        with open(there + ".tmp", "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(commands + ("echo " + mark,)) + "\n")
+        os.replace(there + ".tmp", there)
+        end = self.clock() + timeout
+        while self.clock() < end:
+            self.sleep(0.25)
+            if not os.path.exists(out):
+                continue
+            with open(out, "rb") as f:
+                size = os.path.getsize(out)
+                f.seek(start if size >= start else 0)   # smaller: rolled over to out.old.txt
+                text = f.read().decode("utf-8", "replace")
+            if mark in text:
+                return replies(text)
+        try:
+            os.remove(there)   # never read later, by another start of the game
+        except OSError:
+            pass
+        raise Stopped("%s: no answer to %r in %d s" % (self.name, commands[0], timeout))
+
+    def get(self, target, path):
+        """The value as text, or None when it cannot be read (no lobby yet, no scene yet)."""
+        lines, error = self.run("get %s %s" % (target, path))[0]
+        return None if error or not lines else value(lines[0])
+
+    def do(self, *commands, timeout=60):
+        for command, (_, error) in zip(commands, self.run(*commands, timeout=timeout)):
+            if error:
+                raise Stopped("%s: `%s`: %s" % (self.name, command, error))
+
+    def read(self):
+        rows = self.run("status", *["get %s %s" % (t, p) for _, t, p in READS if t])
+        said = {}
+        for (what, target, _), (lines, error) in zip(READS, rows):
+            if target:
+                said[what] = "?" if error or not lines else value(lines[0])
+            else:
+                m = re.search(r"scene '([^']*)'", "\n".join(lines))
+                said[what] = m.group(1) if m else "?"
+                said["player"] = "in the world" if re.search(r"^player \D*-?\d", "\n".join(lines), re.M) else "none"
+        return said
+
+    def log_tail(self, n=25):
+        """The game's own last lines about Steam and the network: the reason, where it gives one."""
+        path = os.path.join(self.root, "TheForest_Data", "output_log.txt")
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                return [l.strip()[:300] for l in f if LOG_WORDS.search(l)][-n:]
+        except OSError:
+            return ["(no %s)" % path]
+
+
+def replies(text):
+    """out.txt's part -> [(lines, error or None)], one for each command (BridgeModule.Run)."""
+    found, lines = [], None
+    for line in text.replace("\r", "").split("\n"):
+        if re.match(r"> #\d+ ", line):
+            lines = []
+        elif lines is not None:
+            m = re.match(r"< #\d+ (?:ok|error: (.*)) \([^()]*\)$", line)
+            if m:
+                found.append((lines, m.group(1)))
+                lines = None
+            else:
+                lines.append(line)
+    return found
+
+
+def value(line):
+    """`path = value  (Type)` -> value."""
+    v = re.sub(r"  \([^()]*\)$", "", line.split(" = ", 1)[-1]).strip()
+    return v[1:-1] if len(v) > 1 and v[0] == v[-1] == '"' else v
+
+
+def until(what, seconds, test, sleep=time.sleep, clock=time.time):
+    """test()'s first true answer; Stopped with the step's name when it does not come."""
+    end = clock() + seconds
+    while True:
+        got = test()
+        if got:
+            return got
+        if clock() >= end:
+            raise Stopped("%s: not in %d s" % (what, seconds))
+        sleep(2)
+
+
+def lobby_number(side):
+    for path in ("Instance.Info.LobbyId", "Instance.Info.LobbyId.m_SteamID"):
+        m = re.search(r"\b\d{15,20}\b", side.get("static:CoopLobby", path) or "")
+        if m:
+            return m.group(0)
+    return None
+
+
+def answers(side):
+    try:
+        return side.run("status", timeout=5)
+    except Stopped:
+        return None
+
+
+def start(side, args, launch, say):
+    say("%s: starting %s" % (side.name, side.root))
+    if launch(args, side.root) != 0:
+        raise Stopped("%s did not start" % side.name)
+    until("%s at the title" % side.name, 120, lambda: answers(side), side.sleep, side.clock)
+
+
+def host(side, difficulty, launch, say):
+    """The host's lobby, every step proved live 2026-12-13 (docs/game-notes.md *The host's lobby screen*)."""
+    start(side, [], launch, say)
+    side.do("call %s TitleScreen.OnCoOp" % TITLE, "wait 1", "call %s TitleScreen.OnMpHost" % TITLE, "wait 1",
+            "call %s TitleScreen.%s" % (TITLE, DIFFICULTIES[difficulty]))
+    until("the HOST GAME screen", 60, lambda: side.get(SCREEN, "CoopSteamNGUI._currentScreen") == "LobbySetup", side.sleep, side.clock)
+    lobby = "CoopSteamNGUI._lobbySetupScreen."
+    side.do("set %s %s_playerCountInput.value 2" % (SCREEN, lobby), "set %s %s_privateOnlyToggle.value true" % (SCREEN, lobby),
+            "call %s CoopSteamNGUI.OnHostLobbySetup" % SCREEN)
+    until("the host's lobby", 60, lambda: side.get("static:CoopLobby", "IsInLobby") == "True", side.sleep, side.clock)
+    number = until("the host lobby's number", 20, lambda: lobby_number(side), side.sleep, side.clock)
+    say("host: lobby %s is open" % number)
+    return number
+
+
+def world(side):
+    return side.read()["player"] == "in the world"
+
+
+def begin(side, say):
+    side.do("call %s CoopSteamNGUI.OnHostStartGame" % SCREEN)
+    say("host: the game starts")
+
+
+def pair(h, j, difficulty, launch, say):
+    number = host(h, difficulty, launch, say)
+    start(j, ["+connect_lobby", number], launch, say)
+    until("the second game enters the lobby (Steam, one account twice)", 60,
+          lambda: j.get("static:CoopLobby", "IsInLobby") == "True", j.sleep, j.clock)
+    say("join: in the lobby; members by host %s, by join %s" % (h.get("static:CoopLobby", "Instance.MemberCount"),
+                                                               j.get("static:CoopLobby", "Instance.MemberCount")))
+    begin(h, say)
+    until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
+    until("the second game connects to the host", 120, lambda: j.get("static:BoltNetwork", "isClient") == "True", j.sleep, j.clock)
+    say("join: connected")
+    until("the second game's world", 180, lambda: world(j), j.sleep, j.clock)
+    until("each sees the other player", 60, lambda: all(s.read()["other players"] == "1" for s in (h, j)), h.sleep, h.clock)
+
+
+def table(sides, say):
+    said = [s.read() if answers(s) else {} for s in sides]
+    say("%-16s%s" % ("", "".join("%-18s" % s.name for s in sides)))
+    for what in ["scene", "player"] + [w for w, t, _ in READS if t]:
+        say("%-16s%s" % (what, "".join("%-18s" % r.get(what, "no answer") for r in said)))
+
+
+def what_is_known(sides, say):
+    table(sides, say)
+    for s in sides:
+        if answers(s):
+            try:
+                s.run("shot coop-%s" % s.name)
+                say("%s: picture %s" % (s.name, os.path.join(s.bridge, "coop-%s.png" % s.name)))
+            except Stopped as e:
+                say(str(e))
+        say("%s, the game's log:" % s.name)
+        for line in s.log_tail():
+            say("    " + line)
+
+
+def refusal(roots, pids=G.game_pids):
+    """Why these folders are not started, or None."""
+    if len(roots) == 2 and G.same_folder(*roots):
+        return "--host and --join are one folder: a copy each"
+    for root in roots:
+        if G.copy_number(root) is None:
+            return "%s is no test copy (scripts/game-copy.py make); the main install is never used" % root
+        why = G.unfit_settings(root)
+        if why:
+            return why
+        if pids(root):
+            return "a game already runs from %s: close it first" % root
+    return None
+
+
+def launcher():
+    spec = importlib.util.spec_from_file_location("launch_with_args", os.path.join(HERE, "launch-with-args.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.main
+
+
+def main(argv=None, launch=None, pids=G.game_pids, say=print):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("cmd", choices=("try", "alone", "read", "run", "close"))
+    ap.add_argument("rest", nargs="*", help="run: host or join, then the bridge commands")
+    ap.add_argument("--host", default=r"C:\ForestCopies\2")
+    ap.add_argument("--join", default=r"C:\ForestCopies\3")
+    ap.add_argument("--difficulty", default="Normal", choices=sorted(DIFFICULTIES))
+    a = ap.parse_args(argv)
+    h, j = Side("host", a.host), Side("join", a.join)
+    sides = [h] if a.cmd == "alone" else [h, j]
+    try:
+        if a.cmd in ("try", "alone"):
+            why = refusal([s.root for s in sides], pids)
+            if why:
+                say("coop-pair: not started: " + why)
+                return 2
+            if a.cmd == "try":
+                pair(h, j, a.difficulty, launch or launcher(), say)
+            else:
+                host(h, a.difficulty, launch or launcher(), say)
+                begin(h, say)
+                until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
+            table(sides, say)
+            say("BOTH PLAYERS ARE IN ONE WORLD" if a.cmd == "try" else "CO-OP WITH ONE PLAYER IS ON")
+        elif a.cmd == "read":
+            table(sides, say)
+        elif a.cmd == "run":
+            if len(a.rest) < 2 or a.rest[0] not in ("host", "join"):
+                say('coop-pair: run host|join "<command>" ...')
+                return 2
+            bad = False
+            for command, (lines, error) in zip(a.rest[1:], (h if a.rest[0] == "host" else j).run(*a.rest[1:], timeout=300)):
+                say("\n".join(["> " + command] + lines + (["error: " + error] if error else [])))
+                bad = bad or bool(error)
+            return 1 if bad else 0
+        else:
+            return close(sides, pids, say)
+    except Stopped as e:
+        say("STOPPED at: %s" % e)
+        what_is_known(sides, say)
+        return 1
+    return 0
+
+
+def close(sides, pids, say):
+    """The second game first, so that the host sees it leave. Asks the game to quit; never another game's process."""
+    left = False
+    for s in reversed(sides):
+        if G.copy_number(s.root) is None:
+            say("%s: %s is no test copy, left alone" % (s.name, s.root))
+            left = True
+            continue
+        if not pids(s.root):
+            say("%s: not running" % s.name)
+            continue
+        try:
+            s.run("call static:UnityEngine.Application Quit", timeout=10)
+        except Stopped:
+            pass   # gone before it answered
+        end = s.clock() + 30
+        while pids(s.root) and s.clock() < end:
+            s.sleep(1)
+        gone = not pids(s.root)
+        left = left or not gone
+        say("%s: %s" % (s.name, "closed" if gone else "STILL RUNNING: close it with `game close` from its checkout"))
+    return 1 if left else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

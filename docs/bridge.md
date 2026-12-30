@@ -450,6 +450,18 @@ Tester 1 has the main install, tester 2 the copy; `--by tester-1` /
   author does not mind what happens to the slots (2026-12-22, decisions.md
   *Saves*).
 
+## Two copies in one co-op game (T-2805, not yet tried on the PC)
+
+`python scripts/coop-pair.py try` hosts a friends-only lobby for 2 in
+`C:\ForestCopies\2`, starts `C:\ForestCopies\3` with `+connect_lobby <number>`
+on the same Steam account, starts the game and reads both; a step that does not
+come is named, with a picture of each side and the game's own log lines. `alone`
+hosts with nobody else: `BoltNetwork.isRunning` is true then, which is all the
+tool asks before it lets time run in co-op, so most co-op checks need no second
+player. `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
+never the main install; take `game-2` and `game-3` first. The steps and the
+checks: `tasks/notes/T-2805.md`.
+
 ## Every blueprint against its replay (`scripts/all-blueprints.py`, T-1586)
 
 Builds each kind of the game's own list in one timed run, uses each once and

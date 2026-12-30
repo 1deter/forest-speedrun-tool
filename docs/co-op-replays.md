@@ -135,10 +135,12 @@ would most likely need two accounts. `BoltInit` and `BoltDebugStart` hold a
 starts them, and using them would skip the lobby and so not test the real
 thing.
 
-## The live test, after 1.0
+## The live test
 
-Needs both game locks, no other tester and the author not playing. About
-three things to learn, cheapest first.
+`scripts/coop-pair.py try` plays steps 2 to 4 with two test copies and names
+the step that does not come (T-2805; the trial, the co-op checks it opens and
+the ways left if Steam refuses: `tasks/notes/T-2805.md`). Steps 5 to 8 wait
+for co-op replays, after 1.0. Needs both game locks.
 
 1. Set up the second game: docs/bridge.md, the `game-copy.py make` section.
    Dev build in both. Uploads off in both. The save folder is shared: back up
