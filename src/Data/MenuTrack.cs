@@ -32,7 +32,7 @@ namespace ForestOverlay.Data
     //      nothing = it is not drawn
     //   g  the page that one shows: its material's name
     //   l  where parts of the open book are that move, i what they are drawn
-    //      with (Data/BookMoves)
+    //      with, t in which colour (Data/BookMoves)
     //
     // s, h, c and r count only while the view is Inventory, b and o only
     // while it is Book.
@@ -45,8 +45,8 @@ namespace ForestOverlay.Data
             public string Value;
         }
 
-        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x', Cursor = 'p', Buttons = 'k', Hand = 'a', HandPage = 'g', Lies = 'l', Ink = 'i';
-        private const string Known = "vshcrboxpkagli";
+        public const char View = 'v', Storage = 's', Hover = 'h', Mat = 'c', Recipe = 'r', Book = 'b', Place = 'o', Words = 'x', Cursor = 'p', Buttons = 'k', Hand = 'a', HandPage = 'g', Lies = 'l', Ink = 'i', Tint = 't';
+        private const string Known = "vshcrboxpkaglit";
         // A safety stop, far above two hours of play.
         public const int MaxChanges = 200000;
 
@@ -394,7 +394,7 @@ namespace ForestOverlay.Data
 
         public static bool IsLine(string first) { return first == "m"; }
 
-        internal const int Kinds = 14;
+        internal const int Kinds = 15;
 
         /// Writes the next change (Data/ReplayLines); `next`: how many of each kind are written. False when there is none.
         internal bool Line(RunText to, ref int at, int[] next)
