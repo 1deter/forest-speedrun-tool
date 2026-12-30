@@ -1,0 +1,3 @@
+r.window(1024,768); g.run("wait 2"); dl("1024 play"); L.pic("z0-play")
+x.watch(r,LONG); g.run("wait 1"); up(); dl("1024 up"); L.pic("z1-up"); g.run("wait 5"); dl("1024 away"); L.pic("z2-away")
+up(); r.g.run("call static:UnityEngine.Screen SetResolution 1920 1080 false","wait 1.2"); up(); dl("1920, changed with the bar up"); L.pic("z3-1920-up"); g.run("wait 5"); dl("1920 away"); L.pic("z4-1920-away"); mod.out_of(r); g.run("wait 1"); dl("out")

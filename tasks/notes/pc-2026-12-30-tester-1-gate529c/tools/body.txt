@@ -1,0 +1,9 @@
+import re
+mark=r.mark(); 
+L.roll("body",0.015); 
+try: mod.body(r)
+finally: L.cut("body")
+L.roll("bag",0.015)
+try: mod.bag(r)
+finally: L.cut("bag")
+show("\n".join(q[:430] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay camera: o",q)))

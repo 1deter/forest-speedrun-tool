@@ -1,0 +1,7 @@
+import cost,cost2,json,importlib; importlib.reload(cost2)
+at=json.load(open(L.S+"/cost-at.json")); SID="e2e-gate-cost"
+x.watch(r,SID); ix=cost2.begin(r,s,cost2.REP); show(ix)
+for n in ("book","display","gameplay"):
+    mod.cam(r,"set _clock.T %.3f"%at[n]["t"],"set _camSnap true","set _clock.Paused false","wait 1")
+    show(n,*[json.dumps(cost.win(r,s,ix,None,4)) for _ in range(3)])
+cost.off(r); mod.out_of(r)
