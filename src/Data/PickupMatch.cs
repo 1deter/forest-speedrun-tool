@@ -111,6 +111,13 @@ namespace ForestOverlay.Data
             return r;
         }
 
+        /// Whether two of a pool's objects are made from one prefab: "Stick(Clone)002" and "Stick(Clone)011".
+        public static bool SamePrefab(string a, string b)
+        {
+            int at = a.IndexOf("(Clone)", StringComparison.Ordinal);
+            return at > 0 && b.IndexOf("(Clone)", StringComparison.Ordinal) == at && string.CompareOrdinal(a, 0, b, 0, at) == 0;
+        }
+
         /// Which live pickups to remove: those no captured one accounts for
         /// (`Match`) AND that `removable` marks. The match pool is every live
         /// pickup, the removal only some: a new sapling stick must not pair

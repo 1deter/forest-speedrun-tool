@@ -385,6 +385,7 @@ namespace ForestOverlay.Modules
             _gameSave.Tick();
             if (_nature != null) _nature.Tick();
             RackCopies.Tick();
+            TwinPickups.Tick(Ctx.Log);
 
             // A reset that closed the book: free a pitch lock it left
             // (Game/BookClose), once no restore is running.

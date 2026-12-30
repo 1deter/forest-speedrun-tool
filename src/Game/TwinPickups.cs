@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using BepInEx.Logging;
+using ForestOverlay.Data;
+using UnityEngine;
+
+namespace ForestOverlay.Game
+{
+    // ------------------------------------------------------------------
+    // A pickup a restore puts back stands once (T-2263).
+    //
+    // WHY (live, tester-1, 2026-12-30): a mushroom taken, its place left for
+    // 8 s, a RESTART from before the take: two stand there, after a second
+    // round three. All are the pool's own objects, given out, none free.
+    // PickupKeeper only hides a taken one; the game then puts up another at
+    // the same place and forgets the hidden one (that the scene object lets go
+    // of it as the player leaves is not read live).
+    //
+    // WHAT: nothing is decided from who holds what. Only where a second object
+    // of the same prefab is seen active at the very place, with the same item
+    // to take, the one we put back is hidden again, and its past goes over to
+    // the game's own. Looked at as a restore puts one back, and a few of the
+    // pool's objects each frame after it, since the game's own can come later.
+    // ------------------------------------------------------------------
+    internal static class TwinPickups
+    {
+        private const float Same = 0.1f;        // m; both stand where the scene object or the zone's seed says
+        private const int AFrame = 30;
+        private const int Most = 256;           // the oldest go: they stand as before then
+
+        private sealed class Back
+        {
+            public Component Pickup;
+            public GameObject Target;
+            public Transform Pool;
+            public Vector3 Place;
+        }
+
+        private struct Standing
+        {
+            public Transform Root;
+            public Vector3 At;
+        }
+
+        private static readonly List<Back> Backs = new List<Back>();
+        private static readonly Dictionary<Transform, List<Standing>> Pools = new Dictionary<Transform, List<Standing>>();
+        private static Transform _pool;         // the one Tick is in
+        private static int _next, _last;
+        private static bool _failed;
+
+        /// The pool whose own object this is; null for a scene's thing, or a part of one (a bush's berry).
+        private static Transform PoolOf(GameObject target)
+        {
+            Transform t = target.transform, pool = t.parent;
+            return pool != null && pool != t.root && t.root.name == "Pooling" ? pool : null;
+        }
+
+        /// Before a restore's first Of: what stands is read anew.
+        public static void Begin() { Pools.Clear(); }
+
+        /// The game's own at this one's place; null when there is none.
+        public static Component Of(Component pickup, GameObject target)
+        {
+            Transform pool = PoolOf(target);
+            if (pool == null) return null;
+            List<Standing> all;
+            if (!Pools.TryGetValue(pool, out all))
+            {
+                Pools[pool] = all = new List<Standing>();
+                for (int i = 0; i < pool.childCount; i++)
+                {
+                    Transform c = pool.GetChild(i);
+                    if (c.gameObject.activeSelf) all.Add(new Standing { Root = c, At = c.position });
+                }
+            }
+            Vector3 at = target.transform.position;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if ((all[i].At - at).sqrMagnitude > Same * Same) continue;
+                Component own = Twin(all[i].Root, pickup, target);
+                if (own != null) return own;
+            }
+            return null;
+        }
+
+        /// This one was put back: watched for a second one.
+        public static void Shown(Component pickup, GameObject target)
+        {
+            Transform pool = PoolOf(target);
+            if (pool == null) return;
+            Vector3 at = target.transform.position;
+            List<Standing> all;
+            if (Pools.TryGetValue(pool, out all)) all.Add(new Standing { Root = target.transform, At = at });
+            for (int i = Backs.Count - 1; i >= 0; i--) if (ReferenceEquals(Backs[i].Target, target)) Backs.RemoveAt(i);
+            if (Backs.Count >= Most) Backs.RemoveAt(0);
+            Backs.Add(new Back { Pickup = pickup, Target = target, Pool = pool, Place = at });
+        }
+
+        private static Component Twin(Transform root, Component pickup, GameObject target)
+        {
+            if (root == null || root == target.transform || !root.gameObject.activeInHierarchy) return null;
+            return PickupMatch.SamePrefab(root.name, target.name) ? PickupKeeper.SameItemIn(root.gameObject, pickup) : null;
+        }
+
+        /// Each frame; nothing to do while no pool's object stands that a restore put back.
+        public static void Tick(ManualLogSource log)
+        {
+            if (Backs.Count == 0 || _failed) return;
+            try { Step(log); }
+            catch (Exception e)
+            {
+                _failed = true;
+                log.LogWarning("TwinPickups: looking for pickups that stand twice failed, " + e.GetType().Name + ": " + e.Message);
+            }
+        }
+
+        private static void Step(ManualLogSource log)
+        {
+            if (_pool == null || _next >= _pool.childCount)
+            {
+                // Those taken again, moved or gone with their world are nobody's twin.
+                for (int i = Backs.Count - 1; i >= 0; i--)
+                {
+                    Back b = Backs[i];
+                    if (b.Pickup == null || b.Target == null || b.Pool == null || !b.Target.activeInHierarchy ||
+                        (b.Target.transform.position - b.Place).sqrMagnitude > Same * Same) Backs.RemoveAt(i);
+                }
+                _next = 0;
+                _pool = null;
+                if (Backs.Count == 0) return;
+                if (++_last >= Backs.Count) _last = 0;
+                // The next pool: one of another put back thing, all have their turn.
+                _pool = Backs[_last].Pool;
+            }
+            for (int n = 0; n < AFrame && _next < _pool.childCount; n++, _next++)
+            {
+                Transform c = _pool.GetChild(_next);
+                if (!c.gameObject.activeSelf) continue;
+                Vector3 at = c.position;
+                for (int i = Backs.Count - 1; i >= 0; i--)
+                {
+                    Back b = Backs[i];
+                    float dx = b.Place.x - at.x;
+                    if (dx > Same || dx < -Same || (b.Place - at).sqrMagnitude > Same * Same) continue;
+                    if (b.Pickup == null || b.Target == null || !b.Target.activeInHierarchy ||
+                        (b.Target.transform.position - b.Place).sqrMagnitude > Same * Same) continue;
+                    Component own = Twin(c, b.Pickup, b.Target);
+                    if (own == null) continue;
+                    Backs.RemoveAt(i);
+                    b.Target.SetActive(false);
+                    PickupKeeper.HandOver(b.Pickup, own);
+                    log.LogInfo("TwinPickups: " + b.Target.name + " put back by a restore is hidden, the game put up its own (" + c.name + ") at the same place.");
+                }
+            }
+        }
+    }
+}

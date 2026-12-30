@@ -158,6 +158,17 @@ namespace ForestOverlay.Tests
             Assert.False(PickupMatch.ListedBeside(list, "junk"));
         }
 
+        [Theory]
+        [InlineData("M_libertycapclustertall(Clone)001", "M_libertycapclustertall(Clone)012", true)]
+        [InlineData("Stick_Greeble_01(Clone)001", "Stick_Greeble_02(Clone)001", false)]
+        [InlineData("Stick(Clone)", "StickLong(Clone)", false)]
+        [InlineData("Keycard", "Keycard", false)]      // no pool's
+        [InlineData("(Clone)", "(Clone)", false)]
+        public void OnePrefabsObjects(string a, string b, bool same)
+        {
+            Assert.Equal(same, PickupMatch.SamePrefab(a, b));
+        }
+
         [Fact]
         public void TheNearestOfItsKindInTheCapture()
         {
