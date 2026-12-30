@@ -53,7 +53,7 @@ namespace ForestOverlay.Core
 
         public static void Fill(Rect r, Texture t)
         {
-            if (ReferenceEquals(t, Texture2D.whiteTexture)) Now.Add(Mark(DrawMark.Box, r, GUI.color));
+            if (ReferenceEquals(t, Texture2D.whiteTexture) || FlatBar.Owns(t)) Now.Add(Mark(DrawMark.Box, r, GUI.color));
         }
 
         public static void Icon(IconKind kind, float cx, float cy, float side, Color c)
@@ -87,7 +87,7 @@ namespace ForestOverlay.Core
                 Color c = new Color32((byte)(m.Color >> 24), (byte)(m.Color >> 16), (byte)(m.Color >> 8), (byte)m.Color);
                 Rect r = new Rect(m.X + left, m.Y, m.W, m.H);
                 if (m.What == DrawMark.Box) MenuRows.Fill(r, c);
-                else if (m.What == DrawMark.Icon) { if (System.Enum.IsDefined(typeof(IconKind), m.Size)) Icons.Draw((IconKind)m.Size, r.x, r.y, m.W, c); }
+                else if (m.What == DrawMark.Icon) { if (m.Size >= 0 && m.Size <= (int)IconKind.Dot) Icons.Draw((IconKind)m.Size, r.x, r.y, m.W, c); }
                 else if (m.What == DrawMark.Words)
                 {
                     GUIStyle s = MenuRows.St(m.Size, (TextAnchor)m.Anchor, m.Bold);

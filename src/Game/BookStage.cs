@@ -165,7 +165,8 @@ namespace ForestOverlay.Game
                 if (ReferenceEquals(name, _ink[i])) continue;
                 _ink[i] = name;
                 Material m;
-                _lit[i].sharedMaterial = _inks.TryGetValue(name, out m) ? m : _own[i];
+                bool own = _own[i] != null && MenuTrack.PageName(_own[i].name) == name;   // several may have one name
+                _lit[i].sharedMaterial = !own && _inks.TryGetValue(name, out m) ? m : _own[i];
             }
         }
 

@@ -126,13 +126,14 @@ namespace ForestOverlay.Game
                     if (now == null || ReferenceEquals(now, was)) continue;
                     if (pass == 0)
                     {
-                        if (was == null) { _ink[k] = now; continue; }
-                        if (_toldInk[k] || before < 0f) continue;
+                        if (was == null || _toldInk[k] || before < 0f) continue;
                         _toldInk[k] = true;
                         set.Set(before, MenuTrack.Ink, BookMoves.InkText(_all.Length, _of[k], MenuTrack.PageName(was.name)));
                         continue;
                     }
                     _ink[k] = now;
+                    if (was == null && !_link[_of[k]]) continue;
+                    _toldInk[k] = true;   // a link's or tab's is written as it first shows: it may be lit already
                     set.Set(t, MenuTrack.Ink, BookMoves.InkText(_all.Length, _of[k], MenuTrack.PageName(now.name)));
                 }
         }

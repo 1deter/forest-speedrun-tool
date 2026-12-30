@@ -113,6 +113,13 @@ namespace ForestOverlay.Tests
         [Fact]
         public void AnUploadWithoutActorsLeavesThemOut()
         {
+            Attempt plain = new Attempt { AnchorLabel = "x" }, drawn = new Attempt { AnchorLabel = "x", Drawn = new DrawTrack() };
+            plain.Samples.Add(new RunSample());
+            drawn.Samples.Add(new RunSample());
+            drawn.Drawn.Set(1f, new List<DrawMark> { Words("50", 120f) });
+            string file = AttemptFormat.Write(drawn);
+            Assert.Contains("\nud|", file);
+            Assert.Equal(AttemptFormat.Write(plain), ActorSet.StripActors(file));
             Assert.True(DrawTrack.IsLine("ud") && DrawTrack.IsLine("uf"));
             Assert.False(UiTrack.IsLine("ud") || UiTrack.IsLine("uf"));
         }
