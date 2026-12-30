@@ -3645,7 +3645,10 @@ marks a missing or inactive instance `Destroyed` and hands the object to
 returning (regrowth), and a teleport into a cave reset the zones.
 `PickUp.OnSpawned` resets `Used` but not `_disableInsteadOfDestroy`.
 So an object we once hid at a taking and the pool gave out again still has it
-on; `PickupKeeper` passed such a one over until T-2634.
+on; `PickupKeeper` passed such a one over until T-2634. Live (v0.24.531,
+2026-12-30): a pooled mushroom hidden at its taking stays given out
+(`IsSpawned` true, `_despawned` empty) while the player is away, and the game
+puts up another at the place (T-2263).
 
 **The ground sticks and small rocks are random per spawn (IL + bridge,
 2026-10-01).** Most loose sticks (`Stick_Greeble_0N`) and small rocks
