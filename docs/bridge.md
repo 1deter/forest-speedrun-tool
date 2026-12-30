@@ -530,7 +530,10 @@ is not the author's 2560x1664 when a round starts is said there and is a PROBLEM
 end: something before the round lost it, and the round puts back what it found. In a
 session of the Claude app the script and the games it starts see the app's own copy of
 the registry: the start line names that size and the author's own, read through WMI, and
-only the author's is judged (both sizes at once: tasks/notes/pc-2026-12-27-tester-1-gate521/run.md). A
+only the author's is judged (both sizes at once: tasks/notes/pc-2026-12-27-tester-1-gate521/run.md).
+**Starts by hand, from Steam above all:** `python scripts/window-size.py keep` before the first start,
+`python scripts/window-size.py back` after the last game closed: it reads and writes the author's own size,
+from inside the app too (I-1285). e2e.py keeps it by itself and says when `back` is still to be run. A
 round with `SITE` starts a local website of its own (`scripts/round_site.py`)
 and opens Runs first: `newrun` knows no category before that, and refuses while
 a run is open. A second round under the same `--by` waits (`--wait`) or is refused.

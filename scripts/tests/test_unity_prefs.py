@@ -229,5 +229,105 @@ class Prefs(unittest.TestCase):
             self.keep(Store(self.was))
 
 
+W, H, F = "Screenmanager Resolution Width_h1", "Screenmanager Resolution Height_h2", "Screenmanager Is Fullscreen mode_h3"
+
+
+def size(w, h, full=0):
+    return {W: w, H: h, F: full}
+
+
+class OwnWindow(unittest.TestCase):
+    """The author's own size around starts by hand and e2e.py (I-1285). `real` stands in for their registry."""
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.real, self.open, self.takes, self.writes = size(2560, 1664), False, True, []
+        self.own = U.OwnWindow(self.folder.name, lambda path, prefix: dict(self.real), self.write, lambda: self.open)
+
+    def write(self, path, values):
+        self.writes.append(dict(values))
+        if self.takes:
+            self.real.update(values)
+        return True
+
+    def test_the_size_a_test_start_left_is_put_back_and_the_file_goes(self):
+        self.assertTrue(self.own.keep()[0])
+        self.real.update(size(1920, 1080))
+        right, line = self.own.back()
+        self.assertTrue(right, line)
+        self.assertEqual(self.real, size(2560, 1664))
+        self.assertIn("it was 1920x1080", line)
+        self.assertEqual(self.writes, [{W: 2560, H: 1664}])   # only what changed
+        self.assertFalse(self.own.file.exists())
+
+    def test_nothing_is_written_when_the_size_stayed(self):
+        self.own.keep()
+        self.assertTrue(self.own.back()[0])
+        self.assertEqual(self.writes, [])
+
+    def test_a_second_keep_does_not_take_the_lost_size_for_the_right_one(self):
+        self.own.keep()
+        self.real.update(size(1920, 1080))
+        self.assertIn("2560x1664, not put back yet", self.own.keep()[1])
+        self.own.back()
+        self.assertEqual(self.real, size(2560, 1664))
+
+    def test_an_open_game_stops_both(self):
+        for runs in (True, None):     # None: Windows did not say
+            self.open = runs
+            self.assertFalse(self.own.keep()[0])
+            self.assertFalse(self.own.file.exists())
+        self.open = False
+        self.own.keep()
+        self.real.update(size(1920, 1080))
+        for runs in (True, None):
+            self.open = runs
+            self.assertFalse(self.own.back()[0])
+        self.assertEqual(self.writes, [])
+        self.assertTrue(self.own.file.exists())
+
+    def test_a_write_that_does_not_take_is_said_and_the_file_stays(self):
+        self.own.keep()
+        self.real.update(size(1920, 1080))
+        self.takes = False
+        right, line = self.own.back()
+        self.assertFalse(right)
+        self.assertIn("NOT back", line)
+        self.assertTrue(self.own.file.exists())
+
+    def test_an_old_file_is_not_put_back_and_the_next_keep_says_what_it_held(self):
+        self.own.keep()
+        past = time.time() - 25 * 3600
+        os.utime(self.own.file, (past, past))
+        self.real.update(size(1920, 1080))
+        self.assertFalse(self.own.back()[0])
+        self.assertEqual(self.writes, [])
+        right, line = self.own.keep()
+        self.assertTrue(right)
+        self.assertIn("said 2560x1664: not used", line)
+        self.assertIn("LOOK", line)
+
+    def test_a_file_with_anything_else_in_it_reaches_no_command(self):
+        for text in ('{"Screenmanager x\'; calc; \'": 1}', '{"Other": 1}', '{"%s": "1"}' % W, '{"%s": -1}' % W, '{"%s": true}' % W, "[]", "{", "{}"):
+            self.own.file.write_text(text, encoding="utf-8")
+            self.assertFalse(self.own.back()[0], text)
+        self.assertEqual(self.writes, [])
+
+    def test_a_size_that_cannot_be_read_is_not_kept(self):
+        self.real.clear()
+        right, line = self.own.keep()
+        self.assertFalse(right)
+        self.assertIn("NOT kept", line)
+
+    def test_the_command_names_each_value_and_asks_the_service(self):
+        with mock.patch.object(U.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
+            self.assertTrue(U.write_outside(U.SavedWindow.PATH, size(2560, 1664)))
+        said = run.call_args[0][0][-1]
+        self.assertIn("root\\default:StdRegProv", said)
+        self.assertIn("'\\Software\\SKS\\TheForest'", said)
+        self.assertIn("SetDWORDValue($u, $k, '%s', [uint32]2560)" % W, said)
+
+
 if __name__ == "__main__":
     unittest.main()

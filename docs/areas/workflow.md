@@ -538,6 +538,7 @@ python scripts/audit.py [--file]                # the weekly cleanup's finder: d
 python scripts/play-round.py 5 [--alone] [--list]   # a round of the 1.0 test plan by one command: a line per thing seen, the pictures on a sheet (T-2201; docs/bridge.md *The rounds*)
 python scripts/page_measure.py <game.tsv> [<mock.tsv>]   # what a ruler can tell of a menu page (docs/bridge.md *A page measured*); node scripts/mock-pages.js <fonts> renders the mocks for it
 python scripts/runner-file.py list | remove http://127.0.0.1:<port>  # the only way at %APPDATA%\ForestOverlay\runner.txt: addresses and "token set / empty", never a token (T-2200)
+python scripts/window-size.py keep | back | show  # the author's saved window size around starts of the game by hand; e2e.py keeps it itself (docs/bridge.md, I-1285)
 python scripts/read-report.py <zip> [--full]  # a tester's report zip in ~50 lines: header, errors, slow ticks, perf, last actions
 python scripts/log-catalogue.py                 # after changing a log line: rewrites docs/log-lines.md (every prefix + meaning; --check in lint.py)
 python scripts/symbolize-crash.py <crash.dmp>   # names the functions in a Unity crash dump (player PDB)

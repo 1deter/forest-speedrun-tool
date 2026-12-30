@@ -5,6 +5,7 @@ value, so the bytes go through the Windows calls themselves. The file stays unti
 again and is the same; a play that was cut off leaves it, and the next one puts that back."""
 import json
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -243,3 +244,100 @@ class SavedWindow:
         if now and now != self.first:
             return ["the author's own saved window size is %s, it was %s before this round" % (self._found(now), self._found(self.first))]
         return [self._lost()] if self._lost() else []
+
+
+# --- The author's own size around starts by hand and e2e.py (I-1285) ---
+# A game started from Steam runs outside the Claude app and saves its size in the author's own registry, which a script in
+# the app can't change by itself. Windows' WMI service can, for it runs outside. One file for all installs: they share the
+# values. It stays until the size is back, so a `keep` after a cut-off session still knows the size from before it.
+OWN = "forest-window-own.json"
+OWN_NAME = re.compile(r"Screenmanager [\w ]+")
+
+
+def write_outside(path, values):
+    """Writes {name: number} as the rest of the PC has them, through WMI. True when Windows took each."""
+    sets = "; ".join("if ($r.SetDWORDValue($u, $k, '%s', [uint32]%d).ReturnValue -ne 0) { exit 1 }" % (n, v) for n, v in sorted(values.items()))
+    ask = ("$ErrorActionPreference = 'Stop'; $u = [uint32]2147483651; $k = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value + '\\%s'; "
+           "$r = [wmiclass]'root\default:StdRegProv'; %s; exit 0") % (path, sets)
+    try:
+        return subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ask], capture_output=True, text=True, timeout=60).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def forest_runs():
+    """Whether a game of any install is open; None when Windows does not say."""
+    try:
+        done = subprocess.run(["tasklist", "/fi", "IMAGENAME eq TheForest.exe", "/nh"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return None if done.returncode else "theforest.exe" in done.stdout.lower()
+
+
+class OwnWindow:
+    """The author's own saved window size, kept before the first start of a game and put back after the last one closed."""
+
+    def __init__(self, folder=None, read=outside, write=write_outside, runs=forest_runs):
+        self.file, self.read, self.write, self.runs = Path(folder or Path.home()) / OWN, read, write, runs
+
+    @staticmethod
+    def words(values):
+        def of(part):
+            return next((v for n, v in values.items() if part in n), None)
+        if of("Width") is None or of("Height") is None:
+            return "nothing that can be read"
+        return "%dx%d%s" % (of("Width"), of("Height"), " full screen" if of("Fullscreen") else "")
+
+    def now(self):
+        return self.read(SavedWindow.PATH, SavedWindow.NAMES)
+
+    def kept(self):
+        """(the values in the file or {}, whether they are too old to be put back)."""
+        try:
+            old = time.time() - self.file.stat().st_mtime > OLD_HOURS * 3600
+            values = json.loads(self.file.read_text(encoding="utf-8"))
+            right = bool(values) and all(OWN_NAME.fullmatch(n) and type(v) is int and 0 <= v < 1 << 32 for n, v in values.items())
+            return (values if right else {}), old
+        except (OSError, ValueError, TypeError, AttributeError):
+            return {}, False
+
+    def keep(self):
+        """(True when a size is kept, the line to say)."""
+        values, old = self.kept()
+        if values and not old:
+            return True, "the author's window size was kept before (%s, not put back yet) and stays so; now it is %s" % (self.words(values), self.words(self.now()))
+        now = self.now()
+        if not now:
+            return False, "the author's window size could not be read, so it is NOT kept: look at the game's resolution afterwards"
+        if self.runs() is not False:
+            return False, "a game is open and may save another size as it closes, so the author's window size is NOT kept (now %s): keep it with every game closed" % self.words(now)
+        part = self.file.with_suffix(".part")
+        try:
+            part.write_text(json.dumps(now), encoding="utf-8")
+            os.replace(str(part), str(self.file))
+        except OSError as e:
+            return False, "the author's window size (%s) is NOT kept: %s" % (self.words(now), e)
+        line = "the author's window size is kept: %s" % self.words(now)
+        if values:
+            line += " (a file over %d hours old said %s: not used)" % (OLD_HOURS, self.words(values))
+        if self.words(now) != SavedWindow.HOME:
+            line += ". LOOK: it is not their %s; it was lost before this" % SavedWindow.HOME
+        return True, line
+
+    def back(self):
+        """(True when the size is as kept, the line to say)."""
+        values, old = self.kept()
+        if not values:
+            return False, "no window size is kept (%s): nothing changed; now it is %s" % (self.file, self.words(self.now()))
+        if old:
+            return False, "the size kept (%s) is over %d hours old and may have been changed since: nothing changed; now it is %s. Delete %s if that is right" % (
+                self.words(values), OLD_HOURS, self.words(self.now()), self.file)
+        if self.runs() is not False:
+            return False, "a game is open (or Windows does not say) and would save its own size as it closes: close it, then again"
+        now = self.now()
+        changed = {n: v for n, v in values.items() if now.get(n) != v}
+        if changed and not (self.write(SavedWindow.PATH, changed) and all(self.now().get(n) == v for n, v in values.items())):
+            return False, "the author's window size is NOT back: it is %s, kept is %s (%s). Set it in the game's own Options, in a game started from Steam" % (
+                self.words(self.now()), self.words(values), self.file)
+        self.file.unlink()
+        return True, "the author's window size is %s, %s" % (self.words(values), "put back; it was %s" % self.words(now) if changed else "as it was")

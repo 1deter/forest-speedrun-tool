@@ -54,6 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import game_root as G  # noqa: E402 - which install this checkout drives (T-0641)
+import unity_prefs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 JOURNEYS = ROOT / "tests" / "e2e"
@@ -789,6 +790,24 @@ def shared_locks():
     return loop
 
 
+def keep_window():
+    """The author's saved window size, before the suite starts the game (I-1285)."""
+    if os.name == "nt":
+        print("e2e: " + unity_prefs.OwnWindow().keep()[1], flush=True)
+
+
+def window_back(game):
+    """It goes back once the game is closed; the suite leaves it open, so then the one who closes it is told how."""
+    own = unity_prefs.OwnWindow()
+    if os.name != "nt" or not own.kept()[0]:
+        return
+    try:
+        closed = "game: not running" in game.call("status")
+    except (Fail, Abort):
+        closed = False
+    print("e2e: " + (own.back()[1] if closed else "the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back"), flush=True)
+
+
 def suite(a, journeys):
     game, log = Game(), Log()
     started = datetime.datetime.now()
@@ -798,6 +817,7 @@ def suite(a, journeys):
         status = game.call("status")
         fresh_launch = False  # the launch journey restarts the game unless this run just (re)started it
         if "game: not running" in status:
+            keep_window()
             print("e2e: launching the game", flush=True)
             print("  " + game.call("game", {"action": "launch"}).replace("\n", "\n  "), flush=True)
             fresh_launch = True
@@ -856,6 +876,7 @@ def suite(a, journeys):
     for p in hygiene.problems:
         print("hygiene: PROBLEM " + p)
 
+    window_back(game)
     passed = all(r[1] == "pass" for r in results) and not hygiene.problems
     path = write_report(started, results, hygiene, passed, a)
     summary = "%d/%d journeys passed%s%s" % (sum(1 for r in results if r[1] == "pass"), len(results),
