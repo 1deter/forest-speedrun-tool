@@ -1,0 +1,7 @@
+m=r.mark(); rv=[]
+q=g.run("get %s Buoyancy.WaterCollider"%ME)[0]; 
+g.run("tp 712 62 %.1f 270"%pz,"wait 1.2"); c=re.search(r"#-?\d+"," ".join(g.run("get %s Buoyancy.WaterCollider"%ME)[0].lines)).group(0)
+b("get %s BoxCollider.transform.parent.lossyScale"%c,"get %s BoxCollider.transform.parent.name"%c)
+for i in range(10):
+    g.run("tp 712 62 %.1f 270"%pz,"wait 1.1",*(["restart e2e-t108-lake","wait 0.6"] if i%2 else ["tp 650 97 -693 270","wait 0.4"]),"tp 747 62 %.1f 270"%pz,*S.tilt(20),"wait 0.9",timeout=200); L.pic("shore-%d"%i)
+show([l[23:300] for l in r.said(m).splitlines() if "Lake bounds" in l or "xception" in l or "[Error" in l])

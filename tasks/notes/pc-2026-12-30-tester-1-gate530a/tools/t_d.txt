@@ -1,0 +1,11 @@
+def close(tag):
+    g.run(*S.before_it(A,4,25),"wait 0.5"); L.pic("c-"+tag)
+def allroots(): return {k:len(near(k,"",40)) for k in ("PickUp","TreeHealth","CutDown","LogControler")} if 0 else [re.sub(r"\s+"," ",l)[:110] for l in g.run("type Rigidbody 25 max=60")[0].lines if re.search(r"[Ll]og|runk|[Ll]ower|Tree|Cut",l)]
+globals().update(close=close,allroots=allroots)
+close("F-quick"); g.run("restore e2e-t108-N","wait 2"); close("N"); show("N: bodies",len(allroots()),allroots()[:6])
+def standing(): return [q for q in near("TreeHealth","",30) if e2e.dist((q[1][0],0,q[1][2]),(A[0],0,A[2]))<1.5]
+k=0
+while standing() and k<10:
+    g.run("call %s TreeHealth.Hit"%standing()[0][0],"wait 0.3",errors_ok=True); k+=1
+show("hits to fell from N",k); show("falling bodies",allroots()[:8]); g.run("wait 1"); L.pic("fall-a"); show("1 s later",allroots()[:8]); g.run("wait 7"); show("at rest",len(allroots()),allroots()[:12],"logs",len(logs()))
+globals()["HITS"]=k; globals()["standing"]=standing

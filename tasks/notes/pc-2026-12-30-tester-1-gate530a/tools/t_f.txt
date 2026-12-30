@@ -1,0 +1,7 @@
+g.run("restore e2e-t108-N","wait 1.5","restore e2e-t108-F","wait 1.5","capture e2e-t108-F0","wait 1")
+show("F0 captured with logs",len(logs()))
+for st_,d in (("e2e-t108-F0",2.5),("e2e-t108-F0",6),("e2e-t108-F",6)):
+    m=r.mark(); g.run("restore e2e-t108-N","wait 1.2"); g.run(*S.before_it(A,10,10),"wait 0.2")
+    for j in range(HITS): g.run("call %s TreeHealth.Hit"%standing()[0][0],"wait 0.1",errors_ok=True)
+    g.run("wait %.1f"%d); lb=len(logs()); g.run("restore "+st_,"wait 1.5"); show(st_,"after",d,"s: logs before the load",lb,"after",len(logs()))
+    show("   ",[re.sub(r".*(removed \d+ item\(s\)[^,]*).*?(pickups put back[^,|]*).*",r"\1 | \2",l)[:300] for l in r.said(m).splitlines() if "in place: done" in l][-1:])

@@ -1,0 +1,6 @@
+swim(); g.run("restart e2e-t108-lake","wait 0.3",timeout=200); x.watch(r,"e2e-t108-lake"); s=S.runner(r)
+def to(nm): g.run("set %s._clock.T %.2f"%(s,OUT["at"][nm]["t"]+0.1),"set %s._camSnap true"%s,"set %s._clock.Paused true"%s,"wait 0.4")
+to("half"); S.view(r,"ThirdPerson"); g.run("call %s._orbit.Wheel -3"%s,"wait 0.6"); L.pic("v-third"); S.view(r,"Free"); g.run("wait 0.3"); L.pic("v-free0")
+S.view(r,"FirstPerson")
+for i,nm in enumerate(("above","below","above","half")): to(nm); L.pic("v-jump%d-%s"%(i,nm))
+x.leave(r)
