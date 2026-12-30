@@ -388,6 +388,9 @@ class Ended(Case):
                 self.assertIn("stopped on request", text)
                 self.assertNotIn("PROBLEM", text)
                 self.assertNotIn("not shown", text)
+                parts = re.findall(r"^part \d+ of \d+, (\w+):", text, re.M)
+                if parts:    # the part the stop cut short is played again
+                    self.assertIn("to go on from here: --from %s" % parts[-1], text)
                 self.assertEqual(self.cleaned, 1)
                 self.assertFalse(self.world.on or self.world.recording, "a replay or a run is still on")
                 self.assertIn("release all", after)
