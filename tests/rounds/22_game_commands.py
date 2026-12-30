@@ -9,7 +9,8 @@ import e2e
 import unity_prefs
 
 NAME = "The typed line: the game's own commands"
-FILES = "both"
+FILES = "run"
+PRACTICE = ("8", "10", "10k", "13t", "11", "13", "15", "9", "9p")
 SITE = {}
 TABLE = e2e.ROOT / "tasks" / "notes" / "console-commands-2026-12-22.tsv"
 DAY = "static:TheForestAtmosphere"
@@ -29,7 +30,30 @@ WORDS = {"instancingtestspawn": "2 1 1 1", "setvrrenderscale": "1", "spawnitem":
          "sendmessageto": "player " + MADE_UP, "filteraudio": MADE_UP, "setwindintensity": "0.5", "motionblursamples": "8", "setshadowlevel": "3", "setdrawdistance": "3",
          "terrainpixelerror": "5", "targetframerate": "120", "setcurrentday": "3", "getlayerculldistance": "Default", "setlayerculldistance": "Default 0", "cutdowntrees": "count",
          "cutgrass": "2", "growgrass": "2", "logtextures": "1000", "lightingtimeofdayoverride": "off", "forcerain": "sunny", "achievementloglevel": "none", "diagrenderers": ""}
-SEEN = (("terrainrender off", "terrainrender on"), ("lightingtimeofdayoverride night", "lightingtimeofdayoverride off"), ("forcerain heavy", "forcerain sunny"), ("allowpostprocessing off", "allowpostprocessing on"))
+# Is the ground drawn: `terrainrender` writes the first (game-notes, "The terrain is drawn in caves"); the mask is the camera's layers.
+GROUND = (("static:UnityEngine.Terrain", "activeTerrain.drawHeightmap"), ("static:UnityEngine.Terrain", "activeTerrain.enabled"), ("static:UnityEngine.Camera", "main.cullingMask"))
+# One command of each kind whose doing can be seen: (kind, what should be seen, before the first picture, the lines, seconds
+# until the last picture, what takes it back). By day on open ground; some need long: rain comes slowly.
+KINDS = (
+    ("ground", "the ground is gone", (), ("terrainrender off",), 12, ("terrainrender on",)),
+    ("picture", "the picture's colours and glow are plainer", (), ("allowpostprocessing off",), 12, ("allowpostprocessing on",)),
+    ("sun", "the sun's shafts and shadows differ", (), ("allowsunshine off",), 12, ("allowsunshine on",)),
+    ("way of drawing", "light and shadows differ", (), ("forcerenderingpath VERTEXLIT",), 12, ("forcerenderingpath USEPLAYERSETTINGS",)),
+    ("ground's detail", "hills far off are coarser", (), ("terrainpixelerror 200",), 12, ("terrainpixelerror 5",)),
+    ("clock", "night", (), ("lightingtimeofdayoverride night",), 8, ("lightingtimeofdayoverride off",)),
+    ("lamp", "a light round him in the night", ("lightingtimeofdayoverride night",), ("cavelight on",), 6, ("cavelight off", "lightingtimeofdayoverride off")),
+    ("rain", "heavy rain", (), ("forcerain heavy",), 45, ("forcerain sunny",)),
+    ("numbers", "the frame rate on the screen", (), ("togglefpsdisplay",), 6, ("togglefpsdisplay",)),
+    ("body", "his body's outline", (), ("capsulemode on",), 6, ("capsulemode off",)),
+    ("things", "sticks before him", (), ("spawnpickup 57", "spawnitem 57"), 6, ()),
+    ("blueprint", "a fire's blueprint before him", (), ("selectblueprint Fire",), 6, ("cancelallghosts",)),
+    ("animal", "a deer", (), ("spawnanimal deer",), 6, ("killallanimals",)),
+    ("enemy", "an armsy", (), ("spawnmutant armsy",), 8, ("killallenemies",)),
+    ("grass", "the grass round him is cut", (), ("cutgrass 20",), 8, ()),
+    ("trees", "trees fall or lie", (), ("cutdowntrees 50",), 15, ()),
+    ("harm", "he is hit and poisoned", (), ("fakehitplayer", "poison"), 5, ()),
+)
+KILLS = ("killlocalplayer", "killmefast")   # after everything else
 
 
 def line(r):
@@ -82,12 +106,24 @@ def lines_of(names):
     return out
 
 
-def play(r, texts):
-    """The lines run one after another as from the typed line: [(line, done, what it answered, threw)]."""
+def ground(r):
+    """GROUND's values now; one that can't be read says why."""
+    return [e2e.parse_value(b.lines[0]) if b.lines and not b.error else "not read: %s" % b.error for b in r.g.run(*["get %s %s" % x for x in GROUND], errors_ok=True)]
+
+
+def play(r, texts, watch=None):
+    """The lines run one after another as from the typed line: [(line, done, what it answered, threw)]. `watch`: a list that
+    gets (line, GROUND's values after it), and a picture is taken after each part."""
     l, out = line(r), []
     for start in range(0, len(texts), BATCH):
         part, mark = texts[start:start + BATCH], r.log.mark()
-        r.g.run(*[x for t in part for x in ('call %s "%s" true' % (l.path(r, "Execute"), t), "wait 0.4")], timeout=300)
+        if watch is None:
+            r.g.run(*[x for t in part for x in ('call %s "%s" true' % (l.path(r, "Execute"), t), "wait 0.4")], timeout=300)
+        else:
+            for t in part:
+                r.g.run('call %s "%s" true' % (l.path(r, "Execute"), t), "wait 0.4", timeout=300)
+                watch.append((t, ground(r)))
+            r.shot("part-%02d" % (start // BATCH + 1))
         said = r.said(mark)
         for t in part:
             m = re.search(r"Command line: (ran|not done:) %s( \([^\r\n]*\))?\s*(?:\r|\n|$)" % re.escape(t), said)
@@ -112,8 +148,8 @@ def registry(r):
     return back
 
 
-def every(r):
-    """Step 9. The game is closed and started again at the end, whatever happens in it."""
+def thrown_away(r, body):
+    """body(the offered names), then the game is closed and started again whatever happened, its own settings and files as before."""
     lib(r).calm(r)
     names = offered(r)
     if len(names) < 100:
@@ -128,24 +164,7 @@ def every(r):
             if re.match(r"(?i)(inspectgo|diag|renderers|lobby|profil).*\.(txt|csv|log)$", n):
                 (e2e.GAME_ROOT / n).unlink()
     try:
-        done = play(r, [t for t in lines_of(names) if t.split(" ")[0] not in NEVER + ENDING + LAST])
-        r.cheats(GodMode=True)
-        for i, (off, on) in enumerate(SEEN):
-            if off.split(" ")[0] in names:
-                r.shot("seen-%d-a" % i)
-                done += play(r, [off])
-                r.g.run("wait 2")
-                r.shot("seen-%d-b" % i)
-                done += play(r, [on])
-                r.look("`%s`, before and 2 s after" % off, "seen-%d-a" % i, "seen-%d-b" % i)
-        done += play(r, [t for t in lines_of(names) if t.split(" ")[0] in LAST and "kill" not in t])
-        (r.folder / "commands.txt").write_text("\n".join("%-45s %-8s %s" % (t, "threw" if x else "?" if d is None else "done" if d else "not done", a) for t, d, a, x in done) + "\n", encoding="utf-8")
-        r.read("%d lines of %d of the game's commands: those with no answer in the log" % (len(done), len(names)), "none", [t for t, d, _, _ in done if d is None], lambda v: v == [] and len(done) > 100)
-        r.read("those that threw", "none, or one the game itself can't do", [t for t, _, _, x in done if x], lambda v: v == [] and len(done) > 100)
-        refused = [(t, a) for t, d, a, x in done if d is False and not x]
-        r.read("those the typed line itself refused: a wrong word in this script", "none", [t for t, a in refused if a.startswith("COMMAND NOT RUN")] if done else "", lambda v: v == [] and len(done) > 100)
-        r.read("those NOT DONE that give no reason", "none", [t for t, a in refused if ", " not in a] if done else "", lambda v: v == [] and len(done) > 100)
-        r.look("what each line answered, %d of them NOT DONE: commands.txt in the round's folder; does a DONE do what its name says" % len(refused), r.shot("after-all"))
+        body(names)
     finally:
         try:
             r.restart_game(clean)
@@ -153,9 +172,108 @@ def every(r):
             if unity_prefs.KEPT.exists():
                 print("The game's settings are NOT back yet: %s. With the game closed, play this step again: it puts them back." % unity_prefs.KEPT, flush=True)
                 r.by_hand("THE GAME'S OWN SETTINGS ARE NOT BACK YET (%s): close the game and play this step again, it ends by writing them back" % unity_prefs.KEPT.name)
-    r.read("at the title: `heal`", "STATS NOT FILLED, load a game first", line(r).do(r, "heal"), lambda v: v.startswith("STATS NOT FILLED") and "load a game first" in v)
     e2e.load_slot(r.context(), e2e.SLOT)
-    r.by_hand("`killlocalplayer` and `killmefast` in a save you may lose; `killendboss` and `setexitedendgame` are left out, they may count as the ending on Steam")
+
+
+def every(r):
+    """Step 9: each command once, does it answer; which of them take the ground away."""
+    def body(names):
+        watch, first = [], ground(r)
+        done = play(r, [t for t in lines_of(names) if t.split(" ")[0] not in NEVER + ENDING + LAST], watch)
+        r.cheats(GodMode=True)
+        done += play(r, [t for t in lines_of(names) if t.split(" ")[0] in LAST and "kill" not in t])
+        (r.folder / "commands.txt").write_text("\n".join("%-45s %-8s %s" % (t, "threw" if x else "?" if d is None else "done" if d else "not done", a) for t, d, a, x in done) + "\n", encoding="utf-8")
+        r.read("%d lines of %d of the game's commands: those with no answer in the log" % (len(done), len(names)), "none", [t for t, d, _, _ in done if d is None], lambda v: v == [] and len(done) > 100)
+        r.read("those that threw", "none, or one the game itself can't do", [t for t, _, _, x in done if x], lambda v: v == [] and len(done) > 100)
+        refused = [(t, a) for t, d, a, x in done if d is False and not x]
+        r.read("those the typed line itself refused: a wrong word in this script", "none", [t for t, a in refused if a.startswith("COMMAND NOT RUN")] if done else "", lambda v: v == [] and len(done) > 100)
+        r.read("those NOT DONE that give no reason", "none", [t for t, a in refused if ", " not in a] if done else "", lambda v: v == [] and len(done) > 100)
+        changed = [(t, v) for (t, v), was in zip(watch, [first] + [v for _, v in watch]) if v != was]
+        for t, v in changed:
+            print("the ground (drawn, on, the camera's layers) after `%s`: %s" % (t, v))
+        r.read("the lines after which the ground is drawn otherwise than before", "terrainrender off, terrainrender on",
+               [t for (t, v), was in zip(watch, [first] + [v for _, v in watch]) if v[:2] != was[:2]] if first[:2] == ["True", "True"] else None, lambda v: v == ["terrainrender off", "terrainrender on"])
+        parts = [(watch[k][0], watch[min(k + BATCH, len(watch)) - 1][0]) for k in range(0, len(watch), BATCH)]
+        for k in range(0, len(parts), 4):
+            r.look("is the ground there: after the lines from " + "; from ".join("`%s` to `%s`" % p for p in parts[k:k + 4]), *["part-%02d" % (n + 1) for n in range(k, min(k + 4, len(parts)))])
+        print("%d lines were NOT DONE, each with its reason in commands.txt" % len(refused))
+    thrown_away(r, body)
+    r.by_hand("`killendboss` and `setexitedendgame` are left out, they may count as the ending on Steam")
+
+
+def kinds(r):
+    """Step 9p: one command of each kind by its picture, a few by their number, the two that kill him last."""
+    def body(names):
+        l, f = line(r), lib(r).first(r)
+
+        def stand():
+            r.g.run("release all", "tp %.2f %.2f %.2f 270" % (f.X, f.Y, f.Z), "wait 1")
+        play(r, ["time noon"])
+        for i, (kind, seen, setup, texts, wait, undo) in enumerate(KINDS):
+            missing = [t for t in setup + texts + undo if t.split(" ")[0] not in names]
+            if missing:
+                r.read("%s: offered" % kind, ", ".join(texts), "not offered: " + ", ".join(missing), lambda v: False)
+                continue
+            shots = ["kind-%02d-%s" % (i, n) for n in ("before", "2s", "late", "back")]
+            if kind == "enemy":
+                r.cheats(NoEnemies=False)
+            stand()
+            play(r, list(setup))
+            r.g.run("wait 1.5")
+            r.shot(shots[0])
+            done = play(r, list(texts))
+            r.g.run("wait 1.6")
+            r.shot(shots[1])
+            off = ground(r)
+            r.g.run("wait %d" % (wait - 2), timeout=120)
+            r.shot(shots[2])
+            play(r, list(undo))
+            r.g.run("wait %d" % (12 if kind == "rain" else 3))
+            r.shot(shots[3])
+            if kind == "enemy":
+                r.cheats(NoEnemies=True)
+            r.read("`%s`: answered done" % "`, `".join(texts), "yes, each", [d for _, d, _, _ in done], lambda v: v == [True] * len(texts))
+            if kind == "ground":
+                r.read("`terrainrender off`, then `on`: is the ground drawn, by the game's own value", "False, True", [off[0], ground(r)[0]], lambda v: v == ["False", "True"])
+            r.look("`%s`: %s. Before, after 2 s, after %d s, %s" % ("`, `".join(texts), seen, wait, "then `%s`" % "`, `".join(undo) if undo else "3 s later"), *shots)
+        numbers(r)
+        r.cheats(GodMode=False)
+        for i, name in enumerate(KILLS):
+            if i:   # the first may have left him anywhere: the save once more
+                e2e.to_title(r.context())
+                e2e.load_slot(r.context(), e2e.SLOT)
+                r.cheats(GodMode=False, NoEnemies=True)
+            stand()
+            shots = ["%s-%s" % (name, n) for n in ("before", "2s", "10s")]
+            r.shot(shots[0])
+            mark = r.log.mark()
+            r.g.run('call %s "%s" true' % (l.path(r, "Execute"), name), "wait 2")
+            r.shot(shots[1])
+            r.g.run("wait 8")
+            r.shot(shots[2])
+            r.read("`%s`: the log" % name, "ran", " ".join(re.findall(r"Command line: ([^\r\n]*%s[^\r\n]*)" % name, r.said(mark))), lambda v: v.startswith("ran"))
+            r.look("`%s`: he dies. Before, after 2 s, after 10 s" % name, *shots)
+    thrown_away(r, body)
+
+
+def numbers(r):
+    """Those that show best as a number: each said, then read from the game."""
+    def after(text, target, path):
+        play(r, [text])
+        return float(r.g.get(target, path) or "nan")
+    time, me = "static:UnityEngine.Time", "static:TheForest.Utils.LocalPlayer"
+    r.read("`timescale 2`, `timescale 1`: the game's speed", "2, 1", [after("timescale 2", time, "timeScale"), after("timescale 1", time, "timeScale")], lambda v: v == [2, 1])
+    r.read("`setcurrentday 5`, `advanceday`: the day", "5, 6", [after("setcurrentday 5", "static:Clock", "Day"), after("advanceday", "static:Clock", "Day")], lambda v: v == [5, 6])
+    r.read("`setstat Health 20`, `setstat full`: his health", "about 20, over 90", [after("setstat Health 20", "player", "PlayerStats.Health"), after("setstat full", "player", "PlayerStats.Health")], lambda v: 15 <= v[0] <= 30 and v[1] > 90)
+
+    def sticks():
+        m = re.search(r"(-?\d+)\s*$", "".join(r.g.run("call %s Inventory.AmountOf 57 true" % me)[0].lines))
+        return int(m.group(1)) if m else None
+    held = [sticks()]
+    for text in ("removeitem 57", "additem 57", "removeitem 57"):
+        play(r, [text])
+        held.append(sticks())
+    r.read("sticks in the bag: at first, after `removeitem 57`, `additem 57`, `removeitem 57`", "the third more than the second, the last less than the third", None if None in held else held, lambda v: v[2] > v[1] and v[3] < v[2])
 
 
 # --- the rest --------------------------------------------------------------------------------------------
@@ -193,6 +311,46 @@ def wipes(r):
     mark = r.log.mark()
     r.g.run('call %s "save" false' % l.path(r, "Execute"), "wait 0.5")
     r.read("`save` as from a key: the log", "not done, save runs from the command line only", " ".join(re.findall(r"Command line: ([^\r\n]*save[^\r\n]*)", r.said(mark))), lambda v: v.startswith("not done") and "command line only" in v)
+
+
+def by_key(r):
+    """10's last line: `save` on a key, pressed for real."""
+    l = line(r)
+    lib(r).calm(r)
+    keys = r.shared("20_typed_line").SCAN   # F8 itself sends a run from the Finish screen, so `bind` refuses it
+    key = next((t.upper() for t, _ in l.listed(r, "bind ") if t.upper() in keys), None)
+    if key is None:
+        return r.stop("no free key for this")
+    r.undo('call %s "unbind %s" true' % (l.path(r, "Execute"), key.lower()), "wait 0.3")
+    said = l.do(r, "bind %s save" % key.lower())
+    r.read("`bind %s save`" % key.lower(), key + " BOUND, save", said, lambda v: v == key + " BOUND, save")
+    mark = r.log.mark()
+    r.real("key", 0, keys[key], 0.05)
+    r.g.run("wait 0.4")
+    r.look(key + " pressed: why nothing was saved, on the screen", r.shot("key-save"))
+    r.read(key + " pressed: the log", "not done, save runs from the command line only", " ".join(re.findall(r"Command line: ([^\r\n]*save[^\r\n]*)", r.said(mark))),
+           lambda v: v.startswith("not done") and "command line only" in v)
+
+
+def run_file(r):
+    """14: the run file knows none of the game's commands and never looks for them."""
+    l = line(r)
+    names = [c["command"] for c in table() if c["command"] not in OURS + ("help", "save")]
+    have = [t for t, _ in l.listed(r, "help ")]
+    r.read("`help `'s names in the run file: how many, the game's commands there", "some, none", [len(have), [n for n in names if n in have]], lambda v: v[0] > 5 and v[1] == [])
+    few = ("cavelight", "setstat", "heal", "give", "speed", "spawn", "game")
+    runs = {n: l.shows(r, n + " on")["runs"] for n in few}
+    r.read("%s typed: may each run" % ", ".join(few), "none", [n for n in few if runs[n] == "True"] if set(runs.values()) <= {"True", "False"} else None, lambda v: v == [])
+    said = r.said(0)
+    r.read("`Game console:` lines in the whole log", "0", said.count("Game console:") if "ForestOverlay" in said else None, lambda v: v == 0)
+
+
+def at_title(r):
+    """13's first line. Not right after a start: the line opened while the game's commands are still read knows none of them."""
+    e2e.to_title(r.context())
+    r.until("the game's commands read", lambda: "commands offered" in r.said(0), 60)
+    r.read("at the title: `heal`", "STATS NOT FILLED, load a game first", line(r).do(r, "heal"), lambda v: v.startswith("STATS NOT FILLED") and "load a game first" in v)
+    e2e.load_slot(r.context(), e2e.SLOT)
 
 
 def wrong(r):
@@ -250,13 +408,17 @@ def loads(r):
                "yes, 150, 2; no, about 0, 1", [changed, now], lambda v: v[0][0] == "yes" and abs(v[0][1] - 150) < 3 and v[0][2] == 2 and v[1][0] == "no" and (v[1][1] < 12 or v[1][1] > 355) and v[1][2] == 1)
 
 
-LEFT = {"T-1443": "`bind f8 save` by its key and the run file (played on 2026-12-23); whether a command that answers DONE does what its name says, where no picture shows it"}
+LEFT = {"T-1443": "9p shows one command of each kind; the rest of a kind, and those with nothing to see (coop, profiler, logs), are taken by their answer in step 9 alone"}
 
 STEPS = [
+    ("14", "the run file has none of it", ["T-1443"], run_file, True),
     ("8", "game goto and ours", ["T-1443"], own_names, False),
     ("10", "commands that wipe something", ["T-1443"], wipes, False),
+    ("10k", "save on a key, pressed", ["T-1443"], by_key, True),
     ("11", "wrong words, a long answer", ["T-1443"], wrong, False),
+    ("13t", "heal at the title", ["T-1443"], at_title, True),
     ("13", "GAME switched off", ["T-1443"], off, False),
     ("15", "loads after light, clock and speed", ["T-1443"], loads, False),
     ("9", "every offered command once", ["T-1443"], every, True),   # alone: a second game shares the registry
+    ("9p", "one command of each kind by its picture", ["T-1443"], kinds, True),   # the same
 ]
