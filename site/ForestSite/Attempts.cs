@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using ForestOverlay.Data;
 using Microsoft.Data.Sqlite;
 
@@ -745,17 +746,23 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// the game have an accepted attempt: the slowest player's, with the team's
     /// names, runner ids (Team) and attempts (Ids), and the team as its Runner. Every other
     /// attempt stays its own row, not accepted, for its own runner's list. The
-    /// word is in the public reports once a log arrives: the players are the first
-    /// to have started under it, whatever their verdict, and none later than the
-    /// first one's run lasted, so a copied word changes nothing.
+    /// word is shown to nobody (WithoutTeamWord); beside that the players are the
+    /// first to have started under it, whatever their verdict, none later than
+    /// the first one's run lasted.
     private static List<BoardRun> Teams(List<BoardRun> all, Dictionary<string, string> persons)
     {
         var list = new List<BoardRun>();
         foreach (var g in all.GroupBy(r => r.Word))
         {
             var players = g.Key.Length == 0 ? new List<BoardRun>()
-                : g.Where(r => r.At <= g.Min(x => x.At) + g.OrderBy(x => x.At).ThenBy(x => x.Id, StringComparer.Ordinal).First().Timer).GroupBy(r => Store.PersonOf(persons, r.Runner)).Select(p => p.OrderBy(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal).First() with { Runner = p.Key })
-                    .OrderBy(p => p.At).ThenBy(p => p.Id, StringComparer.Ordinal).ToList();
+                : g.OrderBy(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal)
+                    .GroupBy(r => Store.PersonOf(persons, r.Runner))   // in order: each player's first, the first starter first
+                    .Select(p => p.First() with { Runner = p.Key }).ToList();
+            if (players.Count > 0)
+            {
+                long over = players[0].At + players[0].Timer;
+                players.RemoveAll(p => p.At > over);
+            }
             IEnumerable<BoardRun> rest = g;
             int count = 2;
             while (count <= players.Count && players.Take(count).Max(p => p.Players) > count) count++;
@@ -1572,10 +1579,15 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return names.Length > 0 ? names : report.Mods;
     }
 
+    /// A log or report as anyone may read it: a co-op team's word (Teams) left
+    /// out, so that nobody can put their own attempt under it.
+    public static string WithoutTeamWord(string text) =>
+        Regex.Replace(text, @"^team = \S+", "team = (private)", RegexOptions.Multiline);
+
     /// The report as shown: the per-type hashes left out (thousands of lines;
     /// the findings say what they showed).
     public static string ShownReport(string report) =>
-        report == null ? null : string.Join("\n", report.Split('\n').Where(l => !l.StartsWith("typehash = ", StringComparison.Ordinal)));
+        report == null ? null : string.Join("\n", WithoutTeamWord(report).Split('\n').Where(l => !l.StartsWith("typehash = ", StringComparison.Ordinal)));
 
     // --- the allow-list (admins) ---------------------------------------------------
 

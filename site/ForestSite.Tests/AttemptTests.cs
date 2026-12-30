@@ -685,6 +685,7 @@ public sealed class AttemptTests : IDisposable
         Assert.Empty(none.Changed);
         Assert.Equal(new[] { "PlayerStats" }, steam.Compare(new[] { "PlayerStats 0000000000000000" }).Changed);
         Assert.Equal("game = x\nflag = y", Attempts.ShownReport("game = x\ntypehash = A 1\nflag = y"));
+        Assert.Equal("game = x\nteam = (private) 2\nflag = team = z", Attempts.ShownReport("game = x\nteam = " + TeamWord + " 2\nflag = team = z"));
     }
 
     // --- the API ------------------------------------------------------------
@@ -2860,6 +2861,7 @@ public sealed class AttemptTests : IDisposable
 
             Up(1, Runner, 3_000, CoopReport());
             Assert.Equal("green", Json(a.View(AId(1)))!["verdict"]!.GetValue<string>());
+            Assert.DoesNotContain(TeamWord, Json(a.View(AId(1)))!.ToJsonString());
             // Alone so far: on nobody's board, in the runner's own list.
             Assert.Empty(Board(Runner).Runs);
             Assert.Null(Board(Runner).You);
@@ -2924,6 +2926,17 @@ public sealed class AttemptTests : IDisposable
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
             try { Directory.Delete(dir, true); } catch { }
         }
+    }
+
+    [Fact]
+    public async Task CoopLog_IsServedWithoutTheTeamsWord()
+    {
+        string token = await Register(Runner);
+        Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(1) + "/log",
+            new StringContent(CoopLog(AId(1), Runner, null, 3_000, CoopReport()), Encoding.UTF8, "text/plain"))).StatusCode);
+        string log = await _http.GetStringAsync("/api/attempts/" + AId(1) + "/log");
+        Assert.Contains("team = (private) 2", log);
+        Assert.DoesNotContain(TeamWord, log);
     }
 
     [Fact]
