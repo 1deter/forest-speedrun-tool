@@ -35,8 +35,8 @@ to its 58 ms.
 
 **Can it move? 1 can:** nothing shows the figure before the next run or a WATCH. 2 and 3 are drawn between runs, so they would
 come visibly later; they stay. The figure could wait about a second after the finish, at the latest until the next RESTART (there `WarmFigureForRun` already works before the clock). It
-is one piece of unknown length; moved as it is, it is only a hitch elsewhere, inside the 4 s that round 7 measures, though
-under its 50 ms. Split into one held thing a frame it would be none.
+is one piece of unknown length; moved as it is, it is only a hitch elsewhere, inside the 4 s
+that round 7 measures. Split into one held thing a frame it would be none.
 
 **The one play that settles it**, no code: copy 2, round 7 `--alone --only 1` in a fresh start with `Ghost = false` under `[Runs]`,
 nothing else working on the PC. Ours near 20 = it was the figure. Ours still over 35 = look elsewhere, and do not build this.
