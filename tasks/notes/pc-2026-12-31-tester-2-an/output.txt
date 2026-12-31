@@ -1,0 +1,396 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:53781"  (String)
+site token empty
+here (650.0, 95.05, -693.0)
+zones 1835 MpSync 83
+   Greebles/Greeble_SuitcaseReal 4  (905.47, 141.07, -862.98)  310.3 m
+   Greebles/Greeble_SuitcaseReal 3  (955.47, 84.57, -607.48)  317.4 m
+   PickUps/Greeble_SuitcaseClothing  (933.89, 129.79, -876.7)  339.9 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (1)  (716.52, -266.86, -497.18)  416.8 m
+   Greebles/Greeble_DeadSharks 1  (1067.48, 51.07, -471.88)  474.5 m
+   Greebles/Greeble_SuitcaseReal 6  (169.67, 60.37, -622.58)  486.7 m
+   Greebles/Greeble_SuitcaseReal 5  (151.17, 85.17, -696.98)  498.9 m
+   PickUps/Greeble_SuitcaseClothing (1)  (122.48, 78.59, -690.63)  527.8 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves  (173.41, -90.57, -838.87)  531.9 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (1)  (160.1, -88.5, -929.48)  574.1 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves  (191.17, -281.73, -571.7)  606.0 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Tennis_Caves  (109.47, -80.63, -951.96)  624.6 m
+   PickUps/Greeble_SuitcaseClothing (7)  (529.42, 52.58, -28.18)  677.0 m
+   Greebles/Greeble_SuitcaseReal  (642.67, 88.94, 153.1)  846.1 m
+   Greebles/Greeble_DeadSharks 2  (1540.48, 50.77, -961.38)  931.1 m
+   Greebles/Greeble_SuitcaseReal 8  (1527.78, 53.87, -1038.58)  944.3 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (2)  (-126.89, -179.28, -201)  959.6 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating  (-166.94, -189.09, -217.23)  987.2 m
+   Greeble_SuitcaseClothing_Host  (67.14, -299.96, 44.6)  1019.7 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves  (664.37, -192.42, 308.73)  1042.3 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (5)  (1051.99, -101.12, 365.38)  1149.0 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Bathrobe_Caves  (1236.79, -8.8, 328.36)  1182.5 m
+   WorldStorySpots/Greeble_FlareCase  (-21.57, 250, -1671.66)  1197.0 m
+   WorldStorySpots/Greeble_SuitcaseClothing_Pilot  (-387.39, 240.4, -1416.81)  1273.3 m
+   Greebles/Greeble_SuitcaseReal  (1048.4, 57.11, 521.65)  1278.9 m
+   Greebles/Greeble_SuitcaseReal  (728.11, 80.08, 607.38)  1302.8 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves  (1185.76, -63.14, 491.17)  1309.3 m
+   Greebles/Greeble_SuitcaseReal  (-168.61, 156.58, 328.64)  1310.6 m
+   Greebles/Greeble_FlareCase  (746.86, 82.67, 622.22)  1318.8 m
+   Greebles/Greeble_FlareCase (1)  (-482.43, 95.77, 25.92)  1341.4 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating  (-37.71, 25.32, 456.74)  1341.5 m
+   Greebles/ExtraGreebles/Greeble_FlareCase  (-386.08, 255.36, -1550.99)  1354.7 m
+   PickUps/Greeble_SuitcaseClothing (2)  (-502.08, 81.58, 26.92)  1358.6 m
+   Greebles/Greeble_SuitcaseReal 2  (-537.73, 69.27, 44.42)  1398.3 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating  (-513.86, -46.45, 71.77)  1399.8 m
+   Greebles/Greeble_SuitcaseReal 1  (-598.73, 88.57, -23.18)  1417.0 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating (1)  (-513.86, -46.45, 129.75)  1432.3 m
+   Greebles/Greeble_SuitcaseReal 7  (-522.13, 45.36, 139.42)  1438.5 m
+   Greebles/Greeble_DeadSharks  (1470.19, 50.44, 508.19)  1455.2 m
+   Greebles/Greeble_SuitcaseReal  (642.67, 100.88, 781.08)  1474.1 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves  (1031.36, -17.11, 740.85)  1487.9 m
+   Greebles/Greeble_SuitcaseReal  (421.5, 56.59, 781.08)  1492.2 m
+   PickUps/Greeble_SuitcaseClothing (6)  (423.22, 51.38, 791.12)  1502.0 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves  (835.21, 19.77, 878.35)  1584.0 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves  (-308.19, -26.62, 602.47)  1615.9 m
+   PickUps/Greeble_SuitcaseClothing (3)  (-825.28, 64.19, 195.3)  1722.3 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (1)  (-431.67, -12.78, 645.06)  1724.0 m
+   Hull(Clone)/GroundElements/Greeble_SuitcaseReal 2  (373.18, 75.66, 1054.35)  1769.2 m  [inactive]
+   PlaneGreebles/Greeble_SuitcaseReal  (389.51, 78.71, 1076)  1788.2 m
+   PlaneGreebles/Greeble_SuitcaseClothing (1)  (331.19, 72.31, 1077.65)  1799.3 m
+   Hull(Clone)/GroundElements/Greeble_SuitcaseReal 1  (362.2, 80.64, 1083.27)  1799.5 m  [inactive]
+   PlaneGreebles/Greeble_SuitcaseClothing  (366.67, 70.08, 1084.73)  1800.3 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves  (-327.89, 70.77, 831.98)  1811.7 m
+   PlaneGreebles/Greeble_SuitcaseReal  (369.39, 85.31, 1099.48)  1814.3 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (3)  (-483.37, 35.81, 726.61)  1817.5 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (2)  (-326.9, 68.97, 852.96)  1828.9 m
+   Greebles/Greeble_SuitcaseReal (1)  (77.2, 53.67, 1071.4)  1855.5 m
+   Hull(Clone)/GroundElements/Greeble_SuitcaseReal 3  (356.68, 90.98, 1141.1)  1857.4 m  [inactive]
+   Greebles/Greeble_SuitcaseReal  (-17.38, 64.04, 1047.43)  1864.3 m
+   PlaneGreebles/Greeble_SuitcaseReal  (344.83, 107.57, 1148.27)  1866.4 m
+   Greebles/Greeble_DeadSharks  (857.33, 50.44, 1170.54)  1875.6 m
+   PickUps/Greeble_SuitcaseClothing (9)  (-32.16, 57.8, 1073.67)  1894.2 m
+   Greebles/Greeble_SuitcaseReal  (536.78, 48.83, 1204.01)  1900.9 m
+   Greebles/Greeble_SuitcaseReal  (515.1, 56.59, 1228.52)  1926.6 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (1)  (-255.37, -61.05, 1015.98)  1940.3 m
+   Greebles/Greeble_SuitcaseReal  (309.31, 53.84, 1225.58)  1949.0 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (4)  (-266.87, -70.57, 1035.67)  1963.8 m
+   Greebles/Greeble_DeadSharks  (327.8, 50.44, 1275.56)  1995.3 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves  (137.25, 1.88, 1296.67)  2056.8 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (2)  (139.92, 4.07, 1298.61)  2057.9 m
+   Greebles/Greeble_SuitcaseReal 8 (1)  (851.87, 43.57, 1474.08)  2177.1 m
+   Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves  (-654.66, 107.25, 1073.24)  2195.9 m
+   PickUps/Greeble_SuitcaseClothing (5)  (763.49, 100.6, 1507.69)  2203.6 m
+   PickUps/Greeble_SuitcaseClothing  (-850.06, 123, 959.64)  2232.1 m
+   PickUps/Greeble_SuitcaseClothing (1)  (-845.17, 123, 968.37)  2235.3 m
+   PickUps/Greeble_SuitcaseClothing (8)  (-709.78, 134.35, 1176.39)  2312.0 m
+   Greebles/ExtraGreebles/Greeble_FlareCase (1)  (-672.96, 135.5, 1202.9)  2312.2 m
+   Greebles/Greeble_SuitcaseReal  (-741.85, 144.2, 1175.64)  2330.6 m
+   Greebles/ExtraGreebles/Greeble_FlareCase (2)  (-716.31, 135.5, 1202.9)  2337.3 m
+   Greebles/Greeble_SuitcaseReal  (-741.85, 144.2, 1248.87)  2389.7 m
+   Greebles/ExtraGreebles/Greeble_FlareCase (3)  (-887.5, 135.5, 1329.3)  2540.7 m
+   PickUps/Greeble_SuitcaseClothing (4)  (-895.63, 133.15, 1331.65)  2547.5 m
+   PickUps/Greeble_SuitcaseClothing_oldtimey  (-1308.89, -181.01, 1218.29)  2750.7 m
+('#805936', 'Greebles/Greeble_SuitcaseReal  (728.11, 80.08, 607.38)  1302.8 m', (728.11, 80.08, 607.38)) ('#803524', 'Greebles/Greeble_FlareCase  (746.86, 82.67, 622.22)  1318.8 m', (746.86, 82.67, 622.22)) {'case': ['False', 'True'], 'flare': ['False', 'True']}
+fields #805936 GreebleZone -> #805936 'Greeble_SuitcaseReal' (GreebleZone)  (GreebleZone) |   MinInstances = 8 |   MaxInstances = 8 |   InstanceCountModifier = HardSurvivalSuitcases |   Shape = Sphere |   Direction = Floor |   Radius = 25.2 |   Size = (33, 30, 30) |   ToggleDistance = 80 |   RandomSeed = 49242 |   RandomSelection = Normal |   AllowRegrowth = False |   MpSync = True |   GreebleDefinitions = GreebleDefinition[6] |   OnSpawned = null |   InstanceCount = 0 |   InstanceData = null |   currentlyVisible = False |   nextVisible = False |   instances = null |   wsToken = 159 |   scheduledSpawnIndex = 0 |   position = (728.11, 80.08, 607.38) |   MaxInstancesModified = 8  (property) |   MinInstancesModified = 8  (property) |   Data = {GZData}  (property) |   CurrentlyVisible = False  (property) |   Instances = null  (property) |   ShouldDoMainThreadRefresh = False  (property)
+tp 733.11 81.58 607.38 270 -> at (733.11, 81.58, 607.38)
+wait 4 -> 
+(733.11, 77.92, 607.38) {'case': ['True', 'True'], 'flare': ['True', 'True']}
+SuitCase []
+PickUp [('#-133030', (728.59, 75.56, 603.21))]
+type SuitCase 12 -> 0 object(s), nearest first
+type Transform 6 max=40 -> #-22592  player/ControllerObjects/SpecialItems/ActiveBonusMassSaver  (733.11, 77.92, 607.38)  0.0 m | #-22600  player/ControllerObjects/SpecialItems/CamcorderController  (733.11, 77.92, 607.38)  0.0 m | #-22608  player/ControllerObjects/SpecialItems/Achievements  (733.11, 77.92, 607.38)  0.0 m | #-22584  player/ControllerObjects/SpecialItems/TickOff  (733.11, 77.92, 607.38)  0.0 m | #-22560  player/ControllerObjects/SpecialItems/MetalTinTrayStorage  (733.11, 77.92, 607.38)  0.0 m | #-22568  player/ControllerObjects/SpecialItems/Bestiary  (733.11, 77.92, 607.38)  0.0 m | #-22576  player/ControllerObjects/SpecialItems/HeldItemData  (733.11, 77.92, 607.38)  0.0 m | #-39410  player/ControllerObjects/AreaInfo  (733.11, 77.92, 607.38)  0.0 m | #-39418  player/ControllerObjects/AreaInfo/SnowCaveListener  (733.11, 77.92, 607.38)  0.0 m | #-39424  player/ControllerObjects/snowDust  (733.11, 77.92, 607.38)  0.0 m | #-39394  player/ControllerObjects/GreeblesRoot/Standard  (733.11, 77.92, 607.38)  0.0 m | #-22616  player/ControllerObjects/SpecialItems/Clothing  (733.11, 77.92, 607.38)  0.0 m | #-22624  player/ControllerObjects/SpecialActions  (733.11, 77.92, 607.38)  0.0 m | #-39380  player/ControllerObjects/GreeblesRoot  (733.11, 77.92, 607.38)  0.0 m | #-22552  player/ControllerObjects/SpecialItems/TodoList  (733.11, 77.92, 607.38)  0.0 m | #-61372  player/WaterColliders  (733.11, 77.92, 607.38)  0.0 m | #-22460  player/ControllerObjects/SavedData  (733.11, 77.92, 607.38)  0.0 m | #-22
+tp 751.86 84.17 622.22 270 -> at (751.86, 84.17, 622.22)
+wait 4 -> 
+(751.79, 78.5, 622.25) {'case': ['True', 'True'], 'flare': ['True', 'True']}
+type PickUp 12 -> #424108  PickUps/Cash (3)/Trigger  (750.77, 76.3, 625.14)  3.8 m | #387892  PickUps/Cash (4)/Trigger  (750.47, 76.3, 625.37)  4.0 m | #378254  PickUps/Cash (5)/Trigger  (751.18, 76.3, 625.93)  4.3 m | #-133992  Pooling/Pool_Greebles/Stick_High(Clone)010/Trigger  (754.88, 76.52, 618.67)  5.1 m | #-116090  Pooling/Pool_Greebles/YellowCrateArrow(Clone)001/Interior/ModernArrows/Trigger  (747.55, 76.36, 618.46)  6.1 m | #-116162  Pooling/Pool_Greebles/YellowCrateArrow(Clone)001/Interior/ModernArrows (1)/Trigger  (747.5, 76.39, 618.48)  6.1 m | #-133030  Pooling/Pool_Greebles/Stick_High(Clone)004/Trigger  (750.12, 76.25, 615.78)  7.0 m | #-132902  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (759.47, 76.83, 622.63)  7.9 m | #-132966  Pooling/Pool_Greebles/Stick_High(Clone)003/Trigger  (756.12, 76.78, 615.22)  8.4 m | #-133902  Pooling/Pool_PickUps/Rock_High(Clone)001/Trigger  (755.97, 76.98, 614.93)  8.6 m | #-133952  Pooling/Pool_Greebles/Stick_High(Clone)009/Trigger  (747.24, 75.77, 630.15)  9.5 m | #-121740  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)/Trigger  (746.09, 76.42, 614.28)  10.0 m | #-121668  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows/Trigger  (746.05, 76.39, 614.3)  10.0 m | #-133480  Pooling/Pool_Greebles/Stick_High(Clone)005/Trigger  (741.59, 75.66, 623.56)  10.7 m | #-133578  Pooling/Pool_Greebles/Stick_High(Clone)007/Trigger  (748.43, 76.27, 612.04)  11.0 m | #-118762  Pooling/Pool_Greebles/YellowC
+
+=== piece 2
+case ['True', 'True']
+  count 8
+   ["#-116220 'SuitCaseSpawnBlue(Clone)001'", '(730.82, 75.53, 591.08)', 'False']
+   ["#-116554 'SuitCaseSpawnSpotty(Clone)001'", '(729.26, 75.48, 595.04)', 'False']
+   ["#-118820 'SuitCaseSpawnSpotty(Clone)002'", '(719.5, 75.46, 618.98)', 'False']
+   ["#-119074 'SuitCaseSpawnBlue(Clone)002'", '(746.39, 75.93, 594.99)', 'False']
+   ["#-120370 'SuitCaseSpawnYellow(Clone)001'", '(744.45, 75.8, 614.39)', 'False']
+   ["#-121398 'SuitCaseSpawnBlue(Clone)003'", '(718.71, 75.46, 603.87)', 'False']
+   ["#-123200 'SuitCaseSpawnBlue(Clone)004'", '(729.75, 75.45, 618.64)', 'False']
+   ["#-124166 'SuitCaseSpawnSpotty(Clone)003'", '(739.5, 75.59, 598.17)', 'False']
+flare ['True', 'True']
+  count 8
+   ["#-115960 'YellowCrateArrow(Clone)001'", '(747.55, 75.88, 618.53)', 'False']
+   ["#-116694 'YellowCrate(Clone)001'", '(755.4, 75.67, 643.72)', 'False']
+   ["#-118560 'YellowCrateArrow(Clone)002'", '(741.45, 75.6, 617.83)', 'False']
+   ["#-119214 'YellowCrate(Clone)002'", '(754.82, 76.8, 626.82)', 'False']
+   ["#-120110 'YellowCrateArrow(Clone)003'", '(729.16, 75.66, 635.22)', 'False']
+   ["#-121538 'YellowCrateArrow(Clone)004'", '(746.1, 75.91, 614.2)', 'False']
+   ["#-122940 'YellowCrateArrow(Clone)005'", '(758.79, 77.59, 622.71)', 'False']
+   ["#-124306 'YellowCrateArrow(Clone)006'", '(732.03, 75.46, 619.27)', 'False']
+get #805936 GreebleZone.Data -> GreebleZone.Data = {GZData}  (GZData)
+fields static:TheForest.Utils.Scene GreebleZonesManager -> #371052 'MassDestructionSaveManager' (GreebleZonesManager)  (GreebleZonesManager) |   _zoneCount = 1688 |   _greebleZonesData = GZData[1688] |   _proxy = #804128 'Greebles' (GreebleZonesSceneProxy) |   _nonProxiedZones = GreebleZone[3] |   _savedVersion = 4 |   _loader = null |   _forcedUnload = False
+find Suitcase -> #-119246  Pooling/Pool_Greebles/YellowCrate(Clone)002/SuitCaseSpawnPos  (755.05, 76.96, 626.93)  5.9 m | #-115992  Pooling/Pool_Greebles/YellowCrateArrow(Clone)001/SuitCaseSpawnPos  (747.55, 76.1, 618.73)  6.0 m | #-122972  Pooling/Pool_Greebles/YellowCrateArrow(Clone)005/SuitCaseSpawnPos  (758.62, 77.35, 622.7)  6.9 m | #-121570  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/SuitCaseSpawnPos  (746.06, 76.14, 614.02)  10.3 m | #-120404  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/SuitCaseSpawnPos  (744.55, 76.39, 614.37)  10.9 m | #-120370  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001  (744.45, 75.8, 614.39)  11.1 m | #-118592  Pooling/Pool_Greebles/YellowCrateArrow(Clone)002/SuitCaseSpawnPos  (741.56, 75.84, 617.68)  11.5 m | #-124338  Pooling/Pool_Greebles/YellowCrateArrow(Clone)006/SuitCaseSpawnPos  (731.84, 75.69, 619.24)  20.4 m | #-116726  Pooling/Pool_Greebles/YellowCrate(Clone)001/SuitCaseSpawnPos  (755.28, 75.9, 643.56)  21.8 m | #-123234  Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)004/SuitCaseSpawnPos  (729.78, 76.09, 618.82)  22.4 m | #-123200  Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)004  (729.75, 75.45, 618.64)  22.5 m | #-120142  Pooling/Pool_Greebles/YellowCrateArrow(Clone)003/SuitCaseSpawnPos  (729.3, 75.85, 635.4)  26.2 m | #-124184  Pooling/Pool_Greebles/SuitCaseSpawnSpotty(Clone)003/SuitCaseSpawnPos  (739.31, 76.21, 598.24)  27.2 m | #-124166  Pooling/Pool_Greebles/SuitCaseSpawnSpotty(Clone)003  (739.5, 75.59, 598.17)  27.2 m | #-1
+find SuitCase -> #-119246  Pooling/Pool_Greebles/YellowCrate(Clone)002/SuitCaseSpawnPos  (755.05, 76.96, 626.93)  5.9 m | #-115992  Pooling/Pool_Greebles/YellowCrateArrow(Clone)001/SuitCaseSpawnPos  (747.55, 76.1, 618.73)  6.0 m | #-122972  Pooling/Pool_Greebles/YellowCrateArrow(Clone)005/SuitCaseSpawnPos  (758.62, 77.35, 622.7)  6.9 m | #-121570  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/SuitCaseSpawnPos  (746.06, 76.14, 614.02)  10.3 m | #-120404  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/SuitCaseSpawnPos  (744.55, 76.39, 614.37)  10.9 m | #-120370  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001  (744.45, 75.8, 614.39)  11.1 m | #-118592  Pooling/Pool_Greebles/YellowCrateArrow(Clone)002/SuitCaseSpawnPos  (741.56, 75.84, 617.68)  11.5 m | #-124338  Pooling/Pool_Greebles/YellowCrateArrow(Clone)006/SuitCaseSpawnPos  (731.84, 75.69, 619.24)  20.4 m | #-116726  Pooling/Pool_Greebles/YellowCrate(Clone)001/SuitCaseSpawnPos  (755.28, 75.9, 643.56)  21.8 m | #-123234  Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)004/SuitCaseSpawnPos  (729.78, 76.09, 618.82)  22.4 m | #-123200  Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)004  (729.75, 75.45, 618.64)  22.5 m | #-120142  Pooling/Pool_Greebles/YellowCrateArrow(Clone)003/SuitCaseSpawnPos  (729.3, 75.85, 635.4)  26.2 m | #-124184  Pooling/Pool_Greebles/SuitCaseSpawnSpotty(Clone)003/SuitCaseSpawnPos  (739.31, 76.21, 598.24)  27.2 m | #-124166  Pooling/Pool_Greebles/SuitCaseSpawnSpotty(Clone)003  (739.5, 75.59, 598.17)  27.2 m | #-1
+find FlareCase -> #803524  Greebles/Greeble_FlareCase  (746.86, 82.67, 622.22)  6.5 m | #806388  Greebles/Greeble_FlareCase (1)  (-482.43, 95.77, 25.92)  1370.8 m | #806594  Greebles/ExtraGreebles/Greeble_FlareCase (1)  (-672.96, 135.5, 1202.9)  1539.6 m | #804606  Greebles/ExtraGreebles/Greeble_FlareCase (2)  (-716.31, 135.5, 1202.9)  1579.8 m | #806008  Greebles/ExtraGreebles/Greeble_FlareCase (3)  (-887.5, 135.5, 1329.3)  1786.2 m | #814586  WorldStorySpots/Greeble_FlareCase  (-21.57, 250, -1671.66)  2426.8 m | #805190  Greebles/ExtraGreebles/Greeble_FlareCase  (-386.08, 255.36, -1550.99)  2459.5 m | 7 object(s), nearest first
+find Crate -> #-119214  Pooling/Pool_Greebles/YellowCrate(Clone)002  (754.82, 76.8, 626.82)  5.7 m | #-119398  Pooling/Pool_Greebles/YellowCrate(Clone)002/Yellow_Crate  (754.91, 77.02, 627.05)  5.9 m | #-116174  Pooling/Pool_Greebles/YellowCrateArrow(Clone)001/Yellow_Crate  (747.72, 76.13, 618.65)  5.9 m | #-115960  Pooling/Pool_Greebles/YellowCrateArrow(Clone)001  (747.55, 75.88, 618.53)  6.2 m | #-123154  Pooling/Pool_Greebles/YellowCrateArrow(Clone)005/Yellow_Crate  (758.7, 77.34, 622.52)  7.0 m | #-122940  Pooling/Pool_Greebles/YellowCrateArrow(Clone)005  (758.79, 77.59, 622.71)  7.1 m | #-121538  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004  (746.1, 75.91, 614.2)  10.2 m | #-121752  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Yellow_Crate  (745.89, 76.14, 614.12)  10.3 m | #-118560  Pooling/Pool_Greebles/YellowCrateArrow(Clone)002  (741.45, 75.6, 617.83)  11.6 m | #-118774  Pooling/Pool_Greebles/YellowCrateArrow(Clone)002/Yellow_Crate  (741.38, 75.85, 617.62)  11.7 m | #-124306  Pooling/Pool_Greebles/YellowCrateArrow(Clone)006  (732.03, 75.46, 619.27)  20.2 m | #-124520  Pooling/Pool_Greebles/YellowCrateArrow(Clone)006/Yellow_Crate  (731.88, 75.7, 619.43)  20.3 m | #-116878  Pooling/Pool_Greebles/YellowCrate(Clone)001/Yellow_Crate  (755.17, 75.91, 643.73)  21.9 m | #-116694  Pooling/Pool_Greebles/YellowCrate(Clone)001  (755.4, 75.67, 643.72)  22.0 m | #-120324  Pooling/Pool_Greebles/YellowCrateArrow(Clone)003/Yellow_Crate  (729.4, 75.89, 635.23)  26.0 m | #-120110  Pooling/Po
+get static:TheForest.Utils.Scene GreebleZonesManager._greebleZonesData.Length -> GreebleZonesManager._greebleZonesData.Length = 1688  (Int32)
+
+=== piece 3
+tp 749.4 77.2 614.6 270 -> at (749.4, 77.2, 614.6)
+wait 2 -> 
+(749.38, 78.59, 614.61)
+SuitCase comps [('#-122976', (758.94, 77.01, 622.86)), ('#-119250', (755.22, 76.63, 627.26))]
+#-121604  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior  (746.31, 76.41, 614.2)  3.8 m
+#-121680  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)  (746.09, 76.42, 614.28)  3.9 m
+#-121740  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)/Trigger  (746.09, 76.42, 614.28)  3.9 m
+#-121730  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)/BillBoardSheen  (746.09, 76.42, 614.28)  3.9 m
+#-121688  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)/RecurveBow_Arrow (1)  (746.07, 76.42, 614.28)  4.0 m
+#-121696  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)/RecurveBow_Arrow (2)  (746.04, 76.42, 614.28)  4.0 m
+#-121780  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/GrassDisplacementLod  (746.05, 76.4, 614.24)  4.0 m
+#-121668  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows/Trigger  (746.05, 76.39, 614.3)  4.0 m
+#-121658  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows/BillBoardSheen  (746.05, 76.39, 614.3)  4.0 m
+#-121608  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows  (746.05, 76.39, 614.3)  4.0 m
+#-121616  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows/RecurveBow_Arrow (1)  (746.04, 76.39, 614.28)  4.0 m
+#-121704  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)/RecurveBow_Arrow (3)  (746.02, 76.41, 614.28)  4.0 m
+#-121786  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/GrassDisplacementLod/Renderer   (746.06, 76.36, 614.24)  4.0 m
+#-121624  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows/RecurveBow_Arrow (2)  (746.03, 76.39, 614.26)  4.0 m
+#-121632  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows/RecurveBow_Arrow (3)  (746.03, 76.39, 614.24)  4.0 m
+#-121640  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows/RecurveBow_Arrow (4)  (746.02, 76.39, 614.21)  4.0 m
+#-121712  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Interior/ModernArrows (1)/RecurveBow_Arrow (4)  (745.99, 76.41, 614.28)  4.0 m
+#-121570  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/SuitCaseSpawnPos  (746.06, 76.14, 614.02)  4.2 m
+#-121562  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/LidAnim/Low_Top_Box_Low  (745.69, 76.65, 614.01)  4.2 m
+#-121538  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004  (746.1, 75.91, 614.2)  4.2 m
+#-121764  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Yellow_Crate/Low_Bottom_Box_Low  (745.89, 76.14, 614.12)  4.3 m
+#-121772  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Yellow_Crate/Low_Lock_Low  (745.89, 76.14, 614.12)  4.3 m
+#-121756  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Yellow_Crate/Hinges_Low_Low  (745.89, 76.14, 614.12)  4.3 m
+#-121752  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/Yellow_Crate  (745.89, 76.14, 614.12)  4.3 m
+#-121556  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004/LidAnim  (745.66, 76.32, 613.97)  4.4 m
+#-120388  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/LidAnim  (744.82, 76.25, 614.67)  5.1 m
+#-120404  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/SuitCaseSpawnPos  (744.55, 76.39, 614.37)  5.3 m
+#-120492  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/GrassDisplacementLod  (744.44, 76.25, 614.38)  5.5 m
+#-120498  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/GrassDisplacementLod/Renderer   (744.44, 76.21, 614.38)  5.5 m
+#-120394  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/LidAnim/Lid  (744.21, 76.74, 615.3)  5.5 m
+#-120370  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001  (744.45, 75.8, 614.39)  5.7 m
+#-120482  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/Base  (743.92, 75.94, 614.99)  6.1 m
+inspect #-120370 -> #-120370  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001 |   active True, layer 28 PickUp, tag Float, scene 'ForestMain_v08' |   position (744.45, 75.8, 614.39), local (-284.59, -67.42, -1016.43), rotation (358.09, 48.34, 273.21), scale (0.35, 0.35, 0.35) |   parent #318328 Pool_Greebles |   distance to the player 5.7 m |   components (8): |     UnityEngine.Transform |     UnityEngine.BoxCollider |     UnityEngine.Rigidbody |     CustomActiveValueGreebleSuitcase |     CoopSuitcase  [disabled] |     BoltEntity |     PhysicsSfx |     flyingObjectFixer |   children (6): |     #-120388 LidAnim  {Animation}  +1 children |     #-120404 SuitCaseSpawnPos |     #-120408 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children |     #-120438 Interior [inactive]  +1 children |     #-120482 Base  {MeshFilter, MeshRenderer, TimedStippling_Pool} |     #-120492 GrassDisplacementLod  {LOD_SimpleToggleGO}  +1 children
+inspect #-121538 -> #-121538  Pooling/Pool_Greebles/YellowCrateArrow(Clone)004 |   active True, layer 28 PickUp, tag Float, scene 'ForestMain_v08' |   position (746.1, 75.91, 614.2), local (-282.94, -67.31, -1016.62), rotation (2.1, 232.06, 266.37), scale (0.35, 0.35, 0.35) |   parent #318328 Pool_Greebles |   distance to the player 4.2 m |   components (8): |     UnityEngine.Transform |     UnityEngine.BoxCollider |     UnityEngine.Rigidbody |     CustomActiveValueGreebleCrate |     CoopSuitcase  [disabled] |     BoltEntity |     PhysicsSfx |     flyingObjectFixer |   children (6): |     #-121556 LidAnim  {Animation}  +1 children |     #-121570 SuitCaseSpawnPos |     #-121574 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children |     #-121604 Interior  +2 children |     #-121752 Yellow_Crate  +3 children |     #-121780 GrassDisplacementLod  {LOD_SimpleToggleGO}  +1 children
+
+=== piece 4
+closed ones [('#-122976', (758.94, 77.01, 622.86)), ('#-119250', (755.22, 76.63, 627.26)), ('#-116730', (755.58, 76.27, 643.71))]
+inspect #-122976 -> #-122976  Pooling/Pool_Greebles/YellowCrateArrow(Clone)005/trigger |   active True, layer 28 PickUp, tag suitCase, scene 'ForestMain_v08' |   position (758.94, 77.01, 622.86), local (-1.68, -0.16, -0.53), rotation (2.9, 225.08, 84.17), scale (3.16, 1.36, 3.16) |   parent #-122940 YellowCrateArrow(Clone)005 |   distance to the player 12.7 m |   components (4): |     UnityEngine.Transform |     UnityEngine.MeshFilter |     UnityEngine.SphereCollider  trigger |     SuitCase |   children (2): |     #-122986 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter} |     #-122996 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}
+inspect #-119250 -> #-119250  Pooling/Pool_Greebles/YellowCrate(Clone)002/trigger |   active True, layer 28 PickUp, tag suitCase, scene 'ForestMain_v08' |   position (755.22, 76.63, 627.26), local (-1.68, -0.16, -0.53), rotation (274.68, 292.81, 192.01), scale (3.16, 1.36, 3.16) |   parent #-119214 YellowCrate(Clone)002 |   distance to the player 14.1 m |   components (4): |     UnityEngine.Transform |     UnityEngine.MeshFilter |     UnityEngine.SphereCollider  trigger |     SuitCase |   children (2): |     #-119260 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter} |     #-119270 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}
+inspect #-116730 -> #-116730  Pooling/Pool_Greebles/YellowCrate(Clone)001/trigger |   active True, layer 28 PickUp, tag suitCase, scene 'ForestMain_v08' |   position (755.58, 76.27, 643.71), local (-1.68, -0.16, -0.53), rotation (1.39, 257.74, 268.43), scale (3.16, 1.36, 3.16) |   parent #-116694 YellowCrate(Clone)001 |   distance to the player 29.8 m |   components (4): |     UnityEngine.Transform |     UnityEngine.MeshFilter |     UnityEngine.SphereCollider  trigger |     SuitCase |   children (2): |     #-116740 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter} |     #-116750 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}
+case ["#-116220 'SuitCaseSpawnBlue(Clone)001'", '(730.82, 75.53, 591.08)'] ['#-116238 LidAnim  {Animation}  +1 children', '#-116258 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-116288 Interior [inactive]  +1 children']
+case ["#-116554 'SuitCaseSpawnSpotty(Clone)001'", '(729.26, 75.48, 595.04)'] ['#-116576 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase, Rigidbody}  +2 childre', '#-116608 Interior [inactive]  +1 children', '#-116660 LidAnim  {Animation}  +1 children']
+case ["#-118820 'SuitCaseSpawnSpotty(Clone)002'", '(719.5, 75.46, 618.98)'] ['#-118842 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase, Rigidbody}  +2 childre', '#-118874 Interior [inactive]  +1 children', '#-118926 LidAnim  {Animation}  +1 children']
+case ["#-119074 'SuitCaseSpawnBlue(Clone)002'", '(746.39, 75.93, 594.99)'] ['#-119092 LidAnim  {Animation}  +1 children', '#-119112 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-119142 Interior [inactive]  +1 children']
+case ["#-120370 'SuitCaseSpawnYellow(Clone)001'", '(744.45, 75.8, 614.39)'] ['#-120388 LidAnim  {Animation}  +1 children', '#-120408 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-120438 Interior [inactive]  +1 children']
+case ["#-121398 'SuitCaseSpawnBlue(Clone)003'", '(718.71, 75.46, 603.87)'] ['#-121416 LidAnim  {Animation}  +1 children', '#-121436 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-121466 Interior [inactive]  +1 children']
+case ["#-123200 'SuitCaseSpawnBlue(Clone)004'", '(729.75, 75.45, 618.64)'] ['#-123218 LidAnim  {Animation}  +1 children', '#-123238 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-123268 Interior [inactive]  +1 children']
+case ["#-124166 'SuitCaseSpawnSpotty(Clone)003'", '(739.5, 75.59, 598.17)'] ['#-124188 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase, Rigidbody}  +2 childre', '#-124220 Interior [inactive]  +1 children', '#-124272 LidAnim  {Animation}  +1 children']
+get #805936 GreebleZone.InstanceData[0] -> GreebleZone.InstanceData[0] = {GreebleInstanceData}  (GreebleInstanceData)
+fields #805936 GreebleZone.InstanceData[4] -> {GreebleInstanceData}  (GreebleZone+GreebleInstanceData) |   Spawned = True |   Destroyed = False |   CreationTime = 0
+flare ["#-115960 'YellowCrateArrow(Clone)001'", '(747.55, 75.88, 618.53)'] ['#-115978 LidAnim  {Animation}  +1 children', '#-115996 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-116026 Interior  +2 children']
+flare ["#-116694 'YellowCrate(Clone)001'", '(755.4, 75.67, 643.72)'] ['#-116712 LidAnim  {Animation}  +1 children', '#-116730 trigger  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-116760 Interior [inactive]  +3 children']
+flare ["#-118560 'YellowCrateArrow(Clone)002'", '(741.45, 75.6, 617.83)'] ['#-118578 LidAnim  {Animation}  +1 children', '#-118596 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-118626 Interior  +2 children']
+flare ["#-119214 'YellowCrate(Clone)002'", '(754.82, 76.8, 626.82)'] ['#-119232 LidAnim  {Animation}  +1 children', '#-119250 trigger  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-119280 Interior [inactive]  +3 children']
+flare ["#-120110 'YellowCrateArrow(Clone)003'", '(729.16, 75.66, 635.22)'] ['#-120128 LidAnim  {Animation}  +1 children', '#-120146 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-120176 Interior  +2 children']
+flare ["#-121538 'YellowCrateArrow(Clone)004'", '(746.1, 75.91, 614.2)'] ['#-121556 LidAnim  {Animation}  +1 children', '#-121574 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-121604 Interior  +2 children']
+flare ["#-122940 'YellowCrateArrow(Clone)005'", '(758.79, 77.59, 622.71)'] ['#-122958 LidAnim  {Animation}  +1 children', '#-122976 trigger  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-123006 Interior [inactive]  +2 children']
+flare ["#-124306 'YellowCrateArrow(Clone)006'", '(732.03, 75.46, 619.27)'] ['#-124324 LidAnim  {Animation}  +1 children', '#-124342 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children', '#-124372 Interior  +2 children']
+get #803524 GreebleZone.InstanceData[0] -> GreebleZone.InstanceData[0] = {GreebleInstanceData}  (GreebleInstanceData)
+fields #803524 GreebleZone.InstanceData[4] -> {GreebleInstanceData}  (GreebleZone+GreebleInstanceData) |   Spawned = True |   Destroyed = False |   CreationTime = 0
+fields #-122976 SuitCase -> #-122976 'trigger' (SuitCase)  (SuitCase) |   Lid = #-122958 'LidAnim' |   InsidePos = #-122972 'SuitCaseSpawnPos' (Transform) |   WorldItem = GameObject[0] |   Interior = #-123006 'Interior' |   OpenEvent = "event:/player/actions/suitcase_open" |   health = 1 |   preloadComplete = True
+
+=== piece 5
+A (642.74, 85.64, 153.12) ['0 object(s), nearest first']
+   zone ['#806070  Greebles/Greeble_SuitcaseReal  (642.67, 88.94, 153.1)  3.3 m']
+B (1048.39, 51.05, 521.61) ['#-165728  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)002/trigger  (1048.9, 49.11, 519.05)  3.3 m', '#-166420  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)003/trigger  (1052.84, 49.21, 521.88)  4.8 m', '#-116576  Pooling/Pool_Greebles/SuitCaseSpawnSpotty(Clone)001/trigger  (1041.73, 49.2, 522.62)  7.0 m', '#-120408  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)001/trigger  (1057.44, 49.28, 514.96)  11.4 m', '#-116258  Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)001/trigger  (1037.09, 48.75, 510.79)  15.8 m', '#-165098  Pooling/Pool_Greebles/SuitCaseSpawnDark(Clone)004/trigger  (1038.22, 48.81, 507.68)  17.4 m', '#-166964  Pooling/Pool_Greebles/SuitCaseSpawnDark(Clone)005/trigger  (1045.67, 48.99, 504.12)  17.8 m', '7 object(s), nearest first']
+   zone []
+C (955.47, 66.1, -607.46) ['#-119112  Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)002/trigger  (951.87, 67.54, -596.21)  11.9 m', '#-136030  Pooling/Pool_Greebles/SuitCaseSpawnPink(Clone)001/trigger  (964.58, 62.58, -599.6)  12.5 m', '#-134638  Pooling/Pool_Greebles/SuitCaseSpawnDark(Clone)001/trigger  (963.75, 63.27, -597.64)  13.1 m', '#-144648  Pooling/Pool_Greebles/SuitCaseSpawnDark(Clone)002/trigger  (942.35, 66.34, -602.36)  14.1 m', '#-170888  Pooling/Pool_Greebles/SuitCaseSpawnPink(Clone)002/trigger  (971.49, 63.17, -618.39)  19.6 m', '#-124188  Pooling/Pool_Greebles/SuitCaseSpawnSpotty(Clone)003/trigger  (960.51, 68.42, -628.04)  21.3 m', '#-135090  Pooling/Pool_Greebles/SuitCaseSpawnSpotty(Clone)004/trigger  (975.76, 61.92, -600.59)  21.8 m', '#-169394  Pooling/Pool_Greebles/SuitCaseSpawnRed(Clone)001/trigger  (974.63, 62.34, -593.71)  23.9 m', '8 object(s), nearest first']
+   zone []
+D (905.14, 129.24, -862.73) ['#-174218  Pooling/Pool_Greebles/SuitCaseSpawnPink(Clone)003/trigger  (909.15, 125.66, -864.64)  5.7 m', '#-173182  Pooling/Pool_Greebles/ClothingSuitCase(Clone)001/trigger  (933.31, 127.62, -880.98)  33.6 m', '2 object(s), nearest first']
+   zone []
+
+=== piece 6
+capture e2e-tan-s0 -> 
+[('#-166420', (1052.84, 49.21, 521.88)), ('#-165728', (1048.9, 49.11, 519.05)), ('#-120408', (1057.44, 49.28, 514.96))]
+inspect #-166382 -> #-166382  Pooling/Pool_Greebles/SuitCaseSpawnYellow(Clone)003 |   active True, layer 28 PickUp, tag Float, scene 'ForestMain_v08' |   position (1052.95, 48.63, 522.05), local (23.91, -94.59, -1108.77), rotation (359.21, 18.56, 269.77), scale (0.35, 0.35, 0.35) |   parent #318328 Pool_Greebles |   distance to the player 2.9 m |   components (8): |     UnityEngine.Transform |     UnityEngine.BoxCollider |     UnityEngine.Rigidbody |     CustomActiveValueGreebleSuitcase |     CoopSuitcase  [disabled] |     BoltEntity |     PhysicsSfx |     flyingObjectFixer |   children (6): |     #-166400 LidAnim  {Animation}  +1 children |     #-166416 SuitCaseSpawnPos |     #-166420 trigger  {MeshFilter, SphereCollider, SuitCase}  +2 children |     #-166450 Interior [inactive]  +1 children |     #-166494 Base  {MeshFilter, MeshRenderer, TimedStippling_Pool} |     #-166504 GrassDisplacementLod  {LOD_SimpleToggleGO}  +1 children
+at (1054.44, 51.07, 521.88)
+call #-166420 SuitCase.Open_Perform -> Open_Perform(): done
+wait 2 -> 
+({'LidAnim': True, 'trigger': False, 'Interior': True}, ['#318328'])
+type PickUp 4 max=12 -> 0 object(s), nearest first
+type PickUp 4 max=12 -> 0 object(s), nearest first
+({'LidAnim': True, 'trigger': False, 'Interior': True}, ['#318328'])
+
+=== piece 7
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\recursing-varahamihira-20a338\scripts\play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 62, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\recursing-varahamihira-20a338\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 7", line 51, in far5
+  File "piece 7", line 42, in zz
+KeyError: 'b'
+
+
+=== piece 7
+full load of s0:  (650.0, 95.05, -693.0)
+#1324432 []
+spot is there
+opened #-328604 (1045.92, 49.05, 519.42) ({'LidAnim': True, 'trigger': False, 'Interior': True}, ['#842066'])
+[]
+after one Take []
+after four ['#-346254 ChocolateBar1_Dynamic(Clone) (1049.43, 48.73, 519.79) 2.5 m', '#-346278 ChocolateBar1_Dynamic(Clone)/BillBoardSheen (1049.05, 48.79, 519.79) 2.7 m', '#-346288 ChocolateBar1_Dynamic(Clone)/trigger (1049.08, 48.72, 519.82) 2.7 m']
+at the flare cases (763.46, 79.61, 622.81) {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+{'case-5m': 7.0987, 'shut': 10.7749, 'open': 15.1378, 'one': 18.1994, 'all': 22.9133, 'flare': 29.9064, 'end': 32.9562} live 5 m {'case': 'False', 'flare': 'False', 'b': 'True', 'c': 'False'}
+['[Info   :ForestOverlay] Replay keys: the run recorded 10 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 981 look(s), 501 animation key(s), 15 part(s) of the body, 7 screen change(s); reading them took 6 us a frame, 0.23 ms at the most, over 8892 frames.', '[Info   :ForestOverlay] Replay props: the run recorded 1 thrown thing(s) in 38 key(s) and 0 explosion(s).', '[Info   :ForestOverlay] Replay sounds: the run recorded 9 sound(s) of 6 kinds.', '[Info   :ForestOverlay] Replay prompts: the run recorded 4 key prompt(s) and picture(s) without a key, and 0 hold(s).', '[Info   :ForestOverlay] Replay cards: the run recorded 61 state(s) of 20 piece(s), 76 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 0 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 4 actor(s) in 450 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 2 change(s) and 4 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 134 mesh(es), 145 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 72 loose stone(s) and stick(s).']
+[]
+
+=== piece 8
+full load of s0:  (650.0, 95.05, -693.0)
+watcher (650.0, 95.05, -693.0) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+cfg far views on replay at its start {'case': 'False', 'flare': 'False', 'b': 'True', 'c': 'False'}
+case-5m game time given 1.20 s, last ran at 1.20 s of 1.20 watched
+   zones at 4.5 {'case': 'False', 'flare': 'False', 'b': 'True', 'c': 'False'}
+   zones at 6.5 {'case': 'False', 'flare': 'False', 'b': 'True', 'c': 'False'} {'T': '7.0987', 'behind': 'False', 'scale': '0', 'time': '381.5759', 'silent': 'True', 'paused': 'True'}
+flare game time given 1.21 s, last ran at 1.21 s of 1.21 watched
+   zones at 4.4 {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+   zones at 6.4 {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'} {'T': '29.9064', 'behind': 'False', 'scale': '0', 'time': '383.0756', 'silent': 'True', 'paused': 'True'}
+left {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'} []
+cfg far views off replay at its start {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+case-5m game time given 0.00 s, last ran at 0.00 s of 1.18 watched
+   zones at 4.4 {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+   zones at 6.5 {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'} {'T': '7.0987', 'behind': 'False', 'scale': '0', 'time': '396.1148', 'silent': 'True', 'paused': 'True'}
+flare game time given 0.00 s, last ran at 0.00 s of 1.20 watched
+   zones at 4.5 {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+   zones at 6.5 {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'} {'T': '29.9064', 'behind': 'False', 'scale': '0', 'time': '396.1148', 'silent': 'True', 'paused': 'True'}
+cfg back ['True'] []
+not found lines: []
+
+=== piece 9
+(650.0, 95.05, -693.0) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+flare (8, [['null', 'ERR GreebleZone.instances[0] is null', 'ERR GreebleZone.InstanceData[0]: null'], ['null', 'ERR GreebleZone.instances[1] is null', 'ERR GreebleZone.InstanceData[1]: null'], ['null', 'ERR GreebleZone.instances[2] is null', 'ERR GreebleZone.InstanceData[2]: null'], ['null', 'ERR GreebleZone.instances[3] is null', 'ERR GreebleZone.InstanceData[3]: null'], ['null', 'ERR GreebleZone.instances[4] is null', 'ERR GreebleZone.InstanceData[4]: null'], ['null', 'ERR GreebleZone.instances[5] is null', 'ERR GreebleZone.InstanceData[5]: null'], ['null', 'ERR GreebleZone.instances[6] is null', 'ERR GreebleZone.InstanceData[6]: null'], ['null', 'ERR GreebleZone.instances[7] is null', 'ERR GreebleZone.InstanceData[7]: null']])
+case (8, [['null', 'ERR GreebleZone.instances[0] is null', 'ERR GreebleZone.InstanceData[0]: null'], ['null', 'ERR GreebleZone.instances[1] is null', 'ERR GreebleZone.InstanceData[1]: null'], ['null', 'ERR GreebleZone.instances[2] is null', 'ERR GreebleZone.InstanceData[2]: null'], ['null', 'ERR GreebleZone.instances[3] is null', 'ERR GreebleZone.InstanceData[3]: null'], ['null', 'ERR GreebleZone.instances[4] is null', 'ERR GreebleZone.InstanceData[4]: null'], ['null', 'ERR GreebleZone.instances[5] is null', 'ERR GreebleZone.InstanceData[5]: null'], ['null', 'ERR GreebleZone.instances[6] is null', 'ERR GreebleZone.InstanceData[6]: null'], ['null', 'ERR GreebleZone.instances[7] is null', 'ERR GreebleZone.InstanceData[7]: null']])
+in the replay 8
+   ["#-512910 'YellowCrateArrow(Clone)001'", '(747.55, 75.88, 618.53)', 'False']
+   ["#-513258 'YellowCrate(Clone)001'", '(755.37, 75.87, 643.62)', 'False']
+   ["#-513974 'YellowCrateArrow(Clone)002'", '(741.45, 75.6, 617.83)', 'False']
+   ["#-515006 'YellowCrate(Clone)002'", '(754.83, 76.8, 626.81)', 'False']
+   ["#-515876 'YellowCrateArrow(Clone)003'", '(729.15, 75.66, 635.21)', 'False']
+   ["#-516544 'YellowCrateArrow(Clone)004'", '(746.1, 75.91, 614.2)', 'False']
+   ["#-517890 'YellowCrateArrow(Clone)005'", '(758.63, 77.69, 622.57)', 'False']
+   ["#-518192 'YellowCrateArrow(Clone)006'", '(732.03, 75.46, 619.27)', 'False']
+[763.18, 81.52, 622.77]
+live there 8
+   ["#-512910 'YellowCrateArrow(Clone)001'", '(747.55, 75.88, 618.53)', 'False']
+   ["#-513258 'YellowCrate(Clone)001'", '(755.4, 75.67, 643.72)', 'False']
+   ["#-513974 'YellowCrateArrow(Clone)002'", '(741.45, 75.6, 617.83)', 'False']
+   ["#-515006 'YellowCrate(Clone)002'", '(754.83, 76.8, 626.81)', 'False']
+   ["#-515876 'YellowCrateArrow(Clone)003'", '(729.16, 75.66, 635.22)', 'False']
+   ["#-516544 'YellowCrateArrow(Clone)004'", '(746.1, 75.91, 614.2)', 'False']
+   ["#-517890 'YellowCrateArrow(Clone)005'", '(758.23, 77.27, 621.97)', 'False']
+   ["#-518192 'YellowCrateArrow(Clone)006'", '(732.03, 75.46, 619.27)', 'False']
+
+=== piece 10
+watcher (650.0, 95.05, -693.0) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+before 8
+   ["#-496056 'SuitCaseSpawnDark(Clone)001'", '(1038.07, 48.22, 507.78)', 'False']
+   ["#-499348 'SuitCaseSpawnYellow(Clone)002'", '(1057.5, 48.68, 515.14)', 'False']
+   ["#-500482 'SuitCaseSpawnYellow(Clone)003'", '(1049.01, 48.53, 519.24)', 'False']
+   ["#-515578 'SuitCaseSpawnSpotty(Clone)004'", '(1041.65, 48.6, 522.48)', 'False']
+   ["#-517130 'SuitCaseSpawnYellow(Clone)004'", '(1052.95, 48.63, 522.05)', 'False']
+   ["#-518798 'SuitCaseSpawnBlue(Clone)005'", '(1037.29, 48.16, 510.84)', 'False']
+   ["#-518938 'SuitCaseSpawnSpotty(Clone)005'", '(1070.56, 48.02, 525.39)', 'False']
+   ["#-501754 'SuitCaseSpawnDark(Clone)002'", '(1045.48, 48.4, 504.09)', 'False']
+the one: ["#-500482 'SuitCaseSpawnYellow(Clone)003'", '(1049.01, 48.53, 519.24)', 'False'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play0 T ['12.3103'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play1 T ['15.0486'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play2 T ['17.7807'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play3 T ['20.7167'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play4 T ['23.6481'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play5 T ['26.6076'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+paused {'T': '27.0102', 'behind': 'False', 'scale': '0', 'time': '478.5476', 'silent': 'True', 'paused': 'True'} {'LidAnim': True, 'trigger': True, 'Interior': False}
+[]
+
+=== piece 11
+full load of s0:  (650.0, 95.05, -693.0)
+at 5 m ('#-724536', (1048.9, 49.11, 519.05)) (1053.89, 51.04, 519.05)
+at 2.3 m ('#-724536', (1048.24, 48.85, 519.05)) (1051.2, 50.8, 519.05)
+opened (1048.24, 48.85, 519.05) {'LidAnim': True, 'trigger': False, 'Interior': True} ['(1048.28, 49.45, 519.21)']
+at the flare cases (749.37, 78.57, 614.61) {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+{'c5m': 6.0874, 'cshut': 10.1389, 'copen': 14.5004, 'cone': 17.3624, 'call': 21.4691, 'cflare': 27.9586, 'end': 30.8058}
+['[Info   :ForestOverlay] Replay runner: the run recorded 926 look(s), 395 animation key(s), 20 part(s) of the body, 7 screen change(s); reading them took 6 us a frame, 0.13 ms at the most, over 8347 frames.', '[Info   :ForestOverlay] Replay cards: the run recorded 48 state(s) of 17 piece(s), 57 change(s).', '[Info   :ForestOverlay] Replay world: the run recorded 2 change(s) and 4 moving part(s) of the world.']
+[]
+
+=== piece 12
+full load of s0:  (650.0, 95.05, -693.0)
+before / after he comes ('#-884904', (1052.94, 49.21, 521.91)) ('#-884904', (1049.74, 49.23, 523.33)) (1054.44, 51.07, 521.88)
+opened (1049.74, 49.23, 523.33) {'LidAnim': True, 'trigger': False, 'Interior': True}
+moved since ['(1049.7, 48.64, 523.53)']
+at the flare cases (749.39, 78.58, 614.6) {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+{'dshut': 8.1881, 'dopen': 12.3395, 'done': 15.3992, 'dall': 19.5057, 'dflare': 26.0082, 'end': 28.858}
+['[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 4 moving part(s) of the world.']
+[]
+full load of s0:  (650.0, 95.05, -693.0)
+{'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+
+=== piece 13
+the one ["#-1060016 'SuitCaseSpawnYellow(Clone)003'", '(1052.95, 48.63, 522.05)', 'False'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play0 T ['10.4163'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play1 T ['12.9557'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play2 T ['15.693'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play3 T ['18.227'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play4 T ['20.7625'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+dshut 8.1881 {'LidAnim': True, 'trigger': True, 'Interior': False}
+dopen 12.3395 {'LidAnim': True, 'trigger': True, 'Interior': False}
+done 15.3992 {'LidAnim': True, 'trigger': True, 'Interior': False}
+dall 19.5057 {'LidAnim': True, 'trigger': True, 'Interior': False}
+dflare 26.0082 {'LidAnim': True, 'trigger': True, 'Interior': False}
+['[Info   :ForestOverlay] Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 0 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 36 at (1049.8, 49.2, 523.7)', '[Info   :ForestOverlay] Replay parts: the run moved 4 part(s) of the world, 1 found here now, 0 of its building(s) stand in, 0 rack(s) and garden(s) changed.', "ics 174, drawing 6, waiting 0): enemies and animals 35, the arms' copy 24, moving parts 16, buildings 15, moving parts found 14, key prompts 14, before the click 13, trees and pickups 13, before the camera 9, HUD cards 6, icons over buildings 5, camera and arms placed 3, small parts 5, not timed 15."] []
+
+=== piece 14
+before / after he walks up ('#-1058152', (1052.84, 49.21, 521.88)) ('#-1058152', (1052.84, 49.21, 521.88)) (1059.84, 51.06, 521.89) (1055.75, 51.07, 521.89)
+closer ('#-1058152', (1052.05, 49.21, 521.88)) (1054.86, 51.07, 521.89)
+opened (1052.05, 49.21, 521.88) {'LidAnim': True, 'trigger': False, 'Interior': True}
+at the flare cases (749.39, 78.58, 614.6) {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+{'fshut': 9.5307, 'fopen': 13.6873, 'fone': 16.547, 'fall': 20.6485, 'fflare': 26.9525, 'end': 29.8048}
+['[Info   :ForestOverlay] Replay world: the run recorded 3 change(s) and 4 moving part(s) of the world.']
+[]
+full load of s0:  (650.0, 95.05, -693.0)
+{'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+
+=== piece 16
+before / after he walks up ('#-1236728', (1052.84, 49.21, 521.88)) ('#-1236728', (1052.67, 49.21, 521.91)) (1059.84, 51.06, 521.89) (1055.22, 51.07, 521.89)
+opened (1052.67, 49.21, 521.91) {'LidAnim': True, 'trigger': False, 'Interior': True}
+at the flare cases (749.39, 78.58, 614.6) {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+{'gshut': 8.283, 'gopen': 12.2372, 'gone': 15.0971, 'gall': 19.2195, 'gflare': 25.7115, 'end': 28.5629}
+['[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 4 moving part(s) of the world.']
+[]
+full load of s0:  (650.0, 95.05, -693.0)
+{'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+
+=== piece 17
+the one ["#-1400150 'SuitCaseSpawnYellow(Clone)003'", '(1052.95, 48.63, 522.05)', 'False'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play0 T ['10.5147'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play1 T ['13.2551'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play2 T ['15.996'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play3 T ['18.7302'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play4 T ['21.2901'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+gshut 8.283 {'LidAnim': True, 'trigger': True, 'Interior': False}
+gopen 12.2372 {'LidAnim': True, 'trigger': True, 'Interior': False}
+gone 15.0971 {'LidAnim': True, 'trigger': True, 'Interior': False}
+gall 19.2195 {'LidAnim': True, 'trigger': True, 'Interior': False}
+gflare 25.7115 {'LidAnim': True, 'trigger': True, 'Interior': False}
+['[Info   :ForestOverlay] Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 0 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 280 at (1052.9, 49.2, 522.1)', '[Info   :ForestOverlay] Replay parts: the run moved 4 part(s) of the world, 1 found here now, 0 of its building(s) stand in, 0 rack(s) and garden(s) changed.', "ysics 0, drawing 6, waiting 0): enemies and animals 33, the arms' copy 24, moving parts 16, buildings 15, moving parts found 14, trees and pickups 13, key prompts 13, before the click 13, before the camera 9, HUD cards 7, icons over buildings 4, camera and arms placed 3, small parts 6, not timed 15."] []
+
+=== piece 18
+before ESC {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+10 s after ESC {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'} MpSync ['True', 'True', 'True'] (650.0, 95.05, -693.0) []
+the watcher there (1056.12, 51.07, 521.89) {'case': 'False', 'flare': 'False', 'b': 'True', 'c': 'False'} [["#-1397876 'SuitCaseSpawnDark(Clone)001'", '(1038.07, 48.22, 507.78)'], ["#-1398258 'SuitCaseSpawnYellow(Clone)001'", '(1057.5, 48.68, 515.14)'], ["#-1398916 'SuitCaseSpawnYellow(Clone)002'", '(1049.01, 48.53, 519.24)'], ["#-1399542 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)'], ["#-1400150 'SuitCaseSpawnYellow(Clone)003'", '(1052.95, 48.63, 522.05)'], ["#-1400606 'SuitCaseSpawnBlue(Clone)001'", '(1037.29, 48.16, 510.84)'], ["#-1400976 'SuitCaseSpawnSpotty(Clone)002'", '(1070.56, 48.02, 525.39)'], ["#-1401336 'SuitCaseSpawnDark(Clone)002'", '(1045.48, 48.4, 504.09)']]
+   #-1397876 'SuitCaseSpawnDark(Clone)001' False {'trigger': True, 'Interior': False, 'LidAnim': True}
+   #-1398258 'SuitCaseSpawnYellow(Clone)001' False {'LidAnim': True, 'trigger': True, 'Interior': False}
+   #-1398916 'SuitCaseSpawnYellow(Clone)002' False {'LidAnim': True, 'trigger': True, 'Interior': False}
+   #-1399542 'SuitCaseSpawnSpotty(Clone)001' False {'trigger': True, 'Interior': False, 'LidAnim': True}
+   #-1400150 'SuitCaseSpawnYellow(Clone)003' False {'LidAnim': True, 'trigger': True, 'Interior': False}
+   #-1400606 'SuitCaseSpawnBlue(Clone)001' False {'LidAnim': True, 'trigger': True, 'Interior': False}
+   #-1400976 'SuitCaseSpawnSpotty(Clone)002' False {'trigger': False, 'Interior': False, 'LidAnim': True}
+   #-1401336 'SuitCaseSpawnDark(Clone)002' False {'trigger': True, 'Interior': False, 'LidAnim': True}
+[]
+
