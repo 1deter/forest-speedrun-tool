@@ -1,0 +1,266 @@
+## play-round.py 48 --only 3r --main --by tester-1
+
+round 48, Edit HUD: the elements: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3ra  the first run, past its split, nothing to compare with: which of Live delta, Next split, Last time are drawn | want none | read []
+pass     3rb  a faster run, past its split: the values drawn | want DELTA, LAST, NEXT SPLIT | read ['DELTA', 'LAST', 'NEXT SPLIT']
+pass     3rc  how much larger each number is than its heading | want 2 to 3 times | read [2.4, 2.4, 2.4]
+pass     3rd  Live delta: the number, its colour, the timer's for ahead | want a minus, that colour | read ['-2.1', (64, 217, 89), (64, 217, 89)]
+pass     3re  Next split (the end), Last time: against the run before it, 8.80 s | want both that, 0.1 s more or less | read ['8.80', '00:08.799']
+pass     3rf  a slower run: Live delta, its colour, the timer's for behind | want a plus, that colour | read ['+5.5', (255, 92, 92), (255, 92, 92)]
+pass     3rg  no time in the comparison there: the values drawn | want DELTA, LAST | read ['DELTA', 'LAST']
+pass     3rh  the time there again: is Next split drawn | want yes, by itself | read yes
+pass     3ri  Live delta's text taken away: the headings left | want LAST, NEXT SPLIT | read ['LAST', 'NEXT SPLIT']
+look     3rj  Live delta, Next split and Last time at the bottom centre in a run: ahead (green), behind (red), Next split gone; a small lighter heading over a large number, in one centred row | picture 3rj-own-ahead, 3rj-own-behind, 3rj-own-no-next
+look     3rk  Live delta with no text before it: the number alone | picture 3rk-own-bare
+
+round 48 at v0.24.538: 9 pass, 2 look
+open     T-1401: step t not played, step 1k not played (--alone)
+open     T-0835: step 1 not played
+open     T-0841: step 1 not played, step 1k not played (--alone)
+open     T-0847: step 1 not played, step 1k not played (--alone), this round never shows the block's frame resized beside an x
+open     T-0862: step 1 not played
+open     T-0993: step 1 not played, this round never shows every key cap's edge at 1440p
+open     T-0849: step 2 not played
+open     T-0845: step 2 not played
+open     T-0836: step 2 not played
+open     T-0846: step 3 not played
+open     T-0912: step 3 not played, step 3k not played (--alone), this round never shows Enter adds the item
+open     T-0918: step 3 not played
+open     T-0806: step 3 not played
+open     T-0757: step 3 not played
+open     T-2203: step 1k not played (--alone)
+open     T-0863: step 3k not played (--alone), this round never shows Settings > Game > Item caps > + Item (round 45)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round48-20261231-113726\sheet1.jpg
+all the rest: tests\e2e\reports\round48-20261231-113726\log.txt
+still to play, no other game open: python scripts/play-round.py 48 --alone (1k, 3k)
+exit 1
+
+## play-round.py 53 --main --by tester-1
+
+round 53, menu pages beside their mocks (first five): 5 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     1a   settings keys at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   settings keys at 1920x1080, then its mock: 18 of 63 shared texts in place, 31 only in the mock, 24 only on the page (settings-keys-1920.txt); since the mock: two columns keep a line between them (T-0963); no PERFORMANCE and LOADS (T-0807); the replay keys changed with the replay views (T-1181); shorter labels (T-1402) | picture 1b-settings-keys-1920, 1b-settings-keys-1920-mock
+pass     1c   settings keys at 1920x1080, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1d   settings keys at 1920x1080, scrolled 1: even gaps, straight columns, nothing crowded | picture 1d-settings-keys-1920-2
+pass     1e   settings keys at 1920x1080, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1f   settings keys at 1920x1080, scrolled 2: even gaps, straight columns, nothing crowded | picture 1f-settings-keys-1920-3
+pass     1g   settings keys at 1920x1080, scrolled 3: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1h   settings keys at 1920x1080, scrolled 3: even gaps, straight columns, nothing crowded | picture 1h-settings-keys-1920-4
+pass     1i   settings keys at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1j   settings keys at 1024x768: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture 1j-settings-keys-1024
+pass     1k   settings keys at 1024x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1l   settings keys at 1024x768, scrolled 1: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 1l-settings-keys-1024-2
+pass     1m   settings keys at 1024x768, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1n   settings keys at 1024x768, scrolled 2: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 1n-settings-keys-1024-3
+pass     1o   settings keys at 1024x768, scrolled 3: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1p   settings keys at 1024x768, scrolled 3: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 1p-settings-keys-1024-4
+pass     1q   settings keys at 1024x768, scrolled 4: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1r   settings keys at 1024x768, scrolled 4: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 1r-settings-keys-1024-5
+pass     1s   settings keys at 1024x768, scrolled 5: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1t   settings keys at 1024x768, scrolled 5: even gaps, straight columns, nothing crowded; 3 other small texts, see its .txt | picture 1t-settings-keys-1024-6
+pass     1u   settings keys at 1024x768, scrolled 6: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1v   settings keys at 1024x768, scrolled 6: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture 1v-settings-keys-1024-7
+pass     1w   settings keys at 1024x768, scrolled 7: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1x   settings keys at 1024x768, scrolled 7: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture 1x-settings-keys-1024-8
+pass     1y   settings keys at 1024x768, scrolled 8: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1z   settings keys at 1024x768, scrolled 8: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture 1z-settings-keys-1024-9
+pass     1-27 settings keys at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1-28 settings keys at 1366x768: even gaps, straight columns, nothing crowded; 5 other small texts, see its .txt | picture 1-28-settings-keys-1366
+pass     1-29 settings keys at 1366x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1-30 settings keys at 1366x768, scrolled 1: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture 1-30-settings-keys-1366-2
+pass     1-31 settings keys at 1366x768, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1-32 settings keys at 1366x768, scrolled 2: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture 1-32-settings-keys-1366-3
+pass     1-33 settings keys at 1366x768, scrolled 3: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1-34 settings keys at 1366x768, scrolled 3: even gaps, straight columns, nothing crowded; 5 other small texts, see its .txt | picture 1-34-settings-keys-1366-4
+pass     1-35 KEYS: pages PERFORMANCE and LOADS | want neither | read []
+pass     1-36 KEYS at 1920x1080: the upright line between the columns | want one | read [789]
+pass     2a   settings general at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2b   settings general at 1920x1080, then its mock: 6 of 21 shared texts in place, 8 only in the mock, 29 only on the page (settings-general-1920.txt); since the mock: the mock is the run file's: with the practice file OVERLAY FEATURES and KEY HINTS come too, in two columns (T-0960, T-0964); no Refresh lists row (T-0984); a band SPEEDRUN.COM (T-1010) | picture 2b-settings-general-1920, 2b-settings-general-1920-mock
+pass     2c   settings general at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2d   settings general at 1024x768: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 2d-settings-general-1024
+pass     2e   settings general at 1024x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2f   settings general at 1024x768, scrolled 1: even gaps, straight columns, nothing crowded; 5 other small texts, see its .txt | picture 2f-settings-general-1024-2
+pass     2g   settings general at 1024x768, scrolled 2: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2h   settings general at 1024x768, scrolled 2: even gaps, straight columns, nothing crowded; 4 other small texts, see its .txt | picture 2h-settings-general-1024-3
+pass     2i   GENERAL: a Refresh lists row | want none | read []
+pass     2j   GENERAL at 1920x1080: screens to its end, the upright line | want 1, at least one line | read [1, [789]]
+pass     2k   GENERAL at 1024x768 (one column): an upright line | want none | read []
+pass     3a   settings deaths at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     3b   settings deaths at 1920x1080, then its mock: 17 of 25 shared texts in place, 2 only in the mock, 5 only on the page (settings-deaths-1920.txt) | picture 3b-settings-deaths-1920, 3b-settings-deaths-1920-mock
+pass     3c   settings deaths at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     3d   settings deaths at 1024x768: even gaps, straight columns, nothing crowded | picture 3d-settings-deaths-1024
+pass     4a   settings game at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     4b   settings game at 1920x1080, then its mock: 11 of 28 shared texts in place, 11 only in the mock, 4 only on the page (settings-game-1920.txt); since the mock: ITEM CAPS in the right column (T-0964); item caps are the config's own | picture 4b-settings-game-1920, 4b-settings-game-1920-mock
+pass     4c   settings game at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     4d   settings game at 1024x768: even gaps, straight columns, nothing crowded; 3 other small texts, see its .txt | picture 4d-settings-game-1024
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     5a   views at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5b   views at 1920x1080, then its mock: 6 of 23 shared texts in place, 28 only in the mock, 10 only on the page (views-world-1920.txt); since the mock: the lists are of what stands near the player; the preview is live | picture 5b-views-world-1920, 5b-views-world-1920-mock
+pass     5c   views at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5d   views at 1024x768: even gaps, straight columns, nothing crowded; 3 other small texts, see its .txt | picture 5d-views-world-1024
+
+round 53 at v0.24.538: 32 pass, 27 look
+closes   T-0808 if the pictures of 1b, 1d, 1f, 1h, 1j, 1l, 1n, 1p, 1r, 1t, 1v, 1x, 1z, 1-28, 1-30, 1-32, 1-34 are right
+closes   T-1402 if the pictures of 1b, 1d, 1f, 1h, 1j, 1l, 1n, 1p, 1r, 1t, 1v, 1x, 1z, 1-28, 1-30, 1-32, 1-34 are right
+closes   T-0807 if the pictures of 1b, 1d, 1f, 1h, 1j, 1l, 1n, 1p, 1r, 1t, 1v, 1x, 1z, 1-28, 1-30, 1-32, 1-34 are right
+open     T-0748: this round never shows the page with the run file alone, each control clicked and its setting saved
+closes   T-0960 if the pictures of 2b, 2d, 2f, 2h are right
+closes   T-0963 if the pictures of 2b, 2d, 2f, 2h are right
+closes   T-0964 if the pictures of 2b, 2d, 2f, 2h are right
+open     T-0984: this round never shows the online lists refreshing by themselves
+open     T-0759: this round never shows each answer clicked, a death with each, the run file alone
+open     T-0781: this round never shows PAINT, each control clicked and its setting saved
+open     T-0955: this round never shows PAINT, each control clicked and its setting saved
+open     T-0763: this round never shows RUN LINES and REPLAY, the preview following its rows
+open     T-0451: this round never shows flying, Go to, Fullbright (T-0451's own steps)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round53-20261231-113950\sheet1.jpg, tests\e2e\reports\round53-20261231-113950\sheet2.jpg, tests\e2e\reports\round53-20261231-113950\sheet3.jpg
+all the rest: tests\e2e\reports\round53-20261231-113950\log.txt
+exit 1
+
+## play-round.py 18 --only 7 9 --main --by tester-1
+
+round 18, Views: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 1 ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     7a   views at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     7b   views at 1920x1080, then its mock: 24 of 45 shared texts in place, 6 only in the mock, 6 only on the page (views-lines-1920.txt); since the mock: run lines are drawn at the feet (T-1149); the preview is live | picture 7b-views-lines-1920, 7b-views-lines-1920-mock
+pass     7c   views at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     7d   views at 1024x768: even gaps, straight columns, nothing crowded; 7 other small texts, see its .txt | picture 7d-views-lines-1024
+pass     7e   views at 1024x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     7f   views at 1024x768, scrolled 1: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture 7f-views-lines-1024-2
+pass     7g   RUN LINES: which of the mock's rows are missing | want none | read []
+look     7h   the Colour row on BY SPEED: a short bar with the speed's colours left of its words (none on ONE) | picture 7h-lines-by-speed
+pass     9a   views at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     9b   views at 1920x1080, then its mock: 14 of 21 shared texts in place, 6 only in the mock, 8 only on the page (views-replay-1920.txt); since the mock: no WATCH row (T-0981); PLAYER and FREE CAM in place of the older views (T-1181) | picture 9b-views-replay-1920, 9b-views-replay-1920-mock
+pass     9c   views at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     9d   views at 1024x768: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture 9d-views-replay-1024
+pass     9e   REPLAY: a WATCH row | want none | read []
+pass     9f   Practice, TIMES, an attempt picked: WATCH at the foot | want once | read 1
+pass     9g   ENTER's own method there: is a replay on | want True | read True
+
+round 18 at v0.24.538: 9 pass, 6 look
+open     T-0451: step 1 not played, step 2 not played, step 3 not played
+open     T-1066: step 4 not played, step 5 not played
+open     T-0823: step 4 not played
+open     T-1072: step 6 not played
+open     T-0763: this round never shows WORLD beside its mock (round 53)
+closes   T-0901 if the pictures of 7b, 7d, 7f, 7h are right
+open     T-1002: step 8 not played
+closes   T-0981 if the pictures of 9b, 9d are right
+open     T-1001: step 10 not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round18-20261231-114354\sheet1.jpg
+all the rest: tests\e2e\reports\round18-20261231-114354\log.txt
+still to play, no other game open: python scripts/play-round.py 18 --alone (10)
+exit 1
+
+## play-round.py 45 --only 5 6 --main --by tester-1
+
+round 45, Settings: remaps, lists, typed fields: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     5a   settings deaths at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5b   settings deaths at 1920x1080, then its mock: 17 of 25 shared texts in place, 2 only in the mock, 5 only on the page (settings-deaths-1920.txt) | picture 5b-settings-deaths-1920, 5b-settings-deaths-1920-mock
+pass     5c   settings deaths at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5d   settings deaths at 1024x768: even gaps, straight columns, nothing crowded | picture 5d-settings-deaths-1024
+pass     5e   settings game at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5f   settings game at 1920x1080, then its mock: 11 of 28 shared texts in place, 11 only in the mock, 4 only on the page (settings-game-1920.txt); since the mock: ITEM CAPS in the right column (T-0964); item caps are the config's own | picture 5f-settings-game-1920, 5f-settings-game-1920-mock
+pass     5g   settings game at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5h   settings game at 1024x768: even gaps, straight columns, nothing crowded; 3 other small texts, see its .txt | picture 5h-settings-game-1024
+pass     5i   settings paint at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5j   settings paint at 1920x1080, then its mock: 18 of 29 shared texts in place, 6 only in the mock, 6 only on the page (settings-paint-1920.txt); since the mock: the dots are the test's own | picture 5j-settings-paint-1920, 5j-settings-paint-1920-mock
+pass     5k   settings paint at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5l   settings paint at 1024x768: even gaps, straight columns, nothing crowded; 5 other small texts, see its .txt | picture 5l-settings-paint-1024
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     5m   + Item, 'mod' typed: the choices | want MODERN AXE, MODERN BOW, MODERN BOW FLASHLIGHT | read ['MODERN AXE', 'MODERN BOW', 'MODERN BOW FLASHLIGHT']
+pass     5n   ITEM CAPS, a cap being added: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5o   ITEM CAPS, a cap being added, then its mock: 10 of 26 shared texts in place, 24 only in the mock, 9 only on the page (game-cap.txt); since the mock: Modern axe first (T-0875) | picture 5o-game-cap, 5o-game-cap-mock
+pass     6a   the bridge's `setting`: declared settings listed | want over 40 | read 118
+FAIL     6b   settings of GAME, DEATHS, PAINT, Views that took another value; those that did not | want 14, none | read [10, ['views.lines.width', 'views.lines.opacity', 'views.lines.behind', 'views.thisrun.keepdone']]
+LOOK at tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     6c   after a new start of the game: those that lost it | want none of 10 | read []
+pass     6d   `set no blood` in the typed line: its first row | want No blood on the screen | read ['no blood on the screen']
+pass     6e   `set no blood on the screen off`: the answer, the setting now | want off | read ['NO BLOOD ON THE SCREEN ON > OFF', 'off']
+
+round 45 at v0.24.538: 12 pass, 1 FAIL, 7 look
+open     T-1007: step 2 not played
+open     T-1025: step 2 not played
+open     T-0774: step 4 not played, this round never shows the lists of the changelog, Runs and Edit HUD in this one play
+open     T-0781: 6b FAIL
+open     T-0955: 6b FAIL
+closes   T-0875 if the pictures of 5b, 5d, 5f, 5h, 5j, 5l, 5o are right
+open     T-0956: 6b FAIL, this round never shows the Views pages beside their mocks (round 18)
+open     T-0958: 6b FAIL
+open     T-1006: step 2k not played (--alone)
+open     T-1008: step 2j not played (--alone)
+open     T-1005: step 3k not played (--alone), this round never shows the caret's blink
+open     T-0512: step 3n not played (--alone), this round never shows the live reply box, F2 and F7 with a list open
+open     T-0775: step 4k not played (--alone), this round never shows the changelog, the spot list, and a runner's own 100% list too long for its page
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round45-20261231-114614\sheet1.jpg
+all the rest: tests\e2e\reports\round45-20261231-114614\log.txt
+still to play, no other game open: python scripts/play-round.py 45 --alone (2k, 2j, 3k, 3n, 4k)
+exit 1
+
+## play-round.py 47 --only 1 --main --by tester-1
+
+round 47, Edit HUD: the frame: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1a   Edit HUD, its list at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   Edit HUD, its list at 1920x1080, then its mock: 7 of 24 shared texts in place, 15 only in the mock, 14 only on the page (edithud-1920.txt); since the mock: the values are the test's own; 2 other small texts, see its .txt | picture 1b-edithud-1920, 1b-edithud-1920-mock
+pass     1c   Edit HUD, its list at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1d   Edit HUD, its list at 1366x768: even gaps, straight columns, nothing crowded; 16 other small texts, see its .txt | picture 1d-edithud-1366
+pass     1e   the keys of Edit HUD: how far up the screen their row stands, in hundredths | want in the bottom tenth | read [5, 5]
+pass     1f   Edit HUD, Values at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1g   Edit HUD, Values at 1920x1080, then its mock: 2 of 33 shared texts in place, 25 only in the mock, 18 only on the page (edithud-values-1920.txt); 2 other small texts, see its .txt | picture 1g-edithud-values-1920, 1g-edithud-values-1920-mock
+pass     1h   Edit HUD, Values at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1i   Edit HUD, Values at 1366x768: even gaps, straight columns, nothing crowded; 21 other small texts, see its .txt | picture 1i-edithud-values-1366
+pass     1j   Edit HUD, Speed at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1k   Edit HUD, Speed at 1920x1080, then its mock: 7 of 27 shared texts in place, 14 only in the mock, 16 only on the page (edithud-value-1920.txt); 2 other small texts, see its .txt | picture 1k-edithud-value-1920, 1k-edithud-value-1920-mock
+pass     1l   Edit HUD, Speed at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1m   Edit HUD, Speed at 1366x768: even gaps, straight columns, nothing crowded; 18 other small texts, see its .txt | picture 1m-edithud-value-1366
+by hand  1n   a page title's g, p and y are whole, the ESC cap has four lines (the pictures of step 1, zoomed)
+
+round 47 at v0.24.538: 7 pass, 6 look, 1 by hand
+open     T-0877: step t not played, step 2t not played (--alone), step 2k not played (--alone)
+open     T-1404: step i not played, step 3p not played (--alone)
+closes   T-0743 if the pictures of 1b, 1d, 1g, 1i, 1k, 1m are right and 1n is done by hand
+open     T-0773: this round never shows Settings' pages (rounds 45, 53), Edit HUD's Timer, Finish screen and Inputs (round 48)
+closes   T-0813 if the pictures of 1b, 1d, 1g, 1i, 1k, 1m are right and 1n is done by hand
+open     T-0814: this round never shows a hover hint's box (rounds 1, 15)
+closes   T-0920 if the pictures of 1b, 1d, 1g, 1i, 1k, 1m are right and 1n is done by hand
+closes   T-0895 if the pictures of 1b, 1d, 1g, 1i, 1k, 1m are right and 1n is done by hand
+closes   T-1618 if the pictures of 1b, 1d, 1g, 1i, 1k, 1m are right and 1n is done by hand
+closes   T-1653 if the pictures of 1b, 1d, 1g, 1i, 1k, 1m are right and 1n is done by hand
+closes   T-0969 if the pictures of 1b, 1d, 1g, 1i, 1k, 1m are right and 1n is done by hand
+open     T-0957: this round never shows each control clicked and read back (round 48 has some)
+open     T-0805: step 2 not played, step 2k not played (--alone)
+open     T-0818: step 2 not played, step 2k not played (--alone)
+open     T-1000: step 2k not played (--alone)
+open     T-0837: step 3 not played (--alone)
+open     T-1138: step 3p not played (--alone), this round never shows RENAME and RESET by the mouse
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round47-20261231-115007\sheet1.jpg
+all the rest: tests\e2e\reports\round47-20261231-115007\log.txt
+still to play, no other game open: python scripts/play-round.py 47 --alone (2t, 2k, 3, 3p)
+exit 1
