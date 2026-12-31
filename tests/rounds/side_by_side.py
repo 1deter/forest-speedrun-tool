@@ -16,7 +16,7 @@ SPIKED = r"(?:returned \"?|Spikes: )(\d+) frame"
 AXE, STICK, ROCK, ROPE, CLOTH, BOOZE, SAP, FEATHER = 80, 57, 53, 54, 33, 37, 104, 42
 MEAT, SPEAR, ARROW, FLARE, MOLOTOV, BOMB, LIGHTER, FLASHLIGHT, MAP = 123, 56, 83, 43, 71, 29, 48, 51, 169
 NAMES = {AXE: "axe", STICK: "stick", ROCK: "rock", ROPE: "rope", CLOTH: "cloth", BOOZE: "booze", SAP: "sap", FEATHER: "feather", MEAT: "meat",
-         SPEAR: "spear", ARROW: "arrow", FLARE: "flare", MOLOTOV: "molotov", BOMB: "bomb", LIGHTER: "lighter", FLASHLIGHT: "flash", MAP: "map"}
+         SPEAR: "spear", ARROW: "arrow", FLARE: "flare", MOLOTOV: "molotov", BOMB: "bomb", LIGHTER: "lighter", FLASHLIGHT: "plastictorch", MAP: "map"}
 
 
 def lib(r):
