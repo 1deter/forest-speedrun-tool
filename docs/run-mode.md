@@ -445,7 +445,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   presses again if it closes before the title (`NewGameStart.TickExit`); the
   overlay's own window closes at HOST. A teammate cannot restart, from the lobby to
   the end of the attempt ("The host starts the next run."), whatever category
-  they have picked. The teammate's start waits for no load (the lobby reads
+  they have picked. When the host leaves, the game keeps a teammate in the old
+  world (HOST NOT RESPONDING); the tool only tells them HOST LEFT and to exit to
+  the main menu (T-2834, from the lobby's own "destroyed" mark; a host whose game
+  or connection dies leaves no such mark). The teammate's start waits for no load (the lobby reads
   as one); on the lobby screens any other start is refused ("leave the lobby
   first"). Leaving the lobby ends the start
   without a notice. With three or four players nothing differs: each

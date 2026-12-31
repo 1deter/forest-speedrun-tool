@@ -26,6 +26,8 @@ namespace ForestOverlay.Modules
         private float _nextLobbyLook;
         private string _lobbyTeam = "";     // the team this game has hosted, joined or could not join
         private string _endReadyText = "";
+        private float _nextHostLook;
+        private bool _hostLeftSaid, _lobbyGoneSaid;
 
         private void InitCoop() { if (Ctx.Timer != null) Ctx.Timer.EndTime = CoopEndTime; }
 
@@ -56,11 +58,33 @@ namespace ForestOverlay.Modules
         // Every frame, from Tick.
         private void TickCoop()
         {
+            WatchHost();
             if (_attemptOpen) { WatchEndPanel(); return; }
-            if (PlayerRef.AtTitleScreen) { _lobbyTeam = ""; return; }
+            if (PlayerRef.AtTitleScreen) { _lobbyTeam = ""; _hostLeftSaid = _lobbyGoneSaid = false; return; }
             if (_spotStarting || Time.unscaledTime < _nextLobbyLook) return;
             _nextLobbyLook = Time.unscaledTime + LobbyLookEvery;
             LookForRun();
+        }
+
+        // A teammate's game stays in the old world when the host leaves (HOST NOT RESPONDING,
+        // for minutes; the game's own exit does the same). Said once, nothing is done for them.
+        private void WatchHost()
+        {
+            if (_hostLeftSaid || _lobbyTeam.Length == 0 || Time.unscaledTime < _nextHostLook) return;
+            _nextHostLook = Time.unscaledTime + LobbyLookEvery;
+            if (!CoopGame.IsClient || PlayerRef.AtTitleScreen) return;
+            if (CoopGame.HostLeft)
+            {
+                _hostLeftSaid = true;
+                Ctx.Log.LogInfo("Co-op run: the host left the game.");
+                Ctx.Notice.Show(NoticeKind.Waits, NoticeRules.HostLeft, NoticeRules.HostLeftDo);
+            }
+            else if (!_lobbyGoneSaid && string.IsNullOrEmpty(CoopGame.ReadInvite()))
+            {
+                // No sign of the host's own exit: the end's cutscene, Steam away. For the log only.
+                _lobbyGoneSaid = true;
+                Ctx.Log.LogInfo("Co-op run: the lobby's data is gone, the host's exit was not seen in it.");
+            }
         }
 
         // In a lobby whose host started an official run: this player's part of it.
