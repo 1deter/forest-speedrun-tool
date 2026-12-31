@@ -909,6 +909,32 @@ public sealed class AttemptTests : IDisposable
         Assert.Null(view["codeLength"]);
     }
 
+    // The answer lost (a timeout on the way back): the same log sent again is told the same verdict.
+    [Fact]
+    public void SameLogSentAgain_SameVerdictAsTheFirstTime()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var a = new Attempts(new Store(dir), dir, () => Issued);
+            var c = new AttemptChain();
+            c.Header(AId(1), Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
+            c.Step(1000, -1, true, 0, 0, 0);
+            c.End(2100, "finished", 1000);
+            string text = c.Text + AttemptChain.ReportMarker + "\n" + Report(r => r.Cheats.Add("god mode"));
+            var first = System.Text.Json.JsonSerializer.SerializeToNode(a.Log(Runner, AId(1), text).Body)!;
+            var again = System.Text.Json.JsonSerializer.SerializeToNode(a.Log(Runner, AId(1), text).Body)!;
+            Assert.Equal("red", first["verdict"]!.GetValue<string>());
+            Assert.Equal("red", again["verdict"]!.GetValue<string>());
+            Assert.Equal(first["why"]!.ToJsonString(), again["why"]!.ToJsonString());
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
     private static string LogFor(string attemptId, string runner)
     {
         var c = new AttemptChain();
