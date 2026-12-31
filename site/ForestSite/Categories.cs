@@ -209,7 +209,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         var lines = c.Rules.Where(l => !RuleCovered(l, c)).Select(RuleWords).Where(l => l.Length > 0).ToList();
         var starts = lines.Where(l => Is(l, @"^time starts\b")).ToList();
         var not = lines.Where(l => Is(l, @"^no\s+")).ToList();
-        var rest = lines.Except(starts).Except(not).ToList();
+        var rest = lines.Where(l => !starts.Contains(l) && !not.Contains(l)).ToList();   // not Except: it drops a line written twice
         foreach (string b in c.Banned)
             if (!not.Any(n => n.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) not.Add("No " + b);
         var r = new List<string>();
@@ -242,7 +242,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         // moves: the answers ("" = undecided), the written banned move that may mean it, the rule that bans it and whether the category's name contradicts that rule; moveRules: the banned ones in words.
         moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key), rule = c.RuleBanning(m.Key), clash = Clash(c, m.Key) != null }).ToList(),
-        moveRules = c.MoveRules(),
+        moveRules = AsShown(c).MoveRules(),   // as the game counts them: a banned line says its move too
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
     };
