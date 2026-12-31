@@ -129,7 +129,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         start = (start ?? "").Trim();
         RunCategory now = null;
         bool settled = true;
-        if (start.Length > 0 && (now = Current(start)) == null)
+        if (start.Length > 0) now = Current(start);
+        if (now?.Status == "draft" && PublishedAt(at).All(c => c.Id != now.Id)) now = null;   // its rules are nobody's to read yet
+        if (start.Length > 0 && now == null)
         {
             // The published names of that moment, so that a rename changes no run's
             // judge; else today's (a category made or published since). Two can share
@@ -137,6 +139,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             var named = Named(PublishedAt(at), start);
             settled = named.Count > 0;
             if (!settled) named = Named(Published(), start);
+            if (named.Count == 0) named = Named(PublishedAt(null), start);   // sent long after an offline start: renamed meanwhile
             var pick = named.FirstOrDefault(c => c.Id == r.Category) ?? named.FirstOrDefault();
             now = pick == null ? null : Current(pick.Id);
         }
@@ -176,15 +179,15 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     private static List<RunCategory> Named(List<RunCategory> list, string name) =>
         list.Where(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
 
-    /// The categories as they were published at a moment.
-    private List<RunCategory> PublishedAt(long at)
+    /// The categories as they were published at a moment (null: each version ever published).
+    private List<RunCategory> PublishedAt(long? at)
     {
         var list = new List<RunCategory>();
         using var c = _store.Open();
         using var cmd = c.CreateCommand();
         cmd.CommandText = @"SELECT v.text FROM category_versions v JOIN categories k ON k.id = v.id
-                            WHERE v.version = (SELECT MAX(version) FROM category_versions WHERE id = v.id AND at <= $at) ORDER BY v.id";
-        cmd.Parameters.AddWithValue("$at", at);
+                            WHERE $at IS NULL OR v.version = (SELECT MAX(version) FROM category_versions WHERE id = v.id AND at <= $at) ORDER BY v.id";
+        cmd.Parameters.AddWithValue("$at", (object)at ?? DBNull.Value);
         using var read = cmd.ExecuteReader();
         while (read.Read())
             if (Read(read.GetString(0)) is { Status: "published" } was) list.Add(was);

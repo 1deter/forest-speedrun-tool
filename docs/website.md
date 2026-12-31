@@ -999,8 +999,10 @@ section**, apart from the runners' spots.
 - **Which category judges a run** (T-2833, `Categories.Started`): the one
   its **start** named - the start call's, or for an attempt started offline
   the log's own first lines - by id, or by the name a published category
-  had then (else has now), so a rename changes no run's judge; a run stands
-  on the board of the category that judged it alone. The report is outside the
+  had then (else has now), so a rename changes no run's judge. A run stands
+  on no board but its judge's (one started by name only while the category
+  has that name: I-1681). A draft never published judges only a report that
+  names its id and version. The report is outside the
   hash chain, so what it says is only compared: a report that leaves its
   category out, or names another one, is judged by the start's rules and
   marked (a `warn` finding, so amber, with the reason on the page). Its

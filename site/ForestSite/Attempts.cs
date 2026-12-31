@@ -668,6 +668,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                 if (accepted.TryGetValue(id, out bool ok)) return ok;
                 var row = Row(id);
                 ok = row?.LogMs != null && OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) == null &&
+                     BriefOf(id, row).JudgedAs == cat.Id &&   // as ReadBoard
                      VerdictOf(id, row) switch { "green" => true, "amber" => row.ApprovedBy != null, _ => false };
                 accepted[id] = ok;
                 return ok;
