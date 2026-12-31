@@ -996,6 +996,19 @@ section**, apart from the runners' spots.
   never count, and an old 8-digit FNV-1a hash never matches (T-0414 D4).
   Red is never on a board, so the attempt does not count for the category.
 
+- **Which category judges a run** (T-2833, `Categories.Started`): the one
+  its **start** named - the start call's, or for an attempt started offline
+  the log's own first lines - by id or by name. The report is outside the
+  hash chain, so what it says is only compared: a report that leaves its
+  category out, or names another one, is judged by the start's rules and
+  marked (a `warn` finding, so amber, with the reason on the page). Its
+  version counts when it can be true: there at the start and not replaced
+  more than a day before it (`OldVersionMs`; a tool's list can be a little
+  old). Another version is marked too: online the start's version judges;
+  offline, where the start's time is not the site's, the named one still
+  does. Version 0 (a tool that had only the run spot's name) is the start's,
+  unmarked. A start the site knows no category for (a run by hand) is
+  judged by the report's, as before; a different one there is marked.
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run
   spot's `run = ` can (`Categories.IsPublished` reads it the same way) -
@@ -1663,7 +1676,7 @@ logged (startup says only on / off); reports name file names, not paths.
   whole log on every read. The judged result is cached per attempt
   (`Attempts.JudgedLog`, up to 64 MB of log text): logs are never
   replaced, so it is rebuilt only when the allow-list changes, the
-  report's category version reaches the site, or the attempt is deleted.
+  a category is saved whose lack left it unjudged, or the attempt is deleted.
 - **Low - Discord spam.** Any registered runner could post up to the
   global 30 PB lines an hour: now at most 5 a runner an hour
   (`PbWebhook.PerRunnerPerHour`) on top.

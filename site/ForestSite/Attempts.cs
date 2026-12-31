@@ -201,8 +201,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         foreach (var (kind, item) in Items(report))
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
                 ("$id", id), ("$k", kind), ("$t", Short(item, 200)));
-        var category = CategoryOf(report);
-        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), OffRule(r, category));
+        var (category, mark, _) = CategoryOf(Row(id), report);
+        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), OffRule(r, category), mark);
         return new(200, new { verdict = overall, why = all });
     }
 
@@ -226,10 +226,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         " attempts or " + (MaxLogBytesPerDay / (1024.0 * 1024 * 1024)).ToString("0.#", CultureInfo.InvariantCulture) +
         " GB of logs in 24 hours) - not stored";
 
-    /// The category version an attempt's report names (null: none, or the
-    /// site does not have it).
-    private RunCategory CategoryOf(RunReport r) =>
-        _categories == null || r.Category.Length == 0 ? null : _categories.Version(r.Category, r.CategoryVersion);
+    /// The category an attempt is judged by, its start's (Categories.Started,
+    /// T-2833), and what the moderators should see about the report's.
+    private (RunCategory category, string mark, bool settled) CategoryOf(AttemptRow row, RunReport r) =>
+        _categories == null ? (null, null, true) : _categories.Started(row.Category, row.IssuedMs ?? row.LogMs ?? _now(), row.IssuedMs != null, r);
 
     /// The verdict over the three parts: the receipt (Judge), what the game
     /// cannot do (Implausibles: amber, after the receipt's lines) and what
@@ -243,9 +243,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// start or end where its category says is red, codes or not.
     public static (string verdict, List<string> why) Overall(string receipt, IEnumerable<string> receiptWhy, string reportText,
                                                             ISet<(string, string)> allowed, RunCategory category,
-                                                            IList<string> implausible = null, IList<string> offRule = null)
+                                                            IList<string> implausible = null, IList<string> offRule = null, string mark = null)
     {
-        var (level, findings) = JudgeReport(reportText, allowed, null, category);
+        var (level, findings) = JudgeReport(reportText, allowed, null, category, mark);
         var why = new List<string>();
         if (category != null && !category.AntiSplice)
         {
@@ -1068,10 +1068,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// What a view works out from a stored log: the replay of up to 4 MB, the
     /// report's findings, the verdict. Logs are never replaced, so it holds
-    /// until the allow-list changes, the category version the report names
-    /// reaches the site, or the attempt is deleted (Delete) - each page view
-    /// no longer replays the whole log.
-    private sealed record Judged(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, long Weight,
+    /// until the allow-list changes, a category is saved while its start's was
+    /// not found (`CategorySettled`), or the attempt is deleted (Delete) - each
+    /// page view no longer replays the whole log.
+    private sealed record Judged(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, long Weight,
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
@@ -1093,7 +1093,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// its verdict, the difficulty it was played at (PlaneSites' spelling;
     /// "" when the report has none) and the timer at each `split` line
     /// (the category board, T-0545).
-    private sealed record Brief(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, string Verdict,
+    private sealed record Brief(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, string Verdict,
                                 string Difficulty, long[] SplitsMs, SplitRow[] Splits);
     private long _judgedWeight;
     private int _allowedVersion;
@@ -1102,11 +1102,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public int LogsJudged;
 
     /// Whether a judgement made under these still holds: the same log, the
-    /// same allow-list, and the category version it named was there then or
-    /// is still missing now. Under the lock.
-    private bool Holds(AttemptRow row, long logMs, int allowedVersion, string categoryId, int categoryVersion, bool categoryFound) =>
-        logMs == row.LogMs && allowedVersion == _allowedVersion &&
-        (categoryFound || categoryId.Length == 0 || _categories?.Version(categoryId, categoryVersion) == null);
+    /// same allow-list, and its start's category was found then or no
+    /// category was saved since. Under the lock.
+    private bool Holds(AttemptRow row, long logMs, int allowedVersion, bool categorySettled, int categorySaves) =>
+        logMs == row.LogMs && allowedVersion == _allowedVersion && (categorySettled || categorySaves == _categories.Saves);
 
     /// An ended attempt's verdict, from either cache before a replay.
     private string VerdictOf(string id, AttemptRow row) => BriefOf(id, row).Verdict;
@@ -1116,13 +1115,13 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         lock (_judged)
         {
-            if (_verdicts.TryGetValue(id, out var v) && Holds(row, v.LogMs, v.AllowedVersion, v.CategoryId, v.CategoryVersion, v.CategoryFound))
+            if (_verdicts.TryGetValue(id, out var v) && Holds(row, v.LogMs, v.AllowedVersion, v.CategorySettled, v.CategorySaves))
                 return v;
         }
         var j = JudgedLog(id, row);
         lock (_judged)
             if (_verdicts.TryGetValue(id, out var v)) return v;
-        return new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict, "", Array.Empty<long>(), j.Splits);
+        return new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.Verdict, "", Array.Empty<long>(), j.Splits);
     }
 
     /// The difficulty a report says the game was played at, as PlaneSites
@@ -1148,17 +1147,17 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         lock (_judged)
         {
-            if (_judged.TryGetValue(id, out var hit) && Holds(row, hit.LogMs, hit.AllowedVersion, hit.CategoryId, hit.CategoryVersion, hit.CategoryFound))
+            if (_judged.TryGetValue(id, out var hit) && Holds(row, hit.LogMs, hit.AllowedVersion, hit.CategorySettled, hit.CategorySaves))
                 return hit;
         }
-        int allowedVersion = Volatile.Read(ref _allowedVersion);
+        int allowedVersion = Volatile.Read(ref _allowedVersion), saves = _categories?.Saves ?? 0;
         string text = LogText(id) ?? "";
         Interlocked.Increment(ref LogsJudged);
         var replay = AttemptChain.Read(text);
         string report = replay.Report;
         var parsed = RunReport.Parse(report);
         var allowed = Allowed();
-        var cat = CategoryOf(parsed);
+        var (cat, mark, settled) = CategoryOf(row, parsed);
         string[] why = Receipt(id, row, replay);
         var moves = MoveNotes(replay.Moves, cat).Select(m => new
         {
@@ -1177,9 +1176,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
         var offRule = OffRule(replay, cat);
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), offRule);
-        var (_, list) = JudgeReport(report, allowed, null, cat);
-        var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), offRule, mark);
+        var (_, list) = JudgeReport(report, allowed, null, cat, mark);
+        var j = new Judged(row.LogMs.Value, allowedVersion, settled, saves, text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
             RunAudit.Rundown(replay.Events, replay.Moves.Select(m => m.Kind).ToList()), events, eventGroups, verdict, all.ToArray(),
             list.Select(f => new { level = f.Level, text = f.Text, details = f.Details }).ToList(),
@@ -1191,7 +1190,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             EndOf(cat));
         lock (_judged)
         {
-            _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict,
+            _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.Verdict,
                                       PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray(), j.Splits);
             if (_judged.Remove(id, out var old)) _judgedWeight -= old.Weight;
             if (j.Weight <= MaxCachedLog)
@@ -1396,7 +1395,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// version; a report still checking (or none) is amber. Run mode's flags
     /// are judged by the receipt (they are in the chain), not again here.
     public static (string verdict, List<Finding> findings) JudgeReport(string text, ISet<(string, string)> allowed, GameCode code = null,
-                                                                       RunCategory category = null)
+                                                                       RunCategory category = null, string mark = null)
     {
         var f = new List<Finding>();
         if (string.IsNullOrWhiteSpace(text))
@@ -1450,6 +1449,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         foreach (string s in r.Cheats) f.Add(new("bad", "A game cheat was on: " + s + "."));
         if (r.Creative && r.CreativeEnemies == "yes") f.Add(new("note", "Enemies were on in Creative (the game's own option)."));   // T-0708
 
+        if (mark != null) f.Add(new("warn", mark));   // the report's category is not the start's (Categories.Started)
         f.AddRange(Categories.Judge(r, category));
 
         if (r.PracticeBefore.Length > 0)

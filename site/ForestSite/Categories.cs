@@ -105,6 +105,67 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         return text is string t ? Read(t) : null;
     }
 
+    /// How often a category was saved or deleted since the site started: a
+    /// judgement that found no category holds until this changes.
+    public int Saves => Volatile.Read(ref _saves);
+    private int _saves;
+
+    /// How long before a start a version may have been replaced and still be
+    /// the one a tool honestly ran under (its list is older than the save).
+    public const long OldVersionMs = 24L * 3600 * 1000;
+
+    /// The category an attempt is judged by (T-2833): the one its start named
+    /// (`start`: an id, or a name as a run spot gives it), never one only the
+    /// report names - the report is outside the hash chain. The report says
+    /// which version, when that one can be true: there at the start (`at`) and
+    /// not replaced more than OldVersionMs before it; else the version of the
+    /// start. `online`: `at` is the site's own start time; else the log's
+    /// arrival, so an old version is only marked, it may have been right.
+    /// `mark`: what the moderators should see (null: nothing). `settled`: a
+    /// later save cannot change the answer. A start the site knows no
+    /// category for is judged by the report's, as is one that named none.
+    public (RunCategory category, string mark, bool settled) Started(string start, long at, bool online, RunReport r)
+    {
+        start = (start ?? "").Trim();
+        RunCategory now = null;
+        if (start.Length > 0 && (now = Current(start)) == null)
+        {
+            var named = All().Where(c => string.Equals(c.Name, start, StringComparison.OrdinalIgnoreCase)).ToList();   // two can share a name
+            now = named.FirstOrDefault(c => c.Id == r.Category) ?? named.FirstOrDefault(c => c.Status == "published") ?? named.FirstOrDefault();
+        }
+        bool same = r.Category.Length > 0 && (r.Category == now?.Id || r.Category == start || r.Category == RunCategory.Slug(start));
+        if (now == null)
+            return (r.Category.Length == 0 ? null : Version(r.Category, r.CategoryVersion),
+                    start.Length == 0 || r.Category.Length == 0 || same ? null
+                        : "The report names another category ('" + r.Category + "') than the attempt was started as ('" + start + "').", false);
+
+        var versions = new List<(int V, long At)>();
+        using (var c = _store.Open())
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "SELECT version, at FROM category_versions WHERE id = $id ORDER BY version";
+            cmd.Parameters.AddWithValue("$id", now.Id);
+            using var read = cmd.ExecuteReader();
+            while (read.Read()) versions.Add((read.GetInt32(0), read.GetInt64(1)));
+        }
+        int then = versions.FindLastIndex(v => v.At <= at);
+        var atStart = versions.Count == 0 ? now : Version(now.Id, versions[Math.Max(then, 0)].V) ?? now;
+        string by = atStart.Name + "'s rules at its start.";
+        if (r.Category.Length == 0)
+            return (atStart, "The report leaves out the category the attempt was started as: it is judged by " + by, true);
+        if (!same)
+            return (atStart, "The report names another category ('" + r.Category + "') than the attempt was started as: it is judged by " + by, true);
+        if (r.CategoryVersion == 0) return (atStart, null, true);   // a tool that had only the run spot's name
+
+        int i = versions.FindIndex(v => v.V == r.CategoryVersion);
+        if (i < 0 || i > then)
+            return (atStart, "The report names a version of " + atStart.Name + " (" + r.CategoryVersion + ") that was not there at the start: it is judged by " + by, true);
+        if (i == then || versions[i + 1].At >= at - OldVersionMs) return (Version(now.Id, r.CategoryVersion) ?? atStart, null, true);
+        string old = "The report names version " + r.CategoryVersion + " of " + atStart.Name + ", replaced on " + Iso(versions[i + 1].At).Substring(0, 10) + ": ";
+        return online ? (atStart, old + "it is judged by " + by, true)
+                      : (Version(now.Id, r.CategoryVersion) ?? atStart, old + "the attempt was started offline, so it is judged by that version.", true);
+    }
+
     /// A version for anyone to read: only of a category published now - a
     /// draft or hidden one never leaves the site (security audit, 2026-10-11).
     public RunCategory PublishedVersion(string id, int version) =>
@@ -299,6 +360,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                 ("$sn", (object)srcName ?? DBNull.Value), ("$sr", (object)srcRules ?? DBNull.Value), ("$clear", clearPending ? 1 : 0));
         _store.Update("INSERT INTO category_versions (id, version, text, by, at) VALUES ($id, $v, $t, $b, $a)",
             ("$id", c.Id), ("$v", c.Version), ("$t", text), ("$b", by), ("$a", now));
+        Interlocked.Increment(ref _saves);
         return c;
     }
 
@@ -356,6 +418,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         if (runs > 0) return (name + " has " + runs + (runs == 1 ? " run" : " runs") + " - a category with runs is not deleted", false);
         _store.Update("DELETE FROM category_versions WHERE id = $id", ("$id", row.Id));
         _store.Update("DELETE FROM categories WHERE id = $id", ("$id", row.Id));
+        Interlocked.Increment(ref _saves);
         if (row.Src.Length > 0)
             _store.Update("INSERT INTO category_sync (k, v) VALUES ($k, $v) ON CONFLICT (k) DO UPDATE SET v = $v",
                 ("$k", DeletedKey + row.Src), ("$v", row.Id));
@@ -731,7 +794,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                                   "): it is not the new game the report says it was."));
         }
         // None chosen (by hand, or a plugin older than categories): nothing to say.
-        if (r.Category.Length == 0) return f;
+        if (r.Category.Length == 0 && category == null) return f;
         if (category == null)
         {
             f.Add(new("warn", "The attempt names the category '" + r.Category + "' (version " + r.CategoryVersion + "), which the site does not have."));
