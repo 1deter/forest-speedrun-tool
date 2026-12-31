@@ -1,0 +1,9 @@
+t0=time.time(); m=r.mark(); F1=x.first(r)
+if x.on(r): x.leave(r); g.run("wait 1")
+def loud(r_,out):
+    R29.throw_bomb(r_,out,"bomb"); a=time.time()
+    while time.time()-a<9:
+        o=own()
+        if "bombs/explosion" in o: break
+    g.run("tp %.2f %.2f %.2f 270"%(F1.END,F1.Y,F1.Z)); show("explosion",o.get("bombs/explosion"),"then tp to the end; card",bool(F1.card(g)))
+globals()["filmX"]=s.film(r,"e2e-t124-loud",[(2,loud,None)]); must(m,"film loud"); show(round(time.time()-t0))
