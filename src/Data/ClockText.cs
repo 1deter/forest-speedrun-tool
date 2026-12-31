@@ -50,10 +50,9 @@ namespace ForestOverlay.Data
         private static int WriteClock(char[] buf, int at, float seconds)
         {
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0f || seconds > 3.0e6f) return -1;
-            int m = (int)(seconds / 60f);
-            float s = seconds - m * 60f;
-            long ms = (long)Math.Round(s * 1000.0, MidpointRounding.AwayFromZero);
-            long whole = ms / 1000, frac = ms % 1000;
+            // Rounded before the minutes are split off: 59.9999 s is 01:00.000, never 00:60.000.
+            long ms = (long)Math.Round(seconds * 1000.0, MidpointRounding.AwayFromZero);
+            long m = ms / 60000, whole = ms / 1000 % 60, frac = ms % 1000;
 
             at = Int(buf, at, m, 2);
             buf[at++] = ':';

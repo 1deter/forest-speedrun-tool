@@ -1210,9 +1210,7 @@ namespace ForestOverlay.Modules
 
         public static string Format(float seconds)
         {
-            int m = (int)(seconds / 60f);
-            float s = seconds - m * 60f;
-            return m.ToString("00") + ":" + s.ToString("00.000");
+            return ClockText.Clock(seconds);
         }
 
         // --- the HUD's Run / Delta / LRT / Next / Last values ------------------------

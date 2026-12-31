@@ -83,6 +83,17 @@ namespace ForestOverlay.Tests
             for (int k = 0; k < threads; k++) Assert.True(failure[k] == null, "thread " + k + ": " + failure[k]);
         }
 
+        // A time a hair under a whole minute rounds into the next one.
+        [Theory]
+        [InlineData(59.9999f, "01:00.000")]
+        [InlineData(119.99996f, "02:00.000")]
+        [InlineData(3599.9998f, "60:00.000")]
+        public void NeverSixtySeconds(float seconds, string read)
+        {
+            string sep = NumberFormatInfo.CurrentInfo.NumberDecimalSeparator;
+            Assert.Equal(read.Replace(".", sep), ClockText.Clock(seconds));
+        }
+
         [Fact]
         public void DeltaIsSignedWithTwoDecimals()
         {
