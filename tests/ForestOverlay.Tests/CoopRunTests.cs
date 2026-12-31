@@ -154,5 +154,19 @@ namespace ForestOverlay.Tests
             Assert.True(r.EndAt(1f));
             Assert.Equal(1f, r.Elapsed);
         }
+
+        [Fact]
+        public void HostWatch_SaysTheHostLeftOnce_UntilTheTitle()
+        {
+            var w = new HostWatch();
+            Assert.Equal(HostWatch.Says.Nothing, w.Look(false, true));
+            Assert.Equal(HostWatch.Says.LobbyGone, w.Look(false, false));
+            Assert.Equal(HostWatch.Says.Nothing, w.Look(false, false));
+            Assert.Equal(HostWatch.Says.HostLeft, w.Look(true, true));   // read again after all
+            Assert.Equal(HostWatch.Says.Nothing, w.Look(true, true));
+            Assert.Equal(HostWatch.Says.Nothing, w.Look(false, false));   // told already
+            w.Reset();
+            Assert.Equal(HostWatch.Says.HostLeft, w.Look(true, true));
+        }
     }
 }
