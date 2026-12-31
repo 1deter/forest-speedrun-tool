@@ -260,7 +260,7 @@ def in_a_run(r):
     if fast > slow - 1:   # each picture costs the run it is taken in more than a second
         return r.stop("the second run was not a second faster than the first (%.2f, %.2f s), so a third is not behind it" % (fast, slow))
 
-    split(six.STALL)
+    split(six.STALL + 2)   # longer than the picture held the second run up at the same place
     got = placed(r, "own-behind")
     r.read("a slower run: Live delta, its colour, the timer's for behind", "a plus, that colour", [got["DELTA"][0], got["DELTA"][1], colour["behind"]] if "DELTA" in got else None,
            lambda v: seconds(v[0]) > 0 and near(v[1], v[2]))
