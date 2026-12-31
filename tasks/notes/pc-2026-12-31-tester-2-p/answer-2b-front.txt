@@ -1,0 +1,7 @@
+in the wait clock 0 _figureShown=False _figureNear=False _armsHeldIdx=3 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+s3 0 clock 1.0362 _figureShown=True _figureNear=True _armsHeldIdx=3 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round35-20261231-074906\s3-front-0.png
+s3 1 clock 4.5767 _figureShown=True _figureNear=True _armsHeldIdx=3 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round35-20261231-074906\s3-front-1.png
+
+
