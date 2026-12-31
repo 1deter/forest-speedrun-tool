@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.540 - 2026-12-31
+
+- New: Options > CONTROLS: one MOUSE SENSITIVITY row for both directions. Tick SEPARATE X AND Y to set them apart; if yours differ already, they stay as they are and the tick is on.
+- Fixed: Practice: the small hitch shortly after a finish, from the ghost's clothes, is gone.
+
 ## v0.24.539 - 2026-12-31
 
 - Fixed: Practice: a club, stick or rock that belongs to a start state no longer vanishes on a restart after that state was fully loaded, or after the game was started again.
