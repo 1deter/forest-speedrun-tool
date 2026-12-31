@@ -215,6 +215,7 @@ def finish(r):
 def aborts(r):
     timer = r.g.mod("runtimer")
     abort = "call %s %s.AbortRun" % (e2e.PLUGIN, timer)
+    r.set("mainwindow", (r.shared("06_timer").binding(r, "run.startNewGame") or "") + ".Entry.Value", "F7")   # a runner's own install may have it elsewhere
     start(r)
     r.g.run("wait 1", abort, "wait 0.6")
     r.read("aborted: a run open, the line under the code", "False, F7 STARTS A NEW RUN", [mode(r, "_attemptOpen"), mode(r, "_codeSub.text")],

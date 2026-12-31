@@ -88,10 +88,10 @@ def says(frame, *words):
     return [w for w in words if M.words(w) not in shown]
 
 
-def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_frame.S", then=None, what=None, deep=()):
+def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_frame.S", then=None, what=None, deep=(), fine=()):
     """The page at each size, to its end; {size: its frames from the top}. `name`: its entry in pages.json, None for a page
     with no mock (`what` = (its name, the typed line)). `words`: two or three texts the page must show. `scroll`: the
-    module's BlockScroll, None for a page that has none. `then()`: called once the page is open, to bring it to its state. `deep`: texts that must be somewhere on the page, scrolled to or not."""
+    module's BlockScroll, None for a page that has none. `then()`: called once the page is open, to bring it to its state. `deep`: texts that must be somewhere on the page, scrolled to or not. `fine`: judge's."""
     page, out = json.loads((MOCKS / "pages.json").read_text(encoding="utf-8"))[name] if name else {"open": what[1]}, {}
     mock = M.read(MOCKS / (name + ".tsv")) if name else None
     title = what[0] if what else page["open"][5:]
@@ -114,7 +114,7 @@ def beside(r, name, words, sizes=(BIG, NARROW), module="settings", scroll="_fram
                 missing = says(frame, *words)
                 if missing:
                     r.stop("%s does not show %s: another page is open" % (here, ", ".join(missing)))
-            tiny = judge(r, tag, frame, here, mock if size == BIG and part == 0 else None)
+            tiny = judge(r, tag, frame, here, mock if size == BIG and part == 0 else None, fine)
             frames.append(frame)
             if mock and part == 0 and size == BIG:
                 with_mock(r, name, tag, frame, here, tiny)
