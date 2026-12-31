@@ -95,7 +95,11 @@ namespace ForestOverlay.Modules
         private string _dpiText = DpiUnset;
         private int _dpiFor = -1;
         private static readonly GUIContent SeparateLabel = new GUIContent("SEPARATE X AND Y");
-        private const int NameSize = 12;
+        // The overlay's row names beside the game's own: the game's font as it is (the bold style on it
+        // is drawn thicker than the game's labels), a size under the game's (T-2841's game test: 12 bold
+        // stood out, 9 px of capital against the game's 8 at 1080).
+        private const int NameSize = 11;
+        private const bool NameBold = false;
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -467,7 +471,7 @@ namespace ForestOverlay.Modules
                 Rect d = new Rect(dpx.x / k, dpx.y / k, dpx.width / k, dpx.height / k);
                 Rect box = new Rect(d.xMax - Dropdown.Edge - DpiW, d.y, DpiW, d.height);
                 bool dHover = can && pointer && d.Contains(m);
-                if (repaint) MenuRows.Text(new Rect(d.x, d.y, d.width * 0.5f, d.height), DpiLabel, NameSize, TextAnchor.MiddleLeft, dHover ? MenuRows.Hover : MenuRows.White, true);
+                if (repaint) MenuRows.Text(new Rect(d.x, d.y, d.width * 0.5f, d.height), DpiLabel, NameSize, TextAnchor.MiddleLeft, dHover ? MenuRows.Hover : MenuRows.White, NameBold);
                 if (_dpiFor != _dpi.Value) { _dpiFor = _dpi.Value; _dpiText = _dpiFor > 0 ? _dpiFor.ToString() : DpiUnset; }
                 string typing = MenuRows.TypingText(_dpiOwner), kept;
                 int typed;
@@ -491,7 +495,7 @@ namespace ForestOverlay.Modules
             }
 
             // the unit's words: only a word takes the press, so only a word lights
-            if (repaint) MenuRows.Text(new Rect(r.x, r.y, r.width * 0.5f, r.height), UnitLabel, NameSize, TextAnchor.MiddleLeft, MenuRows.White, true);
+            if (repaint) MenuRows.Text(new Rect(r.x, r.y, r.width * 0.5f, r.height), UnitLabel, NameSize, TextAnchor.MiddleLeft, MenuRows.White, NameBold);
             float gap = Mathf.Round(ValueSize * 1.2f), right = r.xMax - Dropdown.Edge;
             for (int w = UnitWords.Length - 1; w >= 0; w--)
             {
@@ -530,7 +534,7 @@ namespace ForestOverlay.Modules
             bool hover = can && _lit == FocusLight.Pointer && r.Contains(WinPx.Mouse);
             if (e.type == EventType.Repaint)
             {
-                MenuRows.Text(new Rect(r.x, r.y, r.width - 40f, r.height), SeparateLabel, NameSize, TextAnchor.MiddleLeft, hover ? MenuRows.Hover : MenuRows.White, true);
+                MenuRows.Text(new Rect(r.x, r.y, r.width - 40f, r.height), SeparateLabel, NameSize, TextAnchor.MiddleLeft, hover ? MenuRows.Hover : MenuRows.White, NameBold);
                 MenuRows.Tick(r.xMax - Dropdown.Edge, r.y + r.height * 0.5f, !_sensJoined, hover);
                 return;
             }
