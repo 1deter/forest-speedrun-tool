@@ -1,0 +1,21 @@
+round 98, birds and geese, looked at: 2 step(s)
+a round before this one left the game's saved window size in C:\Users\user\forest-window-before-game-2.json: it goes back when a round starts with the game closed
+pass     2a   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     2b   own time 30: night's and day's sounds before, in the replay, after | want the night's in the replay, the own ones before and after | read [{'NightTimeSfx': 'False', 'DayTimeSfx': 'True'}, {'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}, {'NightTimeSfx': 'False', 'DayTimeSfx': 'True'}]
+pass     2c   own time 30: the clock before and after | want near 30, then within 3 | read ['30.4195', '32.419']
+look     2d   own time 30: before, in the night's replay, after | picture 2d-own30-before, 2d-own30-replay, 2d-own30-after
+pass     2e   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     2f   own time 110: night's and day's sounds before, in the replay, after | want the night's in the replay, the own ones before and after | read [{'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}, {'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}, {'NightTimeSfx': 'True', 'DayTimeSfx': 'False'}]
+pass     2g   own time 110: the clock before and after | want near 110, then within 6 | read ['110.8354', '114.8372']
+look     2h   own time 110: before, in the night's replay, after | picture 2h-own110-before, 2h-own110-replay, 2h-own110-after
+pass     1a   the run's record, actors | want 1 or more | read [23]
+pass     1b   pictures taken with a bird looked at | want 3 | read 3
+pass     1c   pictures taken with a goose looked at | want 3 | read 3
+look     1d   birds and geese where they were in the run (each pair: the run, then the replay in first person) | picture 1d-run-bird-1, 1d-replay-bird-1, 1d-run-bird-2, 1d-replay-bird-2, 1d-run-bird-3, 1d-replay-bird-3, 1d-run-goose-1, 1d-replay-goose-1, 1d-run-goose-2, 1d-replay-goose-2, 1d-run-goose-3, 1d-replay-goose-3
+pass     1e   the log about copies | want none said not shown | read ['Replay actors: 14 copy(ies) for 23 recorded actor(s) of 7 kind(s), 13 ms.']
+pass     1f   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+round 98 at v0.24.534: 11 pass, 3 look
+closes   T-2630 if the pictures of 2d, 2h, 1d are right
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-benz-9be221\tests\e2e\reports\round98-20261231-025041\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-benz-9be221\tests\e2e\reports\round98-20261231-025041\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-benz-9be221\tests\e2e\reports\round98-20261231-025041\log.txt
