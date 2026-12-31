@@ -213,8 +213,7 @@ def stagger(r):
         if wait > 0.5 and e2e.parse_value(b[3].lines[0]) != "True":
             r.stop("he was not knocked down %g s after the blast" % wait)
         well("RESTART %g s after a blast" % wait)
-    # Three ways to force it by script failed: each time he flew on or landed softly, with no stagger.
-    r.by_hand("a real crash with the hang glider, flown steeply into the ground so that he staggers, RESTART within 0.65 s: walks normally at once and 1 s later (T-1063.md 8)", "T-1063")
+    # Three ways to force it by script failed: each time he flew on or landed softly, with no stagger. Its own open check now: I-1656.
 
 
 def stake(r):

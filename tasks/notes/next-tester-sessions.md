@@ -1,6 +1,6 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to C: 235 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to C: 234 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
@@ -9,7 +9,7 @@ Counted from the round scripts and the task file on 2026-12-31, after tester-2's
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
 | M to P | four short scripts, all alone (session 5) | 6 (T-2648 and T-2670 stand outside the plan's 531) |
 
-They are 28 of the 235. The rest is under *The other 207*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
+They are 28 of the 234. The rest is under *The other 206*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -69,7 +69,7 @@ T-2251 and T-2252 (round 35 step 6) failed or were not read four times by script
 
 T-0971 (round 26's `2n`) needs little more: a run with its inputs taken out was seen in session 1 with INPUTS grey, its reason and no tile (T-0820's evidence); the tester who plays `2n` closes it.
 
-## The other 207
+## The other 206
 
 Sorted on 30 December. Every open task of the plan is in one session, once. A script goes first, so that the PC never waits for a list.
 
@@ -78,7 +78,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 | Sessions D to Q above | 28 |
 | Session S: scripts that exist (its T-2196 is session F's) | 34 |
 | New scripts: rounds 56, 26 and 33 (round 58's five are D's and E's) | 18 |
-| Sessions 6 to 12: a tester's hand | 118 |
+| Sessions 6 to 12: a tester's hand | 117 |
 | Only denis, a gamepad, a second player, a real account, a long run, the moderators | 15 |
 | Joins of releases, close with the rest | 16 |
 | Nothing for a tester to do | 6 |
@@ -126,7 +126,7 @@ A first play: a step that stops with a line about itself is the script's fault, 
 
 The round and step in the first column print the full words as BY HAND lines; a task's own steps are in `tasks/notes/T-n*.md` and its evidence. Order: 9 to 11 hold the most that nothing else shows.
 
-### Session 6: Runs, saves and loads (17)
+### Session 6: Runs, saves and loads (16)
 
 | Where | By hand | Closes |
 |---|---|---|
@@ -142,7 +142,7 @@ The round and step in the first column print the full words as BY HAND lines; a 
 | Runs, a board with runs | the menu's frames: no line outside its box | T-1068 |
 | a cave, a run | a cave entry and a death restart: the summary's loads against the log's `Load timing` lines | T-0953 |
 | spots | two of its seven steps (bug-hunt-in-game.md, bcb11fab and fc712b53): a downloaded run spot whose start arrives later, from the local site; two spots around Megan's transformation | T-1384 |
-| a hang glider, any spot | flown steeply into the ground so that he staggers, RESTART within 0.65 s: walks normally at once and 1 s later. Three ways to force the crash by script failed (it is I-1682 too) | T-1063 |
+| a hang glider, any spot | flown steeply into the ground so that he staggers, RESTART within 0.65 s: walks normally at once and 1 s later. Three ways to force the crash by script failed | none: I-1656 (T-1063 itself is closed) |
 | a save in the endgame | a load left half way; a placed HUD value dropped with F2 | T-1422 |
 
 ### Session 7: Practice, Views and the typed line, by the mouse (24)
