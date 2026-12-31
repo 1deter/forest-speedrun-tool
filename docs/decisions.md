@@ -5014,3 +5014,22 @@ means settled between the author and the admin.
   version would be the same way round. No official run exists yet, so no
   verdict anyone relied on changes. docs/website.md *Which category judges
   a run*.
+
+## One mouse sensitivity, and distance per 360 (author, 2026-12-31, thread cards; T-2841, T-2842)
+
+- **One MOUSE SENSITIVITY row on the game's CONTROLS page, a SEPARATE X AND
+  Y tick splits it** (card, variant A of `docs/mocks/mouse-sensitivity.html`).
+  The game's two values stay underneath; an install whose X and Y differ
+  opens with the tick on and both untouched, and taking the tick off is the
+  choice that makes them equal. The author's reason: nobody sets the two by
+  hand any more. The number gets one decimal (the thread's call: 7.84 and
+  8.46 both read "8").
+- **The sensitivity row changes its unit: GAME, CM, IN as three underlined
+  words, no list** (card, variant D; the words instead of a list are the
+  author's, same day), and a MOUSE DPI row while a distance is picked. A
+  distance past the game's range stops at its end. Built only after the
+  factor from mouse counts to the game's axis is measured in game
+  (`tasks/notes/mouse-sensitivity-measure.md`).
+- Official runs: it writes only the game's own two values inside the
+  slider's range, so the thread reads it as allowed; not yet put to the
+  moderators.
