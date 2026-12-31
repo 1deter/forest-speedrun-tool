@@ -3220,7 +3220,7 @@ his to overturn.
     too, whatever the run recorded: nothing of a body changes, so it can be
     searched and cut afterwards. The flames of one that died burning too, and an
     enemy just dying as the replay begins (in no list, no body yet), which is
-    not frozen. Not seen in game yet. `BodyWatch.Lying` knows them, so not with
+    not frozen. Not seen in game yet. `BodyWatch.Lying` knows the bodies, so not with
     `RecordActors` off. A dummy that is a fixed part of a place stays.
   - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
     game): the same, with her scripts for the music, her health and her
