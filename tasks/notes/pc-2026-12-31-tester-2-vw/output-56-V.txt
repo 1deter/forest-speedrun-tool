@@ -1,0 +1,39 @@
+round 56, Other sizes and looks: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+look     5a   a save loading with no run open: the game's loading screen and nothing of the overlay but its version | picture 5a-load-alone
+pass     5b   three loads: ticks of the 100% list of 10 ms and more, without a collection in them | want none (the log names each over 5) | read []
+pass     4la  PANEL at 70 %, COMPACT at 40 %: each one's own | want 0.7, 0.4 | read [0.7, 0.4]
+pass     4lb  a new profile, then the first one again: another name; the two backdrops there and back here | want another, others, 0.7 and 0.4 | read [True, [0.86, 0.0], [0.7, 0.4]]
+pass     4lc  the game started again: the look, the two backdrops | want Compact, 0.7, 0.4 | read ['Compact', 0.7, 0.4]
+pass     4ld  a profile saved with the look Transparent, the game started: the look, PANEL's backdrop | want Panel, 0 | read ['Panel', 0.0]
+pass     4le  what the log says of it | want once | read 1
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+look     4lf  the timer of that profile in a run: the panel's rows, no box behind them | picture 4lf-transparent
+
+round 56 at v0.24.536: 6 pass, 2 look
+open     T-0593: step 1 not played, step 1k not played (--alone), this round never shows 4K only where the PC can show a window that large
+open     T-0880: step 1f not played
+open     T-0881: step 1f not played
+open     T-0900: step 1f not played
+open     T-0761: step 2 not played
+open     T-0815: step 2 not played
+open     T-1052: step 3 not played, step 3k not played (--alone)
+open     T-0922: step 4 not played, this round never shows the times of Practice > ONLINE and TOP TIMES: by hand
+closes   T-0779 if the pictures of 5a are right
+closes   T-0839 if the pictures of 5a are right
+closes   T-1073 if the pictures of 4lf are right
+open     T-1053: step 2t not played, this round never shows NEW LOOK beside a second notice: by hand
+open     T-0993: step 3k not played (--alone)
+open     T-0905: step 3r not played (--alone)
+open     T-0749: step 4k not played (--alone)
+open     T-1050: step 6k not played (--alone)
+open     T-1386: step 6k not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\round56-20261231-084025\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\round56-20261231-084025\log.txt
+still to play, no other game open: python scripts/play-round.py 56 --alone (3k, 3r, 4k, 6k, 1k)
+exit 1
