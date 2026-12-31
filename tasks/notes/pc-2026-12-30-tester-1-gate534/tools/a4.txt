@@ -1,0 +1,4 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(*BY); cc("before"); takecap(); cc("taken"); cap("e2e-t120-nocap4"); g.run("tp -335.4 140 1444.7 0","wait 8"); g.run(*BY); cc("away 100 m, 8 s, back"); 
+for i in (1,2):
+    q=quick("e2e-t120-nocap4",0.1); look3("Quick %d"%i); pk(q,"Quick %d"%i)
+pl("a4"); must(m,"T-2266.4"); show(round(time.time()-t0))

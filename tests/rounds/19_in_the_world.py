@@ -12,6 +12,7 @@ SITE = {}
 SPOT, LINES = "e2e-r19-zones", "e2e-r19-lines"
 SPLITS = ["Rope", "Water"]
 CURSOR = "static:UnityEngine.Cursor"
+STAIRS, ROPE_TOP, SEA = (618.0, -711.0), (489, 57.5, -86), (330, 45, 1405)      # off the finish box at x 638; round 4's rope; round 39's sea
 KEYS = {"H": "23", "T": "14", "O": "18", "K": "25", "W": "11", "Q": "10", "E": "12", "R": "13", "SHIFT": "2a", "ESC": "01"}   # scan codes
 TITLE = re.compile(r"^(FOREST OVERLAY|PRACTICE|DEV|BRIDGE|V?\d+\.\d+\.\d+\S*)\b", re.I)   # the tool's own line at the top stays
 BOTTOM, TOP = (0, 0.9, 1, 1), (0, 0, 1, 0.12)
@@ -216,7 +217,63 @@ def at_the_feet(r):
     r.g.run("call " + at(r, "runresults", "CloseResults"), "tab close", "tp 646 %.2f %.2f 180" % (y + 0.1, f.Z + 7), "wait 1.5")
     r.read("how far under the recorded middle of the body a line is drawn (0.12 m over the feet)", "2.23 m", float(get(r, "practicerun", "_lines.LineDrop")), lambda v: abs(v - 2.23) < 0.01)
     r.look("the finished run's line from the side: just over the ground all the way, also where he crouched in the middle", r.shot("line-side"))
-    r.by_hand("a timed run over stairs, down a rope and through water (free timer or any spot), then its line: at the feet everywhere, on the water where he swam")
+
+
+def over_all(r):
+    """T-1149: one run up stairs, down a rope and through water, then its line where each was."""
+    s, b, f, g = r.shared("side_by_side"), r.shared("buildings"), r.load("08_first_move"), r.g
+    ready(r)
+    b.clean(r)
+    r.option("views.thisrun.keepdone", "on")
+    r.option("views.thisrun.live", "on")
+    me = "static:TheForest.Utils.LocalPlayer"
+    stand = lambda: e2e.parse_vec(g.get("player", "Transform.position"))
+
+    def before(r):
+        b.must(r, "Stairs", *STAIRS, back=8)
+        return ["tp %.2f %.2f %.2f 270" % (f.X, f.Y + 0.2, f.Z), "wait 1"]
+
+    def stairs(r, out):
+        g.run("tp %.1f %.1f %.1f 270" % (STAIRS[0] + 4.5, f.Y + 0.2, STAIRS[1]), "wait 1")      # the flight goes up westward, foot at x 620, top at 616 (BuildProbe.Aim)
+        a = stand()
+        g.run("axis Vertical 1 0.9", "wait 1")
+        out["stairs"] = [a, stand()]
+
+    def rope(r, out):
+        g.run("tp %g %g %g" % ROPE_TOP, "wait 5")
+        top = re.search(r"#-?\d+", "\n".join(g.run("find ropeTriggerTop 30", errors_ok=True)[0].lines))
+        does = r.shared("05_clock_start").handle(r, g.run("get %s SpecialActions" % me)[0])
+        if not top:
+            return
+        g.run("call %s PlayerClimbRopeAction.enterClimbRopeTop %s" % (does, top.group(0)), "wait 5", errors_ok=True)
+        on, a = g.get(me, "AnimControl.onRope"), stand()
+        g.run("axis Vertical -1 4", "wait 4.2")
+        out["rope"] = [a, stand(), on, g.get(me, "AnimControl.onRope")]
+        g.run("call %s AnimControl.exitClimbMode" % me, "tp 428 78.5 -4", "wait 1.5", errors_ok=True)
+
+    def swim(r, out):
+        g.run("tp %g %g %g 0" % SEA, "wait 4")
+        a, wet = stand(), g.get(me, "FpCharacter.swimming")
+        g.run("axis Vertical 1 3", "wait 3.2")
+        out["water"] = [a, stand(), wet, g.get(me, "FpCharacter.swimming")]
+    sid = LINES + "-all"
+    out = s.film(r, sid, [(1.5, stairs, None), (0, rope, None), (0, swim, None), (0, ("wait 0.5",), "end")], state={"hands": True, "prepare": before})
+    up = out["stairs"][1][1] - out["stairs"][0][1]
+    down = out["rope"][0][1] - out["rope"][1][1] if out.get("rope") else 0
+    swum = e2e.dist(*out["water"][:2])
+    there = {"stairs": up > 1, "rope": down > 2 and out["rope"][2:] == ["True", "True"], "water": swum > 2 and out["water"][2:] == ["True", "True"]}
+    print("in the run: %.1f m up the stairs, %.1f m down the rope %s, %.1f m swum %s" % (up, down, (out.get("rope") or [])[2:], swum, out["water"][2:]))
+    # past the finish the run's line stays; each is looked at from some metres aside of the way
+    for name, dx, dz, yaw in (("stairs", 0, 5, 180), ("rope", 3, 0, 270), ("water", 5, 0, 270)):
+        if not there[name]:
+            r.by_hand("the %s was not in the run: once by hand in a run, then its line there: at the feet" % name)
+            continue
+        a, z = out[name][:2]
+        mid = [(a[i] + z[i]) / 2 for i in range(3)]
+        g.run("tp %.2f %.2f %.2f %d" % (mid[0] + dx, mid[1] + 1, mid[2] + dz, yaw), "wait %g" % (0.3 if name == "rope" else 1.5), *s.tilt(15))
+        r.look({"stairs": "the finished run's line up the stairs, from the side: just over each step, not at the body's middle",
+                "rope": "the line down the rope: along the rope, at the feet of one who hangs on it",
+                "water": "the line where he swam: on the water, not over it nor far under"}[name], r.shot("line-" + name))
 
 
 # --- alone -----------------------------------------------------------------------------------------------
@@ -368,6 +425,7 @@ STEPS = [
     ("4", "one key of each group rebound", ["T-0776"], rebound, False),
     ("5", "PAINT with no dots and with some", ["T-1009"], dots, False),
     ("6", "run lines at the feet", ["T-1149"], at_the_feet, False),
+    ("6w", "a run line over stairs, a rope and water", ["T-1149"], over_all, False),
     ("1", "the zone editor by real mouse and keys", ["T-0523", "T-0803", "T-0809", "T-0810"], real_zone, True),
     ("2", "freecam left by ESC and from the window", ["T-0817", "T-1293"], real_freecam, True),
     ("4r", "the rebound keys pressed, a cap clicked", ["T-0776"], real_keys, True),

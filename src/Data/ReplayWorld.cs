@@ -95,6 +95,16 @@ namespace ForestOverlay.Data
             return startsUnderGround ? new CaveState(true, "") : CaveState.Surface;
         }
 
+        /// The cave state at the run's time 0: `world` (its start state's, or StartOf) unless the run itself
+        /// says otherwise: its clock can start in a cave the start state is outside of (T-2267).
+        public static CaveState Began(Attempt run, CaveState world)
+        {
+            if (run == null || !run.BeganKnown) return world;
+            CaveState own = new CaveState(run.BeganInCave, EventNames.CaveIdOf(run.BeganCave) ?? "");
+            // Both in one: a number says more than none.
+            return own.InCave && world.InCave && own.Cave.Length == 0 ? world : own;
+        }
+
         /// Where a first death captures the runner: Cave 2, all seven of the game's places the same
         /// (game-notes *Deaths*; IL: PlayerStats.KillPlayer).
         public const string CaptureCave = "cave02";
@@ -219,7 +229,8 @@ namespace ForestOverlay.Data
 
         /// The cave state at time `t`: `start` (the world's at time 0) moved
         /// on by every cave-enter / cave-exit up to then. An entry into a
-        /// cave the label does not name changes nothing.
+        /// cave the label does not know changes nothing, one that says
+        /// so (CaveNoNumber) does.
         public CaveState At(IList<RunEvent> events, float t, CaveState start)
         {
             if (!ReferenceEquals(events, _events) || t < _at || !start.Same(_start))
@@ -241,7 +252,7 @@ namespace ForestOverlay.Data
                 else if (e.Kind == EventNames.CaveEnter)
                 {
                     string id = EventNames.CaveIdOf(e.Detail);
-                    if (id != null) _cave = new CaveState(true, id);
+                    if (id != null || e.Detail == EventNames.CaveNoNumber) _cave = new CaveState(true, id ?? "");
                 }
                 else if (e.Kind == RunAudit.Endgame && e.Detail == BusEvents.EndgameEnteredText) _lab = true;
             }

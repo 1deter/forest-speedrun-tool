@@ -1,0 +1,4 @@
+t0=time.time(); rd("before WATCH"); m=s.show(r,"e2e-t120-cave"); s.view(r,"FirstPerson"); A=filmK["at"]
+for k,w in (("land",1),("in5",3),("in10",1),("out",3)): g.run(*s.stand(r,A[k]["t"]),"wait %g"%w); rd("replay "+k)
+g.run(*s.stand(r,A["in5"]["t"]-4),"call %s._clock.TogglePause"%s.runner(r),"wait 5","call %s._clock.TogglePause"%s.runner(r),"wait 0.5"); rd("replay, played from the jump on, paused about 5 s after")
+s.over(r,m); g.run("wait 2"); rd("after the replay"); g.run("axis Vertical 1 1","wait 1.5"); rd("walked 1 s"); clog(m,"WATCH"); must(m,"WATCH cave"); show(round(time.time()-t0))

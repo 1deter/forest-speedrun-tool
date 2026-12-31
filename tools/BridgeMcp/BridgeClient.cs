@@ -131,9 +131,10 @@ namespace ForestOverlay.BridgeMcp
             return GameInstall.OtherRuns(running, Root, GameInstall.IsCopy(Root));
         }
 
+        /// Null while it can't be told. A process only just started has no main module yet: MainModule is null, not a throw.
         private static string Folder(Process p)
         {
-            try { return Path.GetDirectoryName(p.MainModule.FileName); }
+            try { return Path.GetDirectoryName(p.MainModule?.FileName); }
             catch (System.ComponentModel.Win32Exception) { return null; }   // still starting, or not ours to read
             catch (InvalidOperationException) { return null; }               // it exited meanwhile
         }

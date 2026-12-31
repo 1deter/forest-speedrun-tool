@@ -1,0 +1,10 @@
+def liver(tag,sid="e2e-t116-fire"):
+    if x.on(r): x.leave(r); g.run("wait 1")
+    g.run("restart "+sid,"wait 1","axis Vertical 1 0.3",timeout=200); g.run("wait 4"); q=met(9000); time.sleep(1.2); j=time.time()
+    R0=re.search(r"= ([\d.]+)",g.run("get static:UnityEngine.Time realtimeSinceStartup")[0].lines[0]); g.run("restart "+sid,timeout=200); d=time.time()-j; time.sleep(max(0,j+6-time.time())); q[0].wait(); L=[l.split() for l in open(q[1]).read().split("\n") if l.strip()]
+    show("--",tag,"restart answered after %.2f s"%d); show("  before, max/0.25 s:"," ".join("%.3f"%max([float(b) for a_,b in L if j-1+i*.25<=float(a_)<j-1+(i+1)*.25] or [-1]) for i in range(4)))
+    show("  max per 0.25 s from RESTART on:"," ".join("%.3f"%max([float(b) for a_,b in L if j+i*.25<=float(a_)<j+(i+1)*.25] or [-1]) for i in range(20)))
+    show("  by 0.02 s, over 0.03:"," ".join("%.2f:%.3f"%(i*.02,v) for i in range(120) for v in [max([float(b) for a_,b in L if j+i*.02<=float(a_)<j+(i+1)*.02] or [0])] if v>.03))
+t0=time.time(); m=r.mark()
+for i in (1,2,3): liver("L%d RESTART live, no replay"%i)
+must(m,"live"); show(round(time.time()-t0))

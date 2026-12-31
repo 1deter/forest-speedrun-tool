@@ -18,6 +18,7 @@ SID = "e2e-r10-camp"
 KILL = "call player PlayerStats.Hit 1000 true Physical"
 BUILT = "static:TheForest.Utils.Prefabs Instance.Constructions._blueprints"
 CAVE_DOOR = (598.94, 69.11, 940.89, 104)
+LIFT = (-711.0, -432.0, 967.0)         # in the red elevator's car, a floor with the lab loaded (docs/bridge.md)
 
 
 def first(r):
@@ -227,6 +228,22 @@ def eight_loads(r):
            lambda v: v[0] >= 8 and v[2] == 0)
 
 
+def saved_in_lab(r):
+    """The test slot saved in the endgame, as a runner saves in the lab: its scene loaded, its flag on, an area entered.
+    The suite puts the slot back at the round's end."""
+    g, l, had = r.g, r.shared("lab"), len(r._undo)
+    r.undo(*l.HOME)
+    l.load(r)
+    g.run("tp %.2f %.2f %.2f 180" % l.DOOR, "wait 1")        # once more, now that the trigger is on: the plugin sets the endgame's flag there
+    g.run("tp %.1f %.1f %.1f" % LIFT, "wait 2")
+    l.draw(r, "hellcorridor")
+    if g.get(ME, "IsInEndgame") != "True":
+        return r.stop("he stands in the lab, but the game does not count him in the endgame, so nothing was saved")
+    r.shot("saved-here")
+    r.shared("99_point_lists").slot_trip(r)
+    del r._undo[had:]                                         # that world is gone, its handles with it
+
+
 def endgame_death(r):
     f, g, h = first(r), r.g, r.shared("run_report").HEAL
     r.cheats(GodMode=False, NoEnemies=True)
@@ -235,8 +252,9 @@ def endgame_death(r):
     e2e.to_title(r.context())
     e2e.load_slot(r.context(), e2e.SLOT)
     if g.get(ME, "IsInEndgame") != "True":
-        r.by_hand("a save made in the endgame, Reload save IN PLACE, a death on the surface: one notice RELOADED WITH A LOAD that says why (the test save does not stand there)")
-        return
+        saved_in_lab(r)
+        r.until("the save in the endgame again", lambda: g.get(ME, "IsInEndgame") == "True" and r.shared("lab").loaded(r), 40)
+        r.cheats(GodMode=False, NoEnemies=True)
     r.set("deaths", "_choiceCfg.Value", "ReloadSave")
     r.set("deathtools", "_inPlaceCfg.Value", "true")
     g.run("tp %.1f %.1f %.1f" % (f.X, f.Y + 1, f.Z), "wait 3", *h, "set static:Cheats GodMode false")

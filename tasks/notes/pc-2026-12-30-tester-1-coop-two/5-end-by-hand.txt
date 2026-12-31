@@ -1,0 +1,15 @@
+host took it: label 1/2 view EndCrash label shown ['False  (Boolean)']
+  look     host has taken it: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-hand-1-host.png
+Esc for 1 frame, his view in the 12 frames after: ['Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)', 'Pause  (PlayerViews)']
+label 1/2 shown ['False  (Boolean)'] button enabled True
+  look     after Esc: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-hand-2-host.png
+a second Esc: view World
+  look     pause menu closed: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-hand-3-host.png
+host took it again: label 1/2 ; the second player's game: label 0/0 view World
+  pass     both have taken it: what host's label said, in turn: ['"1/2"  (String)', '"2/2"  (String)']   (right: 2/2 among it)
+  pass     both have taken it: what join's label said, in turn: ['"0/0"  (String)', '"2/2"  (String)']   (right: 2/2 among it)
+  pass     host: the end's events in its log: ['end-button-crash', 'end-button', 'end-crash', 'game-end']   (right: end-button-crash, end-button and game-end, each once)
+  look     the crash cutscene runs: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-end-2-host.png
+  pass     join: the end's events in its log: ['end-button-crash', 'end-button', 'end-crash', 'game-end']   (right: end-button-crash, end-button and game-end, each once)
+  look     the crash cutscene runs: C:\ForestCopies\3\BepInEx\config\ForestOverlay\bridge\coop-end-2-join.png
+0 failed, 0 not read

@@ -27,11 +27,20 @@ namespace ForestOverlay.Game
 
         private static bool _bound;
         private static PropertyInfo _instance;
-        private static MethodInfo _playOneShot;
+        private static MethodInfo _playOneShot, _stop;
+        private static object _atOnce;
 
         /// Plays `path` once at `at`. False when the game's FMOD is not found or the call failed.
         public static bool Play(string path, Vector3 at, ManualLogSource log)
         {
+            object sound;
+            return Play(path, at, log, out sound);
+        }
+
+        /// `sound`: the game's event, for Stop. Null when it was too far off to be heard.
+        public static bool Play(string path, Vector3 at, ManualLogSource log, out object sound)
+        {
+            sound = null;
             if (!_bound) Bind(log);
             if (_instance == null || _playOneShot == null) return false;
             try
@@ -39,7 +48,7 @@ namespace ForestOverlay.Game
                 object sys = _instance.GetValue(null, null);
                 if (sys == null) return false;
                 SoundWatch.Own = true;   // not one of the run's
-                _playOneShot.Invoke(sys, new object[] { path, at, null });
+                sound = _playOneShot.Invoke(sys, new object[] { path, at, null });
                 return true;
             }
             catch (Exception ex)
@@ -48,6 +57,24 @@ namespace ForestOverlay.Game
                 return false;
             }
             finally { SoundWatch.Own = false; }
+        }
+
+        /// Ends one that Play started, at once. One that is over already answers with an error code.
+        public static void Stop(object sound)
+        {
+            if (sound == null) return;
+            try
+            {
+                if (_stop == null)
+                {
+                    Type mode = GameBridge.FindGameType("FMOD.Studio.STOP_MODE");
+                    if (mode == null) return;
+                    _atOnce = Enum.Parse(mode, "IMMEDIATE");
+                    _stop = sound.GetType().GetMethod("stop", BindingFlags.Instance | BindingFlags.Public, null, new[] { mode }, null);
+                }
+                if (_stop != null) _stop.Invoke(sound, new[] { _atOnce });
+            }
+            catch (Exception) { }
         }
 
         private static void Bind(ManualLogSource log)

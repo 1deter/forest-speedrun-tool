@@ -126,6 +126,16 @@ namespace ForestOverlay.Data
             return path.StartsWith(PoolRoot + "/Pool_Greebles/", StringComparison.Ordinal) ? CloneReach : PlantReach;
         }
 
+        /// Whether a capture's list says that a pool's pickup was gone at it: near enough to be in it, and it
+        /// is not, nor a step beside its place.
+        public static bool SaysGone(ICollection<string> captured, string key, string path, Vector3 capturedAt)
+        {
+            Entry e;
+            float reach = PoolReach(path);
+            return captured != null && reach > 0f && TryParse(key, out e) && (e.Position - capturedAt).sqrMagnitude <= reach * reach &&
+                   !captured.Contains(key) && !ListedBeside(captured, key);
+        }
+
         /// Whether two of a pool's objects are made from one prefab: "Stick(Clone)002" and "Stick(Clone)011".
         public static bool SamePrefab(string a, string b)
         {

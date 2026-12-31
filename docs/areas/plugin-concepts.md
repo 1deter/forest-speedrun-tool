@@ -537,7 +537,10 @@ concept before changing its feature. Where the code lives:
   by switching the cave state from the run's recorded `cave-enter` /
   `cave-exit` events (not by the hidden player riding along, which does not
   trigger the cave doors), and an endgame entry loads the lab; the timer
-  reads no events meanwhile. A replay switches at the event's time (the Take
+  reads no events meanwhile. A cave the runner got into without its door (no
+  event) is marked too, 2 s late and as "unnamed cave" (`Data/CaveSide`, T-2265).
+  A run whose clock starts in a cave says so in its `began` line, which counts over the start state (T-2267,
+  not yet seen in game). A replay switches at the event's time (the Take
   press; the game's own switch is ~2.5 s later). When it ends the runner is
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). The

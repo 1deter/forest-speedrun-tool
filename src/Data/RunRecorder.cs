@@ -177,6 +177,11 @@ namespace ForestOverlay.Data
         public bool HasPlane;
         public Vector3 Plane;
         public float PlaneYaw;
+
+        /// Whether the game had the runner in a cave as the clock started, and which ("" = no number):
+        /// a start state can be from before it (T-2267). BeganKnown false for older runs, and in the lab.
+        public bool BeganKnown, BeganInCave;
+        public string BeganCave = "";
         public readonly KeyList<RunSample> Samples = new KeyList<RunSample>();
 
         /// Names of the state channels, index-aligned with every
@@ -913,6 +918,17 @@ namespace ForestOverlay.Data
             c.Count = count;
             Current.Items.Add(c);
         }
+
+        /// The side of the ground the run began on (Attempt.BeganKnown); not when first told late.
+        public void BeganIn(bool inCave, string cave)
+        {
+            if (State != RunState.Running || Current == null || Elapsed - Current.Samples[0].T > BeganWithin) return;
+            Current.BeganKnown = true;
+            Current.BeganInCave = inCave;
+            Current.BeganCave = inCave ? cave ?? "" : "";
+        }
+
+        private const float BeganWithin = 1f;     // s: later it says nothing of the start (a load, the lab); a resumed run counts from there
 
         /// Something the runner did, now (see RunEvent). Only while
         /// running; false when not recorded (not running, or full).

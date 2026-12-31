@@ -1,0 +1,12 @@
+import glob,os
+def seg(sid,tag,ats):
+    t0=time.time(); mk=r.mark(); d=LB.S+"/film/"+tag
+    for f_ in glob.glob(d+"/*"): os.remove(f_)
+    rd(tag+" own world before"); LB.roll(tag,0.12); time.sleep(1); a=time.time(); x.watch(r,sid); w=time.time(); show("WATCH took %.2f s"%(w-a)); o=[]
+    s.view(r,"FirstPerson")
+    while time.time()-w<9: o.append((time.strftime("%H%M%S",time.localtime())+"_%03d"%(time.time()%1*1000),)+tuple(z[:6] for z in val("get %s._clock.T"%s.runner(r),IC,"get %s._clock.Paused"%s.runner(r)))); time.sleep(.15)
+    LB.cut(tag); show("clock over time",o[::3]); s.hold(r)
+    for t in ats: g.run(*s.stand(r,max(0,t-3)),"call %s._clock.TogglePause"%s.runner(r),"wait 3","call %s._clock.TogglePause"%s.runner(r),"wait 0.3"); rd(tag+" replay about %.0f s"%t); show("  T",val("get %s._clock.T"%s.runner(r)))
+    s.over(r,mk); g.run("wait 2"); rd(tag+" after ESC"); g.run("axis Vertical 1 1","wait 1.5"); show("walked",val("get player Transform.position")); clog(mk,tag); must(mk,tag); show(round(time.time()-t0))
+globals()["seg"]=seg
+seg("e2e-t121-rope","c3rope",(8,))

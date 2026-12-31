@@ -1,0 +1,307 @@
+=== k0
+start IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 193.3
+=== k1
+live, 5 s after tp in IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (55.39, -17.7, 225.42)  (Vector3) | brightness 6.3
+live, 10 s in IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (55.5, -17.72, 225.31)  (Vector3) | brightness 5.8
+live, out again IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 194.4
+{'land': {'t': 2.9292}, 'in5': {'t': 9.6882}, 'in10': {'t': 16.0263}, 'out': {'t': 22.4836}, 'end': {'t': 24.3197}}
+FILE 20261230_223429_25.446.run.fpk no cave marks of 0 e| lines
+FILE started.txt no cave marks of 0 e| lines
+film LOG none
+film cave LINES none
+film cave WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t120-cave|9844e2d9': Cannot connect to destination host."] 1
+48
+=== k2
+before WATCH IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 159.4
+replay land IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 161.8
+replay in5 IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 16.1
+replay in10 IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 16.2
+replay out IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 196.1
+replay, played from the jump on, paused about 5 s after IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 6.2
+after the replay IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 164.8
+walked 1 s IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (631.91, 95.05, -693)  (Vector3) | brightness 167.7
+WATCH LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 9.69 s to in a cave - cave state set (in a cave), 23 cave mouth(s) opened as walking in does.', '[Info   :ForestOverlay] Replay camera: cave switch at 22.48 s to surface - surface state set, 23 cave mouth(s) blacked out as walking out does.', '[Info   :ForestOverlay] Replay camera: cave switch at 5.69 s to in a cave - cave state set (in a cave), 23 cave mouth(s) opened as walking in does.']
+WATCH cave LINES none
+WATCH cave WARN/ERR [] 0
+48
+=== k3
+[["ActiveAreaInfo = #-38752 'AreaInfo' (ActiveAreaInfo)  (ActiveAreaInfo)"], ['TheForest.Player.ActiveAreaInfo : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  field Boolean _isInCaves', '  field CaveNames _currentCave', '  prop  Boolean IsInCaves get', '  prop  Boolean IsLeavingCaves get set', '  prop  CaveNames CurrentCave get', '  method Void SetInCaves(Boolean inCaves)', '  method Void SetCurrentCave(CaveNames cave)', '  method Void EnterSnowCaveHelper()'], ['TheForest.Utils.LocalPlayer : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  prop  static Boolean IsInCaves get']]
+live in the cave, as the game has it IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (55.49, -17.72, 225.33)  (Vector3) | brightness 6.3
+call player GameObject.SendMessage NotInACave [None, None]
+NotInACave sent live IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (55.5, -17.72, 225.32)  (Vector3) | brightness 37.8
+call player GameObject.SendMessage InACave [None, None]
+ge InACave sent live IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (55.5, -17.72, 225.31)  (Vector3) | brightness 7.3
+16
+=== k4
+in the cave, by the game IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (55.51, -17.72, 225.31)  (Vector3) | brightness 5.7
+[None, None]
+only the flag off IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (55.51, -17.72, 225.31)  (Vector3) | brightness 37.6
+only the flag on again IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (55.51, -17.72, 225.31)  (Vector3) | brightness 7.2
+whole state off IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (55.51, -17.72, 225.31)  (Vector3) | brightness 37.3
+then only the flag on IsInCaves True  (Boolean) | cave NotInCaves  (CaveNames) | body (55.51, -17.72, 225.31)  (Vector3) | brightness 6.9
+outside again IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 182.5
+[['#417962  Caves/CaveRopeClimbDowns/Cave4Rope  (-20.84, 41.12, 1229.86)  2037.2 m', '1 object(s), nearest first'], ['#397340  cannibalVillages/Fishing_Stand_10/ropeClimbTemp/ropeTriggerTop  (251.63, 63.71, -587.31)  413.3 m', '#317102  cannibalVillages/Fishing_Stand_9/ropeClimbTemp/ropeTriggerTop  (214.48, 61.64, -602.04)  446.2 m', '#410910  cannibalVillages/Fishing_Stand_11/ropeClimbTemp/ropeTriggerTop  (164.57, 99.03, -757.42)  489.7 m', '#337492  cannibalVillages/Fishing_Stand_8/ropeClimbTemp/ropeTriggerTop  (111.2, 68.53, -572.9)  552.7 m', '#319626  cannibalVillages/Fishing_Stand_12/ropeClimbTemp/ropeTriggerTop  (92.67, 93.03, -854.07)  580.1 m', '#312338  Caves/CaveRopeClimbDowns/Cave9RopeLedgeEntrance/ropeTriggerTop  (380.28, 66.43, -176.18)  583.7 m', '#345944  Caves/CaveRopeClimbDowns/Cave10RopeSection/ropeTriggerTop  (488.39, 56.5, -84.92)  630.4 m', '#423754  cannibalVillages/Fishing_Stand_5/ropeClimbTemp/ropeTriggerTop  (1093.79, 61.84, -6.54)  818.1 m', '#343266  cannibalVillages/Fishing_Stand_4/ropeClimbTemp/ropeTriggerTop  (1096.61, 59.99, 33.58)  853.6 m', '#352990  Caves/CaveRopeClimbDowns/Cave6Rope/ropeTriggerTop  (706.48, 71.93, 237.62)  932.6 m', '#346566  cannibalVillages/Fishing_Stand_2/ropeClimbTemp/ropeTriggerTop  (659.32, 77.34, 359.96)  1053.2 m', '#351110  cannibalVillages/Fishing_Stand_1/ropeClimbTemp/ropeTriggerTop  (707.01, 78.32, 403.53)  1098.1 m'], ['0 object(s), nearest first']]
+[['#397340  cannibalVillages/Fishing_Stand_10/ropeClimbTemp/ropeTriggerTop  (251.63, 63.71, -587.31)  413.3 m', '#317102  cannibalVillages/Fishing_Stand_9/ropeClimbTemp/ropeTriggerTop  (214.48, 61.64, -602.04)  446.2 m', '#410910  cannibalVillages/Fishing_Stand_11/ropeClimbTemp/ropeTriggerTop  (164.57, 99.03, -757.42)  489.7 m', '#337492  cannibalVillages/Fishing_Stand_8/ropeClimbTemp/ropeTriggerTop  (111.2, 68.53, -572.9)  552.7 m', '#319626  cannibalVillages/Fishing_Stand_12/ropeClimbTemp/ropeTriggerTop  (92.67, 93.03, -854.07)  580.1 m', '#312338  Caves/CaveRopeClimbDowns/Cave9RopeLedgeEntrance/ropeTriggerTop  (380.28, 66.43, -176.18)  583.7 m', '#345944  Caves/CaveRopeClimbDowns/Cave10RopeSection/ropeTriggerTop  (488.39, 56.5, -84.92)  630.4 m', '#423754  cannibalVillages/Fishing_Stand_5/ropeClimbTemp/ropeTriggerTop  (1093.79, 61.84, -6.54)  818.1 m', '#343266  cannibalVillages/Fishing_Stand_4/ropeClimbTemp/ropeTriggerTop  (1096.61, 59.99, 33.58)  853.6 m', '#352990  Caves/CaveRopeClimbDowns/Cave6Rope/ropeTriggerTop  (706.48, 71.93, 237.62)  932.6 m', '#346566  cannibalVillages/Fishing_Stand_2/ropeClimbTemp/ropeTriggerTop  (659.32, 77.34, 359.96)  1053.2 m', '#351110  cannibalVillages/Fishing_Stand_1/ropeClimbTemp/ropeTriggerTop  (707.01, 78.32, 403.53)  1098.1 m', '#334496  cannibalVillages/Fishing_Stand_3/ropeClimbTemp/ropeTriggerTop  (611.12, 86.14, 417.01)  1110.7 m', '#427510  Caves/CaveRopeClimbDowns/Cave9Rope/ropeTriggerTop  (-536.74, 72.99, -162.87)  1300.0 m', '#419344  Caves/CaveRopeClimbDowns/Cave2RopeSection2/ropeTriggerTop  (-172.52, 176.31, 525.31)  1472.2 m', '#364370  Caves/CaveRopeClimbDowns/Cave5RopeSection/ropeTriggerTop  (790.41, 79.89, 852.55)  1552.0 m', '#375038  cannibalVillages/Fishing_Stand_7/ropeClimbTemp/ropeTriggerTop  (1240.3, 62.36, 756.93)  1565.8 m', '#389558  Caves/CaveRopeClimbDowns/ExplodableCaveEntranceRope/Cave1Rope/ropeTriggerTop  (-469.44, 103.18, 601.54)  1711.5 m', '#404382  cannibalVillages/Fishing_Stand_6/ropeClimbTemp/ropeTriggerTop  (5.17, 77.24, 1042.84)  1851.8 m', '#394992  Caves/CaveRopeClimbDowns/Cave4Rope/ropeTriggerTop  (-20.76, 59.07, 1230.49)  2037.4 m', '#363526  Caves/CaveRopeClimbDowns/Cave2Rope/ropeTriggerTop  (-690.75, 137.23, 1115.9)  2252.0 m', '21 object(s), nearest first']]
+24
+=== k5
+live, through the door IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 6.0
+live, in the cave by the door IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 5.6
+walk out began True
+live, out by the door IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (602.95, 68.28, 939.41)  (Vector3) | brightness 86.0
+{'land': {'t': 2.2217}, 'door-in': {'t': 23.4704}, 'door-out': {'t': 36.7056}, 'end': {'t': 39.353}}
+film door LOG none
+film door LINES none
+film door WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t120-door|9844e2d9': Cannot connect to destination host."] 1
+62
+=== k6
+door replay door-in IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 7.4
+door replay door-out IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 89.9
+door after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 165.8
+door LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 19.47 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.', '[Info   :ForestOverlay] Replay camera: cave switch at 35.71 s to surface - current cave cave05 -> none, surface state set, 23 cave mouth(s) blacked out as walking out does.']
+door LINES none
+door WARN/ERR [] 0
+33
+=== k7
+('#394992', '-20.76', '59.07', '1230.49')
+at the rope's top IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-20.29, 60.46, 1233.5)  (Vector3) | brightness 146.1
+on the rope by Take: False
+after Take IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-20.29, 60.46, 1233.5)  (Vector3) | brightness 146.0
+down 4 s False
+rope, 4 s down IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-20.61, 60.47, 1233.52)  (Vector3) | brightness 144.4
+20
+=== k8
+enter [['enterClimbRopeTop(Transform trn): done'], []] on rope True 
+  down 0 (-20.84, 50.73, 1229.91) True Cave04 True 
+rope live, in the cave IsInCaves True  (Boolean) | cave Cave04  (CaveNames) | body (-20.84, 45.02, 1229.91)  (Vector3) | brightness 7.8
+  up 0 (-20.84, 48.4, 1229.91) True Cave04 True 
+  up 1 (-20.84, 52.18, 1229.91) True Cave04 True 
+  up 2 (-20.84, 55.53, 1229.91) False NotInCaves True 
+  up 3 (-20.83, 60.72, 1232.01) False NotInCaves True 
+  up 4 (-19.58, 59.87, 1239.56) False NotInCaves False
+rope live, out again IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-19.57, 59.87, 1239.56)  (Vector3) | brightness 149.1
+on rope False
+{'land': {'t': 2.2372}, 'rope-in': {'t': 19.2529}, 'rope-out': {'t': 35.4079}, 'end': {'t': 37.8613}}
+film rope LOG none
+film rope LINES none
+film rope WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t120-rope2|9844e2d9': Cannot connect to destination host."] 1
+61
+=== k9
+rope replay rope-in IsInCaves True  (Boolean) | cave Cave04  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 10.2
+rope replay rope-out IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 156.7
+rope after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 167.2
+rope LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 15.25 s to in cave04 - current cave none -> cave04, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.', '[Info   :ForestOverlay] Replay camera: cave switch at 34.41 s to surface - current cave cave04 -> none, surface state set, 23 cave mouth(s) blacked out as walking out does.']
+rope LINES none
+rope WARN/ERR [] 0
+33
+=== k10
+walk began True
+start run, live in the cave IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 5.5
+clock 12.9596
+finish card True
+start on cave-enter LOG none
+start run LINES none
+start run WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t120-start|039ed0c7': Cannot connect to destination host."] 1
+42
+=== k11
+start run, replay at about 0.3 s IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (603.14, 68.31, 939.51)  (Vector3) | brightness 43.2
+start run, replay at about 2.5 s IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (603.14, 68.31, 939.51)  (Vector3) | brightness 34.2
+start run, replay at about 13.0 s IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (603.13, 68.32, 939.51)  (Vector3) | brightness 13.7
+start run after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 158.6
+start run LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 11.46 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.']
+start run WATCH LINES none
+start run WATCH WARN/ERR [] 0
+32
+=== a1
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-642172 item 276 count 7 -> 7
+taken CAPS 0 []
+Full load CAPS 0 []
+to the Full load LOG ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.']
+Quick 1 at once CAPS 0 []
+Quick 1 2 s CAPS 0 []
+Quick 1 11 s CAPS 0 []
+Quick 1 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.']
+Quick 2 at once CAPS 0 []
+Quick 2 2 s CAPS 0 []
+Quick 2 11 s CAPS 0 []
+Quick 2 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 a LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 a WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 3
+103
+=== a1b
+Quick 3 at once CAPS 0 []
+Quick 3 2 s CAPS 0 []
+Quick 3 11 s CAPS 0 []
+Quick 3 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004, put up anew by the game after a restore, is away again, gone at the capture.']
+Quick 4 at once CAPS 0 []
+Quick 4 2 s CAPS 0 []
+Quick 4 11 s CAPS 0 []
+Quick 4 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005, put up anew by the game after a restore, is away again, gone at the capture.']
+Quick 5 at once CAPS 0 []
+Quick 5 2 s CAPS 0 []
+Quick 5 11 s CAPS 0 []
+Quick 5 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)006, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 b LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)006, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 b WARN/ERR [] 0
+61
+=== a2
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-902796 item 276 count 7 -> 7
+taken CAPS 0 []
+same session, Quick 1 at once CAPS 0 []
+same session, Quick 1 2 s CAPS 0 []
+same session, Quick 1 11 s CAPS 0 []
+Quick 1 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.']
+same session, Quick 2 at once CAPS 0 []
+same session, Quick 2 2 s CAPS 0 []
+Quick 2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003, put up anew by the game after a restore, is away again, gone at the capture.']
+same session, Quick 3 at once CAPS 0 []
+same session, Quick 3 2 s CAPS 0 []
+same session, Quick 3 11 s CAPS 0 []
+Quick 3 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.2 LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: Small Rock x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.2 WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed. - 1 more time since the last line', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 3
+91
+=== a3
+A before2 (want 1) at once CAPS 1 ['lone)005/mushroomTrigger']
+A before2 (want 1) 2 s CAPS 1 ['lone)005/mushroomTrigger']
+A before2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)005) at the same place.']
+  real E on #-919258 item 276 count 7 -> 7
+A taken again (want 0) CAPS 0 []
+A before2 (want 1) at once CAPS 1 ['lone)006/mushroomTrigger']
+A before2 (want 1) 2 s CAPS 1 ['lone)006/mushroomTrigger']
+A before2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)006) at the same place.']
+A nocap2 (want 0) at once CAPS 1 ['lone)006/mushroomTrigger']
+A nocap2 (want 0) 2 s CAPS 1 ['lone)006/mushroomTrigger']
+A nocap2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.']
+A before2 (want 1) at once CAPS 1 ['lone)006/mushroomTrigger']
+A before2 (want 1) 2 s CAPS 1 ['lone)006/mushroomTrigger']
+A before2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.']
+Full load of the earlier (want 1) CAPS 1 ['lone)001/mushroomTrigger']
+B before2 (want 1) at once CAPS 1 ['lone)001/mushroomTrigger']
+B before2 (want 1) 2 s CAPS 1 ['lone)001/mushroomTrigger']
+B before2 LOG none
+B nocap2 (want 0) at once CAPS 1 ['lone)001/mushroomTrigger']
+B nocap2 (want 0) 2 s CAPS 0 []
+B nocap2 LOG ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).']
+B nocap2 (want 0) at once CAPS 0 []
+B nocap2 (want 0) 2 s CAPS 0 []
+B nocap2 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.']
+B before2 (want 1) at once CAPS 1 ['lone)003/mushroomTrigger']
+B before2 (want 1) 2 s CAPS 1 ['lone)003/mushroomTrigger']
+B before2 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+T-2266.3 LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)005) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)006) at the same place.', '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+T-2266.3 WARN/ERR ["[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)005', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."] 2
+102
+=== a3r
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1185424 item 276 count 7 -> 7
+taken CAPS 0 []
+before3 (want 1) at once CAPS 1 ['lone)002/mushroomTrigger']
+before3 (want 1) 2 s CAPS 1 ['lone)002/mushroomTrigger']
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-before3' in place: done in 212 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 1 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.0 s in the air, 1 m/s) | view put back (yaw 0, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 removed (spawned since), 3 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 59 ms (sliding doors 18, nature 19, guide + to-do list 16), 2 scene search(es), 7 kept | the load's steps, ms: before the restore 31, the save's ids read 14, streaming unload 194, LoadNow 176, the loader's frames 36", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+nocap3 (want 0) at once CAPS 1 ['lone)002/mushroomTrigger']
+nocap3 (want 0) 2 s CAPS 1 ['lone)002/mushroomTrigger']
+   LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', "[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 198 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 73) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 brought back, 1 removed (spawned since), 3 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 9 ms, 0 scene search(es), 10 kept | the load's steps, ms: before the restore 8, the save's ids read 13, streaming unload 225, LoadNow 163, the loader's frames 35, streaming back + hands 5"]
+later state, 11 s on (want 0) CAPS 1 ['lone)002/mushroomTrigger']
+before3 (want 1) at once CAPS 1 ['lone)002/mushroomTrigger']
+before3 (want 1) 2 s CAPS 1 ['lone)002/mushroomTrigger']
+   LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', "[Info   :ForestOverlay] Savestate restore 'e2e-t120-before3' in place: done in 200 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.0 s in the air, 1 m/s) | view put back (yaw 0, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 removed (spawned since), 3 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 8 ms, 0 scene search(es), 9 kept | the load's steps, ms: the save's ids read 13, streaming unload 229, LoadNow 165, the loader's frames 36"]
+nocap3 (want 0) at once CAPS 1 ['lone)002/mushroomTrigger']
+nocap3 (want 0) 2 s CAPS 1 ['lone)002/mushroomTrigger']
+   LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', "[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 200 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 73) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 8 ms, 0 scene search(es), 9 kept | the load's steps, ms: before the restore 5, the save's ids read 13, streaming unload 229, LoadNow 164, the loader's frames 37, streaming back + hands 6"]
+T-2266.3 repeat LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+T-2266.3 repeat WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 2
+91
+=== a4
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1330204 item 276 count 7 -> 7
+taken CAPS 0 []
+away 100 m, 8 s, back CAPS 1 ['lone)002/mushroomTrigger']
+Quick 1 at once CAPS 0 []
+Quick 1 2 s CAPS 0 []
+Quick 1 11 s CAPS 0 []
+Quick 1 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.']
+Quick 2 at once CAPS 0 []
+Quick 2 2 s CAPS 0 []
+Quick 2 11 s CAPS 0 []
+Quick 2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.4 LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.4 WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 2
+95
+=== q1
+run CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1471436 item 276 count 7 -> 7
+run, taken CAPS 0 []
+{'mushroom-0': {'t': 7.0645}, 'mushroom-1': {'t': 21.9551}, 'end': {'t': 23.7928}}
+film mu LINES none
+film mu WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Site board 'e2e-t116-mu|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 4
+69
+=== b1
+full, by it CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1619472 item 276 count 7 -> 7
+taken CAPS 0 []
+RESTART at once CAPS 1 ['lone)002/mushroomTrigger']
+2 s after the first move CAPS 1 ['lone)002/mushroomTrigger']
+4 s CAPS 1 ['lone)002/mushroomTrigger']
+RESTART LOG ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+T-2263.1 LINES ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+T-2263.1 WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 3
+62
+=== b4
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1769044 item 276 count 7 -> 7
+taken 1 CAPS 0 []
+Quick 1 (want 1) at once CAPS 1 ['lone)002/mushroomTrigger']
+Quick 1 (want 1) 2 s CAPS 1 ['lone)002/mushroomTrigger']
+Quick 1 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+  real E on #-1782082 item 276 count 7 -> 7
+taken 2 CAPS 0 []
+Quick 2 (want 1) at once CAPS 1 ['lone)003/mushroomTrigger']
+Quick 2 (want 1) 2 s CAPS 1 ['lone)003/mushroomTrigger']
+Quick 2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+T-2263.4 mushroom LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+T-2263.4 mushroom WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)002', count 7 -> 7 (max 10)."] 3
+75
+=== b5
+  real E on #-1929388 item 276 count 7 -> 7
+taken CAPS 0 []
+state-made-it-is-gone drawn: [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+earlier-state drawn: [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+later-state-it-stands drawn: [('pclustertall(Clone)002/mushroomTrigger', ['True'])]
+  real E on #-1936518 item 276 count 7 -> 7
+it can be taken: 1 -> 0
+later state again after that take CAPS 0 []
+77
+=== q5
+[('s/Stick_High(Clone)001/Trigger', (277.97, 65.35, 1109.77)), ('s/Stick_High(Clone)004/Trigger', (270.89, 65.14, 1118.71)), ('s/Stick_High(Clone)002/Trigger', (281.23, 66.44, 1127.62))]
+before STICKS 1
+  real E on #-2088464 item 57 count 14 -> 15
+taken STICKS 0
+quick at once STICKS 1
+later STICKS 1
+  real E on #-2088464 item 57 count 14 -> 15
+taken STICKS 0
+quick at once STICKS 1
+later STICKS 1
+  real E on #-2088464 item 57 count 14 -> 15
+taken, last STICKS 0
+berry before BERRIES 3 ['01', '02', '03']
+took True
+taken BERRIES 2 ['01', '02']
+quick at once BERRIES 3 ['01', '02', '03']
+later BERRIES 3 ['01', '02', '03']
+took True
+taken BERRIES 2 ['01', '03']
+quick at once BERRIES 3 ['01', '02', '03']
+later BERRIES 3 ['01', '02', '03']
+took again True
+last BERRIES 2 ['01', '02']
+T-2263.4 stick, berry LINES none
+T-2263.4 stick, berry WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_03', count 30 -> 30 (max 30).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_02', count 30 -> 30 (max 30).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_03', count 30 -> 30 (max 30)."] 5
+99
+=== cave marks in the run files (every e| line of each)
+jump:  e|5.555|cave-enter|55.246|-17.720|225.482|unnamed cave ; e|18.850|cave-exit|650.000|95.053|-693.000|unnamed cave
+door:  e|10.981|cave-enter|603.567|68.616|939.457|Cave 5 - Submerged Cave ; e|26.198|cave-exit|611.280|68.305|938.234|Cave 5 - Submerged Cave
+rope:  e|6.478|rope-grab|-20.767|60.833|1231.952| ; e|8.688|cave-enter|-20.844|53.833|1229.928|Cave 4 - Baby Cave ; e|25.638|cave-exit|-20.836|55.573|1229.917|Cave 4 - Baby Cave ; e|28.524|rope-leave|-20.605|61.174|1232.930|
+starts on cave-enter: e|8.034|cave-enter|611.266|67.917|938.243|Cave 5 - Submerged Cave

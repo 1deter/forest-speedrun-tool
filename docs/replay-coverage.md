@@ -139,7 +139,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 ## Sounds
 
 A replay plays the sounds the watcher's world makes by itself (wind, sea,
-birds), and every other sound the run recorded (T-1196: built, not heard in
+birds; far from the watcher's body they were missing, T-2815), and every other sound the run recorded (T-1196: built, not heard in
 game yet). Runs recorded before it are silent. A load starts the world's sounds fresh and has nothing to bring back
 except one that was running (a cutscene's is kept in step).
 

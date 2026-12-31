@@ -213,6 +213,12 @@ def drag(r):
 # --- 1 a new install ---------------------------------------------------------------------------------------
 
 
+def others(m, frame):
+    """The texts of the frame that are neither the round's notice nor the title line."""
+    said = [(t[0].text, m.M.words(t[0].text)) for t in frame.texts()]
+    return [t for t, w in said if "ROUND 49 MEASURES" not in w and w not in ("FOREST OVERLAY", "PRACTICE") and not re.match(r"v?\d+\.\d+\.\d+", t.strip(), re.I)]
+
+
 def new_install(r):
     """The default look with a new install's HUD size, at 1080p and at 1440p. Made in the running game: a start with no
     config would know the live website and bring your runner back, so the round never does that."""
@@ -245,12 +251,19 @@ def new_install(r):
         tag = "new-play-%d" % size[0]
         r.g.run("notice 5 round 49 measures")   # a text it can read: with none on screen no frame is written
         frame = m.take(r, "new-measured-%d" % size[0], 1)
+        # is a HUD text too many read this way at all? One switched on must be found
+        h.shows(r, "ShowSpeed", True)
+        r.g.run("notice 5 round 49 measures", "wait 0.4")
+        more = others(m, m.take(r, "new-with-one-%d" % size[0], 1))
+        h.shows(r, "ShowSpeed", False)
         r.g.run("wait 6")
         r.shot(tag)
         texts = [m.M.words(t[0].text) for t in frame.texts()]
         if not any("ROUND 49 MEASURES" in t for t in texts):
             return r.stop("the notice the frame is known by was not read: %s" % texts[:3])
-        extra = [t[0].text for t in frame.texts() if "ROUND 49 MEASURES" not in m.M.words(t[0].text) and not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or re.match(r"v?\d+\.\d+\.\d+", t[0].text.strip(), re.I))]
+        extra = others(m, frame)
+        if len(more) <= len(extra):
+            return r.stop("a HUD line switched on is not in the measured frame either, so nothing can be said about texts beside the title line")
         r.read("the default look in play at %dx%d: texts beside the title line" % size, "none", extra, lambda v: v == [])
         if size == m.BIG:
             m.with_mock(r, "hud-default", tag, frame, "the default look in play")
