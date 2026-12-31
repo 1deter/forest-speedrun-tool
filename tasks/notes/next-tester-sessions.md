@@ -1,15 +1,15 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks were open; 240 since sessions 1, 2a and 2b, round 58's second play and round 44's step 2 (`tasks/notes/pc-2026-12-30-tester-2-s1`, `-s1b`, `-s1c`, `-s2`, `-s3`, `-s2a`, `-s2b`; one fault filed, I-1653). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much (session 2b). "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-30, after tester-2's play of v0.24.530: 274 of the plan's 531 tasks were open; 238 since sessions 1, 2a, 2b and the small A and B, round 58's second play and round 44's step 2 (`tasks/notes/pc-2026-12-30-tester-2-s1`, `-s1b`, `-s1c`, `-s2`, `-s3`, `-s2a`, `-s2b`; one fault filed, I-1653). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much (session 2b). "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Session | What | Closes |
 |---|---|---|
-| A to F | what is left of sessions 1 and 2, all by script (*The small sessions*) | 13 |
+| A to F | what is left of sessions 1 and 2, all by script (*The small sessions*) | 11 |
 | 3 | Round 28: the runner's body, bag, menus | 10 (4 by the script, 6 by its hand lines) |
 | 4 | Rounds 27 and 29, and the lines for the ear | 10 (5 by the script, 5 by hand and ear) |
 | 5 | Four short scripts, all alone | 6 (T-2648 and T-2670 stand outside the plan's 531) |
 
-Sessions A to F and 3 to 5 are 37 of the 240. The rest is under *The other 203*. Sessions 3 to 5 are cut the same way: one command a session, its hand lines in the next one. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
+Sessions A to F and 3 to 5 are 35 of the 238. The rest is under *The other 203*. Sessions 3 to 5 are cut the same way: one command a session, its hand lines in the next one. Rounds 27 to 29 are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -19,9 +19,9 @@ In this order; each a fresh tester, each command run by itself, then its picture
 
 | Session | Commands | Closes |
 |---|---|---|
-| A | `35 --only 7` (new, the boss, about 8 minutes) | T-1074 T-1075 T-1278 |
-| B | `9 --only 3g 2s`, then `10 --only 4e` (new) | T-1063 T-1408 |
-| C | `19 --only 6w` (new), then `58 --only 1`, `4 --only 4 4p` | T-1149 |
+| A | `35 --only 7` again (mended; T-1074 and T-1075 closed on 31 December) | T-1278 |
+| B | `9 --only 3g`, then `10 --only 4e` (both mended, not played since) | T-1063 T-1408 |
+| C | `19 --only 6w` (mended), `58 --only 1`, `4 --only 4 4p` | T-1149 |
 | D | `58 --alone` | with C and E: T-0748 T-0759 T-0781 T-0955 T-0957 |
 | E | `44 --alone --only 4k`, `16 --alone --only 2k` | the same five |
 | F | `21 --alone --only 4k`, `9 --alone --only 2h` | T-2196, T-1046 (see below) |
@@ -35,11 +35,11 @@ The five of C, D and E need lines of several sessions: the tester who sees the l
 "Not found on the page" is the script's fault until a look says otherwise. OPEN, GET KEY and PASTE of GENERAL are not clicked: they open the browser or read the clipboard.
 
 What each new step does:
-- **`35 --only 7`, the boss.** The way in of T-0536.md: the trigger `EndgameEntrance/LoadEndgame` and whatever is off above it switched on, the stuck action set to None, then `SetCanLoad` and `ForceLoad` (session 2a's `ForceLoad` came while it was off, which sticks). Then as on 22 December (`pc-2026-12-22x-tester2`): her seat, the cutscene (65 s), a spot in her room, eight freezes in the fight, WATCH. Undrawn walls are no fault of the replay. T-1278 closes only if she turned in a freeze and moved on (the step says so). Panels passed in replays on 22 December (`pc-2026-12-22-tester-1q`, `-1t`), so with her seen right T-1074 and T-1075 can close; say in the evidence what was seen where.
-- **`9 --only 3g`, the glider crash.** The bridge's `tp` cancels the next hard landing for 30 s, which is why the forced crash of 22 December gave no stagger; the step takes that off in the air. First a crash without RESTART, which must stagger, then one with RESTART in the stagger. No stagger, or three RESTARTs that came too late: NOT READ, never a pass.
-- **`9 --only 2s`, the skull on a stake (I-1653).** Lists what is drawn round the outdoor boards before twelve swings, after them and after RESTART, and prints the name of what is missing. Its FAIL is the known fault; NOT READ means the skull was not hit; before believing a pass, look whether the printed names and the picture hold the skull. Write the name it prints into I-1653. No task waits for it.
-- **`10 --only 4e`, the save in the endgame.** The lab loaded as for the boss, the game's own save into the test slot, the slot loaded from the title, then a death on the surface. The suite puts the slot back.
-- **`19 --only 6w`, the run line.** One run up built stairs, down the rope of Cave 10 and through the sea, then its line looked at from the side at each. If a place was not in the run, its line stays BY HAND and T-1149 open.
+- **`35 --only 7`, the boss.** Right on 31 December but for one line (`pc-2026-12-31-tester-2-abc`): her copy 0.56 m off, limit 0.25. The script's clock was at fault: the bridge takes one command a frame, the record is made at a frame's end, so the place belongs to the clock read just before it; the script took the middle to the reading after it, about 6 ms later. The limit is unchanged. T-1278 closes when she turned in a freeze and moved on and every line is right; with no such freeze play it once more.
+- **`9 --only 3g`, the glider crash.** Never staggered: the bridge's `tp` also switches fall damage off, and he had flown into a tree. Now he falls over the open place with it on. No stagger again: the step prints the game's own numbers for the landing (speed, air time, fall damage, ground); note them. Play it apart from `2s`.
+- **`9 --only 2s`, the head on a stake**, is not to be played now: its fault is known and is a task of its own (T-2833). It is that mend's check; the place counts as a cave, so its pictures are black, the list decides.
+- **`10 --only 4e`, a death beyond the vault door.** The save made in the lab after the forced way in never finished loading, twice. The rule works both ways round (`DeathPlan.InPlaceRefusal`): now the save stays on land and he dies in the lab, which must give the same notice, once, and its reason. No save is made. T-1408's own words name the other way round: say in the evidence which was seen.
+- **`19 --only 6w`, the run line.** The water was right. The stairs are now seen from 9 m, the rope from behind him with Fullbright on. A place not in the run stays BY HAND and T-1149 open.
 - **T-1046** is about small hitches after a RESTART: `2h` measures them. Beside it, that a load puts things back as before: sapling and bush (round 9 step 1), the boards and a cannibal's limb (session 2b) were seen; a plant of a zone was not, there is none where it was looked for. Close it when `2h` is right, the evidence saying that the zone's plant was not seen (the coordinator, 30 December); the plant is its own open check, I-1654.
 
 By hand nothing is left of sessions 1 and 2. For later hand lines: `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000` in the background, one start, then pieces of python in the running game (`play-hands.py do < piece.py`); `step("9_...", "2")` plays a round's own step (the round's file name without `.py`). A piece must not end near x 638 on the flat place: that is the finish box. It pictures the slot list and loads nothing until `play-hands.py ok`: the list must say ANONYMOUS, the path alone is not enough. If the start stops because the game reads an account's saves, close Steam (never while the other tester's game runs) and start again. Killing a cannibal: wait near him first, `EnemyHealth.Health 1`, `EnemyHealth.Hit 5`, 6 s, then `type DamageCorpse 80`.
@@ -76,7 +76,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 
 | What | Tasks |
 |---|---|
-| Sessions A to F and 3 to 5 above | 37 |
+| Sessions A to F and 3 to 5 above | 35 |
 | Session S: scripts that exist (its T-2196 is session F's) | 34 |
 | New scripts: rounds 56, 26 and 33 (round 58's five are C to E's) | 18 |
 | Sessions 6 to 12: a tester's hand | 114 |
