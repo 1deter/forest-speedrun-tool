@@ -1,3 +1,4 @@
+using System.Globalization;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;

@@ -40,3 +40,18 @@ that round 7 measures. Split into one held thing a frame it would be none.
 
 **The one play that settles it**, no code: copy 2, round 7 `--alone --only 1` in a fresh start with `Ghost = false` under `[Runs]`,
 nothing else working on the PC. Ours near 20 = it was the figure. Ours still over 35 = look elsewhere, and do not build this.
+
+## Settled (2026-12-31)
+
+Tester-2's play with the ghost off: ours 20.1 ms (`pc-2026-12-31-tester-2-ghost/run.md`), against 48.9 and 36.3 with it on. Between
+runs the switch turns off only the figure (`FigureWanted`; the lines and markers have their own), so it is the figure's set-up.
+**T-2205 moves it:** 1.5 s after the finish, a held thing or a part a frame. The run's time and its file are made before, in
+FinishRun, and nothing there changed; a restart or a WATCH before it is done sets the rest up at once, as it was until now.
+
+On the PC (T-2205, about 8 min, copy 2, Dev build, a fresh start, nothing else working on the PC, `Ghost` on as it is):
+
+1. `python scripts/play-round.py 7 --alone --only 1`: pass, "ours" near 20 ms (limit 50), as with the ghost off.
+2. In the log after that finish one line `Ghost's figure: set up after the finish, a part a frame: N frame(s), the longest X ms.`
+   Note N and X. X over 12 = say so, one part is still a hitch. No line at all = the figure was not set up: look at 3 first.
+3. RESTART the spot and run again: the ghost is there from the first metres on (it hides within 4.5 m) with the run's weapon in
+   its hand, not empty-handed. One picture.
