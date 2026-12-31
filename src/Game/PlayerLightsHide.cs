@@ -19,7 +19,8 @@ namespace ForestOverlay.Game
     // A BURNING WEAPON'S FLAME LEAVES THE HAND (IL, game-notes *Lights and fire
     // in the hand*: it unparents itself and follows the weapon), its light with
     // it: neither this nor PlayerBodyHide found them under the body (I-1718).
-    // They are asked of the weapon's own script, which keeps hold of both.
+    // The weapon's own script keeps hold of the light, and the flame is what
+    // the light hangs on (inferred from the pictures, not read).
     // ------------------------------------------------------------------
     internal sealed class PlayerLightsHide : MonoBehaviour
     {
@@ -68,11 +69,7 @@ namespace ForestOverlay.Game
                     HeldFx.BurnersOf(body.gameObject, _burners);
                     _burnersOf = body;
                 }
-                for (int i = 0; i < _burners.Count; i++)
-                {
-                    LooseOff(_burners[i].Light, body.transform);
-                    LooseOff(_burners[i].Flame, body.transform);
-                }
+                for (int i = 0; i < _burners.Count; i++) LooseOff(_burners[i].Light, body.transform);
             }
             catch (Exception ex) { Lifecycle.Fail("PlayerLightsHide.LateUpdate", ex); Back(); }
         }
@@ -84,13 +81,14 @@ namespace ForestOverlay.Game
             _off.Add(l);
         }
 
-        // A part of the flame that hangs on the body no more, and all below it.
-        private void LooseOff(Component part, Transform body)
+        // A fire's light that hangs on the body no more, and the flame it left with.
+        private void LooseOff(Light fire, Transform body)
         {
-            if (part == null || part.transform.IsChildOf(body)) return;
-            part.GetComponentsInChildren<Light>(false, _found);
-            for (int i = 0; i < _found.Count; i++) Off(_found[i]);
-            part.GetComponentsInChildren<Renderer>(false, _flames);
+            if (fire == null || fire.transform.IsChildOf(body)) return;
+            if (fire.gameObject.activeInHierarchy) Off(fire);
+            Component flame = HeldFx.LooseFlame != null ? fire.GetComponentInParent(HeldFx.LooseFlame) : null;
+            if (flame == null) return;
+            flame.GetComponentsInChildren<Renderer>(false, _flames);
             for (int i = 0; i < _flames.Count; i++)
             {
                 if (!_flames[i].enabled) continue;

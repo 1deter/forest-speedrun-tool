@@ -40,6 +40,9 @@ namespace ForestOverlay.Game
         public static readonly Type Flicker = GameType("TheForest.Player.LightFlicker");
         public static readonly Type FlickerPlain = GameType("FlickerLight");
 
+        /// What takes a burning weapon's particles out of the hand: it unparents itself and follows the weapon (IL).
+        public static readonly Type LooseFlame = GameType("weaponFireParticleController");
+
         private const int ClothBurning = 5, ItemBurning = 2;
         private static readonly Func<object, int> ClothState = StateOf(Cloth);
         private static readonly Func<object, int> ItemState = Burnable == null ? null : FastField.Instance<int>(Burnable.GetField("_state", Any));
@@ -69,6 +72,8 @@ namespace ForestOverlay.Game
             if (HeldFlare == null) m += " flareHeldAnimSetup";
             if (Flicker == null) m += " LightFlicker";
             if (LightableFlare == null) m += " LightableFlareController";
+            if (Burnable != null && ItemLight == null) m += " BurnableItem._firelight";
+            if (LooseFlame == null) m += " weaponFireParticleController (the watcher's own flame can stay in a replay)";
             for (int i = 0; Cloth != null && i < ClothFields.Length; i++)
                 if (Cloth.GetField(ClothFields[i], Any) == null) m += " BurnableCloth." + ClothFields[i];
             return m;
@@ -138,37 +143,31 @@ namespace ForestOverlay.Game
             return (Cloth != null && Cloth.IsInstanceOfType(c)) || (Burnable != null && Burnable.IsInstanceOfType(c));
         }
 
-        /// What sets a weapon or a torch on fire. Its flame and light leave the hand while it burns: only it knows them.
+        /// What sets a weapon or a torch on fire; its fire's light leaves the hand while it burns, and only this knows it.
         public struct Burner
         {
             public Component Script;
             public bool Cloth;
-            public Func<object, object> FlameOf;
 
-            /// The fire's light; null while there is no fire.
-            public Light Light { get { return Script == null ? null : (Cloth ? ClothLight : ItemLight) == null ? null : (Cloth ? ClothLight : ItemLight)(Script) as Light; } }
-            /// The flame's particles; null while there is no fire.
-            public Component Flame { get { return Script == null || FlameOf == null ? null : FlameOf(Script) as Component; } }
+            /// Null while there is no fire.
+            public Light Light
+            {
+                get
+                {
+                    Func<object, object> of = Cloth ? ClothLight : ItemLight;
+                    return Script == null || of == null ? null : of(Script) as Light;
+                }
+            }
         }
 
-        private static readonly Func<object, object> ClothFlame = FlameField(Cloth), ItemFlame = FlameField(Burnable);
-
-        // By its type, ParticleScaler (IL): the field's own name was not written down.
-        private static Func<object, object> FlameField(Type t)
-        {
-            FieldInfo[] all = t == null ? new FieldInfo[0] : t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            for (int i = 0; i < all.Length; i++) if (all[i].FieldType.Name == "ParticleScaler") return FastField.Instance<object>(all[i]);
-            return null;
-        }
-
-        /// Every one the player can hold, burning or not.
+        /// Every one on what hangs on the body, burning or not.
         public static void BurnersOf(GameObject body, List<Burner> into)
         {
             into.Clear();
             Component[] cloth = Cloth == null ? new Component[0] : body.GetComponentsInChildren(Cloth, true);
-            for (int i = 0; i < cloth.Length; i++) into.Add(new Burner { Script = cloth[i], Cloth = true, FlameOf = ClothFlame });
+            for (int i = 0; i < cloth.Length; i++) into.Add(new Burner { Script = cloth[i], Cloth = true });
             Component[] items = Burnable == null ? new Component[0] : body.GetComponentsInChildren(Burnable, true);
-            for (int i = 0; i < items.Length; i++) into.Add(new Burner { Script = items[i], FlameOf = ItemFlame });
+            for (int i = 0; i < items.Length; i++) into.Add(new Burner { Script = items[i] });
         }
 
         private static Part Make(Transform t, string key)
