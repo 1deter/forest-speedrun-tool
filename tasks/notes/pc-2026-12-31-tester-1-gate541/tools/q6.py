@@ -1,0 +1,2 @@
+k=r.mark(); t0=time.time(); g.run("restore e2e-t144-src load",timeout=300); r.until("in the world",lambda:e2e.in_game(g),90); show("full load %.1f s"%(time.time()-t0)); time.sleep(3); r.shot("full"); show("off %.2f m"%x.flat(x.here(r),P1),bad(k)); show(exact(),text())
+log=e2e.GAME_ROOT/"BepInEx/LogOutput.log"; show("\n".join(l[:200] for l in log.read_text(encoding="utf-8",errors="replace").splitlines() if re.search(r"^\[(Error|Warning|Fatal)|Exception",l)))

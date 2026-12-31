@@ -3,6 +3,7 @@ and a word of the measured picture clicked by the real mouse."""
 import e2e
 
 HUD = "Host.Hud.Widgets"
+END = ("too small a key hint: END ",)     # the last split of the sample timer and finish screen, no key: judge's `fine`
 PIECES = {"timer": "runtimer", "finish": "runresults", "inputs": "inputs"}
 
 
@@ -55,6 +56,14 @@ def close(r):
 def shows(r, key, on):
     """A value ticked on or off, as its tick on the VALUES page."""
     r.g.run("call %s %d %s" % (path(r, HUD + "._settings.SetShows"), line(r, key), str(bool(on)).lower()))
+
+
+def without_inputs(r):
+    """The input display off for the step: a runner's own profile may have it where Edit HUD's page covers it, and the
+    measure counts its letters under the page, which is a little see-through, as texts over each other."""
+    if get(r, "ElementOn", "inputs") == "True":
+        r.undo("call %s true" % path(r, "SetElementOn", "inputs"))
+        r.g.run("call %s false" % path(r, "SetElementOn", "inputs"), "wait 0.3")
 
 
 def spots(frame, word):

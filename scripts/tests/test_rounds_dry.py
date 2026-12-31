@@ -23,6 +23,7 @@ _spec = importlib.util.spec_from_file_location("play_round_dry", str(HERE.parent
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 E = P.e2e
+E.look_first = lambda g: None   # nobody looks at a stand-in's slot list (test_play_hands.py has the look itself)
 KINDS = ("LeafShelter", "Fire")   # the game's buildings the rounds raise
 MEMBER = re.compile(r"_modules\[\w+\]\.([\w.\[\]]+)")
 YES = re.compile(r"\.(On|PanelOpen|GodMode|NoEnemies|_camOn|IsInCaves|IsInEndgame|CreateMode)$|^(On|IsIn\w+)$")
@@ -92,7 +93,9 @@ class YesMan(E.Game):
                 return ["x = LeafShelterBuilt #7  (GameObject)"]
             m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
             if m:
-                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot", "panel.main", "run.showTimer", "run.abort")[int(m.group(1)) % 5]]
+                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot", "panel.main", "run.showTimer", "run.abort", "run.startNewGame")[int(m.group(1)) % 6]]
+            if path.endswith(("._aheadCfg.Value", "._behindCfg.Value")):
+                return ["x = \"#40D959\"  (String)"]
             if path in ("realtimeSinceStartup", "frameCount"):
                 self.count += 90
                 return ["x = %d  (T)" % self.count]
@@ -520,6 +523,19 @@ class Dry(unittest.TestCase):
             self.assertEqual(r.read.call_args[0][2], want)
             self.assertEqual("but for 1 of I-1615" in r.read.call_args[0][0], bird in lines)
 
+    def test_the_values_placed_on_their_own(self):
+        """Round 48, 3r (T-0757): each heading's own number, its colour and size; a heading without one number ends the step."""
+        m, F = P.find_round(48), P.load_file(P.ROUNDS / "pages.py", "pages_for_values").M.Frame
+        text = (P.ROUNDS / "mocks" / "hud-placed.tsv").read_text(encoding="utf-8").replace("\tLAST TIME", "\tLAST")
+        got = lambda s: (mock.patch.object(m, "pages", return_value=mock.Mock(BIG=(1920, 1080), take=lambda *a: F(s))))
+        r = mock.Mock()
+        r.stop.side_effect = P.NotRead
+        with got(text):
+            self.assertEqual(m.placed(r, "x"), {"DELTA": ("-1.2", (60, 200, 90), 2.4), "NEXT SPLIT": ("3:02.0", (255, 255, 255), 2.4), "LAST": ("0:44.1", (255, 255, 255), 2.4)})
+        with got("\n".join(l for l in text.split("\n") if not l.endswith("\t3:02.0"))), self.assertRaises(P.NotRead):
+            m.placed(r, "x")
+        self.assertEqual([round(m.seconds(t), 2) for t in ("-1.2", "+1:02.5", "3:02.0", "\u22120.4")], [-1.2, 62.5, 182, -0.4])
+
     def test_what_an_open_list_cuts(self):
         """Round 41, 1m (T-2635): a row of the page is under the list's black whole or not at all."""
         m, F = P.find_round(41), P.load_file(P.ROUNDS / "pages.py", "pages_for_lists").M.Frame
@@ -833,6 +849,117 @@ class Frames(unittest.TestCase):
         self.assertEqual(self.longest([30] * 40 + [535]), 535, "past the cut")
         self.assertIsNone(self.longest([30] * 40 + [535], logged=False))
         self.assertIsNone(self.longest([30] * 64, lost=3), "some frames were not kept")
+
+
+class Hidden(unittest.TestCase):
+    """Round 19's hidden(): F5 leaves nothing the measure reads (freecam), a dot alone (zone editor), or something after all."""
+
+    def play(self, armed, saved, rows=None, ui="False"):
+        o = P.load_file(P.ROUNDS / "19_in_the_world.py", "rounds_19_hidden")
+        with tempfile.TemporaryDirectory() as d:
+            def run(*c):
+                if rows is not None:
+                    Path(d, "x.tsv").write_text("screen\t1920\t1080\tclip\n" + rows, encoding="utf-8")
+                return [mock.Mock(lines=l) for l in (armed, [], saved, [])]
+            r = mock.Mock(folder=Path(d))
+            r.g.run.side_effect = run
+            r.stop.side_effect = P.NotRead
+            r.shared.side_effect = lambda name: P.load_file(P.ROUNDS / (name + ".py"), "rounds_" + name)
+            o.get = lambda r, module, field: ui
+            return o.hidden(r, "x")
+
+    def test_it(self):
+        on, none = ["Arm returned 12"], ["Save returned -1"]
+        text = "text\t9\t40\t80\t24\t9\t40\t80\t24\t0\t0\t1920\t1080\t16\t--l\t255\t255\t255\t1\tFREECAM\n"
+        self.assertEqual(self.play(on, none), ["False", []])
+        self.assertEqual(self.play(on, ["Save returned 2"], ""), ["False", []])
+        self.assertEqual(self.play(on, ["Save returned 1"], text), ["False", ["FREECAM"]])
+        for armed, saved in ((["Arm returned 0"], none), ([], none), (on, []), (on, ["Save returned 3"])):
+            with self.assertRaises(P.NotRead):
+                self.play(armed, saved)
+
+
+class SetEmpty(unittest.TestCase):
+    """I-1306: a config text that is empty is a value; a read that failed is not."""
+
+    def play(self, lines):
+        g = mock.Mock(mod=lambda m: "_modules[3]", get=lambda t, p: E.parse_value(lines[0]) if lines else "")
+        g.run.side_effect = lambda *c: [mock.Mock(lines=lines if c[0].startswith("get") else ["set"])]
+        r = P.Round(g, None, None, print, 45)
+        r.set("practicerun", "_extraCfg.Value", "pb")
+        return r, [c.args[0] for c in g.run.call_args_list]
+
+    def test_an_empty_text_is_set_and_put_back(self):
+        r, said = self.play(['_modules[3]._extraCfg.Value = ""  (String)'])
+        self.assertTrue(said[-1].endswith("_extraCfg.Value pb") or said[-1].endswith('_extraCfg.Value "pb"'), said)
+        self.assertTrue(r._undo[0][0].endswith('_extraCfg.Value ""'), r._undo)
+
+    def test_nothing_read_stops(self):
+        for lines in ([], ["_extraCfg.Value = "]):
+            with self.assertRaises(P.NotRead):
+                self.play(lines)
+
+
+class LinesClicked(unittest.TestCase):
+    """Round 45's 6k against a page of its rows as MenuRows lays them out at 1080p (1.35 px a unit)."""
+
+    def play(self, dead=()):
+        o = P.load_file(P.ROUNDS / "45_settings.py", "rounds_45_lines")
+        cfg, lines = {}, []
+        mark, extra = "_markFieldsCfg.Value", "_extraCfg.Value"
+        rows = ["Keep after fail", "ONE", "BY SPEED", "Next seconds only", "DOTS", "LABELS", "TIME", "DELTA", "SPEED", "Best", "Last", "Best segments"]
+        ink = lambda i: (690.0, 100.0 + 44 * i, 80.0, 24.0)
+        box = lambda kind, at, text="": mock.Mock(kind=kind, ink=at, text=text)
+
+        def take(r, name):
+            texts = [(box("text", ink(i), w),) for i, w in enumerate(rows)] + [(box("text", (1551.0, 580.0, 40.0, 19.0), "SPEED"),)]
+            mid = ink(3)[1] + 12
+            fills = [box("fill", (690.0, mid + 21, 494.0, 1.0)), box("fill", (930.0, mid - 2, 199.8, 4.0)), box("fill", (930.0, mid - 2, 14.0, 4.0)),
+                     box("fill", (1166.0, mid - 8.8, 17.55, 17.55))]
+            return mock.Mock(texts=lambda: texts, rows=fills)
+
+        def click(kind, wait, x, y, *rest):
+            word = rows[int((y - 100) // 44)]
+            if word in dead:
+                return
+            tokens = [t for t in cfg[mark].split(",") if t]
+            if word == "Keep after fail":
+                cfg["_keepFailedCfg.Value"] = "False"
+            elif word == "BY SPEED":
+                cfg["_lineBySpeedCfg.Value"] = "True"
+            elif word == "Next seconds only" and x > 1150:
+                cfg["_lineAheadOn.Value"] = "False"
+            elif word == "Next seconds only":
+                cfg["_lineAhead.Value"] = "%d" % round(1 + 59 * (x - 930) / 199.8)
+            elif word == "DOTS":
+                self.labels, cfg[mark] = cfg[mark], "dot"
+            elif word == "LABELS":
+                cfg[mark] = self.labels
+            elif word in o.LABELS:
+                now = [w for w in ("time", "delta", "speed") if (w in tokens) != (w == word.lower())]
+                if now:   # else "Keep one ticked."
+                    cfg[mark] = ",".join(now + ["ch:Health"])
+            else:
+                cfg[extra] = ",".join([t for t in cfg[extra].split(",") if t] + [{"Best": "pb", "Last": "last", "Best segments": "best"}[word]])
+
+        r = mock.Mock()
+        r.set.side_effect = lambda module, field, value: cfg.__setitem__(field, value)
+        r.real.side_effect = click
+        r.stop.side_effect = P.NotRead
+        r.read.side_effect = lambda what, want, value, holds: lines.append((what, bool(holds(value))))
+        o.get = lambda r, module, field: cfg[field]
+        o.pages = lambda r: mock.Mock(take=take, BIG=(1920, 1080))
+        with mock.patch.object(o.e2e, "load_slot"):
+            o.lines_clicked(r)
+        return lines
+
+    def test_all_right(self):
+        lines = self.play()
+        self.assertEqual(([w for w, good in lines if not good], len(lines)), ([], 14))
+
+    def test_a_dead_row_is_a_fault(self):
+        for word in ("Keep after fail", "BY SPEED", "Next seconds only", "DOTS", "SPEED", "Last"):
+            self.assertIn(False, [good for _, good in self.play(dead=(word,))], word)
 
 
 class OwnSize(unittest.TestCase):

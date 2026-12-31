@@ -66,6 +66,24 @@ def box(r, tag, here, words, mock=None):
     return frame
 
 
+def corners(r, name, word):
+    """T-0962: the cap of `word` and the box round it in the picture `name`, enlarged."""
+    m = pages(r)
+    frame = m.M.read(r.folder / (name + ".tsv"))
+    caps = [t[0].ink for t in frame.texts() if t[0].text.strip() == word]
+    if len(caps) != 1:
+        return r.stop("%s stands %d times on the box, not once" % (word, len(caps)))
+    x, y, w, h = caps[0]
+    around = [f.ink for f in frame.rows if f.kind == "frame" and f.ink[2] > 300 and m.M.cross(f.ink, caps[0])]
+    if not around:
+        return r.stop("no edge of the box is round %s" % word)
+    part = lambda cx, cy, rx, ry: (max(0, (cx - rx) / frame.w), max(0, (cy - ry) / frame.h), min(1, (cx + rx) / frame.w), min(1, (cy + ry) / frame.h))
+    bx, by, bw, bh = min(around, key=lambda f: f[2] * f[3])
+    r.look("the cap %s, enlarged: its edge is one even line, no brighter corner" % word, name, crop=part(x + w / 2, y + h / 2, 48, 27))
+    r.look("the box's upper left corner, enlarged: no brighter pixel", name, crop=part(bx, by, 32, 18))
+    r.look("the box's lower right corner, enlarged: the same", name, crop=part(bx + bw, by + bh, 32, 18))
+
+
 def first_start(r):
     m = pages(r)
     start(r, FRESH)
@@ -78,6 +96,7 @@ def first_start(r):
         menu(r, "F2Pressed")
         r.read("F2 twice without an answer at %dx%d" % size, "it still asks", boxes(r), lambda v: v[0] == "True")
         r.g.run("tab close", "wait 0.5")
+    corners(r, "send-1920", "ENTER")
     r.look("the box ONLINE lies over the title's own menu: is that menu shaded, its words not mixed with the box's", "send-1920")
     r.window(*m.BIG)
     menu(r, "F2Pressed")
@@ -248,7 +267,7 @@ LEFT = {"T-0954": "GENERAL with the run file alone, and with a linked speedrun.c
         "T-0960": "the run file's GENERAL", "T-0748": "KEYS and KEY REMAPS (rounds 53, 45), each control clicked", "T-0984": "the online lists refreshing by themselves"}
 
 STEPS = [
-    ("1", "a first start: both boxes beside their mocks", ["T-0786", "T-0812", "T-0906", "T-0904"], first_start, False),
+    ("1", "a first start: both boxes beside their mocks", ["T-0786", "T-0812", "T-0906", "T-0904", "T-0962"], first_start, False),
     ("2", "GENERAL, nothing sent yet", ["T-0748", "T-0960", "T-0963", "T-0964", "T-0911", "T-0954", "T-0984", "T-0865", "T-1400", "T-0782"], general, False),
     ("3", "GENERAL with an account", ["T-0865", "T-1343", "T-1400"], account, False),
     ("3b", "GENERAL with a refused token", ["T-0865", "T-1343", "T-1400"], refused, False),

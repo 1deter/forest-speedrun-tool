@@ -32,6 +32,13 @@ namespace ForestOverlay.Data
             return n < 0 ? n : Unknown;
         }
 
+        /// The world the line was written in; "" when it has none.
+        public static string WorldOf(string line)
+        {
+            int colon = string.IsNullOrEmpty(line) ? -1 : line.LastIndexOf(':');
+            return colon > 0 ? line.Substring(0, colon) : "";
+        }
+
         /// The file is from this world and launch: a real negative mark (not
         /// Unknown, which is int.MinValue, and not 0 = another world).
         public static bool IsSameWorld(int threshold)

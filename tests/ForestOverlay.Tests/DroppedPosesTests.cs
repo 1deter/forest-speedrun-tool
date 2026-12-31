@@ -182,6 +182,21 @@ namespace ForestOverlay.Tests
             Assert.Equal(DroppedPoses.TimerKind.Unread, DroppedPoses.Parse(DroppedPoses.Format(list))[-4].Timer);
         }
 
+        // T-0450: a state of world w-1 holds copies -100 and -200.
+        [Theory]
+        [InlineData(true, -100, null, 0, -100)]        // its own world: the copy itself
+        [InlineData(true, -900, "w-1", -200, -200)]    // made again for it there
+        [InlineData(true, -900, null, 0, 0)]           // made since
+        [InlineData(false, -900, "w-1", -100, -100)]   // after a Full load of it: the one that load made
+        [InlineData(false, -100, null, 0, 0)]          // another world: a number says nothing by itself
+        [InlineData(false, -900, "w-2", -100, 0)]      // made again for a state of another world
+        [InlineData(false, -900, "w-1", -300, 0)]      // for another state, which had one this has not
+        public void WhichCapturedCopyOneStandsFor(bool ownWorld, int id, string madeIn, int madeFor, int expected)
+        {
+            var poses = DroppedPoses.Parse("-100:57@1,2,3@0,0,0,1@p;-200:53@4,5,6@0,0,0,1@p");
+            Assert.Equal(expected, DroppedPoses.StandsFor(poses, ownWorld, "w-1", id, madeIn, madeFor));
+        }
+
         [Fact]
         public void NextCheckResumesTheGamesSchedule()
         {

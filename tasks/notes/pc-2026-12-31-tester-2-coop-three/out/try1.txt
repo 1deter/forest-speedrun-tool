@@ -1,0 +1,99 @@
+host: starting C:\ForestCopies\2
+host: lobby <number> is open
+the PC's screen: in front of the games: 'Documents - File Explorer' (explorer.exe)
+join: starting C:\ForestCopies\3
+join: invited, NEW pressed
+join: in the lobby
+join2: starting C:\ForestCopies\4
+join2: invited, NEW pressed
+join2: in the lobby
+host: the game starts
+join: its side of the network is on (whether the host let it in shows in the next step)
+join2: its side of the network is on (whether the host let it in shows in the next step)
+STOPPED at: each sees the 2 other players: not in 60 s
+the PC's screen: in front of the games: 'Documents - File Explorer' (explorer.exe)
+the teammates here all have the one Steam account, and the game's network knows a player by it: a later teammate that is refused, or that throws an earlier one out, most likely shows that limit and no fault of the tool
+                host              join              join2             
+scene           ForestMain_v08    ForestMain_v08    ForestMain_v08    
+player          in the world      in the world      in the world      
+bolt running    True              True              True              
+server          True              False             False             
+client          False             True              True              
+in a lobby      True              True              True              
+other players   1                 1                 1                 
+time scale      1                 1                 1                 
+host: picture C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-host.png
+host, the game's log:
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' loaded
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' unloaded
+    [Info   : Unity Log] Steam Started
+    [Info   : Unity Log] CoopSteamManager Initialize
+    [Info   : Unity Log] # Init Steam account info, polling for user stats and achievements
+    [Info   :ForestOverlay] Load timing: hitch 11459 ms - during: scene 'SteamDedicatedBootstrapScene' loaded, scene 'SteamDedicatedBootstrapScene' unloaded, scene 'TitleScene' loaded
+    [Info   : Unity Log] # Init steam account info done, loading data...
+    [Info   :ForestOverlay] Load timing: scene 'SteamStartSceneNGUI' loaded
+    [Info   : Unity Log] started steam server
+    [Info   : Unity Log] Server is connected to steam
+    [Info   : Unity Log] LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+    [Info   : Unity Log] CoopLobby.LeaveActive instance=
+    [Info   : Unity Log] LobbyEnter
+    [Info   : Unity Log] CoopPlayerCallbacks::BoltStartBegin CoopVoice.VoiceChannel:[UdpChannelName Voice:1]
+    [Info   :ForestOverlay] Load timing: scene 'SteamStartSceneNGUI' unloaded
+    [Info   : Unity Log] CoopSteamServer.P2PSessionRequest (host): remoteId=<number>
+    [Info   : Unity Log] P2P Session with <number> accepted
+    [Info   : Unity Log] Connection:1
+join: picture C:\ForestCopies\3\BepInEx\config\ForestOverlay\bridge\coop-join.png
+join, the game's log:
+    [Info   : Unity Log] Received MP invite for lobby name='The Forest Game (<name>)', guid='<guid>'
+    [Info   : Unity Log] CoopLobby.LeaveActive instance=
+    [Info   :ForestOverlay] Load timing: scene 'SteamStartSceneNGUI' loaded
+    [Info   : Unity Log] LobbyEnter
+    [Info   : Unity Log] CoopLobby.LeaveActive instance=
+    [Info   : Unity Log] CoopSteamServerStarter
+    [Info   : Unity Log] CoopPlayerCallbacks::BoltStartBegin CoopVoice.VoiceChannel:[UdpChannelName Voice:1]
+    [Info   : Unity Log] ConnectAttempt: <address>
+    [Info   : Unity Log] ConnectAttempt: <address>
+    [Info   : Unity Log] ConnectAttempt: <address>
+    [Info   : Unity Log] ConnectAttempt: <address>
+    [Info   : Unity Log] ConnectAttempt: <address>
+    [Info   :ForestOverlay] Load timing: scene 'SteamStartSceneNGUI' unloaded
+    CoopTreeId.State_Pristine ()
+    CoopTreeId.State ()
+    CoopTreeId.Attached ()
+    Bolt.Entity.Attach ()
+    BoltLog:Exception(Exception)
+    Bolt.Entity:Attach()
+    BoltConnection:PacketReceived(UdpPacket)
+    BoltCore:Udp_PacketReceived(UdpEvent)
+    BoltCore:PollNetwork()
+    BoltCore:Poll()
+    BoltPoll:FixedUpdate()
+    [Warning:ForestOverlay] Unity: [Exception] NullReferenceException | at CoopTreeId.State_Pristine ()
+join2: picture C:\ForestCopies\4\BepInEx\config\ForestOverlay\bridge\coop-join2.png
+join2, the game's log:
+    [Info   : Unity Log] ConnectAttempt: <address>
+    [Info   :ForestOverlay] Load timing: scene 'SteamStartSceneNGUI' unloaded
+    CoopTreeId.State_Pristine ()
+    CoopTreeId.State ()
+    CoopTreeId.Attached ()
+    Bolt.Entity.Attach ()
+    BoltLog:Exception(Exception)
+    Bolt.Entity:Attach()
+    BoltConnection:PacketReceived(UdpPacket)
+    BoltCore:Udp_PacketReceived(UdpEvent)
+    BoltCore:PollNetwork()
+    BoltCore:Poll()
+    BoltPoll:FixedUpdate()
+    [Warning:ForestOverlay] Unity: [Exception] NullReferenceException | at CoopTreeId.State_Pristine ()
+    CoopTreeId.State_Pristine ()
+    CoopTreeId.State ()
+    CoopTreeId.Attached ()
+    Bolt.Entity.Attach ()
+    BoltLog:Exception(Exception)
+    Bolt.Entity:Attach()
+    BoltConnection:PacketReceived(UdpPacket)
+    BoltCore:Udp_PacketReceived(UdpEvent)
+    BoltCore:PollNetwork()
+    BoltCore:Poll()
+    BoltPoll:FixedUpdate()

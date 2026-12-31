@@ -176,7 +176,7 @@ class Round:
         """Sets a field of an overlay module and puts the value found back when the step ends."""
         path = "%s.%s" % (self.g.mod(module), field)
         old = self.g.get(e2e.PLUGIN, path)
-        if old == "":
+        if old == "" and not any(re.search(r' = ""(\s|$)', l) for l in self.g.run("get %s %s" % (e2e.PLUGIN, e2e.quote(path)))[0].lines):   # an empty text is a value (I-1306)
             self.stop("%s %s could not be read, so it is not changed" % (module, field))
         self.undo("set %s %s %s" % (e2e.PLUGIN, path, plain(old)))
         self.g.run("set %s %s %s" % (e2e.PLUGIN, path, plain(value)))
@@ -660,8 +660,8 @@ def play(mod, steps, a, folder, say, files, ready):
                     r._line(NOT_READ, what, read="the step said nothing")
             except (NotRead, e2e.Fail) as e:
                 r._line(NOT_READ, what, read="stopped: %s" % short(e, 300))
-            except e2e.Abort:
-                r._line(NOT_READ, what, read="stopped: the game or the bridge is gone")
+            except e2e.Abort as e:
+                r._line(NOT_READ, what, read="stopped, the round ends here: %s" % short(e, 300))
                 raise
             except Exception as e:   # a bug in the round's file: said, the next step goes on
                 traceback.print_exc(file=sys.stdout)

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ForestOverlay - one mouse sensitivity, and distance per 360: mock</title>
+<!-- Revision 3 (2026-12-31): the measured factor (0.05 a count) is in, so
+     the distances are real; DPI not typed reads NONE in the build.
+     Revision 2 (2026-12-31): the author picked A (one row, a tick splits
+     it) and D with the unit as three underlined words, no list; the other
+     variants are gone.
+     Mock, revision 1 (2026-12-30), the author's idea of 2026-12-30: one
+     mouse sensitivity instead of X and Y on the game's CONTROLS page (the
+     page the tool already draws in its own form, T-0588 rev 6), and a
+     sensitivity typed as cm or inches per 360 from the mouse's DPI.
+     Rows are the tool's own: label left, value right, hairline slider with
+     a typed number, a two-choice setting as two words, a list value with
+     one thin chevron. Two open questions, each drawn as variants side by
+     side. The numbers come from the game's own formula (IL, 2026-12-30):
+     see the notes at the bottom. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: rgb(227, 195, 0); --hover: rgba(227, 195, 0, 0.86);
+    --white: #fff; --dim: rgba(255,255,255,0.86); --grey: rgba(255,255,255,0.45);
+    --note: rgb(0, 200, 230);
+    --font: "Montserrat", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0b0b; color: #ddd; font-family: var(--font); }
+  body { padding: 14px 18px 40px; }
+  h1 { font-weight: 500; font-size: 20px; margin: 0 0 4px; color: #fff; }
+  h2 { font-weight: 500; font-size: 16px; margin: 26px 0 2px; color: #fff; }
+  .sub { font-size: 13px; color: #999; margin: 0 0 10px; max-width: 1100px; line-height: 1.5; }
+  .mock { color: var(--note); }
+  .qbar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 5px 0 9px; font-size: 13px; }
+  .qbar b { color: #fff; font-weight: 500; }
+  .qbar button { font-family: var(--font); font-size: 13px; background: #1b1b1b; color: #ccc; border: 1px solid #333; padding: 5px 10px; cursor: pointer; }
+  .qbar button:hover { border-color: var(--hover); }
+  .qbar button.on { color: #000; background: var(--yellow); border-color: var(--yellow); }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .var { width: 540px; }
+  .var .name { font-size: 13px; color: #fff; font-weight: 500; margin: 0 0 2px; }
+  .var .name i { font-style: normal; color: var(--yellow); margin-left: 8px; font-size: 12px; }
+  .var .why { font-size: 12px; color: #999; line-height: 1.45; margin: 0 0 6px; min-height: 35px; }
+  .pane { background: #000; border: 1px solid #222; padding: 18px 36px 30px; user-select: none; min-height: 268px; position: relative; }
+  .head { font-size: 20px; font-weight: 500; color: var(--yellow); margin-bottom: 14px; }
+  .row { display: flex; align-items: center; height: 39px; width: 468px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .row .lab { width: 230px; font-size: 12px; font-weight: 500; color: var(--white); text-transform: uppercase; white-space: nowrap; }
+  .row:hover .lab { color: var(--yellow); }
+  .row.off .lab, .row.off .num { color: var(--grey); }
+  .ctl { flex: 1; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; font-size: 12px; font-weight: 500; color: var(--white); text-transform: uppercase; }
+  .flip { gap: 16px; color: var(--grey); cursor: pointer; }
+  .flip .w.on { color: #fff; border-bottom: 2px solid var(--yellow); padding-bottom: 2px; }
+  .dd { cursor: pointer; }
+  .dd::after { content: ""; width: 5px; height: 5px; border-right: 1.5px solid var(--grey); border-bottom: 1.5px solid var(--grey); transform: rotate(45deg); margin: 0 2px 3px 10px; }
+  .sl { flex: 1; position: relative; height: 37px; cursor: pointer; }
+  .sl::before { content: ""; position: absolute; left: 0; right: 12px; top: 18px; height: 1px; background: #777; }
+  .sl i { position: absolute; top: 11px; width: 2px; height: 15px; background: #fff; pointer-events: none; }
+  .num { width: 58px; text-align: right; padding-right: 8px; font: 500 12px var(--font); color: #fff; background: none; border: none; outline: none; caret-color: var(--yellow); }
+  .num::placeholder { color: var(--grey); }
+  .also { font-size: 12px; font-weight: 500; color: var(--grey); margin-right: 10px; white-space: nowrap; }
+  .tick { width: 14px; height: 14px; border: 1px solid #fff; cursor: pointer; position: relative; }
+  .tick.on::after { content: ""; position: absolute; left: 3px; top: 3px; width: 6px; height: 6px; background: var(--yellow); }
+  .toast { position: absolute; left: 36px; bottom: 6px; font-size: 12px; color: var(--note); opacity: 0; transition: opacity .3s; }
+  .toast.show { opacity: 1; }
+  .notes { max-width: 1100px; font-size: 13px; color: #bbb; line-height: 1.6; margin-top: 22px; }
+  .notes b { color: #fff; font-weight: 500; }
+  .notes ul { padding-left: 22px; margin: 4px 0 10px; } .notes li { margin-bottom: 5px; }
+  table { border-collapse: collapse; font-size: 13px; margin: 6px 0 10px; }
+  td, th { text-align: left; padding: 3px 18px 3px 0; font-weight: 400; } th { color: #fff; font-weight: 500; }
+</style>
+</head>
+<body>
+<h1>One mouse sensitivity, and distance per 360 - mock, revision 3</h1>
+<p class="sub">Decided 2026-12-31: one row with a tick that splits it, and the unit as three words. The mouse rows of the game's CONTROLS page, in the form the tool already gives that page. Drag a line, click a number and type, click a word.
+<span class="mock">Blue text is the mock talking, not the tool.</span></p>
+<div class="qbar"><b>Show</b>
+  <button data-s="same" class="on">An install with X = Y</button>
+  <button data-s="diff">An install with X 7.8, Y 8.5</button></div>
+<div class="grid" id="g1"></div>
+
+<div class="notes" id="notes"></div>
+
+<script>
+// ---- the game's formula (filled from IL) -------------------------------
+// IL (SimpleMouseRotator.GetInput / ClampAngles, 2026-12-30): degrees per
+// axis unit = Lerp(0.25, 3, s) * rotationSpeed (5 on the body, read live).
+// AXIS = axis units per mouse count, measured in game 2026-12-31 (0.05).
+const AXIS = 0.05, SPEED = 5;
+const deg = s => AXIS * SPEED * (0.25 + 2.75 * s);
+const cm360 = (s, dpi) => 360 / deg(s) / dpi * 2.54;
+const sFromCm = (cm, dpi) => (360 / ((cm / 2.54) * dpi) / (AXIS * SPEED) - 0.25) / 2.75;
+const clamp = s => Math.max(0, Math.min(1, s));
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+
+const V = { x: .0784, y: .0784, split: false, unit: 0, dpi: 800 };
+function setInst(k) { V.x = .0784; V.y = k === "same" ? .0784 : .0846; V.split = k === "diff"; draw(); }
+const slider = (id, s) => `<div class="sl" data-sl="${id}"><i style="left:${Math.round(Math.min(1, s / .3) * 168)}px"></i></div>`;
+const row = (lab, body, cls) => `<div class="row ${cls || ""}"><div class="lab">${lab}</div>${body}</div>`;
+const num = (id, v) => `<input class="num" data-n="${id}" value="${v}">`;
+const UNITS = ["GAME", "CM", "IN"];
+const shown = s => V.unit === 0 ? f1(s * 100) : V.unit === 1 ? f1(cm360(s, V.dpi)) : (cm360(s, V.dpi) / 2.54).toFixed(2);
+function draw() {
+  $("g1").innerHTML = `<div class="var"><div class="pane"><div class="head">INPUT</div>`
+    + row("Invert look", `<div class="ctl flip"><span class="w">ON</span><span class="w on">OFF</span></div>`)
+    + (V.split ? row("Horizontal sensitivity", slider("x", V.x) + num("x", shown(V.x))) + row("Vertical sensitivity", slider("y", V.y) + num("y", shown(V.y)))
+               : row("Mouse sensitivity", slider("x", V.x) + num("x", shown(V.x))))
+    + row("Separate X and Y", `<div class="ctl"><div class="tick ${V.split ? "on" : ""}" data-t="1"></div></div>`)
+    + row("Sensitivity unit", `<div class="ctl flip">${UNITS.map((u, i) => `<span class="w ${i === V.unit ? "on" : ""}" data-u="${i}">${u}</span>`).join("")}</div>`)
+    + (V.unit ? row("Mouse DPI", `<div class="ctl" style="padding:0">${num("dpi", V.dpi)}</div>`) : "")
+    + row("Mouse smoothing", `<div class="sl"><i style="left:0"></i></div><input class="num" value="0" readonly>`)
+    + `<div class="toast"></div></div></div>`;
+}
+function say(t) { const e = document.querySelector(".toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2600); }
+function set(k, s) { const c = clamp(s); V[k] = c; if (!V.split) V.y = V.x; draw(); if (c !== s) say("the game's range ends there at this DPI"); }
+const $ = id => document.getElementById(id);
+document.addEventListener("click", e => {
+  const b = e.target.closest(".qbar button"); if (b) { document.querySelectorAll(".qbar button").forEach(x => x.classList.toggle("on", x === b)); return setInst(b.dataset.s); }
+  if (e.target.closest("[data-t]")) { V.split = !V.split; const was = V.y; if (!V.split) V.y = V.x; draw(); if (!V.split && was !== V.x) say("vertical now equals horizontal"); return; }
+  const u = e.target.closest("[data-u]"); if (u) { V.unit = +u.dataset.u; return draw(); }
+  const sl = e.target.closest("[data-sl]"); if (sl) { const r = sl.getBoundingClientRect(); set(sl.dataset.sl, Math.max(0, Math.min(1, (e.clientX - r.left) / 168)) * .3); }
+});
+document.addEventListener("change", e => {
+  const n = e.target.closest("[data-n]"); if (!n) return; const id = n.dataset.n, v = parseFloat(n.value.replace(",", "."));
+  if (isNaN(v) || v <= 0) return draw();
+  if (id === "dpi") { V.dpi = Math.round(v); return draw(); }
+  set(id, V.unit === 0 ? v / 100 : sFromCm(V.unit === 2 ? v * 2.54 : v, V.dpi));
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList.contains("num")) e.target.blur(); });
+setInst("same");
+$("notes").innerHTML = `<b>What the game does with the value (read from its code, 2026-12-30)</b><ul><li>Turn per mouse step = (0.25 + 2.75 x slider) x 5, the same formula for X and Y, each with its own slider. The slider is 0 to 1 (shown 0 to 100).</li><li>Slider 0 is not zero: the fastest setting is only 12 times the slowest. So at a given DPI there is a longest and a shortest distance per 360, and a typed distance past either end stops there.</li><li>Frame rate and field of view do not enter. MOUSE SMOOTHING delays the turn, it does not change where it ends.</li><li>The game itself slows the turn for a moment on a landing, an axe hit on a tree, a stuck axe, the chainsaw and the sled. That stays as it is; the distance is for normal look.</li></ul><b>Measured in game, 2026-12-31</b><ul><li>One mouse count moves the game's axis by 0.05. Windows' pointer speed and "enhance pointer precision" change nothing.</li><li>Up / down turns at 4 where left / right turns at 5: with X and Y equal the vertical turn is 80% of the horizontal, as in the plain game. Apart, each row reads its own distance.</li></ul>`;
+</script>
+</body>
+</html>

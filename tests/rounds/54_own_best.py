@@ -183,11 +183,30 @@ def spot_run(r):
     time.sleep(2)   # the run on the disk
 
 
+def between(r):
+    """T-0866's other wording: a run of the run spot aborted, and what the restart key does next."""
+    two = run2(r)
+    two.free(r)
+    r.set("mainwindow", (r.shared("06_timer").binding(r, "run.startNewGame") or "") + ".Entry.Value", "F7")
+    r.g.run("newrun zz-run", timeout=240)
+    r.until("the run spot's game", lambda: two.is_open(r) and not two.covered(r) and e2e.in_game(r.g), 240)
+    two.free(r)
+    r.shot("spot-aborted")
+    r.read("a run of a run spot aborted: a run open, the line under the code", "False, F7 RESTARTS THE RUN", [two.mode(r, "_attemptOpen"), two.mode(r, "_codeSub.text")],
+           lambda v: v == ["False", "F7 RESTARTS THE RUN"])
+    r.read("what the timer says of the next run (the notice's words)", "at the spot again, no new game", r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".Status").strip('"'),
+           lambda v: v == "Run aborted. The next run starts at the spot again.")
+    r.look("the notice of the abort: RUN ABORTED, the next run starts at the spot again", "spot-aborted", crop=(0.25, 0, 0.75, 0.25))
+    r.g.run("wait 6")     # the notice of the abort is gone
+    r.look("the code box between two runs of a run spot: F7 RESTARTS THE RUN under it, whole", r.shot("between"), crop=two.CODE)
+
+
 def left_for_a_save(r):
     """A save loaded in an open run (round 2's 3l has the pictures): the attempt ends there, nothing of that game is in its log."""
     two, report = run2(r), r.shared("run_report")
     report.sending(r)
     two.free(r)
+    two.look_first(r)
     r.g.run("newrun zz-older Normal " + SPAWN, timeout=240)
     r.until("the run", lambda: two.running(r) and not two.covered(r), 240)
     r.g.run("wait 5")   # some steps of its own
@@ -226,5 +245,6 @@ LEFT = {"T-2550": "a reload on death and RESTART RUN in a run, as before (rounds
 STEPS = [
     ("1", "runs on disk: one good, one cut short, one of an older route, none", ["T-2545", "T-2554"], from_disk, False),
     ("2", "each played, then the run spot's; the same bests after a restart", ["T-2554", "T-2555", "T-2556"], played, False),
+    ("4", "the restart key's line between two runs of a run spot", ["T-0866"], between, False),
     ("3", "a run left for a save: ended there, nothing of the other game in its log", ["T-2550"], left_for_a_save, False),
 ]

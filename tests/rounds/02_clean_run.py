@@ -207,6 +207,7 @@ def finish(r):
     e2e.to_title(r.context())
     r.g.run("wait 2")
     r.look("the title screen: the overlay's version beside BUILD ID, bottom right", r.shot("build"), crop=MENU_END)
+    r.look("the title screen after a finished run: no title line, code or timer, the version alone", "build")
 
 
 # --- between runs, a load -----------------------------------------------------------------------------
@@ -215,6 +216,7 @@ def finish(r):
 def aborts(r):
     timer = r.g.mod("runtimer")
     abort = "call %s %s.AbortRun" % (e2e.PLUGIN, timer)
+    r.set("mainwindow", (r.shared("06_timer").binding(r, "run.startNewGame") or "") + ".Entry.Value", "F7")   # a runner's own install may have it elsewhere
     start(r)
     r.g.run("wait 1", abort, "wait 0.6")
     r.read("aborted: a run open, the line under the code", "False, F7 STARTS A NEW RUN", [mode(r, "_attemptOpen"), mode(r, "_codeSub.text")],
@@ -242,9 +244,33 @@ def loading(r):
     return r.g.get("static:ForestOverlay.Game.GameLoading", "Now") == "True"
 
 
+def load_save(r, name):
+    """The save put on by the deaths' own loader, from inside a game; ends with the picture `name` of its loading screen. The
+    slot list was looked at before, at the title screen."""
+    r.g.run("set static:TheForest.Utils.GameSetup Slot %d" % e2e.SLOT)
+    said = "\n".join(r.g.run("call %s %s._loader.LoadSlotWithoutMenu" % (e2e.PLUGIN, r.g.mod("deaths")))[0].lines)
+    if "returned" in said and "null" not in said:
+        r.stop("the save did not load: " + said[-160:])
+    r.until("the loading screen", lambda: loading(r), 15)
+    # the first moment still shows the old game's last frame: the picture that counts is of the loading screen
+    r.g.run("wait 1.5")
+    r.shot(name)
+    if not loading(r):
+        r.stop("the picture is not of a load: it was over before")
+
+
+def look_first(r):
+    free(r)
+    if e2e.in_game(r.g):
+        e2e.to_title(r.context())
+    e2e.look_first(r.g)
+
+
 def load_inside(r):
     """A save loaded while a run is open: the one load an attempt stays open over. A death's own reload can't show it, the
     attempt ends at the death (T-0554). The tool ends the run once the save is in (a game loaded outside the run)."""
+    look_first(r)
+    r.set("inputs", "_onlyPressed.Value", "false")   # the keys not held too
     inputs = "%s.%s" % (r.g.mod("inputs"), "ElementOn")
     if r.g.get(e2e.PLUGIN, inputs) != "True":     # one more piece of the HUD, to see it go
         r.undo("call %s %s.SetElementOn false" % (e2e.PLUGIN, r.g.mod("inputs")))
@@ -252,21 +278,10 @@ def load_inside(r):
     start(r, OTHER)
     r.g.run("wait 8")     # the notice of the start is gone
     r.look("the run before the load: the title line, the code, the timer and the INPUTS piece", r.shot("load-before"))
-    here = r.g.mod("deaths")
-    r.g.run("set static:TheForest.Utils.GameSetup Slot %d" % e2e.SLOT)
-    said = "\n".join(r.g.run("call %s %s._loader.LoadSlotWithoutMenu" % (e2e.PLUGIN, here))[0].lines)
-    if "returned" in said and "null" not in said:
-        r.stop("the save did not load: " + said[-160:])
-    r.until("the loading screen", lambda: loading(r), 15)
-    # the first moment still shows the old game's last frame: the picture that counts is of the loading screen
-    for name, wait in (("load", 1.5), ("load-late", 1.5)):
-        r.g.run("wait %.1f" % wait)
-        held = is_open(r) and loading(r)
-        r.shot(name)
-        still = is_open(r) and loading(r)
-        if not (held and still):
-            r.stop("the picture is not of a load in an open run (before it %s, after it %s; run open %s, loading %s)" % (held, still, is_open(r), loading(r)))
-    r.look("a save loading in an open run, 1.5 and 3 s in: the game's logo and LOADING, over it the title line, the code and the timer, not INPUTS and nothing else", "load", "load-late")
+    load_save(r, "load")
+    if not is_open(r):
+        r.stop("the run ended before the picture")
+    r.look("a save loading in an open run: the game's logo and LOADING, over it the title line, the code and the timer, not INPUTS and nothing else", "load")
     r.until("the end of the load", lambda: not loading(r) and e2e.in_game(r.g), 120)
     r.g.run("wait 2")
     r.look("after the load, the save's game: is a code or a timer still up", r.shot("loaded"))
@@ -274,6 +289,21 @@ def load_inside(r):
     e2e.to_title(r.context())
     r.g.run("wait 1")
     r.look("the title screen, no run open: neither code nor timer", r.shot("title-none"))
+
+
+def load_after(r):
+    """A finished run, then a save loaded, then the title screen: the run is over, so nothing of the HUD on either."""
+    look_first(r)
+    start(r)
+    craft(r, BOMB)
+    r.until("the run's end", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runresults") + "._resultsOpen") == "True", 20)
+    r.g.run("wait 1.5")
+    r.read("the run finished: a run open", "False", str(is_open(r)), lambda v: v == "False")
+    r.shot("finished")
+    load_save(r, "load-finished")
+    r.look("a run finished, then a save loading: over the game's logo and LOADING no title line, code, timer or finish screen", "finished", "load-finished")
+    r.until("the end of the load", lambda: not loading(r) and e2e.in_game(r.g), 120)
+    e2e.to_title(r.context())
 
 
 # --- real mouse and keys ---------------------------------------------------------------------------
@@ -394,16 +424,17 @@ def watch(r):
 
 LEFT = {"T-1603": "the recording's own share of a frame (T-1603.md 9)",
         "T-1358": "a passenger and a drawing ticked on the 100% list", "T-1050": "KEY REMAPS: ENTER takes the marked row",
-        "T-0866": "the line with the key rebound (round 3, step 5)",
+        "T-0866": "the line with the key rebound (round 3, step 5), a run spot's (round 54, step 4)", "T-0779": "Attempts and a cut name (round 48, 3l)",
         "T-1690": "the same marks on a practice spot, each once (T-1690-in-game.md 4)"}
 
 STEPS = [
     ("1", "PLAY: the start's cover", ["T-0949"], cover, False),
     ("2", "the first minute", ["T-0709", "T-0600", "T-0601", "T-1358"], first_minute, False),
     ("3", "keys, a quick slot, the pause menu, a craft", ["T-1079", "T-1690"], record, False),
-    ("6", "the finish, then the title screen", ["T-1045", "T-0602", "T-1690", "T-1079"], finish, False),
+    ("6", "the finish, then the title screen", ["T-1045", "T-0602", "T-1690", "T-1079", "T-0779"], finish, False),
     ("5", "abort, abort again, Runs in the next run", ["T-0866", "T-0647", "T-1050"], aborts, False),
     ("3l", "a save loaded in an open run", ["T-0779"], load_inside, False),
+    ("3f", "a save loaded after a finish", ["T-0779"], load_after, False),
     ("7", "WATCH that run with the practice file", ["T-1690", "T-1603", "T-1079"], watch, False),
     ("1m", "the mouse moved under the cover", ["T-0947"], mouse, True),
     ("4", "the restart key: a tap, a tap after 30 s, a hold", ["T-0516"], restart_key, True),

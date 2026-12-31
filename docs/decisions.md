@@ -5018,3 +5018,30 @@ means settled between the author and the admin.
   version would be the same way round. No official run exists yet, so no
   verdict anyone relied on changes. docs/website.md *Which category judges
   a run*.
+
+## One mouse sensitivity, and distance per 360 (author, 2026-12-31, thread cards; T-2841, T-2842)
+
+- **One MOUSE SENSITIVITY row on the game's CONTROLS page, a SEPARATE X AND
+  Y tick splits it** (card, variant A of `docs/mocks/mouse-sensitivity.html`).
+  The game's two values stay underneath; an install whose X and Y differ
+  opens with the tick on and both untouched, and taking the tick off is the
+  choice that makes them equal. The author's reason: nobody sets the two by
+  hand any more. The number gets one decimal (the thread's call: 7.84 and
+  8.46 both read "8").
+- **The sensitivity row changes its unit: GAME, CM, IN as three underlined
+  words, no list** (card, variant D; the words instead of a list are the
+  author's, same day), and a MOUSE DPI row while a distance is picked. A
+  distance past the game's range stops at its end. The factor was measured
+  in game the same day (0.05 axis units a count; game-notes *Mouse look*).
+  The thread's calls (T-2842): no DPI typed reads NONE and the rows keep the
+  game's number until one is; apart, the Y row reads its own distance (the
+  game turns up and down at 4 to sideways' 5), so equal distances are equal
+  turns; centimetres with one decimal, inches with two. The unit words and
+  the DPI take the pointer only, like the tick row.
+- The thread's calls, not the author's (T-2841): apart, the rows keep the
+  game's own translated names X SENSITIVITY / Y SENSITIVITY, not the mock's
+  HORIZONTAL / VERTICAL; the tick row takes the pointer only, the keys and a
+  pad step past it (the game's page has no key step to give it).
+- Official runs: it writes only the game's own two values inside the
+  slider's range, so the thread reads it as allowed; not yet put to the
+  moderators.

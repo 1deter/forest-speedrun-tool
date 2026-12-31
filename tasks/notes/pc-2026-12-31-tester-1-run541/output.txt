@@ -1,0 +1,110 @@
+## The restart, second by second (watch.ps1; UTC)
+
+15:13:36 +  0.1s game[11892] steam[17624] Running=1 pid=17624 windows[Steam / TheForest]
+15:13:42 +  5.8s game[] steam[17624] Running=1 pid=17624 windows[Steam]
+15:13:44 +  7.8s game[] steam[17624] Running=0 pid=17624 windows[Steam]
+15:13:45 +  9.4s game[8512] steam[17624] Running=1 pid=17624 windows[Steam]
+15:13:48 + 12.4s game[8512] steam[17624] Running=1 pid=17624 windows[Steam / TheForest Configuration]
+15:13:50 + 14.0s game[8512] steam[17624] Running=1 pid=17624 windows[Steam / TheForest]
+
+
+## The real registry (Terminal panel): before v0.24.540's start / after the update / at the end
+
+real-before.txt
+Screenmanager Resolution Width_h182942802 | Int32 | 2560 | 
+Screenmanager Resolution Height_h2627697771 | Int32 | 1664 | 
+Screenmanager Is Fullscreen mode_h3981298716 | Int32 | 0 | 
+MouseInvert_h1555864950 | Int32 | 0 | 
+MouseSensitivity_h2921938665 | Int64 | 4590313623359848448 | 0.0783984363079071
+MouseSensitivityY_h1934695504 | Int64 | 4590758375813283840 | 0.084570616483688354
+MouseSmoothing2_h3661627220 | Int64 | 0 | 0
+real-after.txt
+Screenmanager Resolution Width_h182942802 | Int32 | 1920 | 
+Screenmanager Resolution Height_h2627697771 | Int32 | 1080 | 
+Screenmanager Is Fullscreen mode_h3981298716 | Int32 | 0 | 
+MouseInvert_h1555864950 | Int32 | 0 | 
+MouseSensitivity_h2921938665 | Int64 | 4590313623359848448 | 0.0783984363079071
+MouseSensitivityY_h1934695504 | Int64 | 4590758375813283840 | 0.084570616483688354
+MouseSmoothing2_h3661627220 | Int64 | 0 | 0
+real-end.txt
+Screenmanager Resolution Width_h182942802 | Int32 | 2560 | 
+Screenmanager Resolution Height_h2627697771 | Int32 | 1664 | 
+Screenmanager Is Fullscreen mode_h3981298716 | Int32 | 0 | 
+MouseInvert_h1555864950 | Int32 | 0 | 
+MouseSensitivity_h2921938665 | Int64 | 4590313623359848448 | 0.0783984363079071
+MouseSensitivityY_h1934695504 | Int64 | 4590758375813283840 | 0.084570616483688354
+MouseSmoothing2_h3661627220 | Int64 | 0 | 0
+
+## e2e.py --main --smoke --release v0.24.541
+
+e2e: the author's window size was kept before (2560x1664, not put back yet) and stays so; now it is 2560x1664
+e2e: launching the game
+  process up after 0 s
+  pressed 'Play!' in 'TheForest Configuration' in the launcher
+  bridge answering after 14 s, ForestOverlay v0.24.541
+hygiene: slot 0/Slot1 backed up (619194 bytes)
+hygiene: slot (id)/Slot1 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.541 (the csproj's)
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\upbeat-meninsky-10fd3b\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+  ok    slot 1 loaded in 31 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (32 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot 0/Slot1 unchanged (619194 bytes); backup removed
+hygiene: slot (id)/Slot1 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20261231-150742.smoke.md
+e2e: the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back
+exit 0
+
+
+## Log, first start on v0.24.541 (through Steam): updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay v0.24.541.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.dll.bak).
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay.Practice v0.24.541.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.Practice.dll.bak).
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Updater: updated -> C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\patchers\ForestOverlay.Updater.dll
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.541) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, released files, timed spot: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 288 MB (garbage included).
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke541': armed after F7 restart (start: zone (812, 86, 621)).
+[Warning:ForestOverlay] Site board 'smoke541|f928ec11': Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke541': finished in 00:00.985 (best) - 0 split time(s) saved, runner '' ((runner id)); load-removed 00:00.985 (no loads).
+[Info   :ForestOverlay] Recording: WATCH pressed on the finish screen.
+[Info   :ForestOverlay] Replay camera: on - the recording of 0.99 s, 28 look sample(s), 27 body place(s), 1 screen change(s), 29 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 scri
+[Info   :ForestOverlay] Replay camera: off - Esc, at 0.99 s; view put right before drawing by 0.00 m at most.
+
+## Log, Dev build of the tag, e2e smoke: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Updater: updated -> C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\patchers\ForestOverlay.Updater.dll
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 300 MB (garbage included).

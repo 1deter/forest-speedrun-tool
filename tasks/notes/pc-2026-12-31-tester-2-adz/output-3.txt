@@ -1,0 +1,27 @@
+round 3, what the report says of a run: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+look     4a   PLAY on a run spot whose save is not the official one: RUN NOT STARTED with its reason in plain words, no checksum, beside or under the timer's card, never beneath it | picture 4a-no-zz-wrong
+pass     4b   the reason in the log | want plain words, no exception | read the site's save is not the official one, tell the moderators (its save is 24d10b415b9e, the category names abababababab); kept copy: no kept copy. 
+pass     4c   a run | want none | read False
+look     4d   PLAY on a run spot the site does not have: RUN NOT STARTED with its reason in plain words, no checksum, beside or under the timer's card, never beneath it | picture 4d-no-zz-none
+pass     4e   the reason in the log | want plain words, no exception | read HTTP 404; kept copy: no kept copy. 
+pass     4f   a run | want none | read False
+
+round 3 at v0.24.540: 4 pass, 2 look
+open     T-0695: step 1 not played
+open     T-0708: step 1 not played
+open     T-0697: step 1 not played
+open     T-0244: step 2 not played
+open     T-0268: step 2 not played
+open     T-0644: step 3 not played
+open     T-2329: step 3 not played, this round never shows an older run, whose hits have no kind (T-2329-in-game.md 8, the practice file)
+open     T-2328: step 3 not played
+closes   T-0543 if the pictures of 4a, 4d are right
+closes   T-2552 if the pictures of 4a, 4d are right
+open     T-0262: step 5 not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round03-20261231-150232\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round03-20261231-150232\log.txt

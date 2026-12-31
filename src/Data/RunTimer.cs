@@ -131,7 +131,7 @@ namespace ForestOverlay.Data
         public void Placed(bool timed, ArmSource source, bool practiceOn)
         {
             Source = timed ? source : OwnSource(practiceOn);
-            _clockRan = false;   // a new placement (a new-game start): a new run
+            _clockRan = false;   // a new placement (a new-game start, a run spot's restart): a new run
         }
 
         /// The clock has started since the run was placed (Placed) - it may
@@ -141,7 +141,7 @@ namespace ForestOverlay.Data
 
         /// May the segment be armed (again)? Not an official run whose clock
         /// already ran (RunTiming.RearmAfterAbort, T-0536): the next official
-        /// run only comes from a new placement - a new-game start.
+        /// run only comes from a new placement - a new-game start, a run spot's restart.
         public bool CanArm(bool practiceOn)
         {
             return RunTiming.RearmAfterAbort(Official(practiceOn), _clockRan);

@@ -128,6 +128,9 @@ each had the other within 1 cm. From IL before that, and it held:
   invitation screen; NEW there joins (`AutoJoinAfterMPInvite.OnClientNewGame`).
   Steam counts the account once: `MemberCount` stays 1, so read
   `SceneTracker.allPlayerEntities.Count` (1 on each side).
+- **Not a third game** (played twice, 2026-12-31, T-2817): two teammates on one account
+  both reach the lobby and load a world, but the host makes one connection, counts two players, and it breaks.
+  Three or four players need an account for each teammate (the likely cause, not proved).
 
 **There is a direct path, but not to a player's game.** `+connect ip:port`
 uses plain UDP and only for a dedicated server. That server asks for a Steam

@@ -1,0 +1,39 @@
+round 45, Settings: remaps, lists, typed fields: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     6ka  Keep after fail clicked: on or not | want False | read False
+pass     6kb  BY SPEED clicked: coloured by speed | want True | read True
+pass     6kc  Next seconds only, its slider clicked at 70 %: seconds, was 5 | want 30 to 55 | read 42
+pass     6kd  its tick clicked: on or not | want False | read False
+pass     6ke  DOTS clicked: the checkpoints | want dot | read dot
+pass     6kf  LABELS clicked: the checkpoints | want time, delta and speed again | read time,delta,speed,ch:Health
+pass     6kg  TIME clicked: what a label holds now | want delta, speed | read delta,speed,ch:Health
+pass     6kh  DELTA clicked: what a label holds now | want speed | read speed,ch:Health
+pass     6ki  TIME clicked: what a label holds now | want time, speed | read time,speed,ch:Health
+pass     6kj  SPEED clicked: what a label holds now | want time | read time,ch:Health
+pass     6kk  Best clicked: the lines picked | want pb among them | read pb
+pass     6kl  Last clicked: the lines picked | want last among them | read pb,last
+pass     6km  Best segments clicked: the lines picked | want best among them | read pb,last,best
+look     6kn  RUN LINES after the clicks: Keep after fail and Next seconds only off, BY SPEED, the three of MORE LINES ticked | picture 6kn-clicked-lines-end
+pass     6ko  after a new start of the game: those of the 6 that lost it | want none of 6 | read []
+
+round 45 at v0.24.540: 14 pass, 1 look
+open     T-1007: step 2 not played
+open     T-1025: step 2 not played
+open     T-0774: step 4 not played, this round never shows the lists of the changelog, Runs and Edit HUD in this one play
+open     T-0781: step 5 not played, step 6 not played
+open     T-0955: step 5 not played, step 6 not played
+open     T-0875: step 5 not played
+open     T-0956: step 6 not played, this round never shows the Views pages beside their mocks (round 18: seen on 31 December)
+open     T-0958: step 6 not played
+open     T-1006: step 2k not played (--alone)
+open     T-1008: step 2j not played (--alone)
+open     T-1005: step 3k not played (--alone), this round never shows the caret's blink
+open     T-0512: step 3n not played (--alone), this round never shows the live reply box, F2 and F7 with a list open
+open     T-0775: step 4k not played (--alone), this round never shows the changelog, the spot list, and a runner's own 100% list too long for its page
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round45-20261231-145050\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round45-20261231-145050\log.txt
+still to play, no other game open: python scripts/play-round.py 45 --alone (2k, 2j, 3k, 3n, 4k)

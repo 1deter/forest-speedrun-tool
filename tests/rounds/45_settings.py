@@ -14,7 +14,8 @@ CTRL, A, N, M, BACK, ESC = "1d", "1e", "31", "32", "0e", "01"
 CLOSE = "call static:ForestOverlay.Core.Dropdown CloseAll"
 # A setting of each page that keeps its value in the config: turned over, read again after a new start of the game.
 KEPT = ("game.godmode", "game.noblood", "game.nostagger", "deaths.capture", "deaths.boss", "deaths.reload", "paint.size",
-        "views.lines.width", "views.lines.opacity", "views.lines.behind", "views.thisrun.keepdone", "views.replay.ghost", "views.replay.opacity", "views.replay.events")
+        "views.lines.width", "views.lines.opacity", "views.lines.behind", "views.thisrun.keepdone", "views.replay.ghost", "views.replay.opacity", "views.replay.events",
+        "views.thisrun.live", "views.compared.ghost", "views.replay.buildings", "views.replay.autohide")
 
 
 def pages(r):
@@ -361,6 +362,8 @@ def saved(r):
     """T-0781, T-0955, T-0956, T-0958: every page's controls by their settings, then after a new start."""
     e2e.load_slot(r.context(), e2e.SLOT)
     r.set(DEATHS, "_choiceCfg.Value", "ReloadSave")   # the rows under On death are grey at DEFAULT
+    r.set("practicerun", "_showLinesCfg.Value", "true")   # those under LINES are with it off (I-1702), also after the new start
+    r.set("practicerun", "_showLines", "true")
     every = listed(r)
     r.read("the bridge's `setting`: declared settings listed", "over 40", len(every), lambda v: v > 40)
     was, turned, skipped = {}, {}, []
@@ -378,6 +381,14 @@ def saved(r):
         was[sid], turned[sid] = now, after
         r._undo.append(("setting %s %s" % (sid, now),))
     r.read("settings of GAME, DEATHS, PAINT, Views that took another value; those that did not", "%d, none" % len(KEPT), [len(turned), skipped], lambda v: v == [len(KEPT), []])
+    sid = "views.replay.camera"   # kept while the game runs only: each start begins with PLAYER
+    now = shown(r, sid) if sid in every else ""
+    to = other_value(every.get(sid, ""), now) if now else None
+    if to is None:
+        return r.stop("Views > REPLAY's Camera has no other word to pick: %s" % (every.get(sid) or "not listed"))
+    r.g.run("setting %s %s" % (sid, to), "wait 0.3")   # back by value: `restore` is forgotten over the new start
+    r._undo.append(("setting %s %s" % (sid, now),))
+    r.read("Views > REPLAY's Camera, was %s: now" % now, to, shown(r, sid), lambda v: v.lower() == to.lower())
     r.g.run("wait 1")
     r.restart_game()
     e2e.load_slot(r.context(), e2e.SLOT)
@@ -392,14 +403,83 @@ def saved(r):
     r.read("`set no blood on the screen %s`: the answer, the setting now" % word, word, [said, shown(r, "game.noblood").lower()], lambda v, word=word: v[1] == word)
 
 
+LABELS = ("TIME", "DELTA", "SPEED")
+LINES_END = 1230   # px at 1920: the PREVIEW, which can hold the same words, begins at 1274
+
+
+def lines_clicked(r):
+    """T-0956: the rows of Views > RUN LINES that the module draws itself, so the bridge's `setting` has none of them: each
+    clicked by the real mouse, its config value read, all read again after a new start of the game."""
+    m, views = pages(r), r.shared("18_views")
+    e2e.load_slot(r.context(), e2e.SLOT)
+    r.window(*m.BIG)
+    value = lambda field: get(r, "practicerun", field)
+    for field, start in (("_showLinesCfg.Value", "true"), ("_showLines", "true"), ("_keepFailedCfg.Value", "true"), ("_lineBySpeedCfg.Value", "false"),
+                         ("_lineAheadOn.Value", "true"), ("_lineAhead.Value", "5"), ("_markFieldsCfg.Value", "time,delta,speed,ch:Health"), ("_extraCfg.Value", "")):
+        r.set("practicerun", field, start)
+    r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
+    views.page(r, views.LINES)
+    kept = {}
+
+    def row(word):
+        """The frame now, and the one text `word` left of the PREVIEW."""
+        frame = m.take(r, "clicked-lines")
+        found = [t[0].ink for t in frame.texts() if t[0].text.strip().lower() == word.lower() and t[0].ink[0] < LINES_END]
+        if len(found) != 1:
+            return r.stop("%d texts of RUN LINES say '%s', one was looked for" % (len(found), word)) or (frame, (0, 0, 0, 0))
+        return frame, found[0]
+
+    def click(x, y):
+        r.real("click", 0.3, round(x), round(y), "left", 0.05)
+        r.g.run("wait 0.8")   # a slider writes half a second after its last change
+
+    def on(word, field, what, want, holds):
+        _, (x, y, w, h) = row(word)
+        click(x + w / 2, y + h / 2)
+        r.read("%s clicked: %s" % (word, what), want, value(field) or "empty", holds)
+        kept[field] = value(field)
+
+    on("Keep after fail", "_keepFailedCfg.Value", "on or not", "False", lambda v: v == "False")
+    on("BY SPEED", "_lineBySpeedCfg.Value", "coloured by speed", "True", lambda v: v == "True")
+
+    # Next seconds only: a slider with its own tick at the row's right end, a filled square while it is on
+    frame, (x, y, w, h) = row("Next seconds only")
+    level = [f.ink for f in frame.rows if f.kind == "fill" and abs(f.ink[1] + f.ink[3] / 2 - y - h / 2) < 8 and x < f.ink[0] < LINES_END]
+    ticks = [i for i in level if 14 <= i[2] <= 22 and 14 <= i[3] <= 22]   # MenuRows.TickSide, 13 units of 1.35 px at 1080p
+    tracks = [i for i in level if i[3] <= 8 and 40 <= i[2] <= 400]
+    if not ticks or not tracks:
+        return r.stop("the slider or the tick of Next seconds only was not found on the page")
+    (tx, ty, tw, th), (sx, sy, sw, sh) = max(ticks), max(tracks, key=lambda i: i[2])
+    click(sx + sw * 0.7, sy + sh / 2)
+    r.read("Next seconds only, its slider clicked at 70 %: seconds, was 5", "30 to 55", value("_lineAhead.Value"), lambda v: 30 <= float(v) <= 55)
+    kept["_lineAhead.Value"] = value("_lineAhead.Value")
+    click(tx + tw / 2, ty + th / 2)
+    r.read("its tick clicked: on or not", "False", value("_lineAheadOn.Value"), lambda v: v == "False")
+    kept["_lineAheadOn.Value"] = value("_lineAheadOn.Value")
+
+    marks, words = "_markFieldsCfg.Value", lambda v: [w for w in v.upper().split(",") if w in LABELS]
+    on("DOTS", marks, "the checkpoints", "dot", lambda v: v == "dot")
+    on("LABELS", marks, "the checkpoints", "time, delta and speed again", lambda v: words(v) == list(LABELS))
+    # the last one ticked can't be taken off ("Keep one ticked."), so TIME comes back before SPEED goes
+    for word, left in (("TIME", ["DELTA", "SPEED"]), ("DELTA", ["SPEED"]), ("TIME", ["TIME", "SPEED"]), ("SPEED", ["TIME"])):
+        on(word, marks, "what a label holds now", ", ".join(left).lower(), lambda v, left=left: words(v) == left)
+    for word, token in (("Best", "pb"), ("Last", "last"), ("Best segments", "best")):
+        on(word, "_extraCfg.Value", "the lines picked", "%s among them" % token, lambda v, token=token: token in v.split(","))
+    r.look("RUN LINES after the clicks: Keep after fail and Next seconds only off, BY SPEED, the three of MORE LINES ticked", r.shot("clicked-lines-end"))
+    r.restart_game()
+    lost = ["%s '%s', not '%s'" % (f, value(f), v) for f, v in kept.items() if value(f) != v]
+    r.read("after a new start of the game: those of the %d that lost it" % len(kept), "none of 6", lost, lambda v: v == [] and len(kept) == 6)
+
+
 LEFT = {"T-0774": "the lists of the changelog, Runs and Edit HUD in this one play", "T-0775": "the changelog, the spot list, and a runner's own 100% list too long for its page",
-        "T-0512": "the live reply box, F2 and F7 with a list open", "T-1005": "the caret's blink", "T-0956": "the Views pages beside their mocks (round 18)"}
+        "T-0512": "the live reply box, F2 and F7 with a list open", "T-1005": "the caret's blink", "T-0956": "the Views pages beside their mocks (round 18: seen on 31 December)"}
 
 STEPS = [
     ("2", "KEY REMAPS, its words", ["T-1007", "T-1025"], remaps, False),
     ("4", "lists open in place", ["T-0774"], lists, False),
     ("5", "DEATHS, GAME, PAINT beside their mocks", ["T-0781", "T-0955", "T-0875"], others, False),
     ("6", "each control saves; the bridge's `setting`", ["T-0781", "T-0955", "T-0956", "T-0958"], saved, False),
+    ("6k", "RUN LINES' own rows clicked, then a new start", ["T-0956"], lines_clicked, True),
     ("2k", "the remaps' list by the wheel", ["T-1006"], wheel_list, True),
     ("2j", "the wheel on JUMP, in play", ["T-1008"], wheel_jump, True),
     ("3k", "Ctrl+A in three fields", ["T-1005"], select_all, True),

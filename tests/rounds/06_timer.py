@@ -167,7 +167,7 @@ def west(r, to, seconds=12):
         if x < to:
             break
         if time.time() > end:
-            r.stop("he did not come west of %.1f within %d s: he is at %.1f" % (to, seconds, x))
+            return r.stop("he did not come west of %.1f within %d s: he is at %.1f" % (to, seconds, x))
     r.g.run("release all")
     return seen
 

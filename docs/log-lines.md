@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-371 prefixes from 2045 log calls.
+371 prefixes from 2056 log calls.
 
 ## `ActionRecorder`
 
@@ -1823,8 +1823,12 @@ Written by Plugin.cs; error.
 ## `OptionMenus`
 
 Meaning: The game's option menus' < > settings as dropdowns (T-0588): how many rows were found, a setting changed by a click, Enter or a pick from the list (`<row> -> <choice> (click / Enter / list)`), or why the menu was left as arrows.
-Written by OptionMenus.cs, OptionMenusModule.cs; info / warning.
+Written by OptionMenus.Sensitivity.cs, OptionMenus.cs, OptionMenusModule.cs; info / warning.
 
+- warning `OptionMenus: could not lay out the sensitivity rows, the game's own stay: <ex.Message>`
+- warning `OptionMenus: could not set <..>: <ex.Message>`
+- info `OptionMenus: the CONTROLS page shows <..>, <Moved.Count> pieces below moved down <down> row(s) for the overlay's rows (first of this start).`
+- warning `OptionMenus: the sensitivity rows stand <..> apart, not a row: nothing is moved and the tick row is left out.`
 - info `OptionMenus: <..> -> <..> (<how>)` (x2)
 - info `OptionMenus: <Sliders.Count> slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): <names>.`
 - warning `OptionMenus: <Status>.`
@@ -1851,7 +1855,14 @@ Written by OptionMenus.cs, OptionMenusModule.cs; info / warning.
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
 - info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
+- info `OptionMenus: <spec.Key> - the number being typed is given up, the row now reads another unit.`
 - info `OptionMenus: <spec.Key> -> <..> (pressed on the overlay's track)`
+- info `OptionMenus: <spec.Key> -> <..> <..> a full turn at <_dpi.Value> DPI, the game's <..> (typed)`
+- info `OptionMenus: MOUSE DPI -> <typed>.`
+- info `OptionMenus: MOUSE DPI not set - '<kept>' is no DPI (<DpiRange>).`
+- info `OptionMenus: SENSITIVITY UNIT -> <..>.`
+- info `OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows.`
+- info `OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's <..> (it was <..>).`
 
 ## `PadInput`
 
@@ -2936,12 +2947,12 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
 - info `Run '<..>': Timing turned off - <..>, the spot is plain.`
-- info `Run '<..>': abort key with no run going - nothing aborted; a new game starts the next run.`
+- info `Run '<..>': abort key with no run going - nothing aborted; <..>.`
 - info `Run '<..>': aborted - <cause>.`
-- info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
+- info `Run '<..>': aborted by the runner - an official run's clock is not armed again; <..>.`
 - info `Run '<..>': ended at <..>, the clock was at <..>.`
 - info `Run '<..>': manual split key ignored - an official run <..> by its category's rule.`
-- info `Run '<..>': not armed after <cause> - an official run's clock has run; a new game starts the next run.`
+- info `Run '<..>': not armed after <cause> - an official run's clock has run; <..>.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended.`
 - info `Run '<Segment.Id>': <..> - the spot is not timed any more.`

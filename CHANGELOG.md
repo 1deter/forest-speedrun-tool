@@ -9,6 +9,28 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.541 - 2026-12-31
+
+- New: Options > CONTROLS: SENSITIVITY UNIT shows the mouse sensitivity as CM or IN, the distance your mouse travels for a full turn. Type your mouse's DPI in the MOUSE DPI row under it. GAME is the game's own number, as before.
+- Changed: Options > CONTROLS: the overlay's rows look like the game's own.
+- Fixed: Runs: after a stopped run of a run spot the notice says that the next run starts at the spot again, not with a new game.
+
+## v0.24.540 - 2026-12-31
+
+- New: Options > CONTROLS: one MOUSE SENSITIVITY row for both directions. Tick SEPARATE X AND Y to set them apart; if yours differ already, they stay as they are and the tick is on.
+- Fixed: Practice: the small hitch shortly after a finish, from the ghost's clothes, is gone.
+
+## v0.24.539 - 2026-12-31
+
+- Fixed: Practice: a club, stick or rock that belongs to a start state no longer vanishes on a restart after that state was fully loaded, or after the game was started again.
+- Fixed: Replays: clubs dropped by your own cannibals are no longer in the picture.
+
+## v0.24.538 - 2026-12-31
+
+- Fixed: Replays: the bodies of your own dead cannibals and animals, and pieces cut off them, are no longer in the picture.
+- Fixed: Notices: a short notice no longer has empty space behind its text.
+- Fixed: Updates: the grey line under the version and the Tool row stand where they belong.
+
 ## v0.24.537 - 2026-12-31
 
 - Changed: Replays: your own living enemies and animals are hidden in every replay, also when the run recorded none, and carry on afterwards.
