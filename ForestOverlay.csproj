@@ -76,6 +76,7 @@
       src/Game/StandProbe.cs;
       src/Game/TerrainDump.cs;
       src/Game/WorldDump.cs;
+      src/Game/ZoneProbe.cs;
       src/Modules/BridgeModule.cs;
       src/Modules/DeveloperModule.cs;
       src/Modules/DumpModule.cs;
