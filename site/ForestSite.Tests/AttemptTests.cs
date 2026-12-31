@@ -2661,6 +2661,32 @@ public sealed class AttemptTests : IDisposable
             // Started offline before the rename, sent after it.
             Assert.DoesNotContain(Run(24, "Before", "ren", 1, online: false).why, w => w.StartsWith("The report"));
             Assert.Equal("red", Run(25, "Before", "", 0, "Hard", online: false).verdict);
+
+            // Taken back to a draft, or hidden: its new rules judge nobody and are on no page, by name or by id.
+            JsonNode Page(int n) => System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(n)))!;
+            int next = 26;
+            foreach (string status in new[] { "draft", "hidden" })
+            {
+                string id = "back-" + status, name = "Back " + status;
+                Save(Cat(id, name, "normal"));
+                Run(next, name, id, 1);
+                now += 60_000;
+                var back = Cat(id, name, "hard");
+                back.Status = status;
+                Save(back);
+                Assert.Equal("green", Page(next++)["verdict"]!.GetValue<string>());   // started while it was published
+                foreach (string start in new[] { name, id })
+                    foreach (bool online in new[] { true, false })
+                    {
+                        Assert.NotEqual("red", Run(next, start, "", 0, online: online).verdict);
+                        Assert.Null(Page(next++)["rules"]);
+                    }
+                var never = Cat("never-" + status, "Never " + status, "hard");
+                never.Status = status;
+                Save(never);
+                Run(next, never.Id, "", 0);
+                Assert.Null(Page(next++)["rules"]);
+            }
         }
         finally
         {

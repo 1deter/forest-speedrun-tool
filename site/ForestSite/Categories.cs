@@ -130,7 +130,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         RunCategory now = null;
         bool settled = true;
         if (start.Length > 0) now = Current(start);
-        if (now?.Status == "draft" && PublishedAt(at).All(c => c.Id != now.Id)) now = null;   // its rules are nobody's to read yet
+        // Neither published at the start nor now: its rules are nobody's to read.
+        bool Shown(RunCategory c) => c.Status == "published" || PublishedAt(at).Any(p => p.Id == c.Id);
+        if (now != null && !Shown(now)) now = null;
         if (start.Length > 0 && now == null)
         {
             // The published names of that moment, so that a rename changes no run's
@@ -142,6 +144,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             if (named.Count == 0) named = Named(PublishedAt(null), start);   // sent long after an offline start: renamed meanwhile
             var pick = named.FirstOrDefault(c => c.Id == r.Category) ?? named.FirstOrDefault();
             now = pick == null ? null : Current(pick.Id);
+            if (now != null && !Shown(now)) now = null;
         }
         bool same = r.Category.Length > 0 && (r.Category == now?.Id || r.Category == start || r.Category == RunCategory.Slug(start));
         if (now == null)
