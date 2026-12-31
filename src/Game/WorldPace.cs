@@ -129,6 +129,8 @@ namespace ForestOverlay.Game
         public static void Tick()
         {
             if (_on || !_watching) return;
+            // RESTART into a new game: the mute is that start's from here on, and it lifts it.
+            if (NewGameStart.HoldsSound && !Gate.Paused) Gate.Open();
             SetSound(ReplayPace.Sound.On);
             if (Gate.Muted) return;
             Camera.onPreCull -= Watchdog;
@@ -163,18 +165,21 @@ namespace ForestOverlay.Game
         {
             _sound = want;
             bool muted = Gate.Muted, paused = Gate.Paused;
-            if (Gate.Step(want, Time.realtimeSinceStartup, Time.frameCount)) Tell(muted, paused);
+            if (Gate.Step(want, Time.realtimeSinceStartup, Time.frameCount) && !Tell(muted, paused)) Gate.Untold(muted, paused);
         }
 
-        // What the gate says now, where it said `muted` and `paused` before. One try each way: a failure is said once, not every frame.
-        private static void Tell(bool muted, bool paused)
+        // What the gate says now, where it said `muted` and `paused` before. False: the game's sound is not there just now (a scene
+        // load), to be tried again. Else one try each way: a failure is said once, not every frame.
+        private static bool Tell(bool muted, bool paused)
         {
             try
             {
                 if (!_bound) Bind();
-                object inst = _fmodInstance != null ? _fmodInstance.GetValue(null, null) : null;
-                object sys = inst != null && _fmodLowLevel != null ? _fmodLowLevel.GetValue(inst) : null;
-                MethodInfo get = sys != null ? sys.GetType().GetMethod("getMasterChannelGroup") : null;
+                if (_fmodInstance == null || _fmodLowLevel == null) return true;   // never there
+                object inst = _fmodInstance.GetValue(null, null);
+                object sys = inst != null ? _fmodLowLevel.GetValue(inst) : null;
+                if (sys == null) return false;
+                MethodInfo get = sys.GetType().GetMethod("getMasterChannelGroup");
                 object[] a = { null };
                 if (get != null) get.Invoke(sys, a);
                 // What silences comes first, what lets go last.
@@ -186,6 +191,7 @@ namespace ForestOverlay.Game
             {
                 if (_log != null) _log.LogWarning("Replay world: the sounds could not be " + (Gate.Muted ? "silenced" : "resumed") + ": " + (e.InnerException ?? e).Message);
             }
+            return true;
         }
 
         private static void Tell(object group, string method, bool on)

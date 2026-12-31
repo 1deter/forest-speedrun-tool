@@ -7,14 +7,14 @@ namespace ForestOverlay.Data
     // - muted and paused at once, the mute was not carried out until the
     //   pause ended, and let a blip through then, once after each time it
     //   had played. So the mute comes first and the pause a moment later;
-    // - let go in the frame the replay ended in, 0.1 s of what the pause had
+    // - let go in the frame the replay ended in, 0.1 to 0.16 s of what the pause had
     //   held was heard. So after a silent replay the mute stays a moment.
     // Pure: in the tests.
     // ------------------------------------------------------------------
     public sealed class SoundGate
     {
         public const float MuteFirst = 0.08f;   // seconds from the mute to the pause: some blocks of the mixer
-        public const float HushFor = 0.1f;      // seconds of mute after the frame a silent replay ended in, which may be a long one
+        public const float HushFor = 0.2f;      // seconds of mute after the frame a silent replay ended in, which may be a long one
         public const int HushFrames = 3;        // and at least so many frames
 
         public bool Muted { get; private set; }
@@ -48,6 +48,13 @@ namespace ForestOverlay.Data
             Muted = mute;
             Paused = pause;
             return other;
+        }
+
+        /// What Step changed could not be told to the game yet: the next Step says it anew.
+        public void Untold(bool muted, bool paused)
+        {
+            Muted = muted;
+            Paused = paused;
         }
 
         /// Nothing is held any more, without a moment's wait.

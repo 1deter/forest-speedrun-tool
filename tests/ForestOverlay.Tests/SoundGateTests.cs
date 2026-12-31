@@ -70,6 +70,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void What_the_game_was_not_told_is_said_again()
+        {
+            Silence();
+            Assert.True(_g.Step(On, ++_now, ++_frame));
+            _g.Untold(true, true);
+            Assert.True(_g.Step(On, ++_now, ++_frame));
+            Assert.False(_g.Step(On, ++_now, ++_frame));
+            Assert.False(_g.Muted || _g.Paused);
+        }
+
+        [Fact]
         public void Slow_frames_are_counted_too()
         {
             Silence();

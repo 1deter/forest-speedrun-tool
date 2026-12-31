@@ -179,6 +179,8 @@ namespace ForestOverlay.Game
         private UnityEngine.Object _cutscene;
         private object _masterGroup, _masterSystem;
         private bool _muted;
+        /// A new game's start holds the game's sound muted, and gives it back itself.
+        public static bool HoldsSound { get; private set; }
         private int _mutedFrames;   // frames of this start with the master group muted (the log's proof)
         private float _keptMaxDelta = -1f;   // Time.maximumDeltaTime before the fast-forward; < 0 = not changed
         private float _forwardCap;           // what the fast-forward holds it at (as Unity read it back)
@@ -877,7 +879,7 @@ namespace ForestOverlay.Game
                 if (!on && !_muted) return;
                 MethodInfo set = _masterGroup.GetType().GetMethod("setMute", new[] { typeof(bool) });
                 if (set != null) set.Invoke(_masterGroup, new object[] { on });
-                _muted = on;
+                _muted = HoldsSound = on;
             }
             catch (Exception) { }
         }
