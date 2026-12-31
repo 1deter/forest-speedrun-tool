@@ -58,7 +58,7 @@ AG was played on 31 December (`pc-2026-12-31-tester-2-ag`): T-1175 T-1624 T-2230
 
 X: rounds 46 to 48 were right on 28 December (`rounds-tester-2-2026-12-28.md`); these steps bring together what one task needs from several rounds. T-1253: `47` step 1 of that day is its other half. It was played on 31 December (`pc-2026-12-31-tester-1-run538`): T-1253 closed. T-0757 was closed by `48 --only 3r` in Y: a first, a faster and a slower run with Live delta, Next split and Last time placed on their own (their numbers, the delta's green and red, Next split gone with no time to compare with); how they look with no run is in X's notes. Its six FAIL lines were the script's: END is a split, and the input display's letters lay under the page; mended in `47` and `48`.
 
-A tester alone, session 1 was begun on 31 December (`pc-2026-12-31-tester-2-menu1`): T-0848 T-1002 T-0784 T-1026 seen right in 9 minutes of game, not closed (tasks.py refuses evidence by tester-2). Left of it: T-2190 step 9 (the speedrun.com box, `scripts/fake-src.py`), T-2192 step 10 (other runners' names, round 17's board), T-0774 (the lists), T-0782 (an upward list), T-1068 (a board with runs).
+A tester alone, session 1 was played on 31 December in two sittings (`pc-2026-12-31-tester-2-menu1`, `-menu2`), no fault of the tool: T-2190 T-2192 T-0782 closed. T-0848 T-1002 T-0784 T-1026 T-0774 were seen right and stay open only because `tasks.py` takes no evidence by tester-2. T-1068's rest is in sitting 3a.
 
 ### On the main install
 
@@ -129,6 +129,8 @@ Of the 117 tasks for a hand, 78 need no one else at the PC, no luck and no ear; 
 | 10 | ONLINE on the local site | DELETE ONLINE, download, send, remove, the network off, the times | T-1101 T-2195 T-2197 T-0922 |
 | 11 | the window and the game's Options (the PC alone) | Alt+Tab, minimise, Alt+Enter, a drag on a slider, other screen shapes, names above 1080p | T-0587 T-0789 T-1294 T-1619 T-1651 |
 | 12 | WORLD | noclip by the keys, Go to, Fullbright, aim and hide, Game off | T-0451 T-1066 T-1072 T-1252 |
+
+Sessions 2 to 12 are split into 17 sittings of 2 to 5 tasks, with their steps and what each picture must show: [`hand-sittings.md`](hand-sittings.md). A tester plays from there.
 
 Session 0 was played on 31 December with v0.24.542's smoke (`pc-2026-12-31-tester-1-run542`): T-0606 T-1750 closed. T-0990 was right too and its evidence is recorded, but `tasks.py` takes no in-game evidence `--by tester-1`, so it is still open.
 
