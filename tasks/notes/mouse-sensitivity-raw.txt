@@ -1,0 +1,173 @@
+== steps 3, 4 {'idle_s': 419.6, 'cursor': (1279, 831), 'speed': 10, 'epp': [0, 0, 0], 'front': 'TheForest'}
+no input 2 s: (0.0, 0.0, 0.0, 0.0) (0.0, 0.0, 0.0, 0.0)
+-- sensitivity X 0.0721 Y 0.0658
+X 100 x 10                         counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 100 x -10                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -25.8600 cam   25.8600 | per count -0.086200
+Y 30 x -10                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   25.8600 cam  -25.8600 | per count -0.086200
+X 1 x 1000                         counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 1 x -1000                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+-- sensitivity X 0.1 Y 0.1
+X 100 x 10                         counts   1000,    0 | yaw target  131.2500 body  131.2500 | pitch target    0.0000 cam    0.0000 | per count 0.131250
+X 100 x -10                        counts  -1000,    0 | yaw target -131.2500 body -131.2500 | pitch target    0.0000 cam    0.0000 | per count 0.131250
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -31.5000 cam   31.5000 | per count -0.105000
+Y 30 x -10                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   31.5000 cam  -31.5000 | per count -0.105000
+X 1 x 1000                         counts   1000,    0 | yaw target  131.2500 body  131.2500 | pitch target    0.0000 cam    0.0000 | per count 0.131250
+X 1 x -1000                        counts  -1000,    0 | yaw target -131.2500 body -131.2500 | pitch target    0.0000 cam    0.0000 | per count 0.131250
+-- sensitivity X 0.5 Y 0.5
+X 100 x 10                         counts   1000,    0 | yaw target   46.2500 body   46.2500 | pitch target    0.0000 cam    0.0000 | per count 0.046250
+X 100 x -10                        counts  -1000,    0 | yaw target  -46.2500 body  -46.2500 | pitch target    0.0000 cam    0.0000 | per count 0.046250
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -72.5000 cam   72.5000 | per count -0.241667
+Y 30 x -10                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   97.5000 cam  -97.5000 | per count -0.325000
+X 1 x 1000                         counts   1000,    0 | yaw target   46.2500 body   46.2500 | pitch target    0.0000 cam    0.0000 | per count 0.046250
+X 1 x -1000                        counts  -1000,    0 | yaw target  -46.2500 body  -46.2500 | pitch target    0.0000 cam    0.0000 | per count 0.046250
+end 0.0721 0.0658 {'idle_s': 1.5, 'cursor': (1059, 831), 'speed': 10, 'epp': [0, 0, 0], 'front': 'TheForest'}
+== 0.5 again, inside one turn and the pitch range
+X 40 x 10                          counts    400,    0 | yaw target  162.5000 body  162.5000 | pitch target    0.0000 cam    0.0000 | per count 0.406250
+X 40 x -10                         counts   -400,    0 | yaw target -162.5000 body -162.5000 | pitch target    0.0000 cam    0.0000 | per count 0.406250
+Y 10 x 10                          counts      0,  100 | yaw target    0.0000 body    0.0000 | pitch target  -32.5000 cam   32.5000 | per count -0.325000
+Y 10 x -10                         counts      0, -100 | yaw target    0.0000 body    0.0000 | pitch target   32.5000 cam  -32.5000 | per count -0.325000
+== step 2: one move of 10, frame by frame, 5 fps
+call static:TheForest.Utils.Input GetAxis "Mouse X" move 10 0 -> ['0', '0', '0', '0', '0', '0', '0.5', '0', '0', '0', '0', '0'] yaw 1.12 pitch 0.0
+call static:TheForest.Utils.Input GetAxis "Mouse X" move -10 0 -> ['0', '0', '0', '0', '0', '0', '-0.5', '0', '0', '0', '0', '0'] yaw -1.12 pitch 0.0
+call static:TheForest.Utils.Input GetAxis "Mouse Y" move 0 10 -> ['0', '0', '0', '0', '0', '0', '-0.5', '0', '0', '0', '0', '0'] yaw 0.0 pitch -0.86
+call static:TheForest.Utils.Input GetAxis "Mouse Y" move 0 -10 -> ['0', '0', '0', '0', '0', '0', '0.5', '0', '0', '0', '0', '0'] yaw 0.0 pitch 0.86
+call static:UnityEngine.Input GetAxisRaw "Mouse X" move 10 0 -> ['0', '0', '0', '0', '0', '0', '0', '0.5', '0', '0', '0', '0'] yaw 1.12 pitch 0.0
+call static:UnityEngine.Input GetAxisRaw "Mouse X" move -10 0 -> ['0', '0', '0', '0', '0', '0', '-0.5', '0', '0', '0', '0', '0'] yaw -1.12 pitch 0.0
+== step 6: 30 fps
+30 fps X 100 x 10                  counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+30 fps X 100 x -10                 counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+30 fps Y 30 x 10                   counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -25.8600 cam   25.8600 | per count -0.086200
+30 fps Y 30 x -10                  counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   25.8600 cam  -25.8600 | per count -0.086200
+30 fps X 1 x 1000                  counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+30 fps X 1 x -1000                 counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+cap back -1
+== step 5; found: pointer speed 10 precision [0, 0, 0]
+-- as found | reads 10 [0, 0, 0]
+   cursor (menu open): 10 x 20 -> 300 px; 100 x 2 -> 300 px; 1 x 200 -> 300 px
+X 100 x 10                         counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 1 x -1000                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x 2                          counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x -2                         counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -25.8600 cam   25.8600 | per count -0.086200
+Y 1 x -300                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   25.8600 cam  -25.8600 | per count -0.086200
+set 1
+-- pointer speed two notches lower | reads 6 [0, 0, 0]
+   cursor (menu open): 10 x 20 -> 150 px; 100 x 2 -> 150 px; 1 x 200 -> 150 px
+X 100 x 10                         counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 1 x -1000                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x 2                          counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x -2                         counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -25.8600 cam   25.8600 | per count -0.086200
+Y 1 x -300                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   25.8600 cam  -25.8600 | per count -0.086200
+back 1 10
+set 1
+-- pointer speed two notches higher | reads 14 [0, 0, 0]
+   cursor (menu open): 10 x 20 -> 600 px; 100 x 2 -> 600 px; 1 x 200 -> 600 px
+X 100 x 10                         counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 1 x -1000                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x 2                          counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x -2                         counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -25.8600 cam   25.8600 | per count -0.086200
+Y 1 x -300                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   25.8600 cam  -25.8600 | per count -0.086200
+back 1 10
+set 1
+-- Enhance pointer precision on | reads 10 [6, 10, 1]
+   cursor (menu open): 10 x 20 -> 473 px; 100 x 2 -> 192 px; 1 x 200 -> 515 px
+X 100 x 10                         counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 1 x -1000                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x 2                          counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x -2                         counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -25.8600 cam   25.8600 | per count -0.086200
+Y 1 x -300                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   25.8600 cam  -25.8600 | per count -0.086200
+back 1 [0, 0, 0]
+at the end {'idle_s': 0.8, 'cursor': (1279, 832), 'speed': 10, 'epp': [0, 0, 0], 'front': 'TheForest'} same as found: True
+-- as found, again | reads 10 [0, 0, 0]
+   cursor (menu open): 10 x 20 -> 300 px; 100 x 2 -> 300 px; 1 x 200 -> 300 px
+X 100 x 10                         counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 1 x -1000                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x 2                          counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 500 x -2                         counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+Y 30 x 10                          counts      0,  300 | yaw target    0.0000 body    0.0000 | pitch target  -25.8600 cam   25.8600 | per count -0.086200
+Y 1 x -300                         counts      0, -300 | yaw target    0.0000 body    0.0000 | pitch target   25.8600 cam  -25.8600 | per count -0.086200
+== part 1, 7 with the real mouse: SMOOTHING, XINPUT, Panel - Devices 43.75 down (52.5 px); found ['0.0721', '0.0658', '0', 'False', 'ON', "#-137030 'Button - Control settings'"]
+hover SMOOTHING's old place (557,590)                -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+hover SMOOTHING moved (557,643)                      -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+click old place (557,590)                            -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+click moved slider (557,643)                         -> X 0.0721 Y 0.0658 smoothing 0.4986 invert False xinput ON | game hover #331066 'HUD_Ngui'
+drag moved slider 557 -> 496                         -> X 0.0721 Y 0.0658 smoothing 0.1977 invert False xinput ON | game hover #331066 'HUD_Ngui'
+drag it to the left end                              -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+hover XINPUT OFF moved (648,697)                     -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+click XINPUT OFF moved                               -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput OFF | game hover #331066 'HUD_Ngui'
+click XINPUT ON moved                                -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+click ALL DEVICES' old place (126,789)               -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+hover ALL DEVICES moved (126,841)                    -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #-136910 'Checkbox  - all devices'
+click ALL DEVICES moved: off                         -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #-136910 'Checkbox  - all devices'
+click it again: on                                   -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #-136910 'Checkbox  - all devices'
+pointer away                                         -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+== arrow keys, mv rows moved | start Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Down                                           -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Down                                           -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Down                                           -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Down                                           -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Up                                             -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Up                                             -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Up                                             -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / Panel - Devices/Checkbox  - all devices | X 0.0721 Y 0.0658 smoothing 0
+after Up                                             -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+useKeyboard ['UICamera.useKeyboard = True  (Boolean)']
+useController ['UICamera.useController = True  (Boolean)']
+useMouse ['UICamera.useMouse = True  (Boolean)']
+horizontalAxisName ['UICamera.horizontalAxisName = "Horizontal"  (String)']
+verticalAxisName ['UICamera.verticalAxisName = "Vertical"  (String)']
+scheme ['currentScheme = Mouse  (ControlScheme)']
+==  moved : SMOOTHING clicked at y 643 then keys, pointer left on it
+clicked:  Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' 0.4986
+key Right -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Right -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Left  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+moved: after the keys                                -> X 0.0721 Y 0.0658 smoothing 0.4986 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Right -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+smoothing back 0
+put back ['(0, -23, 0)', '(0, -23, 0)', '(-974, -162.7, 0.01)']
+==  inplace : SMOOTHING clicked at y 590 then keys, pointer left on it
+clicked:  Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' 0.4986
+key Right -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Right -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Left  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+inplace: after the keys                              -> X 0.0721 Y 0.0658 smoothing 0.4986 invert False xinput ON | game hover #331066 'HUD_Ngui'
+key Right -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Down  -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+key Up    -> nav / selected: Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui' | X 0.0721 Y 0.0658 smoothing 0.4986
+smoothing back 0
+rows put back, pointer away                          -> X 0.0721 Y 0.0658 smoothing 0 invert False xinput ON | game hover #331066 'HUD_Ngui'
+prefs ['0.0721', '0.0658', '0', 'False'] ['ON']
+held Down ['error: GetKey threw ArgumentException: Input Key named: DownArrow is unknown', 'GetAxis(String axis) returned 0', 'GetAxis(String axisName) returned 0', 'currentScheme = Mouse  (ControlScheme)'] nav Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui'
+held Right ['error: GetKey threw ArgumentException: Input Key named: RightArrow is unknown', 'GetAxis(String axis) returned 0', 'GetAxis(String axisName) returned 0', 'currentScheme = Mouse  (ControlScheme)'] nav Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui'
+held S ['GetAxis(String axis) returned 0'] Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui'
+after S Panel - Devices/Checkbox  - all devices / #331066 'HUD_Ngui'
+page ['(0, -23, 0)', '(0, -23, 0)', '(-974, -162.7, 0.01)'] ['0.0721', '0.0658', '0', 'False'] ['ON']
+end ['0.0721', '0.0658', '0', 'False'] -1 {'idle_s': 3.2, 'cursor': (1279, 831), 'speed': 10, 'epp': [0, 0, 0], 'front': 'TheForest'}
+after the menu X 100 x 10          counts   1000,    0 | yaw target  112.0700 body  112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+X 100 x -10                        counts  -1000,    0 | yaw target -112.0700 body -112.0700 | pitch target    0.0000 cam    0.0000 | per count 0.112070
+pause menu held Down ['GetKey(String name) returned True']
+pause menu held Up ['GetKey(String name) returned True']
+pause menu held Right ['GetKey(String name) returned True']
+Locked {'idle_s': 2.9, 'cursor': (1279, 831), 'speed': 10, 'epp': [0, 0, 0], 'front': 'TheForest'}
