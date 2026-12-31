@@ -263,7 +263,7 @@ def answered(r):
 
 
 LEFT = {"T-0954": "GENERAL with the run file alone, and with a linked speedrun.com account",
-        "T-0782": "a new zone offers a box only; a list that opened upward and gets shorter while typing",
+        "T-0782": "a new zone offers a box only (seen on 31 December, pc-2026-12-31-tester-2-menu1)",
         "T-0960": "the run file's GENERAL", "T-0748": "KEYS and KEY REMAPS (rounds 53, 45), each control clicked", "T-0984": "the online lists refreshing by themselves"}
 
 STEPS = [
