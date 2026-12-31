@@ -77,6 +77,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void WhatStoodIsNotTakenAsItsSceneGoes()
+        {
+            byte[] before = { 252, 255, 1, 253 }, states = { 255, 255, 255, 2 };
+            Assert.Equal(1, ZoneLoan.Restand(states, before, new[] { true, true, false, true }));
+            // The first stood; the second had its mark before; the third was gone already; the fourth is written properly.
+            Assert.Equal(new byte[] { 252, 255, 255, 2 }, states);
+            Assert.Equal(0, ZoneLoan.Restand(states, null, new[] { true }));
+            Assert.Equal(0, ZoneLoan.Restand(states, before, null));
+        }
+
+        [Fact]
         public void AZoneMadeAnewIsKnownByNameAndPlace()
         {
             string[] names = { "Flares", "Meds", "Meds", "Meds" };
