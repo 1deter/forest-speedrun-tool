@@ -233,5 +233,16 @@ namespace ForestOverlay.Tests
             Assert.False(MouseSensitivity.TypedAsAnother(false, true, 0, cm));   // nobody types: only the text is rebuilt
             Assert.False(MouseSensitivity.TypedAsAnother(true, false, 0, cm));   // no text was ever built for the row
         }
+
+        [Fact]
+        public void NothingTypedIntoTheDpiSaysNothing()
+        {
+            // I-1705: a click that ended the typing with '' showed MOUSE DPI NOT SET
+            Assert.False(MouseSensitivity.SaysWhyNot(""));
+            Assert.False(MouseSensitivity.SaysWhyNot(" "));
+            Assert.False(MouseSensitivity.SaysWhyNot(null));
+            Assert.True(MouseSensitivity.SaysWhyNot("20"));
+            Assert.True(MouseSensitivity.SaysWhyNot("abc"));
+        }
     }
 }
