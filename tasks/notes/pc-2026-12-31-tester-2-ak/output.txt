@@ -1,0 +1,202 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:58111"  (String)
+site token empty
+pass     40-3wa the replay's camera from the run's at land, inside, inside-later, out-again, end, metres | want 0.08 at the most | read [0.0, 0.0, 0.0, 0.01, 0.01]
+look     40-3wb the surface, Cave 5, the surface again: each with its own light, trees and walls (each pair: the run, then the replay in first person) | picture 40-3wb-run-land, 40-3wb-replay-land, 40-3wb-run-inside, 40-3wb-replay-inside, 40-3wb-run-inside-later, 40-3wb-replay-inside-later, 40-3wb-run-out-again, 40-3wb-replay-out-again
+pass     40-3wc warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     40-3wd after it: is the watcher in a cave | want False, as before WATCH | read False
+=== piece 2
+['Replay camera: cave switch at 11.91 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mo']
+s4-0 RGB [10.1, 17.9, 18.2] {'T': '14.2274', 'behind': 'False', 'scale': '0', 'time': '205.4165', 'silent': 'True'}
+real s 1.8
+s4-1 RGB [10.2, 17.9, 18.2] {'T': '14.2274', 'behind': 'False', 'scale': '0', 'time': '205.4165', 'silent': 'True'}
+real s 5.6
+s4-2 RGB [10.0, 17.9, 18.2] {'T': '14.2274', 'behind': 'False', 'scale': '0', 'time': '205.4165', 'silent': 'True'}
+real s 9.2
+s4-3 RGB [10.1, 17.9, 18.2] {'T': '14.2274', 'behind': 'False', 'scale': '0', 'time': '205.4165', 'silent': 'True'}
+real s 12.8
+diff first/last [0.28, 0.43, 0.44] last two [0.36, 0.47, 0.49]
+=== piece 3
+s2-surface RGB [55.7, 68.5, 59.0] {'T': '8', 'behind': 'False', 'scale': '0', 'time': '206.9101', 'silent': 'True'}
+trace [(0.5, 'True', '1', '207.4464'), (1.0, 'True', '1', '208.0404')] [(4.9, 'True', '1', '211.8802'), (5.3, 'True', '1', '212.2829'), (5.9, 'False', '0', '212.8156')]
+silent all the while {'True'} 11
+['Replay camera: cave switch at 21.91 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mo', 'Unity: [Exception] ArgumentOutOfRangeException: Argument is out of range. / Parameter name: index | at System.Collection']
+s2-a RGB [5.0, 8.2, 9.0] {'T': '21.91', 'behind': 'False', 'scale': '0', 'time': '212.8156', 'silent': 'True'}
+s2-b RGB [5.0, 8.2, 9.0] {'T': '21.91', 'behind': 'False', 'scale': '0', 'time': '212.8156', 'silent': 'True'}
+two pictures 3 s apart, mean difference [0.07, 0.22, 0.24]
+stands after (1.8, '0') ['Replay camera: cave switch at 8.00 s to surface - current cave cave05 -> none, surface state set, 23 cave mouth(s) black']
+s3-a RGB [57.3, 70.1, 60.3] {'T': '8', 'behind': 'False', 'scale': '0', 'time': '214.3087', 'silent': 'True'}
+s3-b RGB [57.1, 70.1, 60.3] {'T': '8', 'behind': 'False', 'scale': '0', 'time': '214.3087', 'silent': 'True'}
+diff [0.92, 0.96, 0.85] to the surface before [3.86, 2.98, 2.78]
+=== piece 4
+steps took 10.4 [('10.91', 'False', '0'), ('11.91', 'False', '1'), ('12.91', 'False', '0'), ('13.91', 'False', '0'), ('14.91', 'True', '1'), ('15.91', 'True', '1'), ('16.91', 'True', '1'), ('17.91', 'True', '1'), ('18.91', 'False', '0'), ('19.91', 'False', '0')]
+['Replay camera: cave switch at 11.91 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mo']
+s5-at-end RGB [5.0, 8.2, 9.0] {'T': '19.91', 'behind': 'False', 'scale': '0', 'time': '220.216', 'silent': 'True'}
+light behind for another 0.2
+s5-end RGB [5.0, 8.2, 9.0] {'T': '19.91', 'behind': 'False', 'scale': '0', 'time': '220.216', 'silent': 'True'}
+run-inside [4.7, 8.0, 8.8] run-inside-later [4.8, 7.6, 8.2]
+get static:UnityEngine.Time timeScale -> timeScale = 1  (Single)
+=== piece 5
+pass     40-3a the replay's camera from the run's at cave-5, cave-2, cave-2-later, metres | want 0.08 at the most | read [0.0, 0.0, 0.0]
+look     40-3b Cave 5 before the death, Cave 2 from the wake-up on; no trees, no black ground (each pair: the run, then the replay in first person) | picture 40-3b-run-cave-5, 40-3b-replay-cave-5, 40-3b-run-cave-2, 40-3b-replay-cave-2, 40-3b-run-cave-2-later, 40-3b-replay-cave-2-later
+pass     40-3c warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     40-3d after it: is the watcher in a cave | want False, as before WATCH | read False
+=== piece 6
+in a cave before WATCH False
+[]
+s6-first RGB [12.4, 19.7, 19.7] {'T': '1.3341', 'behind': 'False', 'scale': '0', 'time': '352.6078', 'silent': 'True'}
+s6-on5-at-once RGB [42.2, 33.2, 28.9] {'T': '6.33', 'behind': 'False', 'scale': '0', 'time': '352.6078', 'silent': 'True'}
+s6-on5 RGB [42.3, 33.2, 28.9] {'T': '6.33', 'behind': 'False', 'scale': '0', 'time': '352.6078', 'silent': 'True'}
+s6-on5-3s RGB [42.3, 33.2, 28.9] {'T': '6.33', 'behind': 'False', 'scale': '0', 'time': '352.6078', 'silent': 'True'}
+s6-at-run-picture RGB [12.1, 19.6, 19.6] {'T': '1.926', 'behind': 'False', 'scale': '0', 'time': '352.6078', 'silent': 'True'}
+run at 1.926 [8.5, 14.8, 15.2]
+s6-after-2s-play RGB [7.7, 13.2, 13.7] {'T': '2.5144', 'behind': 'False', 'scale': '0', 'time': '354.6223', 'silent': 'True'}
+[]
+=== piece 7
+RESTART away 17.0 m, after 0.0 m, 2.6 s; 
+   warn/err: []
+Quick load away 17.0 m, after 0.0 m, 2.6 s; 
+   warn/err: []
+Full load away 17.0 m, after 0.0 m, 8.4 s; 
+   warn/err: ['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at cutSceneAxeSetup.OnDisable ()', '[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the c
+=== piece 8
+1 asked at 1.01
+2 asked at 2.57
+5 asked at 5.01
+10 asked at 10.01
+get camera Transform.position -> Transform.position = (448.57, 79.16, 109.55)  (Vector3)
+get camera Transform.eulerAngles -> Transform.eulerAngles = (0, 270, 0)  (Vector3)
+get camera Camera.fieldOfView -> Camera.fieldOfView = 95  (Single)
+help -> targets: #<handle> (from any listing) | player | camera | static:<Type> | a GameObject name or path | paths: Component.field.sub[2].x - on a GameObject the first step is a component (GameObject = itself, Comp[1] = the 2nd); name[n] or name[<id>] picks a list item (a module by Id: OverlayPlugin._host._modules[upload]) | help | echo <text> | status | player | wait <s> | waitidle [timeout]  -
+type LOD_GroupToggle 60 max=40 -> 0 object(s), nearest first
+=== piece 9
+LOD_Rocks #1727544  Nature_Spawned/Rock05_153  (453.31, 75.31, 102.97)  8.3 m
+  x=1.00 y=0.53 159 m #1696006  Nature_Spawned/Rock05_139  (375.83, 74.53, 251.11)  159.2 m
+  x=0.93 y=0.52 214 m #1779602  Nature_Spawned/Rock05_134  (338.16, 75.15, 292.7)  213.9 m
+  x=0.88 y=0.52 214 m #1693150  Nature_Spawned/DecayedLog_76  (327.95, 74.67, 286.92)  214.5 m
+  x=0.91 y=0.52 229 m #1661596  Nature_Spawned/Rock05_131  (327.32, 75, 303.47)  228.7 m
+  x=0.98 y=0.52 283 m #1687560  Nature_Spawned/Rock05NoMoss_91  (314.36, 73.31, 359.16)  283.4 m
+LOD_SmallRocks #1765844  Nature_Spawned/Rock06_42  (570.35, 81.07, 240.73)  178.9 m
+LOD_GroupToggle #1682118  Water_placed/Ponds/Pond 30  (405.51, 55.79, 165.71)  74.0 m
+  x=0.87 y=0.63 75 m #1659474  NaturePlaced_WaterFalls/Waterfall  (405.83, 66.64, 170.93)  75.6 m
+=== piece 10
+MeshRenderer 753 lines 752 object(s), nearest first
+  x=0.95 y=0.65 55 m #-648010  Pooling/Pool_PickUps/Rock_Low(Clone)012  (421.06, 69.96, 157.26)  55.6 m
+  x=0.93 y=0.55 61 m #1755796  NaturePlaced_WaterFalls/Waterfall/Cave_Rock05  (417.31, 75.48, 161.84)  61.0 m
+  x=0.94 y=0.56 63 m #1717608  NaturePlaced_WaterFalls/Waterfall/Cave_Rock02 (2)  (416.42, 75.28, 163.91)  63.2 m
+  x=0.91 y=0.61 67 m #1744088  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04 (7)  (412.83, 70.23, 166.51)  67.6 m
+  x=0.90 y=0.59 67 m #1658626  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04 (6)  (412.17, 71.9, 166.34)  67.7 m
+  x=0.90 y=0.58 68 m #1773836  NaturePlaced_WaterFalls/Waterfall/Cave_Rock01 (2)  (411.58, 72.43, 166.25)  67.9 m
+  x=0.91 y=0.57 68 m #1728846  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04  (411.98, 73.43, 167.13)  68.3 m
+  x=0.94 y=0.57 68 m #1738028  AstarGUOGo/placedCollision/pondSphere (25)  (414.2, 74, 168.6)  68.4 m
+  x=0.92 y=0.56 68 m #1726696  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04 (1)  (412.95, 74.28, 168.02)  68.5 m
+  x=0.91 y=0.59 69 m #1746492  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04 (2)  (411.87, 72.3, 168.43)  69.6 m
+  x=0.90 y=0.58 70 m #1683704  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04 (3)  (410.94, 72.9, 168.1)  69.7 m
+  x=0.91 y=0.57 70 m #1718948  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04 (4)  (411.58, 73.59, 168.84)  70.0 m
+  x=0.94 y=0.56 70 m #1751804  NaturePlaced_WaterFalls/Waterfall/Cave_Rock01  (412.81, 74.14, 170)  70.3 m
+  x=0.91 y=0.58 71 m #1722522  NaturePlaced_WaterFalls/Waterfall/Cave_Rock01 (1)  (410.55, 72.51, 170.03)  71.6 m
+  x=0.91 y=0.57 72 m #1774390  NaturePlaced_WaterFalls/Waterfall/Cave_Rock04 (5)  (410.3, 73.63, 170.67)  72.2 m
+  x=0.93 y=0.60 72 m #1776862  NaturePlaced_WaterFalls/Waterfall/Cave_Rock02 (1)  (411.72, 71.48, 171.49)  72.3 m
+  x=0.93 y=0.62 73 m #1723478  NaturePlaced_WaterFalls/Waterfall/Cave_Rock02  (410.84, 68.97, 172.15)  73.6 m
+  x=0.93 y=0.57 74 m #1751478  NaturePlaced_WaterFalls/Waterfall/Cave_Rock02 (3)  (410.67, 73.06, 172.53)  73.6 m
+  x=0.93 y=0.58 75 m #1777374  NaturePlaced_WaterFalls/Waterfall/Cave_Rock02 (5)  (409.94, 72.57, 173.66)  75.0 m
+  x=0.94 y=0.57 75 m #1701248  NaturePlaced_WaterFalls/Waterfall/Cave_Rock02 (4)  (410.64, 73.1, 174.51)  75.4 m
+  x=0.87 y=0.63 75 m #1662374  NaturePlaced_WaterFalls/Waterfall/Waterfall_cave_LOD3  (405.83, 66.64, 170.93)  75.6 m
+  x=0.87 y=0.63 75 m #1677434  NaturePlaced_WaterFalls/Waterfall/Waterfall_cave  (405.83, 66.64, 170.93)  75.6 m
+  x=0.87 y=0.63 75 m #1722024  NaturePlaced_WaterFalls/Waterfall/Waterfall_cave_LOD2  (405.83, 66.64, 170.93)  75.6 m
+LOD_Rocks 112 lines 111 object(s), nearest first
+  x=0.93 y=0.52 214 m #1779602  Nature_Spawned/Rock05_134  (338.16, 75.15, 292.7)  213.9 m
+  x=0.88 y=0.52 214 m #1693150  Nature_Spawned/DecayedLog_76  (327.95, 74.67, 286.92)  214.5 m
+  x=0.91 y=0.52 229 m #1661596  Nature_Spawned/Rock05_131  (327.32, 75, 303.47)  228.7 m
+LOD_GroupToggle 7 lines 6 object(s), nearest first
+  x=0.87 y=0.63 75 m #1659474  NaturePlaced_WaterFalls/Waterfall  (405.83, 66.64, 170.93)  75.6 m
+LOD_Cave 90 lines 89 object(s), nearest first
+=== piece 11
+fields #1659474 LOD_GroupToggle -> #1659474 'Waterfall' (LOD_GroupToggle)  (LOD_GroupToggle) |   _levels = LodLevel[3] |   _mpCheckAllPlayers = True |   _doEnableRefresh = True |   _wsToken = 143 |   _nextVisibility = 0 |   _currentVisibility = 0 |   _position = (405.83, 66.64, 170.93) |   ShouldDoMainThreadRefresh = False  (property)
+fields #1659474 LOD_GroupToggle._levels[0] -> {LodLevel}  (LOD_GroupToggle+LodLevel) |   Renderers = Renderer[51] |   Components = Component[0] |   VisibleDistance = 150
+fields #1659474 LOD_GroupToggle._levels[1] -> {LodLevel}  (LOD_GroupToggle+LodLevel) |   Renderers = Renderer[1] |   Components = Component[0] |   VisibleDistance = 300
+fields #1659474 LOD_GroupToggle._levels[2] -> {LodLevel}  (LOD_GroupToggle+LodLevel) |   Renderers = Renderer[1] |   Components = Component[0] |   VisibleDistance = 400
+fields #1659474 LOD_GroupToggle._levels[3] -> ERR LOD_GroupToggle._levels[3]: index 3 past the end (3)
+get #1755796 MeshRenderer.enabled -> MeshRenderer.enabled = True  (Boolean)
+get #1717608 MeshRenderer.enabled -> MeshRenderer.enabled = True  (Boolean)
+get #1662374 MeshRenderer.enabled -> MeshRenderer.enabled = False  (Boolean)
+get #1677434 MeshRenderer.enabled -> MeshRenderer.enabled = True  (Boolean)
+get #1722024 MeshRenderer.enabled -> MeshRenderer.enabled = False  (Boolean)
+body ['False', 'True', 'False']
+rocks ['True', 'True']
+type touchBendingCollisionGS 5 max=8 -> #-671208  Pooling/Pool_Trees/Sapling1_High(Clone)001  (448.7, 74.9, 111.2)  2.8 m | 1 object(s), nearest first
+type touchBendingCollisionMultipleGS 5 max=8 -> ERR no type 'touchBendingCollisionMultipleGS' (try: types touchBendingCollisionMultipleGS)
+type touchBendingCollision 5 max=8 -> ERR no type 'touchBendingCollision' (try: types touchBendingCollision)
+=== piece 12
+get #-671208 touchBendingCollisionGS.intialTouchForce -> touchBendingCollisionGS.intialTouchForce = 283.6331  (Single)
+get #-671208 touchBendingCollisionGS.timer -> touchBendingCollisionGS.timer = 157.4642  (Single)
+get #-671208 touchBendingCollisionGS.touched -> touchBendingCollisionGS.touched = True  (Boolean)
+live at the plain {'rend': 'True', 'active': 'True', 'cur': '0', 'next': '0', 'todo': 'False', 'scale': '1'}
+{'start': 1.9322, '180-m': 8.779, '830-m': 15.6309, '830-m-east': 19.4949, 'end': 21.8422}
+back at the start {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '1'} (638.0, 95.05, -693.0)
+=== piece 13
+watcher at (650.0, 95.05, -693.0) cave False {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '1'}
+at the run's start {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+  q3 0.5 s {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '1'}
+  q3 1.7 s {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+  picture q3 2 at 3.7 s
+  picture q3 5 at 7.0 s
+  picture q3 15 at 16.5 s
+end {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+=== piece 14
+get static:PlayerCamLocation PlayerLoc -> PlayerLoc = (448.56, 79.16, 109.53)  (Vector3)
+type WorkScheduler -> #1756580  Work Scheduler  (-1875, 250, -1875)  2792.3 m | 1 object(s), nearest first
+members WorkScheduler Full -> WorkScheduler : UnityEngine.MonoBehaviour  [Assembly-CSharp] |   field Single ThreadedUpdateFullCycleDuration |   field static Boolean ShouldDoFullCycle |   field static Boolean FullCycle
+#1756580 WorkScheduler.ShouldDoFullCycle
+get #1756580 WorkScheduler.ShouldDoFullCycle -> WorkScheduler.ShouldDoFullCycle = False  (Boolean)
+[['WorkScheduler.ShouldDoFullCycle: False -> True'], ['WorkScheduler.ShouldDoFullCycle = False  (Boolean)']]
+longest frame ms 0.0 {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+back and there again {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'} {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+[['WorkScheduler.ShouldDoFullCycle: False -> True'], ['WorkScheduler.ShouldDoFullCycle = False  (Boolean)']]
+longest frame ms 0.0 {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+back and there again {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'} {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+[['WorkScheduler.ShouldDoFullCycle: False -> True'], ['WorkScheduler.ShouldDoFullCycle = False  (Boolean)']]
+longest frame ms 0.0 {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+get #1756580 WorkScheduler.ShouldDoFullCycle -> WorkScheduler.ShouldDoFullCycle = False  (Boolean)
+=== piece 15
+played from 0.4 s after the tp on:
+  q3play 0.2 s {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '1'}
+paused at {'T': '15.1735', 'behind': 'False', 'scale': '0', 'time': '566.9794', 'silent': 'True'} {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+373 m #-601196 ['LodGroup', '2', '2', 'False']
+299 m #1745286 ['RenderOptimization', '1', '1', 'False']
+293 m #-656048 ['OldTentClose_Loader(Clone)001', '2', '2', 'False']
+193 m #1670930 ['RenderingOptimization', '0', '0', 'False']
+71 m #1682118 ['Pond 30', '0', '0', 'False']
+128 m #1667510 ['Pond 09', '0', '0', 'False']
+75 m #1659474 ['Waterfall', '3', '3', 'True']
+86 m #1776844 ['Pond 29', '0', '0', 'False']
+104 m #1718842 ['Waterfall', '3', '3', 'True']
+285 m #1660134 ['RenderOptimization', '1', '1', 'False']
+283 m #-601530 ['LodGroup', '2', '2', 'False']
+273 m #1666300 ['RenderOptimization', '1', '1', 'False']
+353 m #1722932 ['NaturePlaced_GeeseLake_CliffRocks', '1', '1', 'False']
+324 m #1664584 ['Fishing_Stand_2', '0', '0', 'False']
+395 m #1691256 ['Waterfall', '3', '3', 'True']
+356 m #1662482 ['Lake 2', '1', '1', 'False']
+369 m #1721142 ['RenderOptimization', '1', '1', 'False']
+394 m #1700080 ['Fishing_Stand_1', '0', '0', 'False']
+346 m #1767212 ['Fishing_Stand_3', '0', '0', 'False']
+327 m #1713022 ['Pond 30 (1)', '1', '1', 'False']
+357 m #1733006 ['RockGround_Awesome_Lod', '1', '1', 'False']
+392 m #1679976 ['Pond 14', '1', '1', 'False']
+=== piece 16
+before {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+  q3flag 0.2 s {'rend': 'True', 'active': 'True', 'cur': '0', 'next': '0', 'todo': 'False', 'scale': '0'}
+  q3back 0.2 s {'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '0'}
+get #1659474 LOD_GroupToggle._mpCheckAllPlayers -> LOD_GroupToggle._mpCheckAllPlayers = True  (Boolean)
+get #1659474 LOD_GroupToggle._mpCheckAllPlayers -> LOD_GroupToggle._mpCheckAllPlayers = True  (Boolean)
+{'rend': 'False', 'active': 'True', 'cur': '3', 'next': '3', 'todo': 'False', 'scale': '1'}
+['[Warning:ForestOverlay] Unity: [Exception] ArgumentOutOfRangeException: Argument is out of range. / Parameter name: index | at System.Collections.Generic.List`1[UnityEngine.GameObject].get_Item (Int32 index)', '[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at cutSceneAxeSetup.OnDisable ()', '[Warning:ForestOverlay] Unity
+=== piece 17
+walked (456.7, 77.2, 109.62) -> (445.96, 76.71, 109.63)
+7.2774
+look     h17a walked in (each pair: the run, then the replay in first person) | picture h17a-run-walked, h17a-replay-walked, h17a-run-later, h17a-replay-later
+=== piece 18
+walked (456.7, 77.2, 109.62) -> (449.84, 77.32, 109.64)
+6.2744
+look     h18a walked in (each pair: the run, then the replay in first person) | picture h18a-run-walked, h18a-replay-walked, h18a-run-later, h18a-replay-later
