@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.538 - 2026-12-31
+
+- Fixed: Replays: the bodies of your own dead cannibals and animals, and pieces cut off them, are no longer in the picture.
+- Fixed: Notices: a short notice no longer has empty space behind its text.
+- Fixed: Updates: the grey line under the version and the Tool row stand where they belong.
+
 ## v0.24.537 - 2026-12-31
 
 - Changed: Replays: your own living enemies and animals are hidden in every replay, also when the run recorded none, and carry on afterwards.
