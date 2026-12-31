@@ -294,8 +294,19 @@ namespace ForestOverlay.Game
     // inactive: a cave left behind) is let go at once, every flag as it
     // was and its place untouched; used again, it is a new enemy here.
     //
-    // Not covered: the endgame boss (not in those lists, not probed),
-    // the enemies' FMOD sounds (not listened to on the PC yet). Live
+    // The endgame boss (T-2835, IL reads in its notes; not probed live) is in
+    // none of those lists: SceneTracker.EndgameBoss, looked at every frame.
+    // The same recipe, but three of her scripts stay on, as they alone
+    // neither move her nor hit and switching them would change her:
+    // creepyAnimEvents (OnDisable ends the boss music, nothing starts it
+    // again; its short timers end a hit), EnemyHealth (off: burning and
+    // poison end; on: the blood is wiped, 1 health more) and mutantDayCycle
+    // (on: a wake-up 5 s later). EnemyHealth goes on burning her and giving
+    // health back, so her health is held and put back to what it was. Her
+    // weapon colliders are left to those timers, else one that was on in
+    // the middle of a hit would come back on for good.
+    //
+    // Not covered: the enemies' FMOD sounds (not listened to on the PC yet). Live
     // animals are Game/ReplayAnimals: not drawn, nothing else (T-2331).
     //
     // A restore in the middle of a replay (StateRestored, from
@@ -321,6 +332,12 @@ namespace ForestOverlay.Game
             public readonly List<MonoBehaviour> FsmParts = new List<MonoBehaviour>();
             public readonly List<Collider> Colliders = new List<Collider>();
             public readonly List<MonoBehaviour> Scripts = new List<MonoBehaviour>();
+            // The boss alone: what the game knows as her hangs under Root, and which of the two moves is not known.
+            public Transform Boss;
+            public Vector3 BossP;
+            public Quaternion BossR;
+            public object HealthOf;
+            public int Health, HeldAt;
         }
 
         private static readonly List<Hidden> _hidden = new List<Hidden>();
@@ -337,6 +354,13 @@ namespace ForestOverlay.Game
         private static float _nextSweep;
         private static bool _resolved;
         private static FieldInfo _ctrlField, _activeField, _babiesField;
+        private static Func<object> _tracker;                         // Scene.SceneTracker
+        private static Func<object, object> _boss;                    // its EndgameBoss
+        private static Func<object, int> _health;
+        private static Action<object, int> _setHealth;
+        private static FieldInfo _maxHealth;
+        private static Type _healthType;
+        private static readonly List<Type> _staysOn = new List<Type>();   // of the boss's scripts
         private static PropertyInfo _fsmOf, _restartProp;
         private static FieldInfo _restartField;   // PlayMaker 1.6 (this game): a public field
         private static string _failNote;          // the first enemy that could not be frozen, for the log
@@ -380,9 +404,58 @@ namespace ForestOverlay.Game
                 _activeField = ctrl != null ? ctrl.GetField("activeCannibals", inst) : null;
                 _babiesField = ctrl != null ? ctrl.GetField("activeBabies", inst) : null;
                 _switcherType = GameBridge.FindGameType("mutantMeshSwitcher");
+                Type tracker = GameBridge.FindGameType("sceneTracker");
+                FieldInfo trackerField = scene != null ? scene.GetField("SceneTracker", stat) : null;
+                FieldInfo bossField = tracker != null ? tracker.GetField("EndgameBoss", inst) : null;
+                if (trackerField != null && bossField != null)
+                {
+                    _tracker = FastField.Static<object>(trackerField);
+                    _boss = FastField.Instance<object>(bossField);
+                }
+                _healthType = GameBridge.FindGameType("EnemyHealth");
+                FieldInfo health = IntField(_healthType, "Health");
+                if (health != null)
+                {
+                    _setHealth = FastField.InstanceSetter<int>(health);
+                    if (_setHealth != null) _health = FastField.Instance<int>(health);
+                }
+                _maxHealth = IntField(_healthType, "maxHealth");
+                Type events = GameBridge.FindGameType("creepyAnimEvents"), day = GameBridge.FindGameType("mutantDayCycle");
+                if (events != null) _staysOn.Add(events);
+                if (day != null) _staysOn.Add(day);
+                if (_health != null) _staysOn.Add(_healthType);   // only when her health can be held
                 _why = _ctrlField == null || _activeField == null ? "the enemy lists were not found" : null;
             }
             catch (Exception e) { _why = e.GetType().Name + ": " + e.Message; }
+        }
+
+        private static FieldInfo IntField(Type t, string name)
+        {
+            FieldInfo f = t != null ? t.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) : null;
+            return f != null && f.FieldType == typeof(int) ? f : null;
+        }
+
+        // The watcher's own endgame boss, null when there is none.
+        private static GameObject Boss()
+        {
+            object tracker = _tracker != null && _boss != null ? _tracker() : null;
+            return tracker as UnityEngine.Object != null ? _boss(tracker) as GameObject : null;
+        }
+
+        // `girlMutant(Clone)`, a root of its scene, over the `girl_base` the game knows (game-notes *Megan after a Quick load*).
+        private static GameObject RootOf(GameObject boss)
+        {
+            Transform root = boss.transform.root;
+            return root.name.StartsWith("girlMutant", StringComparison.Ordinal) ? root.gameObject : boss;
+        }
+
+        private static bool NewBoss()
+        {
+            GameObject boss = Boss();
+            if (boss == null || !boss.activeInHierarchy) return false;
+            for (int i = 0; i < _hidden.Count; i++) if (ReferenceEquals(_hidden[i].Boss, boss.transform)) return false;
+            GameObject root = RootOf(boss);
+            return Find(root) == null && !_failed.Contains(root);
         }
 
         /// Hides every live enemy. Returns what happened, for the log.
@@ -395,7 +468,9 @@ namespace ForestOverlay.Game
             Camera.onPreCull += BeforeDraw;
             int failed = Sweep();
             _nextSweep = Time.unscaledTime + SweepEvery;
-            return _hidden.Count + " hidden" + (EnemyKeeper.Restoring ? ", frozen once the restore has placed them" : " and frozen") + " for the replay" +
+            bool boss = false;
+            for (int i = 0; i < _hidden.Count; i++) if (_hidden[i].Boss != null) boss = true;
+            return _hidden.Count + " hidden" + (boss ? " (the boss too)" : "") + (EnemyKeeper.Restoring ? ", frozen once the restore has placed them" : " and frozen") + " for the replay" +
                    (failed > 0 ? ", " + failed + " left in (could not be frozen)" : "");
         }
 
@@ -432,7 +507,7 @@ namespace ForestOverlay.Game
             // lists and the waiting enemies' parts are read every frame: a family rebuilt now,
             // or a renderer some script switches on, is not seen for a moment.
             bool everyFrame = waiting || EnemyKeeper.Restoring;
-            if (!everyFrame && Time.unscaledTime < _nextSweep) return;
+            if (!everyFrame && !NewBoss() && Time.unscaledTime < _nextSweep) return;
             _nextSweep = Time.unscaledTime + SweepEvery;
             Sweep();
         }
@@ -487,6 +562,8 @@ namespace ForestOverlay.Game
                 if (ctrl == null || (ctrl is UnityEngine.Object && (UnityEngine.Object)ctrl == null)) return 0;
                 failed += SweepList(_activeField.GetValue(ctrl) as IList);
                 if (_babiesField != null) failed += SweepList(_babiesField.GetValue(ctrl) as IList);
+                GameObject boss = Boss();
+                if (boss != null && !Take(RootOf(boss), boss.transform, EnemyKeeper.Restoring)) failed++;
                 // The families a restore has just rebuilt, straight from their spawners: on
                 // the surface the new enemies showed for the restore's 5 s (PC 2026-12-22).
                 _fresh.Clear();
@@ -562,30 +639,57 @@ namespace ForestOverlay.Game
                     Transform tr = list[i] as Transform;   // a pool's list holds Transforms
                     if (tr != null) go = tr.gameObject;
                 }
-                if (go == null || !go.activeInHierarchy || _failed.Contains(go)) continue;
-                Hidden h = Find(go);
-                if (h == null)
-                {
-                    h = new Hidden();
-                    h.Root = go;
-                    _hidden.Add(h);   // listed before anything is switched, so Back undoes a half-done one
-                }
-                try
-                {
-                    if (!h.Frozen)
-                    {
-                        Veil(h);
-                        if (!restoring) Freeze(h);
-                    }
-                    else Late(h);
-                }
-                catch (Exception e)
-                {
-                    failed++;
-                    LeaveIn(h, e);
-                }
+                if (go != null && !Take(go, null, restoring)) failed++;
             }
             return failed;
+        }
+
+        // `boss`: of the endgame boss, what the game knows as her; else null. False when it could not be frozen.
+        private static bool Take(GameObject go, Transform boss, bool restoring)
+        {
+            if (!go.activeInHierarchy || _failed.Contains(go)) return true;
+            Hidden h = Find(go);
+            if (h == null)
+            {
+                h = new Hidden();
+                h.Root = go;
+                h.Boss = boss;
+                _hidden.Add(h);   // listed before anything is switched, so Back undoes a half-done one
+            }
+            try
+            {
+                if (!h.Frozen)
+                {
+                    Veil(h);
+                    if (!restoring) Freeze(h);
+                }
+                else Late(h);
+                return true;
+            }
+            catch (Exception e)
+            {
+                LeaveIn(h, e);
+                return false;
+            }
+        }
+
+        // Of the boss, not switched: see the header.
+        private static bool StaysOn(Hidden h, MonoBehaviour m)
+        {
+            return h.Boss != null && _staysOn.Contains(m.GetType());
+        }
+
+        private static bool StaysOn(Hidden h, Collider c)
+        {
+            return h.Boss != null && c.name.IndexOf("weapon", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static void HoldBoss(Hidden h)
+        {
+            if (h.Boss == null) return;
+            if (h.Boss.position != h.BossP) h.Boss.position = h.BossP;
+            if (h.Boss.rotation != h.BossR) h.Boss.rotation = h.BossR;
+            if (h.HealthOf != null && _health(h.HealthOf) != h.HeldAt) _setHealth(h.HealthOf, h.HeldAt);
         }
 
         // One that could not be frozen: as it was, seen, and not tried again this replay.
@@ -686,7 +790,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _collidersRead.Count; i++)
             {
                 Collider c = _collidersRead[i];
-                if (c == null || !c.enabled) continue;
+                if (c == null || !c.enabled || StaysOn(h, c)) continue;
                 c.enabled = false;
                 if (!h.Colliders.Contains(c)) h.Colliders.Add(c);
             }
@@ -702,7 +806,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < _scriptsRead.Count; i++)
             {
                 MonoBehaviour m = _scriptsRead[i];
-                if (m == null || !m.enabled) continue;
+                if (m == null || !m.enabled || StaysOn(h, m)) continue;
                 m.enabled = false;
                 if (!h.Scripts.Contains(m)) h.Scripts.Add(m);
             }
@@ -713,6 +817,19 @@ namespace ForestOverlay.Game
             Transform t = h.Root.transform;
             h.P = t.position;
             h.R = t.rotation;
+            if (h.Boss != null)
+            {
+                h.BossP = h.Boss.position;
+                h.BossR = h.Boss.rotation;
+                h.HealthOf = _health != null ? h.Root.GetComponentInChildren(_healthType) : null;
+                if (h.HealthOf as UnityEngine.Object == null) h.HealthOf = null;
+                else
+                {
+                    // Held at her most, so that burning can't end her under a replay.
+                    h.Health = h.HeldAt = _health(h.HealthOf);
+                    if (_maxHealth != null) h.HeldAt = Math.Max(h.Health, (int)_maxHealth.GetValue(h.HealthOf));
+                }
+            }
             Veil(h);   // once more: what was switched on during the wait
             MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
 
@@ -743,9 +860,9 @@ namespace ForestOverlay.Game
                 if (ms[i] != null && ms[i].enabled && ms[i].GetType().Name == "PlayMakerFSM") { ms[i].enabled = false; h.FsmParts.Add(ms[i]); }
             Collider[] cs = h.Root.GetComponentsInChildren<Collider>(true);
             for (int i = 0; i < cs.Length; i++)
-                if (cs[i] != null && cs[i].enabled) { cs[i].enabled = false; h.Colliders.Add(cs[i]); }
+                if (cs[i] != null && cs[i].enabled && !StaysOn(h, cs[i])) { cs[i].enabled = false; h.Colliders.Add(cs[i]); }
             for (int i = 0; i < ms.Length; i++)
-                if (ms[i] != null && ms[i].enabled) { ms[i].enabled = false; h.Scripts.Add(ms[i]); }   // the FSMs are off already
+                if (ms[i] != null && ms[i].enabled && !StaysOn(h, ms[i])) { ms[i].enabled = false; h.Scripts.Add(ms[i]); }   // the FSMs are off already
             h.Frozen = true;
         }
 
@@ -761,6 +878,7 @@ namespace ForestOverlay.Game
             Transform t = h.Root.transform;
             if (t.position != h.P) t.position = h.P;
             if (t.rotation != h.R) t.rotation = h.R;
+            HoldBoss(h);
         }
 
         private static void Show(Hidden h)
@@ -771,6 +889,11 @@ namespace ForestOverlay.Game
                 Transform t = h.Root.transform;
                 t.position = h.P;
                 t.rotation = h.R;
+            }
+            if (h.Frozen)
+            {
+                h.HeldAt = h.Health;
+                HoldBoss(h);
             }
             for (int i = h.Scripts.Count - 1; i >= 0; i--) if (h.Scripts[i] != null) h.Scripts[i].enabled = true;
             for (int i = h.Colliders.Count - 1; i >= 0; i--) if (h.Colliders[i] != null) h.Colliders[i].enabled = true;

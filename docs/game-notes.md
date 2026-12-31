@@ -2199,6 +2199,15 @@ placeholder gave a seated Megan and a normal cutscene and fight (bridge).
 The overworld Megan is a different path (`spawnMutants.spawnGirl` ->
 `activateGirlMutantInWorld`).
 
+**What switching her scripts off and on does (IL, 2026-12-31; tasks/notes/T-2835.md, not
+seen live).** `creepyAnimEvents` off ends the boss music for good; the script moves
+nothing by itself, and its short timers switch hit colliders off (and her head and leg
+ones on). `EnemyHealth` off ends burning and poison, on wipes her blood and gives up to
+1 health. `mutantDayCycle` on asks for a wake-up 5 s later. `mutantSearchFunctions` off
+makes her unaware of the player. `creepyAnimatorControl.Update` pushes her along
+itself when the Animator is off and `doMove` is on. `setAiParams` and `mutantAI`'s repeating
+calls set values only. Only `mutantAI.Start` writes `EndgameBoss`; nothing clears it.
+
 **Cutscene sounds under a fast-forward (IL + log, v0.24.36,
 `Game/CutsceneAudio`).** FMOD plays in real time whatever `timeScale` is,
 so every sound the skipped part starts begins at its own start.
