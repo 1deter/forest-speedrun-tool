@@ -1,0 +1,47 @@
+round 7, a long run: 3 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1a   e2e-r7-plain: timed bombs he owned before and after each throw (bomb 1: the key, try 1, bomb 2: the key, try 2) | want one less, twice | read [[5, 4], [5, 4]]
+pass     1b   the longest frame from the finish to 4 s after it, ms (the memory cleaned up by the script a second before it) | want under 50 | read 45
+pass     1c   the run's files right after its finish, no menu opened | want one, .run.fpk | read ['20261231_054945_187.516.run.fpk']
+pass     1d   the log's memory lines: Finish memory, the 2 s after it, Run memory of the three minutes | want 1, 1, 1 | read [1, 1, 1]
+pass     1e   the lines count KB: the run's KB/s, the finish's steps, the 2 s after | want none (the tracker is off) | read [False, False, False]
+pass     1f   the run's record: sounds, kinds | want 5 or more, 3 or more, as round 29 asks | read [7862, 99]
+pass     1g   the log's line on the sounds it watches: calls left to reflection | want it names none | read none
+pass     2a   e2e-r7-sent: timed bombs he owned before and after each throw (bomb 1: the key, try 1, bomb 2: the key, try 2) | want one less, twice | read [[5, 4], [5, 4]]
+pass     2b   the send, in the log: KB of text, KB sent | want sent packed, an eighth or less | read [3468, 295]
+pass     2c   the run's spot on the local site, with a run | want True | read True
+pass     2d   the longest frame from the finish to 4 s after the send without a memory clean-up in it, ms | want under 50 | read 27
+pass     2e   the send's own longest step in one frame, by its log line, ms (frame 103335, read) | want 10 at the most | read 2.6
+pass     2f   the finish's frame, the frame the send began in | want a later one | read [103134, 103335]
+pass     2g   hitches of the run: in the log's summary, on the site | want the same number | read [35, 35]
+pass     2h   frames of the run: 200 ms and more (the script froze it 3 times that long); 100 ms and more with no row on the site | want 3 or more, 0 | read [3, 0]
+pass     3a   the times of a spot cleared: its files left | want 0 | read 0
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3b   a run finished just before the game was closed: its spot's files | want 2 | read 2
+pass     3c   the new start: attempts of the cleared spot | want 0 | read 0
+pass     3d   the long run's spot picked: attempts loaded, files read in, ms | want 1, under 1000 | read [1, 232]
+pass     3e   the pinned long run: its file there, its name in the pins' file | want True, True | read [True, True]
+look     3f   WATCH from TIMES after a new start: every enemy, both bombs and the bag as in the run (each pair: the run, then the replay in first person) | picture 3f-run-fight-1, 3f-times-fight-1, 3f-run-bomb-1, 3f-times-bomb-1, 3f-run-bag, 3f-times-bag, 3f-run-fight-2, 3f-times-fight-2, 3f-run-bomb-2, 3f-times-bomb-2, 3f-run-fight-3, 3f-times-fight-3
+pass     3g   the replay's camera from the run's at fight-1, bomb-1, bag, fight-2, bomb-2, fight-3, metres | want 0.25 at the most | read [0.01, 0.0, 0.01, 0.0, 0.0, 0.0]
+pass     3h   warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  3i   the run of 12 s was not there: play 2b and 3 in one go, or its pin, WATCH and cleared times after a new start stay unseen
+
+round 7 at v0.24.534: 22 pass, 1 look, 1 by hand
+closes   T-1234 if the pictures of 3f are right
+open     T-1237: step 4 not played (--alone)
+open     T-1238: step 4 not played (--alone)
+open     T-1424: step 4 not played (--alone), this round never shows as many sounds and kinds as a fight recorded before it; by ear: WATCH of the long run sounds as the run did, running sounds end with it
+open     T-1230: step 3b not played (--alone), this round never shows by eye on the website: the run's page shows its path and splits
+open     T-0953: this round never shows a run with a cave entry and a death restart: the summary's loads and rows against the log's Load timing lines; the overlay's tick in the Perf line with and without the summary
+open     T-1231: step 2b not played (--alone)
+open     T-1292: step 3b not played (--alone)
+open     T-1232: step 3b not played (--alone)
+open     T-1710: step 5 not played (--alone), this round never shows T-1710.md list 1 E and F (run mode with the run file alone, the 20 s after a restart); the kept log inside a problem report's zip
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round07-20261231-054816\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round07-20261231-054816\log.txt
+still to play, no other game open: python scripts/play-round.py 7 --alone (2b, 3b, 4, 5)

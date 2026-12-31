@@ -1,0 +1,44 @@
+round 99, the buildings' lists of points: 4 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     gatea the start's line: ['Point lists: 18 kind(s) of building looked after, by WallChunkArchitect._multiPointsPositions, CoasterArchitect._multiPointsPositions, DockArchitect._multiPointsPositions, FloorArchitect._multiPointsPositions, FloorArchitect._holes, FoundationArchitect._multiPointsPositions, RaftArchitect._multiPointsPositions, RaftArchitect._holes, RoofArchitect._multiPointsPositions, RoofArchitect._holes, StairsArchitect._multiPointsPositions, StairsArchitect2._multiPointsPositions.'] | want one, naming lists | read 1
+pass     gateb the gate's list after the run | want 2 each, the save's own gate too | read ['2', '2']
+pass     gatec RESTART 1 to 10: the gate's list | want 2, 2 ten times | read [['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2']]
+pass     gated RESTART: ms of the cut lines | want under 10 each, one a load | read [0.1, 0.2, 0.1, 0.2, 0.1, 0.1, 0.2, 0.2, 0.1, 0.1]
+pass     gatee WATCH 1 to 6: the list while it plays | want 2, 2 six times | read [['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2']]
+pass     gatef WATCH 1 to 6: the list after leaving | want 2, 2 six times | read [['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2'], ['2', '2']]
+pass     gateg the states' sizes, bytes: [420941, 420693, 420693, 420687, 420955, 421063, 421061, 421053, 421052, 421056]; spread in % | want 2 at the most | read 0.09
+pass     gateh Savestate growth lines | want 0 | read 0
+look     gatei the gate in WATCH | picture gatei-watch-gate
+pass     slota restarted: things of the gate that differ, as built to turned, as built to turned back | want some, 0 | read [7, 0]
+look     slotb restarted: as built, turned, back | picture slotb-restarted-built, slotb-restarted-turned, slotb-restarted-back
+pass     slotc the slot loaded from the title: the gate's list | want 2, 2 | read ['2', '2']
+pass     slotd from-slot: things of the gate that differ, as built to turned, as built to turned back | want some, 0 | read [8, 0]
+look     slote from-slot: as built, turned, back | picture slote-from-slot-built, slote-from-slot-turned, slote-from-slot-back
+pass     kepta the swollen state (10240736 bytes) loaded: ['Point lists: 2 list(s) cut after the load in place, 524284 extra entries gone (WallChunkArchitect 262144 -> 2, WallDefensiveGateArchitect 262144 -> 2), 2.8 ms.'] | want a line with '-> 2' | read Point lists: 2 list(s) cut after the load in place, 524284 extra entries gone (WallChunkArchitect 262144 -> 2, WallDefensiveGateArchitect 262144 ->...
+pass     keptb the lists after it | want 2 each | read ['2']
+pass     keptc a new capture right after, bytes | want under 1000000 | read 416091
+pass     kindsa built: Floor, Roof, Foundation, Stairs, Dock, WallEx, Coaster; not built | want none | read none
+pass     kindsb holes in the floor and the roof | want 1 each | read [['1'], ['1']]
+look     kindsc the holes in the floor and the roof are open | picture kindsc-k0-Floor, kindsc-k0-Roof
+pass     kindsd restart3: lists whose length differs (before, now) | want none | read none
+pass     kindse restart3: parts of each building that look otherwise: {'Floor': 0, 'Roof': 0, 'Foundation': 0, 'Stairs': 0, 'Dock': 0, 'WallEx': 0, 'Coaster': 0} | want 0 each | read [0, 0, 0, 0, 0, 0, 0]
+pass     kindsf watch2: lists whose length differs (before, now) | want none | read none
+pass     kindsg watch2: parts of each building that look otherwise: {'Floor': 0, 'Roof': 0, 'Foundation': 0, 'Stairs': 0, 'Dock': 0, 'WallEx': 0, 'Coaster': 0} | want 0 each | read [0, 0, 0, 0, 0, 0, 0]
+pass     kindsh full: lists whose length differs (before, now) | want none | read none
+pass     kindsi full: parts of each building that look otherwise, a log rolled where it lies aside: {'Floor': 0, 'Roof': 0, 'Foundation': 0, 'Stairs': 0, 'Dock': 0, 'WallEx': 0, 'Coaster': 0} | want 0 each | read [0, 0, 0, 0, 0, 0, 0]
+look     kindsj full against the first: Floor, Roof, Foundation, Stairs | picture kindsj-k0-Floor, kindsj-full-Floor, kindsj-k0-Roof, kindsj-full-Roof, kindsj-k0-Foundation, kindsj-full-Foundation, kindsj-k0-Stairs, kindsj-full-Stairs
+look     kindsk full against the first: Dock, WallEx, Coaster | picture kindsk-k0-Dock, kindsk-full-Dock, kindsk-k0-WallEx, kindsk-full-WallEx, kindsk-k0-Coaster, kindsk-full-Coaster
+pass     kindsl slot: lists whose length differs (before, now) | want none | read none
+pass     kindsm slot: parts of each building that look otherwise, a log rolled where it lies aside: {'Floor': 0, 'Roof': 0, 'Foundation': 0, 'Stairs': 0, 'Dock': 0, 'WallEx': 0, 'Coaster': 0} | want 0 each | read [0, 0, 0, 0, 0, 0, 0]
+look     kindsn slot against the first: Floor, Roof, Foundation, Stairs | picture kindsn-k0-Floor, kindsn-slot-Floor, kindsn-k0-Roof, kindsn-slot-Roof, kindsn-k0-Foundation, kindsn-slot-Foundation, kindsn-k0-Stairs, kindsn-slot-Stairs
+look     kindso slot against the first: Dock, WallEx, Coaster | picture kindso-k0-Dock, kindso-slot-Dock, kindso-k0-WallEx, kindso-slot-WallEx, kindso-k0-Coaster, kindso-slot-Coaster
+
+round 99 at v0.24.534: 24 pass, 8 look
+closes   T-2648 if the pictures of gatei, slotb, slote, kindsc, kindsj, kindsk, kindsn, kindso are right
+PROBLEM  slot 0/Slot5 changed during the suite (619194 -> 1206387 bytes; __RESUME__, __RESUME__prev, difficultyprev, thumb.png) - put back from the backup
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round99-20261231-053120\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round99-20261231-053120\sheet2.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round99-20261231-053120\sheet3.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round99-20261231-053120\sheet4.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round99-20261231-053120\log.txt
