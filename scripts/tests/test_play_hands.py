@@ -52,13 +52,13 @@ class Hands(unittest.TestCase):
         """e2e.load_slot's guard over the stand-in; what follows it is counted as a load."""
         loads, shots, box = [], [], self.box
 
-        def shot(g, to):
+        def shot(_, g, to):
             shots.append(to.stem)
             if answer:
                 threading.Timer(0.1, box.write, (answer, "")).start()
         was, L.LOOK_FOR = L.LOOK_FOR, 1
         self.addCleanup(setattr, L, "LOOK_FOR", was)
-        look = L.Looker(box, pids, shot)
+        look = L.Looker(e2e, box, pids, shot)
         return lambda: (look(self.game), loads.append(1)), loads, shots
 
     def test_nothing_loads_unseen(self):

@@ -329,7 +329,7 @@ _looker = None
 def look_first(g):
     """Nothing is loaded before the slot list was looked at, at this start of the game."""
     global _looker
-    _looker = _looker or slot_look.Looker()
+    _looker = _looker or slot_look.Looker(sys.modules[__name__])
     _looker(g)
 
 

@@ -109,7 +109,7 @@ def give(box, text=None):
 
 
 def main(argv):
-    box = Box()
+    box = Box(e2e.REPORTS / "hands")
     if argv in (["do"], ["more"]):
         for s in (sys.stdin, sys.stdout):       # not the console's code page
             s.reconfigure(encoding="utf-8")

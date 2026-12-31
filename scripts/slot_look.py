@@ -22,9 +22,8 @@ LOOK_FOR = 600      # seconds for a look at the slot list
 class Box:
     """The folder the two sides hand things over in."""
 
-    def __init__(self, folder=None):
-        import e2e
-        self.at = Path(folder or e2e.REPORTS / "hands")
+    def __init__(self, folder):
+        self.at = Path(folder)
 
     def empty(self):
         self.at.mkdir(parents=True, exist_ok=True)
@@ -54,9 +53,8 @@ class Box:
         return None
 
 
-def picture(g, to):
+def picture(e2e, g, to):
     """The game as it stands, as the file `to`."""
-    import e2e
     source = e2e.BRIDGE / (e2e.PREFIX + to.name)
     e2e.remove([source])
     g.run("shot " + source.stem)
@@ -70,18 +68,17 @@ def picture(g, to):
 
 
 class Looker:
-    def __init__(self, box=None, pids=None, shot=picture):
-        import e2e
-        self.box, self.pids, self.shot = box, pids or (lambda: game_pids(str(e2e.GAME_ROOT))), shot
+    def __init__(self, e2e, box=None, pids=None, shot=picture):
+        """`e2e`: the module that asks, handed over since it is `__main__` when it runs by itself."""
+        self.e2e = e2e
+        self.box, self.pids, self.shot = box or Box(e2e.REPORTS / "hands"), pids or (lambda: game_pids(str(e2e.GAME_ROOT))), shot
         self.looked = []
 
     def __call__(self, g):
         """Asks once at each start of the game, from its title screen; ends the play when the answer isn't ok."""
-        import e2e
-        now = sorted(self.pids())
+        e2e, box, now = self.e2e, self.box, sorted(self.pids())
         if now in self.looked:
             return
-        box = self.box = self.box or Box()
         box.at.mkdir(parents=True, exist_ok=True)
         h = re.search(r"#-?\d+", "\n".join(g.run("type TitleScreen")[0].lines))
         if not h:
@@ -98,7 +95,7 @@ class Looker:
             (box.at / f).unlink(missing_ok=True)
         g.run(show % "true", "wait 1.5")
         try:
-            self.shot(g, to)
+            self.shot(e2e, g, to)
         finally:
             g.run(show % "false", "wait 0.3")
         ask = "LOOK at %s: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (%d min)" % (to, LOOK_FOR // 60)
