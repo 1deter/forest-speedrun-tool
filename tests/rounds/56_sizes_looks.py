@@ -141,6 +141,8 @@ def notices(r):
             ("failed", [("Show", "NotDone", "START STATE NOT RESTORED", "teleported only, " + AREA)], "START STATE NOT RESTORED with a long reason, whole"),
             ("three", [("Show", "Happened", "COMPARE TO", "personal best"), ("Show", "Happened", "CATEGORIES UPDATED", "from the next attempt"),
                        ("ShowKey", "Waits", "2 PROBLEM REPORTS WAITING", "", "F2", "SETTINGS")], "three at once, the newest lowest, each centred")):
+        if tag == "pinned":
+            r.undo('call %s "Waiting for the first move"' % path(r, "practice", "Ctx.Notice.Clear"))
         for one in sent:
             say(r, *one)
         r.g.run("wait 0.6")
