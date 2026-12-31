@@ -83,15 +83,22 @@ def again(r, out):
     found = b.of(r, "trapTrigger", *A, 9)
     if not found:
         return
-    h = found[0][0]
+    h, mark = found[0][0], r.mark()
+    out["was"] = g.get(h, "trapTrigger.sprung")
     g.run("call %s trapTrigger.enableTrapReset" % h, "wait 0.3", errors_ok=True)
     m = s.PLACE.search("\n".join(g.run("get %s trapTrigger.resetTrigger.transform.position" % h, errors_ok=True)[0].lines))
     if not m:
         return
-    x, _, z = (float(v) for v in m.groups())
-    g.run(b.ALL.probe("Stand", x, z - 1.2, 0), "wait 1", "hold Take 2.5", "wait 3")
+    # The game's ResetTraps wants Take held for 3 or 4 s (tasks/notes/pc-2026-12-22-il/c-prompts.md, 2); 2.5 s did nothing (I-1707).
+    g.run(*s.before_it([float(v) for v in m.groups()], 1, 60), "wait 1")
+    reset = b.of(r, "ResetTraps", *A, 9)
+    lines = (["call %s ResetTraps.GrabEnter" % reset[0][0]] if reset else []) + ["hold Take 5.5", "wait 1", "get static:TheForest.Utils.Input DelayedActionAlpha"]
+    got = b.through(r, out, "trap-reset", A, 7, lines, 40, 0.08)
+    g.run("wait 2", "release all", "wait 1")
     now = b.of(r, "trapTrigger", *A, 9)
     out["set"] = g.get(now[0][0], "trapTrigger.sprung") if now else None
+    out["held"] = "sprung %s, then %s; the game's ResetTraps found: %s; its hold 1 s in: %s; exceptions meanwhile: %s" % (
+        out["was"], out["set"], bool(reset), s.value(got[-1]), [l.strip()[:160] for l in r.said(mark).splitlines() if "Exception" in l][:2] or "none")
 
 
 def trap(r):
@@ -106,12 +113,14 @@ def trap(r):
     if not b.did(r, "trap-set", "trap-sprung", "spring a deadfall trap in a run, WATCH: all three sticks fall"):
         return s.over(r, mark)
     by_hand = "set a sprung trap again by hand in a run and spring it, WATCH: it stands again at that moment, once, and falls again"
-    twice = out.get("set") == "False" and b.did(r, "trap-sprung", "trap-again", by_hand) and b.did(r, "trap-again", "trap-twice", by_hand)
+    twice = (out.get("was"), out.get("set")) == ("True", "False") and b.did(r, "trap-sprung", "trap-again", by_hand) and b.did(r, "trap-again", "trap-twice", by_hand)
     if not twice:
         names = names[:2]
-        if out.get("set") != "False":
-            r.by_hand("the trap was not set again by a held Take (sprung: %s): %s" % (out.get("set"), by_hand))
+        if (out.get("was"), out.get("set")) != ("True", "False"):
+            r.by_hand("the trap was not set again by a held Take (%s): %s" % (out.get("held", "no trap or no place to reset it from"), by_hand))
     b.same(r, out, names, "a deadfall trap set, sprung" + (", set again, sprung" if twice else ""))
+    if twice:
+        b.never_missing(r, out, "trap-reset", "the trap set again")
     s.beside(r, out, names, "all three sticks fall" + (", then it stands as the run has it, and they fall again" if twice else ""))
     s.over(r, mark)
 
@@ -122,19 +131,27 @@ def trap(r):
 REPAIRS = (("BuildingHealth", "RespawnBuilding"), ("FoundationHealth", "RespawnFoundation", "false"))     # tasks/notes/pc-2026-12-22-il/world-4-fires-traps.md, Q4
 
 
-def mend(at, name):
-    """Hit, a part of it off where it has parts, repaired whole by the game's own call."""
+def mend(at, name, round_it=9):
+    """Hit until it leans, a part of it off where it has parts, repaired whole by the game's own call; its meshes, and those
+    of what stands `round_it` metres round it, counted through the repair."""
     def act(r, out):
         b, g = built(r), r.g
         did = []
         g.run(*b.look_at(*at, back=10))
         b.seen(name + "-whole", *at, 9)(r, out)
-        g.run(b.ALL.probe("Use", *at, 7, r.folder / (name + "-use.log")), "wait 0.6")
+        for n in range(14):   # a hit turns each piece by nothing or a degree, and the turns add up (world-4-fires-traps.md, Q4); one in 0.5 s counts
+            g.run(b.ALL.probe("Use", *at, 7, r.folder / (name + "-use.log")), "wait 0.7")
+            b.drawn(r, "run-%s-now" % name, *at, 9)
+            if b.changed(r, name + "-whole", name + "-now"):
+                break
+        print("%s: %d hits" % (name, n + 1))
         if b.smash(r, *at, kind="BuildingHealthChunk", within=9):
             did.append("a part off")
         g.run("wait 4")
         b.seen(name + "-hurt", *at, 9)(r, out)
-        if any([b.call(r, kind, *at, *how, within=9) for kind, *how in REPAIRS]):
+        found = [(b.of(r, kind, *at, 9), kind, how) for kind, *how in REPAIRS]
+        lines = ["call %s %s.%s" % (f[0][0], kind, " ".join(how)) for f, kind, how in found if f]
+        if lines and any(not a.error for a in b.through(r, out, name + "-repair", at, round_it, lines, 24, 0.08)):
             did.append("repaired")
         g.run("wait 1.5")
         b.seen(name + "-repaired", *at, 9)(r, out)
@@ -162,6 +179,7 @@ def repairs(r):
         if not (b.did(r, n + "-whole", n + "-hurt", by_hand) and b.did(r, n + "-hurt", n + "-repaired", by_hand)):
             continue
         b.same(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s from before the run: whole, hit%s, repaired" % (n, " with a part off" if "a part off" in out["did"][n] else ""))
+        b.never_missing(r, out, n + "-repair", "the %s repaired" % n)
         s.beside(r, out, (n + "-whole", n + "-hurt", n + "-repaired"), "the %s: the same logs, none missing after the repair" % n, crop=None)
     s.over(r, mark)
     missing = [n for _, _, n in kinds if n not in done]
@@ -189,7 +207,7 @@ def large(r):
         out["broken"] = b.smash(r, *GRID[6])
         r.g.run("wait 6")
     middle = (GRID[5][0], GRID[5][1])
-    out = s.film(r, BASE, [(1.5, mend(middle, "among"), None), (0, stand(middle, 10), None), (0, b.seen("base", *middle, 30), None), (0, breaks, None), (0, b.seen("base-one-less", *middle, 30), None)], state={"hands": True, "prepare": ready})
+    out = s.film(r, BASE, [(1.5, mend(middle, "among", 30), None), (0, stand(middle, 10), None), (0, b.seen("base", *middle, 30), None), (0, breaks, None), (0, b.seen("base-one-less", *middle, 30), None)], state={"hands": True, "prepare": ready})
     print("not put up:", failed)
     if not out.get("broken"):
         r.stop("the neighbour was not broken")
@@ -199,6 +217,7 @@ def large(r):
     by_hand = "a building hit and repaired by hand in a large base in a run, WATCH: every log of all of them there"
     if b.did(r, "among-whole", "among-hurt", by_hand) and b.did(r, "among-hurt", "among-repaired", by_hand):
         b.same(r, out, ("among-whole", "among-hurt", "among-repaired"), "a shelter repaired among %d other buildings" % (11 - len(failed)))
+        b.never_missing(r, out, "among-repair", "a shelter repaired in the base, all of it counted")
     if b.did(r, "base", "base-one-less", "a building of a large base broken in a run, WATCH: only that one goes"):
         b.same(r, out, ("base", "base-one-less"), "a neighbour broken")
     s.beside(r, out, ("among-hurt", "among-repaired", "base", "base-one-less"), "the whole base there, one gone at the end", crop=None)

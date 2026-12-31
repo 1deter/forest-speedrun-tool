@@ -830,6 +830,7 @@ class RunGame(MenuGame):
                 "mainwindow Host.Hotkeys.HoldAfterSeconds.Value": "30", "practicerun _recFiles.Count": str(len(self.files)),
                 "practicerun _camOn": str(self.cam_on), "practicerun _actions.Count": "1" if "mark" in self.wrong else "2",
                 "static:TheForest.Utils.LocalPlayer Inventory._craftingCog.CanCraft": str(len(self.mat) in (3, 5)),
+                "static:TheForest.Utils.LocalPlayer Inventory._craftingCog.Ingredients.Count": str(len(self.mat)),
                 "static:TheForest.Utils.LocalPlayer Inventory._quickSelectItemIds[1]": str(self.quick[1]),
                 "static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId": self.hand}
         return more[key] if key in more else super().look_up(key, w)
@@ -840,6 +841,8 @@ class RunGame(MenuGame):
             self.found += int(w[3]) in self.round.LISTED and not ("list" in self.wrong and w[3] == "63")
         elif where == "FoundNow":
             return ["FoundNow() returned %d" % self.found]
+        elif where in ("AmountOf", "GetMaxAmountOf"):
+            return ["%s() returned %d" % (where, 0 if where == "AmountOf" else 5)]
         elif where == "Add" and "Cog" in m:
             self.mat.append(int(w[3]))
         elif where == "DoCraft":

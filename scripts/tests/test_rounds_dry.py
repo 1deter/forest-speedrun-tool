@@ -751,6 +751,41 @@ class Buildings(unittest.TestCase):
         (self.folder / "run-b.txt").write_text(thing(0, turn=(0, 0.7071, 0, 0.7071)), encoding="utf-8")
         self.assertTrue(self.b.did(self.r, "a", "b", "by hand"))
 
+    def test_a_building_gone_for_a_moment(self):
+        """T-1891: counted through its repair or a trap's reset, in the run and in the replay at the same times."""
+        short = self.b.short
+        self.assertEqual(short([5] * 5, [5] * 5), 0)
+        self.assertEqual(short([5] * 5, [5, 5, 0, 0, 0]), 5, "gone to the end")
+        self.assertEqual(short([5, 5, 0, 5, 5, 5, 5], [5, 5, 0, 0, 0, 0, 5]), 5, "gone longer than in the run")
+        self.assertEqual(short([5, 5, 0, 5, 5], [5, 0, 5, 5, 5]), 0, "a count beside it")
+        self.assertEqual(short([5] * 4, [8, 8, 3, 8]), 5, "three of the replay's own")
+        self.assertEqual(short([5] * 3, [0] * 3), 5)
+        self.assertEqual([short(*m) for m in (([0] * 3, [0] * 3), ([5, None, 5], [5] * 3), ([], []))], [None] * 3)
+        whole = thing(0) + thing(1) + thing(9, "Ground")
+        def told(run, replay, clock="2.0"):
+            shown, self.lines = iter(run + replay), []
+
+            def play(*lines, **how):
+                out = []
+                for l in lines:
+                    text = next(shown) if " Drawn " in l else None
+                    if text is not None:
+                        Path(l.rsplit(" ", 1)[1].strip('"')).write_text(text, encoding="utf-8")
+                    out.append(mock.Mock(cmd=l, error=None, lines=["x = " + clock]))
+                return out
+            self.r.g.run, film = play, {}
+            side = self.r.shared("side_by_side")
+            side.elapsed, side.number = (lambda r: "get clock"), (lambda b: float(b.lines[0].split("= ")[1]))
+            got = self.b.through(self.r, film, "fix", (0, 0), 9, ["call #1 X.Repair"], len(run) - 2)
+            self.assertEqual([b.cmd for b in got], ["call #1 X.Repair"])
+            self.b.never_missing(self.r, film, "fix", "it")
+            return self.lines[0]
+        gone = thing(0) + thing(9, "Ground")
+        self.assertIs(told([whole] * 5, [whole] * 5), True)
+        self.assertIs(told([whole] * 5, [whole, whole, gone, whole, whole]), False)
+        self.assertIs(told([whole, whole, gone, whole, whole], [whole, whole, gone, whole, whole]), True, "as in the run")
+        self.assertIsNone(told([whole] * 5, [whole, whole, None, whole, whole]), "one not written")
+
     def test_an_empty_plot(self):
         self.now = thing(9, "Ground")
         self.assertIn("nothing of it stands", self.b.put(self.r, "LogCabin", 0, 0))
