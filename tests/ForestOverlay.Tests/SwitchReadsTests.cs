@@ -16,13 +16,11 @@ namespace ForestOverlay.Tests
             public int _count;
             public int Asked;
 
-            public void Refresh() { Asked = _all ? 1 : 2; }
             public void Both() { Asked = _all && _count > 0 || !_all ? 3 : 4; }
             public void Sets() { _all = true; Asked = _count; }
         }
 
-        public static bool Off;
-        public static bool Own(bool own) { return own && !Off; }
+        public static bool Own(bool own) { return own; }
 
         private static int _found;
 
