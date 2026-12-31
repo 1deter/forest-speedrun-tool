@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.541 - 2026-12-31
+
+- New: Options > CONTROLS: SENSITIVITY UNIT shows the mouse sensitivity as CM or IN, the distance your mouse travels for a full turn. Type your mouse's DPI in the MOUSE DPI row under it. GAME is the game's own number, as before.
+- Changed: Options > CONTROLS: the overlay's rows look like the game's own.
+- Fixed: Runs: after a stopped run of a run spot the notice says that the next run starts at the spot again, not with a new game.
+
 ## v0.24.540 - 2026-12-31
 
 - New: Options > CONTROLS: one MOUSE SENSITIVITY row for both directions. Tick SEPARATE X AND Y to set them apart; if yours differ already, they stay as they are and the tick is on.

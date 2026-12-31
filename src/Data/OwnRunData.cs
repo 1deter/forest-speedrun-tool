@@ -31,7 +31,14 @@ namespace ForestOverlay.Data
         public bool Any { get { return Completed > 0; } }
 
         /// The segment a new-game category's runs are saved under.
-        public static string SegmentId(string categoryId) { return "newgame-" + categoryId; }
+        public static string SegmentId(string categoryId) { return NewGamePrefix + categoryId; }
+        private const string NewGamePrefix = "newgame-";
+
+        /// Is `segmentId` one of SegmentId's (a new-game category's), not a spot's?
+        public static bool IsNewGame(string segmentId)
+        {
+            return segmentId != null && segmentId.StartsWith(NewGamePrefix, System.StringComparison.Ordinal);
+        }
 
         /// Where a category's runs are saved, as run mode arms them (T-2555): a category with an official run
         /// spot under the spot's id (SpotStart.Timed), a new-game one under SegmentId (NewGamePick.Timed).

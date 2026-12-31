@@ -1,0 +1,179 @@
+## play-round.py 2 --only 6 3l 3f --by tester-2
+
+round 2, a run from a new game: 3 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+pass     6a   key 2 of the quick slots after a rock was put on it | want 53 | read 53
+pass     6b   its key pressed: the hand | want 53 | read 53
+pass     6c   the pause menu | want open | read True
+look     6d   the finish screen of an official run: HIDE with a thin light edge round its key, no RESTART | picture 6d-finish
+pass     6e   what the run recorded: key changes, quick slots, things that happened | want all above 0 | read [14.0, 4.0, 3.0]
+pass     6f   the longest reading in a frame, ms | want under 1 | read 0.65
+look     6g   the title screen: the overlay's version beside BUILD ID, bottom right | picture 6g-build
+look     6h   the title screen after a finished run: no title line, code or timer, the version alone | picture 6h-build
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+look     3la  the run before the load: the title line, the code, the timer and the INPUTS piece | picture 3la-load-before
+look     3lb  a save loading in an open run: the game's logo and LOADING, over it the title line, the code and the timer, not INPUTS and nothing else | picture 3lb-load
+look     3lc  after the load, the save's game: is a code or a timer still up | picture 3lc-loaded
+pass     3ld  after it: a run open | want False (the save is not the run's game) | read False
+look     3le  the title screen, no run open: neither code nor timer | picture 3le-title-none
+pass     3fa  the run finished: a run open | want False | read False
+look     3fb  a run finished, then a save loading: over the game's logo and LOADING no title line, code, timer or finish screen | picture 3fb-finished, 3fb-load-finished
+
+round 2 at v0.24.539: 7 pass, 8 look
+open     T-0949: step 1 not played
+open     T-0709: step 2 not played
+open     T-0600: step 2 not played
+open     T-0601: step 2 not played
+open     T-1358: step 2 not played, this round never shows a passenger and a drawing ticked on the 100% list
+open     T-1079: step 3 not played, step 7 not played
+open     T-1690: step 3 not played, step 7 not played, this round never shows the same marks on a practice spot, each once (T-1690-in-game.md 4)
+closes   T-1045 if the pictures of 6d, 6g, 6h are right
+closes   T-0602 if the pictures of 6d, 6g, 6h are right
+open     T-0779: this round never shows Attempts and a cut name (round 48, 3l)
+open     T-0866: step 5 not played, this round never shows the line with the key rebound (round 3, step 5), a run spot's (round 54, step 4)
+open     T-0647: step 5 not played
+open     T-1050: step 5 not played, this round never shows KEY REMAPS: ENTER takes the marked row
+open     T-1603: step 7 not played, this round never shows the recording's own share of a frame (T-1603.md 9)
+open     T-0947: step 1m not played (--alone)
+open     T-0516: step 4 not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round02-20261231-131256\sheet1.jpg
+all the rest: tests\e2e\reports\round02-20261231-131256\log.txt
+still to play, no other game open: python scripts/play-round.py 2 --alone (1m, 4)
+exit 1
+
+## play-round.py 48 --only 3l --by tester-2
+
+round 48, Edit HUD: the elements: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3la  the timer: the long split name as drawn, a time or line right of it, clear of it | want once, cut with dots, clear | read [('THE LONG WAY RO...', True)]
+pass     3lb  the finish screen: the long split name as drawn, a time or line right of it, clear of it | want once, cut with dots, clear | read [('THE LONG WAY ROUND THE YACHT TO THE SECOND...', True)]
+pass     3lc  the timer again: the long split name as drawn, a time or line right of it, clear of it | want once, cut with dots, clear | read [('THE LONG WAY RO...', True)]
+FAIL     3ld  Attempts in the second run, ticked on Edit HUD | want 2 (1 finished) | read ATTEMPTS
+look     3le  a long split name ends in dots, on the timer and on the finish screen, its numbers in their columns | picture 3le-cut-timer, 3le-cut-finish
+
+round 48 at v0.24.539: 3 pass, 1 FAIL, 1 look
+open     T-1401: step t not played, step 1k not played (--alone)
+open     T-0835: step 1 not played
+open     T-0841: step 1 not played, step 1k not played (--alone)
+open     T-0847: step 1 not played, step 1k not played (--alone), this round never shows the block's frame resized beside an x
+open     T-0862: step 1 not played
+open     T-0993: step 1 not played, this round never shows every key cap's edge at 1440p
+open     T-0849: step 2 not played
+open     T-0845: step 2 not played
+open     T-0836: step 2 not played
+open     T-0846: step 3 not played
+open     T-0912: step 3 not played, step 3k not played (--alone), this round never shows Enter adds the item
+open     T-0918: step 3 not played
+open     T-0806: step 3 not played
+open     T-0757: step 3 not played, step 3r not played
+open     T-0779: 3ld FAIL, this round never shows loads and the title screen (round 2, steps 6, 3l, 3f; round 56, 5)
+open     T-2203: step 1k not played (--alone)
+open     T-0863: step 3k not played (--alone), this round never shows Settings > Game > Item caps > + Item (round 45)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round48-20261231-131610\sheet1.jpg
+all the rest: tests\e2e\reports\round48-20261231-131610\log.txt
+still to play, no other game open: python scripts/play-round.py 48 --alone (1k, 3k)
+exit 1
+
+## play-round.py 54 --only 4 --by tester-2
+
+round 54, what counts as a run, and as the own best: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+pass     4a   a run of a run spot aborted: a run open, the line under the code | want False, F7 RESTARTS THE RUN | read ['False', 'F7 RESTARTS THE RUN']
+look     4b   the code box between two runs of a run spot: F7 RESTARTS THE RUN under it, whole | picture 4b-between
+
+round 54 at v0.24.539: 1 pass, 1 look
+open     T-2545: step 1 not played, this round never shows a run sent to the site reads there (round 3 step 3, its page)
+open     T-2554: step 1 not played, step 2 not played
+open     T-2555: step 2 not played
+open     T-2556: step 2 not played
+closes   T-0866 if the pictures of 4b are right
+open     T-2550: step 3 not played, this round never shows a reload on death and RESTART RUN in a run, as before (rounds 4 and 2 --alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round54-20261231-131753\sheet1.jpg
+all the rest: tests\e2e\reports\round54-20261231-131753\log.txt
+exit 1
+
+## play-round.py 45 --only 6 --by tester-2
+
+round 45, Settings: remaps, lists, typed fields: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     6a   the bridge's `setting`: declared settings listed | want over 40 | read 118
+pass     6b   settings of GAME, DEATHS, PAINT, Views that took another value; those that did not | want 14, none | read [14, []]
+LOOK at tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     6c   after a new start of the game: those that lost it | want none of 14 | read []
+pass     6d   `set no blood` in the typed line: its first row | want No blood on the screen | read ['no blood on the screen']
+pass     6e   `set no blood on the screen off`: the answer, the setting now | want off | read ['NO BLOOD ON THE SCREEN ON > OFF', 'off']
+
+round 45 at v0.24.539: 5 pass
+open     T-1007: step 2 not played
+open     T-1025: step 2 not played
+open     T-0774: step 4 not played, this round never shows the lists of the changelog, Runs and Edit HUD in this one play
+open     T-0781: step 5 not played
+open     T-0955: step 5 not played
+open     T-0875: step 5 not played
+open     T-0956: this round never shows the Views pages beside their mocks (round 18)
+closes   T-0958
+open     T-1006: step 2k not played (--alone)
+open     T-1008: step 2j not played (--alone)
+open     T-1005: step 3k not played (--alone), this round never shows the caret's blink
+open     T-0512: step 3n not played (--alone), this round never shows the live reply box, F2 and F7 with a list open
+open     T-0775: step 4k not played (--alone), this round never shows the changelog, the spot list, and a runner's own 100% list too long for its page
+PROBLEM  git status changed during the suite:
+ M tasks/inbox.jsonl
+
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: tests\e2e\reports\round45-20261231-131853\log.txt
+still to play, no other game open: python scripts/play-round.py 45 --alone (2k, 2j, 3k, 3n, 4k)
+exit 1
+
+## play-round.py 48 --alone --only 3k --by tester-2
+
+round 48, Edit HUD: the elements: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3ka  + Item, 'mod' typed: the items found | want Modern axe first, no Marigold, no Camcorder | read ['Modern axe', 'Modern bow', 'Modern bow flashlight']
+look     3kb  + Item with 'mod' typed: capitals, the typed letters yellow, then its mock: 1 of 6 shared texts in place, 34 only in the mock, 54 only on the page (add-mod.txt); since the mock: the results are what the game's own list has | picture 3kb-add-mod, 3kb-add-mod-mock
+
+round 48 at v0.24.539: 1 pass, 1 look
+open     T-1401: step t not played, step 1k not played (--alone)
+open     T-0835: step 1 not played
+open     T-0841: step 1 not played, step 1k not played (--alone)
+open     T-0847: step 1 not played, step 1k not played (--alone), this round never shows the block's frame resized beside an x
+open     T-0862: step 1 not played
+open     T-0993: step 1 not played, this round never shows every key cap's edge at 1440p
+open     T-0849: step 2 not played
+open     T-0845: step 2 not played
+open     T-0836: step 2 not played
+open     T-0846: step 3 not played
+open     T-0912: step 3 not played, this round never shows Enter adds the item
+open     T-0918: step 3 not played
+open     T-0806: step 3 not played
+open     T-0757: step 3 not played, step 3r not played
+open     T-0779: 3ld FAIL, this round never shows loads and the title screen (round 2, steps 6, 3l, 3f; round 56, 5)
+open     T-2203: step 1k not played (--alone)
+open     T-0863: this round never shows Settings > Game > Item caps > + Item (round 45)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round48-20261231-132113\sheet1.jpg
+all the rest: tests\e2e\reports\round48-20261231-132113\log.txt
+still to play, no other game open: python scripts/play-round.py 48 --alone (1k)
+exit 1
+

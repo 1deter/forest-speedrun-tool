@@ -1,0 +1,6 @@
+exec(open("C:/ForestCopies/t144/tools/A.py").read())
+state("title, before the page")
+o.open_options(r,"controls"); time.sleep(1)
+state("on CONTROLS"); rows()
+show(b("get static:UnityEngine.Screen width","get static:UnityEngine.Screen height"))
+pic("p1")

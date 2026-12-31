@@ -57,6 +57,22 @@ namespace ForestOverlay.Tests
             Assert.Equal(AbortOutcome.Over, RunTiming.AfterAbort(false, false));
         }
 
+        // I-1703: a run spot's next run is no new game.
+        [Fact]
+        public void AfterAnAbortTheNextRunIsNamedByWhatTheCategoryStartsWith()
+        {
+            string game = OwnRunData.SegmentId("any");
+            Assert.Equal("the next run starts a new game", RunTiming.NextRunNotice(game));
+            Assert.Equal("Run aborted. The next run starts with a new game.", RunTiming.OverStatus(true, game));
+            Assert.Equal("The run is over. The next run starts with a new game.", RunTiming.OverStatus(false, game));
+            foreach (string spot in new[] { "a1b2c3", "", null })
+            {
+                Assert.Equal("the next run starts at the spot again", RunTiming.NextRunNotice(spot));
+                Assert.Equal("Run aborted. The next run starts at the spot again.", RunTiming.OverStatus(true, spot));
+                Assert.Equal("The run is over. The next run starts at the spot again.", RunTiming.OverStatus(false, spot));
+            }
+        }
+
         [Fact]
         public void RunModeEndDropsOnlyARunModeRunWithPracticeModeOff()
         {

@@ -176,7 +176,7 @@ class Round:
         """Sets a field of an overlay module and puts the value found back when the step ends."""
         path = "%s.%s" % (self.g.mod(module), field)
         old = self.g.get(e2e.PLUGIN, path)
-        if old == "":
+        if old == "" and not any(re.search(r' = ""(\s|$)', l) for l in self.g.run("get %s %s" % (e2e.PLUGIN, e2e.quote(path)))[0].lines):   # an empty text is a value (I-1306)
             self.stop("%s %s could not be read, so it is not changed" % (module, field))
         self.undo("set %s %s %s" % (e2e.PLUGIN, path, plain(old)))
         self.g.run("set %s %s %s" % (e2e.PLUGIN, path, plain(value)))

@@ -64,7 +64,7 @@ namespace ForestOverlay.Data
         /// any time since the run was placed (RunTimer.ClockRan) - not "is
         /// running now", so a second abort, or one after the finish, is
         /// refused like the first. The timed run is over; the next starts
-        /// with a new game. One that has not started yet stays armed: its
+        /// with a new game, a run spot's at the spot again. One that has not started yet stays armed: its
         /// start is still ahead.
         public static bool RearmAfterAbort(bool official, bool clockRan)
         {
@@ -80,6 +80,20 @@ namespace ForestOverlay.Data
         {
             if (rearm) return AbortOutcome.Rearm;
             return wasRunning ? AbortOutcome.Ended : AbortOutcome.Over;
+        }
+
+        /// What the notice and the timer's Status say the next official run does (T-2209, I-1703): a new-game
+        /// category's starts a new game; a run spot's starts at the spot again (its F7: RESTARTS THE RUN).
+        public static string NextRunNotice(string segmentId)
+        {
+            return OwnRunData.IsNewGame(segmentId) ? "the next run starts a new game" : "the next run starts at the spot again";
+        }
+
+        /// `aborted`: a running clock was stopped; else there was no run to abort.
+        public static string OverStatus(bool aborted, string segmentId)
+        {
+            return (aborted ? "Run aborted. " : "The run is over. ") +
+                   (OwnRunData.IsNewGame(segmentId) ? "The next run starts with a new game." : "The next run starts at the spot again.");
         }
 
         /// Does the abort end the open run mode attempt (T-0694, author
