@@ -398,6 +398,9 @@ namespace ForestOverlay.Game
         private bool _anew;            // its flames are to be worked out for this moment
         private float _burnt, _quiet;
 
+        /// Its flames are to be made afresh in this frame: it must have its pose first.
+        public bool FlamesDue { get { return _burning && _anew; } }
+
         /// Once the copy's bones are posed this frame: its flames go to their markers.
         public void FollowFlames()
         {

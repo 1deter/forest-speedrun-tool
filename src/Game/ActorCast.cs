@@ -172,7 +172,12 @@ namespace ForestOverlay.Game
                 break;
             }
             // Flames go to their markers once the bones are posed.
-            for (int i = 0; i < n; i++) if (_shown[i] && _on[i] != null) _on[i].FollowFlames();
+            for (int i = 0; i < n; i++)
+            {
+                if (!_shown[i] || _on[i] == null) continue;
+                if (_on[i].FlamesDue) Pose(i, t);   // a far one too, once: its flames are made where it is now
+                _on[i].FollowFlames();
+            }
             _burnT = t;
         }
 
@@ -310,7 +315,8 @@ namespace ForestOverlay.Game
     // replay).
     //
     // A burning one's flames are objects of their own in the world, not under it
-    // (Game/ActorFire): unseen with it, for the boss and for all (I-1683).
+    // (Game/ActorFire): unseen with it, for the boss and for all (I-1683), and
+    // still when the game takes the enemy away first.
     //
     // Not covered: the enemies' FMOD sounds (not listened to on the PC yet). Live
     // animals are Game/ReplayAnimals: not drawn, nothing else (T-2331).
@@ -351,6 +357,14 @@ namespace ForestOverlay.Game
 
         private const int BurnFloor = 10;   // a burn's tick takes 2 (knowledge: megan-boss)
 
+        /// A flame still in the air whose enemy the game has taken away.
+        private sealed class Orphan
+        {
+            public GameObject Flame;
+            public Renderer[] Looks;    // to switch on again; null entries were off
+        }
+
+        private static readonly List<Orphan> _orphans = new List<Orphan>();
         private static readonly List<Hidden> _hidden = new List<Hidden>();
         private static readonly List<GameObject> _fresh = new List<GameObject>();
         private static int _cullFrame = -1;
@@ -496,16 +510,18 @@ namespace ForestOverlay.Game
         public static void Hold()
         {
             if (!_held) return;
+            HoldOrphans();
             bool waiting = false;
             for (int i = _hidden.Count - 1; i >= 0; i--)
             {
                 Hidden h = _hidden[i];
-                if (h.Root == null) { Show(h); _hidden.RemoveAt(i); continue; }   // the game destroyed it; its flames may live on
+                if (h.Root == null) { KeepFlames(h); Show(h); _hidden.RemoveAt(i); continue; }   // the game destroyed it
                 if (!h.Root.activeInHierarchy)
                 {
                     // The game put it back in its pool (a cave left behind): it is the game's
                     // again, with every flag as it was and no place of ours. Used again later,
                     // it is a new enemy to this class.
+                    KeepFlames(h);
                     try { Show(h); } catch (Exception) { }
                     _hidden.RemoveAt(i);
                     continue;
@@ -560,6 +576,8 @@ namespace ForestOverlay.Game
                 try { Show(_hidden[i]); }
                 catch (Exception) { }
             }
+            for (int i = 0; i < _orphans.Count; i++) SwitchOn(_orphans[i].Looks);
+            _orphans.Clear();
             _hidden.Clear();
             _failed.Clear();
             _failNote = null;
@@ -725,10 +743,46 @@ namespace ForestOverlay.Game
 
         private static void ShowFlame(Hidden h, int i)
         {
-            Renderer[] looks = h.FlameLooks[i];
-            for (int k = 0; looks != null && k < looks.Length; k++) if (looks[k] != null) looks[k].enabled = true;
+            SwitchOn(h.FlameLooks[i]);
             h.FlameLooks[i] = null;
             h.Flame[i] = null;
+        }
+
+        private static void SwitchOn(Renderer[] looks)
+        {
+            for (int k = 0; looks != null && k < looks.Length; k++) if (looks[k] != null) looks[k].enabled = true;
+        }
+
+        // The game took the enemy away (a restore sends the old families off a second into the replay): a flame
+        // of its lives on by itself for up to 14 s and more, and stays unseen until it goes or the replay ends.
+        private static void KeepFlames(Hidden h)
+        {
+            for (int i = 0; h.Fires != null && i < h.Fires.Length; i++)
+            {
+                if (!InTheAir(h.Flame[i]) || h.FlameLooks[i] == null) continue;
+                Orphan o = new Orphan();
+                o.Flame = h.Flame[i];
+                o.Looks = h.FlameLooks[i];
+                _orphans.Add(o);
+                h.Flame[i] = null;
+                h.FlameLooks[i] = null;
+            }
+        }
+
+        // Not one that hangs on a dead body now, nor one put away.
+        private static bool InTheAir(GameObject flame)
+        {
+            return flame != null && flame.activeInHierarchy && flame.transform.parent == null;
+        }
+
+        private static void HoldOrphans()
+        {
+            for (int i = _orphans.Count - 1; i >= 0; i--)
+            {
+                Orphan o = _orphans[i];
+                if (!InTheAir(o.Flame)) { SwitchOn(o.Looks); _orphans.RemoveAt(i); continue; }
+                for (int k = 0; k < o.Looks.Length; k++) if (o.Looks[k] != null && o.Looks[k].enabled) o.Looks[k].enabled = false;
+            }
         }
 
         private static void HoldBoss(Hidden h)
