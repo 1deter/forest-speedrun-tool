@@ -353,7 +353,13 @@ def effigy(r):
     r.read("the effigy's own flag that it is lit, its end still to come: before the replay, after it", "True, True both times", [lit_before, lit_after] if lit_before == ["True", "True"] else None, lambda v: v[0] == v[1])
     g.run(*b.look_at(*B))
     r.look("the effigy burns after the replay as before it", "effigy-before", r.shot("effigy-after"))
-    burnt = lambda: not b.of(r, "enableEffigy", *B) or g.get(h, "enableEffigy.lightBool") != "True"
+
+    def burnt():
+        """Its light out, or the game took it away: it can go between two reads (2026-12-31)."""
+        if not b.of(r, "enableEffigy", *B):
+            return True
+        lit = g.run("get %s enableEffigy.lightBool" % h, errors_ok=True)[0]
+        return bool(lit.error) or s.value(lit) == "False"
     r.until("the effigy to burn out, 600 s of its own", burnt, 720)
     here = now()
     r.read("the same effigy left alone: its own seconds until it burnt out, without the replay's", "600, 15 more or less", round(here - ended) if here is not None else None, lambda v: 585 <= v <= 615)

@@ -1,6 +1,6 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD, Z, AB, AE, AF, AG and AH: 181 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AG to AJ go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD, Z, AB, AE, AF, AG, AH, AI and AJ: 178 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AG to AJ go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
@@ -18,10 +18,9 @@ In this order; each a fresh tester, each command run by itself, then its picture
 
 | Session | Commands | Closes |
 |---|---|---|
-| AG (what is left) | `38 --only 1t 2b` | T-1891 |
-| AH (what is left) | `26 --alone --only 4u 5m` (the PC alone) | T-1216 T-1617 |
-| AI | `32 --only 1`, `40 --only 3 3w`, `41 --only 3b`, `45 --only 6` | T-2010 T-0735 T-2193 |
-| AJ | `33 --only 3` (12 min), `python scripts/e2e.py launch restores` | T-2151 T-0555 |
+| AG (what is left) | `38 --only 1t` | T-1891 |
+| AI (what is left) | `45 --only 7`, close the game, `1 --only 6` | T-2193 |
+| AJ (what is left) | `33 --only 3` (12 min) | T-2151 |
 | G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
 | H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 |
 | I | `28 --only 4w`, then `28 --alone` | T-1219 (with H) |
@@ -52,6 +51,8 @@ AE and AF were played on 31 December (`pc-2026-12-31-tester-2-ae`, `-af`): T-054
 AH: `5` step 4: at 40 health a cannibal killed him during the capture; no death counts there now, and a capture he was hit in is made again. The 100-health half was right on 31 December. `26`: `4s`, `4` (25 December) and `5` were right; `4u` flies the paused replay by the real W and mouse, then loads a state by a Full load over it; `5m` puts the real mouse on the last mark and on one with a count (three crafts, ×3) at four sizes. T-1216 and T-1617 close with them: name the earlier notes. The air under a count is measured to its line, not its letters, and is only 1 to 2 px at 1280x960: the picture settles a FAIL just under 1. A lone 1 in `5`'s "hits that took health" can be the game's own healing after a blow in the capture: play the step once more. The run's own bombs: on 31 December the second one was no recipe, cause not proved. Before each one there is room for it in the bag now, a failed craft leaves nothing behind, and its line says how many kinds lay on the mat before (0 is right), how many with the five (5), and how many bombs are in the bag of how many. The run is a few seconds longer now: a FAIL of `26` step 1 at the replay's end can be its seek to 24 s stopping short of it. Both are first plays: a step that stops with a line about itself is the script's fault.
 
 AI: T-0735 also wants the cubes in the open list as bright as the closed row's: read a pixel of each in the picture. T-2193's own step 9 has nothing to look at any more. AJ: the effigy runs under a replay of 110 s, then until it burns out; `restores` is the suite's own bush.
+
+After AI and AJ (`pc-2026-12-31-tester-2-ai`, `-aj`): T-0735 T-1216 T-0555 closed; T-1617 is seen whole and waits only for its evidence to be recorded; T-2010 waits for the boulder (I-1307). `38`'s 2b is right. Its `1t`: the held Take set the trap again and it fell 1.1 s later with him still there, so he goes as soon as its sticks are up, and the step judges by their height, not by the trap's flag. `33`'s last reading takes a destroyed effigy for a burnt out one.
 
 AG was played on 31 December (`pc-2026-12-31-tester-2-ag`): T-1175 T-1624 T-2230 closed. T-1891 is left, mended since (I-1707): the script held Take 2.5 s where the game wants 3 or 4, so `1t` holds it 5.5 s; `2b` hits the shelter until it leans by more than 3 degrees. Both count the meshes in run and replay through the reset and the repair: none may be gone that the run had at that time. `38`'s 2l was right on 27 December (the task's evidence), so its line `step 2l not played` is no reason to leave T-1891 open. If the trap is still not set again, `1t`'s hand line says what the game told: the hold 1 s in (about 0.3 = it was taken), and any exception (`ResetTraps.RestoreSafe` threw a NullReference when called by the bridge on 24 December; the same after a real hold would be the game's own fault with a trap built by the script: then one built and set by hand).
 
@@ -106,6 +107,28 @@ A first play: a step that stops with a line about itself is the script's fault, 
 | Commands | What it plays | Closes |
 |---|---|---|
 | `56 --only 1 4 2t`, `56 --alone --only 1k` | pages at other sizes; T-0593 closes only if 4K (`1k`) was played. `4` and `2t` go before session 7's lines for T-0922 and T-1053. The rest of round 56 is played | T-0593 |
+
+## A tester alone: the order (31 December)
+
+Of the 117 tasks for a hand, 78 need no one else at the PC, no luck and no ear; most closed for the time first. What each asks for stands in the tables of sessions 6 to 12 below. No scripts yet, nothing timed: stop after about ten minutes of game and hand the rest on.
+
+| Order | What | By hand | Tasks |
+|---|---|---|---|
+| 0 | with the next release's smoke | Steam closed and the tool switched, the box, RESTART TO INSTALL: seen at every smoke, only to be written down | T-0606 T-0990 T-1750 |
+| 1 | the menu by the mouse | DELETE's right end, a plain tip, a notice's key, the search box and what it can do, lists that open, no line outside its box | T-0848 T-1002 T-0784 T-1026 T-2190 T-2192 T-0774 T-0782 T-1068 |
+| 2 | keys, fields, Edit HUD | keys rebound and used, ESC out of the zone editor and the freecam, Ctrl+A, the wheel, RENAME and RESET, Inputs, Values, BACK | T-0776 T-0817 T-1293 T-1005 T-0775 T-1138 T-0847 T-0912 T-0894 |
+| 3 | the run file alone | the typed line's words, its marks without the bridge, a death that ends at the title, the log in a report's zip, the load row | T-1441 T-1442 T-1016 T-0644 T-2328 T-1710 T-2210 |
+| 4 | replays, little to set up | a cave and a panel, noclip into the sea, the bag's size, a bomb run, an upgraded axe, own lights | T-1172 T-1181 T-1354 T-1368 T-1189 T-1183 T-1187 |
+| 5 | own buildings in replays | gates, a stick in a blueprint, a building on water, a cross and a raft hit, foundation and dock repaired, the raft steered, the cards' size | T-1580 T-1582 T-1585 T-1588 T-1213 T-1589 T-2152 T-1214 T-2254 |
+| 6 | the runner's screen and bag | a long run with a long prompt, the bag closed by a hut, the shake after a blast, bow and camcorder, a value in the pause menu | T-1282 T-2253 T-1185 T-1344 T-1670 |
+| 7 | spots and loads | RESTART by a camp and on a rope, a new spot with ITEM, an old run, a run's summary against the log | T-1179 T-1355 T-1340 T-2329 T-0953 |
+| 8 | plants, fires, pots | two mushrooms, the rabbit trap, the pickup that starts a run, a raft with its fire, cooked and burnt starts, a stew of two things | T-1223 T-2153 T-1369 T-1630 T-2296 T-1552 |
+| 9 | throwables and marks | multi-thrower, flare gun, slingshot, plain names, the keys and the bottom-left lines | T-1190 T-1195 T-2310 T-1690 T-1603 |
+| 10 | ONLINE on the local site | DELETE ONLINE, download, send, remove, the network off, the times | T-1101 T-2195 T-2197 T-0922 |
+| 11 | the window and the game's Options (the PC alone) | Alt+Tab, minimise, Alt+Enter, a drag on a slider, other screen shapes, names above 1080p | T-0587 T-0789 T-1294 T-1619 T-1651 |
+| 12 | WORLD | noclip by the keys, Go to, Fullbright, aim and hide, Game off | T-0451 T-1066 T-1072 T-1252 |
+
+Left for later (39): what needs luck or skill (a log boost, a real cannibal's hit, a shark, a burning deer), a real cutscene or the endgame, ModAPI on the PC, an ear, or sessions G to L first: T-0244 T-0246 T-0268 T-0295 T-0308 T-0512 T-0752 T-0977 T-1053 T-1194 T-1210 T-1211 T-1212 T-1215 T-1218 T-1220 T-1226 T-1228 T-1233 T-1255 T-1258 T-1280 T-1281 T-1291 T-1358 T-1384 T-1387 T-1422 T-1424 T-1551 T-1598 T-1626 T-2198 T-2251 T-2252 T-2270 T-2297 T-2311 T-2331.
 
 ## Sessions 6 to 12: a tester's hand
 

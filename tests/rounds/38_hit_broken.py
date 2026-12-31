@@ -84,21 +84,24 @@ def again(r, out):
     if not found:
         return
     h, mark = found[0][0], r.mark()
-    out["was"] = g.get(h, "trapTrigger.sprung")
     g.run("call %s trapTrigger.enableTrapReset" % h, "wait 0.3", errors_ok=True)
     m = s.PLACE.search("\n".join(g.run("get %s trapTrigger.resetTrigger.transform.position" % h, errors_ok=True)[0].lines))
     if not m:
         return
     # The game's ResetTraps wants Take held for 3 or 4 s (tasks/notes/pc-2026-12-22-il/c-prompts.md, 2); 2.5 s did nothing (I-1707).
     g.run(*s.before_it([float(v) for v in m.groups()], 1, 60), "wait 1")
-    reset = b.of(r, "ResetTraps", *A, 9)
-    lines = (["call %s ResetTraps.GrabEnter" % reset[0][0]] if reset else []) + ["hold Take 5.5", "wait 1", "get static:TheForest.Utils.Input DelayedActionAlpha"]
-    got = b.through(r, out, "trap-reset", A, 7, lines, 40, 0.08)
+    # Held, it stood again and fell 1.1 s later with him still there (2026-12-31): he goes as soon as it is up.
+    away = lambda now: b.look_at(*A, back=6)[:1] if up(r, now) else None
+    got = b.through(r, out, "trap-reset", A, 7, ["hold Take 5.5", "wait 1", "get static:TheForest.Utils.Input DelayedActionAlpha"], 40, 0.08, then=away)
     g.run("wait 2", "release all", "wait 1")
-    now = b.of(r, "trapTrigger", *A, 9)
-    out["set"] = g.get(now[0][0], "trapTrigger.sprung") if now else None
-    out["held"] = "sprung %s, then %s; the game's ResetTraps found: %s; its hold 1 s in: %s; exceptions meanwhile: %s" % (
-        out["was"], out["set"], bool(reset), s.value(got[-1]), [l.strip()[:160] for l in r.said(mark).splitlines() if "Exception" in l][:2] or "none")
+    out["held"] = "the game's hold 1 s in: %s; exceptions meanwhile: %s" % (
+        s.value(got[-1]), [l.strip()[:160] for l in r.said(mark).splitlines() if "Exception" in l][:2] or "none")
+
+
+def up(r, now):
+    """Whether the trap stands, by how high its sticks are: its own flag says "not sprung" after a spring too."""
+    b = built(r)
+    return b.stands(now, b.of_run(r, "trap-set"), b.of_run(r, "trap-sprung"))
 
 
 def trap(r):
@@ -113,11 +116,12 @@ def trap(r):
     if not b.did(r, "trap-set", "trap-sprung", "spring a deadfall trap in a run, WATCH: all three sticks fall"):
         return s.over(r, mark)
     by_hand = "set a sprung trap again by hand in a run and spring it, WATCH: it stands again at that moment, once, and falls again"
-    twice = (out.get("was"), out.get("set")) == ("True", "False") and b.did(r, "trap-sprung", "trap-again", by_hand) and b.did(r, "trap-again", "trap-twice", by_hand)
+    stood = [up(r, b.of_run(r, n)) for n in ("trap-again", "trap-twice")] if "held" in out else []
+    twice = stood == [True, False]
     if not twice:
         names = names[:2]
-        if (out.get("was"), out.get("set")) != ("True", "False"):
-            r.by_hand("the trap was not set again by a held Take (%s): %s" % (out.get("held", "no trap or no place to reset it from"), by_hand))
+        r.by_hand("the trap did not stand again after a held Take and then fall (stood, by its sticks' height, then: %s; %s): %s" % (
+            stood, out.get("held", "no trap or no place to reset it from"), by_hand))
     b.same(r, out, names, "a deadfall trap set, sprung" + (", set again, sprung" if twice else ""))
     if twice:
         b.never_missing(r, out, "trap-reset", "the trap set again")
