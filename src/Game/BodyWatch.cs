@@ -61,6 +61,13 @@ namespace ForestOverlay.Game
         public static string Status = "not installed";
 
         private static readonly List<Body> Bodies = new List<Body>();
+        private static readonly List<Transform> _lying = new List<Transform>();
+
+        /// Every body and piece of one met in this game that is not destroyed yet, however many and whether a run
+        /// goes or not: what a replay keeps out of its picture (Game/ReplayAnimals). `Lain`: grows with each.
+        public static List<Transform> Lying { get { return _lying; } }
+        public static int Lain;
+        public static bool Watching { get { return _harmony != null; } }
         private static readonly Vector3[] Places = new Vector3[BodySet.MaxBones];
         private static readonly Turn[] Turns = new Turn[BodySet.MaxBones];
         private static readonly int[] Damage = { Shader.PropertyToID("_Damage1"), Shader.PropertyToID("_Damage2"), Shader.PropertyToID("_Damage3"), Shader.PropertyToID("_Damage4") };
@@ -121,7 +128,9 @@ namespace ForestOverlay.Game
             Recording = false;
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
+            _harmony = null;
             Bodies.Clear();
+            _lying.Clear();
             _set = null;
         }
 
@@ -151,7 +160,7 @@ namespace ForestOverlay.Game
 
         private static void RagdollPostfix(Transform __result)
         {
-            try { Met(__result); }
+            try { Lies(__result); Met(__result); }
             catch (Exception) { }
         }
 
@@ -160,9 +169,38 @@ namespace ForestOverlay.Game
             try
             {
                 Component c = __instance as Component;
-                if (c != null) Met(c.transform.root);
+                if (c == null) return;
+                Lies(DummyOf(c.transform));
+                Met(c.transform.root);
             }
             catch (Exception) { }
+        }
+
+        /// The body itself, `mutant_male_Dummy(Clone)` and its kin (live; Game/SavestateBridge.IsBody), also when it hangs
+        /// on something; null for one that is a fixed part of a place, which a run has as well.
+        private static Transform DummyOf(Transform t)
+        {
+            for (; t != null; t = t.parent) if (t.name.EndsWith("_Dummy(Clone)", StringComparison.Ordinal)) return t;
+            return null;
+        }
+
+        private static void Lies(Transform body)
+        {
+            if (body == null) return;
+            for (int i = _lying.Count - 1; i >= 0; i--)
+            {
+                if (_lying[i] == null) _lying.RemoveAt(i);
+                else if (ReferenceEquals(_lying[i], body)) return;
+            }
+            _lying.Add(body);
+            Lain++;
+        }
+
+        /// A piece of a body, made as it was cut or blown up (Game/ThrowWatch).
+        internal static void MetPiece(Transform root)
+        {
+            Lies(root);
+            Met(root);
         }
 
         /// Is it a body, or in one, that is followed here already? Not a thing for Game/PropWatch then.
@@ -172,8 +210,7 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        /// A body, or a piece of one (Game/ThrowWatch).
-        internal static void Met(Transform root)
+        private static void Met(Transform root)
         {
             if (root == null) return;
             for (int i = Bodies.Count - 1; i >= 0; i--)

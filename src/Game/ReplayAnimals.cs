@@ -5,7 +5,7 @@ using UnityEngine;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // The watcher's own live animals are not drawn during a replay
+    // The watcher's own live animals, and all dead bodies, are not drawn during a replay
     // (T-2331, for every run since T-2838; the author, 2026-12-24:
     // hiding what would interfere with the replay "makes complete sense").
     // PC 2026-12-24 (I-1206): live birds stayed drawn in a replay, 869 of
@@ -47,6 +47,14 @@ namespace ForestOverlay.Game
     // Which animals: Game/ActorReader.LiveAnimals (the creatures pool's
     // animals, fish and sharks; the birds; the geese), asked twice a
     // second. A replay's own copies are in none of those lists.
+    //
+    // THE DEAD (PC 2026-12-31: a cannibal killed before WATCH, or as it began,
+    // lay in the replay): bodies of cannibals and animals and the pieces cut
+    // or blown off them, by Game/BodyWatch.Lying. Hidden the same way, so
+    // nothing of them changes: they lie there to be searched and cut as
+    // before. One that comes during the replay is met before the first camera
+    // draws it. Flames and what else gets hung on a body: its parts are
+    // read again twice a second.
     // Only ever called from WATCH.
     // ------------------------------------------------------------------
     public static class ReplayAnimals
@@ -56,7 +64,8 @@ namespace ForestOverlay.Game
         private sealed class One
         {
             public GameObject Root;
-            public Renderer[] Parts;     // every renderer under it, read once (inactive children too)
+            public bool Dead;
+            public Renderer[] Parts;     // every renderer under it (inactive children too); of a live one read once
             public Material[][] Own;     // each one's own materials, as last read
             public Component[] Fires;    // its fire markers (null: none, or a flame itself)
             public GameObject[] Flame;   // a marker: the flame of the game's that is held already
@@ -73,6 +82,8 @@ namespace ForestOverlay.Game
         private static readonly List<Swapped> _off = new List<Swapped>();   // drawn as nothing for the camera drawing now
         private static readonly List<Material[]> _blank = new List<Material[]>();   // by length: that many of the material below
         private static Material _nothing;
+        private static readonly List<Renderer> _partsRead = new List<Renderer>();
+        private static int _lain;    // BodyWatch.Lain as the bodies were last taken in
         private static bool _on;
         private static float _nextSweep;
 
@@ -114,11 +125,15 @@ namespace ForestOverlay.Game
             if (ActorReader.Last == null) new ActorReader(log);
             if (Nothing() == null) return "left in (no shader to hide them with)";
             _on = true;
+            _lain = -1;
             Camera.onPreCull += BeforeCull;
             Camera.onPostRender += AfterDraw;
             Sweep();
             Flames();
-            return _held.Count + " not drawn during the replay";
+            int dead = 0;
+            for (int i = 0; i < _held.Count; i++) if (_held[i].Dead) dead++;
+            return _held.Count - dead + " not drawn during the replay, nor " + dead + " bodies and pieces of the dead" +
+                   (BodyWatch.Watching ? "" : " (they are not watched, [Runs] RecordActors is off)");
         }
 
         /// Every frame of the replay: the list follows what the game has out.
@@ -145,6 +160,7 @@ namespace ForestOverlay.Game
             int n = _held.Count;
             _held.Clear();
             _live.Clear();
+            _partsRead.Clear();
             return n;
         }
 
@@ -200,6 +216,42 @@ namespace ForestOverlay.Game
             // its first frame, not at the next look); only a destroyed one goes.
             for (int i = _held.Count - 1; i >= 0; i--) if (_held[i].Root == null) _held.RemoveAt(i);
             _live.Clear();
+            for (int i = 0; i < _held.Count; i++) if (_held[i].Dead) ReadAgain(_held[i]);
+            Dead();
+        }
+
+        // The bodies not known yet. Asked before each camera: one number is compared.
+        private static void Dead()
+        {
+            if (_lain == BodyWatch.Lain) return;
+            _lain = BodyWatch.Lain;
+            List<Transform> lying = BodyWatch.Lying;
+            for (int i = 0; i < lying.Count; i++)
+            {
+                if (lying[i] == null) continue;
+                GameObject go = lying[i].gameObject;
+                bool known = false;
+                for (int k = 0; k < _held.Count && !known; k++) known = ReferenceEquals(_held[k].Root, go);
+                if (known) continue;
+                One one = new One();
+                one.Root = go;
+                one.Dead = true;
+                one.Parts = go.GetComponentsInChildren<Renderer>(true);
+                one.Own = new Material[one.Parts.Length][];
+                _held.Add(one);
+            }
+        }
+
+        // Between two draws only (nothing is out then).
+        private static void ReadAgain(One one)
+        {
+            if (one.Root == null || !one.Root.activeInHierarchy) return;
+            one.Root.GetComponentsInChildren<Renderer>(true, _partsRead);
+            bool same = _partsRead.Count == one.Parts.Length;
+            for (int i = 0; same && i < one.Parts.Length; i++) same = ReferenceEquals(one.Parts[i], _partsRead[i]);
+            if (same) return;
+            one.Parts = _partsRead.ToArray();
+            one.Own = new Material[one.Parts.Length][];
         }
 
         private static Camera _by;   // the camera they are off for
@@ -232,6 +284,7 @@ namespace ForestOverlay.Game
             _by = cam;
             try
             {
+                Dead();
                 for (int i = 0; i < _held.Count; i++)
                 {
                     One a = _held[i];

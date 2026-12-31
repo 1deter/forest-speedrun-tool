@@ -19,7 +19,8 @@ namespace ForestOverlay.Modules
     //                 also of a run that recorded none: they were not in the
     //                 run (T-2838). Switched back on as they were at its end
     //                 (Game/ReplayEnemies, T-1152)
-    //   live animals  not drawn in every replay (Game/ReplayAnimals, T-2331)
+    //   live animals  not drawn in every replay, nor are dead bodies and
+    //                 their pieces (Game/ReplayAnimals, T-2331, T-2839)
     //   panel breaks  the game's own break at the recorded time, and the
     //                 panels put back on a seek back and at the end
     //                 (Game/PanelKeeper). Only while the savestates are
@@ -174,7 +175,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay actors: the replay ended - " + hidden + " live enemies switched back on as they were.");
             if (ReplayEnemies.LastAnimalsBack >= 0)
             {
-                Ctx.Log.LogInfo("Replay actors: the replay ended - " + ReplayEnemies.LastAnimalsBack + " live animals are drawn again.");
+                Ctx.Log.LogInfo("Replay actors: the replay ended - " + ReplayEnemies.LastAnimalsBack + " live animals, bodies and flames are drawn again.");
                 ReplayEnemies.LastAnimalsBack = -1;
             }
             if (ActorFlames.Failures > 0)

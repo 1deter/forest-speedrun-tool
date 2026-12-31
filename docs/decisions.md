@@ -3196,6 +3196,11 @@ his to overturn.
     RESTART, a Quick load or the title beyond taking the hooks off. Not
     frozen: they move, sound and can be bumped into. Since T-2838 also for a
     run that recorded no animal.
+  - *The watcher's own dead* (T-2839, 2026-12-31; PC: a dead cannibal lay in
+    replays) are hidden the same way, animals and cut-off or blown-off pieces
+    too, whatever the run recorded: nothing of a body changes, so it can be
+    searched and cut afterwards. `BodyWatch.Lying` knows them, so not with
+    `RecordActors` off. A dummy that is a fixed part of a place stays.
     Seen in game on v0.24.508: the animals keep moving. One flaw there:
     the game's "Sunshine Cascade Camera 0" calls onPreCull and never
     onPostRender, and when it was the camera they were hidden for,
