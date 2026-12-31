@@ -1,0 +1,464 @@
+## n1
+film (650.0, 95.05, -693.0) ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 311 look(s), 133 animation key(s), 20 part(s) of the body, 1 screen change(s); reading them took 5 us a frame, 1.00 ms a
+male dead after 10.2 s new roots 
+  #-130310  tortoiseGo(Clone)002  (631, 95.37, -723)  children 2 
+  #-130348  currentWaypoint  (631, 96, -723)  children 0 
+  #-130448  mutant_male(Clone)0150  (630.15, 92.83, -690.39)  children 2  [inactive] 
+  #-131698  currentWaypoint  (638, 95.05, -693)  children 0 
+  #-131710  lastPlayerSighting  (632.06, 96.05, -692)  children 0 
+  #-131772  mutantWorldPosition  (630.15, 92.83, -690.39)  children 1 
+  #-131830  EnemyFireBody(Clone)  (629.77, 93.13, -689.97)  children 0 
+  #-131842  EnemyFireArms(Clone)  (629.17, 93.17, -690.46)  children 0 
+  #-131854  EnemyFireArms(Clone)  (631.21, 92.99, -690.71)  children 0 
+  #-131932  TeethPickup_Dynamic(Clone)  (632.13, 92.83, -690.13)  children 2 
+  #-131984  tortoiseGo(Clone)003  (660, 96.34, -678)  children 2 
+  #-132022  currentWaypoint  (657, 99, -739)  children 0 
+  #-132146  Club_Dynamic(Clone)  (630.41, 92.98, -691.1)  children 1 
+  #-132202  mutant_male_Dummy(Clone)  (630.15, 92.83, -690.39)  children 18
+drops [('#-131932', '#-131932: destroyed'), ('#-132146', (630.41, 92.98, -691.1))]
+
+
+## n2
+in the replay {'#-132146': (630.41, 92.98, -691.1)}
+replay on after the ESC key False
+LOG 
+  Replay actors: live enemies 21 hidden and frozen for the replay (the run recorded none); live animals 20 not drawn during the replay, nor 1 bodies and pieces of the dead, nor 1 club(s) and teeth they dropped (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 22 live animals, bodies and flames are drawn again.
+PLACES 
+  #-132146 (630.41, 92.98, -691.1) -> (630.41, 92.98, -691.1)
+club moved to (645.5, 92.98, -693.0)
+in the replay {'#-132146': (645.5, 92.98, -693.0)}
+LOG 
+  Replay actors: live enemies 21 hidden and frozen for the replay (the run recorded none); live animals 20 not drawn during the replay, nor 1 bodies and pieces of the dead, nor 1 club(s) and teeth they dropped (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 22 live animals, bodies and flames are drawn again.
+PLACES 
+  #-132146 (645.5, 92.98, -693.0) -> (645.5, 92.98, -693.0)
+
+
+## n3
+hand ['Inventory.RightHand._itemId = -1  (Int32)'] -> ['Inventory.RightHand._itemId = -1  (Int32)'] club (645.74, 92.58, -692.25) active ['GameObject.activeInHierarchy = True  (Boolean)'] ['Inventory full: the game said "can\'t carry any more" of item 96 - from HudGui.DMD<HudGui::ToggleFullCapacityHud> <- PlayerInventory.DMD<The
+male dead after 9.2 s new roots 
+  #-167422  EnemyFireBody(Clone)  (636.75, 93.13, -688.51)  children 0 
+  #-167434  EnemyFireArms(Clone)  (637.16, 93.19, -689.02)  children 0 
+  #-167446  EnemyFireArms(Clone)  (637.7, 93, -687.2)  children 0 
+  #-167494  Club_Dynamic(Clone)  (638.7, 93.08, -686.73)  children 1 
+  #-167548  mutant_male_Dummy(Clone)  (637.21, 92.83, -688.16)  children 18
+drops [('  Club_Dynamic(Clone)  (645.74, ', '#-132146', (645.74, 92.58, -692.25)), ('  Club_Dynamic(Clone)  (638.7, 9', '#-167494', (638.7, 93.08, -686.73))]
+drops [('  Club_Dynamic(Clone)  (645.74, ', '#-132146', (645.74, 92.58, -692.25)), ('  Club_Dynamic(Clone)  (638.7, 9', '#-167494', (638.7, 93.08, -686.73))]
+drops [('  Club_Dynamic(Clone)  (645.74, ', '#-132146', (645.74, 92.58, -692.25)), ('  Club_Dynamic(Clone)  (638.7, 9', '#-167494', (638.7, 93.08, -686.73))]
+drops [('  Club_Dynamic(Clone)  (645.74, ', '#-132146', (645.74, 92.58, -692.25)), ('  Club_Dynamic(Clone)  (638.7, 9', '#-167494', (638.7, 93.08, -686.73))]
+
+
+## n4
+in the replay alone 
+ ForestOverlay_Building/Half_Log_01  (630.37, 95.25, -691.02)  1.7 m 
+ ForestOverlay_Building/Half_Log_02_low  (630.38, 95.26, -690.17)  1.9 m 
+ ForestOverlay_Building/Log_Main_low  (630.5, 94.04, -692.43)  2.3 m 
+ ForestOverlay_Building/polySurface1  (630.9, 95.17, -692.19)  1.6 m 
+ ForestOverlay_Building/polySurface1  (630.9, 95.23, -691.15)  1.1 m 
+ ForestOverlay_Loose/stone  (631.71, 92.7, -690.88)  2.4 m 
+ player/player_BASE/LookObject/ForestOverlay_CamStandIn/Grabber  (629.25, 94.13, -691.12)  2.9 m 
+ player/player_BASE/jointsOffsetVR/char_Hips/char_LeftUpLeg/char_LeftLeg/char_LeftFoot/char_LeftToeBase/SnowShoe_Left_Held  (632.01, 92.83, -6
+live 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/Lock/BillBoardSheen  (631.09, 95.59, -691.78)  1.3 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/Lock/Renderers/Stick (3)  (630.9, 95.17, -692.19)  1.6 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/Lock/Renderers/Stick (4)  (630.9, 95.67, -692.19)  1.7 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers/HalfLog:HalfLog (1)  (630.39, 95.26, -690.17)  1.9 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers/HalfLog:HalfLog (2)  (630.39, 95.25, -691.02)  1.6 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers/HalfLog:HalfLog (3)  (630.4, 95.28, -689.3)  2.4 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers/Handle/Stick  (630.96, 95.47, -690.61)  1.2 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers/Handle/Stick  (631.19, 95.45, -691.36)  1.0 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers/Stick (1)  (630.92, 95.66, -691.15)  1.3 m 
+ Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)/rendersConstraint/Renderers/Stick (2)  (630.92, 95.23, -691.15)  1.1 m 
+ Ex_WallChunkBuilt(Clone)/WallChunk/ExLog_WallBuilt(Clone)/ExLog_WallBuilt(Clone)/Log  (630.02, 95.25, -688.53)  3.3 m 
+ Ex_WallChunkBuilt(Clone)/WallChunk/ExLog_WallBuilt(Clone)/Log  (630.29, 95.31, -692.43)  2.2 m 
+ Ex_WallChunkBuilt(Clone)/WallChunk/ExLog_WallBuilt(Clone)/Log  (630.5, 94.04, -692.43)  2.3 m 
+ Ex_WallChunkBuilt(Clone)/collision/navCubeCutter(Clone)  (630.37, 95.77, -690.5)  1.9 m 
+ Pooling/Pool_PickUps/Rock_High(Clone)001  (631.71, 92.7, -690.88)  2.4 m 
+ Pooling/Pool_PickUps/Rock_High(Clone)001/BillBoardSheen  (631.84, 92.89, -690.91)  2.2 m 
+ mutant_male_Dummy(Clone)/Trigger/BillBoardPickUp  (630.15, 93.48, -690.39)  2.5 m 
+ mutant_male_Dummy(Clone)/char_cutUpParts/char_chest  (630.15, 92.83, -690.39)  3.0 m 
+ mutant_male_Dummy(Clone)/char_cutUpParts/char_head  (630.15, 92.83, -690.39)  3.0 m 
+ mutant_male_Dummy(Clone)/char_cutUpParts/char_leftArm  (630.15, 92.83, -690.39)  3.0 m 
+ mutant_male_Dummy(Clone)/char_cutUpParts/char_leftLeg  (630.15, 92.83, -690.39)  3.0 m 
+ mutant_male_Dummy(Clone)/char_cutUpParts/char_rightArm  (630.15, 92.83, -690.39)  3.0 m 
+ mutant_male_Dummy(Clone)/char_cutUpParts/char_rightLeg  (630.15, 92.83, -690.39)  3.0 m 
+ mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/followerPos1  (632.44, 93.13, -693.91)  3.4 m 
+ mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/followerPos3  (633.06, 93.13, -689.94)  2.5 m
+clubs in the bag AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+one out AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+hand ['Inventory.RightHand._itemId = -1  (Int32)'] -> ['Inventory.RightHand._itemId = 96  (Int32)'] club #-132146: destroyed active ['#-132146: destroyed'] []
+clubs AmountOf(Int32 itemId, Boolean allowFallback) returned 0 -> AmountOf(Int32 itemId, Boolean allowFallback) returned 1 left lying {'#-167494': '#-167494  Club_Dynamic(Clone)  (638.7, 93.08, -686.73)  children 1'}
+
+
+## n5
+clubs in the bag AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+club for the start state (646.2, 93.08, -693.0)
+film (650.0, 95.05, -693.0) {'stand': 2.0321, 'end': 8.8432}
+clubs now [('#-167494  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1', True)]
+club at (646.2, 93.08, -693.0)
+LOG 
+  Replay actors: 15 copy(ies) for 15 recorded actor(s) of 7 kind(s), 69 ms. 
+  Replay actors: live enemies 21 hidden, frozen once the restore has placed them for the replay; live animals 20 not drawn during the replay, nor 0 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again.
+
+
+## n6
+scene TitleScene after 5.9 s
+replay on after 11.6 s
+clubs in the replay {'#-346180': '#-346180  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+clubs after {'#-346180': '#-346180  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+LOG 
+  Unity: [Error] GameObjects can not be made active when they are being destroyed. 
+  Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line 
+  Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1] 
+  Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1] 
+  Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1] 
+  Unity: [Error] Failed to unload "event:/ambient/fauna/songbirds" "ERR_STUDIO_NOT_LOADED" Instances[1] 
+  Unity: [Error] Failed to unload "event:/ambient/fauna/bird_flyaway_small" "ERR_STUDIO_NOT_LOADED" Instances[1] 
+  Unity: [Error] Failed to unload "event:/mutants/foots/foot_mutant_run" "ERR_STUDIO_NOT_LOADED" Instances[11] 
+  Unity: [Error] Failed to unload "event:/ambient/fauna/crows/crow" "ERR_STUDIO_NOT_LOADED" Instances[1] 
+  Replay actors: 2 goose flock(s) found in this level. 
+  Replay actors: 15 copy(ies) for 15 recorded actor(s) of 7 kind(s), 205 ms. 
+  Replay actors: live enemies 21 hidden, frozen once the restore has placed them for the replay; live animals 11 not drawn during the replay, nor 0 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 11 live animals, bodies and flames are drawn again. 
+  Load timing: scene 'ForestMain_v08' unloaded 
+  Load timing: scene 'MainSceneGreebles' unloaded 
+  Load timing: scene 'MainSceneWorldStorySpots' unloaded 
+  Load timing: scene 'TitleScene' loaded 
+  Load timing: hitch 908 ms 
+  Load timing: UnloadUnusedAssets by PreloadSerializerPrefabs.<Start>: 300 ms, 1 frame(s), longest 17 ms
+
+
+## n7
+in the run {}
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\clever-khorana-1abc13\scripts\play-hands.py", line 157, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 6, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\clever-khorana-1abc13\tests\rounds\side_by_side.py", line 145, in film
+    do(r, out)
+  File "piece 7", line 4, in tk
+IndexError: list index out of range
+
+
+
+## n8
+now {} holding False
+restart 0 {} 
+  Run 'e2e-clubS': aborted - restarting the spot. 
+  Run 'e2e-clubS': unfinished after 00:13.016 (restart, 0 split(s) reached) - kept for PB chance and playtime. 
+  Restart 'e2e-clubS': restoring its start state in place. 
+  Savestate restore start state of 'e2e-clubS' in place: starting. 
+  SetupHold: a family setup went through (the game's, or a restore's own call), 25.5 s after a restore last armed the hold. 
+  Savestate restore start state of 'e2e-clubS': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of  
+  Savestate restore start state of 'e2e-clubS' in place: done in 212 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset cle 
+  Run 'e2e-clubS': armed after start-state restore (start: event first-input). 
+  Run 'e2e-clubS': held after the restart (start) until your first input. 
+  Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it. 
+  Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone). 
+  Site board 'e2e-clubS|9844e2d9': 0 runner(s), 0 to compare with. 
+  Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place. 
+  Savestate restore start state of 'e2e-clubS': sun: 351.3 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+restart 1 {} 
+  Restart 'e2e-clubS': restoring its start state in place. 
+  Savestate restore start state of 'e2e-clubS' in place: starting. 
+  Run 'e2e-clubS': hold ended (Left). 
+  SetupHold: a family setup went through (the game's, or a restore's own call), 27.5 s after a restore last armed the hold. 
+  Savestate restore start state of 'e2e-clubS': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of  
+  Savestate restore start state of 'e2e-clubS' in place: done in 211 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset cle 
+  Run 'e2e-clubS': armed after start-state restore (start: event first-input). 
+  Run 'e2e-clubS': held after the restart (start) until your first input. 
+  Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it. 
+  Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone). 
+  Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place. 
+  Savestate restore start state of 'e2e-clubS': sun: 351.3 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate). 
+  Savestate after restoring start state of 'e2e-clubS' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game. 
+  Run 'e2e-clubS': the world waits with you (time scale 0) until your first input.
+full load {'#-498560': '#-498560  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'} 
+  Savestate restore 'e2e-clubS-src' with load: scene load started. 
+  Pathfinding: dropped 32 pooled path(s) left by the previous world (68 this session). 
+  Run 'e2e-clubS': hold ended (NoReader). 
+  Savestate restore 'e2e-clubS-src' with load: in game after 5.3 s. 
+  SetupHold: a family setup went through (the game's, or a restore's own call), 35.1 s after a restore last armed the hold, while a restore was placing enemies. 
+  Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: Small Rock x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture. 
+  Savestate after the load: re-made 1 copy(ies) the load cleared (Club x1). 
+  Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+restart after the full load 0 {} 
+  Restart 'e2e-clubS': restoring its start state in place. 
+  Savestate restore start state of 'e2e-clubS' in place: starting. 
+  SetupHold: a family setup went through (the game's, or a restore's own call), 44.5 s after a restore last armed the hold. 
+  Savestate restore start state of 'e2e-clubS': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of  
+  Savestate restore start state of 'e2e-clubS' in place: done in 227 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Club x1), 'not found' 0, problems 0, streaming force-unloaded (its 
+  Run 'e2e-clubS': armed after start-state restore (start: event first-input). 
+  Run 'e2e-clubS': held after the restart (start) until your first input. 
+  Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it. 
+  Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone). 
+  Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place. 
+  Savestate restore start state of 'e2e-clubS': sun: 349.3 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate). 
+  Savestate after restoring start state of 'e2e-clubS' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game. 
+  Run 'e2e-clubS': the world waits with you (time scale 0) until your first input. 
+  Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+restart after the full load 1 {} 
+  Restart 'e2e-clubS': restoring its start state in place. 
+  Savestate restore start state of 'e2e-clubS' in place: starting. 
+  Run 'e2e-clubS': hold ended (Left). 
+  SetupHold: a family setup went through (the game's, or a restore's own call), 46.5 s after a restore last armed the hold. 
+  Savestate restore start state of 'e2e-clubS': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of  
+  Savestate restore start state of 'e2e-clubS' in place: done in 229 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset cle 
+  Run 'e2e-clubS': armed after start-state restore (start: event first-input). 
+  Run 'e2e-clubS': held after the restart (start) until your first input. 
+  Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it. 
+  Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone). 
+  Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place. 
+  Savestate restore start state of 'e2e-clubS': sun: 351.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate). 
+  Savestate after restoring start state of 'e2e-clubS' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game. 
+  Run 'e2e-clubS': the world waits with you (time scale 0) until your first input.
+
+
+## n9
+male dead after 9.5 s new roots 
+  #-508102  tortoiseGo(Clone)002  (692, 92.02, -700)  children 2 
+  #-508140  currentWaypoint  (649, 88, -654)  children 0 
+  #-470198  currentWaypoint  (644.85, 95.05, -693)  children 0 
+  #-470210  lastPlayerSighting  (639.95, 96.05, -686.19)  children 0 
+  #-470272  mutantWorldPosition  (637.69, 92.83, -682.92)  children 1 
+  #-508988  EnemyFireBody(Clone)  (637.35, 93.13, -682.46)  children 0 
+  #-509000  EnemyFireArms(Clone)  (636.47, 93.17, -682.84)  children 0 
+  #-509012  EnemyFireArms(Clone)  (638.62, 92.99, -683.45)  children 0 
+  #-509714  tortoiseGo(Clone)003  (648, 86.06, -728)  children 2 
+  #-509752  currentWaypoint  (664, 83, -639)  children 0 
+  #-510028  Club_Dynamic(Clone)  (639.13, 93.08, -684.47)  children 1 
+  #-511592  mutant_male_Dummy(Clone)  (637.69, 92.83, -682.92)  children 18
+club {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+clubs in the bag AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+in the run {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+clubs lying {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1  [inactive]'} AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+{'before': 2.7799, 'taken': 5.3246}
+clubs after the run {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1  [inactive]'}
+length  T 2.7799
+clubs after leaving {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1  [inactive]'}
+LOG 
+  Replay actors: 2 copy(ies) for 2 recorded actor(s) of 1 kind(s), 3 ms. 
+  Replay actors: live enemies 0 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 15 not drawn during the replay, nor 0 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 0 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 16 live animals, bodies and flames are drawn again.
+
+
+## n10
+now ['GameObject.activeSelf = False  (Boolean)'] holding False
+after RESTART {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'} ["\n  Restart 'e2e-clubT': restoring its start state in place.", "\n  Savestate restore start state of 'e2e-clubT' in place: starting.", "\n  Savestate restore start state of 'e2e-clubT': held at capture: Axe Plane (kept), SnowShoes (ke
+in it, start {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+in it at 0.5 {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+left at 0.5 {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'} holding True ["Savestate after restoring start state of 'e2e-clubT' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.", "Replay sky: the clock, the weather and the wind ar
+in it, start {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+in it at 6.0 {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'}
+left at 6.0 {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'} holding True ["Savestate after restoring start state of 'e2e-clubT' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game | positions: none captured.", "Replay sky: the clock, the weather and the wind ar
+after RESTART {'#-510028': '#-510028  Club_Dynamic(Clone)  (646.2, 93.08, -693)  children 1'} ["\n  Restart 'e2e-clubT': restoring its start state in place.", "\n  Savestate restore start state of 'e2e-clubT' in place: starting.", "\n  Run 'e2e-clubT': hold ended (Left).", "\n  Savestate restore start state of 'e2e-clubT': held 
+
+
+## n11
+T 2.7799 ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+T 5.3246 ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+T 2.7799 ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+left ['amic(Clone)  (646.2, 93.08, -693)  children 1'] holding True AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+1 s on ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+near it ['amic(Clone)  (646.2, 93.08, -693)  children 1'] holding True AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+then ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+
+  Perf (30 s): 365.8 fps, worst 177 ms, 3 over 50 ms, GC x1 (GC frames 177 ms avg, 177 max) | overlay tick 0.24 ms avg, 31.29 max | GL 0.00 ms/frame, 1. 
+  Frame (30 s, 10974 frames): 2.73 ms/frame = waiting 0.02 (GPU / render thread / present) + start to Update 0.38 (0.35 without a physics step, 1.01 wit 
+    cameras: Sunshine Cascade Camera 0 0.54, MainCamNew 0.54, AFSGrassDisplacementCameraTest 0.13 +0.07 after, ParticleCam 0.10, Camera_HUD 0.10, Action 
+  Savestate restore 'the watcher's own game' in place: starting. 
+  Load timing: scene 'MainSceneGreebles' unloaded 
+  Load timing: scene 'MainSceneWorldStorySpots' unloaded 
+  Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms. 
+  SetupHold: a family setup went through (the game's, or a restore's own call), 179.3 s after a restore last armed the hold. 
+  Savestate restore 'the watcher's own game': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load 
+  Savestate restore 'the watcher's own game' in place: done in 212 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since t 
+  Run 'e2e-clubT': armed after replay ended (start: event first-input). 
+  Run 'e2e-clubT': held after the restart (start) until your first input.
+T 5.3246 ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+left ['amic(Clone)  (646.2, 93.08, -693)  children 1'] holding True AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+1 s on ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+near it ['amic(Clone)  (646.2, 93.08, -693)  children 1'] holding True AmountOf(Int32 itemId, Boolean allowFallback) returned 0
+then ['amic(Clone)  (646.2, 93.08, -693)  children 1']
+
+  Savestate restore 'the watcher's own game' in place: starting. 
+  Load timing: scene 'MainSceneGreebles' unloaded 
+  Load timing: scene 'MainSceneWorldStorySpots' unloaded 
+  Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms. 
+  SetupHold: a family setup went through (the game's, or a restore's own call), 192.7 s after a restore last armed the hold. 
+  Savestate restore 'the watcher's own game': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load 
+  Savestate restore 'the watcher's own game' in place: done in 196 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since t 
+  Run 'e2e-clubT': armed after replay ended (start: event first-input). 
+  Run 'e2e-clubT': held after the restart (start) until your first input. 
+  Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361 
+  Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone). 
+  NatureKeeper: 24 second stump(s) taken away from trees felled before.
+
+
+## n12
+q1 WATCH asked 1.2, on 1.4 s after the fall club before it {'#-641650': '#-641650  Club_Dynamic(Clone)  (647.02, 94.19, -685.95)  children 1'} fell at (645.28, 92.83, -685.24)
++3.3 T 3.7584 drops ['#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'] body ['#-650098']
++6.1 T 6.3916 drops ['#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'] body ['#-650098']
++8.6 T 9.0143 drops ['#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'] body ['#-650098']
++11.3 T 10.756 drops ['#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'] body ['#-650098']
++13.9 T 10.756 drops ['#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'] body ['#-650098']
++16.6 T 10.756 drops ['#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'] body ['#-650098']
++19.4 T 10.756 drops ['#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'] body ['#-650098']
+after {'#-641650': '#-641650  Club_Dynamic(Clone)  (647.24, 92.98, -686.21)  children 1'}
+LOG 
+  Replay actors: live enemies 0 hidden and frozen for the replay (the run recorded none); live animals 20 not drawn during the replay, nor 0 bodies and pieces of the dead, nor 1 club(s) and teeth they dropped (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 0 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 23 live animals, bodies and flames are drawn again.
+
+
+## n13
+a spawned y 96.05 seen 12.0 s after the call, read from  
+  0.00 s  y 96.05  at (639.56, 96.05, -696.59) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.22 s  y 96.05  at (639.56, 96.05, -696.59) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.43 s  y 95.98  at (639.56, 95.98, -696.59) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.64 s  y 95.98  at (639.56, 95.98, -696.59) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.85 s  y 94.01  at (639.68, 94.01, -696.4) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.06 s  y 92.83  at (639.66, 92.83, -696.43) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.27 s  y 92.83  at (639.58, 92.83, -696.56) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.49 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.70 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.91 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.12 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.33 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.54 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.75 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.97 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  3.18 s  y 92.83  at (639.51, 92.83, -696.65) ground SampleHeight(Vector3 worldPosition) returned 92.7028
+b spawned y 96.05 seen 11.8 s after the call, read from  
+  0.00 s  y 96.05  at (646.42, 96.05, -690.72) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.22 s  y 95.96  at (646.42, 95.96, -690.72) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.43 s  y 95.97  at (646.42, 95.97, -690.72) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.65 s  y 93.87  at (646.51, 93.87, -690.71) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  0.86 s  y 92.83  at (646.51, 92.83, -690.71) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.07 s  y 92.83  at (646.46, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.28 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.49 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.71 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  1.92 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.13 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.34 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.55 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.76 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  2.97 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028 
+  3.19 s  y 92.83  at (646.41, 92.83, -690.73) ground SampleHeight(Vector3 worldPosition) returned 92.7028
+spawn kinds [] ["activeTerrain = #1547792 'MainTerrain' (Terrain)  (Terrain)"]
+
+ spawnMutants : UnityEngine.MonoBehaviour  [Assembly-CSharp] 
+   field Int32 amount_male_skinny 
+   field Int32 amount_female_skinny 
+   field Int32 amount_skinny_pale 
+   field Int32 amount_male 
+   field Int32 amount_female 
+   field Int32 amount_fireman 
+   field Int32 amount_pale 
+   field Int32 amount_armsy 
+   field Int32 amount_vags 
+   field Int32 amount_baby 
+   field Int32 amount_fat 
+   field Int32 amount_girl 
+   prop  Int32 AmountMale_skinny get set 
+   prop  Int32 AmountFemale_skinny get set 
+   prop  Int32 AmountSkinny_pale get set 
+   prop  Int32 AmountMale get set 
+   prop  Int32 AmountFemale get set 
+   prop  Int32 AmountFireman get set 
+   prop  Int32 AmountPale get set 
+   prop  Int32 AmountArmsy get set 
+   prop  Int32 AmountVags get set 
+   prop  Int32 AmountBaby get set 
+   prop  Int32 AmountFat get set
+
+ #-495614  lb_redBird(Clone)  (641.59, 93.39, -685.23)  11.6 m 
+ #-497062  lb_sparrow(Clone)  (688.8, 92.68, -690.24)  39.0 m 
+ #-494170  lb_blueBird(Clone)  (690.37, 92.68, -691.8)  40.5 m 
+ #-494340  lb_crow(Clone)  (690.58, 96.27, -686.54)  41.1 m 
+ #-495188  lb_blueBird(Clone)  (691.67, 92.7, -694.81)  41.8 m 
+ #-495358  lb_crow(Clone)  (695.88, 92.54, -690.22)  46.0 m 
+ 6 object(s), nearest first
+['lb_Bird : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  field String DieEvent', '  method Void die()', '  method Void DieFire()']
+
+
+## n14
+== male_skinny ['GameObject.name = "mutant_male_BASE"  (String)', 'Transform.root.name = "mutant_male(Clone)0030"  (String)'] body after 6.266744613647461 held [] 
+  #-662490  instantMutantSpawner(Clone)  (644, 96.05, -690)  children 0 
+  #-662564  Club_Dynamic(Clone)  (653.77, 108.94, -771.78)  children 1 
+  #-662630  mutant_male_Dummy(Clone)  (656.89, 109.57, -772.79)  children 19
+== fireman ['GameObject.name = "mutant_male_BASE"  (String)', 'Transform.root.name = "mutant_male(Clone)0060"  (String)'] body after 5.481253385543823 held [] 
+  #-664320  TeethPickup_Dynamic(Clone)  (640.91, 92.83, -689.35)  children 2 
+  #-664372  Club_Dynamic(Clone)  (640.81, 93.08, -689.57)  children 1 
+  #-664432  mutant_male_Dummy(Clone)  (638.91, 92.83, -690.46)  children 19 
+  #-458580  DryingRack_LOD2  (622.99, 96.82, -719.23)  children 0 
+  #-665970  LogCabinSmall(Clone)  (622.16, 96.98, -721.36)  children 3
+
+
+## n15
+== female ['GameObject.name = "mutant_female_BASE"  (String)', 'Transform.root.name = "mutant_female(Clone)0010"  (String)'] body after 5.314176559448242 held [] 
+  #-666602  TeethPickup_Dynamic(Clone)  (653.06, 92.83, -688.35)  children 2 
+  #-666778  TeethPickup_Dynamic(Clone)  (648.06, 92.83, -690.21)  children 2 
+  #-666954  TeethPickup_Dynamic(Clone)  (647.43, 92.83, -695.64)  children 2 
+  #-667022  mutant_female_Dummy(Clone)  (656.85, 92.83, -689.26)  children 11
+== female_skinny ['GameObject.name = "mutant_female_BASE"  (String)', 'Transform.root.name = "mutant_female(Clone)0020"  (String)'] body after 5.283796787261963 held [] 
+  #-668358  TeethPickup_Dynamic(Clone)  (653.48, 92.83, -692.93)  children 2 
+  #-668410  TeethPickup_Dynamic(Clone)  (636.69, 92.83, -689.81)  children 2 
+  #-668474  mutant_female_Dummy(Clone)  (633.77, 92.83, -689.02)  children 11 
+  #-669636  Feather_High(Clone)  (689.59, 97.18, -694.84)  children 3
+== bird ('#-494170', '#-494170  lb_blueBird(Clone)  (627.69, 99.9, -681.55)  25.5 m') after ['GameObject.activeInHierarchy = False  (Boolean)'] 
+  #-669756  lb_blueBird_RAGDOLL(Clone)  (632.76, 99.91, -680.3)  children 4 
+  #-670010  Feather_High  (636.41, 102.73, -695.33)  children 3 
+  #-670062  Feather_High  (629.15, 105.11, -669.56)  children 3 
+  #-670114  Feather_High  (632.73, 104.5, -675.97)  children 3 
+  #-670166  Feather_High(Clone)  (697.16, 96.68, -688.06)  children 3
+
+
+## n16
+still there 
+   instantMutantSpawner(Clone)  (644, 96.05, -690)  children 0 
+   Club_Dynamic(Clone)  (653.77, 108.94, -771.78)  children 1 
+   mutant_male_Dummy(Clone)  (656.89, 109.57, -772.79)  children 19 
+   Club_Dynamic(Clone)  (640.81, 93.08, -689.57)  children 1 
+   mutant_male_Dummy(Clone)  (638.91, 92.83, -690.46)  children 19 
+   mutant_female_Dummy(Clone)  (656.85, 92.83, -689.26)  children 11 
+   mutant_female_Dummy(Clone)  (633.77, 92.83, -689.02)  children 11 
+   Feather_High(Clone)  (689.26, 93.14, -694.27)  children 3 
+   lb_blueBird_RAGDOLL(Clone)  (632.76, 99.91, -680.3)  children 4 
+   Feather_High  (645.67, 97.19, -730.15)  children 3 
+   Feather_High  (619.6, 102.26, -641.69)  children 3 
+   Feather_High  (632.68, 100.25, -664.53)  children 3 
+   Feather_High(Clone)  (697.03, 92.5, -688.16)  children 3
+female dead after 9.0 s new roots 
+  #-670300  Feather_High(Clone)  (695.95, 92.68, -687.84)  children 3 
+  #-482468  currentWaypoint  (650, 95.05, -693)  children 0 
+  #-482480  lastPlayerSighting  (646.9, 96.5, -684.27)  children 0 
+  #-482504  mutantWorldPosition (1)  (643.31, 92.83, -686.08)  children 1 
+  #-670360  EnemyFireBody(Clone)  (642.77, 93.12, -686.29)  children 0 
+  #-670372  EnemyFireArms(Clone)  (642.7, 93.08, -687.34)  children 0 
+  #-670384  EnemyFireArms(Clone)  (644.11, 93, -685.45)  children 0 
+  #-670432  Feather_High(Clone)  (696.34, 95.4, -695.19)  children 3 
+  #-670488  mutant_female_Dummy(Clone)  (643.31, 92.83, -686.08)  children 10
+beside each other [('teeth', None), ('feather', (645.46, 93.11, -692.76)), ('club', (645.54, 92.98, -692.46))]
+in the replay {'#-510028': (641.81, 93.04, -691.78), '#-641650': (645.31, 93.1, -700.45), '#-662564': (644.67, 92.98, -689.87), '#-664372': (640.81, 93.08, -689.57)}
+LOG 
+  Replay actors: live enemies 2 hidden and frozen for the replay (the run recorded none); live animals 19 not drawn during the replay, nor 7 bodies and pieces of the dead, nor 3 club(s) and teeth they dropped (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 2 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 30 live animals, bodies and flames are drawn again.
+PLACES 
+  #-510028 (641.81, 93.04, -691.78) -> (641.81, 93.04, -691.78) 
+  #-641650 (645.31, 93.1, -700.45) -> (645.31, 93.1, -700.45) 
+  #-662564 (644.67, 92.98, -689.87) -> (644.67, 92.98, -689.87) 
+  #-664372 (640.81, 93.08, -689.57) -> (640.81, 93.08, -689.57)
+teeth after None
+errors Unity: [Error] Failed to unload "event:/ambient/fauna/bird_flyaway_small" "ERR_STUDIO_NOT_LOADED" Instances[1] Unity: [Error] Failed to unload "event:/ambient/fauna/crows/crow" "ERR_STUDIO_NOT_LOADED" Instances[1] Unity: [Error] Failed to unload "event:/ambient/fauna/songbirds" "ERR_STUDIO_NOT_LOADED" Instances[1] Unity: 
+
+
