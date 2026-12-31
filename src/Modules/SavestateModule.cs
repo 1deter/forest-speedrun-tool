@@ -278,6 +278,7 @@ namespace ForestOverlay.Modules
             _food = new FoodKeeper(ctx.Log);
             _fire.Install(OverlayPlugin.PluginGuid);
             _animals = new AnimalKeeper(ctx.Log);
+            PoolFade.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _greebles = new GreebleKeeper(ctx.Log);
             _greebles.Install(OverlayPlugin.PluginGuid);
             _breakables = new BreakableKeeper(ctx.Log);
@@ -343,6 +344,7 @@ namespace ForestOverlay.Modules
             SlotInfoGuard.Uninstall();
             LakeBounds.Uninstall();
             SaveHold.Uninstall();
+            PoolFade.Uninstall();
             PathfindingWatch.Uninstall();
             WreckClearing.Uninstall();
             ElevatorRides.Uninstall();

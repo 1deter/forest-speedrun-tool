@@ -127,10 +127,12 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ShovedThings.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SheenHide.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ShovedPick.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/CutWindow.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LooseStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FarViews.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/PoolFade.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FarCells.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SwitchReads.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SoundEar.cs" />
