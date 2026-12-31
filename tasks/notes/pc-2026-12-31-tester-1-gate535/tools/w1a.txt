@@ -1,0 +1,17 @@
+t0=time.time(); m=r.mark()
+if x.on(r): x.leave(r); g.run("wait 1")
+WAT=(330,33,1405); PLA=(356,70,1040)
+def amb(tag):
+    n0=len(open(W).read()); b=g.run("call static:WSnd Now %s event:/ambient %s"%(W,re.sub(r"\W+","_",tag)),errors_ok=True)[0]
+    S=[l for l in open(W).read()[n0:].splitlines() if l.startswith("event:") and " STOPPED " not in l]; o={}
+    for l in S:
+        q=re.search(r"pos \((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\) d (\d+) aud (\S+)",l); n=re.sub("event:/ambient/","",l.split(" ")[0]); p=(float(q[1]),float(q[3])); w=((p[0]-WAT[0])**2+(p[1]-WAT[2])**2)**.5<450
+        o.setdefault(n,[]).append(q[4]+("W" if w else ""))
+    show("   AMB",tag,b.error or "",o); return o
+globals().update(amb=amb,WAT=WAT)
+globals()["m5"]=s.show(r,"e2e-t122-tour"); s.view(r,"FirstPerson"); time.sleep(3.5); A=filmC["at"]
+amb("replay start")
+for nm in ("plane",):
+    T=A[nm]["t"]; g.run(*s.stand(r,A[nm+"0"]["t"]-5),"wait 2"); play(); time.sleep(5+T-A[nm+"0"]["t"]-1); read("REPLAY %s played on from 5 s before its tp"%nm); show("   ",st()); pic("rep-"+nm)
+    g.run(*s.stand(r,.3),"wait 2"); g.run(*s.stand(r,A[nm+"0"]["t"]+.5),"wait 1"); play(); time.sleep(10); read("REPLAY %s 10 s after a jump there"%nm); show("   ",st())
+must(m,"replay"); show(round(time.time()-t0))
