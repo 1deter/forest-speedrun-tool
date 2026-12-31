@@ -401,7 +401,7 @@ namespace ForestOverlay.Modules
             if (!Run.CanArm(_l.PracticeOn))
             {
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': not armed after " + cause +
-                                " - an official run's clock has run; a new game starts the next run.");
+                                " - an official run's clock has run; " + RunTiming.NextRunNotice(Segment != null ? Segment.Id : "") + ".");
                 return;
             }
             _l.Arming();   // a new arming is a new attempt (the restart hold goes)
@@ -485,7 +485,7 @@ namespace ForestOverlay.Modules
         /// (RunTimer.AbortByRunner / CanArm, RunTiming.RearmAfterAbort,
         /// T-0536): its clock only starts by the category's rule, so the
         /// timed run is over, however often the key is pressed, and the
-        /// next starts with a new game.
+        /// next starts with a new game, a run spot's at the spot again.
         public void AbortRun()
         {
             bool wasRunning = Run.Recorder.State == RunRecorder.RunState.Running;
@@ -497,32 +497,29 @@ namespace ForestOverlay.Modules
             _l.Dropped(DropKind.Abort);
             MarkAborted(wasRunning, at);
             Status = "aborted";
+            string id = Segment != null ? Segment.Id : "";
 
             if (outcome == AbortOutcome.Ended)
             {
-                Status = OfficialAbortedText;
-                Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", NextRunNewGame);
+                Status = RunTiming.OverStatus(true, id);
+                Ctx.Notice.Show(NoticeKind.Happened, "RUN ABORTED", RunTiming.NextRunNotice(id));
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': aborted by the runner - an official run's clock " +
-                                "is not armed again; a new game starts the next run.");
+                                "is not armed again; " + RunTiming.NextRunNotice(id) + ".");
                 if (Aborted != null) Aborted("the clock had run");
                 return;
             }
             if (outcome == AbortOutcome.Over)
             {
                 // Finished, or aborted before (T-0647): nothing to abort.
-                Status = OfficialOverText;
-                Ctx.Notice.Show(NoticeKind.Happened, "RUN OVER", NextRunNewGame);
+                Status = RunTiming.OverStatus(false, id);
+                Ctx.Notice.Show(NoticeKind.Happened, "RUN OVER", RunTiming.NextRunNotice(id));
                 Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': abort key with no run going - nothing aborted; " +
-                                "a new game starts the next run.");
+                                RunTiming.NextRunNotice(id) + ".");
                 if (Aborted != null) Aborted("no run going");
                 return;
             }
             if (Segment != null) ArmRun("abort");
         }
-
-        private const string OfficialAbortedText = "Run aborted. The next run starts with a new game.";
-        private const string OfficialOverText = "The run is over. The next run starts with a new game.";
-        private const string NextRunNewGame = "the next run starts a new game";
 
         /// A reload on death, or run mode's end of an official attempt, ends
         /// the running attempt (IRunTimer): the runner's abort, with its own cause.

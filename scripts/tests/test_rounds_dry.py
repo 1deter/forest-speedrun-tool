@@ -851,6 +851,68 @@ class Frames(unittest.TestCase):
         self.assertIsNone(self.longest([30] * 64, lost=3), "some frames were not kept")
 
 
+class LinesClicked(unittest.TestCase):
+    """Round 45's 6k against a page of its rows as MenuRows lays them out at 1080p (1.35 px a unit)."""
+
+    def play(self, dead=()):
+        o = P.load_file(P.ROUNDS / "45_settings.py", "rounds_45_lines")
+        cfg, lines = {}, []
+        mark, extra = "_markFieldsCfg.Value", "_extraCfg.Value"
+        rows = ["Keep after fail", "ONE", "BY SPEED", "Next seconds only", "DOTS", "LABELS", "TIME", "DELTA", "SPEED", "Best", "Last", "Best segments"]
+        ink = lambda i: (690.0, 100.0 + 44 * i, 80.0, 24.0)
+        box = lambda kind, at, text="": mock.Mock(kind=kind, ink=at, text=text)
+
+        def take(r, name):
+            texts = [(box("text", ink(i), w),) for i, w in enumerate(rows)] + [(box("text", (1551.0, 580.0, 40.0, 19.0), "SPEED"),)]
+            mid = ink(3)[1] + 12
+            fills = [box("fill", (690.0, mid + 21, 494.0, 1.0)), box("fill", (930.0, mid - 2, 199.8, 4.0)), box("fill", (930.0, mid - 2, 14.0, 4.0)),
+                     box("fill", (1166.0, mid - 8.8, 17.55, 17.55))]
+            return mock.Mock(texts=lambda: texts, rows=fills)
+
+        def click(kind, wait, x, y, *rest):
+            word = rows[int((y - 100) // 44)]
+            if word in dead:
+                return
+            tokens = [t for t in cfg[mark].split(",") if t]
+            if word == "Keep after fail":
+                cfg["_keepFailedCfg.Value"] = "False"
+            elif word == "BY SPEED":
+                cfg["_lineBySpeedCfg.Value"] = "True"
+            elif word == "Next seconds only" and x > 1150:
+                cfg["_lineAheadOn.Value"] = "False"
+            elif word == "Next seconds only":
+                cfg["_lineAhead.Value"] = "%d" % round(1 + 59 * (x - 930) / 199.8)
+            elif word == "DOTS":
+                self.labels, cfg[mark] = cfg[mark], "dot"
+            elif word == "LABELS":
+                cfg[mark] = self.labels
+            elif word in o.LABELS:
+                now = [w for w in ("time", "delta", "speed") if (w in tokens) != (w == word.lower())]
+                if now:   # else "Keep one ticked."
+                    cfg[mark] = ",".join(now + ["ch:Health"])
+            else:
+                cfg[extra] = ",".join([t for t in cfg[extra].split(",") if t] + [{"Best": "pb", "Last": "last", "Best segments": "best"}[word]])
+
+        r = mock.Mock()
+        r.set.side_effect = lambda module, field, value: cfg.__setitem__(field, value)
+        r.real.side_effect = click
+        r.stop.side_effect = P.NotRead
+        r.read.side_effect = lambda what, want, value, holds: lines.append((what, bool(holds(value))))
+        o.get = lambda r, module, field: cfg[field]
+        o.pages = lambda r: mock.Mock(take=take, BIG=(1920, 1080))
+        with mock.patch.object(o.e2e, "load_slot"):
+            o.lines_clicked(r)
+        return lines
+
+    def test_all_right(self):
+        lines = self.play()
+        self.assertEqual(([w for w, good in lines if not good], len(lines)), ([], 14))
+
+    def test_a_dead_row_is_a_fault(self):
+        for word in ("Keep after fail", "BY SPEED", "Next seconds only", "DOTS", "SPEED", "Last"):
+            self.assertIn(False, [good for _, good in self.play(dead=(word,))], word)
+
+
 class OwnSize(unittest.TestCase):
     """Round 41's own_size: the size picked in the game's RESOLUTION list, the old one picked again (I-1610)."""
 

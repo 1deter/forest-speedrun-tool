@@ -2946,12 +2946,12 @@ Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, P
 - info `Run '<_timer.Segment.Id>': auto-restart<..>.`
 - info `Run '<cur.AnchorLabel>': unfinished after <..> (<why>, <u.Splits.Length> split(s) reached) - kept for PB chance and playtime.`
 - info `Run '<..>': Timing turned off - <..>, the spot is plain.`
-- info `Run '<..>': abort key with no run going - nothing aborted; a new game starts the next run.`
+- info `Run '<..>': abort key with no run going - nothing aborted; <..>.`
 - info `Run '<..>': aborted - <cause>.`
-- info `Run '<..>': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.`
+- info `Run '<..>': aborted by the runner - an official run's clock is not armed again; <..>.`
 - info `Run '<..>': ended at <..>, the clock was at <..>.`
 - info `Run '<..>': manual split key ignored - an official run <..> by its category's rule.`
-- info `Run '<..>': not armed after <cause> - an official run's clock has run; a new game starts the next run.`
+- info `Run '<..>': not armed after <cause> - an official run's clock has run; <..>.`
 - info `Run '<Segment.Id>': <..> - left the level, <where> (not saved).`
 - info `Run '<Segment.Id>': <..> - run mode ended.`
 - info `Run '<Segment.Id>': <..> - the spot is not timed any more.`
