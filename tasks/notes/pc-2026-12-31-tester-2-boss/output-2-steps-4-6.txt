@@ -1,0 +1,42 @@
+190:    def cheats(self, **values):
+191-        """The game's own cheat flags for this step: GodMode, NoEnemies, InfiniteEnergy. A load from the title screen
+192-        takes them back; context() sets them again after it."""
+193-        for name, on in sorted(values.items()):
+round 95, the watcher's own boss: 3 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+FAIL     4a   before any WATCH: a blow of his axe: her health before and after | want less | read no blow landed in 12
+FAIL     4b   4: weapon colliders on as WATCH began; 4 s into it; right after leaving | want one or more; none; none | read [['weaponHead'], ['weaponHead'], ['weaponHead']]
+FAIL     4c   4: metres from where she stood in it (some frames after leaving), health in / after, music in it | want about 0, same, playing | read [0.42, '370', '370', ['null', '', 'getPlaybackState() returned STOPPED', "'@#-161778::creepyAnimEvents.bossFightEvent' is null, not a EventInstance"]]
+pass     4d   4: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [308.7, 232, 15, [25, 25, 42]]
+pass     4e   4: he stands at her feet for about 10 s: her state at each hit on him | want only attacks or the moment after one | read ['setToPlayer']
+FAIL     4f   4: music after | want playing | read ['null', '', 'getPlaybackState() returned STOPPED', "'@#-161778::creepyAnimEvents.bossFightEvent' is null, not a EventInstance"]
+FAIL     4g   4: weapon colliders on as WATCH began; 4 s into it; right after leaving | want one or more; none; none | read [['weaponRightLeg', 'weaponRightLegUpper'], ['weaponRightLeg', 'weaponRightLegUpper'], ['weaponRightLeg', 'weaponRightLegUpper']]
+FAIL     4h   4: metres from where she stood in it (some frames after leaving), health in / after, music in it | want about 0, same, playing | read [0.08, '370', '370', ['null', '', 'getPlaybackState() returned STOPPED', "'@#-161778::creepyAnimEvents.bossFightEvent' is null, not a EventInstance"]]
+pass     4i   4: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [360.7, 309, 13, [25, 25, 25]]
+pass     4j   4: he stands at her feet for about 10 s: her state at each hit on him | want only attacks or the moment after one | read ['doMidAttack']
+FAIL     4k   4: music after | want playing | read ['null', '', 'getPlaybackState() returned STOPPED', "'@#-161778::creepyAnimEvents.bossFightEvent' is null, not a EventInstance"]
+FAIL     4l   4: the boss music at the end, after all these replays | want playing | read ['null', '', 'getPlaybackState() returned STOPPED', "'@#-161778::creepyAnimEvents.bossFightEvent' is null, not a EventInstance"]
+FAIL     4m   6: health and blood at WATCH, after; burning at WATCH, after; renderers on in it | want the same; burning, not burning; 0 | read ['363', '363', ['0.0162', '0.0162', '0.0162', '0.0162'], ['0.0189', '0.0189', '0.0189', '0.0189'], 'True', 'False', (0, 19)]
+look     4n   6: alight, in the replay (free camera; no flames where she stands), after | picture 4n-6-burning, 4n-6-in-replay, 4n-6-after
+pass     4o   6: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [257.7, 333, 11, [42]]
+pass     4p   after the replays: a blow of his axe: her health before and after | want less | read (363, 358)
+FAIL     4q   the boss music at the very end | want playing | read ['null', '', 'getPlaybackState() returned STOPPED', "'@#-161778::creepyAnimEvents.bossFightEvent' is null, not a EventInstance"]
+NOT READ 5a   from the seat | read stopped: the replay: not within 60 s
+NOT READ 8a   while she changes | read stopped: the replay: not within 60 s
+
+round 95 at v0.24.534: 6 pass, 10 FAIL, 1 look, 2 NOT READ
+open     T-2835: 1n FAIL, 1p FAIL, 1q FAIL, 4a FAIL, 4b FAIL, 4c FAIL, 4f FAIL, 4g FAIL, 4h FAIL, 4k FAIL, 4l FAIL, 4m FAIL, 4q FAIL, 6a FAIL, 5a NOT READ, 8a NOT READ
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-035241\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-035241\log.txt
+526:an overworld Megan taken away: #-114338  girlMutant(Clone)0  (128.74, 74.42, -788.63)  1396.4 m
+3419:music at the start ['null', '', 'getPlaybackState() returned STOPPED', "'@#-161778::creepyAnimEvents.bossFightEvent' is null, not a EventInstance"]
+8770:try 0 doCloseAttack 0.10 on just before [] on right after WATCH []
+8865:try 1 doCloseAttack 0.22 on just before ['weaponHead'] on right after WATCH ['weaponHead']
+11238:4 states ['coolDown', 'coolDown 2', 'doCloseAttack', 'doCloseStomp', 'doJumpAttack', 'doLongAttack', 'doMovement', 'doWalk', 'doWalkback', 'moveToPlayer', 'runToPlayer 2', 'setToPlayer', 'toArmSmashAttack', 'wait', 'walkBack'] hits [(25, ['setToPlayer', 'doMovement'], ['weaponHeadStomper3728']), (25, ['doLongAttack', 'wait'], ['weaponLeftLegStomper3680']), (42, ['toArmSmashAttack', 'doMovement'], [])] ['Game event: hit-by-enemy (creepySpiderLady) frame 48536', 'Game eve
+12149:try 2 toArmSmashAttack 0.34 on just before ['weaponRightLeg', 'weaponRightLegUpper'] on right after WATCH ['weaponRightLeg', 'weaponRightLegUpper']
+14324:4 states ['coolDown', 'coolDown 3', 'doCloseAttack', 'doCloseStomp', 'doDodge2', 'doLongAttack', 'doMidAttack', 'doMovement', 'doWalk', 'moveToPlayer', 'runToPlayer 2', 'setToPlayer', 'wait'] hits [(25, ['coolDown', 'wait'], []), (25, ['coolDown', 'wait'], []), (25, ['runToPlayer 2', 'doMovement'], [])] ['Game event: hit-by-enemy (creepySpiderLady) frame 62743', 'Game event: hit-by-enemy (creepySpiderLady) frame 65081', 'Game event: hit-by-enemy (creepySpiderLady) frame
+20739:6 states ['coolDown', 'doCloseAttack', 'doDodge2', 'doJumpAttack', 'doMovement', 'doWalk', 'moveToPlayer', 'runToPlayer 2', 'setToPlayer', 'toLeapAttack', 'wait'] hits [(42, ['doCloseAttack', 'wait'], None)] ['Game event: hit-by-enemy (creepySpiderLady) frame 79471'] weapons on in 2 of 23 readings
+21386:an overworld Megan taken away: #-117702  girlMutant(Clone)0  (1241.6, 49.18, -588.4)  602.5 m
+
+[exited with code 0]
