@@ -22,6 +22,7 @@ _spec = importlib.util.spec_from_file_location("play_round_under_test", os.path.
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 E = P.e2e
+E.look_first = lambda g: None   # nobody looks at a stand-in's slot list (test_play_hands.py has the look itself)
 PNG = None
 
 
@@ -744,7 +745,7 @@ class RunGame(MenuGame):
         self.hand_log = [(0.0, "80")]   # what the run records of them
         self.files, self.cam_on = [], False
         self.CATS, self.marks = list(self.round.SITE), {}
-        self.values.update({"practicerun _replayInputsCfg.Value": "True", "practicerun _replayActionsCfg.Value": "False", "practicerun _barAutoHideCfg.Value": "True",
+        self.values.update({"practicerun _replayInputsCfg.Value": "True", "practicerun _replayActionsCfg.Value": "False", "practicerun _barAutoHideCfg.Value": "True", "inputs _onlyPressed.Value": "True",
                             "mainwindow Host.Hotkeys.HoldSeconds.Value": "0.5"})
 
     def board(self):
@@ -1247,7 +1248,7 @@ class Played(unittest.TestCase):
             game, text, code = self.play("frozen")
         self.assertEqual((code, game.running, E.CFG.read_text()), (1, False, cfg))
         self.assertIn("no longer answered: closed", text)
-        self.assertIn("the game or the bridge is gone", text)
+        self.assertIn("the round ends here: the bridge did not answer", text)
         self.assertNotRegex(text, "(?m)^closes")
 
     def test_the_settings_file_comes_back_whatever_happens(self):
@@ -1279,7 +1280,7 @@ class Played(unittest.TestCase):
     def test_the_bridge_gone_ends_it_and_says_so(self):
         game, text, code = self.play("frozen")
         self.assertEqual(code, 1)
-        self.assertIn("the game or the bridge is gone", text)
+        self.assertIn("the round ends here: the bridge did not answer", text)
         self.assertIn("PROBLEM", text)
         self.assertNotRegex(text, "(?m)^closes")
         self.locks.release_lock.assert_called_once()
