@@ -443,7 +443,9 @@ namespace ForestOverlay.Game
 
         private void Hide(Component zone, bool shows)
         {
-            _despawn.Invoke(zone, null);
+            PoolFade.Begin();   // the game may show it again in the next frame
+            try { _despawn.Invoke(zone, null); }
+            finally { PoolFade.End(); }
             if (shows) _setShows(zone, false);
             if (_setNext != null) _setNext(zone, false);
         }
