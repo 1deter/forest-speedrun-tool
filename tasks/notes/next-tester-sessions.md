@@ -1,14 +1,14 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD and Z: 193 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AB and AE to AG go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD, Z and AB: 190 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AB and AE to AG go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
-| AB, AE, AF, AG | the first-move wait and bushes; the last readings of four menu tasks; the replay bar and its speeds; broken buildings, restarts. No one needs to be there | 15 |
+| AB, AE, AF, AG | the first-move wait; the last readings of four menu tasks; the replay bar and its speeds; broken buildings, restarts. No one needs to be there | 12 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
 
-They are 32 of the 193. The rest is under *The other 161*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
+They are 29 of the 190. The rest is under *The other 161*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -18,7 +18,7 @@ In this order; each a fresh tester, each command run by itself, then its picture
 
 | Session | Commands | Closes |
 |---|---|---|
-| AB | `5 --only 3s 4 4l`, `9 --only 1 1i` | T-1271 T-1418 T-1385 T-1563 |
+| AB (what is left) | `5 --only 4` | T-1271 |
 | AE (from v0.24.542) | `17 --only 1`, `44 --only 1`, `1 --only 3w`, `3 --only 4` | T-0826 T-0962 T-0988 T-0543 |
 | AF | `26 --only 5 4s`, `26 --only 2n` | T-1617 T-1216 T-0971 |
 | AG | `38 --only 1t 2b`, `10 --only 1`, `14 --only 2`, `14 --alone --only 2e` | T-1624 T-1891 T-1175 T-2230 |
@@ -41,7 +41,9 @@ T, U, P, V and `56 --only 1f 2`, `49 --only 3` of W were played on 31 December (
 
 W and Y were played on 31 December (`pc-2026-12-31-tester-1-w`, `-tester-1-y1`, `-tester-2-wy`): T-1050 T-2206 T-0779 T-0866 T-0757 T-0763 T-0807 T-0773 T-0863 T-0883 closed, T-2208 in v0.24.540's game test.
 
-AB: T-1385's cave panels passed before (round 9 step 2), `1i` is the last part. T-1563 failed once by the game's draw distance only: at Medium the sapling stands. `4`: attackers hit in the wait, health back to 100. `4l`: the lit lighter in view in the whole wait after a Full load.
+AB: T-1385's cave panels passed before (round 9 step 2), `1i` is the last part. T-1563 failed once by the game's draw distance only: at Medium the sapling stands. `4`: attackers beside him in the wait, no health lost. `4l`: the lit lighter in view in the whole wait after a Full load.
+
+AB was played on 31 December (`pc-2026-12-31-tester-2-ab`): T-1418 T-1563 T-1385 closed. T-1271 is left: since T-2513 no hit lands in the wait, so `5` step 4 now reads that a cannibal stands within 5 m of him in five waits and that no hit took health (I-1706 mended). Its other steps, `3s` and `4l`, were seen right that day.
 
 AC and AA were played on 31 December (`pc-2026-12-31-tester-2-acaa`): T-0902 T-0923 closed, T-2209 before (outside the plan).
 
@@ -81,7 +83,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 
 | What | Tasks |
 |---|---|
-| Sessions AB, AE to AG, G to L and Q above | 32 |
+| Sessions AB, AE to AG, G to L and Q above | 29 |
 | Session S: scripts that exist | 5 |
 | New scripts: round 33, and round 56's T-0593 | 2 |
 | Sessions 6 to 12: a tester's hand | 117 |

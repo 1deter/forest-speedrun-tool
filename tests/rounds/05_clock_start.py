@@ -16,6 +16,7 @@ HEALTH = "get player PlayerStats.Health"
 HAND = "get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId"
 LIGHTER_HELD = "get static:TheForest.Utils.LocalPlayer Inventory.LeftHand._itemId"
 DEATHS = "get static:ForestOverlay.Game.DeathHooks Deaths"
+BESIDE = 5   # metres: from 3 to 5 the captured ones hit him in the wait, before no hit landed there (T-1271, T-2513)
 HITS = "get " + e2e.PLUGIN + " %s._hitsBack"   # what this wait has put back (PracticeRunModule.RestartHold)
 AXE, LIGHTER = "80", "48"
 ARMS = r"held at capture, equipped again for the animator: ([^|\r\n]*)"
@@ -177,6 +178,11 @@ def angry(g):
     return out
 
 
+def nearest(g):
+    """Metres to the nearest live cannibal, 99 with none."""
+    return min([d for _, d in cannibals(g)] or [99.0])
+
+
 def attackers(r, f, y):
     """Two cannibals beside the place he stands on who have hit him once, or the step stops. One captured as it
     appears stands still after each restore."""
@@ -209,13 +215,18 @@ def fight(r, health):
 
     def prepare(r):
         attackers(r, f, y)
+        end = time.time() + 20   # captured beside him, so that they would hit in the wait
+        while nearest(g) > BESIDE:
+            if time.time() > end:
+                r.stop("no cannibal came within %d m of him for the capture (nearest: %g m): play the step again" % (BESIDE, nearest(g)))
+            g.run(*angry(g), "wait 0.2", errors_ok=True)
         return ["set static:Cheats GodMode false", "set player PlayerStats.HealthTarget %d" % health, "set player PlayerStats.Health %d" % health]
     make_state(r, sid, (f.X, y, f.Z), prepare=prepare, health=health)
     g.run("set static:Cheats GodMode false")
-    stand, moved, hits, died = [], [], 0, 0
+    stand, moved, hits, died, near = [], [], 0, 0, []
     try:
         for n in range(12):
-            if n >= 5 and hits:   # five waits, more only while no hit fell into one
+            if n >= 5 and len([d for d in near if d <= BESIDE]) >= 5:   # five waits with one beside him, more only until then
                 break
             # deaths since this wait began, by the plugin's own note of the count at its start: he is free between two
             # waits, and at 40 health one hit there kills him
@@ -225,14 +236,18 @@ def fight(r, health):
             b = b[2:4]
             stand.append(f.number(b[0]))
             hits += int(f.number(b[1]))
+            near.append(nearest(g))
             b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH)
             moved.append(f.number(b[-1]))
         r.read("captured at %d health: health while the world stands, %d RESTARTs" % (health, len(stand)), "%d each time" % health, stand,
                lambda v: len(v) >= 5 and all(abs(h - health) < 1 for h in v))
         r.read("captured at %d health: health at the first move" % health, "%d each time" % health, moved,
                lambda v: len(v) >= 5 and all(abs(h - health) < 1 for h in v))
-        # without a hit in the wait the two lines above prove nothing
-        r.read("captured at %d health: hits put back in the %d waits" % (health, len(stand)), "one or more", hits or None, lambda v: v > 0)
+        # without attackers beside him the lines above prove nothing; that these ones hit is seen after the move and with the option off
+        beside = len([d for d in near if d <= BESIDE])
+        r.read("captured at %d health: waits with a cannibal within %d m (nearest in each: %s)" % (health, BESIDE, ", ".join("%g" % d for d in near)),
+               "5 or more", beside if beside >= 5 else None, lambda v: v >= 5)
+        r.read("captured at %d health: hits that took health in the %d waits (none lands since T-2513)" % (health, len(stand)), "0", hits, lambda v: v == 0)
         if health == 100:
             r.read("and he can be hurt again after the first move", "under 100 within 15 s", hurt(g, health), lambda v: v < health)
         r.read("captured at %d health: deaths in the %d waits" % (health, len(stand)), "0", died, lambda v: v == 0)
