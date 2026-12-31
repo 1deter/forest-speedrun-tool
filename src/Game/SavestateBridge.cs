@@ -912,7 +912,7 @@ namespace ForestOverlay.Game
             bool spawnedChecked = stored != null && spawnedThreshold != ForestOverlay.Data.SpawnMark.Unknown;
             if (spawnedChecked)
             {
-                try { mirror = PickupKeeper.MirrorRoots(spawnedThreshold, keepRoot, droppedLine); spawned = mirror.Items; }
+                try { mirror = PickupKeeper.MirrorRoots(spawnedThreshold, keepRoot, droppedLine, SpawnedWorld); spawned = mirror.Items; }
                 catch (Exception ex) { _log.LogWarning("Savestate restore: removing items made since the capture failed: " + ex.Message); }
             }
             Dictionary<int, int> spawnedCounts = mirror.ItemCounts;
@@ -1701,6 +1701,8 @@ namespace ForestOverlay.Game
         /// Set before RestoreInPlace: scene-root items made after this
         /// instance id are removed (Data/SpawnMark); int.MinValue = none.
         public int SpawnedThreshold = ForestOverlay.Data.SpawnMark.Unknown;
+        /// The world the capture was made in (SpawnMark.WorldOf).
+        public string SpawnedWorld = "";
         /// T-0416: the capture's `dropped` line (Data/DroppedPoses), for the next in-place restore.
         public string DroppedAtCapture = "";
 

@@ -87,7 +87,7 @@ Paths: `src/Modules/SavestateModule.cs` `src/Data/DriftState.cs` `src/Data/{Take
   not put out (T-0419). Rolled copies put back and thrown bombs / flares /
   molotovs removed since T-0416 (v0.24.354). Live animals kept
   since T-0415 (v0.24.351). A Quick load right after a Full load of the
-  same capture removes the re-made copies (T-0450).
+  same capture removed the re-made copies: mended in T-0450, not yet seen in game.
 - Re-graded 2026-11-30 (weekly cleanup): `SavestateModule.cs` now 2,786 and `SavestateBridge.cs` 2,416 lines, `PickupKeeper.cs` 1,186 and `EnemyKeeper.cs` 1,025; since 2026-10-21 only T-0494's golds touched it. New open bugs: the held axe stays lowered after restoring a capture taken mid-blueprint (T-0487, P1) and a checkpoint restart loses a pulled-out blueprint (T-0493, P2). Grades unchanged (C). 2026-12-03: T-0493 closed, not reproduced (author: refile if it recurs); grades unchanged (C).
 - Re-graded 2026-12-08 (weekly cleanup): T-0474 moved the teleport, ride, rope and death writes to the practice file, T-0472 the dev keepers to the Dev build, T-0554 greyed Race's reset on death; `SavestateModule.cs` 2,865 and `SavestateBridge.cs` 2,459 lines. Open: the Full load pickups step can remove an untaken pickup (T-0532, P2). Grades unchanged (C).
 - Re-graded 2026-12-20 (weekly cleanup): T-0532 (a Full load keeps layer rocks, v0.24.482) and the registry's GAME rows (T-0955, T-0958) since; `SavestateModule.cs` 2,890 and `SavestateBridge.cs` 2,459 lines. Grades unchanged.

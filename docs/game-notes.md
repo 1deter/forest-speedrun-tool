@@ -4991,7 +4991,7 @@ a Full load** (`NatureKeeper.WorldKey` `18ff7ac5-2026110` at the capture,
 `18ff7ac5-2543666` after), so a later Quick load of the same capture is
 "another world" (threshold 0): it removed two hand-made copies at the
 captured poses (`removed 2 item(s) made since the capture (Stick x1, Rock
-x1)`) and made none again.
+x1)`) and made none again (mended in T-0450: docs/savestates.md).
 
 **Live animals sit at the scene root too (bridge, 2026-10-18, T-0415).**
 `AnimalSpawnController` spawns from `PoolManager.Pools["creatures"]`
