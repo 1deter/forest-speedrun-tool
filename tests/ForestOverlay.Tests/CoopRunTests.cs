@@ -159,6 +159,9 @@ namespace ForestOverlay.Tests
         public void HostWatch_SaysTheHostLeftOnce_UntilTheTitle()
         {
             var w = new HostWatch();
+            Assert.False(w.Played(false));   // loading, the plane
+            Assert.True(w.Played(true));
+            Assert.True(w.Played(false));    // the pause menu
             Assert.Equal(HostWatch.Says.Nothing, w.Look(false, true));
             Assert.Equal(HostWatch.Says.LobbyGone, w.Look(false, false));
             Assert.Equal(HostWatch.Says.Nothing, w.Look(false, false));
@@ -166,6 +169,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(HostWatch.Says.Nothing, w.Look(true, true));
             Assert.Equal(HostWatch.Says.Nothing, w.Look(false, false));   // told already
             w.Reset();
+            Assert.False(w.Played(false));
             Assert.Equal(HostWatch.Says.HostLeft, w.Look(true, true));
         }
     }
