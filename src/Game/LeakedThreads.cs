@@ -158,12 +158,15 @@ namespace ForestOverlay.Game
                 MonoBehaviour fresh = __instance as MonoBehaviour;
                 if (fresh == null) return;
 
-                if (Enabled && !_firstLoadSeen && HasOlder(fresh))
+                if (!_firstLoadSeen && HasOlder(fresh))
                 {
                     _firstLoadSeen = true;
-                    AudioCopies.Add(fresh);
-                    _log.LogInfo("Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.");
-                    return;
+                    if (Enabled)
+                    {
+                        AudioCopies.Add(fresh);
+                        _log.LogInfo("Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.");
+                        return;
+                    }
                 }
 
                 int removed = 0;
