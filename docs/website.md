@@ -945,12 +945,31 @@ section**, apart from the runners' spots.
   attempt has no such line is **amber** (an older plugin or a start by
   hand: unproven, not wrong; amber not accepted turns it red as for any
   amber). A draft made from speedrun.com has the
-  new-game start already (T-2620, `Categories.ApplyOfficial`; not co-op, not
-  VR%, which the tool can't start yet) and the moves its rules settle
+  new-game start already (T-2620, `Categories.ApplyOfficial`; not VR%, which
+  the tool can't start yet) and the moves its rules settle
   (T-2805, `SettleMoves`); a draft somebody saved gets them too, but for the
   settings that person changed (T-2809, `SetUpEdited`). The attempt page's *Start* row shows the difficulty and spawn
   (`Categories.SpawnName` - the marker until T-0596 names them; the one
   place to change).
+- **A co-op category's runs** (T-2807; `multiplayer = yes` with the new-game
+  start, `CoopRun.Is`): every player's tool sends its own attempt, and the
+  report's `team = <word> <players>` line joins them (`Attempts.Teams`). A
+  team's run is on the board once as many different runners as were in the
+  game have an **accepted** attempt under the word: one row, "A + B", timed by
+  the slowest player's attempt (the row's link), a team = the same players in
+  any order. The players are the first ones who started under the word, red
+  ones too, while the first one's run lasted. The site shows the word to
+  nobody: a report and a log are served without it (`WithoutTeamWord`), so a
+  stranger's attempt cannot be put under it. The Steam lobby's data has it
+  while the game is hosted. Until the team is complete each player sees theirs
+  as "to check" in their own list only; a teammate's red or deleted attempt
+  keeps the team off.
+  The RUNS list,
+  the account page's best runs, `/api/official` and an attempt's place use the
+  same rows. Red (`Categories.Judge`): not started as a co-op run, nobody else
+  in the game, more players than the rules' "Limit N players". Red
+  (`Attempts.StartEnd`): no `all-ready` event before the end, or a final time
+  before the last one's (a later time is only slower).
 - **The run's start rule and end** (T-0536): /admin's category form has
   **Clock starts** (On the first input / When the player gets control -> `clock =
   control`; the default writes nothing) and **Run ends when** (a choice in
@@ -1194,8 +1213,9 @@ board page shows all of it.
   link; the speedrun.com time is faster -> a speedrun.com row ranked by it,
   with the tool run attached (`tool`), never mixed in; the tool run is
   faster -> a plain tool row, no link. The row takes speedrun.com's name.
-  Unlinked runners stay apart; a guest is a row by name; a co-op run is a
-  row for each player. Rows from speedrun.com carry the final time only (no
+  Unlinked runners stay apart; a guest is a row by name; a run with several
+  players is a row for each, but a co-op category's board has a row per team
+  (`MergeTeams`). Rows from speedrun.com carry the final time only (no
   replay, verdict or splits). **Opt-in** `speedrun=1`, on the top view of
   a board holding the whole category only (no difficulty picked, or a
   category with one difficulty: speedrun.com's runs carry no difficulty):

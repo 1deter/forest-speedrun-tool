@@ -17,7 +17,6 @@ namespace ForestOverlay.Data
 
         /// What a category that cannot be run says where PLAY would be. Short, upper case.
         public const string NotYet = "NOT IN THE TOOL YET";
-        public const string CoopNotYet = "CO-OP NOT IN THE TOOL YET";
         public const string NeedsUpdate = "UPDATE THE TOOL TO RUN IT";
 
         /// 0 = FULL GAME (the run ends at the end panel), 1 = MISCELLANEOUS (it ends on another event).
@@ -29,13 +28,13 @@ namespace ForestOverlay.Data
         }
 
         /// "" = Play can start it; else why not, short (shown where PLAY would be and on the list).
-        /// A run-spot category starts when it names its spot and the save's hash (T-0638);
-        /// co-op (T-0646) is a later slice of T-0594.
+        /// A run-spot category starts when it names its spot and the save's hash (T-0638),
+        /// a co-op one when it starts as a new game.
         public static string NotRunnable(RunCategory c)
         {
             if (c == null) return NotYet;
             if (c.Refused.Count > 0) return NeedsUpdate;
-            if (c.Multiplayer == "yes") return CoopNotYet;
+            if (c.Multiplayer == "yes" && !c.StartsAsNewGame) return NotYet;   // a co-op run starts in the game's own lobby (T-2806)
             if (!c.StartsAsNewGame && !SpotStart.HasRunSpot(c)) return NotYet;   // T-0638: a run spot with its save's hash starts
             return "";
         }
@@ -84,6 +83,8 @@ namespace ForestOverlay.Data
 
         private static string EndLine(RunCategory c)
         {
+            if (c.Multiplayer == "yes" && c.EndEvent == RunCategory.DefaultEndEvent)
+                return "Ends when your screen shows every player at the end panel (2/2).";
             if (c.EndEvent == RunCategory.DefaultEndEvent)
                 return "Ends when the E prompt disappears at the end panel, as the cutscene starts.";
             return "Ends on the game event " + c.EndEvent + ".";

@@ -2017,6 +2017,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (author, 2026-12-13, T-0646 question 4): no second account is arranged
   before the build; the two-player behaviour (the label drawn, a
   client's count, Esc) is first seen when testers try it.
+- **Co-op official runs are built before 1.0, co-op replays stay after it**
+  (author, 2026-12-30, project chat: "sure, that's fine. coop is still an
+  important part of running the game"). T-2806 (tool), T-2807 (site). My
+  readings while building, the author can change them: the tool stops on
+  the game's own HOST GAME screen; the opening is not skipped or sped up;
+  the pinned plane spawn and the axe at control (T-1061, agreed for single
+  player) apply to the whole team; only the host restarts.
 - **Co-op replays wait until after 1.0** (author, 2026-12-23, project
   chat: "let's save it for after 1.0 then"): what a teammate without the
   tool could show, what to record and the two-game test are in

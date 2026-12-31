@@ -158,6 +158,7 @@ namespace ForestOverlay.Game
 
         // Game members (IL, bridge 2026-12-09).
         private Type _titleType, _menuMainType, _difficultyType, _gameTypes, _cutsceneType;
+        private MethodInfo _onCoOp, _onMpHost;   // co-op's two buttons
         private MethodInfo _onSinglePlayer, _onNewGame, _onExitMenu, _setGameType, _setSlot;
         private PropertyInfo _slotProp;
         private FieldInfo _overrideSite, _setSite, _fpCharacter, _inventory, _atmInstance, _timeOfDay;
@@ -235,15 +236,8 @@ namespace ForestOverlay.Game
             Mute(true);
             if (_fromGame)
             {
-                UnityEngine.Object menu = FindMenuMain();
-                if (menu == null) { Disarm(); return "the pause menu's exit was not found"; }
-                try { _onExitMenu.Invoke(menu, null); }
-                catch (Exception ex)
-                {
-                    Disarm();
-                    _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));   // T-0543
-                    return "the game could not start this run, try again or tell the author";
-                }
+                string exit = ExitToTitle();
+                if (exit != null) { Disarm(); return exit; }
                 Enter(Phase.ToTitle);
             }
             else
@@ -325,6 +319,125 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        // ------------------------------------------------------------------
+        // What a co-op start shares with this one (Game/CoopRunStart): the
+        // title's buttons, the site pick, the control moment and the axe.
+        // ArmPick arms the pick alone: no cover, no skip, no held input.
+
+        /// Null when ready. `p` null (a teammate): members only, no site pinned.
+        internal string ArmPick(RunPreset p)
+        {
+            if (Busy) return "a run start is already loading";
+            string error = Bind();
+            if (error == null && (_onCoOp == null || _onMpHost == null)) error = "TitleScreen.OnCoOp / OnMpHost not found";
+            if (error == null && p != null) error = Install();
+            if (error == null) HideAxeLine();
+            if (error != null) { _log.LogWarning("Run start error: " + error); return NotSetUp; }
+            if (p == null) return null;
+            if (PlaneSites.Find(p.NewGameSpawn) == null) return "unknown plane spawn " + p.NewGameSpawn;
+            _preset = p;
+            _pickNote = "(the site pick was not seen)";
+            _pickError = null;
+            _armed = this;
+            return null;
+        }
+
+        internal void DisarmPick() { if (!Busy) _armed = null; }
+        internal string PickNote { get { return _pickNote; } }
+        internal string PickError { get { return _pickError; } }
+        internal bool InPlane { get { return Planecrash(); } }
+        internal bool HasControl { get { return AtControl(); } }
+        internal bool TitleReady { get { return PlayerRef.AtTitleScreen && TitleLoad.FindTitle(_titleType) != null; } }
+        internal string SlotNone() { return SlotToNone(); }
+        internal string Axe() { return GiveAxe(); }
+
+        // In a hosted or joined game OnExitMenu runs its shutdown as a coroutine on the menu's own panel. Unity
+        // refuses that while the menu is closed, after half of the exit is done, and a menu closed before Bolt
+        // has stopped ends it there (T-2806, the first seen in game). So the menu is opened first, as for a
+        // player's click, and pressed again if it closes before the title is there (OnEnable resets
+        // MenuMain.selected, IL). ExitSettle: a menu or window just closed is over for PauseMenuEntry
+        // first, which would close the new one with it.
+        private const float ExitSettle = 0.3f;
+        private const int ExitFrames = 10;   // the same in frames: a long one can be the whole of it
+        private Component _exitMenu;
+        private float _exitAt = -1f;   // when to press; -1: pressed at once, nothing to watch
+        private int _exitPresses, _exitFrame;
+
+        /// The pause menu's own exit. Null when it was pressed, or will be by TickExit (a co-op game).
+        internal string ExitToTitle()
+        {
+            _exitMenu = FindMenuMain() as Component;
+            _exitAt = -1f;
+            _exitPresses = 0;
+            if (_exitMenu == null) return "the pause menu's exit was not found";
+            if (!MenuClose.Multiplayer()) return PressExit();
+            _exitAt = Time.realtimeSinceStartup + ExitSettle;
+            _exitFrame = Time.frameCount + ExitFrames;
+            return null;
+        }
+
+        /// Each frame until the title is there. Null while all is well.
+        internal string TickExit(float now)
+        {
+            if (_exitAt < 0f || now < _exitAt || Time.frameCount < _exitFrame || _exitMenu == null) return null;   // null too once its scene is gone
+            if (_exitPresses > 0 && _exitMenu.gameObject.activeInHierarchy) return null;
+            _exitAt = now + ExitSettle;
+            _exitPresses++;
+            if (_exitPresses > 1) _log.LogInfo("Run start: the pause menu closed before the title came - its exit is pressed again.");
+            return OpenForExit(_exitMenu) ? PressExit() : "the pause menu did not open, try again";
+        }
+
+        private string PressExit()
+        {
+            try { _onExitMenu.Invoke(_exitMenu, null); return null; }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));   // T-0543
+                return "the game could not start this run, try again or tell the author";
+            }
+        }
+
+        // The game's own way to open it; the panel is still off when the menu reopens on its Options
+        // page or something above it is hidden (the end's cutscene), so what is off up to the root goes on.
+        private bool OpenForExit(Component menu)
+        {
+            if (!menu.gameObject.activeInHierarchy && !MenuClose.PauseMenuOpen()) MenuClose.TogglePause();
+            string forced = "";
+            for (Transform t = menu.transform; t != null && !menu.gameObject.activeInHierarchy; t = t.parent)
+            {
+                if (t.gameObject.activeSelf) continue;
+                t.gameObject.SetActive(true);
+                forced += (forced.Length > 0 ? ", " : "") + t.name;
+            }
+            bool open = menu.gameObject.activeInHierarchy;
+            _log.LogInfo("Run start: the pause menu " + (open ? "opened" : "did NOT open") + " for the exit from a co-op game" +
+                         (forced.Length > 0 ? " (switched on: " + forced + ")" : "") + ".");
+            return open;
+        }
+
+        /// The title's MULTIPLAYER, HOST, New Game at `difficulty`: the game's HOST GAME screen comes.
+        internal string HostAtTitle(string difficulty)
+        {
+            UnityEngine.Object title = TitleLoad.FindTitle(_titleType);
+            if (title == null) return "the title screen was not found";
+            try
+            {
+                bool creative;
+                string load = RunPreset.LoadDifficulty(difficulty, out creative);
+                TitleLoad.NotePress();
+                _onCoOp.Invoke(title, null);
+                _onMpHost.Invoke(title, null);
+                _setGameType.Invoke(null, new[] { Enum.Parse(_gameTypes, creative ? "Creative" : "Standard") });
+                _onNewGame.Invoke(title, new[] { Enum.Parse(_difficultyType, load) });
+                return null;
+            }
+            catch (Exception ex)
+            {
+                _log.LogWarning("Run start error: the title screen refused " + (ex.InnerException ?? ex));
+                return "the game could not start this run, try again or tell the author";
+            }
+        }
+
         /// Once a frame (RunStartLoad.Tick).
         public void Tick()
         {
@@ -350,7 +463,9 @@ namespace ForestOverlay.Game
             switch (_phase)
             {
                 case Phase.ToTitle:
-                    if (PlayerRef.AtTitleScreen && TitleLoad.FindTitle(_titleType) != null) Enter(Phase.Title);
+                    if (TitleReady) { Enter(Phase.Title); return; }
+                    string exit = TickExit(now);
+                    if (exit != null) Finish(exit);
                     return;
                 case Phase.Title:
                     if (now - _phaseSince < TitleSettle) return;
@@ -524,7 +639,7 @@ namespace ForestOverlay.Game
 
         // Runner lines (T-0543): what happened and what to do, never a member name or an exception.
         private const string NotSetUp = "run starts did not set up in this game - restart the game; if it stays, tell the author";
-        private const string PickFailed = "the start spot could not be set, so the game picked its own - restart the spot; if it keeps happening, tell the author";
+        internal const string PickFailed = "the start spot could not be set, so the game picked its own - restart the spot; if it keeps happening, tell the author";
 
         private string Install()
         {
@@ -551,17 +666,7 @@ namespace ForestOverlay.Game
                     post.priority = Priority.Last;
                     h.Patch(axis, postfix: post);
                 }
-                // The game's "<item> collected" line for the axe given at control (T-1061): see GiveAxe.
-                // Its own try: a line on screen never stops a start.
-                try
-                {
-                    Type hud = GameBridge.FindGameType("HudGui");
-                    MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
-                    HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
-                    for (int i = 0; i < hudAll.Length; i++)
-                        if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { h.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
-                }
-                catch (Exception ex) { _log.LogWarning("New game start: the game's collected line could not be patched: " + ex.Message); }
+                HideAxeLine();
                 _harmony = h;
                 _log.LogInfo("New game start: the plane pick and the skip input patched" +
                              (look ? ", mouse look held under the cover" : "; mouse look under the cover NOT held (Input.GetAxis not found)") +
@@ -575,11 +680,34 @@ namespace ForestOverlay.Game
             }
         }
 
+        // The game's "<item> collected" line for the axe given at control (T-1061): see GiveAxe. Apart
+        // from the rest: a co-op teammate gets the axe with no site pinned and no skip. A line on
+        // screen never stops a start.
+        private Harmony _axeHarmony;
+
+        private void HideAxeLine()
+        {
+            if (_axeHarmony != null) return;
+            try
+            {
+                _axeHarmony = new Harmony(_harmonyId + ".newgame-axe");
+                Type hud = GameBridge.FindGameType("HudGui");
+                MethodInfo[] hudAll = hud != null ? hud.GetMethods(Inst) : new MethodInfo[0];
+                HarmonyMethod got = new HarmonyMethod(typeof(NewGameStart).GetMethod("GotItemPrefix", Stat));
+                for (int i = 0; i < hudAll.Length; i++)
+                    if (hudAll[i].Name == "ToggleGotItemHud" && hudAll[i].DeclaringType == hud) { _axeHarmony.Patch(hudAll[i], prefix: got); _gotItemPatched = true; }
+            }
+            catch (Exception ex) { _log.LogWarning("New game start: the game's collected line could not be patched: " + ex.Message); }
+        }
+
         public void Uninstall()
         {
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             _harmony = null;
+            try { if (_axeHarmony != null) _axeHarmony.UnpatchSelf(); }
+            catch (Exception) { }
+            _axeHarmony = null;
             _gotItemPatched = false;
         }
 
@@ -932,6 +1060,8 @@ namespace ForestOverlay.Game
                 if (_titleType != null)
                 {
                     _onSinglePlayer = _titleType.GetMethod("OnSinglePlayer", Inst, null, Type.EmptyTypes, null);
+                    _onCoOp = _titleType.GetMethod("OnCoOp", Inst, null, Type.EmptyTypes, null);
+                    _onMpHost = _titleType.GetMethod("OnMpHost", Inst, null, Type.EmptyTypes, null);
                     // OnNewGame(DifficultyModes): the enum lives in TheForest.Commons.
                     foreach (MethodInfo m in _titleType.GetMethods(Inst))
                     {

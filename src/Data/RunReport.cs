@@ -86,6 +86,12 @@ namespace ForestOverlay.Data
 
         public bool IsNewGame { get { return NewGameSpawn.Length > 0; } }
 
+        /// A co-op run (T-2806): the team's word (Data/CoopRun, the same in
+        /// every player's report) and how many players were in the game, the
+        /// most seen during the attempt. `team = <word> <players>`.
+        public string Team = "";
+        public int TeamPlayers;
+
         /// The hash a new-game start at the reported difficulty and spawn
         /// has under the current mechanism; null when the spawn is not one
         /// of PlaneSites.All or the difficulty not one of its Difficulties.
@@ -93,7 +99,8 @@ namespace ForestOverlay.Data
         {
             if (PlaneSites.Find(NewGameSpawn) == null) return null;
             if (System.Array.IndexOf(PlaneSites.Difficulties, NewGameDifficulty) < 0 && NewGameDifficulty != RunPreset.CreativeName) return null;
-            return Segment.StateHash(RunPreset.NewGameIdentity(NewGameDifficulty, NewGameSpawn));
+            return Segment.StateHash(Team.Length > 0 ? RunPreset.CoopIdentity(NewGameDifficulty, NewGameSpawn)
+                                                     : RunPreset.NewGameIdentity(NewGameDifficulty, NewGameSpawn));
         }
 
         /// The new-game start is one its difficulty and spawn make, under
@@ -110,6 +117,7 @@ namespace ForestOverlay.Data
         public int NewGameMechanismUsed()
         {
             if (!IsNewGame || ExpectedNewGameHash() == null) return 0;
+            if (Team.Length > 0) return ExpectedNewGameHash() == NewGameHash ? RunPreset.CoopMechanism : 0;
             for (int i = 0; i < RunPreset.AcceptedMechanisms.Length; i++)
             {
                 int m = RunPreset.AcceptedMechanisms[i];
@@ -271,6 +279,7 @@ namespace ForestOverlay.Data
                 sb.Append("multiplayer = ").Append(Multiplayer ? "yes" : "no").Append('\n');
             }
             if (IsNewGame) sb.Append("newgame = ").Append(NewGameDifficulty).Append(' ').Append(NewGameSpawn).Append(' ').Append(NewGameHash).Append('\n');
+            if (Team.Length > 0) sb.Append("team = ").Append(Team).Append(' ').Append(TeamPlayers).Append('\n');
             sb.Append("game = ").Append(GameHash).Append('\n');
             if (GameFileHash.Length > 0 && GameFileHash != GameHash) sb.Append("gamefile = ").Append(GameFileHash).Append('\n');
             if (GameFrom.Length > 0) sb.Append("gamefrom = ").Append(GameFrom).Append('\n');
@@ -327,6 +336,13 @@ namespace ForestOverlay.Data
                     {
                         string[] p = value.Split(' ');
                         if (p.Length == 3) { r.NewGameDifficulty = p[0]; r.NewGameSpawn = p[1]; r.NewGameHash = p[2]; }
+                        break;
+                    }
+                    case "team":
+                    {
+                        string[] p = value.Split(' ');
+                        int n;
+                        if (p.Length == 2 && CoopInvite.ValidTeam(p[0]) && int.TryParse(p[1], out n) && n > 0) { r.Team = p[0]; r.TeamPlayers = n; }
                         break;
                     }
                     case "creative": r.Creative = value == "yes"; break;
