@@ -55,3 +55,5 @@ On the PC (T-2205, about 8 min, copy 2, Dev build, a fresh start, nothing else w
    Note N and X. X over 12 = say so, one part is still a hitch. No line at all = the figure was not set up: look at 3 first.
 3. RESTART the spot and run again: the ghost is there from the first metres on (it hides within 4.5 m) with the run's weapon in
    its hand, not empty-handed. One picture.
+4. Only if the spot has a checkpoint with a saved state: a run finished as the new best, then the restart from the checkpoint
+   within a second. The ghost's hand is not empty there either.
