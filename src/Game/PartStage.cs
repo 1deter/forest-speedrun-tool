@@ -141,6 +141,7 @@ namespace ForestOverlay.Game
             public bool Sudden;           // its stand-in goes up only as it breaks: a lamp dark until then stays dark
             public readonly List<Renderer> Off = new List<Renderer>();
             public readonly List<Light> Dark = new List<Light>();
+            public readonly SheenHide Pictures = new SheenHide();
             public GameObject Copy, Bared;   // Bared: the copy, its meshes off
             public readonly List<Renderer> BareOff = new List<Renderer>();
             public PartTrack Reel;        // what a cutscene's prop plays
@@ -169,6 +170,9 @@ namespace ForestOverlay.Game
         private Vector3[][] _logs = new Vector3[0][];
         private readonly ReplayBuildings _models;
         private readonly HungStage _hung;
+        private readonly ShovedThings _shoved = new ShovedThings();
+        private readonly Predicate<Component> _another;   // of the actor in _asks
+        private Actor _asks;
         private readonly SceneStage _scene;
         private string _said = "";
 
@@ -182,6 +186,7 @@ namespace ForestOverlay.Game
             _log = log;
             _models = models;
             _hung = new HungStage(log);
+            _another = OfAnother;
             models.StandIn = StandsFor;
         }
 
@@ -332,6 +337,8 @@ namespace ForestOverlay.Game
                 catch (Exception e) { Say("putting '" + _actors[i].Track.Key + "' back failed, " + e.Message); }
                 if (_actors[i].Copy != null) UnityEngine.Object.Destroy(_actors[i].Copy);
             }
+            // After its parts: they are put back within it.
+            _shoved.Clear();
             for (int i = 0; i < _standIns.Count; i++)
             {
                 Draw(_standIns[i].Off, _standIns[i].Dark);
@@ -395,7 +402,8 @@ namespace ForestOverlay.Game
             float at = Reach * Reach;
             int names = 0;
             // A building that never moved is where it stood, or not here: one of its kind elsewhere is not it.
-            bool moves = !a.Kind.Built || a.Kind.Ridden || a.Thing < 0 || _scene.Sails(a.Thing);
+            // Nor is one from the game's pool: its number there is given to another.
+            bool moves = !a.Kind.Shoved && (!a.Kind.Built || a.Kind.Ridden || a.Thing < 0 || _scene.Sails(a.Thing));
             for (int i = 0; i < all.Count; i++)
             {
                 Component c = all[i];
@@ -1189,6 +1197,16 @@ namespace ForestOverlay.Game
                     if (c == null || PropSet.KindOf(c.name) != PropSet.KindOf(Last(a.Track.Path))) continue;
                     if (a.Kind.Each ? At(a, c) : (c.transform.position - a.Track.P).sqrMagnitude < Reach * Reach && (!a.Kind.Built || SameBuilding(a, c))) a.Owner = c;
                 }
+                if (a.Owner == null && a.Kind.Shoved)
+                {
+                    _asks = a;
+                    a.Owner = _shoved.Find(a.Kind.Type, a.Track.Path, a.Track.P, _another);
+                    if (a.Owner != null)
+                    {
+                        _log.LogInfo("Replay parts: '" + a.Owner.transform.parent.name + "' stands " + (a.Owner.transform.position - a.Track.P).magnitude.ToString("0.0", CultureInfo.InvariantCulture) + " m from where the run opened it, shown there.");
+                        _shoved.Take(a.Owner, a.Track.P, new Quaternion(a.Track.R.X, a.Track.R.Y, a.Track.R.Z, a.Track.R.W));
+                    }
+                }
                 if (a.Owner == null) { Resolve(a); return true; }
                 // Everything of that owner at once.
                 for (int i = 0; i < _actors.Count; i++)
@@ -1205,11 +1223,42 @@ namespace ForestOverlay.Game
             return false;
         }
 
+        // Another of the run's suitcases is that one.
+        private bool OfAnother(Component c)
+        {
+            Actor a = _asks;
+            for (int i = 0; i < _actors.Count; i++)
+            {
+                Actor b = _actors[i];
+                if (b.Kind.Type != a.Kind.Type || (b.Track.P - a.Track.P).sqrMagnitude <= 0.0025f) continue;
+                if (ReferenceEquals(b.Owner, c) || (c.transform.position - b.Track.P).sqrMagnitude < Reach * Reach) return true;
+            }
+            return false;
+        }
+
+        // The game took it for something else: its parts are looked for again.
+        private void Unbind(Component owner)
+        {
+            for (int i = _actors.Count - 1; i >= 0; i--)
+            {
+                Actor a = _actors[i];
+                if (!ReferenceEquals(a.Owner, owner)) continue;
+                if (a.Track.Sort != PartTrack.Piece)
+                {
+                    if (a.On) Release(a);
+                    a.Target = null;
+                }
+                a.Owner = null;
+                a.Rests = false;
+            }
+        }
+
         // --- every frame -------------------------------------------------------------------
 
         public void Show(float t, Vector3 eye)
         {
             if (_actors.Count == 0 && _puts.Count == 0 && _hung.Count == 0) return;
+            for (Component gone = _shoved.Lost(); gone != null; gone = _shoved.Lost()) Unbind(gone);
             if (_actors.Count > 0) LookFor(t, eye);
             for (int i = 0; i < _standIns.Count; i++)
             {
@@ -1300,6 +1349,7 @@ namespace ForestOverlay.Game
             a.Skin = a.CopySkin = null;
             a.Off.Clear();
             a.Dark.Clear();
+            a.Pictures.Show();
             a.Shown = float.NaN;
             a.Flames.Off();
         }
@@ -1701,6 +1751,7 @@ namespace ForestOverlay.Game
             a.Hidden = true;
             a.Glows = glows;
             Hide(a.Target, a.Off, a.Dark, glows);
+            a.Pictures.Hide(a.Target);
         }
 
         // The burning logs of a fire that was broken: they fly by themselves.
@@ -1731,6 +1782,7 @@ namespace ForestOverlay.Game
         {
             a.Hidden = false;
             Draw(a.Off, a.Dark);
+            a.Pictures.Show();
         }
 
         private static void Draw(List<Renderer> off, List<Light> dark)
@@ -1748,7 +1800,10 @@ namespace ForestOverlay.Game
             {
                 if (_checkAt >= _actors.Count) _checkAt = 0;
                 Actor a = _actors[_checkAt++];
+                // The pool has taken it back, or put it up elsewhere since.
+                if (a.Kind.Shoved && a.Owner != null && a.Track.Sort != PartTrack.Piece && !ShovedThings.Stands(a.Owner, a.Track.P)) { Unbind(a.Owner); continue; }
                 if (!a.Hidden) continue;
+                a.Pictures.Again();
                 for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null && a.Off[i].enabled) a.Off[i].enabled = false;
                 for (int i = 0; i < a.Dark.Count; i++) if (a.Dark[i] != null && a.Dark[i].enabled) a.Dark[i].enabled = false;
             }

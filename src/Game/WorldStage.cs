@@ -22,7 +22,7 @@ namespace ForestOverlay.Game
     //
     // THE PICTURE AT IT (a flower's leaf, a berry's mouth; SheenBillboard) is switched on by the
     // game in every frame, by the distance (IL), so its renderer off does not last: it loses its
-    // mesh, as Game/SceneStage does it at buildings (T-2261).
+    // mesh (Game/SheenHide), as at buildings in Game/SceneStage (T-2261).
     //
     // THE GAME'S OWN SWITCHING: a tree or bush is a scene object whose view
     // (LOD_Base.CurrentLodTransform) changes with the distance. The hidden
@@ -58,8 +58,7 @@ namespace ForestOverlay.Game
             public Vector3 At;                    // where a lone pickup was found
             public Transform View;                // what of it is hidden now
             public readonly List<Renderer> Off = new List<Renderer>();
-            public readonly List<MeshFilter> Pictures = new List<MeshFilter>();   // at it, on or off now
-            public readonly List<Mesh> Were = new List<Mesh>();                   // the mesh taken off each; null = it had none yet
+            public readonly SheenHide Pictures = new SheenHide();
             public bool Hide;
             public TreeModel Model;
             public bool ModelTried;
@@ -109,7 +108,7 @@ namespace ForestOverlay.Game
         private bool _saidModel;
 
         private static bool _bound;
-        private static Type _pickUp, _clothing, _lodBase, _treeIdType, _treeHealth, _chunk, _stump, _bushDamage, _cutBush, _board;
+        private static Type _pickUp, _clothing, _lodBase, _treeIdType, _treeHealth, _chunk, _stump, _bushDamage, _cutBush;
         private static FieldInfo _itemId, _view, _high, _treeId, _trunk, _upper, _keepSize;
         private static readonly FieldInfo[] FakeFields = new FieldInfo[4];
 
@@ -128,7 +127,6 @@ namespace ForestOverlay.Game
             _stump = GameBridge.FindGameType("ExplodeTreeStump");
             _bushDamage = GameBridge.FindGameType("BushDamage");
             _cutBush = GameBridge.FindGameType("CutBush2");
-            _board = GameBridge.FindGameType("SheenBillboard");
             if (_pickUp != null) _itemId = _pickUp.GetField("_itemId", Any);
             if (_lodBase != null)
             {
@@ -570,7 +568,7 @@ namespace ForestOverlay.Game
         private void Hide(Actor a)
         {
             Transform v = ViewOf(a);
-            if (v == a.View) { NoPictures(a); return; }
+            if (v == a.View) { a.Pictures.Again(); return; }
             Reveal(a);
             if (v == null) return;
             // The pool may have handed on the view of another hidden thing not looked at
@@ -587,37 +585,14 @@ namespace ForestOverlay.Game
                 a.Off.Add(_read[i]);
             }
             _read.Clear();
-            if (_board == null) return;
-            Component[] boards = v.GetComponentsInChildren(_board, true);
-            for (int i = 0; i < boards.Length; i++)
-            {
-                MeshFilter f = boards[i].GetComponent<MeshFilter>();
-                if (f == null) continue;
-                a.Pictures.Add(f);
-                a.Were.Add(null);
-            }
-            NoPictures(a);
-        }
-
-        // Again at each look: one that was never on gets its mesh as it first comes on.
-        private static void NoPictures(Actor a)
-        {
-            for (int i = 0; i < a.Pictures.Count; i++)
-            {
-                Mesh m = a.Pictures[i] != null ? a.Pictures[i].sharedMesh : null;
-                if (m == null) continue;
-                a.Were[i] = m;
-                a.Pictures[i].sharedMesh = null;
-            }
+            a.Pictures.Hide(v.gameObject);
         }
 
         private static void Reveal(Actor a)
         {
             for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null) Light(a.Off[i]);
             a.Off.Clear();
-            for (int i = 0; i < a.Pictures.Count; i++) if (a.Pictures[i] != null && a.Were[i] != null && a.Pictures[i].sharedMesh == null) a.Pictures[i].sharedMesh = a.Were[i];
-            a.Pictures.Clear();
-            a.Were.Clear();
+            a.Pictures.Show();
             a.View = null;
         }
 
