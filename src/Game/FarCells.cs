@@ -24,6 +24,14 @@ namespace ForestOverlay.Game
     //   it. The one place it reads is the camera's then, by a transpiler:
     //   LocalPlayer.Transform itself is never touched.
     //
+    // And one switch of near and far looks does so by a setting of its own
+    // (T-2846): LOD_GroupToggle with _mpCheckAllPlayers on, the waterfalls and
+    // their rocks, measures from the nearest player instead of PlayerLoc
+    // (IL and live, tasks/notes/pc-2026-12-31-tester-2-ak/run.md). While a
+    // replay lends its place the setting reads as off. It is never written:
+    // there is nothing to give back, and one that a cave brings meanwhile
+    // goes by the camera too. Read on the scheduler's thread as well.
+    //
     // THE END: the grid is asked at once, in the same frame. What the
     // replay woke far off is asked again bit by bit (Data/CellTrail).
     //
@@ -36,6 +44,7 @@ namespace ForestOverlay.Game
     public sealed class FarCells
     {
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+        private const string ForAll = "_mpCheckAllPlayers";
         private const float Step = 2f;     // metres the camera goes before its place is handed over anew
 
         private sealed class Place
@@ -45,10 +54,11 @@ namespace ForestOverlay.Game
         }
 
         private static volatile Place _asked;   // null: the body's
+        private static volatile bool _byLoc;    // looks go by PlayerLoc alone, which has the camera's place
         private static bool _drawn;             // the grid goes by _eye
         private static Vector3 _eye;
         private static Component _grid;
-        private static int _reads;
+        private static int _reads, _asks;
         private static ManualLogSource _log;
 
         private readonly CellTrail _trail = new CellTrail();
@@ -65,7 +75,7 @@ namespace ForestOverlay.Game
         public void Install(string harmonyId)
         {
             _harmony = new Harmony(harmonyId + ".farcells");
-            string missing = Each(Grid, "CullingGrid");
+            string missing = Each(Grid, "CullingGrid") + Each(Looks, "LOD_GroupToggle");
             // The game destroys pickups the watcher owns as their cell is asked: without that held back, no cell is lent.
             string pickups = Each(delegate(Type t) { return Skipped(t, "PickUp", "OwnershipCheck"); }, "PickUp");
             missing += pickups;
@@ -114,6 +124,17 @@ namespace ForestOverlay.Game
             return "";
         }
 
+        private string Looks(Type t)
+        {
+            MethodInfo m = t != null ? t.GetMethod("ThreadedRefresh", Any, null, Type.EmptyTypes, null) : null;
+            if (m == null) return " LOD_GroupToggle.ThreadedRefresh";
+            _asks = 0;
+            _harmony.Patch(m, null, null, Own("ByLoc"));
+            if (_asks > 0) return "";
+            _harmony.Unpatch(m, HarmonyPatchType.All, _harmony.Id);
+            return " LOD_GroupToggle." + ForAll;
+        }
+
         // Left out while a place is lent.
         private string Skipped(Type t, string type, string method)
         {
@@ -145,7 +166,7 @@ namespace ForestOverlay.Game
         {
             _asked = null;
             _again = null;
-            _drawn = _lent = false;
+            _drawn = _lent = _byLoc = false;
             _trail.Clear();
         }
 
@@ -154,7 +175,7 @@ namespace ForestOverlay.Game
         /// Every frame of a replay, with FarViews.Lend.
         public void Lend(Vector3 camera)
         {
-            _lent = true;
+            _lent = _byLoc = true;
             if (_cells)
             {
                 Place was = _asked;
@@ -169,7 +190,7 @@ namespace ForestOverlay.Game
         public void Return()
         {
             if (!_lent) return;
-            _lent = false;
+            _lent = _byLoc = false;
             _asked = null;
             bool drew = _drawn;
             _drawn = false;
@@ -226,6 +247,15 @@ namespace ForestOverlay.Game
         }
 
         private static Vector3 EyeOf(Transform player) { return _drawn ? _eye : player.position; }
+
+        private static bool AsksAll(bool own) { return own && !_byLoc; }
+
+        private static IEnumerable<CodeInstruction> ByLoc(IEnumerable<CodeInstruction> instructions)
+        {
+            List<CodeInstruction> list = new List<CodeInstruction>(instructions);
+            _asks = SwitchReads.Through(list, ForAll, typeof(FarCells).GetMethod("AsksAll", BindingFlags.Static | BindingFlags.NonPublic));
+            return list;
+        }
 
         private static IEnumerable<CodeInstruction> FromEye(IEnumerable<CodeInstruction> instructions)
         {
