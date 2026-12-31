@@ -753,7 +753,14 @@ class Buildings(unittest.TestCase):
 
     def test_a_building_gone_for_a_moment(self):
         """T-1891: counted through its repair or a trap's reset, in the run and in the replay at the same times."""
-        self.assertEqual([self.b.dip(m) for m in ([5, 5, 5], [5, 3, 5], [3, 3, 5, 5], [5, 7, 5], [5, None, 5], [])], [0, 2, 0, 0, None, None])
+        short = self.b.short
+        self.assertEqual(short([5] * 5, [5] * 5), 0)
+        self.assertEqual(short([5] * 5, [5, 5, 0, 0, 0]), 5, "gone to the end")
+        self.assertEqual(short([5, 5, 0, 5, 5, 5, 5], [5, 5, 0, 0, 0, 0, 5]), 5, "gone longer than in the run")
+        self.assertEqual(short([5, 5, 0, 5, 5], [5, 0, 5, 5, 5]), 0, "a count beside it")
+        self.assertEqual(short([5] * 4, [8, 8, 3, 8]), 5, "three of the replay's own")
+        self.assertEqual(short([5] * 3, [0] * 3), 5)
+        self.assertEqual([short(*m) for m in (([0] * 3, [0] * 3), ([5, None, 5], [5] * 3), ([], []))], [None] * 3)
         whole = thing(0) + thing(1) + thing(9, "Ground")
         def told(run, replay, clock="2.0"):
             shown, self.lines = iter(run + replay), []

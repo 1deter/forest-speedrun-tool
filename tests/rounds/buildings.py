@@ -234,13 +234,18 @@ def through(r, out, name, at, radius, lines, times, gap=0.03):
     return b[6:6 + len(lines)]
 
 
-def dip(many):
-    """How many meshes were gone for a moment: fewer than both before and after; None when one was not counted."""
-    return max(0, min(many[0], many[-1]) - min(many)) if many and None not in many else None
+def short(run, now):
+    """The most meshes the replay lacks at one of the counted times: under the least of the run's counts at that time and the
+    two beside it. What only the replay has from the first on (its own things) is taken off. None when one was not counted or
+    nothing stood there in the run."""
+    if not run or len(run) != len(now) or None in run or None in now or max(run) == 0:
+        return None
+    own = max(0, now[0] - run[0])
+    return max(max(0, min(run[max(0, i - 1):i + 2]) - (n - own)) for i, n in enumerate(now))
 
 
 def never_missing(r, out, name, what):
-    """The replay at each time counted in through(): nothing gone for a moment that was not gone in the run."""
+    """The replay at each time counted in through(): nothing gone that the run had then."""
     s = side(r)
     s.view(r, "FirstPerson")
     kept = out.get("through", {}).get(name) or {"t": [], "many": []}
@@ -252,8 +257,7 @@ def never_missing(r, out, name, what):
             r.g.run(*s.stand(r, t)[:-1], "wait 0.15", probe("Drawn", *kept["at"], to))
         now.append(parts(to))
     print("%s, meshes counted: run %s, replay %s" % (name, kept["many"], now))
-    pair = [dip(kept["many"]), dip(now)]
-    r.read("%s, %d times from just before it: meshes gone for a moment, run and replay" % (what, len(now)), "no more in the replay", pair if None not in pair else None, lambda v: v[1] <= v[0])
+    r.read("%s, %d times from just before it: the most meshes the replay lacked at one of them" % (what, len(now)), "0", short(kept["many"], now), lambda v: v == 0)
 
 
 def did(r, one, two, what):

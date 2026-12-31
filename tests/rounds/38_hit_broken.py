@@ -151,7 +151,7 @@ def mend(at, name, round_it=9):
         b.seen(name + "-hurt", *at, 9)(r, out)
         found = [(b.of(r, kind, *at, 9), kind, how) for kind, *how in REPAIRS]
         lines = ["call %s %s.%s" % (f[0][0], kind, " ".join(how)) for f, kind, how in found if f]
-        if lines and any(not a.error for a in b.through(r, out, name + "-repair", at, round_it, lines, 12)):
+        if lines and any(not a.error for a in b.through(r, out, name + "-repair", at, round_it, lines, 24, 0.08)):
             did.append("repaired")
         g.run("wait 1.5")
         b.seen(name + "-repaired", *at, 9)(r, out)
