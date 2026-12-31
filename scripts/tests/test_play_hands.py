@@ -140,6 +140,21 @@ class Hands(unittest.TestCase):
         self.assertIn("refused: no", second)
         self.assertEqual([l["step"] for l in r.lines], ["10-4e", "10-4e", "h2"])
 
+    def test_at_the_title_the_list_is_looked_at_first(self):
+        for title, asks in ((True, 1), (False, 0)):
+            r = P.Round(self.game, None, Path(self.tmp.name), lambda *a: None, 1)
+            played = []
+            self.box.empty()
+            self.box.write("end", "")
+            r._line = lambda *a, **k: played.append(a)
+            with mock.patch.object(e2e, "look_first") as look, contextlib.redirect_stdout(io.StringIO()):
+                H.hands(P, self.box, title)(r)
+            self.assertEqual((look.call_count, len(played)), (asks, 1))
+            with mock.patch.object(e2e, "look_first", side_effect=e2e.Abort("no")), contextlib.redirect_stdout(io.StringIO()):
+                if title:       # an account's saves: no piece is played
+                    with self.assertRaises(e2e.Abort):
+                        H.hands(P, self.box, title)(r)
+
     def test_a_piece_that_restarts_the_game(self):
         fn, loads, _ = self.guarded(None, lambda: [1])
         L.LOOK_FOR = 20

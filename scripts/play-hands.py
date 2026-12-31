@@ -43,7 +43,8 @@ def play_round():
     return mod
 
 
-def hands(P, box):
+def hands(P, box, title=False):
+    """`title`: the hands begin at the title screen, where no load has asked for the look at the slot list yet."""
     def play(r):
         """The step: each piece until `end`, or until nobody has given one for a while."""
         def step(name, sid):
@@ -72,6 +73,8 @@ def hands(P, box):
             said.append(" ".join(map(str, a)))
         have = {"r": r, "g": r.g, "e2e": e2e, "time": time, "P": P, "step": step, "b": b, "pic": pic, "show": show}
         n = 1
+        if title:
+            e2e.look_first(r.g)     # a save may be clicked there by hand
         r.say("    the hands are ready")
         while True:
             piece = box.wait("%d.py" % n, "end", seconds=IDLE)
@@ -130,7 +133,7 @@ def main(argv):
     mod.NAME, mod.LEFT = "by hand", {}
     if not alone:
         mod.SITE = {}       # config and the overlay's folder come back whole, as with round 1's own site
-    mod.STEPS = [("h", "by hand", [], hands(P, box), "--alone" in argv)]
+    mod.STEPS = [("h", "by hand", [], hands(P, box, alone), "--alone" in argv)]
     P.find_round = lambda n: mod
     play_all = P.play_all
 

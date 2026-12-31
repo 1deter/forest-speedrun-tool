@@ -6,10 +6,10 @@ What each task is about stands in its own note; here is only what is still owed.
 
 ## The same for every sitting
 
-1. Uploads off or the round's own local site, slot backed up by `scripts/keep-saves.py`, tokens empty, the build named by its commit.
-2. `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 --alone` in the background. Look at the slot list: ANONYMOUS, then `play-hands.py ok`.
+1. With every game closed: `scripts/keep-saves.py` into a new folder. Uploads, tokens and the local site are `play-hands.py`'s own work. Name the build by its commit.
+2. `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 --alone` in the background (3a, 3b with `--run-file` too, 5a to 5c without `--alone`). It asks for a look at the slot list: ANONYMOUS, then `play-hands.py ok`.
 3. First piece: the head of `pc-2026-12-31-tester-2-menu1/tools/2.py`, down to `r.window(*m.BIG)` (the helpers `G(module, field)`, `fr`, `find`, `clk(name, text)`, `K(scan code)`).
-   They stay for the later pieces. Then add:
+   They stay for the later pieces. Then add (films and WATCH need the practice file: not in 3a and 3b, but where a row says "both files"):
    ```python
    x=r.shared("replays"); B=r.shared("buildings"); E=r.shared("edit_hud"); add=r.shared("side_by_side").add; equip=r.shared("side_by_side").equip
    ```
@@ -71,7 +71,7 @@ Set-up: `r.window(1920,1080)`, a save loaded. `E.to(r,"values")` opens a page of
 
 ## 3a: the run file alone: Runs, a death, the typed line
 
-Set-up: `play-hands.py` with `--run-file`: the run file alone, at the title, on round 1's local site (new, not played yet; what `menu2/tools/q1.py` to `q3.py` did there works in it). A save is loaded by a round's own step or by hand. `w=P.load_file(e2e.ROOT/"tests"/"rounds"/"01_run_menus.py","r1h")`.
+Set-up: `play-hands.py` with `--run-file`: the run file alone, at the title, on round 1's local site (new, not played yet; `menu2/tools/q1.py` to `q3.py` are pieces for that place). A save is loaded by `e2e.load_slot(r.context(), e2e.SLOT)`, never by the mouse. `w=P.load_file(e2e.ROOT/"tests"/"rounds"/"01_run_menus.py","r1h")`.
 
 | Task | Do | Each picture must show |
 |---|---|---|
