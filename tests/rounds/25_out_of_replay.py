@@ -1,6 +1,8 @@
 """Round 25 of the test plan (final-test-plan.md): out of a replay. Played by scripts/play-round.py. What he holds, wears
 and carries is read before each WATCH and after it. The plan's spear is the climbing axe here (its id is known); a
 replay is left by the camera's own switch, which ends it as ESC does (replays.py)."""
+import re
+
 import e2e
 
 NAME = "out of a replay"
