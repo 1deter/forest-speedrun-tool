@@ -56,8 +56,10 @@ class StandIn:
                        "mainwindow PanelOpen": "False", "inputs ElementOn": "True", "practicerun _autoRestart.Value": "False",
                        "practicerun _holdWorldCfg.Value": "True", "practice _page": "Local", "practice _view": "Times",
                        "practice _edOpen": "-2147483648", "health": "100", "zoneeditor _active": "False",
-                       "practicerun _camOn": "False", "deaths _choiceCfg.Value": "RestartSpot"}
+                       "practicerun _camOn": "False", "deaths _choiceCfg.Value": "RestartSpot",
+                       "static:ForestOverlay.Game.DeathHooks HeldFrame": "-1000"}
         self.asked, self.unsaid, self.back, self.stall = [], [], 0, 0
+        self.blows, self.dead = 3 if "blow" in wrong else 99 if "blows" in wrong else 0, 0
 
     def log(self, text):
         """As BepInEx: a line is in the file up to 2 s after it was said."""
@@ -143,6 +145,11 @@ class StandIn:
             return []
         if c == "capture":
             (E.CONFIG / "savestates" / (w[1] + ".fosave")).write_text("x")
+            if self.blows and self.near:   # a blow lands as the state is written; it kills him unless no death counts
+                self.blows -= 1
+                self.values["health"] = "0"
+                if float(self.values["static:ForestOverlay.Game.DeathHooks HeldFrame"]) < self.frame:
+                    self.dead += 1
             self.states[w[1][:-4]] = (list(self.pos), list(self.hands), self.values["health"], list(self.near))
             return []
         if c == "select":
@@ -213,7 +220,7 @@ class StandIn:
         if key == "static:ForestOverlay.Core.PracticePack Loaded":
             return "True"
         if key.endswith("DeathHooks Deaths"):
-            return "0"
+            return str(self.dead)
         m = re.match(r"static:ForestOverlay.Modules.PracticeModule (\w+)(?:\[(\d)\].text)?$", key)
         if m:
             words = {"ClockKindWords": ["FIRST INPUT", "ITEM", "EVENT"], "SplitKindWords": ["ITEM", "EVENT"]}[m.group(1)]
@@ -1218,6 +1225,14 @@ class Played(unittest.TestCase):
         game, text, code = self.play("far")
         self.assertRegex(text, r"(?m)^NOT READ .*waits with a cannibal within 5 m .nearest in each: 12.6")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
+
+    def test_a_blow_before_the_capture_is_captured_again(self):
+        """2026-12-31: at 40 health the first blow killed him while the spot was captured."""
+        game, text, code = self.play("blow", args=["--only", "4"])
+        self.assertEqual((code, game.blows, game.values["static:ForestOverlay.Game.DeathHooks HeldFrame"]), (0, 0, "-1000"), text)
+        game, text, code = self.play("blows", args=["--only", "4"])
+        self.assertRegex(text, r"(?m)^NOT READ .*no capture at 100 health in 12 tries")
+        self.assertEqual(game.values["static:ForestOverlay.Game.DeathHooks HeldFrame"], "-1000")
 
     def test_a_death_in_a_wait_fails(self):
         text = self.play("death")[1]

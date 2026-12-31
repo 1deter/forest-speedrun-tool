@@ -15,6 +15,7 @@ FILES = "both"
 HEALTH = "get player PlayerStats.Health"
 HAND = "get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId"
 LIGHTER_HELD = "get static:TheForest.Utils.LocalPlayer Inventory.LeftHand._itemId"
+HELD = "set static:ForestOverlay.Game.DeathHooks HeldFrame %d"   # nothing he dies of counts until that frame of the game
 DEATHS = "get static:ForestOverlay.Game.DeathHooks Deaths"
 BESIDE = 5   # metres: from 3 to 5 the captured ones hit him in the wait, before no hit landed there (T-1271, T-2513)
 HITS = "get " + e2e.PLUGIN + " %s._hitsBack"   # what this wait has put back (PracticeRunModule.RestartHold)
@@ -111,7 +112,7 @@ def ends(text):
 
 def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, above=0.0, prepare=None, health=None, start="event first-input", narrow=False):
     """A spot that starts on the first input, with a start state captured there. `prepare(r)`: just before the capture;
-    `health`: what he must still have right after it; start="manual": no wait after RESTART; `narrow`: as in ends()."""
+    `health`: what he must still have right after it, and a cannibal's blow can't kill him meanwhile; start="manual": no wait after RESTART; `narrow`: as in ends()."""
     f, g = first(r), r.g
     x, y, z = at
     if f.holding(g):
@@ -134,15 +135,21 @@ def make_state(r, sid, at, hands=False, axe=True, lighter=False, load=False, abo
     before = prepare(r) if prepare else []
     if above:
         before = ["tp %.2f %.2f %.2f 270" % (x, y + above, z)]
-    for _ in range(5):
-        e2e.remove([src])   # a second capture of the name would go beside it, as -src-2
-        b = g.run(DEATHS, *before, "capture %s-src" % sid, HEALTH, DEATHS, timeout=240)
-        if f.number(b[-1]) > f.number(b[0]):
-            r.stop("a cannibal killed him during the capture: play the step again")
-        if not health or abs(f.number(b[-2]) - health) < 1:
-            break
-    else:   # hit in the moment before or after the capture: the state may hold another health than it says
-        r.stop("no capture at %d health in 5 tries" % health)
+    safe = (["set static:Cheats GodMode true", HELD % -1000]) if health else []
+    try:
+        for _ in range(12):
+            e2e.remove([src])   # a second capture of the name would go beside it, as -src-2
+            b = g.run(DEATHS, *([HELD % 2000000000] if health else []), *before, "capture %s-src" % sid, HEALTH, DEATHS, *safe, timeout=240)
+            b = b[:len(b) - len(safe)]
+            if f.number(b[-1]) > f.number(b[0]):
+                r.stop("he died during the capture: play the step again")
+            if not health or abs(f.number(b[-2]) - health) < 1:
+                break
+        else:   # hit in the moment before or after the capture: the state may hold another health than it says
+            r.stop("no capture at %d health in 12 tries: he was hit in each" % health)
+    finally:
+        if safe:
+            g.run(*safe, errors_ok=True)
     if not src.exists():
         r.stop("the capture %s was not written" % src.name)
     to = e2e.CONFIG / "savestates" / "segments" / (sid + ".fosave")
@@ -222,23 +229,22 @@ def fight(r, health):
             g.run(*angry(g), "wait 0.2", errors_ok=True)
         return ["set static:Cheats GodMode false", "set player PlayerStats.HealthTarget %d" % health, "set player PlayerStats.Health %d" % health]
     make_state(r, sid, (f.X, y, f.Z), prepare=prepare, health=health)
-    g.run("set static:Cheats GodMode false")
     stand, moved, hits, died, near = [], [], 0, 0, []
     try:
         for n in range(12):
             if n >= 5 and len([d for d in near if d <= BESIDE]) >= 5:   # five waits with one beside him, more only until then
                 break
-            # deaths since this wait began, by the plugin's own note of the count at its start: he is free between two
-            # waits, and at 40 health one hit there kills him
-            b = g.run("restart " + sid, "wait 1", HEALTH, HITS % g.mod("practicerun"), DEATHS,
+            # deaths since this wait began, by the plugin's own note of the count at its start; between two waits he is
+            # free, and safe in god mode: at 40 health one hit there would kill him
+            b = g.run("set static:Cheats GodMode false", "restart " + sid, "wait 1", HEALTH, HITS % g.mod("practicerun"), DEATHS,
                       "get %s %s._holdDeaths" % (e2e.PLUGIN, g.mod("practicerun")), timeout=240)
-            died += int(f.number(b[4]) - f.number(b[5]))
-            b = b[2:4]
+            died += int(f.number(b[5]) - f.number(b[6]))
+            b = b[3:5]
             stand.append(f.number(b[0]))
             hits += int(f.number(b[1]))
             near.append(nearest(g))
-            b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH)
-            moved.append(f.number(b[-1]))
+            b = g.run("axis Vertical 1 0.1", "wait 0.05", HEALTH, "set static:Cheats GodMode true")
+            moved.append(f.number(b[-2]))
         r.read("captured at %d health: health while the world stands, %d RESTARTs" % (health, len(stand)), "%d each time" % health, stand,
                lambda v: len(v) >= 5 and all(abs(h - health) < 1 for h in v))
         r.read("captured at %d health: health at the first move" % health, "%d each time" % health, moved,
@@ -249,6 +255,7 @@ def fight(r, health):
                "5 or more", beside if beside >= 5 else None, lambda v: v >= 5)
         r.read("captured at %d health: hits that took health in the %d waits (none lands since T-2513)" % (health, len(stand)), "0", hits, lambda v: v == 0)
         if health == 100:
+            g.run("set static:Cheats GodMode false")
             r.read("and he can be hurt again after the first move", "under 100 within 15 s", hurt(g, health), lambda v: v < health)
         r.read("captured at %d health: deaths in the %d waits" % (health, len(stand)), "0", died, lambda v: v == 0)
     finally:
@@ -276,11 +283,11 @@ def fights(r):
     f, g = first(r), r.g
     old_hold(r)
     low, back = [], 0
-    g.run("set static:Cheats GodMode false")
     try:
         for _ in range(3):
-            g.run("restart " + sid, timeout=240)
+            g.run("set static:Cheats GodMode false", "restart " + sid, timeout=240)
             low.append(hurt(g, 100, 6))
+            g.run("set static:Cheats GodMode true")
             back += int(f.number(g.run(HITS % g.mod("practicerun"))[0]))
     finally:
         g.run("set static:Cheats GodMode true")

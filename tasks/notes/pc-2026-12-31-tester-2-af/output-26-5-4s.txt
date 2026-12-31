@@ -1,0 +1,39 @@
+round 26, the replay bar and the views: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     4sa  the replay at 1, 0.1, 0.25, 0.5 and 2 times its speed: the game's time runs at | want the same | read [1.0, 0.1, 0.25, 0.5, 2.0]
+pass     4sb  the same: how far the game's clock moved in 4 s, against once its speed | want 0.1, 0.25, 0.5, 2, a fifth more or less | read [0.1, 0.25, 0.5, 2.0]
+look     4sc  a tenth of the speed, 1 s apart: leaves, birds and clouds hardly moved, nothing falls in jerks | picture 4sc-tenth-a, 4sc-tenth-b
+pass     4sd  lines of LoadWait in the log | want none | read []
+pass     4se  at its end: a replay on, the game's speed, how far its clock moved in 3 s | want True, 0, 0 | read [True, '0', 0.0]
+pass     4sf  left from its end: the game's speed; metres walked | want 1; above 0.3 | read ['1', 3.2]
+pass     5a   FREE CAM at 1920x1080: texts over each other, cut or off the screen | want none | read []
+look     5b   1920x1080: the marks' labels over the key row, x2 and the like clear of the caps | picture 5b-free1920
+pass     5c   FREE CAM at 1440x1080: texts over each other, cut or off the screen | want none | read []
+look     5d   1440x1080: the marks' labels over the key row, x2 and the like clear of the caps | picture 5d-free1440
+pass     5e   FREE CAM at 1280x960: texts over each other, cut or off the screen | want none | read []
+look     5f   1280x960: the marks' labels over the key row, x2 and the like clear of the caps | picture 5f-free1280
+pass     5g   FREE CAM at 1024x768: texts over each other, cut or off the screen | want none | read []
+look     5h   1024x768: the marks' labels over the key row, x2 and the like clear of the caps | picture 5h-free1024
+pass     5i   a dial line logged on the size changes | want none | read []
+
+round 26 at v0.24.541: 10 pass, 5 look
+open     T-0973: step 1 not played
+open     T-1130: step 1 not played
+open     T-0819: step 1 not played
+open     T-0820: step 2 not played
+open     T-0971: step 2 not played, step 2n not played, this round never shows a real key held during that replay: by hand
+open     T-1188: step 3 not played, step 3w not played (--alone)
+open     T-1180: step 3 not played
+open     T-1216: step 4 not played
+open     T-0970: step 4 not played
+closes   T-1617 if the pictures of 5b, 5d, 5f, 5h are right
+open     T-2250: step 6 not played
+open     T-2030: step 6 not played
+open     T-0903: step 3w not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\round26-20261231-155315\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\round26-20261231-155315\log.txt
+still to play, no other game open: python scripts/play-round.py 26 --alone (3w)
