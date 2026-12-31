@@ -1,0 +1,71 @@
+round 26, the replay bar and the views: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-bose-b496b1\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     4ua  paused, FREE CAM, W held 1 s: metres flown | want above 1 | read 12
+pass     4ub  the mouse moved: degrees the view turned | want above 2 | read 37.5
+pass     4uc  meanwhile: the game's time runs at, the day moved, the replay moved | want 0, 0, 0 | read ['0', 0.0, 0.0]
+look     4ud  flown while paused: another place, birds, leaves and the runner as they were | picture 4ud-fly-a, 4ud-fly-b
+pass     4ue  a Full load over the paused replay: a replay on, the game's time, its fixed step as before | want False, 1, 0.0167 | read [False, '1', 0.0167]
+pass     4uf  then: metres walked | want above 0.3 | read 3.1
+look     4ug  after it: his own view and hands, no bar | picture 4ug-after-full
+pass     5ma  FREE CAM 1920x1080, the mouse on the last mark: texts over each other, cut or off the screen | want none | read []
+pass     5mb  FREE CAM 1920x1080: the label of the last mark, once | want PAUSE MENU CLOSED OPEN 1.0 S | read ['00:25.333 PAUSE MENU CLOSED OPEN 1.0 S']
+pass     5mc  FREE CAM 1920x1080: what the label of the last mark lies on: caps, other words | want nothing | read []
+pass     5md  FREE CAM 1920x1080, the mouse on the mark with a count: texts over each other, cut or off the screen | want none | read []
+pass     5me  FREE CAM 1920x1080: the label of the count mark, once | want CRAFTED TIMED BOMB ×3 | read ['00:15.507 CRAFTED TIMED BOMB ×3']
+pass     5mf  FREE CAM 1920x1080: what the label of the count mark lies on: caps, other words | want nothing | read []
+pass     5mg  FREE CAM 1920x1080, the count ×3: px of air down to the row of caps | want 1 or more | read 2.5
+look     5mh  FREE CAM 1920x1080: the label over the key row or just over the bar, clear of the keys drawn above it; the count clear of the cap below | picture 5mh-free1920-last, 5mh-free1920-count
+pass     5mi  FREE CAM 1440x1080, the mouse on the last mark: texts over each other, cut or off the screen | want none | read []
+pass     5mj  FREE CAM 1440x1080: the label of the last mark, once | want PAUSE MENU CLOSED OPEN 1.0 S | read ['00:25.333 PAUSE MENU CLOSED OPEN 1.0 S']
+pass     5mk  FREE CAM 1440x1080: what the label of the last mark lies on: caps, other words | want nothing | read []
+pass     5ml  FREE CAM 1440x1080, the mouse on the mark with a count: texts over each other, cut or off the screen | want none | read []
+pass     5mm  FREE CAM 1440x1080: the label of the count mark, once | want CRAFTED TIMED BOMB ×3 | read ['00:15.507 CRAFTED TIMED BOMB ×3']
+pass     5mn  FREE CAM 1440x1080: what the label of the count mark lies on: caps, other words | want nothing | read []
+pass     5mo  FREE CAM 1440x1080, the count ×3: px of air down to the row of caps | want 1 or more | read 2.5
+look     5mp  FREE CAM 1440x1080: the label over the key row or just over the bar, clear of the keys drawn above it; the count clear of the cap below | picture 5mp-free1440-last, 5mp-free1440-count
+pass     5mq  FREE CAM 1280x960, the mouse on the last mark: texts over each other, cut or off the screen | want none | read []
+pass     5mr  FREE CAM 1280x960: the label of the last mark, once | want PAUSE MENU CLOSED OPEN 1.0 S | read ['00:25.333 PAUSE MENU CLOSED OPEN 1.0 S']
+pass     5ms  FREE CAM 1280x960: what the label of the last mark lies on: caps, other words | want nothing | read []
+pass     5mt  FREE CAM 1280x960, the mouse on the mark with a count: texts over each other, cut or off the screen | want none | read []
+pass     5mu  FREE CAM 1280x960: the label of the count mark, once | want CRAFTED TIMED BOMB ×3 | read ['00:15.507 CRAFTED TIMED BOMB ×3']
+pass     5mv  FREE CAM 1280x960: what the label of the count mark lies on: caps, other words | want nothing | read []
+pass     5mw  FREE CAM 1280x960, the count ×3: px of air down to the row of caps | want 1 or more | read 2.3
+look     5mx  FREE CAM 1280x960: the label over the key row or just over the bar, clear of the keys drawn above it; the count clear of the cap below | picture 5mx-free1280-last, 5mx-free1280-count
+pass     5my  FREE CAM 1024x768, the mouse on the last mark: texts over each other, cut or off the screen | want none | read []
+pass     5mz  FREE CAM 1024x768: the label of the last mark, once | want PAUSE MENU CLOSED OPEN 1.0 S | read ['00:25.333 PAUSE MENU CLOSED OPEN 1.0 S']
+pass     5m-27 FREE CAM 1024x768: what the label of the last mark lies on: caps, other words | want nothing | read []
+pass     5m-28 FREE CAM 1024x768, the mouse on the mark with a count: texts over each other, cut or off the screen | want none | read []
+pass     5m-29 FREE CAM 1024x768: the label of the count mark, once | want CRAFTED TIMED BOMB ×3 | read ['00:15.507 CRAFTED TIMED BOMB ×3']
+pass     5m-30 FREE CAM 1024x768: what the label of the count mark lies on: caps, other words | want nothing | read []
+pass     5m-31 FREE CAM 1024x768, the count ×3: px of air down to the row of caps | want 1 or more | read 2.3
+look     5m-32 FREE CAM 1024x768: the label over the key row or just over the bar, clear of the keys drawn above it; the count clear of the cap below | picture 5m-32-free1024-last, 5m-32-free1024-count
+pass     5m-33 PLAYER 1920x1080, the mouse on the last mark: texts over each other, cut or off the screen | want none | read []
+pass     5m-34 PLAYER 1920x1080: the label of the last mark, once | want PAUSE MENU CLOSED OPEN 1.0 S | read ['00:25.333 PAUSE MENU CLOSED OPEN 1.0 S']
+pass     5m-35 PLAYER 1920x1080: what the label of the last mark lies on: caps, other words | want nothing | read []
+pass     5m-36 PLAYER 1920x1080, the mouse on the mark with a count: texts over each other, cut or off the screen | want none | read []
+pass     5m-37 PLAYER 1920x1080: the label of the count mark, once | want CRAFTED TIMED BOMB ×3 | read ['00:15.507 CRAFTED TIMED BOMB ×3']
+pass     5m-38 PLAYER 1920x1080: what the label of the count mark lies on: caps, other words | want nothing | read []
+pass     5m-39 PLAYER 1920x1080, the count ×3: px of air down to the row of caps | want 1 or more | read 2.5
+look     5m-40 PLAYER 1920x1080: the label over the key row or just over the bar, clear of the keys drawn above it; the count clear of the cap below | picture 5m-40-firstperson1920-last, 5m-40-firstperson1920-count
+
+round 26 at v0.24.541: 40 pass, 7 look
+open     T-0973: step 1 not played
+open     T-1130: step 1 not played
+open     T-0819: step 1 not played
+open     T-0820: step 2 not played
+open     T-0971: step 2 not played, step 2n not played, this round never shows a real key held during that replay: by hand
+open     T-1188: step 3 not played, step 3w not played (--alone)
+open     T-1180: step 3 not played
+open     T-1216: step 4 not played, step 4s not played
+open     T-0970: step 4 not played
+open     T-1617: step 5 not played
+open     T-2250: step 6 not played
+open     T-2030: step 6 not played
+open     T-0903: step 3w not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-bose-b496b1\tests\e2e\reports\round26-20261231-164946\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-bose-b496b1\tests\e2e\reports\round26-20261231-164946\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-bose-b496b1\tests\e2e\reports\round26-20261231-164946\log.txt
+still to play, no other game open: python scripts/play-round.py 26 --alone (3w)
