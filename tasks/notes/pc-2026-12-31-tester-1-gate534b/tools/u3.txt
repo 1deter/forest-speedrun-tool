@@ -1,0 +1,4 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run("tp 828 99 -707 270","wait 3"); R27.wrapped(r); show("lit live",val("get %s Inventory.IsWeaponBurning"%ME))
+def lit(r_,out): show("burning before the start",val("get %s Inventory.IsWeaponBurning"%ME))
+def on0(r_,out): moment(r_,out,"early"); show("burning in the run",val("get %s Inventory.IsWeaponBurning"%ME)); g.run("wait 9"); moment(r_,out,"late")
+filmL=s.film(r,"e2e-t116-lit",[(1,on0,None),(0,("wait 0.5",),"end")],armed=lit); globals()["filmL"]=filmL; show(filmL["at"]); must(m,"film lit"); show(round(time.time()-t0))

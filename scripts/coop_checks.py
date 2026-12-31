@@ -14,18 +14,26 @@ HOST = "OverlayPlugin._host._modules[%s].%s"
 SID = "coop-check"
 SPOTS = "coop-check.txt"
 # The flat way west of tests/e2e/08_first_move.py
-X, Y, Z, END = 650.0, 95.05, -693.0, 638
-SPOT = """[segment]
+X, Y, Z = 650.0, 95.05, -693.0
+FEATURES = "OverlayPlugin._host._ctx.Features"
+KILL = "call player PlayerStats.Hit 1000 true Physical"
+VAULT = (147.0, -405.0, 1289.94)
+CAMP = (523.0, 56.3, 10.0)   # 20 m north of a family's spawner
+
+
+def spot_text(sid, x, y, z):
+    """A spot that starts on the first input and ends 12 m west."""
+    return """[segment]
 id       = %s
 name     = %s
 category = e2e
 spawn    = %.2f %.2f %.2f 270 0
 start    = event first-input
 end      = box %d %.2f %.2f 3 60 60
-""" % (SID, SID, X, Y + 0.1, Z, END, Y, Z)
-KILL = "call player PlayerStats.Hit 1000 true Physical"
-VAULT = (147.0, -405.0, 1289.94)
-CAMP = (523.0, 56.3, 10.0)   # 20 m north of a family's spawner
+""" % (sid, sid, x, y + 0.1, z, x - 12, y, z)
+
+
+SPOT, CAMP_SPOT = spot_text(SID, X, Y, Z), spot_text(SID + "-camp", *CAMP)   # a spot each: a replay plays its own spot's best run
 
 
 class Stop(Exception):
@@ -112,14 +120,24 @@ class Checks:
     def holding(self, side):
         return self.value(side, "practicerun", "_restartHold.Holding") == "True"
 
+    def timing(self, side):
+        """The plugin's Timing feature on: with it off nothing waits, runs or replays (`close` puts the settings back)."""
+        on = lambda: "returned True" in "\n".join(side.run("call %s %s.On Timing" % (PLUGIN, FEATURES))[0][0])
+        if on():
+            return
+        side.do("call %s %s.Change Timing true" % (PLUGIN, FEATURES), "wait 1")
+        if not on():
+            raise Stop("%s: the plugin's Timing feature is off and did not go on" % side.name)
+        self.say("  told     %s: the plugin's Timing feature was off, now on" % side.name)
+
     def spot(self, side):
-        """The check's own spot in the plugin's list: starts on the first input, ends 12 m west."""
-        side.write_spots(SPOTS, SPOT)
+        """The checks' own spots in the plugin's list."""
+        side.write_spots(SPOTS, SPOT + "\n" + CAMP_SPOT)
         self.call(side, "practice", "Reload")
 
-    def waiting(self, side):
+    def waiting(self, side, sid=SID):
         """RESTART of the spot, held until the first move."""
-        side.do("release all", "tab close", "select " + SID, "restart " + SID, "wait 1", timeout=200)
+        side.do("release all", "tab close", "select " + sid, "restart " + sid, "wait 1", timeout=200)
         self.until("%s waits for the first move" % side.name, lambda: self.holding(side), side)
 
     def mark(self, side):
@@ -186,9 +204,7 @@ class Checks:
         self.cheats(side, god=True, no_enemies=False)
         self.spot(side)
         self.waiting(side)
-        side.do("axis Vertical 1 1", "wait 1.2", "release all", "tp %d %.2f %.2f 270" % (END, Y, Z), "wait 1")
-        self.until("the finish of the spot", lambda: self.value(side, "runresults", "_resultsOpen") == "True", side)
-        self.call(side, "runresults", "CloseResults")
+        self.play_run(side, X, Y, Z)
         self.cheats(side, god=False, no_enemies=False)
         side.do("set player PlayerStats.HealthTarget 60", "set player PlayerStats.Health 60")
         self.waiting(side)
@@ -197,12 +213,9 @@ class Checks:
         self.call(side, "practicerun", "ToggleReplayCamera")
         try:
             self.until("the replay", on, side, 60)
-            # A tenth of the speed, so that it still plays while it is read (and a world kept at the replay's pace shows)
-            for _ in range(3):
-                self.call(side, "practicerun", "_clock.Slower")
-            side.do("set %s %s 0" % (PLUGIN, HOST % ("practicerun", "_clock.T")))   # the run is about 1.2 s: 12 s from here
-            if self.value(side, "practicerun", "_clock.Paused") == "True":
-                self.call(side, "practicerun", "_clock.TogglePause")   # it had ended
+            self.slowly(side)
+            # Now: 5 s in, the bar fades out and the lines under it fade in, and a picture shows both
+            self.look(side, "replay", "the replay in co-op: runner and picture right, live enemies there if any are near")
             at = self.number(side, PLUGIN, HOST % ("practicerun", "_clock.T"))
             self.world_runs("the replay plays: the world runs on", side)
             if self.j:
@@ -213,8 +226,7 @@ class Checks:
             if hid:
                 self.read("the replay plays: live enemies it hid", "0", hid, lambda v: v == 0)
             else:
-                self.say("  told     live enemies it hid: %s (no proof: it hides them only for a run that recorded some, and this one is short, on open ground)" % hid)
-            self.look(side, "replay", "the replay in co-op: runner and picture right, live enemies there if any are near")
+                self.say("  told     live enemies it hid: %s (no proof: it hides them only for a run that recorded some; `enemies` has one)" % hid)
             if self.value(side, "practicerun", "_clock.Paused") != "True":
                 self.call(side, "practicerun", "_clock.TogglePause")
             self.read("the replay is paused", "True", self.value(side, "practicerun", "_clock.Paused"), lambda v: v == "True")
@@ -226,6 +238,59 @@ class Checks:
         side.do("wait 2")
         self.read("after the replay: health before and after it, still waiting", "within 1, True", [before, self.health(side), self.holding(side)],
                   lambda v: abs(v[0] - v[1]) <= 1 and v[0] < 90 and v[2])
+        side.do("axis Vertical 1 0.2", "wait 0.4", "release all")
+
+    def play_run(self, side, x, y, z):
+        """From the wait: a move, then a jump into the finish 12 m west."""
+        side.do("axis Vertical 1 1", "wait 1.2", "release all", "tp %d %.2f %.2f 270" % (x - 12, y, z), "wait 1")
+        self.until("the finish of the spot", lambda: self.value(side, "runresults", "_resultsOpen") == "True", side)
+        self.call(side, "runresults", "CloseResults")
+
+    def slowly(self, side):
+        """The replay from its start at a tenth of the speed (the run is about 1.2 s: 12 s), so that it still plays while
+        it is read, and a world kept at the replay's pace shows."""
+        for _ in range(3):
+            self.call(side, "practicerun", "_clock.Slower")
+        side.do("set %s %s 0" % (PLUGIN, HOST % ("practicerun", "_clock.T")))
+        if self.value(side, "practicerun", "_clock.Paused") == "True":
+            self.call(side, "practicerun", "_clock.TogglePause")   # it had ended
+
+    def enemies(self):
+        """T-1363: a run that recorded cannibals, replayed in co-op: the live ones stay, they are the others' too."""
+        side, sid = self.h, SID + "-camp"
+        if self.value(side, "practicerun", "_replayActorsCfg.Value") != "True":
+            raise Stop("replays show no recorded enemies ([Runs] ReplayActors is not on), so nothing would be shown")
+        self.outside(side)
+        self.cheats(side, god=True, no_enemies=False)
+        self.spot(side)
+        side.do("tp %.1f %.1f %.1f 180" % CAMP, "wait 8")
+        near = lambda: self.number(side, WORLD, "MutantControler.activeCannibals.Count")
+        # As tests/rounds/10_enemies_deaths.py: active is not yet near, and a run records those within 60 m
+        self.until("three cannibals at the camp", lambda: (near() or 0) >= 3, side, 60)
+        self.waiting(side, sid)
+        self.play_run(side, *CAMP)
+        kinds = [self.value(side, "runtimer", "ReferenceAttempt.Actors.Actors[%d].Kind" % i)
+                 for i in range(min(20, int(self.number(side, PLUGIN, HOST % ("runtimer", "ReferenceAttempt.Actors.Actors.Count")) or 0)))]
+        if not [k for k in kinds if k and k != "null" and "animal:" not in k]:
+            raise Stop("the run recorded no enemy (%s), so its replay shows nothing" % (kinds or "nobody"))
+        self.waiting(side, sid)
+        on = lambda: self.value(side, "practicerun", "_camOn") == "True"
+        mark = self.mark(side)
+        self.call(side, "practicerun", "ToggleReplayCamera")
+        try:
+            self.until("the replay", on, side, 60)
+            self.slowly(side)
+            self.look(side, "enemies", "a replay by a cannibal camp in co-op: the live cannibals are there and move")
+            side.do("wait 1")
+            self.read("the replay of a run with enemies (%s): live ones it hid, of those active" % ", ".join(sorted(set(map(str, kinds)))), "0, of 1 or more",
+                      [self.number(side, "static:ForestOverlay.Game.ReplayEnemies", "_hidden.Count"), near()], lambda v: v[0] == 0 and v[1] > 0)
+            self.read("the replay did play then", "True", self.value(side, "practicerun", "_camOn"), lambda v: v == "True")
+        finally:
+            if on():
+                self.call(side, "practicerun", "ToggleReplayCamera")
+        self.until("the end of the replay", lambda: not on(), side)
+        self.read("log lines that the replay took the live enemies away or put its own there", "none",
+                  self.lines(side, mark, r"Replay actors: (?:live enemies|\d+ copy)[^\r\n]*"), lambda v: not v)
         side.do("axis Vertical 1 0.2", "wait 0.4", "release all")
 
     def title(self):
@@ -343,11 +408,14 @@ class Checks:
         marks = {s: self.mark(s) for s in (h, j)}
         take(h)
         self.read("the host has taken it: his label", "1/2", label(h), lambda v: v == "1/2")
-        self.look(h, "end-1", "1/2 on the host's screen")
         h.do("wait 3")
         self.read("the host alone for 3 s: his button still waits", "True", h.get(buttons[h], "activateEndCrash.enabled"), lambda v: v == "True")
         h.do("press Esc", "wait 0.5")
-        self.read("Esc takes it back: his view", "World", view(h), lambda v: v == "World")
+        # Seen 2026-12-30: the frame's Esc that takes him off the button also opens the pause menu
+        self.read("Esc takes it back: his view", "World, or Pause (the same Esc opens the pause menu)", view(h), lambda v: v in ("World", "Pause"))
+        if view(h) == "Pause":
+            h.do("press Esc", "wait 0.5")
+            self.read("a second Esc closes the pause menu: his view", "World", view(h), lambda v: v == "World")
         take(h)
         # n/n stands for about a second: both games write their label down ten times a second while the second player confirms
         watch = ["get %s HudGui.MpEndCrashLabel.text" % WORLD, "wait 0.1"] * 35
@@ -362,7 +430,7 @@ class Checks:
             events = self.lines(s, marks[s], r"Game event: ((?:end-|game-end)\S*)")
             self.read("%s: the end's events in its log" % s.name, "end-button-crash, end-button and game-end, each once", events,
                       lambda v: [v.count(x) for x in ("end-button-crash", "end-button", "game-end")] == [1, 1, 1])
-            self.look(s, "end-2", "the crash cutscene runs")
+        self.say("  told     not shown: the label and the cutscene on screen (the buttons are pressed from afar; a tp to them unloads the lab, T-0536)")
 
     def death(self):
         """A death in co-op is the game's own, Reload save picked or not. Leaves him down: the last check of a host alone."""
@@ -391,7 +459,7 @@ class Checks:
         for s in (self.h, self.j):
             if s:
                 s.run("release all", "tab close", "set static:Cheats GodMode false", "set static:Cheats NoEnemies false")
-                s.remove_spots(SPOTS, SID)
+                s.remove_spots(SPOTS, SID, SID + "-camp")
                 self.call(s, "practice", "Reload")
 
 
@@ -399,6 +467,7 @@ class Checks:
 LIST = (("seen", True, "each has the other where he is"),
         ("wait", False, "T-1363, the wait for the first move; with two players both ways"),
         ("replay", False, "T-1363, a replay"),
+        ("enemies", False, "T-1363, live enemies stay in a replay whose run recorded some"),
         ("title", False, "the title row at 1024x768 (T-2544's co-op half without the code box: no run starts in co-op yet)"),
         ("look", True, "docs/co-op-replays.md: view angle, cannibals in the second game"),
         ("end", True, "T-0646, both at the end button; the cutscene ends the session"),
@@ -418,6 +487,12 @@ def play(names, host, join, say, stopped=()):
             say("%s needs the second player" % n)
             return False
     ended = 0
+    try:
+        for s in (host, join) if join else (host,):
+            c.timing(s)
+    except (Stop,) + tuple(stopped) as e:
+        say("  STOPPED  %s" % e)
+        return False
     try:
         for n in [n for n, _, _ in LIST if n in names]:
             say("%s: %s" % (n, next(w for m, _, w in LIST if m == n)))

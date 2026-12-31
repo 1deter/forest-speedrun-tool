@@ -29,8 +29,7 @@ namespace ForestOverlay.Data
         /// step key, a split row) is a jump, however short.
         public static bool Plays(float prev, float now, float played)
         {
-            // `prev` and `now` are floats: hours into a run they are rounded to 0.001 s.
-            return played >= 0f && played <= MaxStep && Math.Abs(now - prev - played) < 0.0005f + Math.Abs(now) * 1.2e-7f;
+            return played >= 0f && played <= MaxStep && !Jumped(prev, now, played);
         }
 
         /// It plays on and does not stand: `now` can still be `prev`, on a
@@ -38,6 +37,14 @@ namespace ForestOverlay.Data
         public static bool Runs(float prev, float now, float played)
         {
             return played > 0f && Plays(prev, now, played);
+        }
+
+        /// It went elsewhere, not on by itself, however short: the bar dragged slowly, a frame step. A hitch
+        /// is no jump: what sounds then sounds on.
+        public static bool Jumped(float prev, float now, float played)
+        {
+            // `prev` and `now` are floats: hours into a run they are rounded to 0.001 s.
+            return Math.Abs(now - prev - played) >= 0.0005f + Math.Abs(now) * 1.2e-7f;
         }
 
         /// It stands where it stood: no jump, and not playing.

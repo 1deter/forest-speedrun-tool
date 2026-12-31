@@ -21,8 +21,8 @@ namespace ForestOverlay.Game
     // THE SOUNDS run on in real time whatever the time scale is (game-notes
     // *Cutscene sounds under a fast-forward*), so FMOD's master channel group
     // is paused with the world, and goes on where it was. Where the world runs on
-    // for a moment under a replay that stands (Settle), the group is muted
-    // instead: it is silent as well, and what begins then is over by itself.
+    // for a moment under a replay that stands (Settle), the group is only muted:
+    // it is silent as well, and what begins then is over by itself.
     // Not under the pause menu: its buttons click.
     //
     // THE SHINE on pickups goes by real time too: SheenTimeManager.Update
@@ -146,11 +146,12 @@ namespace ForestOverlay.Game
                 MethodInfo get = sys != null ? sys.GetType().GetMethod("getMasterChannelGroup") : null;
                 object[] a = { null };
                 if (get != null) get.Invoke(sys, a);
-                // What silences first, so that nothing is heard between the two.
-                if (want == ReplayPace.Sound.Muted) Tell(a[0], "setMute", true);
+                // Paused is mute too: muted only as the pause ended, 0.1 s was heard in two of four
+                // free camera flights (T-2814). What silences comes first, what lets go last.
+                if (was == ReplayPace.Sound.On) Tell(a[0], "setMute", true);
                 if (want == ReplayPace.Sound.Paused) Tell(a[0], "setPaused", true);
-                if (was == ReplayPace.Sound.Muted) Tell(a[0], "setMute", false);
                 if (was == ReplayPace.Sound.Paused) Tell(a[0], "setPaused", false);
+                if (want == ReplayPace.Sound.On) Tell(a[0], "setMute", false);
             }
             catch (Exception e)
             {

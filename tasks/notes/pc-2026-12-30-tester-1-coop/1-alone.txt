@@ -1,0 +1,14 @@
+host: starting C:\ForestCopies\2
+host: lobby <id> is open
+host: the game starts
+                host              
+scene           ForestMain_v08    
+player          in the world      
+bolt running    True              
+server          True              
+client          False             
+in a lobby      True              
+other players   0                 
+time scale      1                 
+CO-OP WITH ONE PLAYER IS ON
+exit 0

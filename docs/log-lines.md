@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-370 prefixes from 2030 log calls.
+370 prefixes from 2035 log calls.
 
 ## `ActionRecorder`
 
@@ -2040,13 +2040,16 @@ Written by PickupKeeper.cs; info / warning.
 - info `PickupKeeper: <Status>.`
 - info `PickupKeeper: <away> pickup(s) taken since the capture stay away, not in its list: <first><..>.`
 - info `PickupKeeper: <beside> pickup(s) put back that read a step (0.1 m) beside their place in the capture's list.`
+- info `PickupKeeper: <gone> pickup(s) the game had put up anew are away again, gone at this capture.`
 - info `PickupKeeper: <n> pickup(s) taken again (an earlier restore had put them back; gone at this capture).`
 - info `PickupKeeper: <n> stick(s) of cut saplings and the like lie for a minute again, <_clearedAway> of them put back after the game had cleared them away, <away> not at this capture stay away.`
 - info `PickupKeeper: <twice> taken pickup(s) stay hidden, the game's own stands at the same place.`
 - warning `PickupKeeper: ItemDatabase.ItemById not found; a restore cannot make a dropped copy gone since the capture again.`
+- warning `PickupKeeper: could not keep away <t.Key>: <ex.Message>`
 - warning `PickupKeeper: could not make item <p.Item> again: <ex.Message>`
 - warning `PickupKeeper: could not restore <..>: <..>`
 - warning `PickupKeeper: could not restore <t.Key>: <ex.Message>`
+- warning `PickupKeeper: could not take the game's new <own.name>: <..>`
 - warning `PickupKeeper: destroyAfter.Start / its fields not found; a restore leaves dropped copies' despawn timers as they are.`
 - warning `PickupKeeper: destroyAfter.destroyMe not found; a cut sapling's sticks the game clears away stay gone.`
 - warning `PickupKeeper: game type '<..>' not found; things thrown since a capture of that kind stay after a restore.`
@@ -2664,6 +2667,7 @@ Written by PracticeRunModule.LineMarks.cs; info.
 Meaning: A death, pause or game event could not be kept as a mark in the recording; said once, the run goes on (T-1690).
 Written by EventMarker.cs; warning.
 
+- warning `Replay marks: LocalPlayer.IsInCaves / IsInEndgame not found, a cave entered without its door is not kept.`
 - warning `Replay marks: something that happened was not kept (<..> <ex.Message>; said once).`
 
 ## `Replay menus`
@@ -3884,6 +3888,7 @@ Meaning: A pickup a load had put back is hidden again, as a second one of the ga
 Written by TwinPickups.cs; info / warning.
 
 - info `TwinPickups: <b.Target.name> put back by a restore is hidden, the game put up its own (<c.name>) at the same place.`
+- info `TwinPickups: <name>, put up anew by the game after a restore, is away again, gone at the capture.`
 - warning `TwinPickups: looking for pickups that stand twice failed, <..>: <e.Message>`
 
 ## `Type explorer scanned`

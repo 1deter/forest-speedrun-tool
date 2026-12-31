@@ -1240,7 +1240,7 @@ namespace ForestOverlay.Modules
                 int pickups = 0;
                 if (r.Ok)
                 {
-                    try { pickups = _keeper.Restore(presentPickups); }
+                    try { pickups = _keeper.Restore(presentPickups, file != null ? new Vector3(file.X, file.Y, file.Z) : Vector3.zero); }
                     catch (Exception ex) { Ctx.Log.LogWarning("Savestate: pickup restore failed: " + ex.Message); }
                 }
                 // T-0418: after the pickups step (put-back copies shown again),

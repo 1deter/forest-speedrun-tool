@@ -462,11 +462,15 @@ all the tool asks before it lets time run in co-op, so most co-op checks need no
 second player.
 
 `check [names]` plays the co-op checks on what is running
-(`scripts/coop_checks.py`: `wait`, `replay`, `title`, `death`, `seen`, `look`,
+(`scripts/coop_checks.py`: `wait`, `replay`, `enemies`, `title`, `death`, `seen`, `look`,
 `end`; `--alone` when only the host is meant, else a missing second player
 refuses); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
 never the main install; take `game-2` and `game-3` first.
 
+- **`close` puts the plugin's settings file back as it was before the start**, a
+  change made on purpose in between too; what it replaced stays beside it
+  (`...cfg.coop-pair-replaced`, only the last one). After a session without `close` the next start
+  does it first.
 - **Hosting can bring up a Windows Firewall question** that takes the keys from
   every game (2026-12-30). Only denis answers it. The script names it and does
   not start a copy no active incoming firewall rule names (`--may-ask` overrides).

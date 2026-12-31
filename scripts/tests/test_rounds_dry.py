@@ -164,6 +164,52 @@ class Pages(YesMan):
         return super().answer(cmd)
 
 
+class Lab(YesMan):
+    """Round 35's boss: the endgame's trigger and what it hangs on are off, and a ForceLoad while it is off sticks."""
+
+    def __init__(self, folder, deaf=False):
+        super().__init__(folder)
+        self.on, self.running, self.lab, self.deaf, self.clock, self.turn = {"": False, ".parent": False}, "None", False, deaf, 0.0, 0
+
+    def answer(self, cmd):
+        m = re.match(r"(get|call) #-50 Transform((?:\.parent)*)\.gameObject\.(activeSelf|activeInHierarchy|SetActive (?:true|false))$", cmd)
+        if m:
+            up, what = m.group(2), m.group(3)
+            if up not in self.on:
+                return ["error: no such parent"]
+            if what.startswith("SetActive"):
+                self.on[up] = what.endswith("true") and not self.deaf
+                return ["done"]
+            return ["x = %s  (Boolean)" % (all(self.on.values()) if what == "activeInHierarchy" else self.on[up])]
+        if cmd.startswith("type SceneLoadTrigger"):
+            return ["  #-50 EndgameEntrance/LoadEndgame (147.0, -405.5, 1289.9) 3.0 m [inactive]"]
+        if "_runningAction None" in cmd:
+            self.running = "None"
+        if "SceneLoadTrigger.ForceLoad" in cmd and self.running == "None":
+            self.running, self.lab = "Load", all(self.on.values())
+        if "SceneLoadTrigger.ForceUnload" in cmd:
+            self.lab = False
+        if "EndgameLoader Settled" in cmd:
+            return ["returned %s" % self.lab]
+        if cmd == "get player Transform.position":
+            return ["x = (-398.0, -350.0, 418.0)  (Vector3)"]
+        if cmd.startswith("type AreaMembers"):
+            return ["  #-60 Sections/BossRoom (-398.0, -350.0, 410.0) 3.0 m"]
+        if cmd.startswith("type Animator"):
+            return ["  #-70 girlMutant(Clone)/girl_base (-398.0, -350.0, 400.0) 7.0 m", "  #-71 ForestOverlay_Actor/girl_base (-398.0, -350.0, 400.0) 7.0 m"] if self.lab else ["0 object(s)"]
+        if cmd.startswith("type BreakWoodSimple"):
+            return ["0 object(s)"]
+        if cmd == "get #-70 Transform.eulerAngles":
+            self.turn = (self.turn + 90) % 360
+            return ["x = (0.0, %d.0, 0.0)  (Vector3)" % self.turn]
+        if cmd == "get #-70 Transform.position":
+            return ["x = (-398.0, -350.0, 400.0)  (Vector3)"]
+        if cmd.endswith("Recorder.Elapsed"):
+            self.clock += 0.05
+            return ["x = %.2f  (Single)" % self.clock]
+        return super().answer(cmd)
+
+
 class DryRound(P.Round):
     stops = None
 
@@ -335,6 +381,62 @@ class Dry(unittest.TestCase):
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
+
+    def test_the_boss_is_reached(self):
+        """The trigger and its parent on, the stuck action cleared, then the load; and out of the lab before the trigger is off."""
+        errors, said, lines = self.play(35, game=Lab, only=lambda sid: sid == "7")
+        self.assertEqual(errors, [])
+        at = lambda word: next(i for i, c in enumerate(said) if word in c)
+        self.assertTrue(at("SetActive true") < at("_runningAction None") < at("ForceLoad") < at("SetCanLoad false") < at("tp -398.00"), said[:30])
+        self.assertIn("call #-60 Area.OnEnter null", said)
+        near = [l for l in lines if "her copy from where she was" in l["what"]]
+        self.assertEqual([l["status"] for l in near], [P.PASS], lines)
+        self.assertEqual([l["status"] for l in lines if "shows no copy of her" in l["what"]], [P.PASS])
+
+        errors, said, lines = self.play(35, game=lambda root: Lab(root, deaf=True), only=lambda sid: sid == "7")
+        self.assertFalse([c for c in said if "ForceLoad" in c], "a load is asked of a trigger that is off")
+        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
+
+    def test_a_crash_without_a_stagger_says_nothing(self):
+        """Round 9's 3g: the bridge's landing cancel off before the fall; no stagger in the forced crash, no pass at all."""
+        class Soft(YesMan):
+            def answer(self, cmd):
+                if re.match(r"get \S+ FpCharacter\.(jumpLand|enforceHighDrag)$", cmd):
+                    return ["x = False  (Boolean)"]
+                return super().answer(cmd)
+        errors, said, lines = self.play(9, game=Soft, only=lambda sid: sid == "3g")
+        self.assertEqual(errors, [])
+        at = lambda word: next(i for i, c in enumerate(said) if word in c)
+        self.assertTrue(at("_landingArmed false") < at("disconnectFromGlider true"), said)
+        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
+        self.assertEqual(len([c for c in said if "disconnectFromGlider true" in c]), 1, "the RESTART is not tried after a crash that did not stagger")
+
+    def test_a_restart_after_the_drag_says_nothing(self):
+        """The RESTART's own read of the drag decides, not the poll before it: over by then, three tries and no pass on the RESTART."""
+        class Slow(YesMan):
+            armed, reads = False, 0
+
+            def answer(self, cmd):
+                if "disconnectFromGlider true" in cmd:
+                    self.armed, self.reads = True, 0
+                if re.match(r"get \S+ FpCharacter\.(jumpLand|enforceHighDrag)$", cmd):
+                    self.reads += 1
+                    return ["x = %s  (Boolean)" % (self.armed and self.reads <= 2)]
+                if re.match(r"get \S+ AnimControl\.(holdingGlider|flyingGlider)$", cmd):
+                    return ["x = True  (Boolean)"]
+                return super().answer(cmd)
+        errors, said, lines = self.play(9, game=Slow, only=lambda sid: sid == "3g")
+        self.assertEqual(errors, [])
+        self.assertFalse([l for l in lines if "RESTART while" in l["what"] or "right after" in l["what"]], lines)
+
+    def test_no_save_outside_the_endgame(self):
+        """Round 10's 4e saves nothing where the game does not count him in the endgame."""
+        class Land(Lab):
+            def answer(self, cmd):
+                return ["x = False  (Boolean)"] if cmd.endswith("IsInEndgame") else super().answer(cmd)
+        errors, said, lines = self.play(10, game=Land, only=lambda sid: sid == "4e")
+        self.assertFalse([c for c in said if "JustSave" in c], "saved though he is not in the endgame")
+        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
 
     def test_the_stand_in_for_the_releases(self):
         """Round 42's server: the release as ReleaseJson reads it, the hash list, a line that breaks, a file not there yet."""

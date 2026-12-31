@@ -1,0 +1,26 @@
+wait: T-1363, the wait for the first move; with two players both ways
+  pass     host waits: its world runs on: [1.0, 2.0]   (right: time scale 1, about 2 s of game time in 2 s)
+  pass     host waits: a hit that would kill, by the game's own Hit: health before and after, dead: [60.0, 60.0, 'False']   (right: the same health, not dead)
+  pass     host waits: metres he moved: 0.0   (right: under 0.1)
+  pass     host: the first move ends the wait and starts the clock: ['False', 'Running']   (right: not held, Running)
+  pass     host moves: a hit of 20 takes health: 80.0   (right: under 100)
+  pass     host: log lines that the world waits: []   (right: none)
+replay: T-1363, a replay
+  pass     the replay plays: the world runs on: [1.0, 2.0]   (right: time scale 1, about 2 s of game time in 2 s)
+  pass     the replay did play while that was read: paused, its time before and after: ['False', 0.0402, 0.3248]   (right: False, later)
+  told     live enemies it hid: 0.0 (no proof: it hides them only for a run that recorded some, and this one is short, on open ground)
+  look     the replay in co-op: runner and picture right, live enemies there if any are near: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-replay-host.png
+  pass     the replay is paused: True   (right: True)
+  pass     the replay is paused: the world runs on: [1.0, 2.0]   (right: time scale 1, about 2 s of game time in 2 s)
+  pass     after the replay: health before and after it, still waiting: [60.0, 60.0, True]   (right: within 1, True)
+title: the title row at 1024x768 (T-2544's co-op half without the code box: no run starts in co-op yet)
+  pass     the menu is open: it knows the game is co-op: True   (right: True)
+  pass     the menu is open: the world runs on: [1.0, 2.0]   (right: time scale 1, about 2 s of game time in 2 s)
+  look     1024x768: MULTIPLAYER: THE GAME IS NOT PAUSED whole in the title row, over nothing: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-title-row-host.png
+death: a death with Reload save picked; host alone, leaves him down
+  pass     he is dead: True   (right: True)
+  look     the game's own death in co-op: C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-death-host.png
+  pass     12 s later: the tool's lines about a reload, a scene loaded: []   (right: none)
+  pass     12 s later: still in the co-op game: True   (right: True)
+0 failed, 0 not read, 0 stopped
+exit 0

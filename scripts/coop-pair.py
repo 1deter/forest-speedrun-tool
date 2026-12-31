@@ -151,12 +151,13 @@ class Side:
         with open(os.path.join(folder, name), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
 
-    def remove_spots(self, name, spot):
-        """A check's own spot file and that spot's runs."""
+    def remove_spots(self, name, *spots):
+        """The checks' own spot file and its spots' runs."""
         config = os.path.join(self.root, "BepInEx", "config", "ForestOverlay")
         if os.path.exists(os.path.join(config, "segments", name)):
             os.remove(os.path.join(config, "segments", name))
-        shutil.rmtree(os.path.join(config, "runs", spot), ignore_errors=True)
+        for spot in spots:
+            shutil.rmtree(os.path.join(config, "runs", spot), ignore_errors=True)
 
     def log_tail(self, n=25):
         """The game's own last lines about Steam and the network: the reason, where it gives one. The game writes no
@@ -250,6 +251,48 @@ def unity_lines(root):
                 f.write(before)
 
 
+def kept_settings(root):
+    """(the plugin's settings file, the copy a session keeps beside it, what that copy replaced)."""
+    path = os.path.join(root, "BepInEx", "config", "com.deter.forestoverlay.cfg")
+    return path, path + ".coop-pair", path + ".coop-pair-replaced"
+
+
+def keep_settings(side, say):
+    """Before a start: the plugin writes the file whole whenever a setting changes, and `check death` changes one.
+    A copy that a session without `close` left is the older truth: it goes back first."""
+    path, kept, _ = kept_settings(side.root)
+    if not put_settings_back(side, say):
+        raise Stopped("%s: the settings its last session kept could not be put back; not started" % side.name)
+    if os.path.exists(path):
+        shutil.copyfile(path, kept)
+
+
+def put_settings_back(side, say):
+    """Only once the game is closed: it would write its own again. What it replaces stays beside it. False when it could not."""
+    path, kept, replaced = kept_settings(side.root)
+    try:
+        if not os.path.exists(kept):
+            return True
+        with open(kept, "rb") as f:
+            before = f.read()
+        now = None
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                now = f.read()
+        if now == before:
+            os.remove(kept)
+            return True
+        if now is not None:
+            os.replace(path, replaced)
+        os.replace(kept, path)
+    except OSError as e:
+        say("%s: THE PLUGIN'S SETTINGS ARE NOT BACK (%s): run `close` again" % (side.name, type(e).__name__))
+        return False
+    say("%s: the plugin's settings are as they were before the start%s" % (side.name, "" if now is None else
+        " (what they replaced: %s)" % os.path.basename(replaced)))
+    return True
+
+
 def at_title(side):
     """The title's own buttons are there, not only the bridge."""
     try:
@@ -260,6 +303,7 @@ def at_title(side):
 
 def start(side, args, launch, say, ready):
     say("%s: starting %s" % (side.name, side.root))
+    keep_settings(side, say)
     with unity_lines(side.root):
         if launch(args, side.root) != 0:
             raise Stopped("%s did not start" % side.name)
@@ -525,6 +569,7 @@ def close(sides, pids, say):
             continue
         if not pids(s.root):
             say("%s: not running" % s.name)
+            left = not put_settings_back(s, say) or left
             continue
         try:
             s.run("call static:UnityEngine.Application Quit", timeout=10)
@@ -535,7 +580,9 @@ def close(sides, pids, say):
             s.sleep(1)
         gone = not pids(s.root)
         left = left or not gone
-        say("%s: %s" % (s.name, "closed" if gone else "STILL RUNNING: close it with `game close` from its checkout"))
+        say("%s: %s" % (s.name, "closed" if gone else "STILL RUNNING: close it with `game close` from its checkout, then `close` here again for its settings"))
+        if gone:
+            left = not put_settings_back(s, say) or left
     return 1 if left else 0
 
 

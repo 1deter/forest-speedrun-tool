@@ -365,6 +365,63 @@ class Pair(unittest.TestCase):
         self.assertEqual((code, [g.on for g in self.games]), (0, [False, False]), said)
         self.assertLess(said.index("join: closed"), said.index("host: closed"))
 
+    def written(self, text=None, end=0):
+        path = C.kept_settings(self.games[0].root)[end]
+        if text is not None:
+            with open(path, "wb") as f:
+                f.write(text.encode())
+        elif not os.path.exists(path):
+            return None
+        with open(path, "rb") as f:
+            return f.read().decode()
+
+    def test_the_plugins_settings_come_back_at_close(self):
+        self.go("alone")
+        self.written("by the game")
+        said = self.go("close")[1]
+        self.assertEqual([self.written(end=n) for n in range(3)], [SETTINGS, None, "by the game"])
+        self.assertIn("coop-pair-replaced", said)
+        self.written("by a person")
+        self.go("close")
+        self.assertEqual(self.written(), "by a person", "nothing kept, nothing touched")
+
+    def test_settings_of_a_session_that_was_never_closed(self):
+        self.go("alone")
+        self.written(SETTINGS + "# by the game\n")   # still fit to be started on
+        self.games[0].on, self.world["started"] = False, False   # it died
+        self.go("alone")
+        self.assertEqual(self.written(), SETTINGS, "back before the next start")
+        self.written("by the second session")
+        pids, self.pids = self.pids, lambda root: [1]   # it does not close
+        code, said = self.go("close")
+        self.assertIn("then `close` here again", said)
+        self.assertEqual((code, self.written()), (1, "by the second session"), "not under a running game")
+        self.pids = pids
+        self.games[0].on = False   # closed by hand
+        self.assertEqual(self.go("close")[0], 0)
+        self.assertEqual(self.written(), SETTINGS)
+
+    def test_a_locked_settings_file_ends_nothing(self):
+        self.go("try")
+        self.written(SETTINGS + "# by the game\n")
+        real = os.replace
+
+        def locked(a, b):
+            if a.endswith((".cfg", ".coop-pair")):
+                raise PermissionError
+            return real(a, b)
+        os.replace = locked
+        self.addCleanup(setattr, os, "replace", real)
+        code, said = self.go("close")
+        self.assertEqual((code, [g.on for g in self.games]), (1, [False, False]), said)
+        self.assertIn("host: THE PLUGIN'S SETTINGS ARE NOT BACK", said)
+        self.world["started"] = False
+        self.assertIn("not started", self.go("alone")[1])
+        self.assertFalse(self.games[0].on)
+        os.replace = real
+        self.assertEqual(self.go("close")[0], 0)
+        self.assertEqual(self.written(), SETTINGS)
+
     def test_run_says_an_error(self):
         self.go("try")
         code, said = self.go("run", "join", "status", "get static:BoltNetwork isClient")

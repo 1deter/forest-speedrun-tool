@@ -27,6 +27,7 @@ class Side:
         self.camera, self.paused, self.hp, self.target, self.dead = False, False, 90.0, 100.0, False
         self.choice, self.spots, self.said, self.logs = "GameDeath", {}, [], ""
         self.ready, self.other, self.posted = False, None, None
+        self.timing, self.sid = "timing is off" not in self.wrong and "timing stays off" not in self.wrong, ""
 
     def clock(self):
         return self.now
@@ -87,7 +88,7 @@ class Side:
         elif c == "press Jump 3":
             self.view = "World"
         elif c.startswith("restart "):
-            self.holding, self.running = True, False
+            self.holding, self.running, self.sid = self.timing, False, c.split()[1]
             if "log says it waits" in self.wrong:
                 self.logs += "the world waits with you\n"
         elif c.startswith("axis Vertical"):
@@ -109,6 +110,8 @@ class Side:
                 if self.dead and "reloads" in self.wrong:
                     self.logs += "Death (Real, ReloadSave): reloads your save.\n"
         elif "ToggleReplayCamera" in c:
+            if not self.camera and self.sid.endswith("-camp") and "hides enemies" in self.wrong:
+                self.logs += "Replay actors: live enemies 3 hidden; live animals not touched; panel breaks none recorded.\n"
             self.camera = not self.camera
             self.paused, self.t, self.speed = False, 0.0, 1
             if not self.camera and "replay heals" in self.wrong:
@@ -146,18 +149,25 @@ class Side:
                         s.logs += ("Game event: end-button-crash (crash) frame 5\n" + ("" if "no end-button" in s.wrong else "Game event: end-button (crash) frame 5\n")
                                    + "Game event: end-crash frame 9\nGame event: game-end frame 9\n")
         elif c == "press Esc":
-            self.view, self.ready = "World", False
+            # the frame that takes him off the button opens the pause menu too, as seen in the game
+            self.view = "EndCrash" if "Esc does nothing" in self.wrong else "Pause" if self.view == "EndCrash" else "World"
+            self.ready = False
+        elif c.endswith("Features.On Timing"):
+            return ["On(Feature) returned %s" % self.timing], None
+        elif c.endswith("Features.Change Timing true"):
+            self.timing = "timing stays off" not in self.wrong
         elif c.startswith("get "):
             return self.read(c)
         return [], None
 
     def read(self, c):
-        path = c.split(" ")[-1].split("].")[-1] if "_modules[" in c else c.split(" ", 2)[2]
+        path = c.split(" ")[-1].split("].", 1)[1] if "_modules[" in c else c.split(" ", 2)[2]
         n = sum(1 for s in (self, self.other) if s and s.ready)
         said = {"time": getattr(self, "game", 0.0), "timeScale": self.scale(), "Inventory.CurrentView": self.view, "Transform.position": "(1.0, 2.0, 3.0)",
                 "SceneTracker.allPlayerEntities[0].transform.position": "(1.0, 2.0, 3.1)", "PlayerStats.Health": self.hp, "PlayerStats.Dead": self.dead,
                 "_restartHold.Holding": self.holding, "Run.Recorder.State": "Running" if self.running else "Idle", "_resultsOpen": self.card,
-                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "SceneTracker.allPlayerEntities[0]": "#-9 'player_net(Clone)' (BoltEntity)", "_hidden.Count": int("hides enemies" in self.wrong), "_choiceCfg.Value": self.choice, "isRunning": True,
+                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "SceneTracker.allPlayerEntities[0]": "#-9 'player_net(Clone)' (BoltEntity)", "MutantControler.activeCannibals.Count": 14, "_replayActorsCfg.Value": "actors are off" not in self.wrong, "ReferenceAttempt.Actors.Actors.Count": 2, "ReferenceAttempt.Actors.Actors[0].Kind": "animal:rabbit",
+                "ReferenceAttempt.Actors.Actors[1].Kind": "animal:deer" if "no enemy recorded" in self.wrong else "mutant_male", "_hidden.Count": int("hides enemies" in self.wrong), "_choiceCfg.Value": self.choice, "isRunning": True,
                 "HudGui.MpEndCrashLabel.text": "%d/2" % n, "activateEndCrash.enabled": True, "width": 1920, "height": 1080, "fullScreen": False, "_multiplayer": True}
         return ([], "null") if path not in said or path in self.wrong else (["%s = %s" % (path, said[path])], None)
 
@@ -170,7 +180,7 @@ class Side:
     def write_spots(self, name, text):
         self.spots[name] = text
 
-    def remove_spots(self, name, spot):
+    def remove_spots(self, name, *spots):
         self.spots.pop(name, None)
 
 
@@ -187,12 +197,12 @@ class CoopChecks(unittest.TestCase):
     def test_all_of_a_host_alone(self):
         ok, said = self.play()
         self.assertTrue(ok, said)
-        self.assertRegex(said, r"(?s)wait:.*replay:.*title:.*death:")
+        self.assertRegex(said, r"(?s)wait:.*replay:.*enemies:.*title:.*death:")
         self.assertNotIn("T-0646", said)
         self.assertEqual((self.h.choice, self.h.spots), ("GameDeath", {}), "put back")
 
     def test_two_players(self):
-        ok, said = self.play("seen", "wait", "replay", "end", two=True)
+        ok, said = self.play("seen", "wait", "replay", "enemies", "end", two=True)
         self.assertTrue(ok, said)
         self.assertIn("join waits: the other's world runs on", said)
         self.assertRegex(said, r"pass +both have taken it: what join's label said")
@@ -238,6 +248,32 @@ class CoopChecks(unittest.TestCase):
         self.assertFalse(ok)
         self.assertRegex(said, r"FAIL +host: the end's events")
         self.assertRegex(said, r"pass +join: the end's events")
+
+    def test_a_replay_that_hides_the_live_enemies(self):
+        ok, said = self.play("enemies", wrong=("hides enemies",))
+        self.assertFalse(ok)
+        self.assertRegex(said, r"FAIL .*live ones it hid")
+        self.assertRegex(said, r"FAIL .*took the live enemies away")
+
+    def test_a_run_without_an_enemy_proves_nothing(self):
+        ok, said = self.play("enemies", wrong=("no enemy recorded",))
+        self.assertFalse(ok)
+        self.assertRegex(said, r"STOPPED .*recorded no enemy \(\['animal:rabbit', 'animal:deer'\]\)")
+
+    def test_replays_without_actors_prove_nothing(self):
+        self.assertRegex(self.play("enemies", wrong=("actors are off",))[1], "STOPPED .*ReplayActors is not on")
+
+    def test_timing_is_switched_on(self):
+        ok, said = self.play("wait", wrong=("timing is off",))
+        self.assertTrue(ok, said)
+        self.assertIn("host: the plugin's Timing feature was off, now on", said)
+        ok, said = self.play("wait", wrong=("timing stays off",))
+        self.assertFalse(ok)
+        self.assertRegex(said, "STOPPED .*Timing feature is off and did not go on")
+        self.assertNotIn("wait:", said)
+
+    def test_esc_that_does_nothing_at_the_button(self):
+        self.assertRegex(self.play("end", wrong=("Esc does nothing",), two=True)[1], "FAIL +Esc takes it back")
 
     def test_an_empty_log_is_no_pass(self):
         for name, line in (("wait", "log lines that the world waits"), ("death", "the tool's lines about a reload")):

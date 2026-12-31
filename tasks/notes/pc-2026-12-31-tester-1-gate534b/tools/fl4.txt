@@ -1,0 +1,6 @@
+if not x.on(r): globals()["m5"]=s.show(r,SL); s.view(r,"FirstPerson"); time.sleep(3.5)
+for i,k in ((17,"11"),(18,"1F"),(19,"11")):
+    s.view(r,"FirstPerson")
+    if val("get %s._clock.Paused"%s.runner(r))[0]=="False": sp("pause")
+    g.run(*s.stand(r,S1),"wait 2"); sp("play"); time.sleep(1.6); sp("pause"); s.view(r,"Free"); time.sleep(1.8); fly(i,k)
+x.leave(r); show("left")

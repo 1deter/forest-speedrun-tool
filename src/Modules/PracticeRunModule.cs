@@ -268,6 +268,7 @@ namespace ForestOverlay.Modules
             if (_bodyHeld) _bodyHeld = false;
             Ctx.Bridge.ReleaseBody();   // nothing when it is not held
             ReleaseWorld();
+            PutBack("run's sounds", HushRun);
             WorldPace.Release();
             EndReplayProps();   // a sound that runs on would play for good
             _hudNext.Clear();
