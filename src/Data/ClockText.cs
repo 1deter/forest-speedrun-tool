@@ -13,10 +13,8 @@ namespace ForestOverlay.Data
     //
     // The same look as PracticeRunModule.Format ("mm:ss.mmm") and its
     // signed delta ("+1.23", two decimals), with the current culture's
-    // decimal separator. The milliseconds are rounded from the double
-    // value, so a clock can differ from the float formatter's digit by 1 ms
-    // at an exact rounding boundary - a display of a running clock, never
-    // a saved time (Format still makes those).
+    // decimal separator; Format goes through here too (T-2832). The whole
+    // time is rounded to milliseconds before the minutes are split off.
     //
     // One buffer per thread (T-0946): the game calls it from the main
     // thread only, so it keeps one buffer there as before; the tests call

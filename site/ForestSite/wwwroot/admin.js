@@ -618,7 +618,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
       return [said[kind]];
     });
     out.banned = bannedList.slice();
-    out.moveRules = data.moves.filter(m => moves[m.key].value === "banned" && !out.rules.includes(saved[m.key].rule)).map(m => m.rule);
+    out.moveRules = data.moves.filter(m => moves[m.key].value === "banned" && !out.rules.includes(saved[m.key].rule) && !out.banned.some(b => m.stems.some(s => ("no " + b).toLowerCase().includes("no " + s.toLowerCase())))).map(m => m.rule);
     return out;
   }
 

@@ -205,6 +205,7 @@ namespace ForestOverlay.Modules
                 _nextCheckpointMs = ms + CheckpointMs;
                 // On disk first: a game that crashes right after must not leave a log
                 // without the step the site now holds (it would judge it red).
+                _nextSaveMs = ms + SaveMs;
                 SaveOpen();
                 _upload.AttemptCheckpoint(_attemptId, _lastStepN, _lastStepHead != null ? AttemptChain.Hex(_lastStepHead) : "");
             }

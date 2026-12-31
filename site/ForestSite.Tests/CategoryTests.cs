@@ -202,6 +202,25 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void Accept_AMoveARuleSettled_GoesAndComesWithTheRule()
+    {
+        var cats = New();
+        cats.Apply(One("-No Coop\n-No explosives glitch"));
+        string id = RunCategory.Slug("Any% - Normal");
+        var c = cats.Current(id);
+        Assert.Equal(RunCategory.MoveBanned, c.MovePolicy("bomb-boost"));
+        c.SetMove("lift", RunCategory.MoveBanned);                     // a moderator's own answer, no rule says it
+        c.Status = "published";
+        Assert.Null(cats.Save(id, c.Format(), "maks").error);
+        cats.Apply(One("-No Coop"));
+        var after = cats.AcceptSource(id, "maks");
+        Assert.Equal(("", RunCategory.MoveBanned), (after.MovePolicy("bomb-boost"), after.MovePolicy("lift")));
+        Assert.DoesNotContain(CategoryList.Rules(Categories.AsShown(after)), l => l.Contains("bomb", StringComparison.OrdinalIgnoreCase));
+        cats.Apply(One("-No Coop\n-No explosives glitch"));
+        Assert.Equal(RunCategory.MoveBanned, cats.AcceptSource(id, "maks").MovePolicy("bomb-boost"));
+    }
+
+    [Fact]
     public void Save_OverAVersionSomebodyElseChanged_IsRefused()
     {
         var cats = New();

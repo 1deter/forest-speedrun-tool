@@ -304,21 +304,30 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
 
     /// speedrun.com's change taken: its name and rules into the category
     /// (the moderators' other settings kept).
-    public RunCategory AcceptSource(string id, string by)
+    public RunCategory AcceptSource(string id, string by) { lock (_saving) return Accept(id, by); }
+
+    private RunCategory Accept(string id, string by)
     {
         var row = Rows("WHERE id = $id", ("$id", id ?? "")).FirstOrDefault();
         if (row?.PendingName == null) return null;
         var c = Read(row.Text);
         // Remembered as taken: otherwise the next check finds it gone "anew" and flags it again.
         if (row.PendingName == Removed) { c.Status = "hidden"; return Put(c, by, Removed, "", true); }
-        c.Name = row.PendingName;
         // A banned move read off a rule goes and comes with that rule; the moderators' own stay.
         var was = BannedOf(c.Rules);
+        var settled = RunCategory.Moves.Where(m => BannedByRule(c, m.Key)).Select(m => m.Key).ToList();
+        c.Name = row.PendingName;
         c.Rules.Clear();
         c.Rules.AddRange(SplitRules(row.PendingRules));
         var now = BannedOf(c.Rules);
         c.Banned.RemoveAll(b => was.Contains(b) && !now.Contains(b));
         c.Banned.AddRange(now.Where(b => !was.Contains(b) && !c.Banned.Contains(b)).ToList());
+        foreach (var m in RunCategory.Moves)
+        {
+            bool before = settled.Contains(m.Key), after = BannedByRule(c, m.Key);
+            if (before && !after && c.MovePolicy(m.Key) == RunCategory.MoveBanned) c.SetMove(m.Key, "");
+            else if (after && !before && c.MovePolicy(m.Key).Length == 0) c.SetMove(m.Key, RunCategory.MoveBanned);
+        }
         return Put(c, by, row.PendingName, row.PendingRules, true);
     }
 
@@ -460,8 +469,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     private static void SettleMoves(RunCategory c)
     {
         foreach (var m in RunCategory.Moves)
-            c.SetMove(m.Key, c.RuleBanning(m.Key) != null && Clash(c, m.Key) == null ? RunCategory.MoveBanned : "");
+            c.SetMove(m.Key, BannedByRule(c, m.Key) ? RunCategory.MoveBanned : "");
     }
+
+    private static bool BannedByRule(RunCategory c, string move) => c.RuleBanning(move) != null && Clash(c, move) == null;
 
     /// The rule that bans a move the category's own name is about, or null:
     /// speedrun.com has "No explosives glitch" on Any% Bombs too. Not
@@ -588,7 +599,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// untouched ones applied, changes to edited ones waiting for a moderator,
     /// a draft's settings nobody changed set up from the rules (T-2809),
     /// removed ones marked. Returns what it did, for the admin log.
-    public List<string> Apply(IList<Seed> seeds)
+    public List<string> Apply(IList<Seed> seeds) { lock (_saving) return ApplyNow(seeds); }
+
+    private List<string> ApplyNow(IList<Seed> seeds)
     {
         var done = new List<string>();
         var rows = Rows();
