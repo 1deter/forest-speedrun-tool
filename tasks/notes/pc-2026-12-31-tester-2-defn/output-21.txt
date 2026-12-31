@@ -1,0 +1,19 @@
+round 21, The typed line: the menu's work: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     4ka  a setting typed, ENTER; `/`; ESC: God mode and the line, the line and its text, the line and the game's menu | want on and closed; open and empty; closed and closed | read [['True', 'False'], ['True', 'nothing said'], ['False', 'closed']]
+pass     4kb  `bind F1 do next comparison`, pressed twice: what the timer compares to | want another each time | read ['Best', 'Last', 'Average']
+pass     4kc  ESC in the menu: the menu, the game's own menu | want closed, closed | read ['False', 'closed']
+pass     4kd  `rebind replay pause p`, P in a replay: is it paused before, after | want False, True | read ['False', 'True']
+by hand  4ke  ESC one level per press (T-2190.md 6): a text box, an open list, a page inside Edit HUD, the menu; F2 over a replay
+
+round 21 at v0.24.534: 4 pass, 1 by hand
+open     T-2190: step 3 not played, step 3b not played, this round never shows a category page's ESC on Runs, the speedrun.com box (9)
+open     T-2192: step 1 not played, step 1b not played, step 1c not played, step 1d not played, this round never shows the finished paint stroke of step 6 (round 19 paints), other runners' names in step 10, step 13 (round 1 and the run file)
+open     T-2196: step 2 not played, step 2b not played, this round never shows the run file (its 1, 2, 5 to 7)
+closes   T-1026 if 4ke is done by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\round21-20261231-051021\log.txt

@@ -1,0 +1,30 @@
+round 44, First start and Settings > GENERAL: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     4ka  one click on DELETE of the held reports: reports held, the row there, answered | want as many (1), True, False | read [1, 'True', 'False']
+pass     4kb  DELETE, then the same place at once: reports held, the row there, answered | want 0, False, True | read [0, 'False', 'True']
+pass     4kc  SEND: the row there, answered | want False, True | read ['False', 'True']
+
+round 44 at v0.24.534: 3 pass
+open     T-0786: step 1 not played
+open     T-0812: step 1 not played
+open     T-0906: step 1 not played
+open     T-0904: step 1 not played
+open     T-0748: step 2 not played, this round never shows KEYS and KEY REMAPS (rounds 53, 45), each control clicked
+open     T-0960: step 2 not played, this round never shows the run file's GENERAL
+open     T-0963: step 2 not played
+open     T-0964: step 2 not played
+open     T-0911: step 2 not played
+open     T-0954: step 2 not played, this round never shows GENERAL with the run file alone, and with a linked speedrun.com account
+open     T-0984: step 2 not played, this round never shows the online lists refreshing by themselves
+open     T-0865: step 2 not played, step 3 not played, step 3b not played
+open     T-1400: step 2 not played, step 3 not played, step 3b not played
+open     T-0782: step 2 not played, step 4 not played, this round never shows a new zone offers a box only; a list that opened upward and gets shorter while typing
+open     T-1343: step 3 not played, step 3b not played
+closes   T-0955
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\round44-20261231-050513\log.txt
+left in held by the round: 0 files
+held reports back, 42 files, all the same
