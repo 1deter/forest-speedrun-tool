@@ -1085,9 +1085,9 @@ admin.MapGet("/categories", () => Results.Json(new { list = categories.AdminList
     moves = RunCategory.Moves.Select(m => new { key = m.Key, rule = m.Rule, detects = m.Detects }),
     ends = Categories.Ends.Select(e => new { @event = e.Event, words = e.Words }),
     spawns = PlaneSites.ByName().Select(i => new { marker = PlaneSites.All[i].Marker, name = PlaneSites.All[i].Name }) }));
-admin.MapPut("/categories/{id}", async (HttpContext c, string id) =>
+admin.MapPut("/categories/{id}", async (HttpContext c, string id, int? from) =>
 {
-    var (saved, error) = categories.Save(id, await Body(c.Request), c.Items["admin"] as string ?? "?");
+    var (saved, error) = categories.Save(id, await Body(c.Request), c.Items["admin"] as string ?? "?", from);
     return error != null ? Problem(400, error) : Results.Json(new { id = saved.Id, version = saved.Version });
 });
 // T-0250: refused (409) while any attempt names the category.

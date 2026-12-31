@@ -251,7 +251,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
 
     /// A moderator's save: one [category] block. The version is the site's
     /// (the next one); the id must be the URL's. Returns the saved category.
-    public (RunCategory saved, string error) Save(string id, string text, string by)
+    /// `from`: the version the sender's copy was read at (0: a new category),
+    /// refused when the category has moved on - another moderator's save or a
+    /// speedrun.com check would be written over; null: not checked.
+    public (RunCategory saved, string error) Save(string id, string text, string by, int? from = null)
     {
         if (!RunCategory.ValidId(id)) return (null, "an id is lowercase letters, digits and dashes");
         var list = RunCategory.Parse(text ?? "");
@@ -264,8 +267,16 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         // an end that is not a game event (a zone, an item count, a manual
         // end), is refused here - the reader would fall back to the default.
         if (c.Refused.Count > 0) return (null, string.Join("; ", c.Refused));
-        return (Put(c, by, null, null), null);
+        lock (_saving)
+        {
+            if (from is int v && (Rows("WHERE id = $id", ("$id", c.Id)).FirstOrDefault()?.Version ?? 0) != v)
+                return (null, v == 0 ? "a category with that id exists - reload the page"
+                                     : "this category was changed since you opened it - reload the page, then change it again");
+            return (Put(c, by, null, null), null);
+        }
     }
+
+    private readonly object _saving = new();
 
     /// Writes a new version of `c` (src fields kept unless given).
     private RunCategory Put(RunCategory c, string by, string srcName, string srcRules, bool clearPending = false)

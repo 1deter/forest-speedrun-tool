@@ -155,6 +155,19 @@ public sealed class CategoryTests : IDisposable
     }
 
     [Fact]
+    public void Save_OverAVersionSomebodyElseChanged_IsRefused()
+    {
+        var cats = New();
+        string text = "[category]\nid = x\nname = X\n";
+        Assert.Null(cats.Save("x", text, "a", 0).error);
+        Assert.NotNull(cats.Save("x", text, "b", 0).error);                  // a "new" category that exists
+        Assert.Null(cats.Save("x", text + "multiplayer = yes\n", "a", 1).error);
+        Assert.NotNull(cats.Save("x", text + "difficulty = hard\n", "b", 1).error);   // b's form was read at version 1
+        Assert.Equal(("yes", "any", 2), (cats.Current("x").Multiplayer, cats.Current("x").Difficulty, cats.Current("x").Version));
+        Assert.Null(cats.Save("x", text, "b").error);                        // no version named: as before
+    }
+
+    [Fact]
     public void RuleLines_TheGameIsSentWhatTheSiteShows()   // T-2813; the twin of category.js rulesBand
     {
         var c = RunCategory.Parse("[category]\nid = glitchless-normal\nname = Any% Glitchless - Normal\nversion = 4\nstatus = published\ndifficulty = normal\ncreative = no\nmultiplayer = no\nstart = newgame\n" +
