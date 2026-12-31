@@ -191,8 +191,12 @@ def between(r):
     r.g.run("newrun zz-run", timeout=240)
     r.until("the run spot's game", lambda: two.is_open(r) and not two.covered(r) and e2e.in_game(r.g), 240)
     two.free(r)
+    r.shot("spot-aborted")
     r.read("a run of a run spot aborted: a run open, the line under the code", "False, F7 RESTARTS THE RUN", [two.mode(r, "_attemptOpen"), two.mode(r, "_codeSub.text")],
            lambda v: v == ["False", "F7 RESTARTS THE RUN"])
+    r.read("what the timer says of the next run (the notice's words)", "at the spot again, no new game", r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".Status").strip('"'),
+           lambda v: v == "Run aborted. The next run starts at the spot again.")
+    r.look("the notice of the abort: RUN ABORTED, the next run starts at the spot again", "spot-aborted", crop=(0.25, 0, 0.75, 0.25))
     r.g.run("wait 6")     # the notice of the abort is gone
     r.look("the code box between two runs of a run spot: F7 RESTARTS THE RUN under it, whole", r.shot("between"), crop=two.CODE)
 

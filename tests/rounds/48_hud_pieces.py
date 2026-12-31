@@ -314,7 +314,9 @@ def cut_names(r):
         started, done = counts()
         want = "%d" % done if started <= done else "%d (%d finished)" % (started, done)
         got = [" ".join(t.text.split()) for t in texts if "ATTEMPTS" in t.text.upper()]
-        beside = [t.text.strip() for t in texts for a in texts if a.text.strip().upper() == "ATTEMPTS" and t is not a and abs(t.ink[1] - a.ink[1]) < 8]
+        across = lambda t: t.ink[0] + t.ink[2] / 2   # a value on its own has its number under its heading, as placed() reads it (I-1704)
+        beside = [t.text.strip() for t in texts for a in texts if a.text.strip().upper() == "ATTEMPTS" and t is not a
+                  and (abs(t.ink[1] - a.ink[1]) < 8 or abs(across(t) - across(a)) < 12 and 0 < t.ink[1] - a.ink[1] < 60)]
         r.read("Attempts %s, ticked on Edit HUD" % what, want, " ".join(got + beside), lambda v: v.upper().endswith(want.upper()) and v.upper().startswith("ATTEMPTS"))
 
     six.place(r, LONG_SPOT)

@@ -82,6 +82,20 @@ namespace ForestOverlay.Data
             return wasRunning ? AbortOutcome.Ended : AbortOutcome.Over;
         }
 
+        /// What the notice and the timer's Status say the next official run does (T-2209, I-1703): a new-game
+        /// category's starts a new game; a run spot's starts at the spot again (its F7: RESTARTS THE RUN).
+        public static string NextRunNotice(string segmentId)
+        {
+            return OwnRunData.IsNewGame(segmentId) ? "the next run starts a new game" : "the next run starts at the spot again";
+        }
+
+        /// `aborted`: a running clock was stopped; else there was no run to abort.
+        public static string OverStatus(bool aborted, string segmentId)
+        {
+            return (aborted ? "Run aborted. " : "The run is over. ") +
+                   (OwnRunData.IsNewGame(segmentId) ? "The next run starts with a new game." : "The next run starts at the spot again.");
+        }
+
         /// Does the abort end the open run mode attempt (T-0694, author
         /// 2026-12-12: an official abort ends the timed run until the next
         /// new game)? Yes whenever it was not armed again (Ended, Over).

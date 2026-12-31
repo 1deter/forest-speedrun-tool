@@ -312,7 +312,7 @@ live session's reply box holds them the same way with the window closed
 | `F10` | Type explorer |
 | `F11` | Write dumps |
 | `F12` | Manual split / finish (never starts or finishes an official run) |
-| `[` | Abort run (in an official run it ends the timed run; the next starts with a new game) |
+| `[` | Abort run (in an official run it ends the timed run; the next starts with a new game, a run spot's at the spot again) |
 | `Keypad *` | Freecam (Esc leaves it too) |
 | `Keypad -` | Noclip (Esc leaves it too; practice file loaded) |
 | `Mouse 4` / `Mouse 5` (hold) | Paint / erase paint (practice file loaded) |
