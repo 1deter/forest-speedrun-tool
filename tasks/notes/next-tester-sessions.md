@@ -108,6 +108,28 @@ A first play: a step that stops with a line about itself is the script's fault, 
 |---|---|---|
 | `56 --only 1 4 2t`, `56 --alone --only 1k` | pages at other sizes; T-0593 closes only if 4K (`1k`) was played. `4` and `2t` go before session 7's lines for T-0922 and T-1053. The rest of round 56 is played | T-0593 |
 
+## A tester alone: the order (31 December)
+
+Of the 117 tasks for a hand, 78 need no one else at the PC, no luck and no ear; most closed for the time first. What each asks for stands in the tables of sessions 6 to 12 below. No scripts yet, nothing timed: stop after about ten minutes of game and hand the rest on.
+
+| Order | What | By hand | Tasks |
+|---|---|---|---|
+| 0 | with the next release's smoke | Steam closed and the tool switched, the box, RESTART TO INSTALL: seen at every smoke, only to be written down | T-0606 T-0990 T-1750 |
+| 1 | the menu by the mouse | DELETE's right end, a plain tip, a notice's key, the search box and what it can do, lists that open, no line outside its box | T-0848 T-1002 T-0784 T-1026 T-2190 T-2192 T-0774 T-0782 T-1068 |
+| 2 | keys, fields, Edit HUD | keys rebound and used, ESC out of the zone editor and the freecam, Ctrl+A, the wheel, RENAME and RESET, Inputs, Values, BACK | T-0776 T-0817 T-1293 T-1005 T-0775 T-1138 T-0847 T-0912 T-0894 |
+| 3 | the run file alone | the typed line's words, its marks without the bridge, a death that ends at the title, the log in a report's zip, the load row | T-1441 T-1442 T-1016 T-0644 T-2328 T-1710 T-2210 |
+| 4 | replays, little to set up | a cave and a panel, noclip into the sea, the bag's size, a bomb run, an upgraded axe, own lights | T-1172 T-1181 T-1354 T-1368 T-1189 T-1183 T-1187 |
+| 5 | own buildings in replays | gates, a stick in a blueprint, a building on water, a cross and a raft hit, foundation and dock repaired, the raft steered, the cards' size | T-1580 T-1582 T-1585 T-1588 T-1213 T-1589 T-2152 T-1214 T-2254 |
+| 6 | the runner's screen and bag | a long run with a long prompt, the bag closed by a hut, the shake after a blast, bow and camcorder, a value in the pause menu | T-1282 T-2253 T-1185 T-1344 T-1670 |
+| 7 | spots and loads | RESTART by a camp and on a rope, a new spot with ITEM, an old run, a run's summary against the log | T-1179 T-1355 T-1340 T-2329 T-0953 |
+| 8 | plants, fires, pots | two mushrooms, the rabbit trap, the pickup that starts a run, a raft with its fire, cooked and burnt starts, a stew of two things | T-1223 T-2153 T-1369 T-1630 T-2296 T-1552 |
+| 9 | throwables and marks | multi-thrower, flare gun, slingshot, plain names, the keys and the bottom-left lines | T-1190 T-1195 T-2310 T-1690 T-1603 |
+| 10 | ONLINE on the local site | DELETE ONLINE, download, send, remove, the network off, the times | T-1101 T-2195 T-2197 T-0922 |
+| 11 | the window and the game's Options (the PC alone) | Alt+Tab, minimise, Alt+Enter, a drag on a slider, other screen shapes, names above 1080p | T-0587 T-0789 T-1294 T-1619 T-1651 |
+| 12 | WORLD | noclip by the keys, Go to, Fullbright, aim and hide, Game off | T-0451 T-1066 T-1072 T-1252 |
+
+Left for later (39): what needs luck or skill (a log boost, a real cannibal's hit, a shark, a burning deer), a real cutscene or the endgame, ModAPI on the PC, an ear, or sessions G to L first: T-0244 T-0246 T-0268 T-0295 T-0308 T-0512 T-0752 T-0977 T-1053 T-1194 T-1210 T-1211 T-1212 T-1215 T-1218 T-1220 T-1226 T-1228 T-1233 T-1255 T-1258 T-1280 T-1281 T-1291 T-1358 T-1384 T-1387 T-1422 T-1424 T-1551 T-1598 T-1626 T-2198 T-2251 T-2252 T-2270 T-2297 T-2311 T-2331.
+
 ## Sessions 6 to 12: a tester's hand
 
 The round and step in the first column print the full words as BY HAND lines; a task's own steps are in `tasks/notes/T-n*.md` and its evidence. Order: 9 to 11 hold the most that nothing else shows.
