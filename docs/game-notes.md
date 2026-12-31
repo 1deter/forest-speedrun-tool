@@ -2199,6 +2199,15 @@ placeholder gave a seated Megan and a normal cutscene and fight (bridge).
 The overworld Megan is a different path (`spawnMutants.spawnGirl` ->
 `activateGirlMutantInWorld`).
 
+**What switching her scripts off and on does (IL, 2026-12-31; tasks/notes/T-2835.md, not
+seen live).** `creepyAnimEvents` off ends the boss music for good; the script moves
+nothing by itself, and its short timers switch hit colliders off (and her head and leg
+ones on). `EnemyHealth` off ends burning and poison, on wipes her blood and gives up to
+1 health. `mutantDayCycle` on asks for a wake-up 5 s later. `mutantSearchFunctions` off
+makes her unaware of the player. `creepyAnimatorControl.Update` pushes her along
+itself when the Animator is off and `doMove` is on. `setAiParams` and `mutantAI`'s repeating
+calls set values only. Only `mutantAI.Start` writes `EndgameBoss`; nothing clears it.
+
 **Cutscene sounds under a fast-forward (IL + log, v0.24.36,
 `Game/CutsceneAudio`).** FMOD plays in real time whatever `timeScale` is,
 so every sound the skipped part starts begins at its own start.
@@ -2362,6 +2371,13 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   game. Whether `CIE_Props` streams with its cave is inferred from its
   name. Other breakables loaded at that spot:
   `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
+- **A head on a stake** (`CutEffigy`, e.g. `C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera`;
+  IL, 2026-12-31, tasks/notes/T-2173.md; the object itself seen in game). One `Hit` or an
+  `Explosion` calls the private `CutDown`: at once the sound, the child `Loot` on and at the
+  scene's root with its pickups still under it, the rest destroyed. Nothing is saved or
+  counted. `spawnTimeout` beside it acts only on those cannibals put up out of the pool
+  `misc` (`mutantPropManager.spawnRandomArt`, 1000 s); whether those carry `CutEffigy` is
+  not known.
 
 - **The boss and her babies (step 7, relayed by the coordinator
   2026-12-22; the tester's own notes are on its branch).** She is one
