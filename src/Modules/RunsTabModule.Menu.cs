@@ -369,7 +369,8 @@ namespace ForestOverlay.Modules
             public int[][] Col;
             public float[] Fixed;
             public int Rows;           // every row, TOTAL last
-            public float HeadK = -1f, H1W, MeasK = -1f;
+            public float HeadK = -1f, HeadW, H1W, MeasK = -1f;
+            public GUIContent HeadState;
         }
 
         // The picked run's columns by the one rule: each is its longest text (heading included) + the gap.
@@ -494,13 +495,6 @@ namespace ForestOverlay.Modules
             }
             OwnRunData own = OwnRuns(cat.Id);
             MenuPick v = BuildMenuPick(b, run, own, narrow, ranked != null);
-            if (v.HeadK != WinPx.K)
-            {
-                v.HeadK = WinPx.K;
-                v.Band.text = v.Head1.Length > 0 && v.Name.Length > 0 ? v.Head1 + "  " + v.Name : v.Head1 + v.Name;
-                v.BandAside.text = v.Aside.ToUpperInvariant();
-                v.H1W = MenuRows.Width(v.BandAside, MenuRows.BandSize, true);
-            }
             if (v.MeasK != WinPx.K) MeasurePick(v);
             float ln = Ln;
 
@@ -509,6 +503,14 @@ namespace ForestOverlay.Modules
             if (sent != null) { _src.WantStatus(run.AttemptId); if (run.AttemptId == _openedId) _src.Opened(sent); }
             GUIContent state = sent == null || run.SrcUrl.Length > 0 ? null : sent.Status == SrcSend.Rejected ? RejectedWord
                              : sent.Status == SrcSend.Waiting ? AwaitingWord : null;
+            if (v.HeadK != WinPx.K || v.HeadW != rw || !ReferenceEquals(v.HeadState, state))
+            {
+                v.HeadK = WinPx.K; v.HeadW = rw; v.HeadState = state;
+                v.BandAside.text = v.Aside.ToUpperInvariant();
+                v.H1W = MenuRows.Width(v.BandAside, MenuRows.BandSize, true);
+                string head = v.Head1.Length > 0 && v.Name.Length > 0 ? v.Head1 + "  " + v.Name : v.Head1 + v.Name;
+                v.Band.text = TextCut.Ellipsis(head, PickBandRoom(rw, v.BandAside, v.H1W, state), _bandWidth);   // a team's names (T-2806)
+            }
             DrawPickBand(rw, v.Band, v.BandAside, v.H1W, state, state == RejectedWord ? MenuRows.Red : MenuRows.Yellow);
 
             // columns: the first takes what the others leave; the gutter's room is kept on the right
@@ -583,12 +585,12 @@ namespace ForestOverlay.Modules
         private void DrawMenuSrcPicked(float rw, int rows, CategoryRun run)
         {
             SrcPane p = SrcPaneOf(run);
-            if (p.K != WinPx.K)
+            if (p.K != WinPx.K || p.HeadW != rw)
             {
-                p.K = WinPx.K;
-                p.Band.text = p.Head1.Length > 0 ? p.Head1 + "  " + p.Name : p.Name;
+                p.K = WinPx.K; p.HeadW = rw;
                 p.BandAside.text = p.Aside.ToUpperInvariant();
                 p.H1W = MenuRows.Width(p.BandAside, MenuRows.BandSize, true);
+                p.Band.text = TextCut.Ellipsis(p.Head1.Length > 0 ? p.Head1 + "  " + p.Name : p.Name, PickBandRoom(rw, p.BandAside, p.H1W, null), _bandWidth);
                 p.TimeW = WidthOf(p.Time, St(26, TextAnchor.MiddleLeft, CWhite));
                 p.ToolLabelW = WidthOf(BestWithToolLabel, St(13, TextAnchor.MiddleLeft, CGrey));
             }
@@ -612,6 +614,17 @@ namespace ForestOverlay.Modules
         }
 
         // The picked run's heading band: #rank NAME at the left, the date (and the rank when set) grey at the right.
+        private static readonly Func<string, float> _bandWidth = BandWidth;
+        private static float BandWidth(string s) { return MenuRows.Width(ScratchText(s), MenuRows.BandSize, true); }
+
+        /// What DrawPickBand leaves its heading beside the date and a sent run's state.
+        private static float PickBandRoom(float rw, GUIContent aside, float asideW, GUIContent state)
+        {
+            float room = rw - MenuRows.BandPad * 2f - (aside.text.Length > 0 ? asideW + 14f : 0f);
+            if (state != null) room -= MenuRows.Width(state, MenuRows.BandSize, true) + 2f + 14f;
+            return Mathf.Max(0f, room);
+        }
+
         private static void DrawPickBand(float rw, GUIContent head, GUIContent aside, float asideW)
         {
             DrawPickBand(rw, head, aside, asideW, null, MenuRows.Grey);

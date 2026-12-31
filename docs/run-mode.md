@@ -448,7 +448,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   they have picked. The teammate's start waits for no load (the lobby reads
   as one); on the lobby screens any other start is refused ("leave the lobby
   first"). Leaving the lobby ends the start
-  without a notice. A co-op death never ends an attempt (the game's own
+  without a notice. With three or four players nothing differs: each
+  tool joins, times and stops by itself; if a player leaves at the end panel the
+  others are complete in that frame (3/3). A co-op death never ends an attempt (the game's own
   respawn).
 - **A new-game category in the run file** (T-0539; author 2026-12-09:
   standard categories start as the game's own new game). A category with

@@ -91,6 +91,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void EndReady_FourPlayers_TheLastOneOrALeaverMakesItComplete()
+        {
+            var e = new EndReady();
+            for (int waiting = 0; waiting < 3; waiting++) Assert.False(e.Frame(true, 3, waiting, 100f + waiting, 10f + waiting));   // 1/4 to 3/4
+            Assert.True(float.IsNaN(e.At(12f)));
+            Assert.True(e.Frame(true, 3, 3, 103f, 13f));
+            Assert.Equal(103f, e.At(13f));
+
+            // 3/4, and the one still out there leaves the game: the game asks for three now.
+            e.Reset();
+            Assert.False(e.Frame(true, 3, 2, 200f, 20f));
+            Assert.True(e.Frame(true, 2, 2, 201f, 21f));
+            Assert.Equal(201f, e.At(21f));
+
+            // 3/3, and a fourth joins before the end: not complete until they are there too.
+            Assert.True(e.Frame(true, 3, 2, 201.2f, 21.2f));
+            Assert.True(e.Frame(true, 3, 3, 230f, 50f));
+            Assert.Equal(230f, e.At(50f));
+        }
+
+        [Fact]
         public void EndReady_UnreadPlayersAreNeverReady()
         {
             var e = new EndReady();

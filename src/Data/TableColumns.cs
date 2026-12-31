@@ -37,6 +37,16 @@ namespace ForestOverlay.Data
             return Math.Max(minName, total - sum);
         }
 
+        /// A column whose texts may be longer than the page allows (a co-op team's names):
+        /// its longest text, but no wider than what `others` (gaps included) and the name
+        /// column's own longest text (`names`) leave of `total`; never under `heading`.
+        /// Its texts are then cut to the width less the gap.
+        public static float CappedColumn(float longestText, float heading, float total, float others, float names)
+        {
+            float room = total - others - names - Gap;
+            return Column(Math.Max(heading, Math.Min(longestText, room)));
+        }
+
         /// The left edge of measured column `i`, given the name column's width.
         public static float EdgeOf(float nameWidth, float[] columns, int i)
         {

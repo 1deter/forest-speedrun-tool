@@ -467,9 +467,12 @@ namespace ForestOverlay.Modules
             }
         }
 
-        private void RebuildListTexts()
+        private static readonly Func<string, float> _byWidth = ByWidth;
+        private static float ByWidth(string s) { return WidthOf(s, St(13, TextAnchor.MiddleLeft, CWhite)); }
+
+        private void RebuildListTexts(float room)
         {
-            int sig = _lrows.Length;
+            int sig = _lrows.Length * 31 + (int)room;
             string last = _runMode.LastPlayedId;
             sig = sig * 31 + last.GetHashCode();
             for (int i = 0; i < _lrows.Length; i++)
@@ -484,7 +487,7 @@ namespace ForestOverlay.Modules
             if (sig == _lSig && _lK == WinPx.K) return;
             _lSig = sig; _lK = WinPx.K; _lLast = last;
             GUIStyle nameS = St(16, TextAnchor.MiddleLeft, CDim), cellS = St(13, TextAnchor.MiddleLeft, CWhite), headS = St(11, TextAnchor.MiddleLeft, CGrey);
-            float mRec = 0f, mBy = 0f, mBest = 0f, mRuns = 0f;
+            float mRec = 0f, mBy = 0f, mBest = 0f, mRuns = 0f, mName = 0f;
             for (int i = 0; i < _lrows.Length; i++)
             {
                 ListRow r = _lrows[i];
@@ -499,6 +502,7 @@ namespace ForestOverlay.Modules
                 // a category whose saved runs did not all read never claims there are none (T-2542)
                 if (!r.Off) r.Tag = r.Cat.Id == last ? "LAST PLAYED" : "";
                 r.NameW = WidthOf(r.Name, nameS);
+                mName = Math.Max(mName, r.NameW + (r.Tag.Length > 0 ? 12f + WidthOf(r.Tag, headS) : 0f));
                 r.BestW = WidthOf(r.Best, cellS);
                 r.RankW = r.Rank.Length > 0 ? WidthOf(r.Rank, cellS) : 0f;
                 mRec = Math.Max(mRec, WidthOf(r.Record, cellS));
@@ -508,9 +512,11 @@ namespace ForestOverlay.Modules
             }
             _lhRecord = WidthOf("RECORD", headS); _lhBy = WidthOf("BY", headS); _lhBest = WidthOf("PB", headS); _lhRuns = WidthOf("RUNS", headS);
             _lwRecord = TableColumns.Column(Math.Max(mRec, _lhRecord));
-            _lwBy = TableColumns.Column(Math.Max(mBy, _lhBy));
             _lwBest = TableColumns.Column(Math.Max(mBest, _lhBest));
             _lwRuns = TableColumns.Column(Math.Max(mRuns, _lhRuns));
+            // a co-op team's names give way to the category's name and are cut
+            _lwBy = TableColumns.CappedColumn(mBy, _lhBy, room, _lwRecord + _lwBest + _lwRuns, MenuRows.BandPad + mName + 12f);
+            for (int i = 0; i < _lrows.Length; i++) _lrows[i].By = TextCut.Ellipsis(_lrows[i].By, _lwBy - TableColumns.Gap, _byWidth);
         }
 
         private void DrawCategoryList(float w, float h)
@@ -520,7 +526,7 @@ namespace ForestOverlay.Modules
             if (cats.Count == 0) { T(0, 8f, w, 24f, "No run categories yet.", 14, TextAnchor.MiddleLeft, CDim); return; }
             BuildListRows(cats);
             PollList();
-            RebuildListTexts();
+            RebuildListTexts(w - FlatBar.Width);   // the bar's room always left, so the cut does not change with it
 
             float[] cols = _lcols;
             cols[0] = _lwRecord; cols[1] = _lwBy; cols[2] = _lwBest; cols[3] = _lwRuns;

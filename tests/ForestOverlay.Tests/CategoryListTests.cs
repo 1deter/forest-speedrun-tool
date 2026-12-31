@@ -28,6 +28,10 @@ namespace ForestOverlay.Tests
             float[] cols = { 100f, 120f };
             Assert.Equal(380f, TableColumns.NameWidth(600f, cols, 70f));
             Assert.Equal(70f, TableColumns.NameWidth(250f, cols, 70f));
+            // a team's names: whole while they fit, else what the rest leaves, never under the heading
+            Assert.Equal(100f + TableColumns.Gap, TableColumns.CappedColumn(100f, 20f, 800f, 300f, 200f));
+            Assert.Equal(300f, TableColumns.CappedColumn(900f, 20f, 800f, 300f, 200f));
+            Assert.Equal(20f + TableColumns.Gap, TableColumns.CappedColumn(900f, 20f, 500f, 300f, 200f));
             Assert.Equal(380f + 100f, TableColumns.EdgeOf(380f, cols, 1));
             Assert.Equal(380f, TableColumns.EdgeOf(380f, cols, 0));
         }
