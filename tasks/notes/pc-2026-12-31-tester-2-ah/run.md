@@ -16,7 +16,7 @@ Dev build of 24a7d555b (it calls itself v0.24.541), test copy 2, slot 5, reports
 ## Script faults
 
 1. `26` `long_run`, `tests/rounds/26_replay_bar.py:46`: the first craft at 2 s works (`CanCraft` True, `DoCraft` done). The first of the three crafts at 12 s does not: after `Close` all five `AddItem` answer True and all five `Add` answer 0, as at the first craft, yet `CanCraft` is False. Between the two lie the pause menu and the `tp` with a turn. The three crafts are new in efda6e5b1. The cause is not known. A guess, not tried: the first bomb or something else still lies on the mat; reading the mat's content before `CheckForValidRecipe` would tell.
-2. The second step's try to make the run fails at its first craft already: there `AddItem` answers False for 31, 37 and 280, so the things of the failed craft were probably still with him. `craft` cleans nothing up when it stops, so one failure takes the next step along.
+2. The second step's try to make the run fails at its first craft already: there `AddItem` answers False for 31 and 37, so the things of the failed craft were probably still with him. `craft` cleans nothing up when it stops, so one failure takes the next step along.
 3. The known line "the saved window size was 1920x1080" (the app's own copy of the registry) at each command.
 
 ## The PC afterwards
