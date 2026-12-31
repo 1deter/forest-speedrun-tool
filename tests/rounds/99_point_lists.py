@@ -165,6 +165,7 @@ def kept(r):
         r.stop("no kept state")
         return
     to = e2e.CONFIG / "savestates" / "e2e-r99-taking.fosave"
+    to.parent.mkdir(parents=True, exist_ok=True)     # a dry run on a PC that has the kept state starts with an empty folder
     shutil.copyfile(str(KEPT), str(to))
     r.cheats(GodMode=True, NoEnemies=True)
     mark = r.mark()
@@ -172,7 +173,7 @@ def kept(r):
     lines = pointlines(r.said(mark))
     r.read("the swollen state (%d bytes) loaded: %s" % (KEPT.stat().st_size, lines), "a line with '-> 2'", " ".join(lines) or None, lambda v: "-> 2" in v)
     r.read("the lists after it", "2 each", [v[0] for v in lengths(r, (G,)).values()] or None, lambda v: set(v) == {"2"})
-    r.read("a new capture right after, bytes", "under 1000000", size(r, "kept"), lambda v: v < 1000000)
+    r.read("a new capture right after, bytes", "under 1000000", size(r, "kept") if lines else None, lambda v: v < 1000000)
 
 
 def at_plot(key, kind, plot):
