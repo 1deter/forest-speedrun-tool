@@ -1,0 +1,7 @@
+real host ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+teammate left by itself, at the title after 3 s
+host: the game starts
+the line came 1.8 s after START GAME
+skip at 18.6 s
+control seen at 34.0 s
+pictures at ['1.4', '3.0', '4.6', '6.3', '7.9', '9.5', '11.1', '12.7', '14.3', '16.8', '18.6', '20.8', '22.4', '24.1', '25.8', '27.4', '29.0', '30.7', '32.3', '34.0', '35.6', '37.2', '38.9']

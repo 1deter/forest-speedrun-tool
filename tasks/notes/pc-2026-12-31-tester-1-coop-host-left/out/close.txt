@@ -1,0 +1,17 @@
+join: closed
+join: the plugin's settings are as they were before the start (what they replaced: com.deter.forestoverlay.cfg.coop-pair-replaced)
+host: closed
+host: the plugin's settings are as they were before the start (what they replaced: com.deter.forestoverlay.cfg.coop-pair-replaced)
+put back: 0 of 48 files had changed; the save folder is as it was kept
+files as they were before a `back`: C:\ForestCopies\t2834\saves-start\before-back-20261231-044747
+not touched: ~\AppData\LocalLow\SKS\TheForest\TheForest
+2/BepInEx/plugins/ForestOverlay.Practice.dll: OK
+2/BepInEx/plugins/ForestOverlay.dll: OK
+3/BepInEx/plugins/ForestOverlay.Practice.dll: OK
+3/BepInEx/plugins/ForestOverlay.dll: OK
+2/BepInEx/config/BepInEx.cfg: OK
+2/BepInEx/config/com.deter.forestoverlay.cfg: OK
+3/BepInEx/config/BepInEx.cfg: OK
+3/BepInEx/config/com.deter.forestoverlay.cfg: OK
+2/BepInEx/config/ForestOverlay/categories.txt: OK
+3/BepInEx/config/ForestOverlay/categories.txt: OK

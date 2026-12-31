@@ -1,0 +1,19 @@
+run state both: ['World', 'World']
+host left line: Co-op run: the host left the game. 2.7 s after F7
+picture s2a (1920, 1080)
+4.2 s
+picture s2b (1920, 1080)
+6.7 s
+picture s2c (1920, 1080)
+23.5 s
+lines that say it: 1 host screen LobbySetup
+--- join
+    [Info   :ForestOverlay] Co-op run: the host left the game.
+    [Error  : Unity Log] P2PSessionConnectFail: error=4, remoteId=<number>
+    [Error  : Unity Log] P2PSessionConnectFail: ServerId=<number>
+    [Info   : Unity Log] m_bConnectionActive: 0
+    [Info   : Unity Log] m_eP2PSessionError: 4
+    [Error  : Unity Log] P2PSessionConnectFail: OwnerSteamId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: error=4, remoteId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: ServerId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: OwnerSteamId=<number>

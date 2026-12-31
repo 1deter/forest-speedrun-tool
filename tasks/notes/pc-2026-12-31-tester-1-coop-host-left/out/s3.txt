@@ -1,0 +1,13 @@
+teammate left by itself, at the title after 3 s
+picture s3
+host host-left / lobby-gone lines: []
+join host-left / lobby-gone lines: []
+--- host
+--- join
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the game went back to the title screen (not saved).
+    [Info   :ForestOverlay] Run mode: a-294f2ba329cb305d ended (title screen) after 9 step(s), offline; last code KB9NBJ.
+    [Info   :ForestOverlay] Run mode: attempt 3 ended - back to the title screen (a reset); NOT VALID: The test bridge is on.
+    [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+    UnityEngine.Debug:LogException(Exception)
+    [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+    UnityEngine.Debug:LogException(Exception)
