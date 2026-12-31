@@ -15,7 +15,7 @@ Dev build of 04ddb744d (calls itself v0.24.535), main install, exe start, both f
 
 ## To know
 
-- **Round 16 2k, what was wrong:** it clicked AVERAGE where AVERAGE was picked already, and read the clock's Kind, which is `Event` for FIRST INPUT too; the page did show EVENT picked after that click. It clicks BEST SEGMENTS and ITEM now (`tests/rounds/16_practice_spot.py`, two lines).
+- **Round 16 2k, what was wrong:** it clicked AVERAGE where AVERAGE was picked already, and read the clock's Kind, which is `Event` for FIRST INPUT too; the page did show EVENT picked after that click. It clicks BEST SEGMENTS and ITEM now (`tests/rounds/16_practice_spot.py`, two lines). The dry tests of the rounds: 32 of 33 pass; round 99 (`99_point_lists.py`, a missing `e2e-r99-taking.fosave`) fails, on this PC with the frozen commit's round 16 too, so not from this change.
 - **The first try at 1280x720 does not count:** round 48 sets the window back to 1920x1080 itself. Lines 2a to 2g of the first part of `output.txt` are therefore at 1920x1080; the later part (`81b`) is the one at 1280x720.
 - **The mannequin's armour is not made out in the pictures:** it stands in deep shade. The verdict rests on the lists of what is drawn: with the first piece `char_boneArmor_Lower_Arm_Right` and `char_LizardArmor_Main_003` come in the run, and the replay's list is the same. On the food holder the axe hides what was put on; the same holds there.
 - Over the hovered word the hint covers the row above it (KEYS, part of "Only while pressed"), as T-2203.md says it does.
