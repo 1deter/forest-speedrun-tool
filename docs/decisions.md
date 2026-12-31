@@ -5031,9 +5031,12 @@ means settled between the author and the admin.
 - **The sensitivity row changes its unit: GAME, CM, IN as three underlined
   words, no list** (card, variant D; the words instead of a list are the
   author's, same day), and a MOUSE DPI row while a distance is picked. A
-  distance past the game's range stops at its end. Built only after the
-  factor from mouse counts to the game's axis is measured in game
-  (`tasks/notes/mouse-sensitivity-measure.md`).
+  distance past the game's range stops at its end. The factor was measured
+  in game the same day (0.05 axis units a count; game-notes *Mouse look*).
+  The thread's calls (T-2842): no DPI typed reads NONE and the rows keep the
+  game's number until one is; apart, the Y row reads its own distance (the
+  game turns up and down at 4 to sideways' 5), so equal distances are equal
+  turns; centimetres with one decimal, inches with two.
 - The thread's calls, not the author's (T-2841): apart, the rows keep the
   game's own translated names X SENSITIVITY / Y SENSITIVITY, not the mock's
   HORIZONTAL / VERTICAL; the tick row takes the pointer only, the keys and a

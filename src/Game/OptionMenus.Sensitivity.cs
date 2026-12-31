@@ -63,25 +63,29 @@ namespace ForestOverlay.Game
             return _sx >= 0 && _sy >= 0 && !_sensFailed;
         }
 
-        /// The page as one row (joined) or as X and Y with room for the tick row (apart). Called each draw while
-        /// both rows show; does its work once per change.
-        public static void LayOutSensitivity(bool joined)
+        /// The page as one row (joined) or as X and Y (apart), with room under them for the overlay's own rows:
+        /// the tick row and `extra` more (the unit row, the DPI row; T-2842). Joined, the tick row takes Y's
+        /// place, so the rows below move down by `extra`; apart, by one more. Called each draw while both rows
+        /// show; does its work once per change.
+        public static void LayOutSensitivity(bool joined, int extra)
         {
             int x, y;
             if (!SensitivityPair(out x, out y) || !SliderShown(x) || !SliderShown(y)) return;
-            int want = joined ? 1 : 2;
+            int want = joined ? 1 : 2, down = (joined ? 0 : 1) + (extra < 0 ? 0 : extra);
             try
             {
-                if (_sensState != want)
+                if (_sensState != want || _sensDown != down)
                 {
                     RestoreSensitivity();
                     FindSensitivityPieces(x, y);
-                    if (joined) Join(); else MoveDown(x, y);
+                    if (joined) Join();
+                    if (down > 0) MoveDown(x, y, down);
                     _sensState = want;
+                    _sensDown = down;
                     if (!_sensSaid)
                     {
                         _sensSaid = true;
-                        _log.LogInfo("OptionMenus: the CONTROLS page shows " + (joined ? "one MOUSE SENSITIVITY row (the game's X and Y set together)" : "X and Y sensitivity apart, " + Moved.Count + " pieces below moved down a row for the tick") + " (first of this start).");
+                        _log.LogInfo("OptionMenus: the CONTROLS page shows " + (joined ? "one MOUSE SENSITIVITY row (the game's X and Y set together)" : "X and Y sensitivity apart") + ", " + Moved.Count + " pieces below moved down " + down + " row(s) for the overlay's rows" + " (first of this start).");
                     }
                 }
                 if (joined)
@@ -135,8 +139,8 @@ namespace ForestOverlay.Game
             _navSet = true;
         }
 
-        // Every row under the two rows' parent that stands below Y, and the devices panel beside it, one row down.
-        private static void MoveDown(int x, int y)
+        // Every row under the two rows' parent that stands below Y, and the devices panel beside it, `rows` rows down.
+        private static void MoveDown(int x, int y, int rows)
         {
             Transform xl = Sliders[x].Holder.Find("Label"), yl = Sliders[y].Holder.Find("Label");
             if (xl == null || yl == null) return;
@@ -151,10 +155,10 @@ namespace ForestOverlay.Game
                 if (c == Sliders[x].Holder || c == Sliders[y].Holder || !c.name.StartsWith(GameSliders.RowPrefix, StringComparison.Ordinal)) continue;
                 Transform l = c.Find("Label");
                 if (l == null || parent.InverseTransformPoint(l.position).y > yAt - pitch * 0.5f) continue;
-                Shift(c, pitch);
+                Shift(c, pitch * rows);
             }
             Transform page = parent.parent, dev = page == null ? null : page.Find(DevicesPanel);
-            if (dev != null) Shift(dev, pitch * parent.localScale.y);
+            if (dev != null) Shift(dev, pitch * rows * parent.localScale.y);
         }
 
         private static void Shift(Transform t, float down)
@@ -166,8 +170,10 @@ namespace ForestOverlay.Game
             t.localPosition = p;
         }
 
-        /// Whether the rows below were moved, so the tick row has its place under Y.
-        public static bool SensitivityMoved { get { return _sensState == 2 && Moved.Count > 0; } }
+        /// Whether the rows below were moved as asked, so every row of the overlay's has its place.
+        public static bool SensitivityMoved { get { return _sensState != 0 && (_sensDown == 0 || Moved.Count > 0); } }
+
+        private static int _sensDown;   // rows the pieces below Y stand lower by
 
         /// The page as the game made it: moved rows back, Y's label on, X's title and the keys' steps as they were.
         private static void RestoreSensitivity()
@@ -200,24 +206,26 @@ namespace ForestOverlay.Game
             _yLabel = null;
             _xLabel = _xLabelW = _yLabelW = null;
             _sensState = 0;
+            _sensDown = 0;
             _sensFor = -1;
         }
 
-        /// Where the tick row goes, IMGUI pixels: Y's row while joined, one row under Y while apart; from the
-        /// name labels' left to the box's right. False while it has no place (not laid out, nothing moved).
-        public static bool SensitivityTickRow(out Rect row)
+        /// Where the overlay's own row `n` goes (0 the tick row, then the unit row, the DPI row), IMGUI pixels:
+        /// from Y's place on while joined, from the row under Y while apart; from the name labels' left to the
+        /// box's right. False while it has no place (not laid out, or the rows below could not be moved for it).
+        public static bool SensitivityRow(int n, out Rect row)
         {
             row = new Rect();
             int x, y;
-            if (_sensState == 0 || !SensitivityPair(out x, out y) || !SliderShown(x) || !SliderShown(y)) return false;
-            if (_sensState == 2 && Moved.Count == 0) return false;
+            if (_sensState == 0 || n < 0 || !SensitivityPair(out x, out y) || !SliderShown(x) || !SliderShown(y)) return false;
+            int slot = (_sensState == 1 ? 0 : 1) + n;         // rows under X's, Y's own being 0
+            if (slot > 0 && (Moved.Count == 0 || slot > _sensDown)) return false;
             Rect bx, by, lx;
             if (!SliderBox(x, out bx) || !SliderBox(y, out by)) return false;
             Camera cam = Cam();
             float left = by.x;
             if (cam != null && _xLabelW != null && RectOf(cam, _xLabelW, out lx) && lx.x < by.x) left = lx.x;
-            float top = _sensState == 1 ? by.y : by.y + (by.y - bx.y);
-            row = new Rect(left, top, by.xMax - left, by.height);
+            row = new Rect(left, by.y + (by.y - bx.y) * slot, by.xMax - left, by.height);
             return true;
         }
 

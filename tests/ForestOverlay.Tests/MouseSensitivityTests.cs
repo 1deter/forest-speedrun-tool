@@ -103,5 +103,74 @@ namespace ForestOverlay.Tests
             Assert.Equal(2.54f, MouseSensitivity.ToCm(1f), 4);
             Assert.Equal(1f, MouseSensitivity.ToInches(2.54f), 4);
         }
+
+        // The tester's counts for a full turn in X (2026-12-31): 3212 at 0.0721, 2743 at 0.1, 886 at 0.5.
+        [Theory]
+        [InlineData(0.0721f, 3212f)]
+        [InlineData(0.1f, 2743f)]
+        [InlineData(0.5f, 886f)]
+        public void TheMeasuredCountsForAFullTurnComeOut(float s, float counts)
+        {
+            float deg = MouseSensitivity.DegreesPerCount(s, MouseSensitivity.AxisPerCount, MouseSensitivity.YawSpeed);
+            Assert.Equal(counts, 360f / deg, 0);
+            // at 800 DPI: counts / 800 inches (the tester's counts are whole numbers: within a count)
+            float turn = 360f / deg;
+            Assert.InRange(MouseSensitivity.Distance(MouseSensitivity.In, 800, s, MouseSensitivity.YawSpeed), (turn - 0.01f) / 800f, (turn + 0.01f) / 800f);
+            Assert.InRange(MouseSensitivity.Distance(MouseSensitivity.Cm, 800, s, MouseSensitivity.YawSpeed), (turn - 0.01f) / 800f * 2.54f, (turn + 0.01f) / 800f * 2.54f);
+        }
+
+        [Fact]
+        public void UpAndDownTurnsSlowerSoItsDistanceIsLonger()
+        {
+            float x = MouseSensitivity.Distance(MouseSensitivity.Cm, 800, 0.1f, MouseSensitivity.YawSpeed);
+            float y = MouseSensitivity.Distance(MouseSensitivity.Cm, 800, 0.1f, MouseSensitivity.PitchSpeed);
+            Assert.Equal(1.25f, y / x, 3);
+        }
+
+        [Fact]
+        public void ATypedDistanceSetsTheValueAndStopsAtTheRangesEnd()
+        {
+            float s;
+            float cm = MouseSensitivity.Distance(MouseSensitivity.Cm, 800, 0.2f, MouseSensitivity.YawSpeed);
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed, cm.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture), out s));
+            Assert.Equal(0.2f, s, 3);
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.In, 800, MouseSensitivity.YawSpeed, (cm / 2.54f).ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture), out s));
+            Assert.Equal(0.2f, s, 3);
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed, "9999", out s));
+            Assert.Equal(0f, s);     // longer than the slowest setting gives
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed, "0,1", out s));
+            Assert.Equal(1f, s);     // shorter than the fastest gives; a comma is a decimal point
+            Assert.False(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed, "abc", out s));
+            Assert.False(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed, "0", out s));
+            Assert.False(MouseSensitivity.TryTyped(MouseSensitivity.Game, 800, MouseSensitivity.YawSpeed, "20", out s));
+            Assert.False(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 0, MouseSensitivity.YawSpeed, "20", out s));
+        }
+
+        [Fact]
+        public void TheRowsAndTheUnitFollowThePick()
+        {
+            Assert.Equal(1, MouseSensitivity.ExtraRows(MouseSensitivity.Game));
+            Assert.Equal(2, MouseSensitivity.ExtraRows(MouseSensitivity.Cm));
+            Assert.Equal(2, MouseSensitivity.ExtraRows(MouseSensitivity.In));
+            Assert.Equal(MouseSensitivity.Game, MouseSensitivity.Unit(7));   // a config value we do not know
+            Assert.False(MouseSensitivity.AsDistance(MouseSensitivity.Cm, 0));   // no DPI typed yet: the game's number stays
+            Assert.False(MouseSensitivity.AsDistance(MouseSensitivity.Game, 800));
+            Assert.True(MouseSensitivity.AsDistance(MouseSensitivity.In, 1600));
+            Assert.Equal(1, MouseSensitivity.Decimals(MouseSensitivity.Cm));
+            Assert.Equal(2, MouseSensitivity.Decimals(MouseSensitivity.In));
+        }
+
+        [Fact]
+        public void ADpiIsAWholeNumberInRange()
+        {
+            int dpi;
+            Assert.True(MouseSensitivity.TryDpi("800", out dpi));
+            Assert.Equal(800, dpi);
+            Assert.True(MouseSensitivity.TryDpi(" 1600 ", out dpi));
+            Assert.False(MouseSensitivity.TryDpi("0", out dpi));
+            Assert.False(MouseSensitivity.TryDpi("999999", out dpi));
+            Assert.False(MouseSensitivity.TryDpi("fast", out dpi));
+            Assert.Equal(0, dpi);
+        }
     }
 }

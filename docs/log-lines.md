@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-371 prefixes from 2051 log calls.
+371 prefixes from 2053 log calls.
 
 ## `ActionRecorder`
 
@@ -1827,7 +1827,7 @@ Written by OptionMenus.Sensitivity.cs, OptionMenus.cs, OptionMenusModule.cs; inf
 
 - warning `OptionMenus: could not lay out the sensitivity rows, the game's own stay: <ex.Message>`
 - warning `OptionMenus: could not set <..>: <ex.Message>`
-- info `OptionMenus: the CONTROLS page shows <..> (first of this start).`
+- info `OptionMenus: the CONTROLS page shows <..>, <Moved.Count> pieces below moved down <down> row(s) for the overlay's rows (first of this start).`
 - warning `OptionMenus: the sensitivity rows stand <..> apart, not a row: nothing is moved and the tick row is left out.`
 - info `OptionMenus: <..> -> <..> (<how>)` (x2)
 - info `OptionMenus: <Sliders.Count> slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): <names>.`
@@ -1856,6 +1856,8 @@ Written by OptionMenus.Sensitivity.cs, OptionMenus.cs, OptionMenusModule.cs; inf
 - info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 - info `OptionMenus: <spec.Key> -> <..> (pressed on the overlay's track)`
+- info `OptionMenus: MOUSE DPI -> <typed>.`
+- info `OptionMenus: SENSITIVITY UNIT -> <..>.`
 - info `OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows.`
 - info `OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's <..> (it was <..>).`
 
