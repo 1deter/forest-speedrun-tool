@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>ForestOverlay - one mouse sensitivity, and distance per 360: mock</title>
-<!-- Revision 2 (2026-12-31): the author picked A (one row, a tick splits
+<!-- Revision 3 (2026-12-31): the measured factor (0.05 a count) is in, so
+     the distances are real; DPI not typed reads NONE in the build.
+     Revision 2 (2026-12-31): the author picked A (one row, a tick splits
      it) and D with the unit as three underlined words, no list; the other
      variants are gone.
      Mock, revision 1 (2026-12-30), the author's idea of 2026-12-30: one
@@ -71,9 +73,9 @@
 </style>
 </head>
 <body>
-<h1>One mouse sensitivity, and distance per 360 - mock, revision 2</h1>
+<h1>One mouse sensitivity, and distance per 360 - mock, revision 3</h1>
 <p class="sub">Decided 2026-12-31: one row with a tick that splits it, and the unit as three words. The mouse rows of the game's CONTROLS page, in the form the tool already gives that page. Drag a line, click a number and type, click a word.
-<span class="mock">Blue text is the mock talking, not the tool. The distances are examples until one factor is measured in game.</span></p>
+<span class="mock">Blue text is the mock talking, not the tool.</span></p>
 <div class="qbar"><b>Show</b>
   <button data-s="same" class="on">An install with X = Y</button>
   <button data-s="diff">An install with X 7.8, Y 8.5</button></div>
@@ -85,9 +87,8 @@
 // ---- the game's formula (filled from IL) -------------------------------
 // IL (SimpleMouseRotator.GetInput / ClampAngles, 2026-12-30): degrees per
 // axis unit = Lerp(0.25, 3, s) * rotationSpeed (5 on the body, read live).
-// AXIS = axis units per mouse count: NOT measured yet; the value here is an
-// example so the panes show numbers.
-const AXIS = 0.0296, SPEED = 5;
+// AXIS = axis units per mouse count, measured in game 2026-12-31 (0.05).
+const AXIS = 0.05, SPEED = 5;
 const deg = s => AXIS * SPEED * (0.25 + 2.75 * s);
 const cm360 = (s, dpi) => 360 / deg(s) / dpi * 2.54;
 const sFromCm = (cm, dpi) => (360 / ((cm / 2.54) * dpi) / (AXIS * SPEED) - 0.25) / 2.75;
@@ -129,7 +130,7 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList.contains("num")) e.target.blur(); });
 setInst("same");
-$("notes").innerHTML = `<b>What the game does with the value (read from its code, 2026-12-30)</b><ul><li>Turn per mouse step = (0.25 + 2.75 x slider) x 5, the same formula for X and Y, each with its own slider. The slider is 0 to 1 (shown 0 to 100).</li><li>Slider 0 is not zero: the fastest setting is only 12 times the slowest. So at a given DPI there is a longest and a shortest distance per 360, and a typed distance past either end stops there.</li><li>Frame rate and field of view do not enter. MOUSE SMOOTHING delays the turn, it does not change where it ends.</li><li>The game itself slows the turn for a moment on a landing, an axe hit on a tree, a stuck axe, the chainsaw and the sled. That stays as it is; the distance is for normal look.</li></ul><b>Still to measure in game before this is built</b><ul><li>How much one mouse count moves the game's axis, and whether Windows' pointer speed or "enhance pointer precision" change it.</li><li>Whether up / down uses the same speed factor as left / right (only left / right's 5 has been read).</li></ul>`;
+$("notes").innerHTML = `<b>What the game does with the value (read from its code, 2026-12-30)</b><ul><li>Turn per mouse step = (0.25 + 2.75 x slider) x 5, the same formula for X and Y, each with its own slider. The slider is 0 to 1 (shown 0 to 100).</li><li>Slider 0 is not zero: the fastest setting is only 12 times the slowest. So at a given DPI there is a longest and a shortest distance per 360, and a typed distance past either end stops there.</li><li>Frame rate and field of view do not enter. MOUSE SMOOTHING delays the turn, it does not change where it ends.</li><li>The game itself slows the turn for a moment on a landing, an axe hit on a tree, a stuck axe, the chainsaw and the sled. That stays as it is; the distance is for normal look.</li></ul><b>Measured in game, 2026-12-31</b><ul><li>One mouse count moves the game's axis by 0.05. Windows' pointer speed and "enhance pointer precision" change nothing.</li><li>Up / down turns at 4 where left / right turns at 5: with X and Y equal the vertical turn is 80% of the horizontal, as in the plain game. Apart, each row reads its own distance.</li></ul>`;
 </script>
 </body>
 </html>

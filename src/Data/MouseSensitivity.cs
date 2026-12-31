@@ -96,6 +96,79 @@ namespace ForestOverlay.Data
             shortest = CmPerTurn(1f, dpi, axisPerCount, speed);
         }
 
+        // --- the distance unit (T-2842; author, 2026-12-31: GAME / CM / IN as three words, a DPI row) ---
+
+        /// Measured in the live game (tester, 2026-12-31, tasks/notes/mouse-sensitivity-results.md part 2): one
+        /// mouse count is 0.05 on the game's look axis (Rewired's mouse sensitivity 0.1 on Unity's 0.5 a count);
+        /// the body turns at rotationSpeed 5, the camera's pitch at 4. Windows' pointer speed and "Enhance
+        /// pointer precision" change nothing; the same at 30 fps and in one move or many.
+        public const float AxisPerCount = 0.05f, YawSpeed = 5f, PitchSpeed = 4f;
+
+        public const int Game = 0, Cm = 1, In = 2;
+        public const int MinDpi = 50, MaxDpi = 64000;
+
+        public static int Unit(int stored) { return stored == Cm || stored == In ? stored : Game; }
+
+        /// Whether the sensitivity rows read as a distance: a distance unit and a DPI typed.
+        public static bool AsDistance(int unit, int dpi) { return Unit(unit) != Game && dpi >= MinDpi && dpi <= MaxDpi; }
+
+        /// The overlay's rows under the tick row: the unit row, and the DPI row while a distance unit is picked.
+        public static int ExtraRows(int unit) { return Unit(unit) == Game ? 1 : 2; }
+
+        /// Decimals of a shown distance: 1 for centimetres, 2 for inches.
+        public static int Decimals(int unit) { return Unit(unit) == In ? 2 : 1; }
+
+        /// The distance per full turn in the unit (centimetres or inches) for a stored value.
+        public static float Distance(int unit, int dpi, float s, float speed)
+        {
+            float cm = CmPerTurn(s, dpi, AxisPerCount, speed);
+            return Unit(unit) == In ? ToInches(cm) : cm;
+        }
+
+        /// The distance as the row shows it: always its unit's decimals (10.0, 3.90), a dot, no unit mark.
+        public static string DistanceText(int unit, int dpi, float s, float speed)
+        {
+            return Distance(unit, dpi, s, speed).ToString(Unit(unit) == In ? "0.00" : "0.0", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// What a row's number is built as: 0 = the game's own number, else one value per unit, DPI
+        /// and turn speed. The shown text is rebuilt when this or the stored value changes.
+        public static int Reads(int unit, int dpi, float speed)
+        {
+            if (speed <= 0f || !AsDistance(unit, dpi)) return 0;
+            return (dpi * 4 + Unit(unit)) * 16 + (int)speed;
+        }
+
+        /// Whether typed text is a number at all (8 on the way to 800 is; "fast" is not).
+        public static bool IsNumber(string typed)
+        {
+            float n;
+            return SliderNumber.TryParse(typed, 0f, float.MaxValue, out n);
+        }
+
+        /// A typed distance in the unit to the stored value. False for text that is no positive number; a
+        /// distance past the game's range gives its nearest end (still true: the row then reads that end).
+        public static bool TryTyped(int unit, int dpi, float speed, string typed, out float s)
+        {
+            s = 0f;
+            float n;
+            if (!SliderNumber.TryParse(typed, 0f, float.MaxValue, out n) || !(n > 0f) || !AsDistance(unit, dpi)) return false;
+            TryValue(Unit(unit) == In ? ToCm(n) : n, dpi, AxisPerCount, speed, out s);
+            return true;
+        }
+
+        /// A typed DPI: a whole number in MinDpi..MaxDpi (a number outside is no DPI, not clamped).
+        public static bool TryDpi(string typed, out int dpi)
+        {
+            dpi = 0;
+            float n;
+            if (!SliderNumber.TryParse(typed, 0f, float.MaxValue, out n)) return false;
+            int v = (int)Math.Round(n);
+            if (v < MinDpi || v > MaxDpi) return false;
+            dpi = v;
+            return true;
+        }
+
         public static float ToInches(float cm) { return cm / CmPerInch; }
         public static float ToCm(float inches) { return inches * CmPerInch; }
     }

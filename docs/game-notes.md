@@ -369,10 +369,15 @@ dampingOverride, 0, 0.1)`: where a turn ends does not change. The
 settings are never clamped on load or save (`PlayerPrefs` keys
 `MouseSensitivity`, `MouseSensitivityY` which defaults to X's,
 `MouseSmoothing2`; defaults 0.5, 0.5, 0.1); `Lerp` clamps on read.
-`MouseLook.LookRotation` has no caller in Assembly-CSharp. Not known:
-axis units per mouse count (the 69 degrees per 1000 counts above was
-taken at an unrecorded sensitivity) and whether Windows' pointer speed
-or acceleration reach the axis. Mock: `docs/mocks/mouse-sensitivity.html`.
+`MouseLook.LookRotation` has no caller in Assembly-CSharp. **Measured live**
+(tester, 2026-12-31, `tasks/notes/mouse-sensitivity-results.md`): one mouse
+count is 0.05 on the axis (a move of 10 counts reads 0.5; Rewired's own
+mouse sensitivity is 0.1), `CamRotator.rotationSpeed` is 4, so degrees =
+counts x 0.05 x (0.25 + 2.75 s) x 5 sideways, x 4 up and down: a full turn
+in X is 3212 counts at 0.0721, 2743 at 0.1, 886 at 0.5. The same in both
+directions, at 30 fps, in one move or many; Windows' pointer speed and
+"Enhance pointer precision" change nothing. Not covered: a mouse driver's
+own changes. Mock: `docs/mocks/mouse-sensitivity.html`.
 
 `ReInput.mapping.Actions` lists **53 actions** (bridge, 2026-10-19,
 T-0344; in mapping order `MenuToggle` first, `Jump` index 5, `ItemSlot1`
