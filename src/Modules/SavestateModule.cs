@@ -453,6 +453,7 @@ namespace ForestOverlay.Modules
                 _keeper.PruneDestroyed();
                 _panels.PruneDestroyed();
                 _crates.Forget();
+                DeadDrops.WorldInPlace();
                 DeathHooks.ForgetDeath();
                 DrawingsReader.ForgetView();
                 _censusLabel = "load " + _loads.Loads + (_loads.LastFromOtherScene ? " (from the title screen)" : " (game scene reloaded)") +
@@ -2435,6 +2436,7 @@ namespace ForestOverlay.Modules
             try
             {
                 PickupKeeper.MirrorResult m = PickupKeeper.RemakeAfterLoad(f.Dropped);
+                DeadDrops.WorldInPlace();   // now: a WATCH can begin in this very frame, and the copies are the start's
                 if (m.Remade <= 0) return;
                 StringBuilder sb = new StringBuilder();
                 foreach (KeyValuePair<int, int> kv in m.RemadeCounts)
