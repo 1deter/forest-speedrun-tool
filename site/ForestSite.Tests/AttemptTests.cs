@@ -935,6 +935,31 @@ public sealed class AttemptTests : IDisposable
         }
     }
 
+    // Performance data switched off between a lost answer and the retry: the same attempt, not another log.
+    [Fact]
+    public void SameLogSentAgain_WithoutItsPerfSection_IsNotRefused()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var a = new Attempts(new Store(dir), dir, () => Issued);
+            var c = new AttemptChain();
+            c.Header(AId(1), Runner, "Runner", "test", "Any%", "-", "-", "seed", DateTime.UtcNow);
+            c.Step(1000, -1, true, 0, 0, 0);
+            c.End(2100, "reset", -1);
+            string full = AttemptChain.WithReport(c.Text, Report(), "perf|x\n");
+            string stripped = AttemptChain.StripPerf(full);
+            Assert.NotEqual(full, stripped);
+            Assert.Equal(200, a.Log(Runner, AId(1), full).Status);
+            Assert.Equal(200, a.Log(Runner, AId(1), stripped).Status);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
     private static string LogFor(string attemptId, string runner)
     {
         var c = new AttemptChain();
