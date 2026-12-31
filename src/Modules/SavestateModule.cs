@@ -2436,6 +2436,7 @@ namespace ForestOverlay.Modules
             try
             {
                 PickupKeeper.MirrorResult m = PickupKeeper.RemakeAfterLoad(f.Dropped);
+                DeadDrops.WorldInPlace();   // now: a WATCH can begin in this very frame, and the copies are the start's
                 if (m.Remade <= 0) return;
                 StringBuilder sb = new StringBuilder();
                 foreach (KeyValuePair<int, int> kv in m.RemadeCounts)
