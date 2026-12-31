@@ -1,0 +1,147 @@
+Watch lines: UTC, script processes by pid, R = Steam's own Running flag for the game, steampid = 0 while no Steam runs. Windows are named by program and class.
+
+## RESTART TO INSTALL, v0.24.541 to v0.24.542, Steam open
+
+18:49:04 +  0.0s theforest[2020] steam[17624] wscript[] cmd[] ?
+18:49:05 +  0.3s theforest[2020] steam[17624] wscript[] cmd[] R=1 steampid=17624
+18:49:08 +  3.5s theforest[2020] steam[17624] wscript[9240] cmd[] R=1 steampid=17624
+18:49:08 +  3.7s theforest[2020] steam[17624] wscript[] cmd[11196] R=1 steampid=17624
+18:49:10 +  5.1s theforest[] steam[17624] wscript[] cmd[11196] R=1 steampid=17624
+18:49:12 +  7.4s theforest[] steam[17624] wscript[] cmd[11196] R=0 steampid=17624
+18:49:13 +  8.1s NEW WINDOW class SDL_app of steamwebhelper.exe[4012]
+18:49:13 +  8.6s theforest[6988] steam[17624] wscript[] cmd[11196] R=0 steampid=17624
+18:49:13 +  8.9s theforest[6988] steam[17624] wscript[] cmd[11196] R=1 steampid=17624
+18:49:13 +  9.1s theforest[6988] steam[17624] wscript[] cmd[] R=1 steampid=17624
+18:49:16 + 11.7s NEW WINDOW class #32770 of theforest.exe[6988]
+18:49:17 + 13.0s NEW WINDOW class UnityWndClass of theforest.exe[6988]
+games seen in all: [2020, 6988]
+
+## Tool switch to RUN, Steam open
+
+18:50:00 +  0.0s theforest[6988] steam[17624] wscript[] cmd[] ?
+18:50:00 +  0.2s theforest[6988] steam[17624] wscript[] cmd[] R=1 steampid=17624
+18:50:03 +  3.0s theforest[6988] steam[17624] wscript[13624] cmd[] R=1 steampid=17624
+18:50:03 +  3.1s theforest[6988] steam[17624] wscript[] cmd[6640] R=1 steampid=17624
+18:50:04 +  4.5s theforest[] steam[17624] wscript[] cmd[6640] R=1 steampid=17624
+18:50:06 +  6.7s theforest[] steam[17624] wscript[] cmd[6640] R=0 steampid=17624
+18:50:07 +  7.4s NEW WINDOW class SDL_app of steamwebhelper.exe[4012]
+18:50:08 +  8.0s theforest[440] steam[17624] wscript[] cmd[6640] R=0 steampid=17624
+18:50:08 +  8.1s theforest[440] steam[17624] wscript[] cmd[6640] R=1 steampid=17624
+18:50:08 +  8.4s theforest[440] steam[17624] wscript[] cmd[] R=1 steampid=17624
+18:50:10 + 10.8s NEW WINDOW class #32770 of theforest.exe[440]
+18:50:11 + 11.5s NEW WINDOW class UnityWndClass of theforest.exe[440]
+games seen in all: [440, 6988]
+
+## Tool switch to PRACTICE, Steam closed (100 s)
+
+18:51:27 +  0.0s theforest[8952] steam[] wscript[] cmd[] ?
+18:51:27 +  0.3s theforest[8952] steam[] wscript[] cmd[] R=0 steampid=0
+18:51:29 +  2.6s theforest[8952] steam[] wscript[7828] cmd[] R=0 steampid=0
+18:51:29 +  2.7s theforest[8952] steam[] wscript[] cmd[4664] R=0 steampid=0
+18:51:30 +  3.7s theforest[] steam[] wscript[] cmd[4664] R=0 steampid=0
+18:51:30 +  3.8s theforest[] steam[5456] wscript[] cmd[4664] R=0 steampid=0
+18:51:31 +  4.0s NEW WINDOW class SDL_app of steam.exe[5456]
+18:51:31 +  4.6s theforest[] steam[5456] wscript[] cmd[4664] R=0 steampid=5456
+18:51:32 +  5.9s NEW WINDOW class SDL_app of steamwebhelper.exe[1364]
+18:51:33 +  6.1s NEW WINDOW class SDL_app of steamwebhelper.exe[1364]
+18:51:34 +  7.3s theforest[3216] steam[5456] wscript[] cmd[4664] R=0 steampid=5456
+18:51:34 +  7.4s theforest[3216] steam[5456] wscript[] cmd[4664] R=1 steampid=5456
+18:51:35 +  8.1s theforest[3216] steam[5456] wscript[] cmd[] R=1 steampid=5456
+18:51:37 + 10.0s NEW WINDOW class #32770 of theforest.exe[3216]
+18:51:37 + 10.3s NEW WINDOW class UnityWndClass of theforest.exe[3216]
+games seen in all: [3216, 8952]
+
+## e2e.py --main --smoke --release v0.24.542
+
+e2e: the author's window size was kept before (2560x1664, not put back yet) and stays so; now it is 2560x1664
+e2e: launching the game
+  process up after 0 s
+  pressed 'Play!' in 'TheForest Configuration' in the launcher
+  bridge answering after 16 s, ForestOverlay v0.24.542
+hygiene: slot 0/Slot1 backed up (619194 bytes)
+hygiene: slot (id)/Slot1 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.542 (the csproj's)
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-hamilton-70aeb3\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+  ok    slot 1 loaded in 29 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (29 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot 0/Slot1 unchanged (619194 bytes); backup removed
+hygiene: slot (id)/Slot1 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20261231-184508.smoke.md
+e2e: the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back
+exit 0
+
+## Log, first start on v0.24.542 (through Steam)
+
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay v0.24.542.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.dll.bak).
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay.Practice v0.24.542.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.Practice.dll.bak).
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.542, 12 modules).
+[Info   :ForestOverlay] Profile: Practice, 32 modules built, 0 skipped (none), 329 patched methods.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.542) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, run tool after the switch
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Practice pack: not loaded - the Race profile loads the run file's modules only (ForestOverlay.Practice.dll v0.24.542).
+[Info   :ForestOverlay] Profile: Race, 20 modules built, 0 skipped (Practice and Dev kinds), 206 patched methods.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.542) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, practice tool after the switch with Steam closed
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.542, 12 modules).
+[Info   :ForestOverlay] Profile: Practice, 32 modules built, 0 skipped (none), 329 patched methods.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.542) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, released files, timed spot
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.542, 12 modules).
+[Info   :ForestOverlay] Profile: Practice, 32 modules built, 0 skipped (none), 329 patched methods.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke542': armed after F7 restart (start: zone (812, 86, 621)).
+[Warning:ForestOverlay] Site board 'smoke542|f928ec11': Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke542': finished in 00:00.983 (best) - 0 split time(s) saved, runner '' (runner id); load-removed 00:00.983 (no loads).
+[Info   :ForestOverlay] Recording: WATCH pressed on the finish screen.
+[Info   :ForestOverlay] Replay camera: on - the recording of 0.98 s, 28 look sample(s), 28 body place(s), 1 screen change(s), 29 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the play
+[Info   :ForestOverlay] Replay camera: off - Esc, at 0.98 s; view put right before drawing by 0.00 m at most.
+
+## Log, Dev build, automatic smoke
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.542, 17 modules).
+[Info   :ForestOverlay] Profile: Practice, 39 modules built, 0 skipped (none), 331 patched methods.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.

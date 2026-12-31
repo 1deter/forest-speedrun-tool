@@ -128,6 +128,8 @@ Of the 117 tasks for a hand, 78 need no one else at the PC, no luck and no ear; 
 | 11 | the window and the game's Options (the PC alone) | Alt+Tab, minimise, Alt+Enter, a drag on a slider, other screen shapes, names above 1080p | T-0587 T-0789 T-1294 T-1619 T-1651 |
 | 12 | WORLD | noclip by the keys, Go to, Fullbright, aim and hide, Game off | T-0451 T-1066 T-1072 T-1252 |
 
+Session 0 was played on 31 December with v0.24.542's smoke (`pc-2026-12-31-tester-1-run542`): T-0606 T-1750 closed. T-0990 was right too and its evidence is recorded, but `tasks.py` takes no in-game evidence `--by tester-1`, so it is still open.
+
 Left for later (39): what needs luck or skill (a log boost, a real cannibal's hit, a shark, a burning deer), a real cutscene or the endgame, ModAPI on the PC, an ear, or sessions G to L first: T-0244 T-0246 T-0268 T-0295 T-0308 T-0512 T-0752 T-0977 T-1053 T-1194 T-1210 T-1211 T-1212 T-1215 T-1218 T-1220 T-1226 T-1228 T-1233 T-1255 T-1258 T-1280 T-1281 T-1291 T-1358 T-1384 T-1387 T-1422 T-1424 T-1551 T-1598 T-1626 T-2198 T-2251 T-2252 T-2270 T-2297 T-2311 T-2331.
 
 ## Sessions 6 to 12: a tester's hand
