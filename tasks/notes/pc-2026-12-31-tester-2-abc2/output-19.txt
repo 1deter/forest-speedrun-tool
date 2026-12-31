@@ -1,0 +1,27 @@
+round 19, In the world: zones, freecam, paint, run lines: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+look     6wa  the finished run's line up the stairs, from the side, the whole flight in view: just over each step, not at the body's middle | picture 6wa-line-stairs
+look     6wb  the line down the rope, the rope in view: along the rope, at the feet of one who hangs on it | picture 6wb-line-rope
+look     6wc  the line where he swam: on the water, not over it nor far under | picture 6wc-line-water
+
+round 19 at v0.24.530: 3 look
+open     T-0810: step 1h not played, step 1 not played (--alone)
+open     T-0783: step 3 not played
+open     T-0902: step 3 not played
+open     T-0923: step 3 not played, this round never shows Edit HUD's key row (round 47), the row before and after a replay is paused
+open     T-0803: step 3 not played, step 1 not played (--alone)
+open     T-0776: step 4 not played, step 4r not played (--alone)
+open     T-1009: step 5 not played
+open     T-1149: step 6 not played
+open     T-0523: step 1 not played (--alone)
+open     T-0809: step 1 not played (--alone)
+open     T-0817: step 2 not played (--alone)
+open     T-1293: step 2 not played (--alone), this round never shows the freecam by its key at the title, its buttons clicked after
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\round19-20261231-022727\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\round19-20261231-022727\log.txt
+still to play, no other game open: python scripts/play-round.py 19 --alone (1, 2, 4r)
