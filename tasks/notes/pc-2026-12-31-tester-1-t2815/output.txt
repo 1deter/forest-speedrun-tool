@@ -1,0 +1,101 @@
+=== s2
+start+first load: ['[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode', '[Info   :ForestOverlay] Replay things: watching ThrowProjectile, FireRangedWeapon, FakeDrop, PutDown, Explosion, goBurntRagdoll, dieExplode, CutDown, InventoryItemView.OnItemDropped, Molotov.Start, Fl', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+ready
+[['1  (System.Single)', '  m_value = 1'], ['Volume = 1  (Single)'], ['MusicVolume = 0.0945  (Single)'], ['MicrophoneVolume = 5  (Single)'], ['static members of ForestOverlay.Game.WorldPace', '  LapseFrames = 5', '  SettleFor = 1.5', '  _on = False', '  _heldFrame = 0', '  _wrote = 1', '  _fixedStep = 0', '  _wroteStep = 0', '  _settleUntil = 0', '  _log = null', '  _bound = False', '  _sound = On', '  Shine = {ShineHold}', '  _shineRate = 1']]
+=== u0
+game 18420 C:\Program Files (x86)\Steam\steamapps\common\The Forest\TheForest.exe
+LEVEL live, now 1.5 s, max 0.0064 mean 0.0051, 0% silent; sound from 0.00 to 1.49 s of it
+u0 ok 18420 True
+=== w0
+call static:System.Reflection.Assembly LoadFrom C:/ForestCop ok
+set BepInEx_Manager OverlayPlugin._host._modules[bridge]._pr ok
+call BepInEx_Manager OverlayPlugin._host._modules[bridge]._p ok
+LEVEL LIVE plane 1.5 s, max 0.0174 mean 0.0125, 0% silent; sound from 0.00 to 1.50 s of it
+    ["PLACES camera (356.0, 72.0, 1040.1) | body (356.0, 70.0, 1040.0) | emitters' LocalPlayerTransform (356.0, 70.0, 1040.0) | PlayerCamLocation.PlayerLoc (356.0, 72.0, 1040.1) | listener 'MainCamNew' (356.0, 72.0, 1040.1)"]
+   events: [('ambient/amb_streamed/small_objects_onwater', '1245', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1245', '0.0000'), ('ambient/wind/wind_trees', '21', '0.7625'), ('ambient/wind/wind_trees', '29', '0.3719'), ('ambient/wind/wind_trees', '31', '0.3764'), ('ambient/wind/wind_trees', '36', '0.2386'), ('ambient/wind/wind_trees', '38', '0.2025'), ('ambient/wind/wind_trees', '42', '0.2609'), ('ambient/wind/wind_trees', '45', '0.3058'), ('ambient/wind/wind_trees', '46', '0.3731'), ('ambient/wind/wind_trees', '47', '0.2164'), ('ambient/wind/wind_trees', '48', '0.1754'), ('ambient/fauna/birds/bird_small_fly', '59', '0.0000'), ('ambient/water/surf', '269', '2.1005')] | others 6
+   LINE/AREA on: [('LINE d 30 body 28 event:/ambient/water/surf', '500', 'sources 1 [PLAYING (374.1, 42.0, 1307.0)]'), ('LINE d 30 body 28 event:/ambient/water/surf_close', '100', 'sources 0'), ('AREA d 30 body 28 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 4 enabled 0 playing []
+LEVEL LIVE water 1.5 s, max 0.0330 mean 0.0219, 0% silent; sound from 0.00 to 1.49 s of it
+    ["PLACES camera (329.0, 34.9, 1405.1) | body (329.0, 33.1, 1404.9) | emitters' LocalPlayerTransform (329.0, 33.1, 1404.9) | PlayerCamLocation.PlayerLoc (329.0, 34.9, 1405.1) | listener 'MainCamNew' (329.0, 34.9, 1405.1)"]
+   events: [('ambient/water/underwater_ocean', '0', '1.2512'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/large_objects_onwater', '54', '0.3485'), ('ambient/water/on_ocean', '0', '2.1132'), ('ambient/water/surf_close', '98', '0.0004'), ('ambient/wind/wind_trees', '323', '0.0000'), ('ambient/wind/wind_trees', '884', '0.0000'), ('ambient/wind/wind_trees', '442', '0.0000'), ('ambient/wind/wind_trees', '1218', '0.0000'), ('ambient/wind/wind_trees', '803', '0.0000'), ('ambient/wind/wind_trees', '153', '0.1267'), ('ambient/wind/wind_trees', '152', '0.0775'), ('ambient/water/surf', '36', '1.3368'), ('ambient/water/surf', '107', '1.3368'), ('ambient/water/surf', '139', '1.3368'), ('ambient/water/surf', '208', '1.3368')] | others 2
+   LINE/AREA on: [('LINE d 7 body 9 event:/ambient/water/surf', '500', 'sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 4'), ('LINE d 7 body 9 event:/ambient/water/surf_close', '100', 'sources 1 [PLAYING (254.5, 42.0, 1341.7)]'), ('AREA d 7 body 9 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 3 enabled 1 playing ['EMIT d 54 body 55 event:/ambient/amb_streamed/large_objects_']
+{'plane0': {'t': 2.9548}, 'plane': {'t': 15.7107}, 'water0': {'t': 23.3721}, 'water': {'t': 35.5303}, 'end': {'t': 43.5799}}
+Traceback (most recent call last):
+  File "C:\ForestCopies\t122\h\hands.py", line 37, in part
+    try: exec(src,env)
+         ^^^^^^^^^^^^^
+  File "<string>", line 20, in <module>
+NameError: name 'must' is not defined
+=== w1
+LEVEL REPLAY plane played on from 5 s before its tp 1.5 s, max 0.0000 mean 0.0000, 100% silent
+    ["PLACES camera (356.0, 72.0, 1040.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (356.0, 72.0, 1040.1) | listener 'MainCamNew' (356.0, 72.0, 1040.1)"]
+   events: [('ambient/amb_streamed/small_objects_onwater', '1245', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1245', '0.0000'), ('ambient/amb_streamed/variable_wind', '1933', '0.3548'), ('ambient/flora/leaves_falling', '1612', '5.0321'), ('ambient/fauna/ambient_creatures/boars/boars_screech', '1808', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '1986', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '1973', '0.0000'), ('ambient/wind/wind_trees', '1782', '0.0000'), ('ambient/wind/wind_trees', '1789', '0.0000'), ('ambient/wind/wind_trees', '1757', '0.0000'), ('ambient/wind/wind_trees', '1772', '0.0000'), ('ambient/wind/wind_trees', '1749', '0.0000'), ('ambient/wind/wind_trees', '1811', '0.0000'), ('ambient/wind/wind_trees', '1783', '0.0000'), ('ambient/wind/wind_trees', '1719', '0.0000'), ('ambient/wind/wind_trees', '1819', '0.0000'), ('ambient/wind/wind_trees', '1757', '0.0000'), ('ambient/wind/wind_moan_structures', '1748', '0.0000'), ('ambient/wind/wind_moan_structures', '1752', '0.0000'), ('ambient/water/surf', '1371', '2.1005')] | others 2
+   LINE/AREA on: [('LINE d 30 body 53 event:/ambient/water/surf', '500', 'sources 1 [PLAYING (676.8, 42.0, -293.0)]'), ('LINE d 30 body 53 event:/ambient/water/surf_close', '100', 'sources 0'), ('AREA d 30 body 53 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 4 enabled 0 playing []
+    {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '17.2604', 'onSounds': '0'}
+LEVEL REPLAY plane 10 s after a jump there 1.5 s, max 0.0000 mean 0.0000, 100% silent
+    ["PLACES camera (356.0, 72.0, 1040.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (356.0, 72.0, 1040.1) | listener 'MainCamNew' (356.0, 72.0, 1040.1)"]
+   events: [('ambient/amb_streamed/small_objects_onwater', '1245', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1245', '0.0000'), ('ambient/amb_streamed/variable_wind', '1933', '0.3548'), ('ambient/fauna/ambient_creatures/boars/boars_screech', '1808', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '1986', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '1973', '0.0000'), ('ambient/wind/wind_trees', '1782', '0.0000'), ('ambient/wind/wind_trees', '1789', '0.0000'), ('ambient/wind/wind_trees', '1757', '0.0000'), ('ambient/wind/wind_trees', '1772', '0.0000'), ('ambient/wind/wind_trees', '1749', '0.0000'), ('ambient/wind/wind_trees', '1811', '0.0000'), ('ambient/wind/wind_trees', '1783', '0.0000'), ('ambient/wind/wind_trees', '1719', '0.0000'), ('ambient/wind/wind_trees', '1819', '0.0000'), ('ambient/wind/wind_trees', '1757', '0.0000'), ('ambient/wind/wind_moan_structures', '1748', '0.0000'), ('ambient/wind/wind_moan_structures', '1752', '0.0000'), ('ambient/water/surf', '1371', '2.1005')] | others 2
+   LINE/AREA on: [('LINE d 30 body 53 event:/ambient/water/surf', '500', 'sources 1 [PLAYING (676.8, 42.0, -293.0)]'), ('LINE d 30 body 53 event:/ambient/water/surf_close', '100', 'sources 0'), ('AREA d 30 body 53 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 4 enabled 0 playing []
+    {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '17.7161', 'onSounds': '0'}
+LEVEL REPLAY water played on from 5 s before its tp 1.5 s, max 0.0000 mean 0.0000, 100% silent
+    ["PLACES camera (329.0, 34.8, 1405.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (329.0, 34.8, 1405.1) | listener 'MainCamNew' (329.0, 34.8, 1405.1)"]
+   events: [('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/variable_wind', '2299', '0.3548'), ('ambient/fauna/ambient_creatures/boars/boars_screech', '2170', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '2354', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '2334', '0.0000'), ('ambient/wind/wind_trees', '2148', '0.0000'), ('ambient/wind/wind_trees', '2155', '0.0000'), ('ambient/wind/wind_trees', '2124', '0.0000'), ('ambient/wind/wind_trees', '2139', '0.0000'), ('ambient/wind/wind_trees', '2114', '0.0000'), ('ambient/wind/wind_trees', '2176', '0.0000'), ('ambient/wind/wind_trees', '2147', '0.0000'), ('ambient/wind/wind_trees', '2083', '0.0000'), ('ambient/wind/wind_trees', '2184', '0.0000'), ('ambient/wind/wind_trees', '2121', '0.0000'), ('ambient/wind/wind_moan_structures', '2114', '0.0000'), ('ambient/wind/wind_moan_structures', '2118', '0.0000'), ('ambient/water/surf', '1733', '2.1005')] | others 2
+   LINE/AREA on: [('LINE d 7 body 53 event:/ambient/water/surf', '500', 'sources 1 [PLAYING (676.8, 42.0, -293.0)]'), ('LINE d 7 body 53 event:/ambient/water/surf_close', '100', 'sources 0'), ('AREA d 7 body 53 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 2 enabled 1 playing []
+    {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '39.875', 'onSounds': '0'}
+LEVEL REPLAY water 10 s after a jump there 1.5 s, max 0.0000 mean 0.0000, 100% silent
+    ["PLACES camera (329.0, 34.9, 1405.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (329.0, 34.9, 1405.1) | listener 'MainCamNew' (329.0, 34.9, 1405.1)"]
+   events: [('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/variable_wind', '2299', '0.3548'), ('ambient/flora/leaves_falling', '1976', '5.0321'), ('ambient/fauna/ambient_creatures/boars/boars_screech', '2170', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '2354', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '2334', '0.0000'), ('ambient/wind/wind_trees', '2148', '0.0000'), ('ambient/wind/wind_trees', '2155', '0.0000'), ('ambient/wind/wind_trees', '2124', '0.0000'), ('ambient/wind/wind_trees', '2139', '0.0000'), ('ambient/wind/wind_trees', '2114', '0.0000'), ('ambient/wind/wind_trees', '2176', '0.0000'), ('ambient/wind/wind_trees', '2147', '0.0000'), ('ambient/wind/wind_trees', '2083', '0.0000'), ('ambient/wind/wind_trees', '2184', '0.0000'), ('ambient/wind/wind_trees', '2121', '0.0000'), ('ambient/wind/wind_moan_structures', '2114', '0.0000'), ('ambient/wind/wind_moan_structures', '2118', '0.0000'), ('ambient/water/surf', '1733', '2.1005')] | others 2
+   LINE/AREA on: [('LINE d 7 body 53 event:/ambient/water/surf', '500', 'sources 1 [PLAYING (676.8, 42.0, -293.0)]'), ('LINE d 7 body 53 event:/ambient/water/surf_close', '100', 'sources 0'), ('AREA d 7 body 53 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 2 enabled 1 playing []
+    {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '38.3826', 'onSounds': '0'}
+Traceback (most recent call last):
+  File "C:\ForestCopies\t122\h\hands.py", line 37, in part
+    try: exec(src,env)
+         ^^^^^^^^^^^^^
+  File "<string>", line 7, in <module>
+NameError: name 'must' is not defined
+=== w2
+ok
+=== w3
+LEVEL OWN WORLD by the water, before WATCH 1.5 s, max 0.0388 mean 0.0214, 0% silent; sound from 0.00 to 1.49 s of it
+    ["PLACES camera (329.0, 36.0, 1405.1) | body (329.1, 34.2, 1404.9) | emitters' LocalPlayerTransform (329.1, 34.2, 1404.9) | PlayerCamLocation.PlayerLoc (329.0, 36.0, 1405.1) | listener 'MainCamNew' (329.0, 36.0, 1405.1)"]
+   events: [('ambient/water/underwater_ocean', '0', '1.2512'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/large_objects_onwater', '53', '0.3514'), ('ambient/water/on_ocean', '0', '2.1132'), ('ambient/water/surf_close', '98', '0.0004'), ('ambient/wind/wind_trees', '323', '0.0000'), ('ambient/wind/wind_trees', '442', '0.0000'), ('ambient/wind/wind_trees', '803', '0.0000'), ('ambient/wind/wind_trees', '884', '0.0000'), ('ambient/wind/wind_trees', '1218', '0.0000'), ('ambient/wind/wind_trees', '152', '0.1752'), ('ambient/wind/wind_trees', '153', '0.0850'), ('ambient/water/surf', '36', '1.3585'), ('ambient/water/surf', '107', '1.3585'), ('ambient/water/surf', '139', '1.3585'), ('ambient/water/surf', '208', '1.3585')] | others 2
+   LINE/AREA on: [('LINE d 6 body 8 event:/ambient/water/surf', '500', 'sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 4'), ('LINE d 6 body 8 event:/ambient/water/surf_close', '100', 'sources 1 [PLAYING (254.5, 42.0, 1341.7)]'), ('AREA d 6 body 8 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 3 enabled 1 playing ['EMIT d 53 body 54 event:/ambient/amb_streamed/large_objects_']
+LEVEL REPLAY water, watched from a body that stood by the water 1.5 s, max 0.0000 mean 0.0000, 100% silent
+    ["PLACES camera (329.0, 34.9, 1405.1) | body (650.0, 95.0, -693.0) | emitters' LocalPlayerTransform (650.0, 95.0, -693.0) | PlayerCamLocation.PlayerLoc (329.0, 34.9, 1405.1) | listener 'MainCamNew' (329.0, 34.9, 1405.1)"]
+   events: [('ambient/water/underwater_ocean', '2994', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/variable_wind', '2299', '0.3548'), ('ambient/fauna/ambient_creatures/boars/boars_screech', '2170', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '2354', '0.0000'), ('ambient/fauna/ambient_creatures/deer/deer_silka', '2334', '0.0000'), ('ambient/wind/wind_trees', '2121', '0.0000'), ('ambient/wind/wind_trees', '2148', '0.0000'), ('ambient/wind/wind_trees', '2114', '0.0000'), ('ambient/wind/wind_trees', '2155', '0.0000'), ('ambient/wind/wind_trees', '2176', '0.0000'), ('ambient/wind/wind_trees', '2147', '0.0000'), ('ambient/wind/wind_trees', '2124', '0.0000'), ('ambient/wind/wind_trees', '2139', '0.0000'), ('ambient/wind/wind_trees', '2083', '0.0000'), ('ambient/wind/wind_trees', '2184', '0.0000'), ('ambient/wind/wind_moan_structures', '2114', '0.0000'), ('ambient/wind/wind_moan_structures', '2118', '0.0000'), ('ambient/water/surf', '1733', '2.1005')] | others 2
+   LINE/AREA on: [('LINE d 7 body 53 event:/ambient/water/surf', '500', 'sources 1 [PLAYING (676.8, 42.0, -293.0)]'), ('LINE d 7 body 53 event:/ambient/water/surf_close', '100', 'sources 0'), ('AREA d 7 body 53 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 2 enabled 1 playing []
+LEVEL after ESC, own world 1.0 s, max 0.0258 mean 0.0167, 0% silent; sound from 0.00 to 1.00 s of it
+    ["PLACES camera (329.0, 36.0, 1405.1) | body (329.1, 34.2, 1404.9) | emitters' LocalPlayerTransform (329.1, 34.2, 1404.9) | PlayerCamLocation.PlayerLoc (329.0, 36.0, 1405.1) | listener 'MainCamNew' (329.0, 36.0, 1405.1)"]
+   events: [('ambient/water/underwater_ocean', '0', '1.2512'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1608', '0.0000'), ('ambient/amb_streamed/large_objects_onwater', '53', '0.3514'), ('ambient/water/on_ocean', '0', '2.1132'), ('ambient/water/surf_close', '98', '0.0004'), ('ambient/fauna/birds/seagulls/seagull_squawk', '57', '0.0707'), ('ambient/wind/wind_trees', '323', '0.0000'), ('ambient/wind/wind_trees', '442', '0.0000'), ('ambient/wind/wind_trees', '803', '0.0000'), ('ambient/wind/wind_trees', '884', '0.0000'), ('ambient/wind/wind_trees', '1218', '0.0000'), ('ambient/wind/wind_trees', '1976', '0.0000'), ('ambient/wind/wind_trees', '1988', '0.0000'), ('ambient/wind/wind_trees', '1990', '0.0000'), ('ambient/wind/wind_trees', '152', '0.1007'), ('ambient/wind/wind_trees', '153', '0.1729'), ('ambient/wind/wind_trees', '2185', '0.0000'), ('ambient/water/surf', '36', '1.3588'), ('ambient/water/surf', '107', '1.3588'), ('ambient/water/surf', '139', '1.3588'), ('ambient/water/surf', '208', '1.3588')] | others 2
+   LINE/AREA on: [('LINE d 6 body 8 event:/ambient/water/surf', '500', 'sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 4'), ('LINE d 6 body 8 event:/ambient/water/surf_close', '100', 'sources 1 [PLAYING (254.5, 42.0, 1341.7)]'), ('AREA d 6 body 8 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 3 enabled 1 playing ['EMIT d 53 body 54 event:/ambient/amb_streamed/large_objects_']
+far from water, ambient ['amb_streamed/small_objects_onwater', 'amb_streamed/variable_wind', 'fauna/ambient_creatures/boars/boars_screech', 'fauna/ambient_creatures/deer/deer_silka', 'water/surf', 'water/underwater_ocean', 'wind/wind_moan_structures', 'wind/wind_trees']
+   new 0.6 s after the tp: amb_streamed/cold_areas
+   new 0.6 s after the tp: fauna/songbirds
+   new 0.6 s after the tp: water/on_ocean
+   new 0.6 s after the tp: water/surf_close
+   new 0.9 s after the tp: amb_streamed/large_objects_onwater
+level per 0.5 s from 1 s before the tp: 0.0065 0.0065 0.0086 0.0309 0.0496 0.0159 0.0153 0.0377 0.0381 0.0273 0.0488 0.0238 0.0271 0.0182 0.0336 0.0336
+4 and 5 WARN/ERR 0 []
+86
+=== w4
+pictures WARN/ERR 0 []
+sheet ok
+=== w5
+spot at (329.04, 33.01, 1404.89)
+finish card True
+LEVEL REPLAY of a run that starts by the water 1.5 s, max 0.0221 mean 0.0182, 0% silent; sound from 0.00 to 1.50 s of it
+    ["PLACES camera (328.8, 34.9, 1406.6) | body (329.0, 33.4, 1404.9) | emitters' LocalPlayerTransform (329.0, 33.4, 1404.9) | PlayerCamLocation.PlayerLoc (328.8, 34.9, 1406.6) | listener 'MainCamNew' (328.8, 34.9, 1406.6)"]
+   events: [('ambient/water/underwater_ocean', '0', '1.2512'), ('ambient/amb_streamed/small_objects_onwater', '1609', '0.0000'), ('ambient/amb_streamed/small_objects_onwater', '1609', '0.0000'), ('ambient/amb_streamed/large_objects_onwater', '54', '0.3469'), ('ambient/water/on_ocean', '1', '2.1132'), ('ambient/water/surf_close', '99', '0.0002'), ('ambient/wind/wind_trees', '323', '0.0000'), ('ambient/wind/wind_trees', '442', '0.0000'), ('ambient/wind/wind_trees', '804', '0.0000'), ('ambient/wind/wind_trees', '886', '0.0000'), ('ambient/wind/wind_trees', '1220', '0.0000'), ('ambient/wind/wind_trees', '1978', '0.0000'), ('ambient/wind/wind_trees', '1990', '0.0000'), ('ambient/wind/wind_trees', '1992', '0.0000'), ('ambient/wind/wind_trees', '153', '0.0781'), ('ambient/wind/wind_trees', '154', '0.0801'), ('ambient/water/surf', '37', '1.3431'), ('ambient/water/surf', '108', '1.3431'), ('ambient/water/surf', '138', '1.3431'), ('ambient/water/surf', '208', '1.3431')] | others 2
+   LINE/AREA on: [('LINE d 7 body 9 event:/ambient/water/surf', '500', 'sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 4'), ('LINE d 7 body 9 event:/ambient/water/surf_close', '100', 'sources 1 [PLAYING (254.5, 42.0, 1341.7)]'), ('AREA d 7 body 9 event:/ambient/water/water_on_water', '40', 'sources 0')]
+   emitters near, active 2 enabled 1 playing ['EMIT d 54 body 55 event:/ambient/amb_streamed/large_objects_']
+    {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '9.0755', 'onSounds': '0'}
+5 WARN/ERR 1 ["[Warning:ForestOverlay] Site board 'e2e-t122-water|9593ed98': Cannot connect to destination host."]
+61

@@ -1,0 +1,1201 @@
+== LIVE_plane t 114.10
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (356.0, 70.0, 1040.0) d 2 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (356.0, 70.0, 1040.0) d 2 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.6012 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 201 ms vol 1 pos (356.0, 70.0, 1040.0) d 2 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 1758 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 1758 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (355.9, 71.6, 1040.3) d 0 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 620 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 620 aud 0.0000 ch 0 gp False
+event:/physics/suitcase/suitcase_drag oneshot False len 4981 PLAYING pz False at 4899 ms vol 1 pos (345.7, -334.8, 1097.8) d 411 aud 0.0000 ch 0 gp False
+event:/physics/suitcase/suitcase_drag oneshot False len 4981 PLAYING pz False at 4771 ms vol 1 pos (363.2, -343.9, 1094.2) d 419 aud 0.0000 ch 0 gp False
+event:/physics/suitcase/suitcase_drag oneshot False len 4981 PLAYING pz False at 85 ms vol 1 pos (346.0, -336.2, 1099.4) d 413 aud 0.0000 ch 0 gp False
+event:/physics/suitcase/suitcase_drag oneshot False len 4981 PLAYING pz False at 21 ms vol 1 pos (364.2, -344.3, 1093.0) d 420 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 15110 ms vol 1 pos (606.1, 41.8, -178.7) d 1245 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 41578 ms vol 1 pos (606.1, 41.8, -178.7) d 1245 aud 0.0000 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 214214 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.0000 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.0243 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (370.9, 60.0, 1030.7) d 21 aud 0.7625 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (330.6, 58.6, 1041.8) d 29 aud 0.3719 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (374.0, 65.2, 1063.9) d 31 aud 0.3764 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (324.9, 58.3, 1026.9) d 36 aud 0.2386 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (392.0, 62.7, 1047.7) d 38 aud 0.2025 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (333.5, 64.5, 1074.9) d 42 aud 0.2609 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (319.5, 61.9, 1016.1) d 45 aud 0.3058 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (382.5, 56.3, 1005.5) d 46 aud 0.3731 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (395.5, 68.2, 1066.1) d 47 aud 0.2164 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12288 ms vol 1 pos (318.5, 61.4, 1067.7) d 48 aud 0.1754 ch 0 gp False
+event:/ambient/fauna/birds/bird_small_fly oneshot False len 9620 PLAYING pz False at 874 ms vol 1 pos (323.2, 86.8, 993.3) d 59 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12842 ms vol 1 pos (374.1, 42.0, 1307.0) d 269 aud 2.1005 ch 0 gp False
+== LIVE_plane t 114.12
+PLACES camera (356.0, 72.0, 1040.1) | body (356.0, 70.0, 1040.0) | emitters' LocalPlayerTransform (356.0, 70.0, 1040.0) | PlayerCamLocation.PlayerLoc (356.0, 72.0, 1040.1) | listener 'MainCamNew' (356.0, 72.0, 1040.1)
+EMIT d 2 body 0 event:/player/foley/player_onfire | Fire (356.0, 70.5, 1040.1) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 snapshot:/rabbit_boots | char_RabbitFurBoot_Right (356.0, 70.0, 1040.0) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/music/death | Sfx_DEATH (356.0, 69.9, 1040.0) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 135 body 135 event:/ambient/water/pond | Audio (491.4, 69.5, 1037.3) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 146
+EMIT d 149 body 149 event:/ambient/water/water_on_water | Pond 03 (504.7, 62.4, 1031.4) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 40 within False shouldBe True ws -1
+EMIT d 99 body 99 event:/ambient/fauna/songbirds | RandomBirds (260.4, 91.3, 1056.6) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 131
+EMIT d 98 body 98 event:/ambient/fauna/songbirds | RandomBirds (260.4, 91.3, 1035.2) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 131
+LINE d 30 body 28 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 1 [PLAYING (374.1, 42.0, 1307.0)]
+LINE d 30 body 28 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 0
+AREA d 30 body 28 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== LIVE_water t 134.11
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (329.0, 33.1, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (329.0, 33.1, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 12160 ms vol 1 pos (329.0, 34.9, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 494 ms vol 1 pos (329.0, 33.1, 1404.9) d 2 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 2124 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (328.9, 34.7, 1405.2) d 0 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 506 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 506 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 35121 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 10310 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 205352 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 12245 ms vol 1 pos (366.5, 70.5, 1390.4) d 54 aud 0.3485 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0243 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 12437 ms vol 1 pos (328.9, 34.7, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 2579 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12309 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 11818 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 11818 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 11818 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 11818 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 11050 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1267 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 11050 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0775 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 10607 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3368 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12437 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3368 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12437 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3368 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12437 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3368 ch 0 gp False
+== LIVE_water t 134.14
+PLACES camera (329.0, 34.9, 1405.1) | body (329.0, 33.1, 1404.9) | emitters' LocalPlayerTransform (329.0, 33.1, 1404.9) | PlayerCamLocation.PlayerLoc (329.0, 34.9, 1405.1) | listener 'MainCamNew' (329.0, 34.9, 1405.1)
+EMIT d 150 body 149 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)001 (308.8, 42.3, 1257.1) enabled False active True STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/player/foley/player_onfire | Fire (329.0, 33.4, 1404.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 snapshot:/rabbit_boots | char_RabbitFurBoot_Right (329.0, 33.1, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/music/death | Sfx_DEATH (329.0, 33.0, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 54 body 55 event:/ambient/amb_streamed/large_objects_onwater | Yacht (366.3, 70.5, 1390.5) enabled True active True PLAYING awake False trigger True EventMaximumDistance r 100 within True shouldBe True ws 147
+EMIT d 32 body 32 event:/endgame/sfx_endgame/card_elevator/elevator_green | Keycard Button pad (356.2, 41.5, 1390.5) enabled False active True STOPPED awake False trigger False EventMaximumDistance r 0 within False shouldBe False ws 133
+LINE d 7 body 9 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 42.0, 1307.2)] [PLAYING (211.9, 42.0, 1479.6)] [PLAYING (536.3, 42.0, 1418.1)]
+LINE d 7 body 9 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 1 [PLAYING (254.5, 42.0, 1341.7)]
+AREA d 7 body 9 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== REPLAY_plane_played_on_from_5_s_before_its_tp t 184.79
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 1758 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 1758 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.6012 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 522 ms vol 1 pos (650.0, 95.1, -693.0) d 1758 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 1758 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 1758 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.7, 96.7, -693.1) d 1758 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 620 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 620 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/open_field_day oneshot False len 0 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 30456 ms vol 1 pos (606.1, 41.8, -178.7) d 1245 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 5645 ms vol 1 pos (606.1, 41.8, -178.7) d 1245 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/variable_wind oneshot False len 119767 PLAYING pz False at 36373 ms vol 1 pos (625.1, 173.1, -871.0) d 1933 aud 0.3548 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 223094 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.0000 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.0243 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.1413 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.1413 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 PLAYING pz False at 820 ms vol 1 pos (631.5, 56.7, -547.6) d 1612 aud 5.0321 ch 0 gp False
+event:/ambient/water/waterfall_large oneshot False len 5886 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.3548 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/boars/boars_screech oneshot False len 5600 SUSTAINING pz False at 3756 ms vol 1 pos (836.4, 118.3, -702.7) d 1808 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (594.4, 184.3, -928.7) d 1986 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (878.4, 184.3, -858.7) d 1973 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 199 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 224 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (613.9, 98.3, -722.6) d 1782 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (616.5, 95.9, -729.3) d 1789 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (588.3, 94.9, -701.7) d 1757 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (591.8, 95.4, -716.4) d 1772 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (694.0, 86.8, -676.0) d 1749 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (679.1, 101.1, -741.3) d 1811 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (707.4, 92.7, -707.4) d 1783 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (702.4, 80.5, -643.7) d 1719 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 36416 ms vol 1 pos (706.3, 104.0, -744.7) d 1819 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 24874 ms vol 1 pos (723.2, 85.7, -678.3) d 1757 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (604.3, 101.5, -689.6) d 1748 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (630.4, 98.4, -690.5) d 1752 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 14639 ms vol 1 pos (676.8, 42.0, -293.0) d 1371 aud 2.1005 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.1995 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.1995 ch 0 gp False
+== REPLAY_plane_played_on_from_5_s_before_its_tp t 184.81
+PLACES camera (356.0, 72.0, 1040.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (356.0, 72.0, 1040.1) | listener 'MainCamNew' (356.0, 72.0, 1040.1)
+EMIT d 135 body 1738 event:/ambient/water/pond | Audio (491.4, 69.5, 1037.3) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 146
+EMIT d 149 body 1731 event:/ambient/water/water_on_water | Pond 03 (504.7, 62.4, 1031.4) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 40 within False shouldBe True ws -1
+EMIT d 99 body 1792 event:/ambient/fauna/songbirds | RandomBirds (260.4, 91.3, 1056.6) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 131
+EMIT d 98 body 1772 event:/ambient/fauna/songbirds | RandomBirds (260.4, 91.3, 1035.2) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 131
+LINE d 30 body 53 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 1 [PLAYING (676.8, 42.0, -293.0)]
+LINE d 30 body 53 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 0
+AREA d 30 body 53 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== REPLAY_plane_10_s_after_a_jump_there t 202.51
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 1758 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 1758 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.6012 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 303 ms vol 1 pos (650.0, 95.1, -693.0) d 1758 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 1758 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 1758 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.7, 96.7, -693.1) d 1758 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 620 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 620 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/open_field_day oneshot False len 0 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 48163 ms vol 1 pos (606.1, 41.8, -178.7) d 1245 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 23352 ms vol 1 pos (606.1, 41.8, -178.7) d 1245 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/variable_wind oneshot False len 119767 PLAYING pz False at 54080 ms vol 1 pos (625.1, 173.1, -871.0) d 1933 aud 0.3548 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 211928 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.0000 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.0243 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.1413 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 0.1413 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1612 aud 0.0000 ch 0 gp False
+event:/ambient/water/waterfall_large oneshot False len 5886 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.3548 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/boars/boars_screech oneshot False len 5600 SUSTAINING pz False at 3756 ms vol 1 pos (836.4, 118.3, -702.7) d 1808 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (594.4, 184.3, -928.7) d 1986 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (878.4, 184.3, -858.7) d 1973 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 199 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 224 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (613.9, 98.3, -722.6) d 1782 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (616.5, 95.9, -729.3) d 1789 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (588.3, 94.9, -701.7) d 1757 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (591.8, 95.4, -716.4) d 1772 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (694.0, 86.8, -676.0) d 1749 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (679.1, 101.1, -741.3) d 1811 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (707.4, 92.7, -707.4) d 1783 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (702.4, 80.5, -643.7) d 1719 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 54144 ms vol 1 pos (706.3, 104.0, -744.7) d 1819 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 42602 ms vol 1 pos (723.2, 85.7, -678.3) d 1757 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (604.3, 101.5, -689.6) d 1748 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (630.4, 98.4, -690.5) d 1752 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 10121 ms vol 1 pos (676.8, 42.0, -293.0) d 1371 aud 2.1005 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.1995 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1102 aud 1.1995 ch 0 gp False
+== REPLAY_plane_10_s_after_a_jump_there t 202.53
+PLACES camera (356.0, 72.0, 1040.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (356.0, 72.0, 1040.1) | listener 'MainCamNew' (356.0, 72.0, 1040.1)
+EMIT d 135 body 1738 event:/ambient/water/pond | Audio (491.4, 69.5, 1037.3) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 146
+EMIT d 149 body 1731 event:/ambient/water/water_on_water | Pond 03 (504.7, 62.4, 1031.4) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 40 within False shouldBe True ws -1
+EMIT d 99 body 1792 event:/ambient/fauna/songbirds | RandomBirds (260.4, 91.3, 1056.6) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 131
+EMIT d 98 body 1772 event:/ambient/fauna/songbirds | RandomBirds (260.4, 91.3, 1035.2) enabled False active True STOPPED awake False trigger True EventMaximumDistance r 45 within False shouldBe False ws 131
+LINE d 30 body 53 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 1 [PLAYING (676.8, 42.0, -293.0)]
+LINE d 30 body 53 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 0
+AREA d 30 body 53 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== REPLAY_water_played_on_from_5_s_before_its_tp t 224.19
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 468 ms vol 1 pos (650.0, 95.1, -693.0) d 2123 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 2124 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.7, 96.7, -693.1) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 506 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 506 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/open_field_day oneshot False len 0 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 18580 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 45048 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/variable_wind oneshot False len 119767 PLAYING pz False at 75776 ms vol 1 pos (625.1, 173.1, -871.0) d 2299 aud 0.3548 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 204752 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0000 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0243 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.1413 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.1413 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/water/waterfall_large oneshot False len 5886 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.3548 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/boars/boars_screech oneshot False len 5600 SUSTAINING pz False at 3756 ms vol 1 pos (836.4, 118.3, -702.7) d 2170 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (594.4, 184.3, -928.7) d 2354 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (878.4, 184.3, -858.7) d 2334 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 75818 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 64277 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (604.3, 101.5, -689.6) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (630.4, 98.4, -690.5) d 2118 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 9550 ms vol 1 pos (676.8, 42.0, -293.0) d 1733 aud 2.1005 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.1995 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.1995 ch 0 gp False
+== REPLAY_water_played_on_from_5_s_before_its_tp t 224.21
+PLACES camera (329.0, 34.8, 1405.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (329.0, 34.8, 1405.1) | listener 'MainCamNew' (329.0, 34.8, 1405.1)
+EMIT d 150 body 1980 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)001 (308.8, 42.3, 1257.1) enabled False active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 54 body 2103 event:/ambient/amb_streamed/large_objects_onwater | Yacht (366.3, 70.5, 1390.5) enabled True active True STOPPED awake False trigger True EventMaximumDistance r 100 within False shouldBe True ws 147
+EMIT d 32 body 2105 event:/endgame/sfx_endgame/card_elevator/elevator_green | Keycard Button pad (356.2, 41.5, 1390.5) enabled False active True STOPPED awake False trigger False EventMaximumDistance r 0 within False shouldBe False ws 133
+LINE d 7 body 53 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 1 [PLAYING (676.8, 42.0, -293.0)]
+LINE d 7 body 53 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 0
+AREA d 7 body 53 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== REPLAY_water_10_s_after_a_jump_there t 242.18
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.1, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 548 ms vol 1 pos (650.0, 95.1, -693.0) d 2123 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 2124 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.7, 96.7, -693.1) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 506 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 506 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/open_field_day oneshot False len 0 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 36564 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 11753 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/variable_wind oneshot False len 119767 PLAYING pz False at 93760 ms vol 1 pos (625.1, 173.1, -871.0) d 2299 aud 0.3548 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 222736 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0000 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0243 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.1413 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.1413 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 PLAYING pz False at 1268 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 5.0321 ch 0 gp False
+event:/ambient/water/waterfall_large oneshot False len 5886 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.3548 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/boars/boars_screech oneshot False len 5600 SUSTAINING pz False at 3756 ms vol 1 pos (836.4, 118.3, -702.7) d 2170 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (594.4, 184.3, -928.7) d 2354 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (878.4, 184.3, -858.7) d 2334 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 93802 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 82261 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (604.3, 101.5, -689.6) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (630.4, 98.4, -690.5) d 2118 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5289 ms vol 1 pos (676.8, 42.0, -293.0) d 1733 aud 2.1005 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.1995 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.1995 ch 0 gp False
+== REPLAY_water_10_s_after_a_jump_there t 242.20
+PLACES camera (329.0, 34.9, 1405.1) | body (650.0, 95.1, -693.0) | emitters' LocalPlayerTransform (650.0, 95.1, -693.0) | PlayerCamLocation.PlayerLoc (329.0, 34.9, 1405.1) | listener 'MainCamNew' (329.0, 34.9, 1405.1)
+EMIT d 150 body 1980 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)001 (308.8, 42.3, 1257.1) enabled False active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 54 body 2103 event:/ambient/amb_streamed/large_objects_onwater | Yacht (366.6, 70.6, 1390.9) enabled True active True STOPPED awake False trigger True EventMaximumDistance r 100 within False shouldBe True ws 147
+EMIT d 32 body 2105 event:/endgame/sfx_endgame/card_elevator/elevator_green | Keycard Button pad (356.2, 41.7, 1390.5) enabled False active True STOPPED awake False trigger False EventMaximumDistance r 0 within False shouldBe False ws 133
+LINE d 7 body 53 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 1 [PLAYING (676.8, 42.0, -293.0)]
+LINE d 7 body 53 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 0
+AREA d 7 body 53 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== OWN_WORLD_by_the_water_before_WATCH t 260.30
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (329.1, 34.2, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (329.1, 34.2, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 7658 ms vol 1 pos (329.0, 36.0, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 734 ms vol 1 pos (329.1, 34.2, 1404.9) d 2 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (329.0, 35.8, 1405.2) d 0 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 507 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 507 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 3398 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 29865 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 211976 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 7637 ms vol 1 pos (366.7, 70.6, 1391.1) d 53 aud 0.3514 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0243 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 8149 ms vol 1 pos (329.0, 35.8, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 8192 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 8149 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 8149 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 8149 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 8149 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 8149 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 7680 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.1752 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 7680 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0850 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 8213 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3585 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 8213 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3585 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 8213 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3585 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 8213 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3585 ch 0 gp False
+== OWN_WORLD_by_the_water_before_WATCH t 260.32
+PLACES camera (329.0, 36.0, 1405.1) | body (329.1, 34.2, 1404.9) | emitters' LocalPlayerTransform (329.1, 34.2, 1404.9) | PlayerCamLocation.PlayerLoc (329.0, 36.0, 1405.1) | listener 'MainCamNew' (329.0, 36.0, 1405.1)
+EMIT d 150 body 149 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)001 (308.8, 42.3, 1257.1) enabled False active True STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/player/foley/player_onfire | Fire (329.1, 34.5, 1404.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 snapshot:/rabbit_boots | char_RabbitFurBoot_Right (329.1, 34.2, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/music/death | Sfx_DEATH (329.0, 34.1, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 53 body 54 event:/ambient/amb_streamed/large_objects_onwater | Yacht (366.2, 70.7, 1389.9) enabled True active True PLAYING awake False trigger True EventMaximumDistance r 100 within True shouldBe True ws 147
+EMIT d 31 body 32 event:/endgame/sfx_endgame/card_elevator/elevator_green | Keycard Button pad (356.2, 41.6, 1390.4) enabled False active True STOPPED awake False trigger False EventMaximumDistance r 0 within False shouldBe False ws 133
+LINE d 6 body 8 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 42.0, 1307.2)] [PLAYING (211.9, 42.0, 1479.6)] [PLAYING (536.3, 42.0, 1418.1)]
+LINE d 6 body 8 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 1 [PLAYING (254.5, 42.0, 1341.7)]
+AREA d 6 body 8 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== REPLAY_water_watched_from_a_body_that_stood_by_the_water t 286.51
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.0, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (650.0, 95.0, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 STOPPING pz False at 37265 ms vol 1 pos (2737.2, 36.3, -373.4) d 2994 aud 0.0000 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 23 ms vol 1 pos (650.0, 95.0, -693.0) d 2123 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 2124 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.7, 96.7, -693.1) d 2124 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 506 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 506 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/open_field_day oneshot False len 0 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 27782 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 2971 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/variable_wind oneshot False len 119767 PLAYING pz False at 18048 ms vol 1 pos (625.1, 173.1, -871.0) d 2299 aud 0.3548 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 207488 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0000 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0243 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.1413 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.1413 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/water/waterfall_large oneshot False len 5886 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.3548 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/boars/boars_screech oneshot False len 5600 SUSTAINING pz False at 3756 ms vol 1 pos (836.4, 118.3, -702.7) d 2170 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (594.4, 184.3, -928.7) d 2354 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (878.4, 184.3, -858.7) d 2334 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18240 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 18048 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (604.3, 101.5, -689.6) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (630.4, 98.4, -690.5) d 2118 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 18538 ms vol 1 pos (676.8, 42.0, -293.0) d 1733 aud 2.1005 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.1995 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.1995 ch 0 gp False
+== REPLAY_water_watched_from_a_body_that_stood_by_the_water t 286.53
+PLACES camera (329.0, 34.9, 1405.1) | body (650.0, 95.0, -693.0) | emitters' LocalPlayerTransform (650.0, 95.0, -693.0) | PlayerCamLocation.PlayerLoc (329.0, 34.9, 1405.1) | listener 'MainCamNew' (329.0, 34.9, 1405.1)
+EMIT d 150 body 1980 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)003 (308.8, 42.3, 1257.1) enabled False active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 150 body 1980 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)001 (308.8, 42.3, 1257.1) enabled False active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2124 event:/combat/aerosol_spray | mistFX (330.1, 35.2, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2124 event:/combat/aerosol_flamer | HairSpray_FlameThrower (330.0, 35.2, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2124 event:/combat/molotov_held | FireSmall (330.2, 34.8, 1405.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2124 event:/combat/molotov_light | FireSmall (330.2, 34.8, 1405.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2124 event:/player/foley/molotov_liquid | MolotovHeld (330.2, 34.9, 1405.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe False ws 154
+EMIT d 1 body 2124 event:/fire/dynamite/dynamite_fuse | Flare (329.9, 35.4, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2124 event:/fire/dynamite/dynamite_fuse | Flare (330.0, 35.3, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 54 body 2103 event:/ambient/amb_streamed/large_objects_onwater | Yacht (366.2, 70.5, 1390.2) enabled True active True STOPPED awake False trigger True EventMaximumDistance r 100 within False shouldBe True ws 147
+EMIT d 32 body 2105 event:/endgame/sfx_endgame/card_elevator/elevator_green | Keycard Button pad (356.2, 41.5, 1390.4) enabled False active True STOPPED awake False trigger False EventMaximumDistance r 0 within False shouldBe False ws 133
+LINE d 7 body 53 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 1 [PLAYING (676.8, 42.0, -293.0)]
+LINE d 7 body 53 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 0
+AREA d 7 body 53 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== after_ESC_own_world t 292.86
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (329.1, 34.2, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (329.1, 34.2, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.6012 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 5162 ms vol 1 pos (329.0, 36.0, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 85 ms vol 1 pos (329.1, 34.2, 1404.9) d 2 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 2123 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 2123 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (329.0, 35.8, 1405.2) d 0 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 507 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 507 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 34118 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 9307 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 213824 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 4949 ms vol 1 pos (366.5, 70.5, 1390.3) d 53 aud 0.3514 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1444 aud 0.0243 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 5333 ms vol 1 pos (329.0, 35.8, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 5504 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/birds/seagulls/seagull_squawk oneshot True len 1000 PLAYING pz False at 789 ms vol 1 pos (289.4, 65.4, 1377.6) d 57 aud 0.0707 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5504 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5504 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5504 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5504 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5504 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 5504 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 5504 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 5504 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4885 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.1007 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4885 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1729 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 2154 ms vol 1 pos (568.0, 143.7, -763.7) d 2185 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5504 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3588 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5504 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3588 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5504 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3588 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5504 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3588 ch 0 gp False
+== after_ESC_own_world t 292.87
+PLACES camera (329.0, 36.0, 1405.1) | body (329.1, 34.2, 1404.9) | emitters' LocalPlayerTransform (329.1, 34.2, 1404.9) | PlayerCamLocation.PlayerLoc (329.0, 36.0, 1405.1) | listener 'MainCamNew' (329.0, 36.0, 1405.1)
+EMIT d 150 body 149 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)003 (308.8, 42.3, 1257.1) enabled False active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 150 body 149 event:/ambient/fauna/seagull | Dead_Shark_High(Clone)001 (308.8, 42.3, 1257.1) enabled False active True STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/player/foley/player_onfire | Fire (329.1, 34.5, 1404.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 2 event:/combat/aerosol_spray | mistFX (330.1, 35.2, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2 event:/combat/aerosol_flamer | HairSpray_FlameThrower (330.0, 35.2, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 2 event:/combat/molotov_held | FireSmall (330.2, 34.8, 1405.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 2 event:/combat/molotov_light | FireSmall (330.2, 34.8, 1405.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 2 event:/player/foley/molotov_liquid | MolotovHeld (330.2, 34.9, 1405.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe False ws 154
+EMIT d 1 body 2 event:/fire/dynamite/dynamite_fuse | Flare (329.9, 35.4, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 1 body 2 event:/fire/dynamite/dynamite_fuse | Flare (330.0, 35.3, 1405.8) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 snapshot:/rabbit_boots | char_RabbitFurBoot_Right (329.1, 34.2, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/music/death | Sfx_DEATH (329.0, 34.1, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 53 body 54 event:/ambient/amb_streamed/large_objects_onwater | Yacht (366.4, 70.7, 1390.1) enabled True active True PLAYING awake False trigger True EventMaximumDistance r 100 within True shouldBe True ws 147
+EMIT d 31 body 32 event:/endgame/sfx_endgame/card_elevator/elevator_green | Keycard Button pad (356.2, 41.7, 1390.4) enabled False active True STOPPED awake False trigger False EventMaximumDistance r 0 within False shouldBe False ws 133
+LINE d 6 body 8 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 42.0, 1307.2)] [PLAYING (211.9, 42.0, 1479.6)] [PLAYING (536.3, 42.0, 1418.1)]
+LINE d 6 body 8 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 1 [PLAYING (254.5, 42.0, 1341.7)]
+AREA d 6 body 8 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0
+== a t 319.28
+event:/ambient/water/underwater_ocean oneshot False len 22744 STOPPING pz False at 37670 ms vol 1 pos (2737.1, 36.3, -373.4) d 2112 aud 0.0000 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 22758 ms vol 1 pos (330.0, 36.2, 1398.4) d 2117 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/open_field_day oneshot False len 0 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 955 aud 1.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 7628 ms vol 1 pos (606.1, 41.8, -178.7) d 519 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 34096 ms vol 1 pos (606.1, 41.8, -178.7) d 519 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/variable_wind oneshot False len 119767 PLAYING pz False at 3690 ms vol 1 pos (625.1, 173.1, -871.0) d 195 aud 0.3548 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 955 aud 0.1413 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 955 aud 0.1413 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 152 aud 0.0000 ch 0 gp False
+event:/ambient/water/waterfall_large oneshot False len 5886 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 955 aud 1.3548 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/boars/boars_screech oneshot False len 5600 SUSTAINING pz False at 3756 ms vol 1 pos (836.4, 118.3, -702.7) d 188 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (594.4, 184.3, -928.7) d 258 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/ambient_creatures/deer/deer_silka oneshot False len 5614 SUSTAINING pz False at 2127 ms vol 1 pos (878.4, 184.3, -858.7) d 295 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 1954 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 1980 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6613 ms vol 1 pos (31.7, 71.9, 1526.5) d 2304 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6613 ms vol 1 pos (754.6, 96.5, 1506.3) d 2202 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6613 ms vol 1 pos (891.3, 86.8, 834.3) d 1546 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6613 ms vol 1 pos (375.6, 57.4, 522.5) d 1247 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6613 ms vol 1 pos (-173.3, 140.8, 300.1) d 1291 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6165 ms vol 1 pos (195.1, 51.2, 1332.9) d 2077 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 5930 ms vol 1 pos (183.6, 45.5, 1360.5) d 2106 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (613.9, 98.3, -722.6) d 47 aud 0.2185 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (694.0, 86.8, -676.0) d 48 aud 0.3505 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (616.5, 95.9, -729.3) d 49 aud 0.1959 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (679.1, 101.1, -741.3) d 57 aud 0.1675 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (707.4, 92.7, -707.4) d 59 aud 0.3335 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (588.3, 94.9, -701.7) d 62 aud 0.2759 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (591.8, 95.4, -716.4) d 63 aud 0.1806 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (702.4, 80.5, -643.7) d 74 aud 0.2202 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (723.2, 85.7, -678.3) d 76 aud 0.2544 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3690 ms vol 1 pos (706.3, 104.0, -744.7) d 77 aud 0.1187 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (604.3, 101.5, -689.6) d 46 aud 0.0002 ch 0 gp False
+event:/ambient/wind/wind_moan_structures oneshot False len 0 SUSTAINING pz False at 0 ms vol 1 pos (630.4, 98.4, -690.5) d 20 aud 0.0028 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4181 ms vol 1 pos (676.8, 42.0, -293.0) d 405 aud 1.3635 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 955 aud 1.1995 ch 0 gp False
+event:/ambient/water/waterfall_medium oneshot False len 5739 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 955 aud 1.1995 ch 0 gp False
+== a t 320.81
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 24273 ms vol 1 pos (330.0, 36.2, 1398.4) d 76 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/songbirds oneshot True len 1000 PLAYING pz False at 320 ms vol 1 pos (604.1, 103.1, -687.6) d 2028 aud 1.3162 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 9164 ms vol 1 pos (606.1, 41.8, -178.7) d 1525 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 35632 ms vol 1 pos (606.1, 41.8, -178.7) d 1525 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 STOPPED pz False at 0 ms vol 1 pos (366.5, 70.5, 1390.9) d 80 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPING pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1367 aud 0.1413 ch 0 gp False
+event:/ambient/amb_streamed/cold_areas oneshot False len 119767 STOPPING pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1367 aud 0.1413 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 256 ms vol 1 pos (329.0, 34.7, 1405.2) d 83 aud 0.0239 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 298 ms vol 1 pos (254.5, 42.0, 1341.7) d 89 aud 0.0000 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1893 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 86 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 74 aud 0.0102 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (613.9, 98.3, -722.6) d 2064 aud 0.0545 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (694.0, 86.8, -676.0) d 2030 aud 0.1471 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (616.5, 95.9, -729.3) d 2071 aud 0.0350 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (679.1, 101.1, -741.3) d 2092 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (707.4, 92.7, -707.4) d 2064 aud 0.0896 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (588.3, 94.9, -701.7) d 2040 aud 0.1330 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (591.8, 95.4, -716.4) d 2055 aud 0.0677 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (702.4, 80.5, -643.7) d 2000 aud 0.1393 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (723.2, 85.7, -678.3) d 2038 aud 0.1413 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5226 ms vol 1 pos (706.3, 104.0, -744.7) d 2100 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (31.7, 71.9, 1526.5) d 373 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (754.6, 96.5, 1506.3) d 456 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (891.3, 86.8, 834.3) d 737 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (375.6, 57.4, 522.5) d 801 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (-173.3, 140.8, 300.1) d 1150 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (631.5, 52.4, -547.6) d 1893 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (664.7, 52.2, -554.8) d 1905 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (687.0, 51.7, -552.8) d 1907 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (655.5, 56.5, -565.4) d 1914 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 106 ms vol 1 pos (716.8, 55.6, -556.8) d 1917 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 298 ms vol 1 pos (303.0, 42.0, 1380.8) d 70 aud 1.4579 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 298 ms vol 1 pos (370.8, 42.0, 1307.2) d 33 aud 1.4579 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 298 ms vol 1 pos (211.9, 42.0, 1479.6) d 204 aud 1.4579 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 298 ms vol 1 pos (536.3, 42.0, 1418.1) d 217 aud 1.4579 ch 0 gp False
+== a t 321.21
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 24678 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8467 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 192 ms vol 1 pos (329.0, 35.3, 1405.2) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/fauna/songbirds oneshot True len 1000 PLAYING pz False at 725 ms vol 1 pos (604.1, 103.1, -687.6) d 2112 aud 1.3162 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 9548 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 36016 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 170 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 640 ms vol 1 pos (328.9, 35.1, 1405.2) d 0 aud 0.3020 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 682 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5632 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (687.0, 51.7, -552.8) d 1991 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 128 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 128 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0000 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 704 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.4829 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 704 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.4829 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 704 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.4829 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 704 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.4829 ch 0 gp False
+== a t 321.61
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 25084 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8613 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 597 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/fauna/songbirds oneshot True len 1000 PLAYING pz False at 1130 ms vol 1 pos (604.1, 103.1, -687.6) d 2112 aud 1.3162 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 9954 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 36422 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 576 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 1045 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 1.0866 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 1088 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6016 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 896 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0004 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 512 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0006 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1088 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3457 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1088 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3457 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1088 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3457 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1088 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3457 ch 0 gp False
+== a t 322.01
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 25489 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8569 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 1002 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/fauna/songbirds oneshot True len 1000 PLAYING pz False at 1536 ms vol 1 pos (604.1, 103.1, -687.6) d 2112 aud 1.3162 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 10359 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 36827 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 981 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 1450 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 1.0866 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 1493 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6421 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1301 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 917 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0019 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 917 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0025 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1493 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3456 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1493 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3456 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1493 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3456 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1493 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3456 ch 0 gp False
+== a t 322.42
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 25894 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8544 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 1408 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/fauna/songbirds oneshot True len 1000 PLAYING pz False at 1941 ms vol 1 pos (604.1, 103.1, -687.6) d 2112 aud 1.3162 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 10764 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 37232 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 1386 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 1856 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 1.0866 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 1898 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 6826 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1706 ms vol 1 pos (687.0, 51.7, -552.8) d 1991 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 1706 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 1706 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1322 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0054 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1322 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0073 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1898 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3455 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1898 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3455 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1898 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3455 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 1898 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3455 ch 0 gp False
+== a t 322.82
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 26300 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8576 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 1813 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/fauna/songbirds oneshot True len 1000 PLAYING pz False at 2346 ms vol 1 pos (604.1, 103.1, -687.6) d 2112 aud 1.3162 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 11170 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 37638 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 1792 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3502 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 2261 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 1.3518 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 2304 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7232 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2112 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 2112 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 2112 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1728 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0122 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 1728 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0163 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2304 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2304 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2304 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2304 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3452 ch 0 gp False
+== a t 323.22
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 26705 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8609 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 2218 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/fauna/songbirds oneshot True len 1000 PLAYING pz False at 2752 ms vol 1 pos (604.1, 103.1, -687.6) d 2112 aud 1.3162 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 11575 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 38043 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 2197 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3502 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 2666 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 1.7701 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 2709 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 7637 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2517 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 2517 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 2517 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2133 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0236 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2133 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0317 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2709 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2709 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2709 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 2709 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3452 ch 0 gp False
+== a t 323.63
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 27110 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8558 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 2624 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 11980 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 38448 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 2602 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 3072 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 3114 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8042 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 2922 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 2922 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2538 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0457 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2538 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.0614 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3114 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3114 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3114 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3114 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3454 ch 0 gp False
+== a t 324.03
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 27494 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8520 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 3008 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 12364 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 38832 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 2986 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 3456 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 3498 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8426 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3306 ms vol 1 pos (687.0, 51.7, -552.8) d 1991 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 3306 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 3306 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0856 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 2922 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1149 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3498 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3498 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3498 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3498 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3454 ch 0 gp False
+== a t 324.43
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 27900 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8551 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 3413 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 12791 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 39259 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 3413 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3502 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 3882 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 3925 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 8853 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 3733 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 3733 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3349 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0938 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3349 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1260 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3925 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3925 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3925 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 3925 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3452 ch 0 gp False
+== a t 324.83
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 28305 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8609 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 3818 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 13175 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 39643 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 3797 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3502 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 4266 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 4309 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9237 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4117 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 4117 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 4117 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0938 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 3733 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1260 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4309 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3451 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4309 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3451 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4309 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3451 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4309 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3451 ch 0 gp False
+== a t 325.24
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 28710 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8568 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 4224 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 13580 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 40048 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 4202 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 4672 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 4714 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (613.9, 98.3, -722.6) d 2148 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (694.0, 86.8, -676.0) d 2114 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (616.5, 95.9, -729.3) d 2155 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (679.1, 101.1, -741.3) d 2176 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (707.4, 92.7, -707.4) d 2147 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (588.3, 94.9, -701.7) d 2124 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (591.8, 95.4, -716.4) d 2139 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (702.4, 80.5, -643.7) d 2083 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (723.2, 85.7, -678.3) d 2121 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 9642 ms vol 1 pos (706.3, 104.0, -744.7) d 2184 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4522 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 4522 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 4522 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4138 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0928 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4138 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1246 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4714 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3453 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4714 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3453 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4714 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3453 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 4714 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3453 ch 0 gp False
+== a t 325.64
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 29116 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8508 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 4629 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 13986 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 40454 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 4608 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 5077 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 5120 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4928 ms vol 1 pos (687.0, 51.7, -552.8) d 1991 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 4928 ms vol 1 pos (655.5, 56.5, -565.4) d 1998 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 STOPPING pz False at 4928 ms vol 1 pos (716.8, 55.6, -556.8) d 2000 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4544 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0903 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4544 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1213 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5120 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5120 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5120 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5120 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3454 ch 0 gp False
+== a t 326.04
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 29521 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8538 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 5034 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 14391 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 40859 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 5013 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3502 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 5482 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 5525 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5333 ms vol 1 pos (687.0, 51.7, -552.8) d 1991 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4949 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0879 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 4949 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1181 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5525 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5525 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5525 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3452 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5525 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3452 ch 0 gp False
+== a t 326.44
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 29905 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8611 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 5418 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 14775 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 41243 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 5397 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3502 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 5866 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 5909 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5738 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5354 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0878 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5354 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1179 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5930 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3451 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5930 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3451 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5930 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3451 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 5930 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3451 ch 0 gp False
+== a t 326.84
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 30310 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8579 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 5824 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 15202 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 41670 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 5824 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 6293 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 6336 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (664.7, 52.2, -554.8) d 1988 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (687.0, 51.7, -552.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5760 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0878 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 5760 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1179 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6336 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3453 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6336 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3453 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6336 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3453 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6336 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3453 ch 0 gp False
+== a t 327.24
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 30716 ms vol 1 pos (330.0, 36.2, 1398.4) d 7 aud 0.8505 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 6229 ms vol 1 pos (329.0, 35.3, 1405.1) d 0 aud 1.2512 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 15586 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 42054 ms vol 1 pos (606.1, 41.8, -178.7) d 1608 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 6208 ms vol 1 pos (366.5, 70.5, 1390.9) d 53 aud 0.3503 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 6677 ms vol 1 pos (328.9, 35.2, 1405.2) d 0 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 6720 ms vol 1 pos (254.5, 42.0, 1341.7) d 98 aud 0.0004 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 170 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 150 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (891.3, 86.8, 834.3) d 803 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (375.6, 57.4, 522.5) d 884 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (-173.3, 140.8, 300.1) d 1218 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (631.5, 52.4, -547.6) d 1976 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (664.7, 52.2, -554.8) d 1989 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6528 ms vol 1 pos (687.0, 51.7, -552.8) d 1991 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (183.6, 45.5, 1360.5) d 152 aud 0.0878 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 6144 ms vol 1 pos (195.1, 51.2, 1332.9) d 153 aud 0.1179 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6720 ms vol 1 pos (303.0, 42.0, 1380.8) d 36 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6720 ms vol 1 pos (370.8, 42.0, 1307.2) d 107 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6720 ms vol 1 pos (211.9, 42.0, 1479.6) d 139 aud 1.3454 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 6720 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3454 ch 0 gp False
+== REPLAY_of_a_run_that_starts_by_the_water t 421.57
+event:/player/player_vox/player_onfire oneshot False len 114 STOPPED pz False at 0 ms vol 1 pos (329.0, 33.4, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_extinguish_sigh oneshot True len 3724 STOPPED pz False at 0 ms vol 1 pos (329.0, 33.4, 1404.9) d 2 aud 1.0000 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.6012 ch 0 gp False
+event:/player/actions/push_logcart oneshot False len 18926 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.6012 ch 0 gp False
+event:/ambient/water/underwater_ocean oneshot False len 22744 PLAYING pz False at 12309 ms vol 1 pos (328.8, 34.9, 1406.6) d 0 aud 1.2512 ch 0 gp False
+event:/player/foley/dying_sp oneshot False len 38962 PLAYING pz False at 219 ms vol 1 pos (329.0, 33.4, 1404.9) d 2 aud 1.8836 ch 0 gp False
+event:/player/player_vox/rebreather oneshot False len 7094 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.9441 ch 0 gp False
+event:/player/foley/molotov_liquid oneshot True len 1500 STOPPED pz False at 0 ms vol 1 pos (650.9, 94.9, -693.0) d 2125 aud 1.0000 ch 0 gp False
+event:/player/player_vox/player_drowning oneshot True len 1804 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 1.0000 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 1.5996 ch 0 gp False
+event:/player/actions/crane_wheel oneshot False len 19000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 1.5996 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (649.9, 96.7, -692.7) d 2125 aud 0.6012 ch 0 gp False
+event:/player/actions/turtle_shell_sled oneshot False len 18910 STOPPED pz False at 0 ms vol 1 pos (328.9, 35.0, 1405.2) d 1 aud 0.6012 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.3957 ch 0 gp False
+event:/player/actions/zipline_loop oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.3957 ch 0 gp False
+event:/endgame/sfx_endgame/endgame_entrance/endgame_entrance_open oneshot True len 15185 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.6, 1331.8) d 506 aud 0.0000 ch 0 gp False
+event:/endgame/sfx_endgame/card_elevator/entrance_green oneshot True len 270 STOPPED pz False at 0 ms vol 1 pos (50.6, -381.3, 1332.2) d 506 aud 0.0000 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.3957 ch 0 gp False
+event:/player/actions/glider_windrush oneshot False len 140000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.3957 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 52691 ms vol 1 pos (606.1, 41.8, -178.7) d 1609 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/small_objects_onwater oneshot False len 53997 PLAYING pz False at 27881 ms vol 1 pos (606.1, 41.8, -178.7) d 1609 aud 0.0000 ch 0 gp False
+event:/music/combat oneshot False len 326616 PLAYING pz False at 219466 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.0000 ch 0 gp False
+event:/ambient/amb_streamed/large_objects_onwater oneshot False len 53641 PLAYING pz False at 12224 ms vol 1 pos (366.4, 70.5, 1390.2) d 54 aud 0.3469 ch 0 gp False
+event:/music/cave oneshot False len 536000 STOPPED pz False at 0 ms vol 1 pos (0.0, 0.0, 0.0) d 1445 aud 0.0243 ch 0 gp False
+event:/ambient/water/on_ocean oneshot False len 20429 PLAYING pz False at 12629 ms vol 1 pos (328.9, 35.0, 1405.2) d 1 aud 2.1132 ch 0 gp False
+event:/ambient/water/surf_close oneshot False len 20429 PLAYING pz False at 2771 ms vol 1 pos (254.5, 42.0, 1341.7) d 99 aud 0.0002 ch 0 gp False
+event:/ambient/flora/leaves_falling oneshot False len 2747 STOPPED pz False at 0 ms vol 1 pos (631.5, 56.7, -547.6) d 1978 aud 0.0000 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (351.9, 42.4, 1237.1) d 171 aud 0.0034 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 151 aud 0.0102 ch 0 gp False
+event:/ambient/fauna/seagull oneshot False len 28585 STOPPED pz False at 0 ms vol 1 pos (308.8, 42.3, 1257.1) d 151 aud 0.0080 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (31.7, 71.9, 1526.5) d 323 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (754.6, 96.5, 1506.3) d 442 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (891.3, 86.8, 834.3) d 804 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (375.6, 57.4, 522.5) d 886 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (-173.3, 140.8, 300.1) d 1220 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (631.5, 52.4, -547.6) d 1978 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (664.7, 52.2, -554.8) d 1990 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12821 ms vol 1 pos (687.0, 51.7, -552.8) d 1992 aud 0.0000 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12394 ms vol 1 pos (183.6, 45.5, 1360.5) d 153 aud 0.0781 ch 0 gp False
+event:/ambient/wind/wind_trees oneshot False len 576474 PLAYING pz False at 12394 ms vol 1 pos (195.1, 51.2, 1332.9) d 154 aud 0.0801 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12629 ms vol 1 pos (303.0, 42.0, 1380.8) d 37 aud 1.3431 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12629 ms vol 1 pos (370.8, 42.0, 1307.2) d 108 aud 1.3431 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12629 ms vol 1 pos (211.9, 42.0, 1479.6) d 138 aud 1.3431 ch 0 gp False
+event:/ambient/water/surf oneshot False len 36153 PLAYING pz False at 12629 ms vol 1 pos (536.3, 42.0, 1418.1) d 208 aud 1.3431 ch 0 gp False
+== REPLAY_of_a_run_that_starts_by_the_water t 421.60
+PLACES camera (328.8, 34.9, 1406.6) | body (329.0, 33.4, 1404.9) | emitters' LocalPlayerTransform (329.0, 33.4, 1404.9) | PlayerCamLocation.PlayerLoc (328.8, 34.9, 1406.6) | listener 'MainCamNew' (328.8, 34.9, 1406.6)
+EMIT d 2 body 0 event:/player/foley/player_onfire | Fire (329.0, 33.7, 1404.6) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 snapshot:/rabbit_boots | char_RabbitFurBoot_Right (329.0, 33.4, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 2 body 0 event:/music/death | Sfx_DEATH (329.0, 33.3, 1404.9) enabled True active False STOPPED awake True trigger False EventMaximumDistance r 0 within False shouldBe True ws -1
+EMIT d 54 body 55 event:/ambient/amb_streamed/large_objects_onwater | Yacht (366.6, 70.6, 1390.9) enabled True active True PLAYING awake False trigger True EventMaximumDistance r 100 within True shouldBe True ws 147
+EMIT d 32 body 32 event:/endgame/sfx_endgame/card_elevator/elevator_green | Keycard Button pad (356.2, 41.7, 1390.5) enabled False active True STOPPED awake False trigger False EventMaximumDistance r 0 within False shouldBe False ws 133
+LINE d 7 body 9 event:/ambient/water/surf | Surf (1) enabled True active True isActive True max 500 sources 4 [PLAYING (303.0, 42.0, 1380.8)] [PLAYING (370.8, 42.0, 1307.2)] [PLAYING (211.9, 42.0, 1479.6)] [PLAYING (536.3, 42.0, 1418.1)]
+LINE d 7 body 9 event:/ambient/water/surf_close | Main Shoreline enabled True active True isActive True max 100 sources 1 [PLAYING (254.5, 42.0, 1341.7)]
+AREA d 7 body 9 event:/ambient/water/water_on_water | Ocean Rain enabled False active True max 40 sources 0

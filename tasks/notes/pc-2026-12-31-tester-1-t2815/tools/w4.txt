@@ -1,0 +1,7 @@
+import lib as LB
+g.run("tp 330 33 1405 0","wait 5"); LB.pic("own-water"); m=r.mark()
+globals()["m5"]=s.show(r,"e2e-t122-tour"); s.view(r,"FirstPerson"); time.sleep(3); g.run(*s.stand(r,filmC["at"]["water0"]["t"]+5),"wait 1.5"); LB.pic("rep-water2"); g.run(*s.stand(r,filmC["at"]["plane0"]["t"]+5),"wait 1.5"); LB.pic("rep-plane2"); x.leave(r); g.run("wait 1"); must(m,"pictures")
+from PIL import Image
+o=Image.new("RGB",(1440,270))
+for i,k in enumerate(("own-water","rep-water2","rep-plane2")): o.paste(Image.open(LB.S+"/pics/%s.png"%k).convert("RGB").resize((480,270)),(i*480,0))
+o.save("C:/ForestCopies/t122/out/sheet.jpg",quality=80); show("sheet ok")
