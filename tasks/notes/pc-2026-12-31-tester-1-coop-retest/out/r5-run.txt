@@ -1,0 +1,5 @@
+picked category: ''
+(['StartNewGame(String how, String useDifficulty, String useSpawn) returned "refused: no category"'], None)
+picture r5-run
+--- join
+    [Info   :ForestOverlay] Run mode: new game start (F7) refused - no category

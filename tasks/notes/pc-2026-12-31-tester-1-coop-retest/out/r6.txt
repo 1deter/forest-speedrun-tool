@@ -1,0 +1,21 @@
+real host ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+after BACK to the title the host's F7 brings HOST GAME again
+real host ('click', 0.3, 132, 1001) sendinput: click, 2 events in 0.15 s
+real host ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+picture r6-f7
+--- host
+    [Info   :ForestOverlay] Run mode: new game start (F7) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Run start: 'Co-op try' did not start - leave the lobby first.
+    [Warning:ForestOverlay] Run mode: the new game did not start - no attempt: leave the lobby first
+screen still: LobbySetup
+host: the game starts
+host WakingUp False
+join WakingUp False
+picture r6-world
+--- host
+    [Info   :ForestOverlay] Run mode: new game start (F7) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Run start: 'Co-op try' did not start - leave the lobby first.
+    [Warning:ForestOverlay] Run mode: the new game did not start - no attempt: leave the lobby first
+    [Info   : Unity Log] started steam server
+    [Info   : Unity Log] LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+--- join

@@ -1,0 +1,42 @@
+real host ('key', 0.3, '3C', 0.08) sendinput: key, 2 events in 0.58 s
+picture r3bg-f2
+real host ('click', 0.3, 1785, 1021) sendinput: click, 2 events in 0.16 s
+Traceback (most recent call last):
+  File "C:\ForestCopies\t2806r\host.py", line 10, in <module>
+    C.until("HOST GAME",25,lambda:h.get(C.SCREEN,"CoopSteamNGUI._currentScreen")=="LobbySetup"); print("HOST GAME after %.0f s"%(time.time()-t))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ForestCopies\t2806r\ref\scripts\coop-pair.py", line 206, in until
+    raise Stopped("%s: not in %d s%s" % (what, seconds, silent))
+coop_pair.Stopped: HOST GAME: not in 25 s
+Traceback (most recent call last):
+  File "C:\ForestCopies\t2806r\lob.py", line 3, in <module>
+    a=marks(sys.argv[1]+"l"); n=R.create(C,h,"HOST GAME is there"); print(logwait(h,a[0],r"LobbyCreated[^\n]*",5)); print(logwait(h,a[0],r"Co-op run: the lobby is open[^\n]*",8))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~\Documents\Claude\forest-speedrun-tool\.claude\worktrees\practical-matsumoto-d1b6e7\tasks\notes\T-2806-tools\run_pair.py", line 124, in create
+    C.until(step, 60,
+  File "C:\ForestCopies\t2806r\ref\scripts\coop-pair.py", line 206, in until
+    raise Stopped("%s: not in %d s%s" % (what, seconds, silent))
+coop_pair.Stopped: HOST GAME is there: not in 60 s
+picture r3bg-what
+['[Info   :ForestOverlay] Runs tab: PLAY pressed on Co-op try.', '[Info   :ForestOverlay] Runs tab: not-valid warning shown - the test bridge is on.']
+Pause
+real host ('click', 0.2, 1243, 490) sendinput: click, 2 events in 0.16 s
+HOST GAME after 8 s
+picture r3bg-hostgame
+--- host
+    [Info   :ForestOverlay] Run mode: closed the pause menu.
+    [Info   :ForestOverlay] Run mode: a-c143a06ea0a71f2d ended (reset) after 117 step(s), offline; last code BSBVZ8.
+    [Info   :ForestOverlay] Run mode: attempt 3 ended - reset - button on a new-game start; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run mode: new game start (button) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+    [Info   :ForestOverlay] Run start: the pause menu opened for the exit from a co-op game.
+    [Error  : Unity Log] NullReferenceException
+    [Warning:ForestOverlay] Unity: [Exception] NullReferenceException | at disableCoopAnimalsController.disableAnimals ()
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+
+Co-op run: the lobby is open and carries the run for the teammates' tools.
+
+teammate left by itself, at the title after 3 s
+BOTH IN THE LOBBY, the second tool joined the run by itself
+errors in the host's log: 6

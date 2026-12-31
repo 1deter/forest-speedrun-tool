@@ -1,0 +1,24 @@
+picture r6-control
+host attempt open: False | run lines since F7: 0
+join attempt open: False | run lines since F7: 0
+[(['OverlayPlugin._host._modules[runmode]._pickedCfg.Value: "coop-try" -> "solo-try"'], None), ([], None), (['SetSpawn(String marker) returned True'], None), (['OverlayPlugin._host._modules[runmode].StartBlockedReason = ""  (String)'], None)]
+real host ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+picture r4-f7
+Run mode: attempt 8 started (Solo try from a new game (Normal, plane spawn planecrashPos1, start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc), Normal) - practice locked; NOT VALID: The test bridge is on.
+
+22 s
+picture r4-control
+--- host
+    [Info   :ForestOverlay] Run mode: new game pick - Solo try, Normal, Main Village South (planecrashPos1).
+    [Info   :ForestOverlay] Run mode: new game start (F7) - Solo try v1, Normal, Main Village South (planecrashPos1), start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc.
+    [Info   :ForestOverlay] New game start: 'Solo try' (new game Normal, plane spawn planecrashPos1, d1680624a19f) - to the title through the pause menu's exit, then the title's New Game at Normal, fast-forward x3.
+    [Info   :ForestOverlay] Run start: the pause menu opened for the exit from a co-op game.
+    [Info   :ForestOverlay] New game start: the plane after 11.1 s - (index 0 of 12), crashSite 0, the skipped draw made; the skip pressed.
+    [Info   :ForestOverlay] New game start: Normal, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, control after 19.6 s (fast-forward 8.5 s real time, 1690 frames); clock 16.19 s, time of day 303.42; Health 28, Energy 10, at -578.3, 130.6, 1438.6; x1 until the plane was down (4.3 s real) and 0.5 s of game time after;
+    [Info   :ForestOverlay] Run 'newgame-solo-try': timed by run mode (practice mode is off).
+    [Info   :ForestOverlay] Run 'newgame-solo-try': armed after run start (start: event first-input).
+    [Info   :ForestOverlay] Run mode: the clock starts on the first input and the run ends on the event end-button.
+    [Warning:ForestOverlay] Run mode: attempt 8 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 8 is a-7f252f76ce457d47 (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 8 started (Solo try from a new game (Normal, plane spawn planecrashPos1, start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc), Normal) - practice locked; NOT VALID: The test bridge is on.
+bolt False title/teammate False

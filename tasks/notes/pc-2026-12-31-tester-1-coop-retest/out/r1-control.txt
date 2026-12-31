@@ -1,0 +1,46 @@
+host Co-op run: the host's control after 277.2 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+
+join Co-op run: a teammate's control after 244.5 s, 2 player(s) in the game; plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+
+picture r1-control
+--- host
+    [Info   :ForestOverlay] Co-op run: the world loads, teammates' tools know the run.
+    [Info   :ForestOverlay] Co-op run: the host's control after 277.2 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': timed by run mode (practice mode is off).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': armed after run start (start: event first-input).
+    [Info   :ForestOverlay] Run mode: the clock starts on the first input and the run ends on the event end-button.
+    [Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 1 is a-314c9b77ad39ce65 (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 1 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+--- join
+    [Info   :ForestOverlay] Co-op run: the world loads.
+    [Error  : Unity Log] NullReferenceException
+    UnityEngine.Debug:LogException(Exception)
+    BoltLog:Exception(Exception)
+    [Warning:ForestOverlay] Unity: [Exception] NullReferenceException | at CoopTreeId.State_Pristine ()
+    [Error  : Unity Log] NullReferenceException
+    UnityEngine.Debug:LogException(Exception)
+    BoltLog:Exception(Exception)
+    [Error  : Unity Log] NullReferenceException
+    UnityEngine.Debug:LogException(Exception)
+    BoltLog:Exception(Exception)
+    [Error  : Unity Log] NullReferenceException
+    UnityEngine.Debug:LogException(Exception)
+    BoltLog:Exception(Exception)
+    [Error  : Unity Log] NullReferenceException
+    UnityEngine.Debug:LogException(Exception)
+    BoltLog:Exception(Exception)
+    [Error  : Unity Log] NullReferenceException
+    UnityEngine.Debug:LogException(Exception)
+    BoltLog:Exception(Exception)
+    [Error  : Unity Log] NullReferenceException
+    UnityEngine.Debug:LogException(Exception)
+    BoltLog:Exception(Exception)
+    [Info   :ForestOverlay] Co-op run: a teammate's control after 244.5 s, 2 player(s) in the game; plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': timed by run mode (practice mode is off).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': armed after run start (start: event first-input).
+    [Info   :ForestOverlay] Run mode: the clock starts on the first input and the run ends on the event end-button.
+    [Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 1 is a-1b176cfe24cdeb85 (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 1 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+isClient True False

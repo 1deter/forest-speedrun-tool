@@ -1,0 +1,36 @@
+--- host
+    [Info   :ForestOverlay] Run mode: a-314c9b77ad39ce65 ended (reset) after 13 step(s), offline; last code 2HH06C.
+    [Info   :ForestOverlay] Run mode: attempt 1 ended - reset - F7 on a new-game start; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run mode: new game start (F7) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+    [Info   :ForestOverlay] Run start: the pause menu opened for the exit from a co-op game.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+    [Info   : Unity Log] started steam server
+    [Info   : Unity Log] LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+    [Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+--- join
+    [Error  : Unity Log] P2PSessionConnectFail: error=4, remoteId=<number>
+    [Error  : Unity Log] P2PSessionConnectFail: ServerId=<number>
+    [Info   : Unity Log] m_eP2PSessionError: 4
+    [Error  : Unity Log] P2PSessionConnectFail: OwnerSteamId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: error=4, remoteId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: ServerId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: OwnerSteamId=<number>
+                host              join              
+scene           SteamStartSceneNGUIForestMain_v08    
+player          none              in the world      
+bolt running    False             True              
+server          False             False             
+client          False             True              
+in a lobby      True              True              
+other players   ?                 1                 
+time scale      1                 1                 
+host [None, 'screen', 'Lobby', 'title', False]
+join ['World', 'screen', None, 'title', False]
+picture r2-after
+01:25:32 teammate still not at the title
+--- join
+01:25:51 title: False
+['#373498  HudGui/HUD_Ngui/Camera_HUD/AlwaysOnHud/Multiplayer  (60.01, 86.96, 407.48)  1212.4 m', '1 object(s), nearest first']
+
+[None, None] ['instance._config.connectionTimeout = 500000  (Int32)']
