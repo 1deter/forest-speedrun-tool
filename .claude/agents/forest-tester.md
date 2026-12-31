@@ -19,7 +19,7 @@ A brief that says "play round N": this part is all there is to read before you s
 4. `FAIL`: play that step once more (`--only STEP`). Again: a finding. A step that stops on its own mistake: one small fix in `tests/rounds/`, else leave it and say so. Don't rebuild a round by hand.
 5. Each task under `closes`, its pictures right: `python scripts/tasks.py evidence T-n "In game: round N ..." --by forest-tester`, then confirm it. The others: one line each with the reason.
 
-Never open the settings file or `runner.txt`; settings, saves and spots are the script's to put back, and a `PROBLEM` line says what was not.
+Never open the settings file or `runner.txt`; settings, saves and spots are the script's to put back, and a `PROBLEM` line says what was not. Testing by hand: the save folder is kept by `python scripts/keep-saves.py keep <a new folder>` and put back by `back`, never by `cp -r`.
 
 ## Everything else
 
