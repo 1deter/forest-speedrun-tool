@@ -30,6 +30,8 @@ namespace ForestOverlay.Data
             public bool HasDefault { get { return !float.IsNaN(Default); } }
         }
 
+        public const string MouseX = "Mouse X Sensitivity", MouseY = "Mouse Y Sensitivity";
+
         private static readonly Spec[] All = new[]
         {
             new Spec("Fov", 60f, 95f, 0, float.NaN),                           // PlayerPreferences.Fov = 60 + 35 v
@@ -40,8 +42,8 @@ namespace ForestOverlay.Data
             new Spec("VolumeMusic", 0f, 100f, 0, float.NaN),
             new Spec("VolumeMicrophone", 0f, 100f, 0, float.NaN),              // Lerp(0, 10, v)
             new Spec("Ghost Opacity", 0f, 100f, 0, float.NaN),                 // Lerp(0.0784, 0.75, v)
-            new Spec("Mouse X Sensitivity", 0f, 100f, 0, float.NaN),
-            new Spec("Mouse Y Sensitivity", 0f, 100f, 0, float.NaN),
+            new Spec(MouseX, 0f, 100f, 1, float.NaN),                          // one decimal: 7.8 and 8.5 both read "8" (T-2841)
+            new Spec(MouseY, 0f, 100f, 1, float.NaN),
             new Spec("Mouse SMOOTHING", 0f, 100f, 0, float.NaN),
         };
 

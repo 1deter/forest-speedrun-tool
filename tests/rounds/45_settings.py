@@ -361,6 +361,8 @@ def saved(r):
     """T-0781, T-0955, T-0956, T-0958: every page's controls by their settings, then after a new start."""
     e2e.load_slot(r.context(), e2e.SLOT)
     r.set(DEATHS, "_choiceCfg.Value", "ReloadSave")   # the rows under On death are grey at DEFAULT
+    r.set("practicerun", "_showLinesCfg.Value", "true")   # those under LINES are with it off (I-1702), also after the new start
+    r.set("practicerun", "_showLines", "true")
     every = listed(r)
     r.read("the bridge's `setting`: declared settings listed", "over 40", len(every), lambda v: v > 40)
     was, turned, skipped = {}, {}, []

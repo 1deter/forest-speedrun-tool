@@ -660,8 +660,8 @@ def play(mod, steps, a, folder, say, files, ready):
                     r._line(NOT_READ, what, read="the step said nothing")
             except (NotRead, e2e.Fail) as e:
                 r._line(NOT_READ, what, read="stopped: %s" % short(e, 300))
-            except e2e.Abort:
-                r._line(NOT_READ, what, read="stopped: the game or the bridge is gone")
+            except e2e.Abort as e:
+                r._line(NOT_READ, what, read="stopped, the round ends here: %s" % short(e, 300))
                 raise
             except Exception as e:   # a bug in the round's file: said, the next step goes on
                 traceback.print_exc(file=sys.stdout)

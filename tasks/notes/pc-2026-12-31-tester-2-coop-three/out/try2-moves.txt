@@ -1,0 +1,12 @@
+start
+   host   self (328.36, 44.66, 1230.52), sees the other at None, others 0, at title False
+   join   self (-117.17, 93.13, 1496.93), sees the other at None, others 0, at title False
+   join2  self (-117.16, 93.2, 1496.92), sees the other at (-1681, 200, 1631), others 1, at title False
+join moved by 15 m in x
+   host   self (328.36, 44.66, 1230.52), sees the other at None, others 0, at title False
+   join   self (-102.09, 87.35, 1496.87), sees the other at None, others 0, at title False
+   join2  self (-117.16, 93.2, 1496.92), sees the other at (-1681, 200, 1631), others 1, at title False
+join2 moved by 30 m in x
+   host   self (328.36, 44.66, 1230.52), sees the other at None, others 0, at title False
+   join   self (-102.09, 87.35, 1496.87), sees the other at None, others 0, at title False
+   join2  self (-86.8, 83.85, 1496.77), sees the other at (-1681, 200, 1631), others 1, at title False

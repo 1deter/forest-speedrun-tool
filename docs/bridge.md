@@ -467,10 +467,10 @@ second player.
 refuses); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
 never the main install; take `game-2` and `game-3` first.
 
-**Three or four players** (T-2817, not yet played): `--players 3` or `4` on every command,
+**Three or four players need a separate Steam account for each teammate**, so not on this PC
+(T-2817, played 2026-12-31: the host never counted more than two). The way is there: `--players 3` or `4` on every command,
 with `C:\ForestCopies\4` and `\5` as the next teammates (`join2`, `join3`). `try` refuses when
-memory or disk is short and gives each game a small window at 30 frames a second. One
-Steam account may not be enough for two teammates: [T-2817.md](../tasks/notes/T-2817.md).
+memory or disk is short and gives each game a small window at 30 frames a second: [T-2817.md](../tasks/notes/T-2817.md).
 
 - **`close` puts the plugin's settings file back as it was before the start**, a
   change made on purpose in between too; what it replaced stays beside it
@@ -620,6 +620,11 @@ above. **Do the in-game actions yourself** (author, 2026-09-25:
 automate as much as possible; ask only for what has no call - memory
 `automate-ingame-actions`); **updating / restarting the game is fine
 any time** (*Game data is disposable*).
+
+**A script that loads a save asks first** (T-2201, `scripts/slot_look.py`): at each start of the game it takes a
+picture of the slot list, names it (`LOOK at ...`) and waits up to 10 minutes. Look: ANONYMOUS = `python
+scripts/play-hands.py ok`, an account = `no`, nothing is loaded. So run `play-round.py`, `e2e.py`,
+`all-blueprints.py` and `replay-showcase.py` in the background and read their output.
 
 **Loading a save** (author: "you don't need me to start the game or
 load a save"): `game launch` (a Dev build installed), then `type TitleScreen`

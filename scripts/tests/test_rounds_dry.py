@@ -23,6 +23,7 @@ _spec = importlib.util.spec_from_file_location("play_round_dry", str(HERE.parent
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 E = P.e2e
+E.look_first = lambda g: None   # nobody looks at a stand-in's slot list (test_play_hands.py has the look itself)
 KINDS = ("LeafShelter", "Fire")   # the game's buildings the rounds raise
 MEMBER = re.compile(r"_modules\[\w+\]\.([\w.\[\]]+)")
 YES = re.compile(r"\.(On|PanelOpen|GodMode|NoEnemies|_camOn|IsInCaves|IsInEndgame|CreateMode)$|^(On|IsIn\w+)$")

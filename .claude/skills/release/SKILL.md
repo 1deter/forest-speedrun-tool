@@ -85,6 +85,8 @@ build; the author's install ends each release on the Release asset (step 5).
    ```bash
    python scripts/e2e.py --main --smoke --release v0.24.N --by main; python scripts/loop.py lock release release --by main
    ```
+   Run it in the background: before it loads the save it asks for a look at the slot list (`LOOK at ...`), answered
+   by `python scripts/play-hands.py ok` or `no`.
    It refuses to start on settings that send or have no test bridge
    (T-2137): put the test settings in first, the author's back after.
    Afterwards put the Release DLL back (`update_game` again or

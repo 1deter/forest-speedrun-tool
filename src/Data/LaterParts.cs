@@ -25,6 +25,9 @@ namespace ForestOverlay.Data
         /// The next part's number. It counts as done whatever becomes of it: a part that fails is not tried for ever.
         public int Take() { return Left ? _next++ : -1; }
 
+        /// The part just taken is not done: Take gives it once more.
+        public void Again() { if (_next > 0) _next--; }
+
         public void Wait(float now) { Waits = true; _from = now + After; }
         public bool Due(float now) { return !Waits || now >= _from; }
         public void Now() { Waits = false; }
