@@ -30,8 +30,10 @@ namespace ForestOverlay.Game
     //
     // HEADS ON STAKES (T-2173, IL): CutEffigy.CutDown switches the child `Loot`
     // on, lets it go to the scene's root and destroys the rest; one hit is
-    // enough. Kept the same way. Its loot is laid by with the restore, not
-    // destroyed: a capture made after the break gets it back where it lay.
+    // enough. Kept the same way. Its loot is laid by with a restore, not
+    // destroyed, and each break's own: a capture made after one of them gets
+    // that one's back where it lay (LayLoot, before the pickups are put back,
+    // as those taken from it are hidden one by one).
     // One with "(Clone)" in its name was made in play (cannibals put some up):
     // no scene's object, so it is left alone.
     // ------------------------------------------------------------------
@@ -48,7 +50,7 @@ namespace ForestOverlay.Game
             public Quaternion Q;
             public Type Script;
             public string Left;                // the name of what the break left
-            public GameObject Loot;            // of a head on a stake: what it let go
+            public Loot Loot;                  // of a head on a stake; null for a crate
             public int Broke;                  // PickupKeeper.Now()
             public TakenSpans Gone;            // its earlier breaks that a restore undid
             public object[] Unhurt;            // Numbers before the first hit; null = none seen
@@ -58,7 +60,14 @@ namespace ForestOverlay.Game
         {
             public Component Crate;
             public TakenSpans Gone;
-            public GameObject Loot;            // the earlier break's, laid by
+            public Loot Loot;
+        }
+
+        /// What each break of one head on a stake let go.
+        private sealed class Loot
+        {
+            public readonly List<GameObject> Of = new List<GameObject>();
+            public readonly BreakSpans When = new BreakSpans();
         }
 
         private static readonly List<Kept> Broken = new List<Kept>();
@@ -145,10 +154,35 @@ namespace ForestOverlay.Game
                 // Without a loot of its own the game leaves it standing, and a copy would share another's.
                 if (loot == null || loot == c.gameObject || !loot.transform.IsChildOf(c.transform)) return;
                 Back back;
-                GameObject older = Backs.TryGetValue(c.GetInstanceID(), out back) ? back.Loot : null;
-                if (Keep(c, loot) && older != null) UnityEngine.Object.Destroy(older);
+                Loot all = Backs.TryGetValue(c.GetInstanceID(), out back) ? back.Loot : new Loot();
+                Kept k = Keep(c, all);
+                if (k != null) Lies(k, loot);
             }
             catch (Exception e) { _log.LogWarning("CrateKeeper: a head on a stake that broke was not kept, " + e.GetType().Name + ": " + e.Message); }
+        }
+
+        private static void Lies(Kept k, GameObject loot)
+        {
+            k.Loot.Of.Add(loot);
+            k.Loot.When.Broke(k.Broke);
+        }
+
+        /// Of a capture being put back, before its pickups are: of each head on a stake the loot that lay there
+        /// at it is there, every other break's is laid by.
+        public void LayLoot(int mark)
+        {
+            for (int i = 0; i < Broken.Count; i++) Lay(Broken[i].Loot, mark);
+            foreach (Back b in Backs.Values) Lay(b.Loot, mark);
+        }
+
+        private static void Lay(Loot loot, int mark)
+        {
+            if (loot == null) return;
+            int at = loot.When.At(mark);
+            GameObject there = at >= 0 ? loot.Of[at] : null;
+            for (int i = 0; i < loot.Of.Count; i++)
+                if (loot.Of[i] != null && loot.Of[i] != there && loot.Of[i].activeSelf) loot.Of[i].SetActive(false);
+            if (there != null && !there.activeSelf) there.SetActive(true);
         }
 
         // Before the game counts a hit. Never throws into the game.
@@ -166,9 +200,9 @@ namespace ForestOverlay.Game
             catch (Exception e) { _log.LogWarning("CrateKeeper: a crate that was hit was not read, " + e.GetType().Name + ": " + e.Message); }
         }
 
-        private static bool Keep(Component crate, GameObject loot)
+        private static Kept Keep(Component crate, Loot loot)
         {
-            if (!Copied.Add(crate.GetInstanceID())) return false;
+            if (!Copied.Add(crate.GetInstanceID())) return null;
             if (_holder == null)
             {
                 _holder = new GameObject("ForestOverlay_CrateSpares");
@@ -178,7 +212,7 @@ namespace ForestOverlay.Game
             GameObject left = _left.DeclaringType.IsInstanceOfType(crate) ? _left.GetValue(crate) as GameObject : null;
             Kept k = new Kept();
             k.Spare = UnityEngine.Object.Instantiate(crate.gameObject, _holder.transform) as GameObject;
-            if (k.Spare == null) return false;
+            if (k.Spare == null) return null;
             k.Spare.name = crate.gameObject.name;
             k.Script = crate.GetType();
             k.Loot = loot;
@@ -198,7 +232,7 @@ namespace ForestOverlay.Game
                 Backs.Remove(crate.GetInstanceID());
             }
             Broken.Add(k);
-            return true;
+            return k;
         }
 
         /// After a Quick load. A note for its line, "" when there was nothing to do.
@@ -212,8 +246,14 @@ namespace ForestOverlay.Game
             {
                 Back b = Backs[ids[i]];
                 if (b.Crate == null) { Backs.Remove(ids[i]); continue; }
-                if (!b.Gone.Covers(mark) || !Keep(b.Crate, b.Loot)) continue;
-                if (b.Loot != null) b.Loot.SetActive(true);
+                if (!b.Gone.Covers(mark)) continue;
+                Kept k = Keep(b.Crate, b.Loot);
+                if (k == null) continue;
+                if (k.Loot != null)
+                {
+                    int lies = k.Loot.When.At(mark);                  // LayLoot has it there
+                    Lies(k, lies >= 0 ? k.Loot.Of[lies] : null);
+                }
                 UnityEngine.Object.Destroy(b.Crate.gameObject);   // without the pieces: they are long gone
                 again++;
             }
@@ -238,7 +278,6 @@ namespace ForestOverlay.Game
                     for (int r = 0; r < roots.Count; r++)
                         if (roots[r] != null && roots[r].name == k.Left && (roots[r].transform.position - k.At).sqrMagnitude < LeftNear * LeftNear) UnityEngine.Object.Destroy(roots[r]);
                 }
-                if (k.Loot != null) k.Loot.SetActive(false);
                 Transform t = k.Spare.transform;
                 t.SetParent(k.Parent, false);
                 t.localPosition = k.P;
@@ -252,7 +291,9 @@ namespace ForestOverlay.Game
                     b.Crate = crate;
                     b.Loot = k.Loot;
                     b.Gone = k.Gone ?? new TakenSpans();
-                    b.Gone.Add(k.Broke, PickupKeeper.Now());
+                    int now = PickupKeeper.Now();
+                    b.Gone.Add(k.Broke, now);
+                    if (b.Loot != null) b.Loot.When.Whole(now);
                     Backs[crate.GetInstanceID()] = b;
                 }
                 Broken.RemoveAt(i);

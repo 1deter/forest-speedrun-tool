@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2017 log calls.
+369 prefixes from 2018 log calls.
 
 ## `ActionRecorder`
 
@@ -563,7 +563,7 @@ Written by AttemptStore.cs; warning.
 
 ## `CrateKeeper`
 
-Meaning: A crate broken since a capture cannot be put back by a Quick load (T-2631): the game's members were not found, or the copy of one failed as it broke.
+Meaning: A crate (T-2631) or a head on a stake (T-2173) broken since a capture cannot be put back by a Quick load: the game's members were not found, or the copy of one failed as it broke.
 Written by CrateKeeper.cs; warning.
 
 - warning `CrateKeeper: BreakCrate's members not found; a broken crate stays broken after a Quick load.`
@@ -3228,6 +3228,7 @@ Written by ArmourShown.cs, CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
 - info `Savestate: the family setup that was not through in the cave ran first, <..> s<..>.`
+- warning `Savestate: the loot of heads on stakes was not laid by: <ex.Message>`
 - info `Savestate: the player's own game in a cave - <note>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
 - warning `Savestate: watching for late pickups failed: <ex.Message>`

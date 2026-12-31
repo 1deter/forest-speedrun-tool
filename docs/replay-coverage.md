@@ -108,6 +108,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Bushes bending round the runner | yes, not seen in game yet | - | - | the game's own bend, old runs too (T-2153); paused, only once it plays |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
 | Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game); the round picture at a plant goes with it (T-2261, seen in game 2026-12-30); of a bush's berries the one taken goes, not another (T-2262, new runs, not yet seen in game) |
+| Heads on stakes broken | no (I-1682) | yes, with their loot (T-2173, not yet seen in game) | whole, by the code (not in the save) | |
 | Suitcases, crates, boxes opened or broken | yes | a crate: yes (T-2631, not yet seen in game); else ? | a crate: whole, by the code (not in the save); else ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |

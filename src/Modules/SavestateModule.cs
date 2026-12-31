@@ -1240,6 +1240,8 @@ namespace ForestOverlay.Modules
                 int pickups = 0;
                 if (r.Ok)
                 {
+                    try { if (file != null) _crates.LayLoot(PickupKeeper.RestoringMark); }
+                    catch (Exception ex) { Ctx.Log.LogWarning("Savestate: the loot of heads on stakes was not laid by: " + ex.Message); }
                     try { pickups = _keeper.Restore(presentPickups, file != null ? new Vector3(file.X, file.Y, file.Z) : Vector3.zero); }
                     catch (Exception ex) { Ctx.Log.LogWarning("Savestate: pickup restore failed: " + ex.Message); }
                 }

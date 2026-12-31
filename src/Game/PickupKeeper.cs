@@ -78,6 +78,9 @@ namespace ForestOverlay.Game
         /// numbers; -1 when its file is of another world or has no mark.
         public static int RestoredMark { get; private set; }
 
+        /// The same before the pickups step, which ends it.
+        public static int RestoringMark { get { return _captureMark; } }
+
         public static bool Armed;
 
         private static readonly List<Taken> TakenList = new List<Taken>();

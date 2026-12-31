@@ -29,5 +29,37 @@ namespace ForestOverlay.Tests
             Assert.True(CrateRule.WholeAt(50, 60, gone));
             Assert.False(CrateRule.WholeAt(70, 60, gone));
         }
+
+        [Fact]
+        public void Each_break_has_its_own_loot()
+        {
+            BreakSpans s = new BreakSpans();
+            Assert.Equal(-1, s.At(5));
+            s.Broke(20);
+            Assert.Equal(0, s.At(30));
+            s.Whole(40);
+            s.Broke(60);                                   // by hand again
+            int[] marks = { -1, 10, 20, 39, 40, 59, 60, 1000 };
+            int[] lies = { -1, -1, 0, 0, -1, -1, 1, 1 };
+            for (int i = 0; i < marks.Length; i++) Assert.Equal(lies[i], s.At(marks[i]));
+        }
+
+        [Fact]
+        public void Whole_or_not_and_the_loot_that_lies_there_agree()
+        {
+            TakenSpans gone = new TakenSpans();
+            BreakSpans s = new BreakSpans();
+            s.Broke(20); gone.Add(20, 40); s.Whole(40);
+            s.Broke(60);
+            for (int mark = -1; mark < 80; mark++) Assert.Equal(CrateRule.WholeAt(mark, 60, gone), s.At(mark) < 0);
+        }
+
+        [Fact]
+        public void A_break_without_a_number_says_nothing()
+        {
+            BreakSpans s = new BreakSpans();
+            s.Broke(-1);
+            Assert.Equal(-1, s.At(30));
+        }
     }
 }
