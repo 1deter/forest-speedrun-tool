@@ -462,7 +462,7 @@ see.)
   - Open each tab with `shot` and check the shots are made. Visual
     judgement stays with 8d.
 
-  *Check:* `python scripts/e2e.py` runs the set unattended in a few
+  *Check:* `python scripts/e2e.py` runs the set, after one look at the slot list a start (2026-12-31), in a few
   minutes and writes a pass/fail report. **Built** (T-0010): six
   journeys in `tests/e2e/` (launch, restart, timed, restores, tabs, run
   mode), ~3 min, report in `tests/e2e/reports/`; driven through the MCP

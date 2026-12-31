@@ -310,7 +310,7 @@ def cut_names(r):
         r.read("%s: the long split name as drawn, a time or line right of it, clear of it" % where, "once, cut with dots, clear", [(c, clear) for c, _, clear in cut], lambda v: len(v) == 1 and v[0][1])
         return texts
 
-    def attempts(texts, what):
+    def attempts(texts, what):   # not on the finish screen, which has an ATTEMPTS line of its own
         started, done = counts()
         want = "%d" % done if started <= done else "%d (%d finished)" % (started, done)
         got = [" ".join(t.text.split()) for t in texts if "ATTEMPTS" in t.text.upper()]
@@ -323,7 +323,7 @@ def cut_names(r):
     seen("cut-timer", "the timer")
     six.finish(r, LONG_SPOT)
     r.g.run("wait 1")
-    attempts(seen("cut-finish", "the finish screen"), "after the first run")
+    seen("cut-finish", "the finish screen")
     six.place(r, LONG_SPOT)
     six.west(r, 646)
     attempts(seen("cut-again", "the timer again"), "in the second run")

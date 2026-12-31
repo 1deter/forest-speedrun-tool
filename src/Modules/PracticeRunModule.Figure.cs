@@ -142,7 +142,7 @@ namespace ForestOverlay.Modules
                 case 0: _figurePart = "lights and fires"; _arms.UseFx(an.Fx); break;
                 case 1:
                     if (!_arms.UseLookSome(an.Look, LookMs)) _armsParts.Again();
-                    _figurePart = "clothes and blood: " + _arms.Dress.Doing;
+                    _figurePart = an.Look != null && an.Look.HasAny ? "clothes and blood: " + _arms.Dress.Doing : "clothes and blood";
                     break;
                 case 2: _figurePart = "weapon upgrades"; _arms.UseUpgrades(an.Upgrades); break;
                 default: _figurePart = "map, films, moving things"; _arms.UseView(an.View); break;
