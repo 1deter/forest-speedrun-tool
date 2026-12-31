@@ -1,0 +1,264 @@
+=== p1
+title, before the page | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+on CONTROLS | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -111.63, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -111.63, 0)  (Vector3)
+   Panel - Devices on True at (-974, -251.33, 0.01)  (Vector3)
+get static:UnityEngine.Screen width -> width = 1920  (Int32)
+get static:UnityEngine.Screen height -> height = 1080  (Int32)
+None
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-hofstadter-cf6476\tests\e2e\reports\round35-20261231-135635\p1.png
+
+=== p2
+click CM | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+    dpi NONE unit 1 DpiCfg 0
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -155.95, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -155.95, 0)  (Vector3)
+   Panel - Devices on True at (-974, -295.65, 0.01)  (Vector3)
+800 typed | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+    dpi NONE unit 1 DpiCfg 0
+click IN | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+    dpi NONE unit 2 DpiCfg 0
+click GAME | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+    dpi NONE unit 0 DpiCfg 0
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -111.63, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -111.63, 0)  (Vector3)
+   Panel - Devices on True at (-974, -251.33, 0.01)  (Vector3)
+click CM again | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+    dpi NONE unit 1 DpiCfg 0
+
+=== p3
+label (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  after 8 (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  open True
+label again (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  after 8 (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  open True
+middle (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  after 8 (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  open True
+number NONE (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  after 8 (["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+  open True
+(["ERR no field or property '_typing' on ForestOverlay.Core.MenuRows (static)", "ERR no field or property '_typingOwner' on ForestOverlay.Core.MenuRows (static)"], 'dpi NONE unit 1 DpiCfg 0')
+LOG 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI not set - '' is no DPI (50 to 64000). 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI not set - '' is no DPI (50 to 64000). 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI not set - '' is no DPI (50 to 64000). 
+
+=== p4
+start (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi NONE unit 1 DpiCfg 0 joined False
+800 typed into the number (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+label click with 800 there, 1 typed, ESC (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+open True
+IN (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 2 DpiCfg 800 joined False
+GAME (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 0 DpiCfg 800 joined False
+CM again (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+into X's number and away (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+into Y's number and away (['0.0721  (Single)', '0.0658  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+
+=== p4b
+X SENSITIVITY x 100..200 y 481..492 cap height 11, brightest 255, share of lit pixels>200 0.37, mean of lit 168
+Y SENSITIVITY x 100..199 y 534..545 cap height 11, brightest 255, share of lit pixels>200 0.37, mean of lit 168
+SEPARATE X AND Y x 99..235 y 587..597 cap height 10, brightest 255, share of lit pixels>200 0.34, mean of lit 175
+SENSITIVITY UNIT x 99..221 y 640..650 cap height 10, brightest 255, share of lit pixels>200 0.28, mean of lit 174
+MOUSE DPI x 100..179 y 692..702 cap height 10, brightest 255, share of lit pixels>200 0.34, mean of lit 175
+MOUSE SMOOTHING x 100..247 y 748..759 cap height 11, brightest 254, share of lit pixels>200 0.34, mean of lit 165
+X [((0, 0, 0), 7501), ((243, 243, 243), 22), ((125, 125, 125), 18), ((244, 244, 244), 18)]
+SEP [((0, 0, 0), 7580), ((152, 152, 152), 63), ((192, 192, 192), 39), ((255, 255, 255), 32)]
+UNIT [((0, 0, 0), 7665), ((152, 152, 152), 63), ((192, 192, 192), 58), ((180, 180, 180), 44)]
+DPI [((0, 0, 0), 7845), ((152, 152, 152), 45), ((192, 192, 192), 37), ((255, 255, 255), 19)]
+SMOOTH [((0, 0, 0), 6959), ((74, 74, 74), 23), ((189, 189, 189), 22), ((218, 218, 218), 19)]
+
+=== p5
+untick (CM) (['0.0721  (Single)', '0.0721  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined True
+GAME, joined (['0.0721  (Single)', '0.0721  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 0 DpiCfg 800 joined True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.32, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.32, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.02, 0.01)  (Vector3)
+50 typed at GAME (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 0 DpiCfg 800 joined True
+CM (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined True
+DPI 20 (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined True
+DPI 100000 (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined True
+DPI abc (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined True
+1600 half typed, click IN (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 1600 unit 2 DpiCfg 1600 joined True
+800 half typed, click GAME (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 1600 unit 0 DpiCfg 800 joined True
+CM (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined True
+tick, equal values, CM (['0.5  (Single)', '0.5  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -155.95, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -155.95, 0)  (Vector3)
+   Panel - Devices on True at (-974, -295.65, 0.01)  (Vector3)
+20 typed into Y (['0.5  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+LOG 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's 7.2 (it was 6.6). 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> GAME. 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 50 (typed) 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> CM. 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI not set - '20' is no DPI (50 to 64000). 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI not set - '100000' is no DPI (50 to 64000). 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI not set - 'abc' is no DPI (50 to 64000). 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI -> 1600. 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> IN. 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI -> 800. 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> GAME. 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> CM. 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows. 
+   [Info   :ForestOverlay] OptionMenus: Mouse Y Sensitivity -> 20.0 CM a full turn at 800 DPI, the game's 1.3 (typed)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-hofstadter-cf6476\tests\e2e\reports\round35-20261231-135635
+
+=== p6
+X 0.1 ['1  (Single)', '0.013  (Single)'] dpi 800 unit 1 DpiCfg 800 X/Y drawn ['"95"  (String)']
+X 500 ['0  (Single)', '0.013  (Single)'] dpi 800 unit 1 DpiCfg 800 X/Y drawn ['"95"  (String)']
+X 36.6 at 400 ['0  (Single)', '0.013  (Single)'] dpi 400 unit 1 DpiCfg 400 X/Y drawn ['"95"  (String)']
+X 36.5 at 400 ['0.0002  (Single)', '0.013  (Single)'] dpi 400 unit 1 DpiCfg 400 X/Y drawn ['"95"  (String)']
+X bar dragged ['0.5134  (Single)', '0.013  (Single)'] dpi 400 unit 1 DpiCfg 400 X/Y drawn ['"95"  (String)']
+800 again ['0.5134  (Single)', '0.013  (Single)'] dpi 800 unit 1 DpiCfg 800 X/Y drawn ['"95"  (String)']
+open after BACK False (['0.5134  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.513396, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0})
+reopened ['0.5134  (Single)', '0.013  (Single)'] dpi 800 unit 1 DpiCfg 800 X/Y drawn ['"95"  (String)']
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -155.95, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -155.95, 0)  (Vector3)
+   Panel - Devices on True at (-974, -295.65, 0.01)  (Vector3)
+SENDINPUT tadter-cf6476\scripts\sendinput.py", line 191, in main
+    if not point_at(int(a[1]), int(a[2])):
+                    ^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '89.60000000000001'
+
+ALL DEVICES off picture
+SENDINPUT tadter-cf6476\scripts\sendinput.py", line 191, in main
+    if not point_at(int(a[1]), int(a[2])):
+                    ^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '89.60000000000001'
+
+size back ['0.5134  (Single)', '0.013  (Single)'] dpi 800 unit 1 DpiCfg 800 X/Y drawn ['"95"  (String)']
+LOG 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 1.5 CM a full turn at 800 DPI, the game's 100 (typed) 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 18.3 CM a full turn at 800 DPI, the game's 0 (typed) 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI -> 400. 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 36.5 CM a full turn at 400 DPI, the game's 0 (typed) 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 51.3 (pressed on the overlay's track) 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI -> 800. 
+   [Info   :ForestOverlay] OptionMenus: 11 slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): Fov, Brightness World And Day, Brightness Caves And Night, Contrast, Sound Effects, VolumeMusic, VolumeMicrophone,  
+   [Info   :ForestOverlay] OptionMenus: 56 settings of the game's option menu are dropdowns; their value text, hidden while drawn: Popup List/PopupLABEL_SWITCH, Popup List/PopupLabel, Label (1), Label (2).
+
+=== p7
+open after BACK at 1366x768 False (['0.5134  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.513396, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0})
+
+=== q1
+title, new start (['0.5134  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.513396, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi NONE unit 1 DpiCfg 800 joined False
+CONTROLS up (['0.5134  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.513396, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+a True
+b True
+c True
+open False
+BACK (['0.5134  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.513396, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+reopened (['0.5134  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.513396, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+7.5 typed into X (['0.1308  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.513396, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+LOG 
+   [Info   :ForestOverlay] OptionMenus: 11 slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): Fov, Brightness World And Day, Brightness Caves And Night, Contrast, Sound Effects, VolumeMusic, VolumeMicrophone,  
+   [Info   :ForestOverlay] OptionMenus: 56 settings of the game's option menu are dropdowns; their value text, hidden while drawn: Popup List/PopupLABEL_SWITCH, Popup List/PopupLabel, Label (1), Label (2). 
+   [Info   :ForestOverlay] OptionMenus: Fov's slider is pressed through the overlay's shorter track (first of the menu's sliders). 
+   [Info   :ForestOverlay] OptionMenus: Brightness World And Day default tick read at 0.60 across the bar (the table has 0.63). 
+   [Info   :ForestOverlay] OptionMenus: Brightness Caves And Night default tick read at 0.10 across the bar (the table has 0.00). 
+   [Info   :ForestOverlay] OptionMenus: Contrast default tick read at 0.42 across the bar (the table has 0.40). 
+   [Info   :ForestOverlay] OptionMenus: the CONTROLS page shows X and Y sensitivity apart, 3 pieces below moved down 3 row(s) for the overlay's rows (first of this start). 
+   [Info   :ForestOverlay] OptionMenus: 11 slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): Fov, Brightness World And Day, Brightness Caves And Night, Contrast, Sound Effects, VolumeMusic, VolumeMicrophone,  
+   [Info   :ForestOverlay] OptionMenus: 56 settings of the game's option menu are dropdowns; their value text, hidden while drawn: Popup List/PopupLABEL_SWITCH, Popup List/PopupLabel, Label (1), Label (2). 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 7.5 CM a full turn at 800 DPI, the game's 13.1 (typed)
+
+=== q2
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-hofstadter-cf6476\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+=== q3
+in pause menu:
+(['0.1308  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.130764, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -155.94, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -155.94, 0)  (Vector3)
+   Panel - Devices on True at (-974, -295.64, 0.01)  (Vector3)
+open after label click + ESC False
+in game True menu  (['0.1308  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.130764, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0})
+7.5 cm at 800 DPI = 2362 counts
+  move 2362 0 before ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)'] after ['(0, -0.03, 0)  (Vector3)', '(0, -0.03, 0)  (Vector3)', '(0, 359.97, 0)  (Vector3)', '(0, 0, 0)  (Vector3)']
+  move -2362 0 before ['(0, -0.03, 0)  (Vector3)', '(0, -0.03, 0)  (Vector3)', '(0, 359.97, 0)  (Vector3)', '(0, 0, 0)  (Vector3)'] after ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)']
+  move 1181 0 before ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)'] after ['(0, 179.98, 0)  (Vector3)', '(0, 179.98, 0)  (Vector3)', '(0, 179.98, 0)  (Vector3)', '(0, 0, 0)  (Vector3)']
+  move -1181 0 before ['(0, 179.98, 0)  (Vector3)', '(0, 179.98, 0)  (Vector3)', '(0, 179.98, 0)  (Vector3)', '(0, 0, 0)  (Vector3)'] after ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-hofstadter-cf6476\scripts/play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 12, in <module>
+  File "<string>", line 35, in sheet
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\site-packages\PIL\Image.py", line 3654, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:/ForestCopies/t144/out/c-t2.png'
+
+
+=== q4
+  move 0 1000 before ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)'] after ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(-57.15, 0, 0)  (Vector3)']
+  move 0 -1000 before ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(-57.15, 0, 0)  (Vector3)'] after ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)']
+(['0.0199  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.130764, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi 400 unit 1 DpiCfg 400
+30 cm at 400 DPI = 4724 counts
+  move 4724 0 before ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)'] after ['(0, -0.03, 0)  (Vector3)', '(0, 359.97, 0)  (Vector3)', '(0, 0, 0)  (Vector3)']
+  move -4724 0 before ['(0, -0.03, 0)  (Vector3)', '(0, 359.97, 0)  (Vector3)', '(0, 0, 0)  (Vector3)'] after ['(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)', '(0, 0, 0)  (Vector3)']
+
+=== q5
+quick 0 off 0.00 m ["Savestate restore 'e2e-t144-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t144-src' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming f", "S
+quick 1 off 0.00 m ["Savestate restore 'e2e-t144-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t144-src' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming f", "S
+quick 2 off 0.00 m ["Savestate restore 'e2e-t144-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t144-src' in place: done in 168 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming f", "S
+quick 3 off 0.00 m ["Savestate restore 'e2e-t144-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t144-src' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming f", "S
+restart 0 off 0.00 m clock running True ["Restart 'e2e-t144': restoring its start state in place.", "Savestate restore start state of 'e2e-t144' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore start state of 'e2e-t144' in place: done in 172 ms, identifiers 265 -> 265, deleted 0 
+restart 1 off 0.00 m clock running True ["Run 'e2e-t144': unfinished after 00:07.381 (restart, 0 split(s) reached) - kept for PB chance and playtime.", "Restart 'e2e-t144': restoring its start state in place.", "Savestate restore start state of 'e2e-t144' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 
+watch/leave True ["Run 'e2e-t144': unfinished after 00:08.497 (aborted, 0 split(s) reached) - kept for PB chance and playtime.", "Replay camera: the run of 'e2e-t144' aborted for WATCH (kept as unfinished).", "Savestate restore start state of 'e2e-t144' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms
+
+=== q6
+full load 7.1 s
+off 0.00 m ['Unity: [Error] GameObjects can not be made active when they are being destroyed.', "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", 'Load 2 finished: Mono heap 475 MB (garbage included).']
+(['0.0199  (Single)', '0.013  (Single)'], {'MouseSensitivity': 0.019927, 'MouseSensitivityY': 0.013, 'MouseSmoothing2': 0.0}) dpi 400 unit 1 DpiCfg 400
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+
+=== r54
+round 54, what counts as a run, and as the own best: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+pass     4a   a run of a run spot aborted: a run open, the line under the code | want False, F7 RESTARTS THE RUN | read ['False', 'F7 RESTARTS THE RUN']
+pass     4b   what the timer says of the next run (the notice's words) | want at the spot again, no new game | read Run aborted. The next run starts at the spot again.
+look     4c   the notice of the abort: RUN ABORTED, the next run starts at the spot again | picture 4c-spot-aborted
+look     4d   the code box between two runs of a run spot: F7 RESTARTS THE RUN under it, whole | picture 4d-between
+
+round 54 at v0.24.540: 2 pass, 2 look
+open     T-2545: step 1 not played, this round never shows a run sent to the site reads there (round 3 step 3, its page)
+open     T-2554: step 1 not played, step 2 not played
+open     T-2555: step 2 not played
+open     T-2556: step 2 not played
+closes   T-0866 if the pictures of 4c, 4d are right
+open     T-2550: step 3 not played, this round never shows a reload on death and RESTART RUN in a run, as before (rounds 4 and 2 --alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-hofstadter-cf6476\tests\e2e\reports\round54-20261231-140937\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-hofstadter-cf6476\tests\e2e\reports\round54-20261231-140937\log.txt

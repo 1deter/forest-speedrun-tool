@@ -1,0 +1,13 @@
+exec(open("C:/ForestCopies/t144/tools/A.py").read())
+m=r.mark() if hasattr(r,"mark") else 0
+def st(w): state(w); show("   ",text())
+clk(660,645); st("click CM"); rows(); cap("2a")
+si("hover",.1,250,697); time.sleep(.3); cap("2b")
+si("hover",.1,250,645); time.sleep(.3); cap("2c")
+clk(200,697); cap("2d")
+for i,ch in enumerate("800"): typ(ch); cap("2e%d"%i)
+typ("ENTER"); time.sleep(.5); st("800 typed"); cap("2f")
+clk(707,645); st("click IN"); cap("2g")
+clk(595,645); st("click GAME"); rows(); cap("2h")
+clk(660,645); st("click CM again"); cap("2i")
+sheet("s2","2a","2b","2c","2d","2e0","2e1","2e2","2f","2g","2h","2i")
