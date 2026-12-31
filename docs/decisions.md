@@ -3217,9 +3217,8 @@ his to overturn.
   - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
     game): the same, with her scripts for the music, her health and her
     waking left on, since switching those would end the music for good and
-    wipe her blood; her health is held and put back, the colliders her
-    animation script names are left to the game's own timers (her head and
-    legs may stay solid by it: the field names were not read), her flames
+    wipe her blood; her health is held and put back, the nine
+    colliders of her hits (`weapon...`) are left to the game's own timers, her flames
     are unseen too. A burn (4 to 5 s) goes on: after a longer replay she no longer
     burns and has the health she had.
   - *Not covered:* the enemies' FMOD sounds while hidden (not listened to yet), a hit

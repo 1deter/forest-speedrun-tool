@@ -2207,6 +2207,9 @@ ones on). `EnemyHealth` off ends burning and poison, on wipes her blood and give
 makes her unaware of the player. `creepyAnimatorControl.Update` pushes her along
 itself when the Animator is off and `doMove` is on. `setAiParams` and `mutantAI`'s repeating
 calls set values only. Only `mutantAI.Start` writes `EndgameBoss`; nothing clears it.
+**Live, in the fight (2026-12-31):** `girlMutant(Clone)` (scale 1.25) moves and turns, `girl_base` stays at its
+zero; every renderer and 53 of 54 colliders are under `girl_base`, her `CharacterController` is on the root.
+Her hits: six `enemyWeaponMelee` and three `fatCreepyCharger` colliders, all named `weapon...`; solid: `playerCollision...`.
 
 **Cutscene sounds under a fast-forward (IL + log, v0.24.36,
 `Game/CutsceneAudio`).** FMOD plays in real time whatever `timeScale` is,
