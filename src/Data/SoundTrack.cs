@@ -90,6 +90,13 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// The watcher's own world makes this one in a replay, round the replay's camera (Game/SoundEar). Neither
+        /// recorded nor music, which goes by what the watcher does.
+        public static bool WorldMakes(string path)
+        {
+            return !string.IsNullOrEmpty(path) && Under(path, "event:/ambient/") && !Wanted(path);
+        }
+
         private static bool Under(string path, string folder)
         {
             return path.StartsWith(folder, StringComparison.OrdinalIgnoreCase);

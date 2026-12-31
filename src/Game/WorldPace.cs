@@ -22,7 +22,8 @@ namespace ForestOverlay.Game
     // *Cutscene sounds under a fast-forward*), so FMOD's master channel group
     // is paused with the world, and goes on where it was. Where the world runs on
     // for a moment under a replay that stands (Settle), the group is only muted:
-    // it is silent as well, and what begins then is over by itself.
+    // it is silent as well, and what begins then is over by itself. The mute comes a
+    // moment before each pause and goes a moment after a silent replay (Data/SoundGate).
     // Not under the pause menu: its buttons click.
     //
     // THE SHINE on pickups goes by real time too: SheenTimeManager.Update
@@ -51,7 +52,9 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
 
         private static bool _bound;
-        private static ReplayPace.Sound _sound;
+        private static ReplayPace.Sound _sound;                      // what the replay asks for
+        private static readonly SoundGate Gate = new SoundGate();    // what FMOD was told
+        private static bool _watching;
         private static readonly ShineHold Shine = new ShineHold();
         private static float _shineRate = 1f;
         private static int _shineId = -1;
@@ -82,7 +85,8 @@ namespace ForestOverlay.Game
                 _fixedStep = _wroteStep = Time.fixedDeltaTime;
                 Shine.Begin();
                 _shineId = Shader.PropertyToID("_SheenTime");
-                Camera.onPreCull += Watchdog;
+                if (!_watching) Camera.onPreCull += Watchdog;
+                _watching = true;
                 log.LogInfo("Replay world: the game's time follows the replay (was x" + _wrote.ToString("0.##") + ").");
             }
             _heldFrame = Time.frameCount;
@@ -112,7 +116,7 @@ namespace ForestOverlay.Game
             // Whatever fails in it, time and sounds run again below: nothing would try a second time.
             try { if (Released != null) Released(); }
             catch (Exception e) { if (_log != null) _log.LogWarning("Replay world: putting it back failed: " + e.GetType().Name + ": " + e.Message); }
-            Camera.onPreCull -= Watchdog;
+            Gate.Leave(Time.frameCount);
             SetSound(ReplayPace.Sound.On);
             Core.RanClock.Rate = 1f;
             if (Time.fixedDeltaTime == _wroteStep) Time.fixedDeltaTime = _fixedStep;
@@ -120,9 +124,33 @@ namespace ForestOverlay.Game
             if (_log != null) _log.LogInfo("Replay world: the game's time is its own again (x" + Time.timeScale.ToString("0.##") + ").");
         }
 
+        /// Every frame, a replay or not: a silent one's end lets the sound go a moment later. The cameras
+        /// call it too, should the module's frames stay out.
+        public static void Tick()
+        {
+            if (_on || !_watching) return;
+            // RESTART into a new game: the mute is that start's from here on, and it lifts it.
+            if (NewGameStart.HoldsSound && !Gate.Paused) Gate.Open();
+            SetSound(ReplayPace.Sound.On);
+            if (Gate.Muted) return;
+            Camera.onPreCull -= Watchdog;
+            _watching = false;
+        }
+
+        /// The plugin goes: no later frame would do it.
+        public static void LetGo()
+        {
+            Release();
+            if (!_watching) return;
+            bool muted = Gate.Muted, paused = Gate.Paused;
+            Gate.Open();
+            Tell(muted, paused);
+            Tick();
+        }
+
         private static void Watchdog(Camera cam)
         {
-            if (!_on) return;
+            if (!_on) { Tick(); return; }
             if (Time.frameCount - _heldFrame <= LapseFrames)
             {
                 float found = Shader.GetGlobalFloat(_shineId), show = Shine.Show(found, _shineRate);
@@ -135,28 +163,35 @@ namespace ForestOverlay.Game
 
         private static void SetSound(ReplayPace.Sound want)
         {
-            if (want == _sound) return;
-            ReplayPace.Sound was = _sound;
-            _sound = want;   // one try each way: a failure is said once, not every frame
+            _sound = want;
+            bool muted = Gate.Muted, paused = Gate.Paused;
+            if (Gate.Step(want, Time.realtimeSinceStartup, Time.frameCount) && !Tell(muted, paused)) Gate.Untold(muted, paused);
+        }
+
+        // What the gate says now, where it said `muted` and `paused` before. False: the game's sound is not there just now (a scene
+        // load), to be tried again. Else one try each way: a failure is said once, not every frame.
+        private static bool Tell(bool muted, bool paused)
+        {
             try
             {
                 if (!_bound) Bind();
-                object inst = _fmodInstance != null ? _fmodInstance.GetValue(null, null) : null;
-                object sys = inst != null && _fmodLowLevel != null ? _fmodLowLevel.GetValue(inst) : null;
-                MethodInfo get = sys != null ? sys.GetType().GetMethod("getMasterChannelGroup") : null;
+                if (_fmodInstance == null || _fmodLowLevel == null) return true;   // never there
+                object inst = _fmodInstance.GetValue(null, null);
+                object sys = inst != null ? _fmodLowLevel.GetValue(inst) : null;
+                if (sys == null) return false;
+                MethodInfo get = sys.GetType().GetMethod("getMasterChannelGroup");
                 object[] a = { null };
                 if (get != null) get.Invoke(sys, a);
-                // Paused is mute too: muted only as the pause ended, 0.1 s was heard in two of four
-                // free camera flights (T-2814). What silences comes first, what lets go last.
-                if (was == ReplayPace.Sound.On) Tell(a[0], "setMute", true);
-                if (want == ReplayPace.Sound.Paused) Tell(a[0], "setPaused", true);
-                if (was == ReplayPace.Sound.Paused) Tell(a[0], "setPaused", false);
-                if (want == ReplayPace.Sound.On) Tell(a[0], "setMute", false);
+                // What silences comes first, what lets go last.
+                if (Gate.Muted && !muted) Tell(a[0], "setMute", true);
+                if (Gate.Paused != paused) Tell(a[0], "setPaused", Gate.Paused);
+                if (!Gate.Muted && muted) Tell(a[0], "setMute", false);
             }
             catch (Exception e)
             {
-                if (_log != null) _log.LogWarning("Replay world: the sounds could not be " + (want != ReplayPace.Sound.On ? "silenced" : "resumed") + ": " + (e.InnerException ?? e).Message);
+                if (_log != null) _log.LogWarning("Replay world: the sounds could not be " + (Gate.Muted ? "silenced" : "resumed") + ": " + (e.InnerException ?? e).Message);
             }
+            return true;
         }
 
         private static void Tell(object group, string method, bool on)
