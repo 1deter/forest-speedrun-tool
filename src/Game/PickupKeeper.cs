@@ -51,6 +51,7 @@ namespace ForestOverlay.Game
             public bool Spare;          // never taken: a stick a restore had too many of (SettleSticks)
             public bool OwnFlag;        // the game's own "hide it" flag was on already (T-2634)
             public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
+            public bool Away;           // a loose copy a restore's capture did not have: only one that has it brings it back (T-0450)
             public bool AtCapture;      // the capture being restored has this very one (MirrorRoots)
         }
 
@@ -506,6 +507,7 @@ namespace ForestOverlay.Game
             {
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); continue; }   // scene changed
+                if (t.Away && !t.AtCapture) { if (t.Target.activeSelf) TakenList.RemoveAt(i); continue; }
                 // The game showed it again meanwhile, or its pool gave it out elsewhere: nothing of it is ours to put back.
                 if ((t.OwnFlag && t.Target.activeSelf) || UsedElsewhere(t)) { TakenList.RemoveAt(i); continue; }
                 // A capture lists by place; one that was pushed since, or lies a hair off, is known by its own id.
@@ -1581,15 +1583,19 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < gone.Count; i++) RemadeFrom.Remove(gone[i]);
             }
 
-            // Copies taken again after the capture are kept hidden: forget
-            // them - but not one made again for a captured copy.
+            // Copies taken again after the capture are kept hidden and stay so,
+            // whatever its list says of their place - but not one made again for a
+            // captured copy. Not forgotten: another capture may have had them (T-0450).
             for (int t = TakenList.Count - 1; t >= 0; t--)
             {
                 GameObject tg = TakenList[t].Target;
                 DroppedPoses.Pose p;
                 int cid;
                 if (tg != null && tg.transform.parent == null && SpawnMark.IsAfter(tg.GetInstanceID(), threshold) &&
-                    !(poses != null && PoseOf(poses, tg, out p, out cid))) TakenList.RemoveAt(t);
+                    !(poses != null && PoseOf(poses, tg, out p, out cid)))
+                {
+                    if (tg.activeSelf) TakenList.RemoveAt(t); else TakenList[t].Away = true;
+                }
             }
             // A copy that rolled and was then taken: put back where it lay and
             // re-keyed, so Restore(present) finds the capture's key.
