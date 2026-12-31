@@ -1,6 +1,6 @@
 """The co-op checks that scripts/coop-pair.py plays (`check`), T-2166. A check says each thing seen with read() (pass / FAIL by
 a value; NOT READ when the value did not come) or look() (a picture for eyes). One that cannot go on stops itself and
-the next one is played. `two`: it needs the second player.
+the next one is played. `two`: it needs the second player. With three or four players each check covers every teammate.
 
 The names of the game's own things are those of docs/game-notes.md and tests/rounds/; what no session has done yet
 (the end button of two players, a teammate's animator) says NOT READ rather than guess.
@@ -50,7 +50,10 @@ def far(a, b):
 
 class Checks:
     def __init__(self, host, join, say):
-        self.h, self.j, self.say = host, join, say
+        self.h, self.say = host, say
+        self.mates = list(join) if isinstance(join, (list, tuple)) else [join] if join else []
+        self.j = self.mates[0] if self.mates else None
+        self.all = [host] + self.mates
         self.failed = self.unread = 0
 
     # what is seen
@@ -158,21 +161,56 @@ class Checks:
     # the checks
 
     def seen(self):
-        """Each game has the other player, and has him where he is."""
-        for a, b in ((self.h, self.j), (self.j, self.h)):
-            self.outside(a)
-            self.outside(b)
-            there, here = self.place(b), numbers(a.get(WORLD, "SceneTracker.allPlayerEntities[0].transform.position"))[:3]
-            self.read("%s: metres between where it has the other and where he is" % a.name, "under 0.5",
-                      round(far(there, here), 2) if there and len(here) == 3 else None, lambda v: v < 0.5)
+        """Each game has every other player, and has him where he is."""
+        for s in self.all:
+            self.outside(s)
+        if len(self.mates) > 1:   # apart, or one copy could stand for two
+            self.apart()
+        for a in self.all:
+            others = [b for b in self.all if b is not a]
+            copies = [self.copy_place(a, i) for i in range(len(others))]
+            taken = set()
+            for b in others:
+                there = self.place(b)
+                rows = [(far(there, c), i) for i, c in enumerate(copies) if there and c]
+                metres, i = min(rows) if len(rows) == len(others) else (None, None)
+                of = "the other" if len(others) == 1 else b.name
+                self.read("%s: metres between where it has %s and where he is" % (a.name, of), "under 0.5",
+                          None if metres is None else round(metres, 2), lambda v: v < 0.5 and i not in taken)
+                taken.add(i)
+
+    def apart(self):
+        """3 m between each two, on the flat way."""
+        for n, s in enumerate(self.all):
+            s.do("tp %.2f %.2f %.2f 270" % (X + 3 * n, Y + 0.3, Z))
+        for s in self.all:
+            s.do("wait 2")
+
+    def copy_place(self, side, i):
+        found = numbers(side.get(WORLD, "SceneTracker.allPlayerEntities[%d].transform.position" % i))
+        return found[:3] if len(found) >= 3 else None
+
+    def copy_of(self, side, other):
+        """Which of its other players is `other`: the nearest one."""
+        if len(self.mates) < 2:
+            return 0
+        there = self.place(other)
+        rows = [(far(there, c), i) for i, c in enumerate(self.copy_place(side, i) for i in range(len(self.mates))) if there and c]
+        if not rows or min(rows)[0] > 1:
+            raise Stop("%s: its copy of %s was not found" % (side.name, other.name))
+        return min(rows)[1]
+
+    def worlds_run(self, what, but):
+        for s in self.all:
+            if s is not but:
+                self.world_runs("%s: %s world runs on" % (what, "the other's" if len(self.mates) == 1 else s.name + "'s"), s)
 
     def wait(self):
         """T-1363: the wait for the first move in co-op."""
-        self._wait(self.h, self.j)
-        if self.j:
-            self._wait(self.j, self.h)
+        for s in self.all:
+            self._wait(s)
 
-    def _wait(self, side, other):
+    def _wait(self, side):
         self.outside(side)
         self.cheats(side, god=False, no_enemies=False)
         self.spot(side)
@@ -181,8 +219,7 @@ class Checks:
         self.waiting(side)
         at, before = self.place(side), self.health(side)
         self.world_runs("%s waits: its world runs on" % side.name, side)
-        if other:
-            self.world_runs("%s waits: the other's world runs on" % side.name, other)
+        self.worlds_run("%s waits" % side.name, side)
         side.run(KILL, "wait 1")
         self.read("%s waits: a hit that would kill, by the game's own Hit: health before and after, dead" % side.name, "the same health, not dead",
                   [before, self.health(side), side.get("player", "PlayerStats.Dead")], lambda v: abs(v[1] - v[0]) <= 0.5 and v[2] == "False")
@@ -218,8 +255,7 @@ class Checks:
             self.look(side, "replay", "the replay in co-op: runner and picture right, live enemies there if any are near")
             at = self.number(side, PLUGIN, HOST % ("practicerun", "_clock.T"))
             self.world_runs("the replay plays: the world runs on", side)
-            if self.j:
-                self.world_runs("the replay plays: the other's world runs on", self.j)
+            self.worlds_run("the replay plays", side)
             now = [self.value(side, "practicerun", "_clock.Paused"), at, self.number(side, PLUGIN, HOST % ("practicerun", "_clock.T"))]
             self.read("the replay did play while that was read: paused, its time before and after", "False, later", now, lambda v: v[0] == "False" and v[2] > v[1])
             hid = self.number(side, "static:ForestOverlay.Game.ReplayEnemies", "_hidden.Count")
@@ -312,13 +348,34 @@ class Checks:
 
     def look_angles(self):
         """docs/co-op-replays.md, the live test 5 and 7: a teammate's view angle, and the second game's cannibals."""
-        h, j = self.h, self.j
-        for s in (h, j):
+        for s in self.all:
             self.outside(s)
             self.cheats(s, god=True, no_enemies=True)
-        h.do("tp %.2f %.2f %.2f 270" % (X, Y + 0.3, Z), "wait 2")
-        j.do("tp %.2f %.2f %.2f 90" % (X - 2.5, Y + 0.3, Z), "wait 2")
-        copies = self.animators(h)
+        if len(self.mates) > 1:
+            self.apart()
+        for j in self.mates:
+            self.angle_of(j)
+        for s in self.all:
+            self.cheats(s, god=True, no_enemies=False)
+        for n, s in enumerate(self.all):
+            s.do("tp %.1f %.1f %.1f 180" % (CAMP[0] + 2 * n, CAMP[1], CAMP[2]))
+        self.h.do("wait 20", timeout=60)
+        count = lambda s, what: self.number(s, WORLD, "MutantControler.%s.Count" % what)
+        for j in self.mates:
+            here = [count(self.h, "activeCannibals"), count(j, "activeCannibals"), count(j, "activeNetCannibals")]
+            self.say("  told     cannibals: host's activeCannibals %s; %s's activeCannibals %s, activeNetCannibals %s (0 in the middle = its recorder sees none)"
+                     % (here[0], self.called(j), here[1], here[2]))
+
+    def called(self, j):
+        return "second game" if len(self.mates) == 1 else j.name
+
+    def angle_of(self, j):
+        """He looks up, then down; the host's copy of him does too."""
+        h, who = self.h, "the second player" if len(self.mates) == 1 else j.name
+        if len(self.mates) == 1:
+            h.do("tp %.2f %.2f %.2f 270" % (X, Y + 0.3, Z), "wait 2")
+            j.do("tp %.2f %.2f %.2f 90" % (X - 2.5, Y + 0.3, Z), "wait 2")
+        copies = self.animators(h, j)
         mine, theirs = [], [[] for _ in copies]
         for name, turn in (("up", 1), ("down", -1)):
             j.do("axis \"Mouse Y\" %d 1.5" % turn, "wait 2", "release all")
@@ -327,21 +384,12 @@ class Checks:
             mine.append(own)
             for c, row in zip(copies, theirs):
                 row.append(self.returned(h, "call %s Animator.GetFloat normCamX" % c))
-            self.say("  told     the second player looks %s: pitch %s" % (name, pitch))
-        self.read("the second player looked up, then down: normCamX in his own game", "0.2 apart or more", mine, lambda v: abs(v[0] - v[1]) >= 0.2)
+            self.say("  told     %s looks %s: pitch %s" % (who, name, pitch))
+        self.read("%s looked up, then down: normCamX in his own game" % who, "0.2 apart or more", mine, lambda v: abs(v[0] - v[1]) >= 0.2)
         whole = [r for r in theirs if None not in r]
         near = min(whole, key=lambda r: max(abs(a - b) for a, b in zip(r, mine)), default=None) if None not in mine else None
-        self.read("up, then down: normCamX in the host's copy of him", "%s, each within 0.05, and turning with him" % mine, near,
+        self.read("%sup, then down: normCamX in the host's copy of him" % ("" if len(self.mates) == 1 else who + " "), "%s, each within 0.05, and turning with him" % mine, near,
                   lambda v: max(abs(a - b) for a, b in zip(v, mine)) < 0.05 and abs(v[0] - v[1]) >= 0.1)
-        for s in (h, j):
-            self.cheats(s, god=True, no_enemies=False)
-        for s, dx in ((h, 0), (j, 2)):
-            s.do("tp %.1f %.1f %.1f 180" % (CAMP[0] + dx, CAMP[1], CAMP[2]))
-        h.do("wait 20", timeout=60)
-        count = lambda s, what: self.number(s, WORLD, "MutantControler.%s.Count" % what)
-        here = [count(h, "activeCannibals"), count(j, "activeCannibals"), count(j, "activeNetCannibals")]
-        self.say("  told     cannibals: host's activeCannibals %s; second game's activeCannibals %s, activeNetCannibals %s (0 in the middle = its recorder sees none)"
-                 % tuple(here))
 
     def own_animator(self, side):
         lines, error = side.run("call static:ForestOverlay.Game.AnimReader PlayerAnimator")[0]
@@ -350,17 +398,25 @@ class Checks:
             raise Stop("%s: no animator of his own" % side.name)
         return m.group(1)
 
-    def animators(self, side):
-        """Handles of the animators on the other player's object in this game (a row: "#-88  path  (x, y, z)  2.5 m")."""
-        m = re.search(r"'([^']+)'", side.get(WORLD, "SceneTracker.allPlayerEntities[0]") or "")
+    def animators(self, side, other):
+        """Handles of the animators on `other`'s object in this game (a row: "#-88  path  (x, y, z)  2.5 m")."""
+        m = re.search(r"'([^']+)'", side.get(WORLD, "SceneTracker.allPlayerEntities[%d]" % self.copy_of(side, other)) or "")
         if not m:
             raise Stop("%s: the other player's object was not read" % side.name)
-        lines, _ = side.run("type Animator 6 max=100")[0]
+        lines, _ = side.run("type Animator %d max=100" % (6 if len(self.mates) == 1 else 12))[0]
         rows = [re.match(r"(#-?\d+)  (.+?)  \(", l) for l in lines]
-        found = [r.group(1) for r in rows if r and m.group(1) in r.group(2).split("/")]
+        found = [(r.group(1), l) for r, l in zip(rows, lines) if r and m.group(1) in r.group(2).split("/")]
+        if len(self.mates) > 1:   # every teammate's object has the one name: those within a step of where he is
+            at = self.place(other)
+            found = [(i, l) for i, l in found if at and self.near(l, at)]
+        found = [i for i, _ in found]
         if not found:
             raise Stop("%s: no animator on the other player's object '%s'" % (side.name, m.group(1)))
         return found
+
+    def near(self, row, at, metres=1.5):
+        m = re.search(r"\(([^()]*)\)  [\d.]+ m", row)
+        return bool(m) and len(numbers(m.group(1))) == 3 and far(numbers(m.group(1)), at) < metres
 
     def returned(self, side, command):
         lines, error = side.run(command)[0]
@@ -391,11 +447,12 @@ class Checks:
         return re.search(r"#-?\d+", row).group(0)
 
     def end(self):
-        """T-0646: both at the end button. The last check of a session: the cutscene runs after it."""
-        h, j = self.h, self.j
-        for s in (h, j):
+        """T-0646: all at the end button. The last check of a session: the cutscene runs after it."""
+        h, last, n = self.h, self.mates[-1], len(self.all)
+        both = "both have" if n == 2 else "all %d have" % n
+        for s in self.all:
             self.outside(s)
-        buttons = {h: self.lab(h, 0), j: self.lab(j, 1.5)}
+        buttons = {s: self.lab(s, dx) for s, dx in zip(self.all, (0, 1.5, 0.5, 1))}   # near each other: the vault is narrow
         view = lambda s: s.get(ME, "Inventory.CurrentView")
         label = lambda s: s.get(WORLD, "HudGui.MpEndCrashLabel.text")
 
@@ -405,9 +462,9 @@ class Checks:
             s.do("hold Take 1", "wait 1.5")
             if view(s) != "EndCrash":
                 raise Stop("%s took the button and stands in view %s, not EndCrash" % (s.name, view(s)))
-        marks = {s: self.mark(s) for s in (h, j)}
+        marks = {s: self.mark(s) for s in self.all}
         take(h)
-        self.read("the host has taken it: his label", "1/2", label(h), lambda v: v == "1/2")
+        self.read("the host has taken it: his label", "1/%d" % n, label(h), lambda v: v == "1/%d" % n)
         h.do("wait 3")
         self.read("the host alone for 3 s: his button still waits", "True", h.get(buttons[h], "activateEndCrash.enabled"), lambda v: v == "True")
         h.do("press Esc", "wait 0.5")
@@ -417,15 +474,19 @@ class Checks:
             h.do("press Esc", "wait 0.5")
             self.read("a second Esc closes the pause menu: his view", "World", view(h), lambda v: v == "World")
         take(h)
-        # n/n stands for about a second: both games write their label down ten times a second while the second player confirms
+        for k, s in enumerate(self.mates[:-1], 2):
+            take(s)
+            self.read("%s has taken it too: the host's label" % s.name, "%d/%d" % (k, n), label(h), lambda v: v == "%d/%d" % (k, n))
+        # n/n stands for about a second: the games write their label down ten times a second while the last player confirms
         watch = ["get %s HudGui.MpEndCrashLabel.text" % WORLD, "wait 0.1"] * 35
-        j.do("set %s activateEndCrash.enabled true" % buttons[j], "hold Take 1", "wait 1.5")
-        posted = {h: h.post(*watch), j: j.post("hold Take 1", *watch)}
-        for s in (h, j):
+        last.do("set %s activateEndCrash.enabled true" % buttons[last], "hold Take 1", "wait 1.5")
+        posted = {s: s.post(*(["hold Take 1"] if s is last else []) + watch) for s in self.all}
+        whole = "%d/%d" % (n, n)
+        for s in self.all:
             texts = [lines[0].split(" = ")[-1] for lines, error in s.collect(posted[s]) if lines and not error and " = " in lines[0]]
             went = [t for i, t in enumerate(texts) if i == 0 or t != texts[i - 1]]
-            self.read("both have taken it: what %s's label said, in turn" % s.name, "2/2 among it", went or None, lambda v: any("2/2" in t for t in v))
-        for s in (h, j):
+            self.read("%s taken it: what %s's label said, in turn" % (both, s.name), whole + " among it", went or None, lambda v: any(whole in t for t in v))
+        for s in self.all:
             s.sleep(6)
             events = self.lines(s, marks[s], r"Game event: ((?:end-|game-end)\S*)")
             self.read("%s: the end's events in its log" % s.name, "end-button-crash, end-button and game-end, each once", events,
@@ -456,26 +517,25 @@ class Checks:
 
     def tidy(self):
         """What the checks left: the spot and its runs, cheats, held keys."""
-        for s in (self.h, self.j):
-            if s:
-                s.run("release all", "tab close", "set static:Cheats GodMode false", "set static:Cheats NoEnemies false")
-                s.remove_spots(SPOTS, SID, SID + "-camp")
-                self.call(s, "practice", "Reload")
+        for s in self.all:
+            s.run("release all", "tab close", "set static:Cheats GodMode false", "set static:Cheats NoEnemies false")
+            s.remove_spots(SPOTS, SID, SID + "-camp")
+            self.call(s, "practice", "Reload")
 
 
 # name: (needs two players, what it closes); in the order they are played
 LIST = (("seen", True, "each has the other where he is"),
-        ("wait", False, "T-1363, the wait for the first move; with two players both ways"),
+        ("wait", False, "T-1363, the wait for the first move; with more players each in turn"),
         ("replay", False, "T-1363, a replay"),
         ("enemies", False, "T-1363, live enemies stay in a replay whose run recorded some"),
         ("title", False, "the title row at 1024x768 (T-2544's co-op half without the code box: no run starts in co-op yet)"),
         ("look", True, "docs/co-op-replays.md: view angle, cannibals in the second game"),
-        ("end", True, "T-0646, both at the end button; the cutscene ends the session"),
+        ("end", True, "T-0646, all at the end button; the cutscene ends the session"),
         ("death", False, "a death with Reload save picked; host alone, leaves him down"))
 
 
 def play(names, host, join, say, stopped=()):
-    """Plays the named checks, or all that fit (two players: all but death). True when nothing failed or stopped."""
+    """`join`: a teammate or a list of them. Plays the named checks, or all that fit (two players: all but death). True when nothing failed or stopped."""
     c = Checks(host, join, say)
     known = {n: two for n, two, _ in LIST}
     names = list(names) or [n for n, two, _ in LIST if (join and n != "death") or (not join and not two)]
@@ -488,7 +548,7 @@ def play(names, host, join, say, stopped=()):
             return False
     ended = 0
     try:
-        for s in (host, join) if join else (host,):
+        for s in c.all:
             c.timing(s)
     except (Stop,) + tuple(stopped) as e:
         say("  STOPPED  %s" % e)
