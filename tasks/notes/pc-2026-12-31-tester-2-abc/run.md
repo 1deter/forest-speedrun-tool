@@ -23,3 +23,16 @@ Beside it: a loose crate moved in the fight stands elsewhere in the replay than 
 ## The save in the endgame (T-1408)
 
 The step loads the lab by its trigger, saves at the lift and loads the slot. 25 s into the load: LOADING on black (`endgame-load.jpg`), `Scene.FinishGameLoad` false, he at (-711, -430.7, 967), `IsInEndgame` false, `EndgameEntrance/LoadEndgame` inactive; no more after 150 s. Not proved: the game waits for a lab that an inactive loader never loads, so the forced way in makes a save no runner has. A save made after a real walk in through the vault door would tell. The suite put the slot back both times.
+
+## C, in part
+
+| Step | Result | What was seen |
+|---|---|---|
+| 19 `6w` | water right; stairs in part; rope NOT READ | one run, 3.2 m up the stairs, 11.0 m down the rope, 11.2 m swum (`line.jpg`). Water: the line lies at the surface. Stairs: over the first boards (`line-near.jpg`), the upper steps are not in the picture. Rope: a slanting line in the dark, no rope in view, so nothing to compare it with |
+| 58 `1`, 4 `4 4p` | NOT PLAYED | the session reached its size cap |
+
+For the next play of `6w`: the stairs from further back, the rope with light and the rope in view.
+
+Closed: T-1074 T-1075. Open with evidence: T-1278 T-1063 T-1408 T-1149. I-1653 has its object's name.
+
+For the next tester: `tools/round-looked.py <round> --only ... --by tester-2 --slot 5 --wait 3000` in the background, `tools/look.sh <output> 45`, look at `slots-now.jpg`, then `play-hands.py ok`. `3g` before `2s` in one start spoils `2s`: play them apart. "The saved window size was 1920x1080" came at every start: the known reading from inside the app, not touched.
