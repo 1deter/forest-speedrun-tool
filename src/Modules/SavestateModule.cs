@@ -453,6 +453,7 @@ namespace ForestOverlay.Modules
                 _keeper.PruneDestroyed();
                 _panels.PruneDestroyed();
                 _crates.Forget();
+                DeadDrops.WorldInPlace();
                 DeathHooks.ForgetDeath();
                 DrawingsReader.ForgetView();
                 _censusLabel = "load " + _loads.Loads + (_loads.LastFromOtherScene ? " (from the title screen)" : " (game scene reloaded)") +

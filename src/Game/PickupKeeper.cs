@@ -1227,6 +1227,7 @@ namespace ForestOverlay.Game
             RestoredMark = apply ? _captureMark : -1;
             if (!apply) ForgetSticks();
             _captureMark = -1;
+            DeadDrops.WorldInPlace();
             for (int i = 0; i < TakenList.Count; i++) TakenList[i].AtCapture = false;   // of that restore alone
             try
             {

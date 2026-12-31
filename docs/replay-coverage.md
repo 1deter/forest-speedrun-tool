@@ -158,7 +158,7 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 | The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1296, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |
-| The watcher's own live animals are not drawn (T-2331: the first way made the game stop them and came out of v0.24.506; rebuilt so the game still counts them as seen, not seen in game yet), but are still heard and can be bumped into. The dead ones, cannibals too, are not drawn either (T-2839, not seen in game yet) | *Enemies* |
+| The watcher's own live animals are not drawn (T-2331: the first way made the game stop them and came out of v0.24.506; rebuilt so the game still counts them as seen, not seen in game yet), but are still heard and can be bumped into. The dead ones, cannibals too, are not drawn either (T-2839, steps 1 to 3 seen in game 2026-12-31), nor their clubs and teeth (T-2840, not seen in game yet); other loose items of the watcher are; the club of one that dies in the run is not in the replay (I-1700) | *Enemies* |
 | The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |
 
 ## The check at the end
