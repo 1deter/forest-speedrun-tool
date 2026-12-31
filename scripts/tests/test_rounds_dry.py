@@ -762,6 +762,12 @@ class Buildings(unittest.TestCase):
         self.assertEqual(short([5] * 3, [0] * 3), 5)
         self.assertEqual([short(*m) for m in (([0] * 3, [0] * 3), ([5, None, 5], [5] * 3), ([], []))], [None] * 3)
         whole = thing(0) + thing(1) + thing(9, "Ground")
+        listed = lambda *ys: [mock.Mock(sort="mesh", root="Trap_Deadfall", p=(0, y, 0), mesh="m", s=(1, 1, 1)) for y in ys]
+        up, down = listed(97, 98), listed(92, 93)
+        self.b.still, still = (lambda t: True), self.b.still
+        self.assertEqual([self.b.stands(x, up, down) for x in (listed(97.5, 98), listed(92, 94), None)], [True, False, None])
+        self.assertEqual([self.b.stands(up, up, x) for x in (up, None, [])], [None] * 3, "nothing to tell it by")
+        self.b.still = still
         def told(run, replay, clock="2.0"):
             shown, self.lines = iter(run + replay), []
 

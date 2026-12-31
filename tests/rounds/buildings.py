@@ -221,14 +221,36 @@ def parts(path):
     return len([t for t in ALL.things(path.read_text(encoding="utf-8")) if t.sort == "mesh" and still(t) and MADE.search(t.root)])
 
 
-def through(r, out, name, at, radius, lines, times, gap=0.03):
+def height(things):
+    """How high the buildings' meshes of a list stand, on the mean; None without any."""
+    ys = [t.p[1] for t in things or [] if t.sort == "mesh" and still(t) and MADE.search(t.root)]
+    return sum(ys) / len(ys) if ys else None
+
+
+def stands(things, up, down):
+    """Whether a trap's list is nearer the one of it set than the one of it sprung; None when one is missing or both are as high."""
+    now, high, low = height(things), height(up), height(down)
+    return None if None in (now, high, low) or high - low < 0.3 else now > (high + low) / 2
+
+
+def through(r, out, name, at, radius, lines, times, gap=0.03, then=None):
     """`lines` in the run, and how many meshes the buildings round `at` have, counted twice before them and `times` times
-    after, each with the run's clock. Gives back the lines' own answers."""
+    after, each with the run's clock. Gives back the lines' own answers. `then`: asked after every third count, with what is
+    drawn there now; the lines it gives back are run once, at that moment."""
     s = side(r)
     to = [r.folder / ("run-%s-%03d.txt" % (name, i)) for i in range(times + 2)]
     e2e.remove(to)
     one = lambda i: [s.elapsed(r), probe("Drawn", *at, radius, to[i]), "wait %.2f" % gap]
-    b = r.g.run(*one(0), *one(1), *lines, *[c for i in range(2, times + 2) for c in one(i)], errors_ok=True, timeout=180)
+    first = [*one(0), *one(1), *lines]
+    step = 3 if then else times
+    b = []
+    for i in range(2, times + 2, step):
+        b += r.g.run(*first, *[c for n in range(i, min(i + step, times + 2)) for c in one(n)], errors_ok=True, timeout=180)
+        first, last = [], to[min(i + step, times + 2) - 1]
+        more = then(ALL.things(last.read_text(encoding="utf-8"))) if then and last.exists() else None
+        if more:
+            r.g.run(*more, errors_ok=True)
+            then = None
     clock = [s.number(a) for a in b[:6:3] + b[6 + len(lines)::3]]
     out.setdefault("through", {})[name] = {"at": (*at, radius), "t": clock, "many": [parts(p) for p in to]}
     return b[6:6 + len(lines)]

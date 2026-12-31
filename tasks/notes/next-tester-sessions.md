@@ -1,6 +1,6 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD, Z, AB, AE, AF, AG and AH: 181 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AG to AJ go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD, Z, AB, AE, AF, AG, AH, AI and AJ: 178 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AG to AJ go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
@@ -18,10 +18,9 @@ In this order; each a fresh tester, each command run by itself, then its picture
 
 | Session | Commands | Closes |
 |---|---|---|
-| AG (what is left) | `38 --only 1t 2b` | T-1891 |
-| AH (what is left) | `26 --alone --only 4u 5m` (the PC alone) | T-1216 T-1617 |
-| AI | `32 --only 1`, `40 --only 3 3w`, `41 --only 3b`, `45 --only 6` | T-2010 T-0735 T-2193 |
-| AJ | `33 --only 3` (12 min), `python scripts/e2e.py launch restores` | T-2151 T-0555 |
+| AG (what is left) | `38 --only 1t` | T-1891 |
+| AI (what is left) | `45 --only 7`, close the game, `1 --only 6` | T-2193 |
+| AJ (what is left) | `33 --only 3` (12 min) | T-2151 |
 | G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
 | H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 |
 | I | `28 --only 4w`, then `28 --alone` | T-1219 (with H) |
@@ -52,6 +51,8 @@ AE and AF were played on 31 December (`pc-2026-12-31-tester-2-ae`, `-af`): T-054
 AH: `5` step 4: at 40 health a cannibal killed him during the capture; no death counts there now, and a capture he was hit in is made again. The 100-health half was right on 31 December. `26`: `4s`, `4` (25 December) and `5` were right; `4u` flies the paused replay by the real W and mouse, then loads a state by a Full load over it; `5m` puts the real mouse on the last mark and on one with a count (three crafts, ×3) at four sizes. T-1216 and T-1617 close with them: name the earlier notes. The air under a count is measured to its line, not its letters, and is only 1 to 2 px at 1280x960: the picture settles a FAIL just under 1. A lone 1 in `5`'s "hits that took health" can be the game's own healing after a blow in the capture: play the step once more. The run's own bombs: on 31 December the second one was no recipe, cause not proved. Before each one there is room for it in the bag now, a failed craft leaves nothing behind, and its line says how many kinds lay on the mat before (0 is right), how many with the five (5), and how many bombs are in the bag of how many. The run is a few seconds longer now: a FAIL of `26` step 1 at the replay's end can be its seek to 24 s stopping short of it. Both are first plays: a step that stops with a line about itself is the script's fault.
 
 AI: T-0735 also wants the cubes in the open list as bright as the closed row's: read a pixel of each in the picture. T-2193's own step 9 has nothing to look at any more. AJ: the effigy runs under a replay of 110 s, then until it burns out; `restores` is the suite's own bush.
+
+After AI and AJ (`pc-2026-12-31-tester-2-ai`, `-aj`): T-0735 T-1216 T-0555 closed; T-1617 is seen whole and waits only for its evidence to be recorded; T-2010 waits for the boulder (I-1307). `38`'s 2b is right. Its `1t`: the held Take set the trap again and it fell 1.1 s later with him still there, so he goes as soon as its sticks are up, and the step judges by their height, not by the trap's flag. `33`'s last reading takes a destroyed effigy for a burnt out one.
 
 AG was played on 31 December (`pc-2026-12-31-tester-2-ag`): T-1175 T-1624 T-2230 closed. T-1891 is left, mended since (I-1707): the script held Take 2.5 s where the game wants 3 or 4, so `1t` holds it 5.5 s; `2b` hits the shelter until it leans by more than 3 degrees. Both count the meshes in run and replay through the reset and the repair: none may be gone that the run had at that time. `38`'s 2l was right on 27 December (the task's evidence), so its line `step 2l not played` is no reason to leave T-1891 open. If the trap is still not set again, `1t`'s hand line says what the game told: the hold 1 s in (about 0.3 = it was taken), and any exception (`ResetTraps.RestoreSafe` threw a NullReference when called by the bridge on 24 December; the same after a real hold would be the game's own fault with a trap built by the script: then one built and set by hand).
 

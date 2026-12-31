@@ -288,6 +288,24 @@ def lists(r):
     r.by_hand("the other lists are seen in their own rounds: Practice (16), Runs (1), Edit HUD's profiles (47)")
 
 
+def qa_tab(r):
+    """T-2193.md 8."""
+    m = pages(r)
+    r.window(*m.BIG)
+    r.undo(CLOSE, "tab close")
+    r.g.run("tab close", "tab QA", "wait 0.8")
+    if int(get(r, "qa", "_lists.Count") or 0) < 2:
+        return r.stop("fewer than two test lists: the QA tab draws no list to open")
+    r.look("the QA tab: its texts and the boxes end at the same right edge as another tab's rows (a filled Name is a tester's: then no picture into the repo)%s"
+           % m.judge(r, "qa", m.take(r, "qa"), "the QA tab"), "qa")
+    open_list(r, "qa", "_listDd")
+    r.read("the QA tab's list: open, rows shown", "True, more than 1", [get(r, "qa", "_listDd.IsOpen"), int(get(r, "qa", "_listDd._pick.ShownRows") or 0)], lambda v: v[0] == "True" and v[1] > 1)
+    m.take(r, "qa-list")
+    r.look("the list opened in its row, the pick on top, its right edge the tab's", "qa-list")
+    r.g.run(CLOSE, "tab close")
+    return None
+
+
 def wheel_pages(r):
     """T-0775 with the real wheel: one notch, whole rows."""
     m = pages(r)
@@ -359,7 +377,7 @@ def other_value(line, now):
 
 
 def saved(r):
-    """T-0781, T-0955, T-0956, T-0958: every page's controls by their settings, then after a new start."""
+    """T-0781, T-0955, T-0956: every page's controls by their settings, then after a new start."""
     e2e.load_slot(r.context(), e2e.SLOT)
     r.set(DEATHS, "_choiceCfg.Value", "ReloadSave")   # the rows under On death are grey at DEFAULT
     r.set("practicerun", "_showLinesCfg.Value", "true")   # those under LINES are with it off (I-1702), also after the new start
@@ -478,7 +496,8 @@ STEPS = [
     ("2", "KEY REMAPS, its words", ["T-1007", "T-1025"], remaps, False),
     ("4", "lists open in place", ["T-0774"], lists, False),
     ("5", "DEATHS, GAME, PAINT beside their mocks", ["T-0781", "T-0955", "T-0875"], others, False),
-    ("6", "each control saves; the bridge's `setting`", ["T-0781", "T-0955", "T-0956", "T-0958"], saved, False),
+    ("6", "each control saves; the bridge's `setting`", ["T-0781", "T-0955", "T-0956"], saved, False),
+    ("7", "the QA tab, its list open", ["T-2193"], qa_tab, False),
     ("6k", "RUN LINES' own rows clicked, then a new start", ["T-0956"], lines_clicked, True),
     ("2k", "the remaps' list by the wheel", ["T-1006"], wheel_list, True),
     ("2j", "the wheel on JUMP, in play", ["T-1008"], wheel_jump, True),

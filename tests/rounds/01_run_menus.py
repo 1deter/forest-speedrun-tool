@@ -634,7 +634,7 @@ def death(r):
 
 LEFT = {"T-0748": "the page with both files (round 44)", "T-0960": "two columns with both files (round 44)", "T-0963": "KEYS and both files (rounds 44, 53)", "T-0593": "1440p, 4K and the other tabs", "T-1052": "PAINT with a dotless spot, a pressed key in Red and Blue",
         "T-1394": "ADD KEY that ends with its page", "T-1441": "its other steps (round 20)", "T-1442": "its other steps (round 20), a line on a key during a run",
-        "T-2193": "Settings > GAME, the QA tab, another palette (T-2193.md 7 to 9)"}
+        "T-2193": "Settings > GAME (round 45 step 6), the QA tab (round 45 step 7), another palette (T-2193.md 7 to 9)"}
 
 STEPS = [
     ("1", "list, page, spawn list, RULES and the warning box at four sizes", ["T-0593", "T-0594", "T-1012", "T-1013", "T-1015", "T-0605", "T-0740", "T-1052"], pages, False),
