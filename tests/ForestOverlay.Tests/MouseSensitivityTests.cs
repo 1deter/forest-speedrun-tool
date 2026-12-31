@@ -172,5 +172,38 @@ namespace ForestOverlay.Tests
             Assert.False(MouseSensitivity.TryDpi("fast", out dpi));
             Assert.Equal(0, dpi);
         }
+
+        [Fact]
+        public void ADistanceKeepsItsDecimals()
+        {
+            // 886 counts at 0.5: 2.8 cm and 1.11 in at 800 DPI; a round distance keeps its zero
+            Assert.Equal("2.8", MouseSensitivity.DistanceText(MouseSensitivity.Cm, 800, 0.5f, MouseSensitivity.YawSpeed));
+            Assert.Equal("1.11", MouseSensitivity.DistanceText(MouseSensitivity.In, 800, 0.5f, MouseSensitivity.YawSpeed));
+            float s;
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed, "10", out s));
+            Assert.Equal("10.0", MouseSensitivity.DistanceText(MouseSensitivity.Cm, 800, s, MouseSensitivity.YawSpeed));
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.In, 800, MouseSensitivity.YawSpeed, "3.9", out s));
+            Assert.Equal("3.90", MouseSensitivity.DistanceText(MouseSensitivity.In, 800, s, MouseSensitivity.YawSpeed));
+        }
+
+        [Fact]
+        public void HalfATypedDpiIsNotWrongYet()
+        {
+            Assert.True(MouseSensitivity.IsNumber("8"));
+            Assert.True(MouseSensitivity.IsNumber("16"));
+            Assert.False(MouseSensitivity.IsNumber("fast"));
+            Assert.False(MouseSensitivity.IsNumber("NONE"));
+        }
+
+        [Fact]
+        public void ATenthOfACentimetreNearTheSlowEndIsItsOwnValue()
+        {
+            // 400 DPI, 36.6 -> 36.5 cm: under the 0.0005 a dragged slider's set ignores, so typed sets are exact
+            float a, b;
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 400, MouseSensitivity.YawSpeed, "36.6", out a));
+            Assert.True(MouseSensitivity.TryTyped(MouseSensitivity.Cm, 400, MouseSensitivity.YawSpeed, "36.5", out b));
+            Assert.True(b > a);
+            Assert.Equal("36.5", MouseSensitivity.DistanceText(MouseSensitivity.Cm, 400, b, MouseSensitivity.YawSpeed));
+        }
     }
 }

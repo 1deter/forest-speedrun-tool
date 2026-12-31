@@ -125,6 +125,19 @@ namespace ForestOverlay.Data
             return Unit(unit) == In ? ToInches(cm) : cm;
         }
 
+        /// The distance as the row shows it: always its unit's decimals (10.0, 3.90), a dot, no unit mark.
+        public static string DistanceText(int unit, int dpi, float s, float speed)
+        {
+            return Distance(unit, dpi, s, speed).ToString(Unit(unit) == In ? "0.00" : "0.0", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// Whether typed text is a number at all (8 on the way to 800 is; "fast" is not).
+        public static bool IsNumber(string typed)
+        {
+            float n;
+            return SliderNumber.TryParse(typed, 0f, float.MaxValue, out n);
+        }
+
         /// A typed distance in the unit to the stored value. False for text that is no positive number; a
         /// distance past the game's range gives its nearest end (still true: the row then reads that end).
         public static bool TryTyped(int unit, int dpi, float speed, string typed, out float s)

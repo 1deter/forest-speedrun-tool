@@ -5036,7 +5036,8 @@ means settled between the author and the admin.
   The thread's calls (T-2842): no DPI typed reads NONE and the rows keep the
   game's number until one is; apart, the Y row reads its own distance (the
   game turns up and down at 4 to sideways' 5), so equal distances are equal
-  turns; centimetres with one decimal, inches with two.
+  turns; centimetres with one decimal, inches with two. The unit words and
+  the DPI take the pointer only, like the tick row.
 - The thread's calls, not the author's (T-2841): apart, the rows keep the
   game's own translated names X SENSITIVITY / Y SENSITIVITY, not the mock's
   HORIZONTAL / VERTICAL; the tick row takes the pointer only, the keys and a

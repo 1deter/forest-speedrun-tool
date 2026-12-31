@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-371 prefixes from 2053 log calls.
+371 prefixes from 2055 log calls.
 
 ## `ActionRecorder`
 
@@ -1856,7 +1856,9 @@ Written by OptionMenus.Sensitivity.cs, OptionMenus.cs, OptionMenusModule.cs; inf
 - info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 - info `OptionMenus: <spec.Key> -> <..> (pressed on the overlay's track)`
+- info `OptionMenus: <spec.Key> -> <..> <..> a full turn at <_dpi.Value> DPI, the game's <..> (typed)`
 - info `OptionMenus: MOUSE DPI -> <typed>.`
+- info `OptionMenus: MOUSE DPI not set - '<kept>' is no DPI (<DpiRange>).`
 - info `OptionMenus: SENSITIVITY UNIT -> <..>.`
 - info `OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows.`
 - info `OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's <..> (it was <..>).`

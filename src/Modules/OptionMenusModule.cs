@@ -70,6 +70,7 @@ namespace ForestOverlay.Modules
         private object[] _sOwner = new object[0];     // a slider row's typing identity
         private string[] _sText = new string[0];
         private float[] _sFor = new float[0];
+        private float[] _sTurn = new float[0];        // the turn speed the text was built for; 0 = the game's number
         private readonly FocusLight _light = new FocusLight();
         private int _lit = FocusLight.Pointer;          // the row or slider the keys / a pad stepped to; else the pointer's
         private static readonly Color BarBack = new Color(0.467f, 0.467f, 0.467f, 1f);
@@ -317,7 +318,7 @@ namespace ForestOverlay.Modules
             int n = OptionMenus.SliderCount;
             if (n > _sOwner.Length)
             {
-                _sOwner = new object[n]; _sText = new string[n]; _sFor = new float[n];
+                _sOwner = new object[n]; _sText = new string[n]; _sFor = new float[n]; _sTurn = new float[n];
                 for (int j = 0; j < n; j++) _sOwner[j] = new object();
             }
             bool repaint = e.type == EventType.Repaint;
@@ -379,12 +380,14 @@ namespace ForestOverlay.Modules
                 if (!GameSliders.ShowNumber) { if (ours && !repaint) PressSlider(i, e, onGrip && !listOpen && !shut, GameSliders.At(m.x, b.x, trackR)); continue; }
                 Rect nr = new Rect(right - GameSliders.NumberW, b.y, GameSliders.NumberW, b.height);
                 // the two sensitivity rows read as a distance per turn while a unit and a DPI are picked (T-2842)
-                float turn = !pair || !_sensShown || !MouseSensitivity.AsDistance(_unit.Value, _dpi.Value) ? 0f
+                // (not while the unit row has no place: there would be no way back to the game's number)
+                float turn = !pair || !_sensShown || !OptionMenus.SensitivityMoved || !MouseSensitivity.AsDistance(_unit.Value, _dpi.Value) ? 0f
                     : i == sensX ? MouseSensitivity.YawSpeed : i == sensY ? MouseSensitivity.PitchSpeed : 0f;
-                if (_sFor[i] != v || _sText[i] == null)
+                if (_sFor[i] != v || _sTurn[i] != turn || _sText[i] == null)
                 {
                     _sFor[i] = v;
-                    _sText[i] = turn > 0f ? SliderNumber.Format(MouseSensitivity.Distance(_unit.Value, _dpi.Value, v, turn), MouseSensitivity.Decimals(_unit.Value)) : GameSliders.Text(spec, v);
+                    _sTurn[i] = turn;   // the unit, the DPI or the page's decision changed what the number is
+                    _sText[i] = turn > 0f ? MouseSensitivity.DistanceText(_unit.Value, _dpi.Value, v, turn) : GameSliders.Text(spec, v);
                 }
                 string kept;
                 float typedTo;
@@ -396,7 +399,11 @@ namespace ForestOverlay.Modules
                     // a press on its own bar has just set the slider: that wins over the number half typed (T-1294)
                     if (!(MenuRows.Pressed && onGrip && !shut) && GameSliders.Changed(_sText[i], kept)
                         && (turn > 0f ? MouseSensitivity.TryTyped(_unit.Value, _dpi.Value, turn, kept, out nv) : GameSliders.TryValue(spec, kept, out nv)))
-                        OptionMenus.SetSlider(i, nv, "typed");
+                    {
+                        // a typed distance is set exactly: near the slow end 0.1 cm is less than SetSlider's step
+                        if (turn <= 0f) OptionMenus.SetSlider(i, nv, "typed");
+                        else if (OptionMenus.FollowSlider(i, nv)) Ctx.Log.LogInfo("OptionMenus: " + spec.Key + " -> " + MouseSensitivity.DistanceText(_unit.Value, _dpi.Value, nv, turn) + " " + UnitWords[MouseSensitivity.Unit(_unit.Value)].text + " a full turn at " + _dpi.Value + " DPI, the game's " + GameSliders.Text(spec, nv) + " (typed)");
+                    }
                 }
                 if (ours && !repaint) PressSlider(i, e, onGrip && !listOpen && !shut, GameSliders.At(m.x, b.x, trackR));
             }
@@ -443,7 +450,7 @@ namespace ForestOverlay.Modules
         private void DrawSensitivityUnit(float k, Event e, bool listOpen)
         {
             int x, y;
-            Rect px;
+            Rect px, dpx;
             if (!_sensShown || !OptionMenus.SensitivityPair(out x, out y) || !OptionMenus.SensitivityRow(1, out px)) return;
             Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
             bool can = !listOpen && !OptionMenus.ShutOut;
@@ -452,54 +459,64 @@ namespace ForestOverlay.Modules
             bool repaint = e.type == EventType.Repaint;
             bool press = e.type == EventType.MouseDown && e.button == 0 && can;
             int unit = MouseSensitivity.Unit(_unit.Value);
-            bool hover = can && pointer && r.Contains(m);
-            if (repaint) MenuRows.Text(new Rect(r.x, r.y, r.width * 0.5f, r.height), UnitLabel, NameSize, TextAnchor.MiddleLeft, hover ? MenuRows.Hover : MenuRows.White, true);
+
+            // the DPI row first: a press on a unit word then keeps a DPI half typed, as a click anywhere else does
+            if (unit != MouseSensitivity.Game && OptionMenus.SensitivityRow(2, out dpx))
+            {
+                Rect d = new Rect(dpx.x / k, dpx.y / k, dpx.width / k, dpx.height / k);
+                Rect box = new Rect(d.xMax - Dropdown.Edge - DpiW, d.y, DpiW, d.height);
+                bool dHover = can && pointer && d.Contains(m);
+                if (repaint) MenuRows.Text(new Rect(d.x, d.y, d.width * 0.5f, d.height), DpiLabel, NameSize, TextAnchor.MiddleLeft, dHover ? MenuRows.Hover : MenuRows.White, true);
+                if (_dpiFor != _dpi.Value) { _dpiFor = _dpi.Value; _dpiText = _dpiFor > 0 ? _dpiFor.ToString() : DpiUnset; }
+                string typing = MenuRows.TypingText(_dpiOwner), kept;
+                int typed;
+                // red only for text that is no number: 8 on the way to 800 is not wrong yet
+                bool bad = !string.IsNullOrEmpty(typing) && typing != _dpiText && !MouseSensitivity.IsNumber(typing);
+                bool open = press && d.Contains(m) && !box.Contains(m) && typing == null;   // the whole row starts the typing
+                if (MenuRows.TypedValue(box, _dpiOwner, _dpiText, ValueSize, listOpen || OptionMenus.ShutOut, open, bad, out kept) && GameSliders.Changed(_dpiText, kept))
+                {
+                    if (MouseSensitivity.TryDpi(kept, out typed))
+                    {
+                        _dpi.Value = typed;
+                        Ctx.Log.LogInfo("OptionMenus: MOUSE DPI -> " + typed + ".");
+                    }
+                    else
+                    {
+                        Ctx.Notice.Show(NoticeKind.NotDone, "MOUSE DPI NOT SET", DpiRange);
+                        Ctx.Log.LogInfo("OptionMenus: MOUSE DPI not set - '" + kept + "' is no DPI (" + DpiRange + ").");
+                    }
+                }
+                if (open) { e.Use(); return; }
+            }
+
+            // the unit's words: only a word takes the press, so only a word lights
+            if (repaint) MenuRows.Text(new Rect(r.x, r.y, r.width * 0.5f, r.height), UnitLabel, NameSize, TextAnchor.MiddleLeft, MenuRows.White, true);
             float gap = Mathf.Round(ValueSize * 1.2f), right = r.xMax - Dropdown.Edge;
             for (int w = UnitWords.Length - 1; w >= 0; w--)
             {
                 float ww = MenuRows.Width(UnitWords[w], ValueSize, true);
                 Rect wr = new Rect(right - ww, r.y, ww, r.height);
-                bool on = w == unit, over = can && pointer && wr.Contains(m);
+                Rect hit = new Rect(wr.x - gap * 0.5f, r.y, ww + gap, r.height);
+                bool on = w == unit;
                 if (repaint)
                 {
-                    MenuRows.Text(wr, UnitWords[w], ValueSize, TextAnchor.MiddleCenter, on ? MenuRows.White : over ? MenuRows.Hover : MenuRows.Grey, true);
+                    MenuRows.Text(wr, UnitWords[w], ValueSize, TextAnchor.MiddleCenter, on ? MenuRows.White : can && pointer && hit.Contains(m) ? MenuRows.Hover : MenuRows.Grey, true);
                     if (on) MenuRows.Fill(new Rect(wr.x, r.y + r.height * 0.5f + ValueSize * 0.75f, ww, 2f), MenuRows.Yellow);
                 }
-                else if (press && !on && new Rect(wr.x - gap * 0.5f, r.y, ww + gap, r.height).Contains(m))
+                else if (press && !on && hit.Contains(m))
                 {
                     e.Use();
                     _unit.Value = w;
-                    ForgetSensitivityText(x, y);
                     Ctx.Log.LogInfo("OptionMenus: SENSITIVITY UNIT -> " + UnitWords[w].text + (w != MouseSensitivity.Game && !MouseSensitivity.AsDistance(w, _dpi.Value) ? " (no MOUSE DPI typed yet: the game's number stays)" : "") + ".");
                     return;
                 }
                 right -= ww + gap;
             }
-            if (unit == MouseSensitivity.Game || !OptionMenus.SensitivityRow(2, out px)) return;
-            Rect d = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
-            bool dHover = can && pointer && d.Contains(m);
-            if (repaint) MenuRows.Text(new Rect(d.x, d.y, d.width * 0.5f, d.height), DpiLabel, NameSize, TextAnchor.MiddleLeft, dHover ? MenuRows.Hover : MenuRows.White, true);
-            if (_dpiFor != _dpi.Value) { _dpiFor = _dpi.Value; _dpiText = _dpiFor > 0 ? _dpiFor.ToString() : DpiUnset; }
-            string typing = MenuRows.TypingText(_dpiOwner), kept;
-            int typed;
-            bool bad = !string.IsNullOrEmpty(typing) && !MouseSensitivity.TryDpi(typing, out typed);
-            if (MenuRows.TypedValue(new Rect(d.xMax - Dropdown.Edge - DpiW, d.y, DpiW, d.height), _dpiOwner, _dpiText, ValueSize, listOpen || OptionMenus.ShutOut, false, bad, out kept)
-                && GameSliders.Changed(_dpiText, kept) && MouseSensitivity.TryDpi(kept, out typed))
-            {
-                _dpi.Value = typed;
-                ForgetSensitivityText(x, y);
-                Ctx.Log.LogInfo("OptionMenus: MOUSE DPI -> " + typed + ".");
-            }
         }
+
+        private static readonly string DpiRange = MouseSensitivity.MinDpi + " to " + MouseSensitivity.MaxDpi;
 
         private const float DpiW = 70f;
-
-        // The two rows' number texts are built again (the unit or the DPI changed).
-        private void ForgetSensitivityText(int x, int y)
-        {
-            if (x >= 0 && x < _sText.Length) _sText[x] = null;
-            if (y >= 0 && y < _sText.Length) _sText[y] = null;
-        }
 
         // The SEPARATE X AND Y row: in Y's place while joined, under Y while apart. Label left, tick right.
         private void DrawSensitivityTick(float k, Event e, bool listOpen)

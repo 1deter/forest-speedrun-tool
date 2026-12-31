@@ -16,10 +16,12 @@ namespace ForestOverlay.Game
     //     only with X's next change; an active one stores at once), so the
     //     tick row is drawn in Y's place. The keys' step from X goes to the
     //     row after Y and back (with Y's row off they stuck there, live).
-    //   APART - X and Y as the game has them; every row below Y and the
-    //     ALLOWED DEVICES panel move down one row for the tick row. A moved
-    //     row never moves back by itself (live), so Restore puts all back:
-    //     the menu closing, the module gone, Uninstall.
+    //   APART - X and Y as the game has them, the tick row under them.
+    // Under the tick row stand the overlay's unit row and DPI row (T-2842),
+    // so every row below Y and the ALLOWED DEVICES panel move down: by the
+    // extra rows while joined, by one more apart. A moved row never moves
+    // back by itself (live), so Restore puts all back: the menu closing, the
+    // module gone, Uninstall.
     // The module decides which and draws the tick row; this only moves and
     // hides the game's pieces and says where the tick row goes.
     // ------------------------------------------------------------------
