@@ -397,38 +397,6 @@ class Dry(unittest.TestCase):
         self.assertFalse([c for c in said if "ForceLoad" in c], "a load is asked of a trigger that is off")
         self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
 
-    def test_a_crash_without_a_stagger_says_nothing(self):
-        """Round 9's 3g: the bridge's landing cancel off before the fall; no stagger in the forced crash, no pass at all."""
-        class Soft(YesMan):
-            def answer(self, cmd):
-                if re.match(r"get \S+ FpCharacter\.(jumpLand|enforceHighDrag)$", cmd):
-                    return ["x = False  (Boolean)"]
-                return super().answer(cmd)
-        errors, said, lines = self.play(9, game=Soft, only=lambda sid: sid == "3g")
-        self.assertEqual(errors, [])
-        at = lambda word: next(i for i, c in enumerate(said) if word in c)
-        self.assertTrue(at("_landingArmed false") < at("disconnectFromGlider true"), said)
-        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
-        self.assertEqual(len([c for c in said if "disconnectFromGlider true" in c]), 1, "the RESTART is not tried after a crash that did not stagger")
-
-    def test_a_restart_after_the_drag_says_nothing(self):
-        """The RESTART's own read of the drag decides, not the poll before it: over by then, three tries and no pass on the RESTART."""
-        class Slow(YesMan):
-            armed, reads = False, 0
-
-            def answer(self, cmd):
-                if "disconnectFromGlider true" in cmd:
-                    self.armed, self.reads = True, 0
-                if re.match(r"get \S+ FpCharacter\.(jumpLand|enforceHighDrag)$", cmd):
-                    self.reads += 1
-                    return ["x = %s  (Boolean)" % (self.armed and self.reads <= 2)]
-                if re.match(r"get \S+ AnimControl\.(holdingGlider|flyingGlider)$", cmd):
-                    return ["x = True  (Boolean)"]
-                return super().answer(cmd)
-        errors, said, lines = self.play(9, game=Slow, only=lambda sid: sid == "3g")
-        self.assertEqual(errors, [])
-        self.assertFalse([l for l in lines if "RESTART while" in l["what"] or "right after" in l["what"]], lines)
-
     def test_a_death_beyond_the_vault_door(self):
         """Round 10's 4e: he dies only once the game counts him in the endgame, the save being on land; nothing is saved there."""
         class Land(Lab):

@@ -213,70 +213,7 @@ def stagger(r):
         if wait > 0.5 and e2e.parse_value(b[3].lines[0]) != "True":
             r.stop("he was not knocked down %g s after the blast" % wait)
         well("RESTART %g s after a blast" % wait)
-
-
-def crash(r):
-    """T-1063.md 8. The bridge's tp cancels the stagger of the next landing for 30 s (DeathTools._landingArmed): that is why the
-    crash forced on 22 December gave none. It also switches fall damage off (allowFallDamage, pc-2026-12-22-tester-1h), without
-    which no landing is hard, and on 31 December he had flown off into a tree. So: he flies, is put over the open place again
-    without the bridge's tp, both are set as in a real fall, then he falls as fast as a crash."""
-    c, g, f = clock(r), r.g, r.load("08_first_move")
-    if not e2e.in_game(g):
-        e2e.load_slot(r.context(), e2e.SLOT)
-    r.cheats(GodMode=True, NoEnemies=True)
-    y = c.on_place(r)
-    c.make_state(r, "e2e-r9-crash", (f.X, y, f.Z), start="manual")
-    r.undo("set %s AnimControl.disconnectFromGlider false" % ME)
-    now = lambda *names: [e2e.parse_value(b.lines[0]) if b.lines and not b.error else None for b in g.run(*["get %s %s" % (ME, n) for n in names], errors_ok=True)]
-    near = lambda v, want: v is not None and abs(float(v) - want) < 0.1
-    drag, stagger = "FpCharacter.enforceHighDrag", "FpCharacter.jumpLand"
-
-    def fall():
-        """[on the glider, staggered, high drag] and the log's mark from before the fall."""
-        g.run("restart e2e-r9-crash", "set %s AnimControl.disconnectFromGlider false" % ME, "wait 1.5", "call player/ControllerObjects/SpecialActions PlayerHangGliderAction.pickupGlider", "wait 0.8", timeout=240)
-        held = now("AnimControl.holdingGlider")[0]
-        if held != "True":
-            r.stop("he does not hold the glider (%s)" % held)
-        mark = r.mark()                  # it takes 2.5 s: before he flies
-        g.run("tp %.1f %.1f %.1f 270" % (f.X, y + 70, f.Z), "wait 1.2")
-        flew = now("AnimControl.flyingGlider")[0]
-        g.run("set static:ForestOverlay.Game.DeathTools _landingArmed false", "set player Transform.position %.1f,%.1f,%.1f" % (f.X, y + 35, f.Z),
-              "set %s AnimControl.disconnectFromGlider true" % ME, "set player Rigidbody.velocity 0,-36,0", "set %s FpCharacter.allowFallDamage true" % ME)
-        end = time.time() + 8
-        while time.time() < end:
-            got = now(stagger, drag)
-            if "True" in got:
-                break
-        else:
-            names = ["FpCharacter." + n for n in ("prevVelocity", "prevVelocityXZ", "jumpingTimer", "allowFallDamage", "Grounded")]
-            print("no hard landing: he is at", here(r), dict(zip(names, now(*names))))
-        return [flew] + got, mark
-    got, _ = fall()
-    if "True" in got[1:]:
-        got = got[:1] + ["True" if "True" in two else "False" for two in zip(got[1:], now(stagger, drag))]      # the two come a frame apart
-    r.shot("crash")
-    if got != ["True"] * 3:
-        return r.stop("the forced crash (flew, staggered, high drag: %s) is not a glider crash's landing, so a RESTART in it says nothing" % ", ".join(map(str, got)))
-    g.run("wait 4")
-    r.read("a crash with no RESTART: high drag, staggered, 4 s later", "False, False", now(drag, stagger), lambda v: v == ["False", "False"])
-    for _ in range(3):
-        got, mark = fall()
-        # the drag ends by itself after 0.65 s: it is read in the same go as the RESTART, just before it
-        asked = g.run("get %s %s" % (ME, drag), "restart e2e-r9-crash", timeout=240)
-        first = now(drag, stagger, "FpCharacter.walkSpeed", "FpCharacter.clampInputVal")
-        inside = "True" in got[1:] and r.shared("side_by_side").value(asked[0]) == "True"
-        if inside:
-            break
-    if not inside:
-        return r.stop("three times the RESTART came after the crash's drag had ended, so it says nothing about one within it")
-    r.read("RESTART while the crash's drag was on: 'hard landing ended' in the log", 1, r.said(mark).count("hard landing ended"), lambda v: v == 1)
-    r.read("right after it: high drag, staggered, walk speed, input", "False, False, 6.5, 1", first, lambda v: v[:2] == ["False", "False"] and near(v[2], 6.5) and near(v[3], 1))
-    a = here(r)
-    g.run("axis Vertical 1 0.8", "wait 1")
-    later = now(drag, stagger, "FpCharacter.walkSpeed")
-    r.read("1 s later: high drag, staggered, walk speed, metres walked", "False, False, 6.5, above 1", later + [round(f.level(here(r), a), 1)], lambda v: v[:2] == ["False", "False"] and near(v[2], 6.5) and v[3] > 1)
-    r.look("after the RESTART out of the crash: standing, arms normal, no glider", r.shot("after-crash"))
-    print("the log of the RESTART:", [l[-160:] for l in r.said(mark).splitlines() if "ended" in l][:3])
+    # Three ways to force it by script failed: each time he flew on or landed softly, with no stagger. Its own open check now: I-1656.
 
 
 def stake(r):
@@ -318,7 +255,6 @@ STEPS = [
     ("1i", "an item taken between two captures", ["T-1385"], items, False),
     ("2", "cave panels", ["T-1385", "T-1090", "T-1046"], panels, False),
     ("3", "RESTART on a cliff climb and out of a blast", ["T-1063"], stagger, False),
-    ("3g", "RESTART out of a glider crash", ["T-1063"], crash, False),
     ("2s", "the skull on a stake by the outdoor boards", ["T-2173"], stake, False),
     ("2h", "no stream of hitches after a RESTART", ["T-1046"], hitches, True),
 ]

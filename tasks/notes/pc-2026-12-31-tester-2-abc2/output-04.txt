@@ -1,0 +1,35 @@
+round 4, run spots, saves and deaths: 2 step(s)
+the other install (game) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+look     4a   Settings > DEATHS (run file) at 1920x1080, beside docs/mocks/T-0712-deaths.html: rows, answers, the greyed ones | picture 4a-deaths-run-1080
+look     4b   Settings > DEATHS (run file) at 1024x768, beside docs/mocks/T-0712-deaths.html: rows, answers, the greyed ones | picture 4b-deaths-run-1024
+look     4c   On death = DEFAULT: its row, which others are grey | picture 4c-deaths-GameDeath
+look     4d   On death = RESTART: its row, which others are grey | picture 4d-deaths-ReloadSave
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+look     4pa  Settings > DEATHS (both files) at 1920x1080, beside docs/mocks/T-0712-deaths.html: rows, answers, the greyed ones | picture 4pa-deaths-both-1080
+look     4pb  Settings > DEATHS (both files) at 1024x768, beside docs/mocks/T-0712-deaths.html: rows, answers, the greyed ones | picture 4pb-deaths-both-1024
+pass     4pc  On death = Restart spot: metres from the spot, health | want under 3, above 0 | read [0.0, 100.0]
+pass     4pd  its line in the log | want one 'Death (' | read 1
+pass     4pe  On death = Revive at spot: metres from the spot, health | want under 3, above 0 | read [0.0, 100.0]
+pass     4pf  its line in the log | want one 'Death (' | read 1
+pass     4pg  On death = Reload save: in a game, health; the log | want True, above 0, Quick-load | read [True, 100.0, True]
+look     4ph  On death = Default: the game's own death (the first one: up again in a cave; else the title) | picture 4ph-death-default
+
+round 4 at v0.24.530: 5 pass, 7 look
+open     T-0638: step 1 not played
+open     T-1179: step 6 not played
+open     T-0552: step 2 not played
+open     T-0554: step 2 not played
+open     T-1380: step 2 not played, step 3 not played
+open     T-1392: step 3 not played
+open     T-1602: step 5 not played
+open     T-0759: this round never shows the page's rows during a run, at 1024x768
+open     T-1355: step 7r not played, this round never shows RESTART from a list and in the wait (round 5, steps 3, 3s and 3c)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\round04-20261231-023313\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\round04-20261231-023313\log.txt
