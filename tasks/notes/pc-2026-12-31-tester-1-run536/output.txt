@@ -1,0 +1,94 @@
+## The restart, second by second (watch.ps1; UTC)
+
+07:10:41 +  0.0s game[240] steam[17624] Running=1 pid=17624 windows[Steam / TheForest]
+07:10:48 +  6.2s game[] steam[17624] Running=1 pid=17624 windows[Steam]
+07:10:49 +  7.8s game[] steam[17624] Running=0 pid=17624 windows[Steam]
+07:10:51 +  9.8s game[10224] steam[17624] Running=1 pid=17624 windows[Steam]
+07:10:54 + 12.9s game[10224] steam[17624] Running=1 pid=17624 windows[Steam / TheForest Configuration]
+
+## e2e.py --main --smoke --release v0.24.536
+
+e2e: the author's window size was kept before (2560x1664, not put back yet) and stays so; now it is 1920x1080
+hygiene: slot 0/Slot1 backed up (619194 bytes)
+hygiene: slot (id)/Slot1 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  note  bridge answering after 14 s, ForestOverlay v0.24.536
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.536 (the csproj's)
+  ok    slot 1 loaded in 28 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (28 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot 0/Slot1 unchanged (619194 bytes); backup removed
+hygiene: slot (id)/Slot1 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20261231-071444.smoke.md
+e2e: the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back
+
+## Log, first start on v0.24.536 (through Steam): updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay v0.24.536.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.dll.bak).
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay.Practice v0.24.536.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.Practice.dll.bak).
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Updater: updated -> C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\patchers\ForestOverlay.Updater.dll
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.536) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, released files, timed spot: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 295 MB (garbage included).
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke536': armed after F7 restart (start: zone (812, 86, 621)).
+[Warning:ForestOverlay] Site board 'smoke536|42076c9e': Cannot connect to destination host.
+[Info   :ForestOverlay] Results panel: 0.217 - First finished run - a new personal best. vs Average: no time to compare yet.
+[Info   :ForestOverlay] Run 'smoke536': finished in 00:00.217 (best) - 0 split time(s) saved, runner '' ((runner id)); load-removed 00:00.217 (no loads).
+[Info   :ForestOverlay] Recording: WATCH pressed on the finish screen.
+[Info   :ForestOverlay] Replay camera: on - the recording of 0.22 s, 6 look sample(s), 6 body place(s), 1 screen change(s), 7 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused; the runne
+[Info   :ForestOverlay] Replay camera: off - Esc, at 0.22 s; view put right before drawing by 0.00 m at most.
+
+## Log, Dev build of the tag: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 294 MB (garbage included).
+
+## T-2838: play-hands.py, ended before anything was loaded
+
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 1 ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+
+round 35 at v0.24.536: nothing played
+PROBLEM  the slot list was not the test save's: nothing loaded
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: tests\e2e\reports\round35-20261231-071548\log.txt
