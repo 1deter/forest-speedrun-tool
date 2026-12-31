@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.537 - 2026-12-31
+
+- Changed: Replays: your own living enemies and animals are hidden in every replay, also when the run recorded none, and carry on afterwards.
+- Changed: Command line: terrainpixelerror is no longer offered, because it does nothing that lasts.
+- Fixed: Replays: the flames of your own burning cannibals no longer show in a replay, and after a jump a burning cannibal's flames are where its body is.
+- Fixed: Practice: the first finish on a spot no longer hitches from setting up the ghost.
+- Fixed: Runs: HOST LEFT waits until a teammate has control, also when their own tool made no attempt.
+
 ## v0.24.536 - 2026-12-31
 
 - New: Runs: a teammate in a co-op run is told when the host has left (HOST LEFT).
