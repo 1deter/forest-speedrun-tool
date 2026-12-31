@@ -963,9 +963,11 @@ section**, apart from the runners' spots.
   stranger's attempt cannot be put under it. The Steam lobby's data has it
   while the game is hosted. Until the team is complete each player sees theirs
   as "to check" in their own list only; a teammate's red or deleted attempt
-  keeps the team off.
-  The RUNS list,
-  the account page's best runs, `/api/official` and an attempt's place use the
+  keeps the team off. So does a player who left for good: the reports count the
+  most players seen at once (`CoopBoard_FourPlayers_...`). One who left and came
+  back as a new player (not CONTINUE) completes it with the new attempt. A co-op
+  board's names wrap (`.board.teams`), so a phone shows every player; the RUNS
+  list cuts them. The RUNS list, the account page's best runs, `/api/official` and an attempt's place use the
   same rows. Red (`Categories.Judge`): not started as a co-op run, nobody else
   in the game, more players than the rules' "Limit N players". Red
   (`Attempts.StartEnd`): no `all-ready` event before the end, or a final time

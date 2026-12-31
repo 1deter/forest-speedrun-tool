@@ -2929,6 +2929,81 @@ public sealed class AttemptTests : IDisposable
     }
 
     [Fact]
+    public void CoopBoard_FourPlayers_JoiningLeavingAndTooMany()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            long now = Issued;
+            var store = new Store(dir);
+            var categories = new Categories(store, () => now);
+            Assert.Null(categories.Save("co-op-any", CoopCategory().Format(), "admin").error);
+            var a = new Attempts(store, dir, () => now, categories);
+            JsonNode Json(object o) => System.Text.Json.JsonSerializer.SerializeToNode(o);
+            string Begin(int n, string runner) => Json(a.Start(runner, AId(n), "co-op-any", "").Body)!["nonce"]!.GetValue<string>();
+            void End(int n, string runner, string nonce, long readyMs, RunReport rep) =>
+                Assert.Equal(200, a.Log(runner, AId(n), CoopLog(AId(n), runner, nonce, readyMs, rep)).Status);
+            CategoryBoardData Board(string runner, string view = "top") => CategoryBoard.Parse(a.CategoryBoardText("co-op-any", null, view, runner));
+            string[] four = { Runner, Runner2, "r-00000000000000cc", "r-00000000000000dd" };
+            const string Fifth = "r-00000000000000ee", Sixth = "r-00000000000000ff";
+            RunReport Four() => CoopReport(4, "aaaaaaaaaaaaaaaa");
+
+            // Each gets control and joins at another moment, the last one 2 s into the run; all end together.
+            string[] nonce = new string[4];
+            for (int i = 0; i < 3; i++) { nonce[i] = Begin(i + 1, four[i]); now += 300; }
+            now += 1_100;
+            nonce[3] = Begin(4, four[3]);
+            now += 2_000;
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.Empty(Board(four[0]).Runs);   // not before the fourth one's attempt is in
+                End(i + 1, four[i], nonce[i], i == 3 ? 2_000 : 4_000 - 300 * i, Four());
+            }
+            foreach (string who in four)
+            {
+                var row = Assert.Single(Board(who).Runs);
+                Assert.Equal((1, AId(1), 3_510L, who), (row.Rank, row.AttemptId, row.TimerMs, row.RunnerId));   // the first to move: the longest time
+                Assert.Equal(4, row.Name.Split(" + ").Length);
+                Assert.Equal(AId(1), Board(who).You.AttemptId);
+                Assert.Single(Board(who, "mine").Runs);
+            }
+            for (int n = 1; n <= 4; n++) Assert.Equal(1, Json(a.View(AId(n)))!["board"]!["place"]!.GetValue<int>());
+            Assert.Null(Board(Fifth).You);
+
+            // One of four leaves for good: three finish, the report still says four, and no team is on the board.
+            RunReport Left() => CoopReport(4, "bbbbbbbbbbbbbbbb");
+            now += 60_000;
+            for (int i = 0; i < 4; i++) nonce[i] = Begin(11 + i, four[i]);
+            for (int i = 0; i < 3; i++) End(11 + i, four[i], nonce[i], 3_000, Left());
+            Assert.Equal(AId(1), Assert.Single(Board(Runner).Runs).AttemptId);
+            Assert.Contains(Board(Runner, "mine").Runs, r => r.AttemptId == AId(11) && r.Verdict == "amber");
+
+            // The same, but they come back into the game: a new attempt under the team's word completes it.
+            RunReport Back() => CoopReport(4, "cccccccccccccccc");
+            now += 60_000;
+            for (int i = 0; i < 4; i++) nonce[i] = Begin(21 + i, four[i]);
+            now += 1_500;
+            string again = Begin(25, four[3]);
+            for (int i = 0; i < 3; i++) End(21 + i, four[i], nonce[i], 3_200, Back());
+            Assert.Single(Board(Runner).Runs);
+            End(25, four[3], again, 1_600, Back());
+            Assert.Equal(2_710L, Assert.Single(Board(four[3]).Runs).TimerMs);   // the board shows a team's best
+
+            // Six at once is over the category's limit: nobody's attempt counts.
+            now += 60_000;
+            string[] six = four.Append(Fifth).Append(Sixth).ToArray();
+            for (int i = 0; i < 6; i++) End(31 + i, six[i], Begin(31 + i, six[i]), 1_500, CoopReport(6, "dddddddddddddddd"));
+            Assert.Equal("red", Json(a.View(AId(31)))!["verdict"]!.GetValue<string>());
+            Assert.DoesNotContain(Board(Fifth).Runs, r => r.TimerMs < 2_000);
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
     public async Task CoopLog_IsServedWithoutTheTeamsWord()
     {
         string token = await Register(Runner);
