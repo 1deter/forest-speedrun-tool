@@ -33,6 +33,63 @@ namespace ForestOverlay.Tests
             E(40f, "cave-exit", "Cave 5 - Submerged Cave"),
         };
 
+        // Seconds of game time the paused replay at `t` lets run, at 0.05 a frame.
+        private static float Runs(ReplayWorld w, float t, CaveState start)
+        {
+            int n = 0;
+            do w.At(InAndOut, t, start);
+            while (w.LightBehind(n == 0 ? 0f : 0.05f) && ++n < 1000);
+            return n * 0.05f;
+        }
+
+        [Theory]
+        [InlineData(1f, 0f)]                       // on the surface
+        [InlineData(1.759f, 0f)]                   // he goes in as the run did
+        [InlineData(4.759f, 3f)]                   // a jump to 3 s after the entry
+        [InlineData(30f, ReplayWorld.FadeFor)]     // long inside
+        [InlineData(41f, 0f)]                      // out again
+        public void A_jump_into_a_cave_gives_the_light_the_time_the_run_had(float t, float seconds)
+        {
+            var w = new ReplayWorld();
+            Runs(w, 41f, CaveState.Surface);
+            Assert.InRange(Runs(w, t, CaveState.Surface), seconds - 0.2f, seconds + 0.01f);
+            Assert.Equal(0f, Runs(w, t, CaveState.Surface));   // once
+        }
+
+        [Fact]
+        public void Steps_through_the_entry_give_the_light_as_much_as_one_jump()
+        {
+            var w = new ReplayWorld();
+            float sum = 0f;
+            for (float t = 1f; t < 12f; t += 1f) sum += Runs(w, t, CaveState.Surface);
+            Assert.InRange(sum, ReplayWorld.FadeFor - 0.2f, ReplayWorld.FadeFor + 0.01f);
+            Runs(w, 1f, CaveState.Surface);                    // back out: the light is the surface's again
+            Assert.InRange(Runs(w, 30f, CaveState.Surface), ReplayWorld.FadeFor - 0.2f, ReplayWorld.FadeFor + 0.01f);
+        }
+
+        [Fact]
+        public void Played_into_the_cave_the_light_is_never_behind_and_a_later_jump_gives_the_rest()
+        {
+            var w = new ReplayWorld();
+            w.LightBegins(false);
+            for (float t = 1f; t < 2.759f; t += 0.05f)
+            {
+                w.At(InAndOut, t, CaveState.Surface);
+                Assert.False(w.LightBehind(0.05f));
+            }
+            Assert.InRange(Runs(w, 30f, CaveState.Surface), 4.8f, 5.1f);
+        }
+
+        [Theory]
+        [InlineData(true, 0f)]                     // the start left them in a cave
+        [InlineData(false, ReplayWorld.FadeFor)]   // put there from the surface
+        public void A_run_that_began_in_a_cave_has_its_light_from_the_start(bool faded, float seconds)
+        {
+            var w = new ReplayWorld();
+            w.LightBegins(faded);
+            Assert.InRange(Runs(w, 0.5f, new CaveState(true, "cave06")), Mathf.Max(0f, seconds - 0.2f), seconds + 0.01f);
+        }
+
         private static CaveState At(IList<RunEvent> events, float t, CaveState start)
         {
             return new ReplayWorld().At(events, t, start);

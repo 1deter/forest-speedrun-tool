@@ -3855,6 +3855,9 @@ held at 87.5, only the light override at the run's time) against live.
   is 13.6. The sun goes by the light override, the moon by `TimeOfDay`
   (`TheForestAtmosphere.Update`, IL_114f to IL_118a). The exposure is **not**
   proved: `GammaWorldAndDay` set to 2.5 did not change the picture.
+- **The light fades to a cave's in game time** (live, 2026-12-30, tasks/notes/T-2268.md): cave flag on and time
+  stopped about 1.5 s later, the picture stands at 16 of 255 (38 without the flag); 5 s on it is at 6, as live. Which
+  part fades (ambient light, exposure) was not read.
 - `Clock.GoDark` / `GoLight` switch `NightTimeSfx` / `DayTimeSfx`; a cave
   entered sets `Clock.Dark`, and the next `Clock.Update` goes by the time again.
 

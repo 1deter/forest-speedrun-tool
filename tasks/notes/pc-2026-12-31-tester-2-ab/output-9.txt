@@ -1,0 +1,33 @@
+round 9, what a restart puts back: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-zhukovsky-2eb014\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1a   sapling, in the session of the captures: standing after older, newer, older, newer, older | want True, False, True, False, True | read [True, False, True, False, True]
+pass     1b   sapling, the save loaded again: after newer, older, newer, older | want False, True, False, True | read [False, True, False, True]
+pass     1c   sapling: 5 s later | want stands | read True
+look     1d   sapling: it stands and looks whole | picture 1d-sapling-back
+pass     1e   sapling: cut by hand, then the older | want True | read [True]
+pass     1f   sapling: the newer by a Full load, then the older | want False, True | read [False, True]
+pass     1g   bush, in the session of the captures: standing after older, newer, older, newer, older | want True, False, True, False, True | read [True, False, True, False, True]
+pass     1h   bush, the save loaded again: after newer, older, newer, older | want False, True, False, True | read [False, True, False, True]
+pass     1i   bush: 5 s later | want stands | read True
+look     1j   bush: it stands and looks whole | picture 1j-bush-back
+pass     1k   bush: cut by hand, then the older | want True | read [True]
+pass     1l   bush: the newer by a Full load, then the older | want False, True | read [False, True]
+pass     1ia  the tape after older, newer, older, newer, older | want True, False, True, False, True | read [True, False, True, False, True]
+
+round 9 at v0.24.541: 11 pass, 2 look
+open     T-1385: step 2 not played
+closes   T-1563 if the pictures of 1d, 1j are right
+open     T-1090: step 2 not played
+open     T-1046: step 2 not played, step 2h not played (--alone)
+open     T-1063: step 3 not played
+open     T-2173: step 2s not played
+PROBLEM  git status changed during the suite:
+ M tasks/inbox.jsonl
+
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-zhukovsky-2eb014\tests\e2e\reports\round09-20261231-152637\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-zhukovsky-2eb014\tests\e2e\reports\round09-20261231-152637\log.txt
+still to play, no other game open: python scripts/play-round.py 9 --alone (2h)

@@ -69,6 +69,7 @@ namespace ForestOverlay.Modules
         private int _watchRestores;       // RestoresBegun once the WATCH had asked for its start (I-0379)
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
+        private bool _lightBehind;        // the cave's light has not yet faded as far as the run's (T-2268)
         private CaveState _startCave, _appliedCave;
         private Attempt _trackOf;
         private int _trackCount;
@@ -231,6 +232,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = true;
                 _labAsked = false;
                 _startCave = _appliedCave = want;
+                _world.LightBegins(want.InCave && _before.Cave.InCave);
             }
             // Every refusal before the wait closes the window, or its reason lands in a closed window
             // after up to 10 s of nothing (checker).
@@ -452,6 +454,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = true;
                 _labAsked = false;
                 _startCave = _appliedCave = _practice.CaveNow();
+                _world.LightBegins(_startCave.InCave);
                 Ctx.Log.LogInfo("Replay camera: start restored, " + _startCave.Describe() + ".");
             }
             if (_watchCancelled)
@@ -490,6 +493,7 @@ namespace ForestOverlay.Modules
         private void FollowWorld(Attempt src)
         {
             // Not while the playhead is dragged: each switch is a long frame, so one when it is let go.
+            _lightBehind = false;
             if (!_worldFollows || _barScrub) return;
 
             CaveState want = _world.At(CaveTrack(src), _clock.T, ReplayWorld.Began(src, _startCave));
@@ -500,6 +504,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay camera: cave switch at " + _clock.T.ToString("0.00") + " s to " + want.Describe() + " - " +
                                 _practice.SwitchCave(want) + ".");
             }
+            _lightBehind = _world.LightBehind(Time.deltaTime);
             if (!_labAsked && _world.LabNeeded)
             {
                 _labAsked = true;

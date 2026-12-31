@@ -541,7 +541,8 @@ concept before changing its feature. Where the code lives:
   event) is marked too, 2 s late and as "unnamed cave" (`Data/CaveSide`, T-2265).
   A run whose clock starts in a cave says so in its `began` line, which counts over the start state (T-2267,
   not yet seen in game). A replay switches at the event's time (the Take
-  press; the game's own switch is ~2.5 s later). When it ends the runner is
+  press; the game's own switch is ~2.5 s later). A paused replay lets the game's time run on until a cave's light
+  has faded as far as the run's (6 s at most, `ReplayWorld.LightBehind`, T-2268, not yet seen in game). When it ends the runner is
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the

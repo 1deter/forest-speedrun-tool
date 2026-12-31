@@ -1,0 +1,25 @@
+round 5, when the clock starts: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     4a   captured at 100 health: health while the world stands, 5 RESTARTs | want 100 each time | read [100.0, 100.0, 100.0, 100.0, 100.0]
+pass     4b   captured at 100 health: health at the first move | want 100 each time | read [100.0, 100.0, 100.0, 100.0, 100.0]
+pass     4c   captured at 100 health: waits with a cannibal within 5 m (nearest in each: 3.4, 3.4, 3.5, 3.4, 3.7) | want 5 or more | read 5
+pass     4d   captured at 100 health: hits that took health in the 5 waits (none lands since T-2513) | want 0 | read 0
+pass     4e   and he can be hurt again after the first move | want under 100 within 15 s | read 60
+pass     4f   captured at 100 health: deaths in the 5 waits | want 0 | read 0
+NOT READ 4g   attackers beside him in the wait | read stopped: a cannibal killed him during the capture: play the step again
+
+round 5 at v0.24.541: 6 pass, 1 NOT READ
+open     T-1355: step 3 not played, step 3s not played, step 3c not played (--alone), this round never shows a start captured on a rope (round 4, step 7r)
+open     T-1271: 4g NOT READ, step 3s not played, step 4l not played
+open     T-1418: step 4l not played
+open     T-1359: step 7 not played
+open     T-1356: step 7 not played
+open     T-1340: step 7 not played
+open     T-1421: step 7w not played (--alone)
+open     T-1348: step 5 not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\round05-20261231-154802\log.txt
+still to play, no other game open: python scripts/play-round.py 5 --alone (3c, 7w, 5)

@@ -84,7 +84,7 @@ class YesMan(E.Game):
             return ["  #12 /World/Tape_Roll (640.0, 95.0, -702.0) 3.0 m", "3 object(s), nearest first"]
         if word == "get":
             path = cmd.split(" ", 2)[2].strip('"')
-            if re.search(r"[pP]osition$", path):
+            if re.search(r"[pP]osition$|MainCamNew Transform.eulerAngles$", cmd.strip('"')):
                 return ["x = (650.0, 95.0, -693.0)  (Vector3)"]
             m = re.search(r"\[(\d+)\]\._type$", path)
             if m:
@@ -751,6 +751,41 @@ class Buildings(unittest.TestCase):
         (self.folder / "run-b.txt").write_text(thing(0, turn=(0, 0.7071, 0, 0.7071)), encoding="utf-8")
         self.assertTrue(self.b.did(self.r, "a", "b", "by hand"))
 
+    def test_a_building_gone_for_a_moment(self):
+        """T-1891: counted through its repair or a trap's reset, in the run and in the replay at the same times."""
+        short = self.b.short
+        self.assertEqual(short([5] * 5, [5] * 5), 0)
+        self.assertEqual(short([5] * 5, [5, 5, 0, 0, 0]), 5, "gone to the end")
+        self.assertEqual(short([5, 5, 0, 5, 5, 5, 5], [5, 5, 0, 0, 0, 0, 5]), 5, "gone longer than in the run")
+        self.assertEqual(short([5, 5, 0, 5, 5], [5, 0, 5, 5, 5]), 0, "a count beside it")
+        self.assertEqual(short([5] * 4, [8, 8, 3, 8]), 5, "three of the replay's own")
+        self.assertEqual(short([5] * 3, [0] * 3), 5)
+        self.assertEqual([short(*m) for m in (([0] * 3, [0] * 3), ([5, None, 5], [5] * 3), ([], []))], [None] * 3)
+        whole = thing(0) + thing(1) + thing(9, "Ground")
+        def told(run, replay, clock="2.0"):
+            shown, self.lines = iter(run + replay), []
+
+            def play(*lines, **how):
+                out = []
+                for l in lines:
+                    text = next(shown) if " Drawn " in l else None
+                    if text is not None:
+                        Path(l.rsplit(" ", 1)[1].strip('"')).write_text(text, encoding="utf-8")
+                    out.append(mock.Mock(cmd=l, error=None, lines=["x = " + clock]))
+                return out
+            self.r.g.run, film = play, {}
+            side = self.r.shared("side_by_side")
+            side.elapsed, side.number = (lambda r: "get clock"), (lambda b: float(b.lines[0].split("= ")[1]))
+            got = self.b.through(self.r, film, "fix", (0, 0), 9, ["call #1 X.Repair"], len(run) - 2)
+            self.assertEqual([b.cmd for b in got], ["call #1 X.Repair"])
+            self.b.never_missing(self.r, film, "fix", "it")
+            return self.lines[0]
+        gone = thing(0) + thing(9, "Ground")
+        self.assertIs(told([whole] * 5, [whole] * 5), True)
+        self.assertIs(told([whole] * 5, [whole, whole, gone, whole, whole]), False)
+        self.assertIs(told([whole, whole, gone, whole, whole], [whole, whole, gone, whole, whole]), True, "as in the run")
+        self.assertIsNone(told([whole] * 5, [whole, whole, None, whole, whole]), "one not written")
+
     def test_an_empty_plot(self):
         self.now = thing(9, "Ground")
         self.assertIn("nothing of it stands", self.b.put(self.r, "LogCabin", 0, 0))
@@ -898,6 +933,47 @@ class SetEmpty(unittest.TestCase):
         for lines in ([], ["_extraCfg.Value = "]):
             with self.assertRaises(P.NotRead):
                 self.play(lines)
+
+
+class MarkUnderTheMouse(unittest.TestCase):
+    """Round 26's 5m against a replay bar as PracticeRunModule.ReplayBar draws it; the pointer names the mark it is on."""
+
+    def play(self, label_at=950.0, caps_at=1034.0, no_label=False):
+        o = P.load_file(P.ROUNDS / "26_replay_bar.py", "rounds_26_marks")
+        lib = P.load_file(P.ROUNDS / "pages.py", "rounds_pages_marks")
+        run = {"_actions.Count": "2", "_actions[0].Count": "1", "_actions[1].Count": "3", "_actions[0].T": "2 (Single)", "_actions[1].T": "12 (Single)",
+               "_actions[0].Upper": '"OPENED THE MENU"', "_actions[1].Upper": '"CRAFTED BOMB \u00d73"', "_actions[1].CountText": '"\u00d73"',
+               "_clock.Duration": "25 (Single)", "_cursorFree": "True", "_clock.Paused": "True", "_clock.T": "5 (Single)"}
+        got, size, mouse = [], [1920, 1080], [0]
+
+        def take(r, name, fewest=0):
+            (w, h), s = size, size[1] / 1080
+            left, wide = 40 * s, size[0] - 80 * s
+            line = lambda kind, ink, white=255, text="": "\t".join([kind] + ["%g" % v for v in ink + ink + (0, 0, w, h)] + ["16", "--l"] + [str(white)] * 3 + ["1", text])
+            col = left + 12 / 25 * wide
+            rows = [line("fill", (left, 1008 * s, wide, round(8 * s))), line("fill", (col, 1018 * s, 1, 7)), line("text", (col + 4 * s, 1014 * s, 14, 15 * s), 255, "\u00d73"),
+                    line("frame", (left, caps_at * s, 28 * s, 28 * s)), line("frame", (left + 300 * s, 975 * s, 90 * s, 28 * s)), line("text", (left + 310 * s, 980 * s, 60, 19 * s), 255, "SPACE")]
+            if abs(mouse[0] - col) <= 3 and not no_label:
+                rows.append(line("text", (left + 305 * s, label_at * s, 200, 20 * s), 255, "00:12.000   CRAFTED BOMB \u00d73"))
+            return lib.M.Frame("\n".join(["screen\t%d\t%d\tnoclip" % (w, h)] + rows))
+        lib.take = take
+        x = mock.Mock(get=lambda r, f, m=None: run[f], files=lambda r: mock.Mock(runs=lambda sid: [1]))
+        with tempfile.TemporaryDirectory() as folder:
+            r = mock.Mock(folder=Path(folder), shared=lambda n: lib if n == "pages" else x, read=lambda *a: got.append(a),
+                          window=lambda w, h: size.__setitem__(slice(None), [w, h]), real=lambda kind, wait, px, py: mouse.__setitem__(0, px))
+            with mock.patch.object(o, "view"), mock.patch.object(o, "seek"):
+                o.marks(r)
+        self.assertFalse(r.stop.called, r.stop.call_args)
+        return {what for what, _, value, holds in got if value is None or not holds(value)}, len(got)
+
+    def test_a_bar_as_it_should_be(self):
+        self.assertEqual(self.play(), (set(), 5 * 7))
+
+    def test_a_label_on_the_key_row_a_count_on_a_cap_no_label(self):
+        said = lambda **wrong: {re.sub(r".*?(label|count).*?(once|lies on|air).*", r"\1 \2", w) for w in self.play(**wrong)[0] if "texts over" not in w}
+        self.assertEqual(said(label_at=980), {"label lies on"})
+        self.assertEqual(said(caps_at=1022), {"count air"})
+        self.assertEqual(said(no_label=True), {"label once", "label lies on"})
 
 
 class LinesClicked(unittest.TestCase):
