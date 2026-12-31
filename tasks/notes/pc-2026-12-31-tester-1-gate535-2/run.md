@@ -23,3 +23,9 @@ Dev build of ac32d5a1a (calls itself v0.24.534), main install, exe start, ANONYM
 - Warnings: SteamAPI and its exception (exe start), `Failed to unload "event:..."` and `FirstPersonCharacter not found yet` at a new game, `Screen effects: not found`, `CraftingCog is inactive` (the script's craft), `GameObjects can not be made active`: all in earlier notes or docs/log-lines.md but the script's craft, which is in session 1's.
 - Not played: `T-2816.md` 3 and 5, `T-2815.md` 7 and 8 (the session is over its context cap). Nobody listened; sound is Windows' meter of this game's session.
 
+## The PC afterwards (03:04 UTC)
+
+- v0.24.534's released files, updater and config (123 files) byte-equal to the start; `runner.txt` lists the live site alone.
+- Saves: `keep-saves.py keep` was not run anew, as tester-2's game was open. Session 1's kept folder was compared before my first start: all 48 files the same. `back` from it: `put back: 0 of 48 files had changed; the save folder is as it was kept`; my slot 1 gone. `TheForest\TheForest` not touched: ONLY A COPY, 48 of 48.
+- Window size: `window-size.py keep` refused for the same reason (`a game is open ... NOT kept (now 2560x1664)`); at the end it is 2560x1664. play-round.py's PROBLEM lines on 1920x1080 are the value tester-2's open game had written.
+- My game and the local site closed, Steam running (not restarted), my locks free, `game-copy.py off` run. No firewall question seen.
