@@ -1,0 +1,2 @@
+def must(m,tag): L=r.said(m).splitlines(); bad=[l[:220] for l in L if re.search(r"\[Error|Exception|\[Warning|FMOD's",l) and "Bridge #" not in l]; show(tag,"WARN/ERR",len(bad),bad[:6])
+globals()["must"]=must; show("ok")

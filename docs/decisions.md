@@ -2017,6 +2017,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (author, 2026-12-13, T-0646 question 4): no second account is arranged
   before the build; the two-player behaviour (the label drawn, a
   client's count, Esc) is first seen when testers try it.
+- **Co-op official runs are built before 1.0, co-op replays stay after it**
+  (author, 2026-12-30, project chat: "sure, that's fine. coop is still an
+  important part of running the game"). T-2806 (tool), T-2807 (site). My
+  readings while building, the author can change them: the tool stops on
+  the game's own HOST GAME screen; the opening is not skipped or sped up;
+  the pinned plane spawn and the axe at control (T-1061, agreed for single
+  player) apply to the whole team; only the host restarts.
 - **Co-op replays wait until after 1.0** (author, 2026-12-23, project
   chat: "let's save it for after 1.0 then"): what a teammate without the
   tool could show, what to record and the two-game test are in
@@ -4039,6 +4046,7 @@ finish counts as a new best.
   was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
   so asking them again changes nothing of the save.
+  Surf, ponds and tree wind go by the body too: they get the camera's place (T-2815, `Game/SoundEar`, with `ReplayWorld`; ponds and birds need `ReplayFarViews` too).
   The plant zones' seeds and taken plants are in the watcher's save: they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one
@@ -4975,3 +4983,15 @@ means settled between the author and the admin.
   2026-12-30: "more of a gimmick qol feature for later that we can deal
   with after 1.0"). Its three forced features (logs in the inventory, item
   caps, fast building) are practice tools the run tool cannot apply.
+
+## Decided 2026-12-31 (the second bug hunt)
+
+- **The category given at a run's start decides which rules judge it**
+  (coordinator, on the bug hunt's recommendation, 2026-12-31; I-1674,
+  T-2833). A report that leaves its category out or names another one is
+  judged by the start's rules and marked amber for the moderators, not
+  refused: the mark says why. The builder's own addition: the same goes for
+  a version of the category that was replaced over a day before the start, else naming an old, laxer
+  version would be the same way round. No official run exists yet, so no
+  verdict anyone relied on changes. docs/website.md *Which category judges
+  a run*.

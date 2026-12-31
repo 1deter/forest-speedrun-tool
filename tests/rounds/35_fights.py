@@ -64,15 +64,17 @@ def called(r, out):
 
 
 def way_of(r, h):
-    """Where the live one is, ten frames long: [(the run's clock, place)]."""
+    """Where the live one is, ten frames long: [(the run's clock, place)]. The bridge takes one command a frame, in Update after the
+    timer; the record is made at a frame's END (RunRecorder.ActorsNow). So the place read in a frame is the one of the end of
+    the frame before, and its clock is the one read in that frame: just before the place, not halfway to a reading after it."""
     s = side(r)
-    b = r.g.run(*([s.elapsed(r), "get %s Transform.position" % h, s.elapsed(r), "wait 0.05"] * 10), errors_ok=True)
+    b = r.g.run(*([s.elapsed(r), "get %s Transform.position" % h, "wait 0.05"] * 10), errors_ok=True)
     way = []
     for i in range(10):
-        a, z = s.number(b[4 * i]), s.number(b[4 * i + 2])
-        m = s.PLACE.search("\n".join(b[4 * i + 1].lines))
-        if None not in (a, z) and m:
-            way.append(((a + z) / 2, tuple(float(v) for v in m.groups())))
+        t = s.number(b[3 * i])
+        m = s.PLACE.search("\n".join(b[3 * i + 1].lines))
+        if t is not None and m:
+            way.append((t, tuple(float(v) for v in m.groups())))
     return way
 
 

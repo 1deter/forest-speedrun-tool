@@ -878,6 +878,16 @@ screen's name / player count / friends-only inputs; ~6 s to `_currentScreen
   The readers of `PlanePosition` are `PlaneCrashController
   .SetupCrashedPlane_MP` and `TriggerCutScene.FinalizePlanePosition`: a
   client places the wreck where the host's state says (not seen live).
+- *IL (2026-12-30, T-2806; more in tasks/notes/T-2806.md).* The lobby stays
+  joined after the game starts, until the exit to the menu or the end
+  cutscene; BACK from the host's lobby destroys it and shows HOST GAME again
+  without a scene load. A client in a new game runs the same plane opening
+  (its stand-up waits a random 1.5 to 2.5 s, the host's a fixed 1.3 s); with a
+  saved character (`GameSetup.Init` = `Continue` on that client) there is no
+  plane. A client's `GameSetup.Difficulty` is the host's once the server info
+  arrives; `GameSetup.Game` is never sent, so a client of a Creative game
+  reads Standard. `SceneTracker.allPlayerEntities` holds the other players
+  only; `EndDeactivate` is view 12.
 - *Live, one sample.* A hosted Normal new game with `overrideCrashSite`
   true and `setCrashSite` 5 set on `planecrash_ANIM_crash/HullTop/Hull`
   during the load (the object answered roughly 10 s after `OnHostStartGame`;
@@ -3033,6 +3043,16 @@ in real time (*Cutscene sounds under a fast-forward*).
 349.76-349.77, and fewer sounds started (no `suitcase_drag`): 20 x 1/60 s
 reaches `Time.maximumDeltaTime` (0.3333), so frames get capped steps. It
 saved 0.4 s of 2.5. x10 stays.
+
+**In a co-op game the exit needs the menu open** (live + IL, 2026-12-30,
+T-2806, tasks/notes/pc-2026-12-30-tester-1-coop-run/run.md). With Bolt
+running `MenuMain.OnExitMenu` starts `WaitForBoltShutdown` as a coroutine on
+`Panel - Main`, which Unity refuses while that object is inactive ("Coroutine
+couldn't be started"): the game goes on, half left (`exitingToMenu` and
+`selected` set, `UniqueIdentifier.AllIdentifiers` and `WorkScheduler`
+cleared). `selected` is reset by `OnEnable`. On the co-op lobby screens
+(`SteamStartSceneNGUI`) `Scene.FinishGameLoad` is false with no
+`LevelLoadingOperation`, as at the title.
 
 **The plane is reached the same way from in game** (bridge, 2026-12-09,
 T-0595). `MenuMain.OnExitMenu` (the pause menu's exit, on
@@ -6171,7 +6191,8 @@ leak per load:
 Fix (`Game/LeakedThreads`, v0.23.3, switch `Fixes.StopLeakedThreadsOnLoad`,
 on): a postfix on `WorkScheduler.OnDestroy` sets `mutex` once more (the
 loop wakes, skips its work as state is not 1, and exits); a postfix on
-`FocusLostAudio.OnEnable` destroys the older copies' GameObjects, as the
+`FocusLostAudio.OnEnable` (from the second load of a game start on, T-2212)
+destroys the older copies' GameObjects, as the
 game does at the title. Logs `Threads: woke the destroyed WorkScheduler's
 thread ...` and `Threads: removed 1 older FocusLostAudio copy ...`; the
 census label says `leaked threads stopped: scheduler n (k still running),
@@ -7352,7 +7373,8 @@ From mono.dll's machine code (Unity's Mono 2.0 fork):
 Rates on one machine (tools/GcHammer, first Continue load of a fresh launch):
 run file ~1-2.5 % (3 of ~125, T-0533 included), 0 of 33 later loads;
 vanilla 0 of ~160; run file with every [Fixes] / [Performance] switch off 0
-of 143. Not raised by 31 FocusLostAudio thread ends inside the load or by
+of 143. Not raised by 31 FocusLostAudio thread ends inside the load (589 ends: rules
+them out at 1-2.5 %, not at the 1 in 700 seen since, T-0787) or by
 29 extra `Resources.UnloadUnusedAssets` walks a load. Crash 1 also logged a
 corrupt A* graph (a null RecastGraph node in
 `AstarSerializer.AnyDestroyedNodesInGraphs`, then `TileHandler` with a null

@@ -82,7 +82,7 @@ async function categoryPage(id) {
     rules,
     empty && !asked ? null : picks(),   // the board it opens on is empty: every one is
     empty ? el("div", { class: "empty" }, "No runs yet. A finished run in run mode sets the first time.")
-      : [el("div", { class: "board" },
+      : [el("div", { class: "board" + (b.category.multiplayer === "yes" ? " teams" : "") },
           el("div", { class: "bhead" }, cell("rk", "#"), cell("", "RUNNER"), cell("tm", "TIME"), cell("dt", "DATE")),
           b.runs.map(row))],
     el("div", { class: "srcfoot" }, src("act")));

@@ -1,5 +1,6 @@
 """Round 19 of the test plan (final-test-plan.md): the modes that take the view (zone editor, freecam, a replay), their
 keys and key rows, PAINT's page and the run lines at the feet. Played by scripts/play-round.py."""
+import math
 import re
 import threading
 import time
@@ -249,6 +250,9 @@ def over_all(r):
         on, a = g.get(me, "AnimControl.onRope"), stand()
         g.run("axis Vertical -1 4", "wait 4.2")
         out["rope"] = [a, stand(), on, g.get(me, "AnimControl.onRope")]
+        faced = s.PLACE.search(g.get("player", "Transform.eulerAngles") or "")
+        if faced:
+            out["faced"] = float(faced.group(2))
         g.run("call %s AnimControl.exitClimbMode" % me, "tp 428 78.5 -4", "wait 1.5", errors_ok=True)
 
     def swim(r, out):
@@ -263,16 +267,22 @@ def over_all(r):
     swum = e2e.dist(*out["water"][:2])
     there = {"stairs": up > 1, "rope": down > 2 and out["rope"][2:] == ["True", "True"], "water": swum > 2 and out["water"][2:] == ["True", "True"]}
     print("in the run: %.1f m up the stairs, %.1f m down the rope %s, %.1f m swum %s" % (up, down, (out.get("rope") or [])[2:], swum, out["water"][2:]))
-    # past the finish the run's line stays; each is looked at from some metres aside of the way
-    for name, dx, dz, yaw in (("stairs", 0, 5, 180), ("rope", 3, 0, 270), ("water", 5, 0, 270)):
+    # past the finish the run's line stays; each is looked at from some metres aside of the way: the stairs from far enough to
+    # hold the whole flight, the rope from behind him, where the cave is open, with light
+    way = math.radians(out.get("faced", 270))
+    light = "call %s %s.ToggleFullbright" % (e2e.PLUGIN, g.mod("debugview"))
+    for name, dx, dz, yaw, down in (("stairs", 0, 9, 180, 0), ("rope", -3 * math.sin(way), -3 * math.cos(way), out.get("faced", 270), 15), ("water", 5, 0, 270, 15)):
         if not there[name]:
             r.by_hand("the %s was not in the run: once by hand in a run, then its line there: at the feet" % name)
             continue
         a, z = out[name][:2]
         mid = [(a[i] + z[i]) / 2 for i in range(3)]
-        g.run("tp %.2f %.2f %.2f %d" % (mid[0] + dx, mid[1] + 1, mid[2] + dz, yaw), "wait %g" % (0.3 if name == "rope" else 1.5), *s.tilt(15))
-        r.look({"stairs": "the finished run's line up the stairs, from the side: just over each step, not at the body's middle",
-                "rope": "the line down the rope: along the rope, at the feet of one who hangs on it",
+        if name == "rope" and g.get(e2e.PLUGIN, g.mod("debugview") + "._brightOn") != "True":
+            r.undo(light)
+            g.run(light, "tp %.2f %.2f %.2f %d" % (mid[0] + dx, mid[1] + 1, mid[2] + dz, yaw), "wait 4")      # the cave's things come in; he falls, and is put there again
+        g.run("tp %.2f %.2f %.2f %d" % (mid[0] + dx, mid[1] + 1, mid[2] + dz, yaw), *s.tilt(down), "wait %g" % (0.2 if name == "rope" else 1.5))
+        r.look({"stairs": "the finished run's line up the stairs, from the side, the whole flight in view: just over each step, not at the body's middle",
+                "rope": "the line down the rope, the rope in view: along the rope, at the feet of one who hangs on it",
                 "water": "the line where he swam: on the water, not over it nor far under"}[name], r.shot("line-" + name))
 
 

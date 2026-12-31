@@ -132,6 +132,8 @@ namespace ForestOverlay.Data
         public DateTime RecordedUtc;
         public float Duration;
         public bool Completed;
+        /// Finished, but its file could not be written: it is here only until the spot is read again.
+        public bool NotSaved;
 
         /// Read from a file only (I-1260): its header said it closes with an end line (AttemptFormat.EndsKey),
         /// and that line was read. A file that says so and has none was cut short: it is not a run.
@@ -1013,6 +1015,15 @@ namespace ForestOverlay.Data
             s.P = _anchor;
             s.Speed = 0f;
             Current.Samples.Add(s);
+        }
+
+        /// The run ended at `seconds`, before now (co-op's n/n, T-2806): the
+        /// clock goes back there. Never forward. True when it moved.
+        public bool EndAt(float seconds)
+        {
+            if (State != RunState.Running || !(seconds > 0f) || seconds >= Elapsed) return false;
+            _elapsed = seconds;
+            return true;
         }
 
         /// Ends the attempt and returns it, or null if none was running.

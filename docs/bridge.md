@@ -467,6 +467,11 @@ second player.
 refuses); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
 never the main install; take `game-2` and `game-3` first.
 
+**Three or four players** (T-2817, not yet played): `--players 3` or `4` on every command,
+with `C:\ForestCopies\4` and `\5` as the next teammates (`join2`, `join3`). `try` refuses when
+memory or disk is short and gives each game a small window at 30 frames a second. One
+Steam account may not be enough for two teammates: [T-2817.md](../tasks/notes/T-2817.md).
+
 - **`close` puts the plugin's settings file back as it was before the start**, a
   change made on purpose in between too; what it replaced stays beside it
   (`...cfg.coop-pair-replaced`, only the last one). After a session without `close` the next start
@@ -563,6 +568,14 @@ end: something before the round lost it, and the round puts back what it found. 
 session of the Claude app the script and the games it starts see the app's own copy of
 the registry: the start line names that size and the author's own, read through WMI, and
 only the author's is judged (both sizes at once: tasks/notes/pc-2026-12-27-tester-1-gate521/run.md).
+**The save folder** before a hand-made test: `python scripts/keep-saves.py keep <a new folder>` with every game
+closed, `back <that folder>` after the last one; never `cp -r`. `cp -rp <saves> <to>` puts the folder inside `<to>` when
+`<to>` is there already, and writing that back left `TheForest\TheForest` in the save folder (30 December 2026).
+Is such a folder only a copy? With every game closed, `python scripts/keep-saves.py nested`, which only reads: it sets each
+file inside against the same path outside, byte for byte, and counts what has no equal. `ONLY A COPY` is the proof;
+write its whole output into the notes. `NOT PROVED` names the files that differ: add `--kept <folder>` for each older
+folder of `keep`. `NEWER INSIDE` is to be taken seriously: whoever wrote the backup back may have put an older state
+outside, and the later one is then the inner. Delete neither: the author decides.
 **Starts by hand, from Steam above all:** `python scripts/window-size.py keep` before the first start,
 `python scripts/window-size.py back` after the last game closed: it reads and writes the author's own size,
 from inside the app too (I-1285). e2e.py keeps it by itself and says when `back` is still to be run. A

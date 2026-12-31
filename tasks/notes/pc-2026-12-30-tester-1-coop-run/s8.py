@@ -1,0 +1,15 @@
+exec(open(r"C:\ForestCopies\t2806\drv.py").read())
+# step 8: BACK, CREATE LOBBY again, the teammate joins again; then START GAME, both skip the opening
+a,b=h.log_size(),j.log_size()
+h.do("call %s CoopSteamNGUI.OnBack"%C.SCREEN)
+C.until("HOST GAME again",30,lambda:h.get(C.SCREEN,"CoopSteamNGUI._currentScreen")=="LobbySetup")
+n=create(); print("host, second lobby:",logwait(h,a,r"Co-op run: the lobby is open[^\n]*",8))
+C.until("teammate at the title",30,lambda:C.at_title(j)); time.sleep(1); j.run("shot t2806-back"); say(j,b)
+print("teammate invited again:",j.run("call %s AutoJoinAfterMPInvite.SetInvitedToGameId %s"%(C.TITLE,n))[0][1]); c=j.log_size()-0
+C.until("invitation",30,lambda:C.INVITED in j.log_since(b)); j.do("wait 1","call %s AutoJoinAfterMPInvite.OnClientNewGame"%C.TITLE)
+C.until("in the lobby",40,lambda:j.get("static:CoopLobby","IsInLobby")=="True"); time.sleep(2)
+C.begin(h,print)
+C.until("both in the plane",60,lambda:all(s.get("static:Clock","planecrash")=="True" for s in (h,j))); time.sleep(1)
+for s in (h,j): s.do("press Jump 3")
+for s,x in ((h,a),(j,b)): print(s.name,logwait(s,x,r"Co-op run: (the host's|a teammate's) control[^\n]*",40))
+say(h,a); say(j,b)

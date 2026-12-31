@@ -65,6 +65,7 @@ namespace ForestOverlay.Data
         public string SrcRunId = "";    // a speedrun.com row's run, or the run a tool row also is
         public string SrcUrl = "";
         public string SrcDay = "";      // speedrun.com's date of the run
+        public string[] Team;           // a co-op team's runner ids (T-2807); the site's own, not in the text; null = one runner
         public CategoryRun Tool;        // a speedrun.com row: the runner's (slower) tool run, or null
 
         /// The day to show: speedrun.com's date for its rows, else the day it was set.

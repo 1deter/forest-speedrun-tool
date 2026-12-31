@@ -105,6 +105,104 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         return text is string t ? Read(t) : null;
     }
 
+    /// How often a category was saved or deleted since the site started: a
+    /// judgement that found no category holds until this changes.
+    public int Saves => Volatile.Read(ref _saves);
+    private int _saves;
+
+    /// How long before a start a version may have been replaced and still be
+    /// the one a tool honestly ran under (its list is older than the save).
+    public const long OldVersionMs = 24L * 3600 * 1000;
+
+    /// The category an attempt is judged by (T-2833): the one its start named
+    /// (`start`: an id, or a published one's name as a run spot gives it), never one only the
+    /// report names - the report is outside the hash chain. The report says
+    /// which version, when that one can be true: there at the start (`at`) and
+    /// not replaced more than OldVersionMs before it; else the version of the
+    /// start. `online`: `at` is the site's own start time; else the log's
+    /// arrival, so an old version is only marked, it may have been right.
+    /// `mark`: what the moderators should see (null: nothing). `settled`: a
+    /// later save cannot change the answer. A start the site knows no
+    /// category for is judged by the report's, as is one that named none.
+    public (RunCategory category, string mark, bool settled) Started(string start, long at, bool online, RunReport r)
+    {
+        start = (start ?? "").Trim();
+        RunCategory now = null;
+        if (start.Length > 0) now = Current(start);
+        var then = PublishedAt(at);
+        bool settled = then.Any(c => c.Id == now?.Id);
+        // Neither published at the start nor now: its rules are nobody's to read.
+        bool Shown(RunCategory c) => c.Status == "published" || then.Any(p => p.Id == c.Id);
+        if (now != null && !Shown(now)) now = null;
+        if (start.Length > 0 && now == null)
+        {
+            // The published names of that moment, so that a rename changes no run's
+            // judge; else today's (a category made or published since). Two can share
+            // a name: the report's choice, and it stands on that one's board alone.
+            var named = Named(then, start);
+            settled = named.Count > 0;
+            if (!settled) named = Named(Published(), start);
+            if (named.Count == 0) named = Named(PublishedAt(null), start);   // sent long after an offline start: renamed meanwhile
+            var pick = named.FirstOrDefault(c => c.Id == r.Category) ?? named.FirstOrDefault();
+            now = pick == null ? null : Current(pick.Id);
+            if (now != null && !Shown(now)) now = null;
+        }
+        bool same = r.Category.Length > 0 && (r.Category == now?.Id || r.Category == start || r.Category == RunCategory.Slug(start));
+        if (now == null)
+        {
+            same = same || PublishedAt(null).Any(c => c.Id == r.Category && string.Equals(c.Name, start, StringComparison.OrdinalIgnoreCase));
+            return (r.Category.Length == 0 ? null : Version(r.Category, r.CategoryVersion),
+                    start.Length == 0 || r.Category.Length == 0 || same ? null
+                        : "The report names another category ('" + r.Category + "') than the attempt was started as ('" + start + "').", false);
+        }
+
+        // The published versions alone: a draft's rules judge nobody.
+        var versions = new List<(int V, long At, RunCategory C)>();
+        using (var c = _store.Open())
+        {
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = "SELECT version, at, text FROM category_versions WHERE id = $id ORDER BY version";
+            cmd.Parameters.AddWithValue("$id", now.Id);
+            using var read = cmd.ExecuteReader();
+            while (read.Read())
+                if (Read(read.GetString(2)) is { Status: "published" } was) versions.Add((read.GetInt32(0), read.GetInt64(1), was));
+        }
+        int last = versions.FindLastIndex(v => v.At <= at);   // -1: published only after the start, so by its first rules
+        var atStart = versions.Count == 0 ? now : versions[Math.Max(last, 0)].C;
+        string by = atStart.Name + "'s rules at its start.";
+        if (r.Category.Length == 0)
+            return (atStart, "The report leaves out the category the attempt was started as: it is judged by " + by, settled);
+        if (!same)
+            return (atStart, "The report names another category ('" + r.Category + "') than the attempt was started as: it is judged by " + by, settled);
+        if (r.CategoryVersion == 0) return (atStart, null, settled);   // a tool that had only the run spot's name
+
+        int i = versions.FindIndex(v => v.V == r.CategoryVersion);
+        if (i < 0 || i > last)
+            return (atStart, "The report names a version of " + atStart.Name + " (" + r.CategoryVersion + ") that was not there at the start: it is judged by " + by, settled);
+        if (i == last || versions[i + 1].At >= at - OldVersionMs) return (versions[i].C, null, settled);
+        string old = "The report names version " + r.CategoryVersion + " of " + atStart.Name + ", replaced on " + Iso(versions[i + 1].At).Substring(0, 10) + ": ";
+        return online ? (atStart, old + "it is judged by " + by, settled)
+                      : (versions[i].C, old + "the attempt was started offline, so it is judged by that version.", settled);
+    }
+
+    private static List<RunCategory> Named(List<RunCategory> list, string name) =>
+        list.Where(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    /// The categories as they were published at a moment (null: each version ever published).
+    private List<RunCategory> PublishedAt(long? at)
+    {
+        var list = new List<RunCategory>();
+        using var c = _store.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = @"SELECT v.text FROM category_versions v JOIN categories k ON k.id = v.id
+                            WHERE $at IS NULL OR v.version = (SELECT MAX(version) FROM category_versions WHERE id = v.id AND at <= $at) ORDER BY v.id";
+        cmd.Parameters.AddWithValue("$at", (object)at ?? DBNull.Value);
+        using var read = cmd.ExecuteReader();
+        while (read.Read())
+            if (Read(read.GetString(0)) is { Status: "published" } was) list.Add(was);
+        return list;
+    }
+
     /// A version for anyone to read: only of a category published now - a
     /// draft or hidden one never leaves the site (security audit, 2026-10-11).
     public RunCategory PublishedVersion(string id, int version) =>
@@ -209,7 +307,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         var lines = c.Rules.Where(l => !RuleCovered(l, c)).Select(RuleWords).Where(l => l.Length > 0).ToList();
         var starts = lines.Where(l => Is(l, @"^time starts\b")).ToList();
         var not = lines.Where(l => Is(l, @"^no\s+")).ToList();
-        var rest = lines.Except(starts).Except(not).ToList();
+        var rest = lines.Where(l => !starts.Contains(l) && !not.Contains(l)).ToList();   // not Except: it drops a line written twice
         foreach (string b in c.Banned)
             if (!not.Any(n => n.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) not.Add("No " + b);
         var r = new List<string>();
@@ -242,7 +340,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         // moves: the answers ("" = undecided), the written banned move that may mean it, the rule that bans it and whether the category's name contradicts that rule; moveRules: the banned ones in words.
         moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key), rule = c.RuleBanning(m.Key), clash = Clash(c, m.Key) != null }).ToList(),
-        moveRules = c.MoveRules(),
+        moveRules = AsShown(c).MoveRules(),   // as the game counts them: a banned line says its move too
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
     };
@@ -251,7 +349,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
 
     /// A moderator's save: one [category] block. The version is the site's
     /// (the next one); the id must be the URL's. Returns the saved category.
-    public (RunCategory saved, string error) Save(string id, string text, string by)
+    /// `from`: the version the sender's copy was read at (0: a new category),
+    /// refused when the category has moved on - another moderator's save or a
+    /// speedrun.com check would be written over; null: not checked.
+    public (RunCategory saved, string error) Save(string id, string text, string by, int? from = null)
     {
         if (!RunCategory.ValidId(id)) return (null, "an id is lowercase letters, digits and dashes");
         var list = RunCategory.Parse(text ?? "");
@@ -264,8 +365,16 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         // an end that is not a game event (a zone, an item count, a manual
         // end), is refused here - the reader would fall back to the default.
         if (c.Refused.Count > 0) return (null, string.Join("; ", c.Refused));
-        return (Put(c, by, null, null), null);
+        lock (_saving)
+        {
+            if (from is int v && (Rows("WHERE id = $id", ("$id", c.Id)).FirstOrDefault()?.Version ?? 0) != v)
+                return (null, v == 0 ? "a category with that id exists - reload the page"
+                                     : "this category was changed since you opened it - reload the page, then change it again");
+            return (Put(c, by, null, null), null);
+        }
     }
+
+    private readonly object _saving = new();
 
     /// Writes a new version of `c` (src fields kept unless given).
     private RunCategory Put(RunCategory c, string by, string srcName, string srcRules, bool clearPending = false)
@@ -288,20 +397,36 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                 ("$sn", (object)srcName ?? DBNull.Value), ("$sr", (object)srcRules ?? DBNull.Value), ("$clear", clearPending ? 1 : 0));
         _store.Update("INSERT INTO category_versions (id, version, text, by, at) VALUES ($id, $v, $t, $b, $a)",
             ("$id", c.Id), ("$v", c.Version), ("$t", text), ("$b", by), ("$a", now));
+        Interlocked.Increment(ref _saves);
         return c;
     }
 
     /// speedrun.com's change taken: its name and rules into the category
     /// (the moderators' other settings kept).
-    public RunCategory AcceptSource(string id, string by)
+    public RunCategory AcceptSource(string id, string by) { lock (_saving) return Accept(id, by); }
+
+    private RunCategory Accept(string id, string by)
     {
         var row = Rows("WHERE id = $id", ("$id", id ?? "")).FirstOrDefault();
         if (row?.PendingName == null) return null;
         var c = Read(row.Text);
-        if (row.PendingName == Removed) { c.Status = "hidden"; return Put(c, by, row.SrcName, row.SrcRules, true); }
+        // Remembered as taken: otherwise the next check finds it gone "anew" and flags it again.
+        if (row.PendingName == Removed) { c.Status = "hidden"; return Put(c, by, Removed, "", true); }
+        // A banned move read off a rule goes and comes with that rule; the moderators' own stay.
+        var was = BannedOf(c.Rules);
+        var settled = RunCategory.Moves.Where(m => BannedByRule(c, m.Key)).Select(m => m.Key).ToList();
         c.Name = row.PendingName;
         c.Rules.Clear();
         c.Rules.AddRange(SplitRules(row.PendingRules));
+        var now = BannedOf(c.Rules);
+        c.Banned.RemoveAll(b => was.Contains(b) && !now.Contains(b));
+        c.Banned.AddRange(now.Where(b => !was.Contains(b) && !c.Banned.Contains(b)).ToList());
+        foreach (var m in RunCategory.Moves)
+        {
+            bool before = settled.Contains(m.Key), after = BannedByRule(c, m.Key);
+            if (before && !after && c.MovePolicy(m.Key) == RunCategory.MoveBanned) c.SetMove(m.Key, "");
+            else if (after && !before && c.MovePolicy(m.Key).Length == 0) c.SetMove(m.Key, RunCategory.MoveBanned);
+        }
         return Put(c, by, row.PendingName, row.PendingRules, true);
     }
 
@@ -330,6 +455,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         if (runs > 0) return (name + " has " + runs + (runs == 1 ? " run" : " runs") + " - a category with runs is not deleted", false);
         _store.Update("DELETE FROM category_versions WHERE id = $id", ("$id", row.Id));
         _store.Update("DELETE FROM categories WHERE id = $id", ("$id", row.Id));
+        Interlocked.Increment(ref _saves);
         if (row.Src.Length > 0)
             _store.Update("INSERT INTO category_sync (k, v) VALUES ($k, $v) ON CONFLICT (k) DO UPDATE SET v = $v",
                 ("$k", DeletedKey + row.Src), ("$v", row.Id));
@@ -342,6 +468,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public bool DismissSource(string id) =>
         _store.Update(@"UPDATE categories SET src_name = COALESCE(pending_name, src_name), src_rules = COALESCE(pending_rules, src_rules),
                           pending_name = NULL, pending_rules = NULL WHERE id = $id AND pending_name IS NOT NULL", ("$id", id ?? "")) == 1;
+
+    private void DropPending(string id) =>
+        _store.Update("UPDATE categories SET pending_name = NULL, pending_rules = NULL WHERE id = $id", ("$id", id));
 
     // --- speedrun.com ------------------------------------------------------------
 
@@ -440,8 +569,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     private static void SettleMoves(RunCategory c)
     {
         foreach (var m in RunCategory.Moves)
-            c.SetMove(m.Key, c.RuleBanning(m.Key) != null && Clash(c, m.Key) == null ? RunCategory.MoveBanned : "");
+            c.SetMove(m.Key, BannedByRule(c, m.Key) ? RunCategory.MoveBanned : "");
     }
+
+    private static bool BannedByRule(RunCategory c, string move) => c.RuleBanning(move) != null && Clash(c, move) == null;
 
     /// The rule that bans a move the category's own name is about, or null:
     /// speedrun.com has "No explosives glitch" on Any% Bombs too. Not
@@ -461,14 +592,14 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// input, end-button). Creative stays open in Bathrobe% and Shark% (the
     /// runner picks the difficulty), which default to it (`difficulty
     /// default = creative`, T-0695; author 2026-12-13): the others stay allowed.
-    /// Every category that is not co-op starts as the game's own new game
-    /// (decisions.md *Answers 2026-12-09*); VR% cannot be started by the tool
+    /// Every category starts as the game's own new game (decisions.md
+    /// *Answers 2026-12-09*; co-op through the game's lobby, T-2806); VR% cannot be started by the tool
     /// yet, so it keeps "by hand" and reads as not runnable in the game.
     public static void ApplyOfficial(RunCategory c)
     {
         string n = (c.Name ?? "").Trim();
         string head = n.Split(new[] { " - " }, StringSplitOptions.None)[0].Trim();
-        if (c.Multiplayer != "yes" && c.Spot.Length == 0 && !head.StartsWith("VR", StringComparison.OrdinalIgnoreCase))
+        if (c.Spot.Length == 0 && !head.StartsWith("VR", StringComparison.OrdinalIgnoreCase))
             c.Start = RunCategory.StartNewGame;
         if (string.Equals(head, "Bathrobe%", StringComparison.OrdinalIgnoreCase))
         { c.Clock = RunCategory.ClockControl; c.EndEvent = "clothing-30"; }
@@ -568,7 +699,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// untouched ones applied, changes to edited ones waiting for a moderator,
     /// a draft's settings nobody changed set up from the rules (T-2809),
     /// removed ones marked. Returns what it did, for the admin log.
-    public List<string> Apply(IList<Seed> seeds)
+    public List<string> Apply(IList<Seed> seeds) { lock (_saving) return ApplyNow(seeds); }
+
+    private List<string> ApplyNow(IList<Seed> seeds)
     {
         var done = new List<string>();
         var rows = Rows();
@@ -591,6 +724,13 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             }
             if (row.SrcName == s.Name && row.SrcRules == s.Rules)
             {
+                // speedrun.com is back at the text last taken: whatever was waiting is no longer its.
+                if (row.PendingName != null)
+                {
+                    DropPending(row.Id);
+                    row = row with { PendingName = null, PendingRules = null };
+                    done.Add("speedrun.com took its change back: " + row.Id);
+                }
                 // Same text from speedrun.com, but a draft picks up what an earlier
                 // version of the site did not set up yet (T-0645, T-0695, T-2620,
                 // T-2805), except the settings a person changed (T-2809).
@@ -691,7 +831,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                                   "): it is not the new game the report says it was."));
         }
         // None chosen (by hand, or a plugin older than categories): nothing to say.
-        if (r.Category.Length == 0) return f;
+        if (r.Category.Length == 0 && category == null) return f;
         if (category == null)
         {
             f.Add(new("warn", "The attempt names the category '" + r.Category + "' (version " + r.CategoryVersion + "), which the site does not have."));
@@ -702,6 +842,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         // either, so it is unproven, not wrong (a wrong start is the red above).
         if (category.StartsAsNewGame && !r.IsNewGame)
             f.Add(new("warn", category.Name + " starts as the game's own new game, but the report does not say this attempt did."));
+        if (CoopRun.Is(category) && r.IsNewGame) f.Add(TeamFinding(r, category));
         if (r.Difficulty.Length > 0)
         {
             var bad = category.GameMismatch(r.Difficulty, r.Creative, r.Multiplayer);
@@ -717,6 +858,29 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                                             : new Attempts.Finding("allowed", label + " was used, allowed by " + category.Name + "."));
         }
         return f;
+    }
+
+    /// A co-op run's team (T-2807): the report's own line, against the
+    /// category's written limit of players.
+    private static Attempts.Finding TeamFinding(RunReport r, RunCategory category)
+    {
+        if (r.Team.Length == 0) return new("bad", category.Name + " is played in co-op, but the attempt was not started as a co-op run.");
+        if (r.TeamPlayers < 2) return new("bad", category.Name + " is played in co-op, but no other player was in the game.");
+        int limit = PlayerLimit(category.Rules);
+        if (limit > 0 && r.TeamPlayers > limit)
+            return new("bad", r.TeamPlayers + " players were in the game, " + category.Name + " allows " + limit + ".");
+        return new("ok", "A co-op run with " + r.TeamPlayers + " players. It is on the board once every player's own attempt is accepted, timed by the longest.");
+    }
+
+    /// The players a category's rules allow ("Limit 5 players"); 0 = no such rule.
+    public static int PlayerLimit(IEnumerable<string> rules)
+    {
+        foreach (string rule in rules)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(rule, @"\blimit\s+(\d{1,2})\s+players\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (m.Success) return int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+        }
+        return 0;
     }
 
     /// How the site names a plane spawn: the runners' name ("Yacht"); an

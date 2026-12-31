@@ -1,0 +1,36 @@
+teammate left by itself, at the title after 3 s
+[(['opened the Runs tab'], None), ([], None), (['SetSpawn(String marker) returned True'], None), ([], None), (['OverlayPlugin._host._modules[runmode].StartBlockedReason = ""  (String)'], None)]
+picture r3b-page
+real host ('click', 0.3, 1785, 1021) sendinput: click, 2 events in 0.16 s
+Traceback (most recent call last):
+  File "C:\ForestCopies\t2806r\host.py", line 9, in <module>
+    C.until("HOST GAME",50,lambda:h.get(C.SCREEN,"CoopSteamNGUI._currentScreen")=="LobbySetup"); print("HOST GAME after %.0f s"%(time.time()-t))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\ForestCopies\t2806r\ref\scripts\coop-pair.py", line 206, in until
+    raise Stopped("%s: not in %d s%s" % (what, seconds, silent))
+coop_pair.Stopped: HOST GAME: not in 50 s
+Traceback (most recent call last):
+  File "C:\ForestCopies\t2806r\lob.py", line 3, in <module>
+    a=marks(sys.argv[1]+"l"); n=R.create(C,h,"HOST GAME is there"); print(logwait(h,a[0],r"LobbyCreated[^\n]*",5)); print(logwait(h,a[0],r"Co-op run: the lobby is open[^\n]*",8))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~\Documents\Claude\forest-speedrun-tool\.claude\worktrees\practical-matsumoto-d1b6e7\tasks\notes\T-2806-tools\run_pair.py", line 124, in create
+    C.until(step, 60,
+  File "C:\ForestCopies\t2806r\ref\scripts\coop-pair.py", line 206, in until
+    raise Stopped("%s: not in %d s%s" % (what, seconds, silent))
+coop_pair.Stopped: HOST GAME is there: not in 60 s
+--- host
+picture r3bt-what
+open windows: [('TheForest', 'TheForest.exe', True), ('TheForest', 'TheForest.exe', False), ('Documents - File Explorer', 'explorer.exe', False), ('Steam', 'steamwebhelper.exe', False)]
+['[Info   :ForestOverlay] Runs tab: PLAY pressed on Co-op try.', '[Info   :ForestOverlay] Runs tab: not-valid warning shown - the test bridge is on.', '[Info   :ForestOverlay] Perf (30 s): 60.4 fps, worst 18 ms, 0 over 50 ms, GC x0 | overlay tick 0.12 ms avg, 13.85 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +887 KB/s, overlay +677.6 KB/s', '[Info   :ForestOverlay] Frame (30 s, 1811 frames): 16.57 ms/frame = waiting 6.83 (GPU / render thread / present) + start to Update 8.49 (0.14 without a physics step, 8.59 with, 99% of frames) + Update to LateUpdate 0.06 + to rendering 0.05 + cameras and OnGUI 1.13', '[Info   :ForestOverlay]   cameras: BG Cam 0.38 +0.08 after, CameraGhostTint 0.21 +0.20 after, Camera 0.26', '[Info   :ForestOverlay] Perf (30 s): 60.4 fps, worst 18 ms, 0 over 50 ms, GC x0 | overlay tick 0.17 ms avg, 14.12 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +1354 KB/s, overlay +1085.4 KB/s', '[Info   :ForestOverlay] Frame (30 s, 1811 frames): 16.57 ms/frame = waiting 6.88 (GPU / render thread / present) + start to Update 8.45 (0.13 without a physics step, 8.56 with, 99% of frames) + Update to LateUpdate 0.05 + to rendering 0.05 + cameras and OnGUI 1.14', '[Info   :ForestOverlay]   cameras: BG Cam 0.39 +0.08 after, CameraGhostTint 0.21 +0.21 after, Camera 0.25', '[Info   :ForestOverlay] Perf (30 s): 60.4 fps, worst 18 ms, 0 over 50 ms, GC x0 | overlay tick 0.15 ms avg, 13.80 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +1259 KB/s, overlay +980.9 KB/s', '[Info   :ForestOverlay] Frame (30 s, 1811 frames): 16.57 ms/frame = waiting 6.88 (GPU / render thread / present) + start to Update 8.45 (0.10 without a physics step, 8.57 with, 99% of frames) + Update to LateUpdate 0.06 + to rendering 0.05 + cameras and OnGUI 1.13', '[Info   :ForestOverlay]   cameras: BG Cam 0.37 +0.08 after, CameraGhostTint 0.21 +0.21 after, Camera 0.25', '[Info   :ForestOverlay] Perf (30 s): 60.2 fps, worst 102 ms, 1 over 50 ms, GC x1 (GC frames 102 ms avg, 102 max) | overlay tick 0.21 ms avg, 100.08 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +1052 KB/s, overlay +809.6 KB/s', '[Info   :ForestOverlay] Frame (30 s, 1806 frames): 16.62 ms/frame = waiting 6.68 (GPU / render thread / present) + start to Update 8.69 (0.70 without a physics step, 8.79 with, 99% of frames) + Update to LateUpdate 0.05 + to rendering 0.06 + cameras and OnGUI 1.14', '[Info   :ForestOverlay]   cameras: BG Cam 0.39 +0.08 after, CameraGhostTint 0.21 +0.21 after, Camera 0.25']
+real host ('click', 0.2, 1243, 490) sendinput: click, 2 events in 0.15 s
+HOST GAME after 1 s
+picture r3bt-hostgame
+--- host
+    [Info   :ForestOverlay] Run mode: new game start (button) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - the game's own HOST GAME screen.
+LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+
+Co-op run: the lobby is open and carries the run for the teammates' tools.
+
+BOTH IN THE LOBBY, the second tool joined the run by itself
+errors in the host's log: 0

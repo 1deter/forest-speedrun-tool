@@ -81,6 +81,7 @@ namespace ForestOverlay.Modules
             InitCodes(ctx);
             InitCategories(ctx);
             InitNewGame(ctx);
+            InitCoop();
             ctx.RunRestart = this;   // T-0617: a death restarts a new-game run through its new game
             InitMoves(ctx);
             InitAudit(ctx);
@@ -119,6 +120,7 @@ namespace ForestOverlay.Modules
             if (PlayerRef.AtTitleScreen && _attemptOpen && !reloading) EndAttempt("back to the title screen (a reset)", "title screen");
             TickAudit(loaded);
             TickNewGame();
+            TickCoop();
             _loaded = loaded;
 
             // Only while the attempt plays: a save loading after a reset is
@@ -315,7 +317,7 @@ namespace ForestOverlay.Modules
             _report = new RunReport();
             _report.Attempt = Ctx.Run.Attempt;
             _report.Started = Ctx.Run.Started;
-            _report.StartedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            _report.StartedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
             _report.PluginVersion = OverlayPlugin.PluginVersion;
             _report.PracticeBefore = before;
             _report.PracticePack = PracticePack.ReportWords;   // never "loaded": OfficialRunsAllowed
@@ -325,14 +327,14 @@ namespace ForestOverlay.Modules
             _report.CategoryVersion = cat != null ? cat.Version : 0;
             FillNewGameReport(_report);
             _report.Difficulty = RunIntegrity.Difficulty();
-            _report.Creative = RunIntegrity.IsCreative();
+            _report.Creative = RunIntegrity.IsCreative() || JoinedCreative;
             if (_report.Creative) _report.CreativeEnemies = RunIntegrity.AllowEnemiesCreative();   // T-0708
             _report.Multiplayer = RunIntegrity.IsMultiplayer();
             RunIntegrity.Gather(_report, OverlayPlugin.PluginGuid, Ctx.PluginPath);
             _modCounts = new ModCounts();
             _modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(true), false);
             _reportPath = Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-reports"),
-                                       "attempt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
+                                       "attempt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".txt");   // RunReportFiles.Find looks for this calendar
             Watch(false);
             WriteReport();
             BeginChain(label);
@@ -389,6 +391,8 @@ namespace ForestOverlay.Modules
                 string enemies = RunIntegrity.AllowEnemiesCreative();
                 if (enemies.Length > 0 && enemies != _report.CreativeEnemies) { _report.CreativeEnemies = enemies; _reportDirty = true; }
             }
+
+            WatchTeam();
 
             int cheats = _report.Cheats.Count;
             if (!_otherGame) RunIntegrity.ReadCheats(_report.Cheats, RunIntegrity.IsCreative());

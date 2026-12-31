@@ -9,6 +9,19 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.535 - 2026-12-31
+
+- New: Runs: official co-op runs. HOST on a co-op category opens the game's own HOST GAME screen, and your teammates' tools join the run by themselves. Every player has their own clock, and the run ends when everybody is at the end panel. Tried with two players so far.
+- New: Website: a co-op team is one row, timed by its slowest player.
+- New: Replays: a replay far from where you stand has the sound of water and of wind in the trees.
+- Changed: The first load after a game start no longer stops a background thread of the title screen, as a precaution against a rare crash.
+- Fixed: Replays: the last short blips of sound around a paused replay, as the free camera stops and on the way out.
+- Fixed: Runs: the comparison key waits until an official run is over, and 100% stands under FULL GAME.
+- Fixed: Runs: a run's log that was sent twice keeps its verdict, and a long log gets more time to be sent.
+- Fixed: Practice: a finish that couldn't be saved no longer costs the old best its replay, and the checkpoint key no longer restarts over a loading screen.
+- Fixed: Times just under a whole minute no longer read 00:60.000.
+- Fixed: Website: a run is judged by the category it was started in, and a category isn't saved over somebody else's newer version.
+
 ## v0.24.534 - 2026-12-31
 
 - Fixed: Practice: a mushroom or berry you had taken before saving a state no longer comes back when you quick load it. Right after a full load it can still stand there for a moment.

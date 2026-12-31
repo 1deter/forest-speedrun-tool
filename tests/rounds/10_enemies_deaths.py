@@ -228,36 +228,41 @@ def eight_loads(r):
            lambda v: v[0] >= 8 and v[2] == 0)
 
 
-def saved_in_lab(r):
-    """The test slot saved in the endgame, as a runner saves in the lab: its scene loaded, its flag on, an area entered.
-    The suite puts the slot back at the round's end."""
-    g, l, had = r.g, r.shared("lab"), len(r._undo)
+def in_the_lab(r):
+    """He stands in the endgame, with a save on land: its scene loaded, its flag on, an area entered."""
+    g, l = r.g, r.shared("lab")
     r.undo(*l.HOME)
     l.load(r)
     g.run("tp %.2f %.2f %.2f 180" % l.DOOR, "wait 1")        # once more, now that the trigger is on: the plugin sets the endgame's flag there
     g.run("tp %.1f %.1f %.1f" % LIFT, "wait 2")
     l.draw(r, "hellcorridor")
     if g.get(ME, "IsInEndgame") != "True":
-        return r.stop("he stands in the lab, but the game does not count him in the endgame, so nothing was saved")
-    r.shot("saved-here")
-    r.shared("99_point_lists").slot_trip(r)
-    del r._undo[had:]                                         # that world is gone, its handles with it
+        return r.stop("he stands in the lab, but the game does not count him in the endgame, so his death there says nothing")
+    r.shot("in-the-lab")
 
 
 def endgame_death(r):
+    """The save and he on two sides of the vault door: in place is refused, the game's own load comes instead and says why, once
+    (DeathPlan.InPlaceRefusal, both ways round). The save stands on land and he dies in the lab: a save made in the lab after
+    the forced way in never finished loading (31 December, twice). A test save in the endgame: he dies on land."""
     f, g, h = first(r), r.g, r.shared("run_report").HEAL
-    r.cheats(GodMode=False, NoEnemies=True)
+    r.cheats(GodMode=True, NoEnemies=True)
     fell = lambda: g.get("player", "PlayerStats.Health")
-    # Reload the save IN PLACE, the save made in the endgame, a death on the surface
     e2e.to_title(r.context())
     e2e.load_slot(r.context(), e2e.SLOT)
-    if g.get(ME, "IsInEndgame") != "True":
-        saved_in_lab(r)
-        r.until("the save in the endgame again", lambda: g.get(ME, "IsInEndgame") == "True" and r.shared("lab").loaded(r), 40)
-        r.cheats(GodMode=False, NoEnemies=True)
     r.set("deaths", "_choiceCfg.Value", "ReloadSave")
     r.set("deathtools", "_inPlaceCfg.Value", "true")
-    g.run("tp %.1f %.1f %.1f" % (f.X, f.Y + 1, f.Z), "wait 3", *h, "set static:Cheats GodMode false")
+    saved, had = g.get(ME, "IsInEndgame"), len(r._undo)
+    if saved not in ("True", "False"):
+        return r.stop("whether the save stands in the endgame was not told")
+    if saved == "True":
+        g.run("tp %.1f %.1f %.1f" % (f.X, f.Y + 1, f.Z), "wait 3")
+    else:
+        in_the_lab(r)
+    other = g.get(ME, "IsInEndgame")
+    if {saved, other} != {"True", "False"}:
+        return r.stop("he and the save are on the same side of the vault door (%s, %s)" % (saved, other))
+    g.run(*h, "set static:Cheats GodMode false")
     mark = r.mark()
     g.run(KILL, "wait 1")
     files, said = r.shared("files"), []
@@ -265,12 +270,15 @@ def endgame_death(r):
     while time.time() < end and "RELOADED WITH A LOAD" not in said:   # each notice as it is up
         said += files.notices(r) if e2e.in_game(g) else []
         time.sleep(0.3)
-    r.read("Reload save IN PLACE, the save in the endgame, a death on the surface: the notice", "RELOADED WITH A LOAD", ("RELOADED WITH A LOAD" if "RELOADED WITH A LOAD" in said else said[-1]) if said else None,
+    if "RELOADED WITH A LOAD" in said:
+        del r._undo[had:]                                     # the lab's lines: that world is gone, its handles with it
+    r.read("Reload save IN PLACE, the save and he on two sides of the vault door, a death: the notice", "RELOADED WITH A LOAD", ("RELOADED WITH A LOAD" if "RELOADED WITH A LOAD" in said else said[-1]) if said else None,
            lambda v: v == "RELOADED WITH A LOAD")
     r.look("the notice says why it was a load", r.shot("with-a-load"), crop=(0.25, 0.0, 0.75, 0.4))
     log = r.said(mark)
     r.read("the log: decisions on the death, 'in place cannot apply' lines", "1, 1", [len(re.findall(r"Death \(\w+, ReloadSave\)", log)), log.count("in place cannot apply")], lambda v: v == [1, 1])
-    r.read("in the save again: in the endgame, health", "True, above 0", [g.get(ME, "IsInEndgame"), float(fell())], lambda v: v[0] == "True" and v[1] > 0)
+    print("why, in the log:", re.findall(r"in place cannot apply: ([^\r\n]*)", log))
+    r.read("in the save again: in the endgame, health", "%s, above 0" % saved, [g.get(ME, "IsInEndgame"), float(fell())], lambda v: v[0] == saved and v[1] > 0)
 
 
 STEPS = [
@@ -278,5 +286,5 @@ STEPS = [
     ("1r", "RESTART out of a replay, in a world with babies", ["T-1177"], out_of_a_replay, False),
     ("2", "a building removed just before a load; the family log lines", ["T-1388", "T-1277"], paths, False),
     ("3", "eight loads", ["T-2070"], eight_loads, False),
-    ("4e", "a death with the save in place, the save in the endgame", ["T-1408"], endgame_death, False),
+    ("4e", "a death with the save in place, on the other side of the vault door", ["T-1408"], endgame_death, False),
 ]

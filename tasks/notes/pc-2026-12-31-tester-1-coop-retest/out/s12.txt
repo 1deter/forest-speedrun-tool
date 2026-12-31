@@ -1,0 +1,25 @@
+host at the panel, view World
+picture s12-end
+picture s12-end2
+--- host
+    [Info   :ForestOverlay] Game event: endgame-area-enter frame 711498
+    [Info   :ForestOverlay] Game event: end-button-crash (crash) frame 712236
+    [Info   :ForestOverlay] Game event: end-button (crash) frame 712236
+    [Info   :ForestOverlay] Game event: endgame-cutscene frame 712238
+    [Info   :ForestOverlay] Game event: end-crash frame 712238
+    [Info   :ForestOverlay] Game event: game-end frame 712238
+real host ('key', 0.2, '41', 0.08) sendinput: key, 2 events in 0.58 s
+Run mode: attempt 9 started
+real host ('key', 0.2, '11', 0.4) sendinput: key, 2 events in 0.90 s
+host at the panel, view World
+picture s12-end
+picture s12-end2
+--- host
+    [Info   :ForestOverlay] Game event: end-button-crash (crash) frame 722381
+    [Info   :ForestOverlay] Game event: end-button (crash) frame 722381
+    [Info   :ForestOverlay] Run mode: a-d342161e05ad76d9 ended (finished) after 12 step(s), offline; last code XJQ2N3.
+    [Info   :ForestOverlay] Run mode: attempt 9 ended - finished 'Solo try' in 13.12 s; NOT VALID: A game cheat is on: GodMode; The test bridge is on.
+    [Info   :ForestOverlay] Run 'newgame-solo-try': finished in 00:13.123 (best) - 0 split time(s) saved, runner <removed>; load-removed 00:13.123 (no loads).
+    [Info   :ForestOverlay] Game event: endgame-cutscene frame 722383
+    [Info   :ForestOverlay] Game event: end-crash frame 722383
+    [Info   :ForestOverlay] Game event: game-end frame 722383

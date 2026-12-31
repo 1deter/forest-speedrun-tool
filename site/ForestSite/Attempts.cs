@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text.RegularExpressions;
 using ForestOverlay.Data;
 using Microsoft.Data.Sqlite;
 
@@ -166,9 +167,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (row != null && row.Runner != runner) return Fail(409, "this attempt id is someone else's");
         if (row?.LogMs != null)
         {
-            string kept = LogText(id);
-            return kept == text ? new(200, new { verdict = row.Verdict, why = Lines(row.Why), existing = true })
-                                : Fail(409, "this attempt's log is in already; logs are never replaced");
+            if (AttemptChain.StripPerf(LogText(id)) != AttemptChain.StripPerf(text)) return Fail(409, "this attempt's log is in already; logs are never replaced");
+            // The verdict as the first answer gave it (the report and the category count),
+            // not the stored receipt alone: a lost answer must not turn a red run green.
+            var kept = JudgedLog(id, row);
+            return new(200, new { verdict = kept.Verdict, why = kept.Why, existing = true });
         }
         long bytes = System.Text.Encoding.UTF8.GetByteCount(text ?? "");
         var (logs, sent) = LogsToday(runner);
@@ -199,8 +202,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         foreach (var (kind, item) in Items(report))
             _store.Update("INSERT INTO attempt_items (attempt_id, kind, text) VALUES ($id, $k, $t) ON CONFLICT DO NOTHING",
                 ("$id", id), ("$k", kind), ("$t", Short(item, 200)));
-        var category = CategoryOf(report);
-        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), OffRule(r, category));
+        var (category, mark, _) = CategoryOf(Row(id), report);
+        var (overall, all) = Overall(verdict, why, r.Report, Allowed(), category, Texts(Implausibles(r)), OffRule(r, category), mark);
         return new(200, new { verdict = overall, why = all });
     }
 
@@ -224,10 +227,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         " attempts or " + (MaxLogBytesPerDay / (1024.0 * 1024 * 1024)).ToString("0.#", CultureInfo.InvariantCulture) +
         " GB of logs in 24 hours) - not stored";
 
-    /// The category version an attempt's report names (null: none, or the
-    /// site does not have it).
-    private RunCategory CategoryOf(RunReport r) =>
-        _categories == null || r.Category.Length == 0 ? null : _categories.Version(r.Category, r.CategoryVersion);
+    /// The category an attempt is judged by, its start's (Categories.Started,
+    /// T-2833), and what the moderators should see about the report's.
+    private (RunCategory category, string mark, bool settled) CategoryOf(AttemptRow row, RunReport r) =>
+        _categories == null ? (null, null, true) : _categories.Started(row.Category, row.IssuedMs ?? row.LogMs ?? _now(), row.IssuedMs != null, r);
 
     /// The verdict over the three parts: the receipt (Judge), what the game
     /// cannot do (Implausibles: amber, after the receipt's lines) and what
@@ -241,9 +244,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// start or end where its category says is red, codes or not.
     public static (string verdict, List<string> why) Overall(string receipt, IEnumerable<string> receiptWhy, string reportText,
                                                             ISet<(string, string)> allowed, RunCategory category,
-                                                            IList<string> implausible = null, IList<string> offRule = null)
+                                                            IList<string> implausible = null, IList<string> offRule = null, string mark = null)
     {
-        var (level, findings) = JudgeReport(reportText, allowed, null, category);
+        var (level, findings) = JudgeReport(reportText, allowed, null, category, mark);
         var why = new List<string>();
         if (category != null && !category.AntiSplice)
         {
@@ -443,22 +446,37 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (Array.IndexOf(offered, difficulty) < 0) difficulty = "";
         var b = CategoryBoardOf(cat.Id, difficulty, null, viewer, OfficialRead);
 
-        var runs = BoardRuns(cat, OfficialStamp(_categories.Published())).Where(r => r.Accepted && (difficulty.Length == 0 || OnBoard(r.Difficulty) == difficulty))
+        var persons = _store.Persons();
+        string person = Store.PersonOf(persons, row.Runner);
+        bool Theirs(string runnerId, string[] team) => team != null ? team.Contains(person) : runnerId == person;
+        var judged = BoardRuns(cat, OfficialStamp(_categories.Published()));
+        string team = null;
+        if (CoopRun.Is(cat))
+        {
+            // A team's run stands on the board as its slowest player's attempt.
+            judged = Teams(judged, persons);
+            var teamRun = judged.FirstOrDefault(r => r.Accepted && r.Ids.Contains(id));
+            id = teamRun?.Id ?? id;
+            team = teamRun?.Runner;
+        }
+        var runs = judged.Where(r => r.Accepted && (difficulty.Length == 0 || OnBoard(r.Difficulty) == difficulty))
             .ToDictionary(r => r.Id);
         bool accepted = runs.ContainsKey(id);
         int place = 0;
         object best = null;
         if (accepted)
         {
-            string person = Store.PersonOf(_store.Persons(), row.Runner);
             if (speedrun != null && Merges(b))
             {
-                var at = speedrun.MergedBoard(cat.Id, ToolRuns(b.Board)).FirstOrDefault(r => r.AttemptId == id || r.RunnerId == person);
+                // The run itself, else its team's better one, else the runner's: someone in two teams has two rows.
+                var rows = MergedRows(b, speedrun);
+                var at = rows.FirstOrDefault(r => r.AttemptId == id) ?? rows.FirstOrDefault(r => team != null && r.Team != null && SpeedrunRuns.TeamKey(r.Team) == team)
+                         ?? rows.FirstOrDefault(r => Theirs(r.RunnerId, r.Team));
                 if (at != null && at.AttemptId == id) place = at.Rank;
                 else if (at != null) best = new { id = at.Source == "tool" ? at.AttemptId : "", srcUrl = at.Source == "tool" ? "" : at.SrcUrl, timerMs = at.TimerMs };
             }
             else if (b.Board.Runs.FirstOrDefault(r => r.AttemptId == id) is { } here) place = here.Rank;
-            else if (b.Board.Runs.FirstOrDefault(r => r.RunnerId == person) is { } theirs) best = new { id = theirs.AttemptId, srcUrl = "", timerMs = theirs.TimerMs };
+            else if ((b.Board.Runs.FirstOrDefault(r => team != null && SpeedrunRuns.TeamKey(r.Team) == team) ?? b.Board.Runs.FirstOrDefault(r => Theirs(r.RunnerId, r.Team))) is { } theirs) best = new { id = theirs.AttemptId, srcUrl = "", timerMs = theirs.TimerMs };
         }
 
         var compare = new List<object>();
@@ -647,6 +665,17 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         using var c = _store.Open();
         foreach (var cat in published)
         {
+            if (CoopRun.Is(cat))
+            {
+                // A team once, with its best (T-2807): the board's rows.
+                var teams = CategoryBoardOf(cat.Id, null, null, null, OfficialShown).Board;
+                list.Add(new { id = cat.Id, name = cat.Name, count = teams.Runners, runs = teams.Runs.Select(r => (object)new
+                {
+                    id = r.AttemptId, runner = r.RunnerId, runnerName = r.Name, timerMs = r.TimerMs, at = Iso(r.SetMs), avgMs = r.TimerMs,
+                    recent = new[] { new { id = r.AttemptId, timerMs = r.TimerMs, at = Iso(r.SetMs) } },
+                }).ToList() });
+                continue;
+            }
             using var cmd = c.CreateCommand();
             cmd.CommandText = @"SELECT a.id, a.runner_id, COALESCE(r.name, ''), a.final_timer_ms, COALESCE(a.issued_ms, a.log_ms)
                                 FROM attempts a LEFT JOIN runners r ON r.id = a.runner_id
@@ -666,6 +695,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                 if (accepted.TryGetValue(id, out bool ok)) return ok;
                 var row = Row(id);
                 ok = row?.LogMs != null && OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) == null &&
+                     BriefOf(id, row).JudgedAs == cat.Id &&   // as ReadBoard
                      VerdictOf(id, row) switch { "green" => true, "amber" => row.ApprovedBy != null, _ => false };
                 accepted[id] = ok;
                 return ok;
@@ -712,7 +742,54 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// One finished attempt of a category, judged.
     private sealed record BoardRun(string Id, string Runner, string Name, long Timer, long At, string Verdict, bool Accepted,
-                                   string Difficulty, long[] SplitsMs, SplitRow[] Splits);
+                                   string Difficulty, long[] SplitsMs, SplitRow[] Splits, string Word = "", int Players = 0, string[] Team = null, string[] Ids = null);
+
+    /// A co-op category's attempts as team runs (T-2807; `Word` joins them, the
+    /// report's team line). One run once as many different runners as were in
+    /// the game have an accepted attempt: the slowest player's, with the team's
+    /// names, runner ids (Team) and attempts (Ids), and the team as its Runner. Every other
+    /// attempt stays its own row, not accepted, for its own runner's list. The
+    /// word is shown to nobody (WithoutTeamWord); beside that the players are the
+    /// first to have started under it, whatever their verdict, none later than
+    /// the first one's run lasted.
+    private static List<BoardRun> Teams(List<BoardRun> all, Dictionary<string, string> persons)
+    {
+        var list = new List<BoardRun>();
+        foreach (var g in all.GroupBy(r => r.Word))
+        {
+            var players = g.Key.Length == 0 ? new List<BoardRun>()
+                : g.OrderBy(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal)
+                    .GroupBy(r => Store.PersonOf(persons, r.Runner))   // in order: each player's first, the first starter first
+                    .Select(p => p.First() with { Runner = p.Key }).ToList();
+            if (players.Count > 0)
+            {
+                long over = players[0].At + players[0].Timer;
+                players.RemoveAll(p => p.At > over);
+            }
+            IEnumerable<BoardRun> rest = g;
+            int count = 2;
+            while (count <= players.Count && players.Take(count).Max(p => p.Players) > count) count++;
+            if (count <= players.Count && players.Take(count).All(p => p.Accepted))
+            {
+                players = players.Take(count).ToList();
+                var slowest = players.OrderByDescending(p => p.Timer).ThenBy(p => p.Id, StringComparer.Ordinal).First();
+                string[] team = players.OrderBy(p => p == slowest ? 0 : 1).ThenBy(p => p.Runner, StringComparer.Ordinal).Select(p => p.Runner).ToArray();
+                list.Add(slowest with
+                {
+                    Runner = SpeedrunRuns.TeamKey(team), Team = team, Ids = players.Select(p => p.Id).ToArray(), At = players.Max(p => p.At),
+                    Name = string.Join(" + ", players.Select(p => p.Name.Length > 0 ? p.Name : p.Runner).OrderBy(n => n, StringComparer.OrdinalIgnoreCase)),
+                    Verdict = players.Any(p => p.Verdict == "approved") ? "approved" : slowest.Verdict,
+                });
+                rest = g.Where(r => !team.Contains(Store.PersonOf(persons, r.Runner)));
+            }
+            foreach (var r in rest)
+            {
+                string who = Store.PersonOf(persons, r.Runner);
+                list.Add(r with { Runner = who, Team = new[] { who }, Ids = new[] { r.Id }, Accepted = false, Verdict = r.Verdict == "red" ? "red" : "amber" });
+            }
+        }
+        return list.OrderBy(r => r.Timer).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();
+    }
 
     private readonly Dictionary<string, (string Stamp, long At, List<BoardRun> Runs)> _boardRuns = new();
 
@@ -757,10 +834,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             var row = Row(x.Id);
             if (row?.LogMs == null) continue;
             var b = BriefOf(x.Id, row);
+            if (b.JudgedAs != cat.Id) continue;   // named by a name another category has, or had at the start (T-2833)
             bool ok = OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) == null &&
                       b.Verdict switch { "green" => true, "amber" => row.ApprovedBy != null, _ => false };
             string verdict = ok ? (b.Verdict == "amber" ? "approved" : "green") : b.Verdict == "green" ? "amber" : b.Verdict;
-            list.Add(new BoardRun(x.Id, x.Runner, x.Name, x.Timer, x.At, verdict, ok, b.Difficulty, b.SplitsMs, b.Splits));
+            list.Add(new BoardRun(x.Id, x.Runner, x.Name, x.Timer, x.At, verdict, ok, b.Difficulty, b.SplitsMs, b.Splits, b.Team, b.TeamPlayers));
         }
         lock (_judged) _boardRuns[cat.Id] = (stamp, _now(), list);
         return list;
@@ -785,7 +863,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (b == null) return null;
         if (speedrun == null || !Merges(b)) return CategoryBoard.Write(b.ForAsker(Cut(b.Board)));
         var d = b.Board;
-        var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
+        var rows = MergedRows(b, speedrun);
         var m = new CategoryBoardData
         {
             CategoryId = d.CategoryId, Difficulty = d.Difficulty, View = d.View, Runners = rows.Count, SuggestedSpawn = d.SuggestedSpawn, You = d.You,
@@ -825,7 +903,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     }
 
     private static IEnumerable<SpeedrunRuns.ToolRun> ToolRuns(CategoryBoardData d) =>
-        d.Runs.Select(r => new SpeedrunRuns.ToolRun(r.AttemptId, r.RunnerId, r.Name, r.TimerMs, r.SetMs, r.Verdict, r.RankWhenSet, r.SplitsMs));
+        d.Runs.Select(r => new SpeedrunRuns.ToolRun(r.AttemptId, r.RunnerId, r.Name, r.TimerMs, r.SetMs, r.Verdict, r.RankWhenSet, r.SplitsMs, r.Team));
+
+    private static List<SpeedrunRuns.MergedRow> MergedRows(BoardOf b, SpeedrunRuns speedrun) =>
+        speedrun.MergedBoard(b.Category.Id, ToolRuns(b.Board), CoopRun.Is(b.Category), b.Person);
 
     // speedrun.com's runs are the whole category's (they carry no difficulty): they rank in
     // only on a top board that holds the whole category - no difficulty picked, or a category
@@ -900,7 +981,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             var b = SiteBoard(cat.Id, DefaultBoard, null, runner, OfficialRead);
             if (b == null) continue;   // unpublished meanwhile
             var rows = speedrun != null && Merges(b)
-                ? speedrun.MergedBoard(cat.Id, ToolRuns(b.Board)).Select(r => (r.Rank, r.Name, r.RunnerId, r.TimerMs)).ToList()
+                ? MergedRows(b, speedrun).Select(r => (r.Rank, r.Name, r.RunnerId, r.TimerMs)).ToList()
                 : b.Board.Runs.Select(r => (r.Rank, r.Name, r.RunnerId, r.TimerMs)).ToList();
             string latest = b.LatestMs > 0 ? Iso(b.LatestMs) : "";
             if (speedrun != null && Merges(b))
@@ -923,7 +1004,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     private object MergedView(BoardOf b, SpeedrunRuns speedrun, string view)
     {
         var d = b.Board;
-        var rows = speedrun.MergedBoard(d.CategoryId, ToolRuns(d));
+        var rows = MergedRows(b, speedrun);
         if (view == CategoryBoard.Recent)
             rows = rows.OrderByDescending(r => r.Source == "tool" ? Iso(r.SetMs) : r.Date, StringComparer.Ordinal).ToList();   // both start with yyyy-MM-dd
         object Row(SpeedrunRuns.MergedRow r) => r == null ? null : r.Source == "tool"
@@ -963,7 +1044,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
                 string board = "/category/" + Uri.EscapeDataString(cat.Id) + (difficulty.Length > 0 ? "?difficulty=" + difficulty : "");
                 if (speedrun != null && Merges(b))
                 {
-                    var r = speedrun.MergedBoard(cat.Id, ToolRuns(b.Board)).FirstOrDefault(x => x.RunnerId == b.Person);
+                    var r = MergedRows(b, speedrun).FirstOrDefault(x => x.RunnerId == b.Person);
                     // A speedrun.com time has no page here: its board.
                     if (r != null) yield return new BestRun("run", r.Source == "tool" ? "/attempt/" + r.AttemptId : board, cat.Name, difficulty, r.TimerMs, r.Rank, false);
                 }
@@ -1020,8 +1101,12 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var persons = _store.Persons();
         string asker = runner;
         runner = Store.PersonOf(persons, runner);
-        var all = BoardRuns(cat, OfficialStamp(published)).Where(r => diff.Length == 0 || OnBoard(r.Difficulty) == diff)
-            .Select(r => Store.PersonOf(persons, r.Runner) is var p && p != r.Runner ? r with { Runner = p } : r).ToList();
+        // Co-op (T-2807): a team is the runner of its runs; its rows carry the asker's id for a team they are in.
+        bool coop = CoopRun.Is(cat);
+        bool Mine(BoardRun r) => runner != null && (r.Team != null ? r.Team.Contains(runner) : r.Runner == runner);
+        var read = BoardRuns(cat, OfficialStamp(published));
+        var all = (coop ? Teams(read, persons) : read).Where(r => diff.Length == 0 || OnBoard(r.Difficulty) == diff)
+            .Select(r => r.Team == null && Store.PersonOf(persons, r.Runner) is var p && p != r.Runner ? r with { Runner = p } : r).ToList();
         var accepted = all.Where(r => r.Accepted).ToList();
         // Each runner's best (rows come fastest first, the id breaking ties).
         var bests = accepted.GroupBy(r => r.Runner).Select(g => g.First()).OrderBy(r => r.Timer).ThenBy(r => r.Id, StringComparer.Ordinal).ToList();
@@ -1040,22 +1125,22 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         }
         CategoryRun Line(BoardRun r) => new CategoryRun
         {
-            Rank = rank.TryGetValue(r.Id, out int k) ? k : 0, AttemptId = r.Id, RunnerId = r.Runner, Name = r.Name, TimerMs = r.Timer,
+            Rank = rank.TryGetValue(r.Id, out int k) ? k : 0, AttemptId = r.Id, Name = r.Name, TimerMs = r.Timer,
+            RunnerId = r.Team == null ? r.Runner : Mine(r) ? runner : r.Team[0], Team = r.Team,
             SetMs = r.At, RankWhenSet = WhenSet(r), Verdict = r.Verdict, SplitsMs = r.SplitsMs,
         };
 
         IEnumerable<BoardRun> rows = view switch
         {
             CategoryBoard.Recent => bests.OrderByDescending(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal),
-            CategoryBoard.Mine => runner == null ? Enumerable.Empty<BoardRun>()
-                : all.Where(r => r.Runner == runner).OrderByDescending(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal),
+            CategoryBoard.Mine => all.Where(Mine).OrderByDescending(r => r.At).ThenBy(r => r.Id, StringComparer.Ordinal),
             _ => bests,
         };
         var board = new CategoryBoardData
         {
             CategoryId = cat.Id, Difficulty = diff, View = view, Runners = bests.Count, SuggestedSpawn = cat.Spawn,
         };
-        var mine = runner == null ? null : bests.FirstOrDefault(r => r.Runner == runner);
+        var mine = bests.FirstOrDefault(Mine);
         if (mine != null) board.You = Line(mine);
         foreach (var r in rows.Take(max)) board.Runs.Add(Line(r));
         long latest = accepted.Count == 0 ? 0 : accepted.Max(r => r.At);   // of every run, not only the bests
@@ -1066,10 +1151,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
 
     /// What a view works out from a stored log: the replay of up to 4 MB, the
     /// report's findings, the verdict. Logs are never replaced, so it holds
-    /// until the allow-list changes, the category version the report names
-    /// reaches the site, or the attempt is deleted (Delete) - each page view
-    /// no longer replays the whole log.
-    private sealed record Judged(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, long Weight,
+    /// until the allow-list changes, a category is saved while its start's was
+    /// not found (`CategorySettled`), or the attempt is deleted (Delete) - each
+    /// page view no longer replays the whole log.
+    private sealed record Judged(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, string JudgedAs, long Weight,
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
@@ -1091,8 +1176,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// its verdict, the difficulty it was played at (PlaneSites' spelling;
     /// "" when the report has none) and the timer at each `split` line
     /// (the category board, T-0545).
-    private sealed record Brief(long LogMs, int AllowedVersion, string CategoryId, int CategoryVersion, bool CategoryFound, string Verdict,
-                                string Difficulty, long[] SplitsMs, SplitRow[] Splits);
+    private sealed record Brief(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, string JudgedAs, string Verdict,
+                                string Difficulty, long[] SplitsMs, SplitRow[] Splits, string Team = "", int TeamPlayers = 0);
     private long _judgedWeight;
     private int _allowedVersion;
 
@@ -1100,11 +1185,10 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     public int LogsJudged;
 
     /// Whether a judgement made under these still holds: the same log, the
-    /// same allow-list, and the category version it named was there then or
-    /// is still missing now. Under the lock.
-    private bool Holds(AttemptRow row, long logMs, int allowedVersion, string categoryId, int categoryVersion, bool categoryFound) =>
-        logMs == row.LogMs && allowedVersion == _allowedVersion &&
-        (categoryFound || categoryId.Length == 0 || _categories?.Version(categoryId, categoryVersion) == null);
+    /// same allow-list, and its start's category was found then or no
+    /// category was saved since. Under the lock.
+    private bool Holds(AttemptRow row, long logMs, int allowedVersion, bool categorySettled, int categorySaves) =>
+        logMs == row.LogMs && allowedVersion == _allowedVersion && (categorySettled || categorySaves == _categories.Saves);
 
     /// An ended attempt's verdict, from either cache before a replay.
     private string VerdictOf(string id, AttemptRow row) => BriefOf(id, row).Verdict;
@@ -1114,13 +1198,13 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         lock (_judged)
         {
-            if (_verdicts.TryGetValue(id, out var v) && Holds(row, v.LogMs, v.AllowedVersion, v.CategoryId, v.CategoryVersion, v.CategoryFound))
+            if (_verdicts.TryGetValue(id, out var v) && Holds(row, v.LogMs, v.AllowedVersion, v.CategorySettled, v.CategorySaves))
                 return v;
         }
         var j = JudgedLog(id, row);
         lock (_judged)
             if (_verdicts.TryGetValue(id, out var v)) return v;
-        return new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict, "", Array.Empty<long>(), j.Splits);
+        return new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.JudgedAs, j.Verdict, "", Array.Empty<long>(), j.Splits);
     }
 
     /// The difficulty a report says the game was played at, as PlaneSites
@@ -1146,17 +1230,17 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     {
         lock (_judged)
         {
-            if (_judged.TryGetValue(id, out var hit) && Holds(row, hit.LogMs, hit.AllowedVersion, hit.CategoryId, hit.CategoryVersion, hit.CategoryFound))
+            if (_judged.TryGetValue(id, out var hit) && Holds(row, hit.LogMs, hit.AllowedVersion, hit.CategorySettled, hit.CategorySaves))
                 return hit;
         }
-        int allowedVersion = Volatile.Read(ref _allowedVersion);
+        int allowedVersion = Volatile.Read(ref _allowedVersion), saves = _categories?.Saves ?? 0;
         string text = LogText(id) ?? "";
         Interlocked.Increment(ref LogsJudged);
         var replay = AttemptChain.Read(text);
         string report = replay.Report;
         var parsed = RunReport.Parse(report);
         var allowed = Allowed();
-        var cat = CategoryOf(parsed);
+        var (cat, mark, settled) = CategoryOf(row, parsed);
         string[] why = Receipt(id, row, replay);
         var moves = MoveNotes(replay.Moves, cat).Select(m => new
         {
@@ -1175,9 +1259,9 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var eventGroups = EventGroups(notes).Select(g => new { id = g.Id, label = g.Label, count = g.Count }).ToList();
         var implausible = Implausibles(replay);
         var offRule = OffRule(replay, cat);
-        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), offRule);
-        var (_, list) = JudgeReport(report, allowed, null, cat);
-        var j = new Judged(row.LogMs.Value, allowedVersion, parsed.Category ?? "", parsed.CategoryVersion, cat != null, text.Length,
+        var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), offRule, mark);
+        var (_, list) = JudgeReport(report, allowed, null, cat, mark);
+        var j = new Judged(row.LogMs.Value, allowedVersion, settled, saves, cat?.Id ?? "", text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
             RunAudit.Rundown(replay.Events, replay.Moves.Select(m => m.Kind).ToList()), events, eventGroups, verdict, all.ToArray(),
             list.Select(f => new { level = f.Level, text = f.Text, details = f.Details }).ToList(),
@@ -1189,8 +1273,8 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             EndOf(cat));
         lock (_judged)
         {
-            _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategoryId, j.CategoryVersion, j.CategoryFound, j.Verdict,
-                                      PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray(), j.Splits);
+            _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.JudgedAs, j.Verdict,
+                                      PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray(), j.Splits, parsed.Team, parsed.TeamPlayers);
             if (_judged.Remove(id, out var old)) _judgedWeight -= old.Weight;
             if (j.Weight <= MaxCachedLog)
             {
@@ -1394,7 +1478,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// version; a report still checking (or none) is amber. Run mode's flags
     /// are judged by the receipt (they are in the chain), not again here.
     public static (string verdict, List<Finding> findings) JudgeReport(string text, ISet<(string, string)> allowed, GameCode code = null,
-                                                                       RunCategory category = null)
+                                                                       RunCategory category = null, string mark = null)
     {
         var f = new List<Finding>();
         if (string.IsNullOrWhiteSpace(text))
@@ -1448,6 +1532,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         foreach (string s in r.Cheats) f.Add(new("bad", "A game cheat was on: " + s + "."));
         if (r.Creative && r.CreativeEnemies == "yes") f.Add(new("note", "Enemies were on in Creative (the game's own option)."));   // T-0708
 
+        if (mark != null) f.Add(new("warn", mark));   // the report's category is not the start's (Categories.Started)
         f.AddRange(Categories.Judge(r, category));
 
         if (r.PracticeBefore.Length > 0)
@@ -1498,10 +1583,15 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         return names.Length > 0 ? names : report.Mods;
     }
 
+    /// A log or report as anyone may read it: a co-op team's word (Teams) left
+    /// out, so that nobody can put their own attempt under it.
+    public static string WithoutTeamWord(string text) =>
+        Regex.Replace(text, @"^team = \S+", "team = (private)", RegexOptions.Multiline);
+
     /// The report as shown: the per-type hashes left out (thousands of lines;
     /// the findings say what they showed).
     public static string ShownReport(string report) =>
-        report == null ? null : string.Join("\n", report.Split('\n').Where(l => !l.StartsWith("typehash = ", StringComparison.Ordinal)));
+        report == null ? null : string.Join("\n", WithoutTeamWord(report).Split('\n').Where(l => !l.StartsWith("typehash = ", StringComparison.Ordinal)));
 
     // --- the allow-list (admins) ---------------------------------------------------
 
@@ -1960,7 +2050,8 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
     /// Why a finished run did not start or end where its category says
     /// (red); empty when it did, or when the attempt is not one this judges.
     ///  - The end: an `event` line of the category's end event at most
-    ///    StartEndWithinMs before the `end` line.
+    ///    StartEndWithinMs before the `end` line; co-op: also the final
+    ///    timer not before the last `all-ready` line's.
     ///  - The start: the timer's zero - the real ms minus the timer ms of
     ///    the log's first reading of a running timer (a step or an event
     ///    line) - against the first `first-input` event line, or against
@@ -1981,6 +2072,17 @@ GROUP BY kind, text ORDER BY MAX(allowed) DESC, SUM(n) DESC, kind, text";
         else if (r.EndMs - last.RealMs > StartEndWithinMs)
             bad.Add("The run did not end at the category's end: the last '" + endLabel + "' in its log is " +
                     Tenths(r.EndMs - last.RealMs) + " s before the end.");
+        else if (CoopRun.Is(category))
+        {
+            // Co-op (T-2806): the time is the clock's at the last n/n, a second
+            // before the cutscene; a run that has it later only lost time.
+            var ready = r.Events.LastOrDefault(e => e.Kind == CoopRun.Ready && e.RealMs <= last.RealMs);
+            if (ready == null)
+                bad.Add("The run did not end at the category's end: its log never shows every player at the end panel.");
+            else if (r.FinalTimerMs < ready.TimerMs - StartEndWithinMs)
+                bad.Add("The run did not end at the category's end: its time is " + Tenths(ready.TimerMs - r.FinalTimerMs) +
+                        " s before every player was at the end panel.");
+        }
 
         // The start.
         bool control = category.StartsAtControl;

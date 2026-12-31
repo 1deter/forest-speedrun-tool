@@ -98,6 +98,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("loading does not work after a game update, update the tool or tell the author", NoticeRules.RunNotStartedWhy("the title-screen load is not available (see the log)", out go));
             Assert.Equal("loading does not work after a game update, update the tool or tell the author", NoticeRules.RunNotStartedWhy("the title screen's load buttons were not found", out go));
             Assert.Equal(NoticeRules.Go.Runs, NoticeRules.RunNotStartedWhy(SpotStart.NoSave, out go) == SpotStart.NoSave ? go : NoticeRules.Go.None);
+            Assert.Equal("leave the lobby first", NoticeRules.RunNotStartedWhy(CoopRun.InALobby, out go));
             Assert.Equal("the title screen refused the load, try again", NoticeRules.RunNotStartedWhy("the title screen refused: Object reference not set", out go));
             Assert.Equal("the load did not finish within 60 s, try again", NoticeRules.RunNotStartedWhy("the load did not finish within 60 s", out go));
             Assert.Equal("the game could not load this save, try again or tell the author",

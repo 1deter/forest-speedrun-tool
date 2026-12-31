@@ -322,6 +322,8 @@ namespace ForestOverlay.Modules
             _bag.Clear();
         }
 
+        private bool _endHushed;
+
         private void HushRun()
         {
             _sounds.Hush();

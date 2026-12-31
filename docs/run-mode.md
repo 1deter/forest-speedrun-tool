@@ -411,8 +411,47 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     (`RunModeModule.EndAttempt`), not the time after the report file was
     written. /admin's category form has *Clock starts* and *Run ends on*.
   - Not yet (follow-up tasks): the runner's own splits (the split
-    editor), marks, co-op's n/n end, and the end events of Bathrobe%,
+    editor), marks, and the end events of Bathrobe%,
     Shark% and 100% checked live.
+- **A co-op category's run** (T-2806; seen with two players 2026-12-30:
+  start, own clocks, end and report; its restart from inside the co-op game not yet). *The host* presses HOST (or F7) on the category's page:
+  the pause menu's exit to the title when in game, then the title's own way
+  to the game's HOST GAME screen at the category's difficulty
+  (`Game/CoopRunStart`), where the tool stops - name, players, private,
+  CREATE LOBBY and START GAME are the host's clicks. The plane spawn is
+  pinned as in single player. No skip, fast-forward, cover or mute: the
+  players share the game's clock, so the opening is the game's own; the
+  plane axe is given at control as in every run start. *A teammate* joins
+  the lobby as usual and presses nothing: the host's tool writes one line
+  into the Steam lobby's data (`Data/CoopInvite`: category, version,
+  difficulty, spawn, a random team word) and theirs reads it once a second
+  (`RunModeModule.Coop.cs`), so their attempt opens when they get control.
+  Nothing goes over the game's own network. A teammate with the practice
+  file loaded, or without the category, gets a notice and no attempt.
+  One who joins with CONTINUE (a saved character) gets the notice too: a run
+  needs a new one. *Clock:* each player's own first input. When control comes
+  differs between players (the game waits a fixed 1.3 s for the host, a random
+  1.5 to 2.5 s for a teammate), but no clock runs before its player's input,
+  so that wait is in nobody's time. *End:* the clock's value of the
+  frame this player's screen shows every player at the end panel
+  (`Data/EndReady`, read as the game counts it), dropped when someone
+  leaves with Esc, used when the cutscene starts about a second later.
+  Log events `all-ready` (`2/2`) and `all-ready-off`; report line
+  `team = <word> <players>` (the most seen); the start's hash covers
+  `coop newgame <difficulty> <spawn> mechanism 1`; the website judges it
+  (`RunReport.NewGameHashOk`), the report file only carries it. *Restart:* the host's F7
+  goes back to HOST GAME with a new team word. In a co-op game the pause
+  menu's exit only works while that menu is open, so the tool opens it first and
+  presses again if it closes before the title (`NewGameStart.TickExit`); the
+  overlay's own window closes at HOST. A teammate cannot restart, from the lobby to
+  the end of the attempt ("The host starts the next run."), whatever category
+  they have picked. The teammate's start waits for no load (the lobby reads
+  as one); on the lobby screens any other start is refused ("leave the lobby
+  first"). Leaving the lobby ends the start
+  without a notice. With three or four players nothing differs: each
+  tool joins, times and stops by itself; if a player leaves at the end panel the
+  others are complete in that frame (3/3). A co-op death never ends an attempt (the game's own
+  respawn).
 - **A new-game category in the run file** (T-0539; author 2026-12-09:
   standard categories start as the game's own new game). A category with
   `start = newgame` (`RunCategory.Start`) needs no run spot: on the
@@ -806,15 +845,16 @@ How it works:
   `category_versions` (every save); `GET /api/categories.txt` (published,
   the plugin's), `GET /api/categories/<id>/<version>`; admin `GET
   /api/admin/categories`, `PUT .../<id>` (one block; the site sets the
-  version), `POST .../<id>/accept|dismiss`, `POST .../sync`, `DELETE
+  version; `?from=<version read>`, 0 = new, refuses a save over a newer one), `POST .../<id>/accept|dismiss`, `POST .../sync`, `DELETE
   .../<id>` (T-0250: the category and every version; 409 while any
   attempt names it by id or name; a speedrun.com one is remembered in
   `category_sync` as `deleted:<src>` so the sync does not re-add it). The
   sync runs a minute after start, then daily (`FOREST_SRC_SYNC=off` in
   tests). /admin's *Categories* tab edits them (*Delete category* in the
   open form, a second click within 4 s).
-- **Judging** (`Attempts.Overall`, `Categories.Judge`): the report's
-  `category = <id> v<n>` picks the version; the game must match
+- **Judging** (`Attempts.Overall`, `Categories.Judge`): the category is
+  the one the attempt was started as, the report only says its version
+  (docs/website.md *Which category judges a run*); the game must match
   (difficulty / Creative / multiplayer: red); features used are listed
   (allowed, or red if that version locks them); a category the site does
   not have is amber; **anti-splice off** = the receipt's amber (offline,

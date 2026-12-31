@@ -945,12 +945,36 @@ section**, apart from the runners' spots.
   attempt has no such line is **amber** (an older plugin or a start by
   hand: unproven, not wrong; amber not accepted turns it red as for any
   amber). A draft made from speedrun.com has the
-  new-game start already (T-2620, `Categories.ApplyOfficial`; not co-op, not
-  VR%, which the tool can't start yet) and the moves its rules settle
+  new-game start already (T-2620, `Categories.ApplyOfficial`; not VR%, which
+  the tool can't start yet) and the moves its rules settle
   (T-2805, `SettleMoves`); a draft somebody saved gets them too, but for the
-  settings that person changed (T-2809, `SetUpEdited`). The attempt page's *Start* row shows the difficulty and spawn
+  settings that person changed (T-2809, `SetUpEdited`); Accept takes such a
+  move's answer back when speedrun.com drops its rule, and gives it with a
+  new one (T-2831). The attempt page's *Start* row shows the difficulty and spawn
   (`Categories.SpawnName` - the marker until T-0596 names them; the one
   place to change).
+- **A co-op category's runs** (T-2807; `multiplayer = yes` with the new-game
+  start, `CoopRun.Is`): every player's tool sends its own attempt, and the
+  report's `team = <word> <players>` line joins them (`Attempts.Teams`). A
+  team's run is on the board once as many different runners as were in the
+  game have an **accepted** attempt under the word: one row, "A + B", timed by
+  the slowest player's attempt (the row's link), a team = the same players in
+  any order. The players are the first ones who started under the word, red
+  ones too, while the first one's run lasted. The site shows the word to
+  nobody: a report and a log are served without it (`WithoutTeamWord`), so a
+  stranger's attempt cannot be put under it. The Steam lobby's data has it
+  while the game is hosted. Until the team is complete each player sees theirs
+  as "to check" in their own list only; a teammate's red or deleted attempt
+  keeps the team off. So does a player who left for good: the reports count the
+  most players seen at once (`CoopBoard_FourPlayers_...`). One who left and came
+  back as a new player (not CONTINUE) completes it with the new attempt. A co-op
+  board's names wrap (`.board.teams`), so a phone shows every player; the RUNS
+  list cuts them. The RUNS list, the account page's best runs, `/api/official`
+  and an attempt's place use the same rows. Red (`Categories.Judge`): not
+  started as a co-op run, nobody else
+  in the game, more players than the rules' "Limit N players". Red
+  (`Attempts.StartEnd`): no `all-ready` event before the end, or a final time
+  before the last one's (a later time is only slower).
 - **The run's start rule and end** (T-0536): /admin's category form has
   **Clock starts** (On the first input / When the player gets control -> `clock =
   control`; the default writes nothing) and **Run ends when** (a choice in
@@ -994,6 +1018,24 @@ section**, apart from the runners' spots.
   never count, and an old 8-digit FNV-1a hash never matches (T-0414 D4).
   Red is never on a board, so the attempt does not count for the category.
 
+- **Which category judges a run** (T-2833, `Categories.Started`): the one
+  its **start** named - the start call's, or for an attempt started offline
+  the log's own first lines - by id, or by the
+  name a category was published under then (else has now, else ever had).
+  Only published versions judge: the newest at the start, or the first
+  after it. A category published neither then nor now judges only a report
+  that names its id and version. A run stands on no board but its judge's
+  (one started by name only while the category has that name: I-1681). The report is outside the
+  hash chain, so what it says is only compared: a report that leaves its
+  category out, or names another one, is judged by the start's rules and
+  marked (a `warn` finding, so amber, with the reason on the page). Its
+  version counts when it can be true: there at the start and not replaced
+  more than a day before it (`OldVersionMs`; a tool's list can be a little
+  old). Another version is marked too: online the start's version judges;
+  offline, where the start's time is not the site's, the named one still
+  does. Version 0 (a tool that had only the run spot's name) is the start's,
+  unmarked. A start the site knows no category for (a run by hand) is
+  judged by the report's, as before; a different one there is marked.
 - **What counts**: a run mode attempt (`attempts`, docs/run-mode.md) whose
   category names a *published* category - by id, or by name as a run
   spot's `run = ` can (`Categories.IsPublished` reads it the same way) -
@@ -1194,8 +1236,9 @@ board page shows all of it.
   link; the speedrun.com time is faster -> a speedrun.com row ranked by it,
   with the tool run attached (`tool`), never mixed in; the tool run is
   faster -> a plain tool row, no link. The row takes speedrun.com's name.
-  Unlinked runners stay apart; a guest is a row by name; a co-op run is a
-  row for each player. Rows from speedrun.com carry the final time only (no
+  Unlinked runners stay apart; a guest is a row by name; a run with several
+  players is a row for each, but a co-op category's board has a row per team
+  (`MergeTeams`). Rows from speedrun.com carry the final time only (no
   replay, verdict or splits). **Opt-in** `speedrun=1`, on the top view of
   a board holding the whole category only (no difficulty picked, or a
   category with one difficulty: speedrun.com's runs carry no difficulty):
@@ -1660,8 +1703,8 @@ logged (startup says only on / off); reports name file names, not paths.
 - **Low - CPU per view.** The attempt view / page replayed and judged the
   whole log on every read. The judged result is cached per attempt
   (`Attempts.JudgedLog`, up to 64 MB of log text): logs are never
-  replaced, so it is rebuilt only when the allow-list changes, the
-  report's category version reaches the site, or the attempt is deleted.
+  replaced, so it is rebuilt only when the allow-list changes, a
+  category is saved while its start's was not found, or the attempt is deleted.
 - **Low - Discord spam.** Any registered runner could post up to the
   global 30 PB lines an hour: now at most 5 a runner an hour
   (`PbWebhook.PerRunnerPerHour`) on top.

@@ -1,0 +1,23 @@
+real host ('key', 0.3, '3C', 0.08) sendinput: key, 2 events in 0.58 s
+real host ('click', 0.3, 1785, 1021) sendinput: click, 2 events in 0.16 s
+real host ('click', 0.2, 1243, 490) sendinput: click, 2 events in 0.15 s
+real host ('key', 0.3, '01', 0.08) sendinput: key, 2 events in 0.58 s
+Esc about 1.4 s after the click
+picture esc1-esc
+HOST GAME after 9 s
+picture esc1-hostgame
+--- host
+    [Info   :ForestOverlay] Run mode: closed the pause menu.
+    [Info   :ForestOverlay] Run mode: a-f3eada691a028fed ended (reset) after 9 step(s), offline; last code TMHNPP.
+    [Info   :ForestOverlay] Run mode: attempt 4 ended - reset - button on a new-game start; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run mode: new game start (button) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+    [Info   :ForestOverlay] Run start: the pause menu opened for the exit from a co-op game.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+
+Co-op run: the lobby is open and carries the run for the teammates' tools.
+
+teammate left by itself, at the title after 3 s
+BOTH IN THE LOBBY, the second tool joined the run by itself
+errors in the host's log: 6

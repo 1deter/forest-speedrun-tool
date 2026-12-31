@@ -1,0 +1,19 @@
+host: closed
+host: the plugin's settings are as they were before the start (what they replaced: com.deter.forestoverlay.cfg.coop-pair-replaced)
+join: closed
+join: the plugin's settings are as they were before the start (what they replaced: com.deter.forestoverlay.cfg.coop-pair-replaced)
+close 0
+host: starting C:\ForestCopies\2
+attempt 1 started (Solo try from a new game (Normal, plane spawn planecrashPos1, start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc), Normal) - practice locked; NOT VALID: The test bridge is on.
+--- host
+    [Info   :ForestOverlay] Run mode: new game start (bridge) - Solo try v1, Normal, Main Village South (planecrashPos1), start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc.
+    [Info   :ForestOverlay] New game start: the plane pick and the skip input patched, mouse look held under the cover.
+    [Info   :ForestOverlay] New game start: 'Solo try' (new game Normal, plane spawn planecrashPos1, d1680624a19f) - the title's New Game at Normal, fast-forward x3.
+    [Info   :ForestOverlay] New game start: the plane after 3.7 s - (index 0 of 12), crashSite 0, the skipped draw made; the skip pressed.
+    [Info   :ForestOverlay] New game start: Normal, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, control after 11.7 s (fast-forward 8.0 s real time, 1903 frames); clock 16.23 s, time of day 303.42; Health 28, Energy 10, at -578.3, 130.6, 1438.6; x1 until the plane was down (3
+    [Info   :ForestOverlay] Run 'newgame-solo-try': timed by run mode (practice mode is off).
+    [Info   :ForestOverlay] Run 'newgame-solo-try': armed after run start (start: event first-input).
+    [Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 1 is a-6983f05c8e75f1d6 (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 1 started (Solo try from a new game (Normal, plane spawn planecrashPos1, start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc), Normal) - practice locked; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run 'newgame-solo-try': clock started on event first-input (frame 2805).

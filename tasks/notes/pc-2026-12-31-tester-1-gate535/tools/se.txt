@@ -1,0 +1,3 @@
+t0=time.time(); m=r.mark(); g.run("wait 2")
+for l in [z for i in range(5) for z in lines(quick("e2e-t116-a",1.5),r"in place: done|Exception|\[Error|not found")]: show(l)
+must(m,"quick loads"); show(round(time.time()-t0))
