@@ -1,0 +1,5 @@
+m=r.mark(); show("in the replay",zz(),x.on(r))
+g.run("call %s %s.ToggleReplayCamera"%(e2e.PLUGIN,g.mod(x.RUN)),"wait 0.3"); show("after ESC",zz(),x.on(r),d.here(r))
+mm=re.search(r"#-?\d+","\n".join(g.run("type SaveSlotSelectionScreen 5000 all")[0].lines)); show("slot",e2e.SLOT,"screen",bool(mm))
+f=lambda: max((p.stat().st_mtime for dd in e2e.slot_dirs() for p in dd.rglob("*") if p.is_file()),default=0); old=f(); show([str(p) for p in e2e.slot_dirs()])
+g.run("call %s Stats.JustSave"%d.ME,"wait 1.5","call %s SaveSlotSelectionScreen.OnSlotSelection Slot%d"%(mm.group(0),e2e.SLOT),"call %s SaveSlotSelectionScreen.OnSlotConfirmed"%mm.group(0),"wait 3"); show("written",f()>old); show(errs(m)); r.shot("21-saved")

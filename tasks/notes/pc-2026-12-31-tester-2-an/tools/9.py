@@ -1,0 +1,10 @@
+k=keep(); show(d.here(r),zz())
+for n in ("flare","case"): 
+    g.run("wait 0.1"); show(n,inst(k[n]))
+s.show(r,"e2e-tan-case"); s.view(r,"FirstPerson"); A=s.known(r,"e2e-tan-case")["at"]; g.run(*s.stand(r,A["flare"]["t"])); g.run("wait 2")
+c,o=inst(k["flare"]); show("in the replay",c)
+for a in o: show("  ",a)
+show(A["flare"]["camera"]); x.leave(r)
+g.run("tp 763.5 79.5 622.8 270","wait 1.2",*s.tilt(20)); g.run("wait 2.5"); r.shot("9-flare-live"); c,o=inst(k["flare"]); show("live there",c)
+for a in o: show("  ",a)
+x.calm(r)
