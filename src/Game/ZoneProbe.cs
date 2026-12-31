@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using ForestOverlay.Core;
 using HarmonyLib;
 using UnityEngine;
 
@@ -38,7 +39,11 @@ namespace ForestOverlay.Game
 
         private sealed class Eye : MonoBehaviour
         {
-            private void LateUpdate() { Look("end of frame"); }
+            private void LateUpdate()
+            {
+                try { Look("end of frame"); }
+                catch (Exception ex) { Lifecycle.Fail("Eye.LateUpdate", ex); }
+            }
         }
 
         private static readonly StringBuilder Text = new StringBuilder();
@@ -78,7 +83,7 @@ namespace ForestOverlay.Game
                 Say("zone " + Id(z) + " " + z.name + " at " + V(z.transform.position) + ", " + Masks(z));
                 Note(z);
             }
-            _harmony = new Harmony("forestoverlay.zoneprobe");
+            _harmony = new Harmony(OverlayPlugin.PluginGuid + ".zoneprobe");
             Patch(_zone.GetMethod("OnEnable", Any, null, Type.EmptyTypes, null), "ZoneOn", null);
             Patch(_zone.GetMethod("OnDisable", Any, null, Type.EmptyTypes, null), "ZoneOff", null);
             Patch(_spawn, "Filling", null);
