@@ -185,7 +185,7 @@ def mouse(r):
     s.beside(r, out, ["nothing"] + [n for n in out["at"] if n.startswith("card-")], "over nothing an arrow, no card; then each item lit, its card and the arrow at the same place with the same words", crop=None)
     s.beside(r, out, [n for n in out["at"] if n.startswith("mat-")], "what lies on the mat, with its hints beside the arrow; at last the cog", crop=None)
     s.over(r, mark)
-    r.by_hand("in a run with a stash or tray opened in the bag, an item made and an upgraded weapon hovered: the replay shows the same cards", "T-1194", "T-1281")
+    r.by_hand("in a run with a stash or tray opened in the bag, an item made and an upgraded weapon hovered: the replay shows the same cards", "T-1194", "T-1281", "T-1291")
 
 
 # --- step 2: the book and the map -------------------------------------------------------------------------------
@@ -385,7 +385,8 @@ def lens(r):
     r.by_hand("a bow aimed and the camcorder looked through in a run: the replay's view narrows as much")
 
 
-LEFT = {"T-1194": "a storage in the bag", "T-1281": "an upgraded weapon's card, a stash", "T-1670": "a value changed with the mouse", "T-1185": "the camera's shake", "T-1344": "the bow and the camcorder"}
+LEFT = {"T-1194": "a storage in the bag", "T-1281": "an upgraded weapon's card, a stash", "T-1670": "a value changed with the mouse", "T-1185": "the camera's shake", "T-1344": "the bow and the camcorder",
+        "T-1291": "a stash or tray opened in the bag", "T-1282": "one run of over 20 s with bombs, a prompt held over 6 s and the bag", "T-2253": "a hut's door-lock picture right after the bag"}
 
 STEPS = [
     ("1", "the bag, and your own meat after it", ["T-1194", "T-1282", "T-1291", "T-2290"], bag, False),

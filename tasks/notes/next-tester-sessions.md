@@ -5,11 +5,11 @@ Counted from the round scripts and the task file on 2026-12-31, after tester-2's
 | Sessions | What | Closes |
 |---|---|---|
 | D to F | what is left of sessions 1 and 2, all by script | 7 |
-| G to I | round 28: the runner's body, bag, menus (session 3) | 10 |
+| G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
 | M to P | four short scripts, all alone (session 5) | 6 (T-2648 and T-2670 stand outside the plan's 531) |
 
-They are 31 of the 235. The rest is under *The other 204*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
+They are 28 of the 235. The rest is under *The other 207*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -23,8 +23,8 @@ In this order; each a fresh tester, each command run by itself, then its picture
 | E | `44 --alone --only 4k`, `16 --alone --only 2k` | the same five |
 | F | `21 --alone --only 4k`, `9 --alone --only 2h` | T-2196 T-1046 |
 | G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
-| H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 T-2253 |
-| I | `28 --only 4w`, then `28 --alone` | T-1219 (with H), T-1282 T-1291 (with G) |
+| H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 |
+| I | `28 --only 4w`, then `28 --alone` | T-1219 (with H) |
 | J | `27 --only 1 2` | T-1080 T-1184 |
 | K | `27 --only 2n 3g 5` | T-0982, T-0979 T-1221 (with J) |
 | L | `29 --only 1 1f` (starts the game anew in between; in one command) | T-1192 T-1366 |
@@ -43,8 +43,8 @@ D and E, each task's part (`58 --only 1` and `4 --only 4 4p` were right on 31 De
 
 F: T-1046 is about small hitches after a RESTART: `2h` measures them. That a load puts things back as before was seen for sapling, bush, boards and a cannibal's limb; a plant of a zone was not, there is none where it was looked for. Close it when `2h` is right, the evidence saying that the zone's plant was not seen (the coordinator, 30 December); the plant is its own open check, I-1654. T-2196: 4k is its last line, P for the replay's pause.
 
-G to L, never played in this form. Their hand lines now name the task that waits for them (T-1194 T-1281 T-1670 T-1185 T-1344 T-0977: sessions 9 and later), so the tasks above close by the script. What to look for beside its own words:
-- G, H: T-2290 wants the meat in the watcher's own bag as before the replay. T-2253 the red, frost and grey under the open bag; T-1224 the crouch eye beside the dial.
+G to L, never played in this form. Their hand lines now name the task that waits for them (T-1194 T-1281 T-1291 T-1670 T-1185 T-1344 T-0977: session 9), so the tasks above close by the script. What to look for beside its own words:
+- G, H: T-2290 wants the meat in the watcher's own bag as before the replay. T-2253 the red under the open bag (frost and grey are only made without the bag; it stays open for the door-lock picture, session 9); T-1224 the crouch eye beside the dial.
 - I: `28 --alone` moves the real mouse over the bag. One look more, no task waits for it (T-2250.md 6): your own menu opened while the runner has the bag, then the book open; say if their cards or cursor lie over it.
 - J: T-1080 is the swing as far on in the replay as in the run; T-1184 clothes, armour, blood, mud and the wash.
 - K: `3g` is also a part of T-1626, which stays open. L: T-1366 is the ring of a hold read from the file after a new start.
@@ -69,16 +69,16 @@ T-2251 and T-2252 (round 35 step 6) failed or were not read four times by script
 
 T-0971 (round 26's `2n`) needs little more: a run with its inputs taken out was seen in session 1 with INPUTS grey, its reason and no tile (T-0820's evidence); the tester who plays `2n` closes it.
 
-## The other 204
+## The other 207
 
 Sorted on 30 December. Every open task of the plan is in one session, once. A script goes first, so that the PC never waits for a list.
 
 | What | Tasks |
 |---|---|
-| Sessions D to Q above | 31 |
+| Sessions D to Q above | 28 |
 | Session S: scripts that exist (its T-2196 is session F's) | 34 |
 | New scripts: rounds 56, 26 and 33 (round 58's five are D's and E's) | 18 |
-| Sessions 6 to 12: a tester's hand | 115 |
+| Sessions 6 to 12: a tester's hand | 118 |
 | Only denis, a gamepad, a second player, a real account, a long run, the moderators | 15 |
 | Joins of releases, close with the rest | 16 |
 | Nothing for a tester to do | 6 |
@@ -178,7 +178,7 @@ The round and step in the first column print the full words as BY HAND lines; a 
 | above 1080p | a replay marker's and a compared run's name | T-1651 |
 | a save nearly 100% | the tab, the held list, a tracked item in the timer | T-0752 |
 
-### Session 9: Replays: what he holds, sees and hears (21)
+### Session 9: Replays: what he holds, sees and hears (24)
 
 | Where | By hand | Closes |
 |---|---|---|
@@ -191,7 +191,9 @@ The round and step in the first column print the full words as BY HAND lines; a 
 | 27, 2 | the watcher's axe upgraded, the runner's bare | T-1189 |
 | 27, 3 | a rope, a raft, a run of an old version | T-1626 |
 | 28, 4 | the camera's shake after an explosion | T-1185 |
-| 28, 1 | a storage in the bag, an upgraded weapon's card | T-1194 T-1281 |
+| 28, 1 | a stash or tray opened in the bag, an item made, an upgraded weapon's card (bag, mat and cards are G's and I's: name their notes) | T-1194 T-1281 T-1291 |
+| any spot | one run of over 20 s with bombs, a prompt held over 6 s and the bag: `.run.fpk` there, WATCH shows them all (T-1281.md 8; bombs and bag were seen on 28 December, T-1292's evidence, the long prompt never) | T-1282 |
+| by a hut | 3 m from it with its door-lock picture in view, the bag opened and closed: in the replay the picture is there at once after it (T-2253.md 5) | T-2253 |
 | 28, 5 | the bow drawn, the camcorder up | T-1344 |
 | 28, 3 | a value changed with the mouse in the pause menu | T-1670 |
 | 29, 2 | a multi-thrower with bombs, a flare gun, a slingshot | T-1190 T-1195 |

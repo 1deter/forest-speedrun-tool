@@ -1319,8 +1319,8 @@ class Played(unittest.TestCase):
         line["only"] = []
         self.assertEqual(P.verdicts(steps, {"1": [line]}), ["closes   T-1 if 1a is done by hand", "closes   T-2 if 1a is done by hand"])
 
-    def test_a_hand_line_names_tasks_of_its_own_step(self):
-        """A task named wrongly would let the step's real one close without its hand line."""
+    def test_a_hand_line_names_tasks_of_its_own_round(self):
+        """A task named wrongly would let the real one close without its hand line (only calls written in one line are read)."""
         import re
         for path in sorted(P.ROUNDS.glob("[0-9][0-9]_*.py")):
             known = {t for step in P.find_round(int(path.name[:2])).STEPS for t in step[2]}
