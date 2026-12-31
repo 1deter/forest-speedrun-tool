@@ -71,7 +71,7 @@ def keep(saves, to):
         raise Refused("%s is already there; name a new folder, so that nothing is kept inside an older backup" % to)
     if saves == to or saves in to.parents:
         raise Refused("%s is inside the save folder" % to)
-    was = files(saves, saves.name)
+    was, inner = files(saves, saves.name), nests(saves, saves.name)
     if not was:
         raise Refused("%s holds no files" % saves)
     # The list is written last: a keep that broke off has none, and `back` refuses it.
@@ -85,7 +85,7 @@ def keep(saves, to):
         raise Refused("changed while they were copied (is a game open?): %s" % ", ".join(wrong[:5]))
     (to / LIST).write_text(json.dumps({"saves": str(saves), "files": sums}, indent=1, sort_keys=True), encoding="utf-8")
     out = ["kept: %d files in %s" % (len(was), to)]
-    return out + ["left out, not touched: %s" % n for n in nests(saves, saves.name)]
+    return out + ["left out, not touched: %s" % n for n in inner]
 
 
 def read_kept(kept):
@@ -106,7 +106,8 @@ def back(saves, kept):
     kept, data = read_kept(kept)
     if Path(data["saves"]) != saves:
         raise Refused("kept from %s, not from %s" % (data["saves"], saves))
-    want, now = data["files"], files(saves, saves.name)
+    saves.mkdir(parents=True, exist_ok=True)      # gone altogether: all of it comes back
+    want, now, inner = data["files"], files(saves, saves.name), nests(saves, saves.name)
     new = sorted(set(now) - set(want))
     changed = [rel for rel in sorted(want) if rel not in now or digest(now[rel]) != want[rel]]
     stamp, n = time.strftime("before-back-%Y%m%d-%H%M%S"), 1
@@ -137,9 +138,8 @@ def back(saves, kept):
     if {rel: digest(p) for rel, p in now.items()} != want:
         raise Refused("put back, but the save folder is still not as it was kept: %s stays" % kept)
     out = ["put back: %d of %d files had changed; the save folder is as it was kept" % (len(changed), len(want))]
-    if later:
-        out.append("as they were before this, %d changed and %d new files: %s" % (len(later) - len(new), len(new), aside))
-    return out + ["not touched: %s" % n for n in nests(saves, saves.name)]
+    out += ["files as they were before a `back`: %s" % p for p in sorted(kept.glob("before-back-*"))]
+    return out + ["not touched: %s" % n for n in inner]
 
 
 def nested(saves, kept=()):

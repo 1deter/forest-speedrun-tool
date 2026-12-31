@@ -109,6 +109,14 @@ class KeepSaves(unittest.TestCase):
         for words in ("NEWER INSIDE 0/SinglePlayer/Slot1/info", "older inside 0/SinglePlayer/Slot5/info", "ONLY INSIDE  0/SinglePlayer/Slot2/info", "NOT PROVED"):
             self.assertIn(words, said)
 
+    def test_a_save_folder_that_is_gone_comes_back(self):
+        was = self.tree(self.saves)
+        self.run_it("keep", self.to)
+        shutil.rmtree(str(self.saves))
+        code, said = self.run_it("back", self.to)
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.tree(self.saves), was)
+
     @unittest.skipUnless(hasattr(os, "symlink") and os.name != "nt", "links need rights on Windows")
     def test_a_link_is_refused(self):
         other = self.root / "elsewhere"
@@ -146,7 +154,8 @@ class KeepSaves(unittest.TestCase):
         with unittest.mock.patch.object(K.shutil, "copy2", copy2):
             code, said = self.run_it("back", self.to)
         self.assertEqual((code, "run `back` again" in said), (1, True), said)
-        self.assertEqual(self.run_it("back", self.to)[0], 0)
+        code, said = self.run_it("back", self.to)
+        self.assertEqual((code, said.count("before-back-")), (0, 2), "both folders of later saves are named")
         self.assertEqual(self.tree(self.saves), was)
 
     def test_a_kept_folder_counts_as_outside(self):
