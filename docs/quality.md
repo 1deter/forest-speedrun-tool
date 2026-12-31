@@ -35,7 +35,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-12-28 |
 | Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-20 |
 | Information tabs | B | B | B | A | B | | 2026-12-20 |
-| Plugin core and UI | B | B | B | A | B | T-0593, T-0606 | 2026-12-20 |
+| Plugin core and UI | B | B | B | A | B | T-0593 | 2026-12-31 |
 | Performance and loads | B | B | B | A | B | T-0534 | 2026-12-20 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-20 |
 | Dev tools | B | B | B | B | B | | 2026-12-20 |
@@ -218,6 +218,8 @@ builder, notice, settings, the reflection helpers.
 - Re-graded 2026-12-16 (T-0772): the hidden Panels mode keeps its places in `panels.txt` (`Data/PanelLayout`, tested); the default window unchanged. Grades unchanged.
 - Re-graded 2026-12-20 (weekly cleanup): The settings registry (T-0954..T-0958, T-0964; SettingCatalog / SettingText tests) now draws every Settings page, Views, Edit HUD and Practice EDIT; box corners (T-0962 / T-0963) and the ESC cap (T-0969). `SettingsRegistry.cs` 1,088 lines. Each rebuilt page still owes the in-game re-match vs its mock (decisions.md *Settings registry*). Grades unchanged.
 - Re-graded 2026-12-24 (T-2190): the panels and search modes are gone (1,100 lines); the Runs tab's old layout went after them (T-2193, about 900 lines). Grades unchanged.
+- 2026-12-31, for T-0606 only: the tool switch brings back one game with Steam open and with Steam
+  closed (released v0.24.542, in game). The grades are left as they are; the rest of the row was not looked at.
 
 ### Performance and loads
 
