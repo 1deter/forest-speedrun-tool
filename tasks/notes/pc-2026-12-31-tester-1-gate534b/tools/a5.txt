@@ -1,0 +1,9 @@
+t0=time.time(); m=r.mark(); E3,N3="e2e-t120-before3","e2e-t120-nocap3"
+full(E3); cc("after a Full load of the earlier (want 1)")
+def look5(n,w,late=False):
+    q=quick(n,0.1); a=cc("%s (want %d) at once"%(n[9:],w)); g.run("axis Vertical 1 0.2","wait 1.6"); cc("%s (want %d) 2 s"%(n[9:],w))
+    if late: g.run("wait 9"); cc("%s (want %d) 11 s"%(n[9:],w))
+    show("   LOG",[l[:400] for l in r.said(q).splitlines() if re.search(r"PickupKeeper: \d|TwinPickups:|pickups - removed|in place: done",l) and "Bridge #" not in l])
+globals()["look5"]=look5
+for n,w,l in ((E3,1,0),(N3,0,1),(N3,0,0),(E3,1,0),(N3,0,0)): look5(n,w,l)
+pl("a5-later"); look5(E3,1); h=caps(40); show("can be taken:",len(h)); takecap(); cc("taken (want 0)"); look5(N3,0); must(m,"T-2266.3 after a Full load"); show(round(time.time()-t0))

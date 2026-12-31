@@ -1,0 +1,1 @@
+t0=time.time(); m=r.mark(); leave("RESTART","pause","A5 RESTART, axe alight from the run's start",3.0,"e2e-t116-lit"); leave("ESC","pause","E1 ESC, nothing burning",3.0); must(m,"r3"); show(round(time.time()-t0))

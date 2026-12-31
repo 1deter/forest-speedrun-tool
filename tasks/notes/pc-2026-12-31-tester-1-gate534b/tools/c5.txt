@@ -1,0 +1,4 @@
+t0=time.time(); sid="e2e-t121-incave"; m=r.mark(); D14.walk_in(r); D14.through(r); g.run("wait 3"); p=D14.here(r); src=mod.e2e.CONFIG/"savestates"/(sid+"-src.fosave"); mod.e2e.remove([src])
+g.run("capture %s-src"%sid,"wait 1.5",timeout=240); shutil.copyfile(src,mod.e2e.CONFIG/"savestates"/"segments"/(sid+".fosave"))
+mod.e2e.segments(r.context(),"[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = %.2f %.2f %.2f 104 0\nstart    = event first-input\nend      = box 638 95 -693 3 60 6\n"%(sid,sid,p[0],p[1]+.1,p[2])); show("state in the cave",p,val(IC))
+g.run("select "+sid,"restart "+sid,"wait 3","axis Vertical 1 0.4","wait 7",timeout=200); rd("c5 live 7 s"); show("clock",el()); g.run("wait 1"); finish(); clog(m,"incave run"); must(m,"incave run"); show(round(time.time()-t0))
