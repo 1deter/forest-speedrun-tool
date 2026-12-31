@@ -165,6 +165,7 @@ namespace ForestOverlay.Tests
             return new CommandReader(new List<CommandDef>
             {
                 Def("open", new List<CommandArg> { CommandArg.Words("tab", tabs, null) }, null),
+                Def("compare", new List<CommandArg> { CommandArg.Words("run", new[] { "Best", "#1  Other A", "#2  Other B" }, null) }, null),   // as PracticeRunModule names the runners
                 Def("give", new List<CommandArg> { CommandArg.Words("item", items, null), count }, null),
                 new CommandDef { Name = "set", Args = w => new List<CommandArg> { CommandArg.Words("setting", sets, null), w.Count > 1 && w[1] == "god mode" ? CommandArg.Switch(false, false) : CommandArg.Num("value", 0f, 100f, false) } },
                 Def("alias", new List<CommandArg> { new CommandArg("name", ArgKind.Word), new CommandArg("command", ArgKind.Line) }, null),
@@ -175,6 +176,10 @@ namespace ForestOverlay.Tests
         [InlineData("open edit hud", "Edit HUD")]
         [InlineData("open edit  HUD ", "Edit HUD")]
         [InlineData("open \"edit hud\"", "Edit HUD")]
+        [InlineData("compare #2 Other B", "#2  Other B")]
+        [InlineData("compare  #2   other b ", "#2  Other B")]
+        [InlineData("compare \"#2 Other B\"", "#2  Other B")]
+        [InlineData("compare \"#2  Other B\"", "#2  Other B")]
         [InlineData("give plane axe", "Axe Plane")]
         [InlineData("give \"plane axe\"", "Axe Plane")]
         [InlineData("give plane axe 2", "Axe Plane,2")]
@@ -190,6 +195,24 @@ namespace ForestOverlay.Tests
             CommandRead r = Names().Read(line, 0, false);
             Assert.True(r.Complete, r.Faults.Count > 0 ? r.Faults[0].Text : "something is missing");
             Assert.Equal(args, string.Join(",", r.Args));
+        }
+
+        [Theory]
+        [InlineData("compare #2 Other B")]
+        [InlineData("compare #2  other b")]
+        [InlineData("compare \"#2 Other B\"")]
+        public void ANameTypedInFullRunsWhateverItsSpaces(string line)
+        {
+            foreach (bool atOnce in new[] { true, false })
+            {
+                CommandSession s = new CommandSession(Names);
+                s.Open();
+                if (atOnce) s.Type(line); else Typed(s, line);
+                Assert.True(s.CanRun, s.Faults.Count > 0 ? s.Faults[0].Text : "something is missing");
+                CommandRead r = Names().Read(line, 0, true);
+                Assert.True(r.Complete);
+                Assert.Equal("#2  Other B", r.Args[0]);
+            }
         }
 
         [Theory]

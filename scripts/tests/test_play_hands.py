@@ -61,6 +61,21 @@ class Hands(unittest.TestCase):
         look = L.Looker(e2e, box, pids, shot)
         return lambda: (look(self.game), loads.append(1)), loads, shots
 
+    def test_whose_files_and_site(self):
+        """Both files on an empty site, or with --run-file round 1's: the run file alone, at the title, its categories kept."""
+        for given, number, files, site in ((["--alone"], "35", "both", False), (["--run-file", "--slot", "5"], "1", "run", True)):
+            p, went = load("play-round"), []
+            p.main = lambda a, p=p, went=went: went.append((a, p.find_round(int(a[0])))) or 0
+            was, H.play_round = H.play_round, lambda p=p: p
+            try:
+                self.assertEqual(H.main(list(given)), 0)
+            finally:
+                H.play_round = was
+            args, mod = went[0]
+            self.assertEqual(args, [number] + [a for a in given if a != "--run-file"])
+            self.assertEqual((mod.FILES, bool(mod.SITE), getattr(mod, "START", "") == "title"), (files, site, site))
+            self.assertEqual((len(mod.STEPS), mod.STEPS[0][4]), (1, "--alone" in given))
+
     def test_nothing_loads_unseen(self):
         for answer in ("no", None):
             fn, loads, _ = self.guarded(answer, lambda: [1])
@@ -124,6 +139,21 @@ class Hands(unittest.TestCase):
         self.assertIn("put it back", self.game.lines)
         self.assertIn("refused: no", second)
         self.assertEqual([l["step"] for l in r.lines], ["10-4e", "10-4e", "h2"])
+
+    def test_at_the_title_the_list_is_looked_at_first(self):
+        for title, asks in ((True, 1), (False, 0)):
+            r = P.Round(self.game, None, Path(self.tmp.name), lambda *a: None, 1)
+            played = []
+            self.box.empty()
+            self.box.write("end", "")
+            r._line = lambda *a, **k: played.append(a)
+            with mock.patch.object(e2e, "look_first") as look, contextlib.redirect_stdout(io.StringIO()):
+                H.hands(P, self.box, title)(r)
+            self.assertEqual((look.call_count, len(played)), (asks, 1))
+            with mock.patch.object(e2e, "look_first", side_effect=e2e.Abort("no")), contextlib.redirect_stdout(io.StringIO()):
+                if title:       # an account's saves: no piece is played
+                    with self.assertRaises(e2e.Abort):
+                        H.hands(P, self.box, title)(r)
 
     def test_a_piece_that_restarts_the_game(self):
         fn, loads, _ = self.guarded(None, lambda: [1])

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
+using System.Reflection.Emit;
 using ForestOverlay.Game;
 using HarmonyLib;
 using Xunit;
@@ -21,13 +22,14 @@ namespace ForestOverlay.Tests
         }
 
         public static bool Own(bool own) { return own; }
+        public static bool Mine(bool own, object self) { return own && self != null; }
 
         private static int _found;
 
         private static IEnumerable<CodeInstruction> Rewrite(IEnumerable<CodeInstruction> code)
         {
             List<CodeInstruction> list = new List<CodeInstruction>(code);
-            _found = SwitchReads.Through(list, "_all", typeof(SwitchReadsTests).GetMethod("Own"));
+            _found = SwitchReads.Through(list, "_all", typeof(SwitchReadsTests).GetMethod("Own"), false);
             return list;
         }
 
@@ -43,6 +45,19 @@ namespace ForestOverlay.Tests
             Assert.Equal(2, _found);
             for (int i = 0; i < list.Count; i++)
                 if (list[i].operand is FieldInfo f && f.Name == "_all") Assert.Equal("Own", ((MethodInfo)list[++i].operand).Name);
+        }
+
+        [Fact]
+        public void TheObjectGoesAlongWhereItIsAskedFor()
+        {
+            List<CodeInstruction> list = new List<CodeInstruction>(PatchProcessor.GetOriginalInstructions(typeof(Toggle).GetMethod("Both")));
+            Assert.Equal(2, SwitchReads.Through(list, "_all", typeof(SwitchReadsTests).GetMethod("Mine"), true));
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!(list[i].operand is FieldInfo f) || f.Name != "_all") continue;
+                Assert.Equal(OpCodes.Ldarg_0, list[++i].opcode);
+                Assert.Equal("Mine", ((MethodInfo)list[++i].operand).Name);
+            }
         }
 
         [Fact]

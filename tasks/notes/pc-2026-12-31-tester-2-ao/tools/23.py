@@ -1,0 +1,2 @@
+m=r.mark(); e2e.to_title(r.context()); e2e.load_slot(r.context(), e2e.SLOT); r.cheats(GodMode=True, NoEnemies=True); g.run("wait 2"); refind(); show("loaded at",d.here(r),zz())
+g.run("tp 981.5 64.5 -593.7 270","wait 3",*s.tilt(30)); g.run("wait 0.5"); h,p,root=case4(); keep(p4r=root); show("there",d.here(r),zz(),h,p,parts(root)[0],near_items(),inside(root)[:1]); r.shot("23-there"); show([a[:2] for a in inst(keep()["c"])[1]]); show(errs(m))

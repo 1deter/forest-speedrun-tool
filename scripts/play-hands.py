@@ -2,6 +2,7 @@
 save and the clean-up are scripts/play-round.py's, and what is played comes as python, one piece after the other.
 
     python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 [--alone]   # in the background: one start, both files
+    python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 --run-file [--alone]   # the run file alone, at the title, on round 1's local site
     python scripts/play-hands.py ok              # after a look at the picture of the slot list it names (any script that loads a save: slot_look.py)
     python scripts/play-hands.py no              # an account's saves: nothing is loaded, the game closes
     python scripts/play-hands.py do < piece.py   # once the hands are ready: plays the piece and prints what it said
@@ -30,6 +31,7 @@ import e2e                                  # noqa: E402
 from slot_look import Box                   # noqa: E402
 
 ROUND = 35          # whose files (both) and number the hands borrow
+RUN_FILE = 1        # the same for --run-file: the run file alone, a start at the title, a local site with categories and boards
 IDLE = 1200         # seconds without a piece until the game is closed
 WAIT = 570          # seconds `do` and `more` wait, under a tool call's ten minutes
 
@@ -41,7 +43,8 @@ def play_round():
     return mod
 
 
-def hands(P, box):
+def hands(P, box, title=False):
+    """`title`: the hands begin at the title screen, where no load has asked for the look at the slot list yet."""
     def play(r):
         """The step: each piece until `end`, or until nobody has given one for a while."""
         def step(name, sid):
@@ -70,6 +73,8 @@ def hands(P, box):
             said.append(" ".join(map(str, a)))
         have = {"r": r, "g": r.g, "e2e": e2e, "time": time, "P": P, "step": step, "b": b, "pic": pic, "show": show}
         n = 1
+        if title:
+            e2e.look_first(r.g)     # a save may be clicked there by hand
         r.say("    the hands are ready")
         while True:
             piece = box.wait("%d.py" % n, "end", seconds=IDLE)
@@ -122,9 +127,13 @@ def main(argv):
     if "--only" in argv or "--list" in argv or "--keep-open" in argv:
         print("play-hands: no step to pick here and the game is closed at the end, see the head of this file")
         return 2
-    mod = P.find_round(ROUND)
-    mod.NAME, mod.SITE, mod.LEFT = "by hand", {}, {}      # SITE: config and the overlay's folder come back whole
-    mod.STEPS = [("h", "by hand", [], hands(P, box), "--alone" in argv)]
+    alone = "--run-file" in argv
+    argv, number = [a for a in argv if a != "--run-file"], RUN_FILE if alone else ROUND
+    mod = P.find_round(number)
+    mod.NAME, mod.LEFT = "by hand", {}
+    if not alone:
+        mod.SITE = {}       # config and the overlay's folder come back whole, as with round 1's own site
+    mod.STEPS = [("h", "by hand", [], hands(P, box, alone), "--alone" in argv)]
     P.find_round = lambda n: mod
     play_all = P.play_all
 
@@ -132,7 +141,7 @@ def main(argv):
         box.empty()         # only once the locks are held: another one's hands may be at work
         return play_all(*a, **k)
     P.play_all = begun
-    return P.main([str(ROUND)] + argv)
+    return P.main([str(number)] + argv)
 
 
 if __name__ == "__main__":

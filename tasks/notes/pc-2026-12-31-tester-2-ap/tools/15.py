@@ -1,0 +1,7 @@
+g.run("release all","tp 650 95.05 -693 270","wait 2"); A=s.known(r,"e2e-tap-e")["at"]; F=s.known(r,"e2e-tap-f")["at"]; show("watcher",d.here(r))
+m=s.show(r,"e2e-tap-e"); s.view(r,"FirstPerson"); g.run(*s.stand(r,A["shut"]["t"])); g.run("wait 2.5"); g.run(*s.stand(r,A["flare"]["t"])); g.run("wait 2.5"); show("far place",zz()); x.leave(r); show("ESC at the far place",x.on(r),d.here(r),shoved(m),errs(m))
+m=s.show(r,"e2e-tap-e"); s.view(r,"FirstPerson"); g.run(*s.stand(r,A["shut"]["t"])); g.run("wait 2.5"); g.run(*s.stand(r,A["flare"]["t"])); g.run("wait 2.5"); x.ask(r,"e2e-tap-f"); time.sleep(3); s.hold(r); s.view(r,"FirstPerson")
+g.run(*s.stand(r,F["open"]["t"])); g.run("wait 3"); r.shot("15-f-open"); show("the other run",[c[:3]+(solid(c[0])[2:],) for c in cases() if "Spotty(Clone)001" in c[1]],shoved(m))
+x.leave(r); g.run("wait 1","tp %.2f %.2f %.2f 270"%(SP[0]+8,53,SP[2]),"wait 3",*s.tilt(15)); g.run("wait 1.5"); refind(); r.shot("15-after")
+for c in cases(): show("  ",c[1][-20:],solid(c[0]),c[3])
+show(errs(m))

@@ -58,6 +58,8 @@ AG was played on 31 December (`pc-2026-12-31-tester-2-ag`): T-1175 T-1624 T-2230
 
 X: rounds 46 to 48 were right on 28 December (`rounds-tester-2-2026-12-28.md`); these steps bring together what one task needs from several rounds. T-1253: `47` step 1 of that day is its other half. It was played on 31 December (`pc-2026-12-31-tester-1-run538`): T-1253 closed. T-0757 was closed by `48 --only 3r` in Y: a first, a faster and a slower run with Live delta, Next split and Last time placed on their own (their numbers, the delta's green and red, Next split gone with no time to compare with); how they look with no run is in X's notes. Its six FAIL lines were the script's: END is a split, and the input display's letters lay under the page; mended in `47` and `48`.
 
+A tester alone, session 1 was played on 31 December in two sittings (`pc-2026-12-31-tester-2-menu1`, `-menu2`), no fault of the tool: T-2190 T-2192 T-0782 closed. T-0848 T-1002 T-0784 T-1026 T-0774 were seen right and stay open only because `tasks.py` takes no evidence by tester-2. T-1068's rest is in sitting 3a.
+
 ### On the main install
 
 Every command of AG to AJ runs with `--main`. Before it: `game-copy.py off` in the tester's own worktree, uploads off, the bridge on, a Dev build; a new worktree's first start builds the bridge's program and seems to do nothing for two minutes. Each of these rounds brings its own config, spots and local website and puts denis's back at its end; the steps that lean on a setting or a key set it themselves. The slot is 1 of the test saves: the list must say ANONYMOUS. `49`'s 3 and `56`'s 1f hold UPDATES against NOT CHECKED here too. Pictures of Settings > GENERAL may show denis's runner name: leave those out of the repo.
@@ -127,6 +129,10 @@ Of the 117 tasks for a hand, 78 need no one else at the PC, no luck and no ear; 
 | 10 | ONLINE on the local site | DELETE ONLINE, download, send, remove, the network off, the times | T-1101 T-2195 T-2197 T-0922 |
 | 11 | the window and the game's Options (the PC alone) | Alt+Tab, minimise, Alt+Enter, a drag on a slider, other screen shapes, names above 1080p | T-0587 T-0789 T-1294 T-1619 T-1651 |
 | 12 | WORLD | noclip by the keys, Go to, Fullbright, aim and hide, Game off | T-0451 T-1066 T-1072 T-1252 |
+
+Sessions 2 to 12 are split into 17 sittings of 2 to 5 tasks, with their steps and what each picture must show: [`hand-sittings.md`](hand-sittings.md). A tester plays from there.
+
+Session 0 was played on 31 December with v0.24.542's smoke (`pc-2026-12-31-tester-1-run542`): T-0606 T-1750 closed. T-0990 was right too and its evidence is recorded, but `tasks.py` takes no in-game evidence `--by tester-1`, so it is still open.
 
 Left for later (39): what needs luck or skill (a log boost, a real cannibal's hit, a shark, a burning deer), a real cutscene or the endgame, ModAPI on the PC, an ear, or sessions G to L first: T-0244 T-0246 T-0268 T-0295 T-0308 T-0512 T-0752 T-0977 T-1053 T-1194 T-1210 T-1211 T-1212 T-1215 T-1218 T-1220 T-1226 T-1228 T-1233 T-1255 T-1258 T-1280 T-1281 T-1291 T-1358 T-1384 T-1387 T-1422 T-1424 T-1551 T-1598 T-1626 T-2198 T-2251 T-2252 T-2270 T-2297 T-2311 T-2331.
 

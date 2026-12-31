@@ -214,16 +214,22 @@ def changed(r, one, two):
     return len([d for d in ALL.differences(a, b) if d[0] in WRONG and MADE.search(d[1].root)]) if a and b else 0
 
 
+def part(t):
+    """A mesh of a building itself: the game's pictures at it (a key, the skull at a set trap) come and go with where he
+    stands, and a replay draws them apart from the building (Game/SceneWatch `_board`)."""
+    return t.sort == "mesh" and still(t) and bool(MADE.search(t.root)) and "BillBoard" not in t.mesh + t.mats
+
+
 def parts(path):
     """How many of the buildings' meshes a list names; None when it was not written."""
     if not path.exists():
         return None
-    return len([t for t in ALL.things(path.read_text(encoding="utf-8")) if t.sort == "mesh" and still(t) and MADE.search(t.root)])
+    return len([t for t in ALL.things(path.read_text(encoding="utf-8")) if part(t)])
 
 
 def height(things):
     """How high the buildings' meshes of a list stand, on the mean; None without any."""
-    ys = [t.p[1] for t in things or [] if t.sort == "mesh" and still(t) and MADE.search(t.root)]
+    ys = [t.p[1] for t in things or [] if part(t)]
     return sum(ys) / len(ys) if ys else None
 
 

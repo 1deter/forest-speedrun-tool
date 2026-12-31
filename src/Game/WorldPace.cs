@@ -69,7 +69,10 @@ namespace ForestOverlay.Game
 
         /// The replay has just begun, or the caves or the lab are being switched: the game gets a moment of
         /// its own time for it, also in a replay that stands.
-        public static void Settle() { _settleUntil = Time.realtimeSinceStartup + SettleFor; }
+        public static void Settle() { Settle(SettleFor); }
+
+        /// The same for `seconds`, never less than it was given before.
+        public static void Settle(float seconds) { _settleUntil = Mathf.Max(_settleUntil, Time.realtimeSinceStartup + seconds); }
 
         /// Every frame of a replay. `busy`: a savestate action or one of its late
         /// jobs is still at work.

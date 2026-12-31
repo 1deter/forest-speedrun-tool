@@ -1,0 +1,6 @@
+t0=time.time()
+gen("cpitem",(1610,571),["1e","2d"],3)
+clk2(ctr(m.take(r,"k",1),"EVENT"),0.8); rep(); show("kind",kindof())
+fr=m.take(r,"k5",1); show([n for n in names(fr) if n[1][0]>1180 and 500<n[1][1]<640])
+gen("cpevent",(1610,571),["1f"],2)
+show("s",round(time.time()-t0))

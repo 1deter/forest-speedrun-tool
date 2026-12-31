@@ -1,0 +1,13 @@
+t0=time.time()
+w45=P.load_file(e2e.ROOT/"tests"/"rounds"/"45_settings.py","r45h"); r.set(w45.CAPS,"_capsOnCfg.Value","true")
+m.typed(r,"open settings game"); r.g.run("wait 0.6"); fr=m.take(r,"g",1)
+cand=[n for n in names(fr) if "item" in n[0].lower()]; show(cand)
+at=next((n[1] for n in cand if n[0].replace(" ","").lower()=="+item"),None)
+if at: gen("cap",(at[0]+at[2]/2,at[1]+at[3]/2),["1e","2d"],2)
+m.opened(r,"open qa") if False else None
+h=r.shared("edit_hud"); r.undo("call "+h.path(r,h.HUD+".StopEditing"),"tab close")
+r.g.run("tab close","wait 0.3"); h.to(r,"list"); fr=m.take(r,"hudlist",1); show([n for n in names(fr)][-14:])
+nm=h.hud(r,"_activeCfg.Value"); show("profile",nm)
+at=next(((n[1][0]+n[1][2]/2,n[1][1]+n[1][3]/2) for n in names(fr) if n[0].upper()==nm.upper()),None)
+if at: gen("prof",at,["31"],1)
+show("s",round(time.time()-t0))

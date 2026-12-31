@@ -44,6 +44,8 @@ namespace ForestOverlay.Game
         /// goes, or stops being drawn, beside a runner who just pressed Take. More
         /// than one at once is the game unloading its zone.
         public bool Taken;
+        /// It lies loose, its script on a child of the body: the runner can push it off its place before using it.
+        public bool Shoved;
         /// A call of it puts a prefab in pieces into the world.
         public bool Breaks;
         /// The member that is on while it burns: one that burnt before the run is in it from its start.
@@ -115,7 +117,7 @@ namespace ForestOverlay.Game
             New(Swings(Each(Built(Of("WallDefensiveGate", "ToggleDoorStatusAction", "tilt:_target1/%r,tilt:_target2/%r", 3f))), 6f)),
             // Its body (`_targetRb`) has no picture: the planks and the bar hang under an object beside it that follows it.
             New(Swings(Each(Built(Beside(Of("WallDoor", "ToggleDoorStatusAction", "tilt:@rendersConstraint/%r", 3f)))), 6f)),
-            Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f),
+            Shoved(Of("SuitCase", "Open_Perform", "gone:.,on:Interior,clip:Lid,inside:WorldItem", 6f)),
             Of("BreakCrate", "ExplosionReal", "gone:.,broken:Broken", 6f),
             Of("BreakStoneSimple", "DoExplode", "gone:.,cut:Cut1,cut:Cut2,cut:Cut3,cut:Cut4,cut:Cut5,on:MyRopeMaker,inside:WorldItem,inside:SpawnWhenExplode", 6f),
             // BreakWoodSimple, the cave panel, has no row: WATCH breaks it for real (PanelKeeper).
@@ -211,6 +213,7 @@ namespace ForestOverlay.Game
         private static PartKind Each(PartKind k) { k.Each = true; return k; }
         private static PartKind Swings(PartKind k, float arc) { k.Arc = arc; return k; }
         private static PartKind ByPath(PartKind k) { k.OnPlayer = true; return k; }
+        private static PartKind Shoved(PartKind k) { k.Shoved = true; return k; }
         private static PartKind Beside(PartKind k) { k.Near = true; return k; }
         private static PartKind Taken(PartKind k) { k.Near = k.EndsGone = k.Taken = true; return k; }
         private static PartKind Burns(string member, PartKind k) { k.Burns = member; return k; }

@@ -1,0 +1,313 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:55235"  (String)
+site token empty
+here (650.0, 95.05, -693.0)
+(1059.84, 51.06, 521.89) {'case': 'ERR #805936: destroyed', 'flare': 'ERR #803524: destroyed', 'b': 'ERR #806294: destroyed', 'c': 'ERR #804378: destroyed'}
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\loving-tereshkova-46b125\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 1", line 113, in <module>
+  File "piece 1", line 102, in cases
+  File "piece 1", line 21, in inst
+ValueError: invalid literal for int() with base 10: 'ERR #806294: destroyed'
+
+
+=== piece 2a
+(1059.84, 51.06, 521.89) {'case': 'False', 'flare': 'False', 'b': 'True', 'c': 'False'}
+   ('#-115196', "96 'SuitCaseSpawnDark(Clone)001'", '(1038.07, 48.22, 507.78)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(1038.07, 48.22, 507.78)', '(1.39, 289.07, 268.98)', 'False', 'True', 'True']
+   ('#-115888', " 'SuitCaseSpawnYellow(Clone)001'", '(1057.5, 48.68, 515.14)', {'LidAnim': True, 'trigger': True, 'Interior': False}) ['(1057.5, 48.68, 515.14)', '(1.37, 357.05, 271.36)', 'False', 'True', 'True']
+   ('#-116808', " 'SuitCaseSpawnYellow(Clone)002'", '(1049.01, 48.53, 519.24)', {'LidAnim': True, 'trigger': True, 'Interior': False}) ['(1049.01, 48.53, 519.24)', '(357.79, 12.88, 270.87)', 'False', 'True', 'True']
+   ('#-117072', " 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(1041.65, 48.6, 522.48)', '(4.53, 185.38, 270.98)', 'False', 'True', 'True']
+   ('#-121820', " 'SuitCaseSpawnYellow(Clone)003'", '(1052.95, 48.63, 522.05)', {'LidAnim': True, 'trigger': True, 'Interior': False}) ['(1052.95, 48.63, 522.05)', '(359.21, 18.56, 269.77)', 'False', 'True', 'True']
+   ('#-121960', "60 'SuitCaseSpawnBlue(Clone)001'", '(1037.29, 48.16, 510.84)', {'LidAnim': True, 'trigger': True, 'Interior': False}) ['(1037.29, 48.16, 510.84)', '(359.08, 58.64, 270.57)', 'False', 'True', 'True']
+   ('#-123108', " 'SuitCaseSpawnSpotty(Clone)002'", '(1070.56, 48.02, 525.39)', {'trigger': False, 'Interior': False, 'LidAnim': True}) ['(1070.56, 48.02, 525.39)', '(353.4, 147.59, 278.62)', 'False', 'True', 'True']
+   ('#-123248', "48 'SuitCaseSpawnDark(Clone)002'", '(1045.48, 48.4, 504.09)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(1045.48, 48.4, 504.09)', '(1.43, 238.05, 271.13)', 'False', 'True', 'True']
+[('#-121858', (1052.84, 49.21, 521.88)), ('#-115926', (1057.44, 49.28, 514.96)), ('#-116846', (1048.9, 49.11, 519.05)), ('#-117094', (1041.73, 49.2, 522.62)), ('#-123270', (1045.67, 48.99, 504.12)), ('#-121998', (1037.09, 48.75, 510.79)), ('#-115218', (1038.22, 48.81, 507.68))]
+
+=== piece 2
+full load of s0:  (650.0, 95.05, -693.0)
+before / after he walks up ('#-244552', (1052.84, 49.21, 521.88)) ('#-244552', (1052.67, 49.21, 521.91)) (1059.84, 51.06, 521.89) (1055.22, 51.07, 521.89)
+opened (1052.67, 49.21, 521.91) {'LidAnim': True, 'trigger': False, 'Interior': True} ['(1052.78, 48.63, 522.08)', '(359.2, 17.47, 269.79)', 'False', 'True', 'True']
+at the flare cases (749.39, 78.58, 614.6) {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+{'shut': 7.89, 'open': 12.25, 'one': 15.32, 'all': 19.42, 'flare': 25.92, 'end': 28.77} ['[Info   :ForestOverlay] Replay keys: the run recorded 12 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 864 look(s), 428 animation key(s), 20 part(s) of the body, 5 screen change(s); reading them took 7 us a frame, 0.96 ms at the most, over 7854 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 8 sound(s) of 6 kinds.', '[Info   :ForestOverlay] Replay prompts: the run recorded 2 key prompt(s) and picture(s) without a key, and 0 hold(s).', '[Info   :ForestOverlay] Replay cards: the run recorded 28 state(s) of 13 piece(s), 33 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 4 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 2 actor(s) in 272 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 2 change(s) and 4 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 133 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 60 loose stone(s) and stick(s).']
+[]
+
+=== piece 3
+=== piece 4
+full load of s0:  (650.0, 95.05, -693.0)
+before / after he comes ('#-402686', (1041.73, 49.2, 522.62)) ('#-402686', (1041.46, 49.21, 522.64)) pushed 0.27 (1043.38, 50.82, 522.61)
+opened (1041.46, 49.21, 522.64) {'trigger': False, 'Interior': True, 'LidAnim': True} ['(1041.38, 48.61, 522.51)', '(4.53, 185.15, 271.01)', 'False', 'True', 'True']
+at the flare cases (749.37, 78.57, 614.61) {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+{'shut': 8.0, 'open': 12.35, 'one': 15.21, 'all': 19.53, 'flare': 25.82, 'end': 28.68} ['[Info   :ForestOverlay] Replay keys: the run recorded 10 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 867 look(s), 421 animation key(s), 20 part(s) of the body, 5 screen change(s); reading them took 7 us a frame, 0.14 ms at the most, over 7792 frames.', '[Info   :ForestOverlay] Replay props: the run recorded 1 thrown thing(s) in 41 key(s) and 0 explosion(s).', '[Info   :ForestOverlay] Replay sounds: the run recorded 9 sound(s) of 7 kinds.', '[Info   :ForestOverlay] Replay prompts: the run recorded 4 key prompt(s) and picture(s) without a key, and 0 hold(s).', '[Info   :ForestOverlay] Replay cards: the run recorded 45 state(s) of 17 piece(s), 58 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 0 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 4 actor(s) in 164 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 3 change(s) and 4 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 133 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 73 loose stone(s) and stick(s).']
+[]
+full load of s0:  (650.0, 95.05, -693.0)
+{'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+
+watcher (650.0, 95.05, -693.0)
+[('#-575578', " 'SuitCaseSpawnYellow(Clone)003'", '(1052.95, 48.63, 522.05)', {'LidAnim': True, 'trigger': True, 'Interior': False})]
+  play0 T ['10.2296'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play1 T ['12.8629'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play2 T ['15.7023'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+  play3 T ['18.3373'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+all 19.4206 {'LidAnim': True, 'trigger': True, 'Interior': False}
+shut 7.795 {'LidAnim': True, 'trigger': True, 'Interior': False}
+open 12.2528 {'LidAnim': True, 'trigger': True, 'Interior': False}
+[] []
+['Replay parts: the run moved 4 part(s) of the world, 1 found here now, 0 of its building(s) stand in, 0 rack(s) and garden(s) changed.']
+
+=== piece 5
+shoved 1.63 m (1041.73, 49.2, 522.62) (1040.1, 49.22, 522.59) None ['(1040.02, 48.62, 522.46)', '(4.71, 185.29, 271.11)', 'False', 'True', 'True']
+he (1042.71, 50.8, 522.55) it ('#-575236', (1040.1, 49.22, 522.59))
+opened 1.63 m off (1040.1, 49.22, 522.59) {'trigger': False, 'Interior': True, 'LidAnim': True} ['(1040.02, 48.62, 522.46)', '(4.71, 185.29, 271.11)', 'False', 'True', 'True']
+{'thrown': 8.86, 'shut': 14.45, 'open': 18.61, 'one': 21.67, 'flare': 26.45, 'end': 29.3}
+[]
+
+=== piece 7
+full load of s0:  (650.0, 95.05, -693.0)
+shoved 4.11 m (1041.73, 49.2, 522.62) (1037.62, 49.26, 522.54) None ['(1037.53, 48.66, 522.41)', '(4.78, 185.12, 272.04)', 'False', 'True', 'True']
+he (1040.24, 50.83, 522.49) it ('#-743420', (1037.62, 49.26, 522.54))
+opened 4.11 m off (1037.62, 49.26, 522.54) {'trigger': False, 'Interior': True, 'LidAnim': True} ['(1037.53, 48.66, 522.41)', '(4.78, 185.12, 272.04)', 'False', 'True', 'True']
+{'thrown': 8.67, 'shut': 14.67, 'open': 19.03, 'one': 21.89, 'flare': 26.67, 'end': 29.52}
+[]
+
+=== piece 6
+full load of s0:  (650.0, 95.05, -693.0)
+watcher (650.0, 95.05, -693.0)
+shut 14.5675
+    #-919464 SpawnDark(Clone)001' ['(1038.07, 48.22, 507.78)', '(1.39, 289.07, 268.98)', 'False', 'True', 'True']
+    #-919608 awnYellow(Clone)001' ['(1057.5, 48.68, 515.14)', '(1.37, 357.05, 271.36)', 'False', 'True', 'True']
+    #-919934 awnYellow(Clone)002' ['(1049.01, 48.53, 519.24)', '(357.79, 12.88, 270.87)', 'False', 'True', 'True']
+    #-920320 awnSpotty(Clone)001' ['(1040.02, 48.62, 522.46)', '(4.74, 185.32, 271.11)', 'True', 'False', 'True']
+    #-920704 awnYellow(Clone)003' ['(1052.95, 48.63, 522.05)', '(359.21, 18.56, 269.77)', 'False', 'True', 'True']
+    #-921082 SpawnBlue(Clone)001' ['(1037.29, 48.16, 510.84)', '(359.08, 58.64, 270.57)', 'False', 'True', 'True']
+    #-921340 awnSpotty(Clone)002' ['(1070.56, 48.02, 525.39)', '(353.4, 147.59, 278.62)', 'False', 'True', 'True']
+    #-921532 SpawnDark(Clone)002' ['(1045.48, 48.4, 504.09)', '(1.43, 238.05, 271.13)', 'False', 'True', 'True']
+["Replay parts: 'SuitCaseSpawnSpotty(Clone)001' stands 1.6 m from where the run opened it, shown there."]
+  play0 16.9958
+  play1 19.4362
+  play2 22.071
+  play3 24.7049
+at the flare cases {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+back 21.8918
+    #-919464 SpawnDark(Clone)001' ['(1038.07, 48.22, 507.78)', '(1.39, 289.07, 268.98)', 'False', 'True', 'True']
+    #-919608 awnYellow(Clone)001' ['(1057.5, 48.68, 515.14)', '(1.37, 357.05, 271.36)', 'False', 'True', 'True']
+    #-919934 awnYellow(Clone)002' ['(1049.01, 48.53, 519.24)', '(357.79, 12.88, 270.87)', 'False', 'True', 'True']
+    #-920320 awnSpotty(Clone)001' ['(1040.02, 48.62, 522.46)', '(4.74, 185.32, 271.11)', 'True', 'False', 'True']
+    #-920704 awnYellow(Clone)003' ['(1052.95, 48.63, 522.05)', '(359.21, 18.56, 269.77)', 'False', 'True', 'True']
+    #-921082 SpawnBlue(Clone)001' ['(1037.29, 48.16, 510.84)', '(359.08, 58.64, 270.57)', 'False', 'True', 'True']
+    #-921340 awnSpotty(Clone)002' ['(1070.56, 48.02, 525.39)', '(353.4, 147.59, 278.62)', 'False', 'True', 'True']
+    #-921532 SpawnDark(Clone)002' ['(1045.48, 48.4, 504.09)', '(1.43, 238.05, 271.13)', 'False', 'True', 'True']
+["Replay parts: 'SuitCaseSpawnSpotty(Clone)001' stands 1.6 m from where the run opened it, shown there.", "Replay parts: 'SuitCaseSpawnSpotty(Clone)001' stands 1.6 m from where the run opened it, shown there."] []
+
+=== piece 8
+full load of s0:  (650.0, 95.05, -693.0)
+shoved 2.99 m (1041.73, 49.2, 522.62) (1038.74, 49.24, 522.54) None ['(1038.65, 48.64, 522.42)', '(4.94, 185.18, 271.62)', 'False', 'True', 'True']
+he (1041.35, 50.82, 522.5) it ('#-1071892', (1038.74, 49.24, 522.54))
+opened 2.99 m off (1038.74, 49.24, 522.54) {'trigger': False, 'Interior': True, 'LidAnim': True} ['(1038.65, 48.64, 522.42)', '(4.94, 185.18, 271.62)', 'False', 'True', 'True']
+{'thrown': 8.87, 'shut': 14.47, 'open': 18.63, 'one': 21.49, 'flare': 26.28, 'end': 29.13}
+[]
+
+=== piece 9
+full load of s0:  (650.0, 95.05, -693.0)
+watcher (650.0, 95.05, -693.0)
+shut 14.3663
+    #-1240212 SpawnDark(Clone)001' ['(1038.07, 48.22, 507.78)', '(1.39, 289.07, 268.98)', 'False', 'True', 'True']
+    #-1240356 awnYellow(Clone)001' ['(1057.5, 48.68, 515.14)', '(1.37, 357.05, 271.36)', 'False', 'True', 'True']
+    #-1240684 awnYellow(Clone)002' ['(1049.01, 48.53, 519.24)', '(357.79, 12.88, 270.87)', 'False', 'True', 'True']
+    #-1241050 awnSpotty(Clone)001' ['(1038.65, 48.64, 522.41)', '(4.88, 185.18, 271.6)', 'True', 'False', 'True']
+    #-1241502 awnYellow(Clone)003' ['(1052.95, 48.63, 522.05)', '(359.21, 18.56, 269.77)', 'False', 'True', 'True']
+    #-1241872 SpawnBlue(Clone)001' ['(1037.29, 48.16, 510.84)', '(359.08, 58.64, 270.57)', 'False', 'True', 'True']
+    #-1242216 awnSpotty(Clone)002' ['(1070.56, 48.02, 525.39)', '(353.4, 147.59, 278.62)', 'False', 'True', 'True']
+    #-1242464 SpawnDark(Clone)002' ['(1045.48, 48.4, 504.09)', '(1.43, 238.05, 271.13)', 'False', 'True', 'True']
+["Replay parts: 'SuitCaseSpawnSpotty(Clone)001' stands 3.0 m from where the run opened it, shown there."]
+  play0 16.7951 get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.transform.position
+  play1 19.2231 get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.transform.position
+  play2 21.6554 get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.transform.position
+  play3 24.0884 get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.transform.position
+at the flare cases {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+back 21.4894
+    #-1240212 SpawnDark(Clone)001' ['(1038.07, 48.22, 507.78)', '(1.39, 289.07, 268.98)', 'False', 'True', 'True']
+    #-1240356 awnYellow(Clone)001' ['(1057.5, 48.68, 515.14)', '(1.37, 357.05, 271.36)', 'False', 'True', 'True']
+    #-1240684 awnYellow(Clone)002' ['(1049.01, 48.53, 519.24)', '(357.79, 12.88, 270.87)', 'False', 'True', 'True']
+    #-1241050 awnSpotty(Clone)001' ['(1038.65, 48.64, 522.41)', '(4.88, 185.18, 271.6)', 'True', 'False', 'True']
+    #-1241502 awnYellow(Clone)003' ['(1052.95, 48.63, 522.05)', '(359.21, 18.56, 269.77)', 'False', 'True', 'True']
+    #-1241872 SpawnBlue(Clone)001' ['(1037.29, 48.16, 510.84)', '(359.08, 58.64, 270.57)', 'False', 'True', 'True']
+    #-1242216 awnSpotty(Clone)002' ['(1070.56, 48.02, 525.39)', '(353.4, 147.59, 278.62)', 'False', 'True', 'True']
+    #-1242464 SpawnDark(Clone)002' ['(1045.48, 48.4, 504.09)', '(1.43, 238.05, 271.13)', 'False', 'True', 'True']
+["Replay parts: 'SuitCaseSpawnSpotty(Clone)001' stands 3.0 m from where the run opened it, shown there.", "Replay parts: 'SuitCaseSpawnSpotty(Clone)001' stands 3.0 m from where the run opened it, shown there."] []
+
+=== piece 10
+full load of s0:  (650.0, 95.05, -693.0)
+shoved 0.00 m (1041.73, 49.2, 522.62) (1041.73, 49.2, 522.62) None ['(1041.65, 48.6, 522.48)', '(4.53, 185.38, 270.98)', 'False', 'True', 'True']
+he (1044.09, 50.89, 522.59) it ('#-1392888', (1041.73, 49.2, 522.62))
+opened 0.00 m off (1041.73, 49.2, 522.62) {'trigger': False, 'Interior': True, 'LidAnim': True} ['(1041.65, 48.6, 522.48)', '(4.53, 185.38, 270.98)', 'False', 'True', 'True']
+{'thrown': 8.68, 'shut': 14.48, 'open': 18.84, 'one': 21.7, 'flare': 26.48, 'end': 29.32}
+[]
+
+=== piece 11
+full load of s0:  (650.0, 95.05, -693.0)
+[] []
+
+=== piece 12
+full load of s0:  (650.0, 95.05, -693.0)
+he (1049.73, 51.08, 522.61) #-1695828 ("awnSpotty(Clone)001'", ['(1041.65, 48.6, 522.48)', '(4.53, 185.38, 270.98)', 'False', 'True', 'True'], {'trigger': True, 'Interior': False, 'LidAnim': True})
+in the replay ['(1038.65, 48.64, 522.41)', '(4.88, 185.18, 271.6)', 'True', 'False', 'True']
+T ['22.5019']
+played s 13.5 27.9172
+he (1049.73, 51.08, 522.61) on False ("awnSpotty(Clone)001'", ['(1041.65, 48.6, 522.48)', '(4.53, 185.38, 270.98)', 'False', 'True', 'True'], {'trigger': True, 'Interior': False, 'LidAnim': True})
+   SpawnDark(Clone)001' SAME
+   awnYellow(Clone)001' SAME
+   awnYellow(Clone)002' SAME
+   awnSpotty(Clone)001' SAME
+   awnYellow(Clone)003' SAME
+   SpawnBlue(Clone)001' SAME
+   awnSpotty(Clone)002' SAME
+   SpawnDark(Clone)002' SAME
+["Replay parts: 'SuitCaseSpawnSpotty(Clone)001' stands 3.0 m from where the run opened it, shown there."] []
+
+=== piece 13
+pushed 1.06 m ['(1040.59, 48.61, 522.47)', '(4.52, 185.32, 271.13)', 'False', 'True', 'True']
+open by the game's own call #-1695850 ['(1040.59, 48.61, 522.47)']
+{'trigger': False, 'Interior': True, 'LidAnim': True} ['(1040.59, 48.61, 522.47)', '(4.52, 185.32, 271.13)', 'False', 'True', 'True']
+he walks into it (1043.13, 50.78, 522.43) (1039.87, 50.82, 522.38) ['(1037.6, 48.65, 522.32)', '(4.79, 184.13, 271.95)', 'False', 'True', 'True']
+[]
+
+=== piece 14
+full load of s0:  (650.0, 95.05, -693.0)
+watcher (981.5, 64.41, -593.7) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'True'}
+["itCaseSpawnDark(Clone)001'(963.56, 62.81, -597.27)", "itCaseSpawnBlue(Clone)001'(951.76, 66.94, -596.1)", "uitCaseSpawnRed(Clone)001'(974.71, 61.73, -593.73)", "itCaseSpawnPink(Clone)001'(964.39, 62.07, -599.31)", "CaseSpawnSpotty(Clone)001'(960.51, 67.83, -627.85)", "CaseSpawnSpotty(Clone)002'(975.94, 61.33, -600.51)", "itCaseSpawnDark(Clone)002'(942.2, 65.99, -601.88)", "itCaseSpawnPink(Clone)002'(971.15, 62.68, -618.56)"]
+b in the replay [('#-1893692', " 'SuitCaseSpawnSpotty(Clone)003'", '(1038.65, 48.64, 522.41)', {'trigger': True, 'Interior': False, 'LidAnim': True}), ('#-1897316', " 'SuitCaseSpawnSpotty(Clone)004'", '(1070.56, 48.02, 525.39)', {'trigger': False, 'Interior': False, 'LidAnim': True})] {'case': 'False', 'flare': 'False', 'b': 'True', 'c': 'True'}
+20.3845
+in the replay [("itCaseSpawnDark(Clone)001'", 'SAME'), ("itCaseSpawnBlue(Clone)001'", 'SAME'), ("uitCaseSpawnRed(Clone)001'", 'SAME'), ("itCaseSpawnPink(Clone)001'", 'SAME'), ("CaseSpawnSpotty(Clone)001'", 'SAME'), ("CaseSpawnSpotty(Clone)002'", 'SAME'), ("itCaseSpawnDark(Clone)002'", 'SAME'), ("itCaseSpawnPink(Clone)002'", 'SAME')]
+(1040.92, 52.64, 522.46)
+after ESC [("itCaseSpawnDark(Clone)001'", 'SAME'), ("itCaseSpawnBlue(Clone)001'", 'SAME'), ("uitCaseSpawnRed(Clone)001'", 'SAME'), ("itCaseSpawnPink(Clone)001'", 'SAME'), ("CaseSpawnSpotty(Clone)001'", 'SAME'), ("CaseSpawnSpotty(Clone)002'", 'SAME'), ("itCaseSpawnDark(Clone)002'", 'SAME'), ("itCaseSpawnPink(Clone)002'", 'SAME')]
+(981.5, 64.41, -593.7) ["Replay parts: 'SuitCaseSpawnSpotty(Clone)003' stands 3.0 m from where the run opened it, shown there."] []
+
+=== piece 15
+watcher (650.0, 95.05, -693.0)
+far place {'case': 'True', 'flare': 'True', 'b': 'False', 'c': 'False'}
+ESC at the far place False (650.0, 95.05, -693.0) ["Replay parts: 'SuitCaseSpawnSpotty(Clone)003' stands 3.0 m from where the run opened it, shown there."] []
+the other run [] ["Replay parts: 'SuitCaseSpawnSpotty(Clone)003' stands 3.0 m from where the run opened it, shown there."]
+   SpawnDark(Clone)001' ['(1038.07, 48.22, 507.78)', '(1.39, 289.07, 268.98)', 'False', 'True', 'True'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   awnYellow(Clone)004' ['(1057.5, 48.68, 515.14)', '(1.37, 357.05, 271.36)', 'False', 'True', 'True'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+   awnYellow(Clone)001' ['(1049.01, 48.53, 519.24)', '(357.79, 12.88, 270.87)', 'False', 'True', 'True'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+   awnSpotty(Clone)001' ['(1041.65, 48.6, 522.48)', '(4.53, 185.38, 270.98)', 'False', 'True', 'True'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   awnYellow(Clone)002' ['(1052.95, 48.63, 522.05)', '(359.21, 18.56, 269.77)', 'False', 'True', 'True'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+   SpawnBlue(Clone)001' ['(1037.29, 48.16, 510.84)', '(359.08, 58.64, 270.57)', 'False', 'True', 'True'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+   awnSpotty(Clone)002' ['(1070.56, 48.02, 525.39)', '(353.4, 147.59, 278.62)', 'False', 'True', 'True'] {'trigger': False, 'Interior': False, 'LidAnim': True}
+   SpawnDark(Clone)002' ['(1045.48, 48.4, 504.09)', '(1.43, 238.05, 271.13)', 'False', 'True', 'True'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+[]
+
+=== piece 16
+(981.5, 64.44, -593.7) ['True', 'True']
+type GreebleZonesManager all -> #5923910  MassDestructionSaveManager  (819.45, 11.91, 838.88)  1442.7 m | 1 object(s), nearest first
+fields #6351636 GreebleZone -> #6351636 'Greeble_SuitcaseReal 3' (GreebleZone)  (GreebleZone) |   MinInstances = 8 |   MaxInstances = 8 |   InstanceCountModifier = HardSurvivalSuitcases |   Shape = Sphere |   Direction = Floor |   Radius = 25.2 |   Size = (33, 30, 30) |   ToggleDistance = 80 |   RandomSeed = 49242 |   RandomSelection = Normal |   AllowRegrowth = False |   MpSync = True |   GreebleDefinitions = GreebleDefinition[6] |   OnSpawned = null |   InstanceCount = 8 |   InstanceData = GreebleInstanceData[8] |   currentlyVisible = True |   nextVisible = True |   instances = GameObject[8] |   wsToken = 170 |   scheduledSpawnIndex = 8 |   position = (955.47, 84.57, -607.48) |   MaxInstancesModified = 8  (property) |   MinInstancesModified = 8  (property) |   Data = {GZData}  (property) |   CurrentlyVisible = True  (property) |   Instances = GameObject[8]  (property) |   ShouldDoMainThreadRefresh = False  (property)
+fields #6351636 GreebleZone.Data -> {GZData}  (GreebleZonesManager+GZData) |   _seed = 49674 |   _instancesState = Byte[8] |   GZ = #6351636 'Greeble_SuitcaseReal 3' (GreebleZone)  (property) |   GZMid = 735  (property)
+get static:TheForest.Utils.Scene GreebleZonesManager -> GreebleZonesManager = #5923910 'MassDestructionSaveManager' (GreebleZonesManager)  (GreebleZonesManager)
+get static:GreebleZonesManager _greebleZonesData -> ERR no field or property '_greebleZonesData' on GreebleZonesManager (static)
+type GreebleZone 40 max=20 -> #6351636  Greebles/Greeble_SuitcaseReal 3  (955.47, 84.57, -607.48)  35.7 m | 1 object(s), nearest first
+fields #6351636 GreebleZone.InstanceData[0] -> {GreebleInstanceData}  (GreebleZone+GreebleInstanceData) |   Spawned = True |   Destroyed = False |   CreationTime = 0
+
+=== piece 17
+zones 150 m ['Greebles/Greeble_SuitcaseReal 3', 'Greebles/Greeble_BushesSmall', 'Greebles/Greeble_FlowersHealth', 'Greebles/Greeble_Flowers', 'Greebles/Greeble_stumps 42', 'placed/Lake 19 - River/PondGreeble', 'Greebles/Greeble_BigHollowLog 26', 'Greebles/Greeble_BushesSmall', 'Greebles/Greeble_BushesSmall', 'Greebles/Greeble_stumps 41', 'Greebles/Greeble_BushesSmall', 'Greebles/Greeble_FlowersHealth', 'Greebles/Greeble_stumps 46', 'Greebles/Greeble_stumps 45', 'Greebles/Greeble_BushesSmall', 'Greebles/Greeble_Berry', 'Greebles/Greeble_stumps 44', 'Greebles/Greeble_stumps 49', 'Greebles/Greeble_BeachRocks 17', 'Greebles/Greeble_stumps 50', 'Greebles/Greeble_Flowers', 'Greebles/Greeble_FlowersHealth', 'Greebles/Greeble_stumps 43', 'Greebles/Greeble_stumps 51', 'Greebles/Greeble_DeadSharks 1']
+
+=== piece 18
+load 0 before t 1112.638 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6366880 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+  load 0 answered after 1.0 s 
+load 0 +0.5 t 1115.527 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6381644 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 0 +1 t 1116.946 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6381644 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 0 +3 t 1118.357 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6381644 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 0 +8 t 1122.996 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6381644 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 1 before t 1124.614 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6381644 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+  load 1 answered after 0.7 s 
+load 1 +0.5 t 1127.176 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6401688 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 1 +1 t 1128.389 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6401688 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 1 +3 t 1129.596 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6401688 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 1 +8 t 1134.631 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6401688 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 2 before t 1136.247 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6401688 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+  load 2 answered after 0.8 s 
+load 2 +0.5 t 1139.214 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6416452 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 2 +1 t 1141.035 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6416452 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 2 +3 t 1142.444 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6416452 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 2 +8 t 1146.689 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6416452 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 3 before t 1148.303 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6416452 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+  load 3 answered after 0.7 s 
+load 3 +0.5 t 1150.727 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6425936 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 3 +1 t 1151.939 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6425936 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 3 +3 t 1153.358 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6425936 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 3 +8 t 1158.405 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6425936 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+load 4 before t 1159.617 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6425936 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+  load 4 answered after 0.8 s 
+load 4 +0.5 t 1162.374 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6445980 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 4 +1 t 1163.785 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6445980 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 4 +3 t 1164.802 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6445980 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+load 4 +8 t 1169.846 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6445980 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+
+=== piece 19
+    before, gone SuitcaseReal 3 0/8 vis T sync T; BushesSmall 12/15 vis T sync F; FlowersHealth 10/10 vis T sync F; Flowers 10/10 vis T sync F; stumps 42 4/4 vis T sync F; placed/Lake 19 - River/PondGreeble 0/100 vis T sync F; BigHollowLog 26 4/4 vis T sync F
+  loaded, 0.7 s 
+  loaded, 0.7 s 
+two loads 1 s apart t 1192.357 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6475508 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+    after SuitcaseReal 3 0/8 vis T sync T; BushesSmall 12/15 vis T sync F; FlowersHealth 10/10 vis T sync F; Flowers 10/10 vis T sync F; stumps 42 4/4 vis T sync F; placed/Lake 19 - River/PondGreeble 0/100 vis T sync F; BigHollowLog 26 4/4 vis T sync F
+  loaded, 0.8 s 
+20 s later t 1217.732 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6490272 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+    after SuitcaseReal 3 8/8 vis T sync T; BushesSmall 12/15 vis T sync F; FlowersHealth 10/10 vis T sync F; Flowers 10/10 vis T sync F; stumps 42 4/4 vis T sync F; placed/Lake 19 - River/PondGreeble 0/100 vis T sync F; BigHollowLog 26 4/4 vis T sync F
+  loaded, 0.8 s 
+20 s later again t 1243.273 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6505036 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+    after SuitcaseReal 3 0/8 vis T sync T; BushesSmall 12/15 vis T sync F; FlowersHealth 10/10 vis T sync F; Flowers 10/10 vis T sync F; stumps 42 4/4 vis T sync F; placed/Lake 19 - River/PondGreeble 0/100 vis T sync F; BigHollowLog 26 4/4 vis T sync F
+
+=== piece 20
+in the cave (1284.02, -70.55, 612.87) suitcase zones about: 0 MGR ('1257.955', '255,255,255,255,255,255,255,255', '49674')
+(981.5, 64.44, -593.7)
+back 0 t 1266.592 MGR 255,255,255,255,255,255,255,255 49674
+    ZONE #6606954 vis True next True sched 8 seed 49674 id 735 | marks 255,255,255,255,255,255,255,255 | there 00000000 | destr/spawned TF TF TF TF TF TF TF TF
+in the cave (1284.02, -70.55, 612.87) suitcase zones about: 0 MGR ('1276.637', '255,255,255,255,255,255,255,255', '49674')
+(981.5, 64.44, -593.7)
+back 1 t 1285.266 MGR 255,255,255,255,255,255,255,255 49674
+    ZONE #6713328 vis True next True sched 8 seed 49674 id 735 | marks 255,255,255,255,255,255,255,255 | there 00000000 | destr/spawned TF TF TF TF TF TF TF TF
+in the cave (1284.02, -70.55, 612.87) suitcase zones about: 0 MGR ('1295.312', '255,255,255,255,255,255,255,255', '49674')
+(981.5, 64.44, -593.7)
+back 2 t 1303.948 MGR 255,255,255,255,255,255,255,255 49674
+    ZONE #6814422 vis True next True sched 8 seed 49674 id 735 | marks 255,255,255,255,255,255,255,255 | there 00000000 | destr/spawned TF TF TF TF TF TF TF TF
+
+=== piece 21
+loaded 1 t 1316.263 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6823906 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+in the cave 0 MGR ('1327.111', '252,252,252,252,252,252,252,252', '49674')
+back 0 t 1335.545 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #6930280 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+in the cave 0 MGR ('1345.191', '252,252,252,252,252,252,252,252', '49674')
+back 1 t 1353.827 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #7026094 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+in the cave 0 MGR ('1363.666', '252,252,252,252,252,252,252,252', '49674')
+back 2 t 1372.097 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #7132468 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+
