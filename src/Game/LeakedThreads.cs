@@ -30,6 +30,12 @@ namespace ForestOverlay.Game
     // destroy the older copies - what the game does at the title. Their
     // OnDisable issues Shutdown, which ends the thread.
     //
+    // Not in the first load of a game start (T-0787): the game keeps the
+    // title's copy through that load, and ending its thread there was the
+    // one thread end the tool added to the load that rarely crashes in
+    // Mono's memory management. A precaution, no proved cause. One more
+    // thread until the next load or the title, as without the tool.
+    //
     // Memory only, no gameplay effect: not practice-only.
     // ------------------------------------------------------------------
     public sealed class LeakedThreads
@@ -47,6 +53,8 @@ namespace ForestOverlay.Game
         // old scheduler - holding it here would be the leak again.
         private static readonly List<WeakReference> Woken = new List<WeakReference>();
         private static readonly List<MonoBehaviour> AudioCopies = new List<MonoBehaviour>();
+
+        private static bool _firstLoadSeen;
 
         private Harmony _harmony;
 
@@ -136,12 +144,30 @@ namespace ForestOverlay.Game
             catch (Exception ex) { _log.LogWarning("LeakedThreads: WorkScheduler wake failed: " + ex.Message); }
         }
 
+        private static bool HasOlder(MonoBehaviour fresh)
+        {
+            for (int i = 0; i < AudioCopies.Count; i++)
+                if (AudioCopies[i] != null && !ReferenceEquals(AudioCopies[i], fresh)) return true;
+            return false;
+        }
+
         private static void AudioEnabled(object __instance)
         {
             try
             {
                 MonoBehaviour fresh = __instance as MonoBehaviour;
                 if (fresh == null) return;
+
+                if (!_firstLoadSeen && HasOlder(fresh))
+                {
+                    _firstLoadSeen = true;
+                    if (Enabled)
+                    {
+                        AudioCopies.Add(fresh);
+                        _log.LogInfo("Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.");
+                        return;
+                    }
+                }
 
                 int removed = 0;
                 for (int i = AudioCopies.Count - 1; i >= 0; i--)

@@ -6171,7 +6171,8 @@ leak per load:
 Fix (`Game/LeakedThreads`, v0.23.3, switch `Fixes.StopLeakedThreadsOnLoad`,
 on): a postfix on `WorkScheduler.OnDestroy` sets `mutex` once more (the
 loop wakes, skips its work as state is not 1, and exits); a postfix on
-`FocusLostAudio.OnEnable` destroys the older copies' GameObjects, as the
+`FocusLostAudio.OnEnable` (from the second load of a game start on, T-2212)
+destroys the older copies' GameObjects, as the
 game does at the title. Logs `Threads: woke the destroyed WorkScheduler's
 thread ...` and `Threads: removed 1 older FocusLostAudio copy ...`; the
 census label says `leaked threads stopped: scheduler n (k still running),
@@ -7352,7 +7353,8 @@ From mono.dll's machine code (Unity's Mono 2.0 fork):
 Rates on one machine (tools/GcHammer, first Continue load of a fresh launch):
 run file ~1-2.5 % (3 of ~125, T-0533 included), 0 of 33 later loads;
 vanilla 0 of ~160; run file with every [Fixes] / [Performance] switch off 0
-of 143. Not raised by 31 FocusLostAudio thread ends inside the load or by
+of 143. Not raised by 31 FocusLostAudio thread ends inside the load (589 ends: rules
+them out at 1-2.5 %, not at the 1 in 700 seen since, T-0787) or by
 29 extra `Resources.UnloadUnusedAssets` walks a load. Crash 1 also logged a
 corrupt A* graph (a null RecastGraph node in
 `AstarSerializer.AnyDestroyedNodesInGraphs`, then `TileHandler` with a null
