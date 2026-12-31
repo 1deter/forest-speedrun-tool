@@ -34,3 +34,11 @@ Real SPACE, ESC and fly keys; RESTART, ESC of the last replay, jumps and views o
 
 Log lines asked for whole: `Replay sounds:` see `output.txt`'s end; the only one that names something not looked at: `Replay sounds: of the held items' scripts not looked at: ...LightableItemController keeps no event` (information, not a warning). `FMOD's`, `TwinPickups:`, `PickupKeeper: ... stay hidden`: none. `pickups - removed`: one, `Savestate restore 'e2e-t116-a': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Small Rock x1)`.
 Other warnings: SteamAPI (exe start), the dead site address, `GameObjects can not be made active when they are being destroyed` and `'CraftingCog' is inactive` (the scripts' crafting), `Mods: other code is running` (the probe). Two problem reports were held, none sent, both removed with my files.
+
+## The PC afterwards (02:23 UTC)
+
+- v0.24.534's released files, updater and config (123 files) byte-equal to the start.
+- `keep-saves.py back`: `put back: 0 of 48 files had changed; the save folder is as it was kept`; my slot 1 gone. `TheForest\TheForest` not touched; `nested`: ONLY A COPY, 48 of 48.
+- window-size.py: `the author's window size is kept: 2560x1664`, then `the author's window size is 2560x1664, as it was`.
+- My game closed, Steam process running (not restarted, sign-in not checked), all locks free, `game-copy.py off` run, `runner.txt` lists the live site alone. No firewall question seen.
+- The saves were put back after tester-2's game had closed; the `alone` lock was held for that from 02:18 to 02:23.
