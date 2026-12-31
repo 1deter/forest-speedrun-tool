@@ -1,0 +1,33 @@
+round 48, Edit HUD: the elements: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-chatelet-d43fa9\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3la  the timer: the long split name as drawn, a time or line right of it, clear of it | want once, cut with dots, clear | read [('THE LONG WAY RO...', True)]
+pass     3lb  the finish screen: the long split name as drawn, a time or line right of it, clear of it | want once, cut with dots, clear | read [('THE LONG WAY ROUND THE YACHT TO THE SECOND...', True)]
+pass     3lc  the timer again: the long split name as drawn, a time or line right of it, clear of it | want once, cut with dots, clear | read [('THE LONG WAY RO...', True)]
+pass     3ld  Attempts in the second run, ticked on Edit HUD | want 2 (1 finished) | read ATTEMPTS 2 (1 finished)
+look     3le  a long split name ends in dots, on the timer and on the finish screen, its numbers in their columns | picture 3le-cut-timer, 3le-cut-finish
+
+round 48 at v0.24.540: 4 pass, 1 look
+open     T-1401: step t not played, step 1k not played (--alone)
+open     T-0835: step 1 not played
+open     T-0841: step 1 not played, step 1k not played (--alone)
+open     T-0847: step 1 not played, step 1k not played (--alone), this round never shows the block's frame resized beside an x
+open     T-0862: step 1 not played
+open     T-0993: step 1 not played, this round never shows every key cap's edge at 1440p
+open     T-0849: step 2 not played
+open     T-0845: step 2 not played
+open     T-0836: step 2 not played
+open     T-0846: step 3 not played
+open     T-0912: step 3 not played, step 3k not played (--alone), this round never shows Enter adds the item
+open     T-0918: step 3 not played
+open     T-0806: step 3 not played
+open     T-0757: step 3 not played, step 3r not played
+open     T-0779: this round never shows loads and the title screen (round 2, steps 6, 3l, 3f; round 56, 5)
+open     T-2203: step 1k not played (--alone)
+open     T-0863: step 3k not played (--alone), this round never shows Settings > Game > Item caps > + Item (round 45)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-chatelet-d43fa9\tests\e2e\reports\round48-20261231-141957\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-chatelet-d43fa9\tests\e2e\reports\round48-20261231-141957\log.txt
+still to play, no other game open: python scripts/play-round.py 48 --alone (1k, 3k)

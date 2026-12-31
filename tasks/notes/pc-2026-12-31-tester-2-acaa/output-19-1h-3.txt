@@ -1,0 +1,66 @@
+round 19, In the world: zones, freecam, paint, run lines: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-chatelet-d43fa9\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1ha  zone editor on: texts of the HUD still on the screen | want none | read []
+pass     1hb  zone editor off: texts of the HUD on the screen again | want some | read ['-', '.', '0', 'END', 'ROPE', 'WATER', 'e2e-r19-zones']
+pass     1hc  freecam on: texts of the HUD still on the screen | want none | read []
+pass     1hd  freecam off: texts of the HUD on the screen again | want some | read ['-', '.', '0', 'END', 'ROPE', 'WATER', 'e2e-r19-zones']
+look     1he  the HUD, then the zone editor and the freecam without it | picture 1he-hud, 1he-hud-in-zone, 1he-hud-in-freecam
+pass     3a   zone at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3b   zone at 1920x1080: rows of keys | want one | read 1
+pass     3c   zone at 1920x1080: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3d   zone at 1920x1080, then its mock: 4 of 24 shared texts in place, 5 only in the mock, 3 only on the page (zone-1920.txt); since the mock: TURN names its keys too (T-0803); the zone's name is the test's own | picture 3d-zone-1920, 3d-zone-1920-mock
+pass     3e   zone at 1440x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3f   zone at 1440x1080: rows of keys | want one | read 1
+pass     3g   zone at 1440x1080: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3h   zone at 1440x1080: the title at the top, the keys at the foot, nothing crowded or off the screen | picture 3h-zone-1440
+pass     3i   zone at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3j   zone at 1024x768: rows of keys | want one or two | read 2
+pass     3k   zone at 1024x768: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3l   zone at 1024x768: the title at the top, the keys at the foot, nothing crowded or off the screen | picture 3l-zone-1024
+pass     3m   zone: the title's letters at 1920x1080, at 1440x1080 | want the same px | read [20.0, 20.0]
+pass     3n   freecam at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3o   freecam at 1920x1080: rows of keys | want one | read 1
+pass     3p   freecam at 1920x1080: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3q   freecam at 1920x1080, then its mock: 2 of 11 shared texts in place, 2 only in the mock, 5 only on the page (freecam-1920.txt); since the mock: SPEED and PANEL are keys since the filter (T-1066) | picture 3q-freecam-1920, 3q-freecam-1920-mock
+pass     3r   freecam at 1440x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3s   freecam at 1440x1080: rows of keys | want one | read 1
+pass     3t   freecam at 1440x1080: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3u   freecam at 1440x1080: the title at the top, the keys at the foot, nothing crowded or off the screen | picture 3u-freecam-1440
+pass     3v   freecam at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3w   freecam at 1024x768: rows of keys | want one or two | read 1
+pass     3x   freecam at 1024x768: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3y   freecam at 1024x768: the title at the top, the keys at the foot, nothing crowded or off the screen | picture 3y-freecam-1024
+pass     3z   freecam: the title's letters at 1920x1080, at 1440x1080 | want the same px | read [20.0, 20.0]
+pass     3-27 replay at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3-28 replay at 1920x1080: rows of keys | want one | read 1
+pass     3-29 replay at 1920x1080: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3-30 replay at 1920x1080, then its mock: 2 of 22 shared texts in place, 38 only in the mock, 17 only on the page (replay-1920.txt); since the mock: the views are PLAYER and FREE CAM (T-1181); the bar hides itself (T-1601); the action beside the clock is the run's own | picture 3-30-replay-1920, 3-30-replay-1920-mock
+pass     3-31 replay at 1440x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3-32 replay at 1440x1080: rows of keys | want one | read 1
+pass     3-33 replay at 1440x1080: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3-34 replay at 1440x1080: the title at the top, the keys at the foot, nothing crowded or off the screen | picture 3-34-replay-1440
+pass     3-35 replay at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     3-36 replay at 1024x768: rows of keys | want one or two | read 1
+pass     3-37 replay at 1024x768: DONE in the key row, grounds drawn behind the row | want there, none | read [1, 0]
+look     3-38 replay at 1024x768: the title at the top, the keys at the foot, nothing crowded or off the screen; 2 other small texts, see its .txt | picture 3-38-replay-1024
+
+round 19 at v0.24.540: 33 pass, 10 look
+open     T-0810: step 1 not played (--alone)
+closes   T-0783 if the pictures of 3d, 3h, 3l, 3q, 3u, 3y, 3-30, 3-34, 3-38 are right
+closes   T-0902 if the pictures of 3d, 3h, 3l, 3q, 3u, 3y, 3-30, 3-34, 3-38 are right
+open     T-0923: this round never shows Edit HUD's key row (round 47), the row before and after a replay is paused
+open     T-0803: step 1 not played (--alone)
+open     T-0776: step 4 not played, step 4r not played (--alone)
+open     T-1009: step 5 not played
+open     T-1149: step 6 not played, step 6w not played
+open     T-0523: step 1 not played (--alone)
+open     T-0809: step 1 not played (--alone)
+open     T-0817: step 2 not played (--alone)
+open     T-1293: step 2 not played (--alone), this round never shows the freecam by its key at the title, its buttons clicked after
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-chatelet-d43fa9\tests\e2e\reports\round19-20261231-142135\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-chatelet-d43fa9\tests\e2e\reports\round19-20261231-142135\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\beautiful-chatelet-d43fa9\tests\e2e\reports\round19-20261231-142135\log.txt
+still to play, no other game open: python scripts/play-round.py 19 --alone (1, 2, 4r)
