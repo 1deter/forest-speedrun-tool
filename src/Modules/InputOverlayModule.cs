@@ -938,8 +938,9 @@ namespace ForestOverlay.Modules
                     if (!DefaultsDiffer()) DefaultKeys();
                     else _defaultArm.Click(now);
                 }
-                UiKit.Hint(addR, AddTip);
-                UiKit.Hint(defR, DefaultTip);
+                // over the words, never on them: SURE? stands in the word's place, a refused key's reason under it (I-1657)
+                UiKit.HintAbove(addR, AddTip);
+                UiKit.HintAbove(defR, DefaultTip);
                 y += EditRows.RowH;
             }
             if (_keys.Count == 0) y += EditRows.Note(0f, y, w, NoKeysText, false) + 2f;
