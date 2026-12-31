@@ -53,6 +53,8 @@ AE: `17` step 1 holds the local website's answer back 2.5 s: `Asking the website
 
 AF: `2n` starts the game itself: close it first; a first play like `4s`, a step that stops with a line about itself is the script's fault, note it and go on. AG: `38`'s 2l was right on 27 December (the tasks' evidence), `1t` and `2b` are the rest.
 
+AG was played on 31 December (`pc-2026-12-31-tester-2-ag`): T-1175 T-1624 T-2230 closed. T-1891 is left: `38`'s 1t does not set the trap again and 2b does not compare the repair, both the script's faults (inbox).
+
 X: rounds 46 to 48 were right on 28 December (`rounds-tester-2-2026-12-28.md`); these steps bring together what one task needs from several rounds. T-1253: `47` step 1 of that day is its other half. It was played on 31 December (`pc-2026-12-31-tester-1-run538`): T-1253 closed. T-0757 was closed by `48 --only 3r` in Y: a first, a faster and a slower run with Live delta, Next split and Last time placed on their own (their numbers, the delta's green and red, Next split gone with no time to compare with); how they look with no run is in X's notes. Its six FAIL lines were the script's: END is a split, and the input display's letters lay under the page; mended in `47` and `48`.
 
 ### On the main install
