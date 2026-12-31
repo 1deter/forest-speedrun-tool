@@ -1,0 +1,11 @@
+t0=time.time()
+p.show(r,w17.MINE,p.EDIT); fr=m.take(r,"x",1)
+rows=[n for n in names(fr) if n[0]=="Checkpoint 3"]; 
+at=next(((n[1][0]+n[1][2]/2,n[1][1]+n[1][3]/2) for n in names(fr) if n[0]=="×" and rows and abs(n[1][1]-rows[0][1][1])<6),None); show(rows,at)
+if at: clk2(at,0.8)
+if p.field(r,"_confirm.Open")=="True": show("asks",[n[0] for n in names(m.take(r,"xx",1))][-6:]); p.answer(r,yes=True)
+show("checkpoints",p.field(r,"_selected.Checkpoints.Count")); r.g.run("tab close","wait 0.3")
+L.open_line(r); L.put(r,"compare #2 Oth"); show("one space, typing",L.rows(r),L.state(r)["faults"]); L.close(r)
+show(L.do(r,'compare "#2  Other B"')); p.on_foot(r,w17.MINE); r.g.run("wait 0.8"); pic("panel-B")
+show(L.do(r,"compare average")); r.g.run("wait 0.5"); r.shot("panel-avg"); p.on_foot(r,w17.MINE); r.g.run("wait 0.8"); r.shot("panel-avg2")
+show("s",round(time.time()-t0))

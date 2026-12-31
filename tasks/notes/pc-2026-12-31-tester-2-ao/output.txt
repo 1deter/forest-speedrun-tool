@@ -1,0 +1,357 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:54563"  (String)
+site token empty
+here (650.0, 95.05, -693.0)
+15 s after the tp #-22220  player  (456.7, 76.9, 109.6)  0.0 m ['0']
+15 s after the tp #-92024  mutant_male(Clone)0070  (619.86, 74.67, 117.36)  163.4 m ['0']
+15 s after the tp #-118370  mutant_male(Clone)0092  (655.36, 75.29, 124.01)  199.2 m ['0']
+15 s after the tp #-97396  mutant_female(Clone)004  (656.35, 75.62, 132.01)  200.9 m ['0']
+15 s after the tp #-86536  mutant_male(Clone)0032  (548.5, 52.11, -69.54)  202.8 m ['0']
+15 s after the tp #-96520  mutant_female(Clone)0031  (664.2, 75.33, 124.93)  208.1 m ['0']
+15 s after the tp #-94768  mutant_female(Clone)0011  (549.75, 51.99, -75.48)  208.6 m ['0']
+15 s after the tp #-93396  mutant_male(Clone)008  (667.56, 75.4, 118.8)  211.1 m ['0']
+15 s after the tp #-85164  mutant_male(Clone)002  (557.13, 51.27, -88.97)  224.0 m ['0']
+15 s after the tp #-83792  mutant_male(Clone)0010  (555.48, 49.87, -123.49)  254.6 m ['0']
+15 s after the tp #-95644  mutant_female(Clone)0021  (1440.76, 50.74, -936.81)  1436.7 m ['0']
+15 s after the tp #-89280  mutant_male(Clone)005  (1433.49, 50.28, -944.36)  1437.2 m ['0']
+15 s after the tp #-90652  mutant_male(Clone)0062  (1447.38, 48.38, -941.85)  1444.9 m ['0']
+15 s after the tp #-87908  mutant_male(Clone)0040  (1451.65, 48.78, -981.33)  1476.8 m ['0']
+before #-129566 (448.7, 74.9, 111.2) ['0', '0', 'False']
+walked (454.99, 77.22, 109.65) -> (449.37, 77.29, 109.65)
+after #-129566 (448.7, 74.9, 111.2) ['0.9459', '0.7631', 'True']
+back at (465.78, 76.55, 109.89)
+back at (482.02, 76.67, 109.82)
+back at (498.36, 76.28, 109.46)
+{'walked': (3.38, (449.26, 79.26, 109.61)), 'later': (6.23, (449.28, 79.26, 109.61)), 'back0': (10.98, (465.65, 78.51, 109.85)), 'back1': (15.75, (481.9, 78.63, 109.79)), 'back2': (20.31, (498.24, 78.24, 109.42)), 'end': (23.17, (498.27, 78.24, 109.43))}
+[]
+
+=== piece 2
+watcher (638.0, 95.05, -693.0)
+short from t 2.63 camera ['(449.25, 79.26, 109.61)']
+   before #-129566 (448.7, 74.9, 111.2) ['0.6652', '0.1763', 'True']
+  after {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '104.818', 'silent': 'True', 'paused': 'True'}
+   after #-129566 (448.7, 74.9, 111.2) ['0.6652', '0.1763', 'True']
+  again: game time given 0.00 s, last ran at 0.00 s of 5.43 watched
+   {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '104.818', 'silent': 'True', 'paused': 'True'}
+20m from t 11.98 camera ['(465.66, 78.51, 109.86)']
+   before #-129566 (448.7, 74.9, 111.2) ['0.6652', '5', 'False']
+  after {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '107.8133', 'silent': 'True', 'paused': 'True'}
+   after #-129566 (448.7, 74.9, 111.2) ['0.6685', '0.6039', 'True']
+  again: game time given 1.50 s, last ran at 1.55 s of 5.45 watched
+   {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '110.8101', 'silent': 'True', 'paused': 'True'}
+49m from t 20.31 camera ['(498.24, 78.24, 109.42)']
+  after {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '113.8067', 'silent': 'True', 'paused': 'True'}
+   after #-187736 (448.7, 74.9, 111.2) ['0.6685', '0.6039', 'True']
+  again: game time given 1.50 s, last ran at 1.55 s of 5.49 watched
+   {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '116.8053', 'silent': 'True', 'paused': 'True'}
+[]
+
+=== piece 3
+3m from t 1.2 camera ['(454.87, 79.18, 109.61)']
+   before #-187736 (448.7, 74.9, 111.2) ['0.6685', '5', 'False']
+  after {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '117.8038', 'silent': 'True', 'paused': 'True'}
+   after #-187736 (448.7, 74.9, 111.2) ['0.6685', '0.6039', 'True']
+  again: game time given 0.50 s, last ran at 0.56 s of 4.10 watched
+   {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '118.7996', 'silent': 'True', 'paused': 'True'}
+6m from t 0.6 camera ['(454.86, 79.18, 109.61)']
+   before #-187736 (448.7, 74.9, 111.2) ['0.6685', '5', 'False']
+  after {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '119.7972', 'silent': 'True', 'paused': 'True'}
+   after #-187736 (448.7, 74.9, 111.2) ['0.6685', '0.6039', 'True']
+  again: game time given 0.50 s, last ran at 0.57 s of 4.09 watched
+   {'T': '3.3796', 'behind': 'False', 'scale': '0', 'time': '120.797', 'silent': 'True', 'paused': 'True'}
+[]
+   played #-187736 (448.7, 74.9, 111.2) ['0.6652', '0.6014', 'True']
+{'T': '3.3971', 'behind': 'False', 'scale': '0', 'time': '124.2449', 'silent': 'True', 'paused': 'True'}
+
+=== piece 4
+   later, jumped #-187736 (448.7, 74.9, 111.2) ['0.6685', '0.6793', 'True']
+   before #-129566 (448.7, 74.9, 111.2) ['0.6685', '0.6039', 'False']
+   before #-187736 (448.7, 74.9, 111.2) ['0.6685', '0.9633', 'True']
+[(0.0, 454.83, 0.41), (0.01, 454.77, 0.43), (0.03, 454.67, 0.46), (0.04, 454.56, 0.49), (0.06, 454.46, 0.52), (0.07, 454.35, 0.54), (0.09, 454.25, 0.57), (0.1, 454.15, 0.6), (0.12, 454.15, 0.58), (0.13, 454.05, 0.61), (0.15, 453.95, 0.63), (0.16, 453.84, 0.65), (0.18, 453.74, 0.67), (0.19, 453.64, 0.7), (0.21, 453.53, 0.72), (0.22, 453.43, 0.74), (0.24, 453.33, 0.76), (0.25, 453.23, 0.78), (0.27, 453.23, 0.76), (0.28, 453.12, 0.78), (0.3, 453.02, 0.8), (0.31, 452.92, 0.82), (0.33, 452.81, 0.83), (0.34, 452.71, 0.85), (0.36, 452.61, 0.87), (0.37, 452.5, 0.89), (0.39, 452.5, 0.86), (0.4, 452.4, 0.88), (0.42, 452.29, 0.89), (0.43, 452.19, 0.91), (0.44, 452.08, 0.92), (0.46, 451.98, 0.94), (0.47, 451.88, 0.95), (0.49, 451.77, 0.96), (0.51, 451.67, 0.97), (0.52, 451.56, 0.99)]
+   after live walk #-129566 (448.7, 74.9, 111.2) ['0.6685', '0.6039', 'False']
+   after live walk #-187736 (448.7, 74.9, 111.2) ['0.6685', '0.9633', 'True']
+m/s [6.1, 7.0, 7.3, 7.0, 7.0, 4.5, 4.5, 4.4, 6.7, 6.6, 7.0, 7.1, 7.2, 7.1, 6.7, 4.4, 4.7, 4.8, 7.1, 7.0, 7.0, 6.9, 7.0, 4.7, 4.7, 4.7, 6.9, 7.3, 7.0, 7.0, 6.8, 6.7, 6.9]
+
+=== piece 5
+paused by the sapling, half round orbit ['2', '90'] timeScale seen while turning ['0'] | after: game time given 0.00 s, last ran at 0.00 s of 2.68 watched
+   time before/after 182.0639 182.0639 scale 0
+and round again orbit ['2', '-90'] timeScale seen while turning ['0'] | after: game time given 0.00 s, last ran at 0.00 s of 2.68 watched
+   time before/after 182.0639 182.0639 scale 0
+end {'T': '9999', 'behind': 'False', 'scale': '0', 'time': '183.5598', 'silent': 'True', 'paused': 'True'}
+at the end orbit ['2', '90'] timeScale seen while turning ['0'] | after: game time given 0.00 s, last ran at 0.00 s of 2.90 watched
+   time before/after 183.5598 183.5598 scale 0
+step +1 s from 0.5 to 1.5 game time given 0.00 s, last ran at 0.00 s of 2.19 watched | whole 0.0 | picture just after vs 2 s on [0.79, 0.94, 0.7]
+step +1 s from 1.5 to 2.5 game time given 0.00 s, last ran at 0.00 s of 2.18 watched | whole 0.5 | picture just after vs 2 s on [39.06, 34.91, 29.41]
+step +1 s from 2.5 to 3.5 game time given 0.00 s, last ran at 0.00 s of 2.11 watched | whole 0.0 | picture just after vs 2 s on [0.89, 1.05, 0.8]
+step +1 s from 3.5 to 4.5 game time given 0.00 s, last ran at 0.00 s of 2.12 watched | whole 0.0 | picture just after vs 2 s on [0.82, 0.89, 0.68]
+step +1 s from 4.5 to 5.5 game time given 0.00 s, last ran at 0.00 s of 2.12 watched | whole 0.0 | picture just after vs 2 s on [0.75, 0.91, 0.7]
+5 quick steps back game time given 0.38 s, last ran at 0.36 s of 3.43 watched whole 0.5
+step +5 s 0.5 5.5 game time given 0.50 s, last ran at 0.57 s of 4.08 watched whole 0.5
+standing still, 2 s apart [0.71, 0.83, 0.63]
+[]
+
+=== piece 6
+by the sapling distance, yaw ['7', '90'] timeScale while turning ['0'] after: game time given 0.00 s, last ran at 0.00 s of 2.00 watched whole 0.0 scale 0
+round again distance, yaw ['7', '-90'] timeScale while turning ['0'] after: game time given 0.00 s, last ran at 0.00 s of 1.99 watched whole 0.0 scale 0
+length ['25.1']
+ran to its end {'T': '25.1', 'behind': 'False', 'scale': '0', 'time': '211.6126', 'silent': 'True', 'paused': 'True'}
+at the end distance, yaw ['7', '90'] timeScale while turning ['0'] after: game time given 0.00 s, last ran at 0.00 s of 2.18 watched whole 0.0 scale 0
+[]
+
+=== piece 7
+full load of s0:  (650.0, 95.05, -693.0)
+#1322036 {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+(962.51, 66.18, -607.48) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'True'} [('#-358146', (964.58, 62.58, -599.6)), ('#-357234', (963.75, 63.27, -597.64)), ('#-360544', (971.49, 63.17, -618.39)), ('#-359348', (975.76, 61.92, -600.59)), ('#-357450', (951.88, 67.54, -596.21)), ('#-357766', (974.63, 62.34, -593.71)), ('#-358712', (960.51, 68.42, -628.04)), ('#-359992', (942.36, 66.35, -602.36))]
+count 8
+   ["#-357212 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', 'False'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   ["#-357412 'SuitCaseSpawnBlue(Clone)001'", '(951.76, 66.94, -596.1)', 'False'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+   ["#-357744 'SuitCaseSpawnRed(Clone)001'", '(974.71, 61.73, -593.73)', 'False'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   ["#-358108 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', 'False'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+   ["#-358690 'SuitCaseSpawnSpotty(Clone)001'", '(960.51, 67.83, -627.85)', 'False'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   ["#-359326 'SuitCaseSpawnSpotty(Clone)002'", '(975.94, 61.33, -600.51)', 'False'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   ["#-359970 'SuitCaseSpawnDark(Clone)002'", '(942.2, 65.99, -601.88)', 'False'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   ["#-360506 'SuitCaseSpawnPink(Clone)002'", '(971.15, 62.68, -618.56)', 'False'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+
+=== piece 8
+case #-358146 (964.58, 62.58, -599.6) #-358108 I (971.0, 64.51, -599.6)
+near (964.58, 62.58, -599.6) (968.64, 64.51, -599.6)
+opened zone ['True', 'True'] count 8 the case: [["#-357212 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', 'False'], ["#-358108 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', 'False']]
+   parts {'trigger': True, 'Interior': False, 'LidAnim': True} same object: False
+   parts {'LidAnim': True, 'trigger': False, 'Interior': True} same object: True
+   #-358108  Pooling/Pool_Greebles/SuitCaseSpawnPink(Clone)001
+   active True, layer 28 PickUp, tag Float, scene 'ForestMain_v08'
+   position (964.39, 62.07, -599.31), local (-64.65, -81.14, -2230.13), rotation (343.71, 314.02, 272.21), scale (0.35, 0.35, 0.35)
+   parent #841586 Pool_Greebles
+   distance to the player 4.9 m
+   components (8):
+   UnityEngine.Transform
+   UnityEngine.BoxCollider
+   UnityEngine.Rigidbody
+   CustomActiveValueGreebleSuitcase
+   CoopSuitcase  [disabled]
+   BoltEntity
+   PhysicsSfx
+   flyingObjectFixer
+   children (6):
+   #-358126 LidAnim  {Animation}  +1 children
+   #-358142 SuitCaseSpawnPos  +1 children
+   #-358146 trigger [inactive]  {MeshFilter, SphereCollider, SuitCase}  +2 children
+   #-358176 Interior  +1 children
+   #-358220 Base  {MeshFilter, MeshRenderer, TimedStippling_Pool}
+   #-358230 GrassDisplacementLod  {LOD_SimpleToggleGO}  +1 children
+
+=== piece 9
+opened, full ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+one taken ['ClothPickUp_Big [inactive] {MeshFilter, MeshRenderer} +3 chi', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\fervent-wright-daa7da\scripts\play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 9", line 88, in <module>
+  File "piece 9", line 67, in mine
+  File "piece 9", line 21, in inst
+ValueError: invalid literal for int() with base 10: 'ERR #1322036: destroyed'
+
+
+=== piece 10
+['[Info   :ForestOverlay] Bridge #5375: inspect #-358180 -> ok, 13 line(s)', '[Info   :ForestOverlay] Bridge #5377: shot e2e-r35-9-one -> done in 1.00 s', '[Info   :ForestOverlay] Perf (30 s): 255.4 fps, worst 27 ms, 0 over 50 ms, GC x0 | overlay tick 0.05 ms avg, 21.97 max | GL 0.01 ms/frame, 3.0 passes (12.0 skipped), 10 verts/frame | heap +342 KB/s, overlay +210.4 KB/s', '[Info   :ForestOverlay] Frame (30 s, 7661 frames): 3.92 ms/frame = waiting 0.02 (GPU / render thread / present) + start to Update 0.24 (0.14 without a physics step, 0.56 with, 23% of frames) + Update to LateUpdate 0.51 + to rendering 0.58 + cameras and OnGUI 2.57', '[Info   :ForestOverlay]   cameras: MainCamNew 0.93, Sunshine Cascade Camera 0 0.62, Camera_HUD 0.28, ParticleCam 0.27, ActionIconCamera 0.25, AFSGrassDisplacementCameraTest 0.17 +0.05 after', "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' unloaded", "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' unloaded", '[Info   :ForestOverlay] Performance: asset clean-up left to the one queued after it.', '[Info   :ForestOverlay] Performance: asset clean-up merged into the one running.', '[Info   :ForestOverlay] Load timing: UnloadUnusedAssets by MonoMethod.InternalInvoke: 496 ms, 1 frame(s), longest 9 ms', '[Info   :ForestOverlay] Load timing: UnloadUnusedAssets by SceneUnloadInCave.DelayedCleanUp: 499 ms, 2 frame(s), longest 171 ms', '[Info   :ForestOverlay] Load timing: hitch 499 ms', '[Info   :ForestOverlay] Load timing: GC.Collect by MonoMethod.InternalInvoke: 124 ms', '[Info   :ForestOverlay] Load timing: hitch 419 ms', "[Info   :ForestOverlay] Savestate captured 'e2e-tao-half' -> e2e-tao-half.fosave: serialized in 411 ms (objects listed + 1st component 157.1 ms, 329 components 10.5 ms (largest 4.8 ms), packed 243.9 ms, GC x3, total 1582 ms, frames' work 543 ms), 389 KB, streaming force-unloaded, 265 identifiers, 99 world pickups listed, book: showing 'Index' (of 50), held SnowShoes, Warmsuit, 490 cave panels, weather Idle, overcast 0, fog 1294 m, 0 cannibal(s) in 0 families", '[Info   :ForestOverlay] Savestate areas at capture: caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded', '[Info   :ForestOverlay] Load timing: hitch 499 ms', '[Info   :ForestOverlay] Bridge #5379: capture e2e-tao-half -> done in 1.59 s', "[Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)", "[Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)", '[Info   :ForestOverlay] Bridge #5380: wait 1.5 -> done in 1.50 s', '[Info   :ForestOverlay] Bridge #5382: get #1322036 GreebleZone.InstanceCount -> error: #1322036: destroyed']
+(968.64, 64.51, -599.6)
+now zone ['True', 'True'] count 8 the case: [["#-357212 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', 'False'], ["#-358108 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', 'False']]
+   parts {'trigger': True, 'Interior': False, 'LidAnim': True} same object: False
+   parts {'LidAnim': True, 'trigger': False, 'Interior': False} same object: True
+['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+
+=== piece 11
+#-357212 'SuitCaseSpawnDark(Clone)001' (963.56, 62.81, -597.27) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+#-357412 'SuitCaseSpawnBlue(Clone)001' (951.76, 66.94, -596.1) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+#-357744 'SuitCaseSpawnRed(Clone)001' (974.71, 61.73, -593.73) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}', 'SweaterTwo {MeshFilter, MeshRenderer}']
+#-358108 'SuitCaseSpawnPink(Clone)001' (964.39, 62.07, -599.31) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+#-358690 'SuitCaseSpawnSpotty(Clone)001' (960.51, 67.83, -627.85) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+#-359326 'SuitCaseSpawnSpotty(Clone)002' (975.94, 61.33, -600.51) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+#-359970 'SuitCaseSpawnDark(Clone)002' (942.2, 65.99, -601.88) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+#-360506 'SuitCaseSpawnPink(Clone)002' (971.15, 62.68, -618.56) ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+
+=== piece 12
+case #-357766 (974.63, 62.34, -593.71) #-357744 I (981.5, 64.5, -593.7)
+near (974.63, 62.34, -593.71) (978.77, 63.87, -593.75)
+spawnpos ['distance to the player 4.1 m', 'components (1):', 'UnityEngine.Transform']
+['#-362996 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ']
+spawnpos ['UnityEngine.Transform', 'children (1):', '#-364542 batteries_PickUp(Clone)  {BoltEntity, CoopAutoAttach}  +4 children']
+items ['#-362996 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ', 'seSpawnRed(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (974.88, 62.27, -593.84) ']
+
+=== piece 13
+13-taken ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-362996 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ']
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-364542 batteries_PickUp(Clone) [inactive]  {BoltEntity, CoopAutoAttach}  +4 children
+here (978.77, 63.87, -593.75)
+in the replay ['True', 'True']
+13-esc1 ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-362996 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ']
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-364542 batteries_PickUp(Clone) [inactive]  {BoltEntity, CoopAutoAttach}  +4 children
+13-esc6 ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-362996 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ']
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-364542 batteries_PickUp(Clone) [inactive]  {BoltEntity, CoopAutoAttach}  +4 children
+SAME as before WATCH: True on False (978.77, 63.87, -593.75) []
+
+=== piece 14
+13-taken ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-362996 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ']
+    ['ClothPickUp_Big [inactive] {MeshFilter, MeshRenderer} +3 chi', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-364542 batteries_PickUp(Clone) [inactive]  {BoltEntity, CoopAutoAttach}  +4 children
+here (978.77, 63.87, -593.75)
+14-captured ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': False, 'LidAnim': True} ['#-362996 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ']
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-364542 batteries_PickUp(Clone) [inactive]  {BoltEntity, CoopAutoAttach}  +4 children
+quick: 
+14-quick-alone NO CASE THERE
+14-quick-alone ['True', 'True'] ['(974.71, 61.73, -593.73)', 'False'] {'trigger': True, 'Interior': False, 'LidAnim': True} []
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-364542 batteries_PickUp(Clone) [inactive]  {BoltEntity, CoopAutoAttach}  +4 children
+in the replay ['True', 'True'] True
+quick: 
+on False
+14-quick-from-replay ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': True, 'Interior': False, 'LidAnim': True} []
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-364542 batteries_PickUp(Clone) [inactive]  {BoltEntity, CoopAutoAttach}  +4 children
+[]
+alone == from replay: False captured == quick: False
+(968.64, 64.51, -599.6) ['Bridge #5874: shot e2e-r35-14-quick-alone -> done in 1.00 s', 'Bridge #6007: shot e2e-r35-14-quick-from-replay -> done in 1.00 s']
+
+=== piece 15
+full load of s0:  (650.0, 95.05, -693.0)
+case #-551202 (974.63, 62.34, -593.71) #-551180 I (981.5, 64.41, -593.7)
+near (974.63, 62.34, -593.71) (978.73, 64.41, -593.7)
+spawnpos ['distance to the player 4.3 m', 'components (1):', 'UnityEngine.Transform']
+['#-556882 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ']
+spawnpos ['UnityEngine.Transform', 'children (1):', '#-557298 ChocolateBar3(Clone)  {MeshFilter, MeshRenderer, BoltEntity, CoopAutoAttach}  +3 ']
+items ['#-556882 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ', 'tCaseSpawnRed(Clone)001/SuitCaseSpawnPos/ChocolateBar3(Clone)/trigger (974.92, 62.37, -593.94) ']
+15-taken ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-556882 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ']
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-557298 ChocolateBar3(Clone) [inactive]  {MeshFilter, MeshRenderer, BoltEntity, CoopAutoA
+capture []
+['#-556882 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ']
+
+=== piece 16
+quick: 
+alone 2 no case there ['True', 'True']
+alone 8 no case there ['True', 'True']
+in the replay ['True', 'True'] True
+quick: 
+16-replay-2 ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-556882 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ']
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-557298 ChocolateBar3(Clone) [inactive]  {MeshFilter, MeshRenderer, BoltEntity, CoopAutoA
+16-replay-8 ['True', 'True'] ['(974.71, 61.73, -593.73)', 'True'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-556882 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ']
+    ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'SweaterTwo {MeshFilter, MeshRenderer}'] #-557298 ChocolateBar3(Clone) [inactive]  {MeshFilter, MeshRenderer, BoltEntity, CoopAutoA
+on False SAME alone / from the replay: False (978.73, 64.42, -593.7) []
+
+=== piece 17
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\fervent-wright-daa7da\scripts\play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 99, in <module>
+  File "piece 17", line 98, in q1
+  File "piece 17", line 21, in inst
+ValueError: invalid literal for int() with base 10: 'ERR #1928176: destroyed'
+
+
+=== piece 17
+quick 0 ok case: ["#-551180 'SuitCaseSpawnRed(Clone)001'"] places 8 ["seSpawnDark(Clone)001'", "seSpawnBlue(Clone)001'", "aseSpawnRed(Clone)001'", "seSpawnPink(Clone)001'", "potty(Clone)001'", "potty(Clone)002'", "seSpawnDark(Clone)002'", "seSpawnPink(Clone)002'"]
+quick 1 ok case: [] places 8 ['null', 'null', 'null', 'null', 'null', 'null', 'null', 'null']
+quick 2 ok case: ["#-551180 'SuitCaseSpawnRed(Clone)001'"] places 8 ["seSpawnDark(Clone)001'", "seSpawnBlue(Clone)001'", "aseSpawnRed(Clone)001'", "seSpawnPink(Clone)001'", "potty(Clone)001'", "potty(Clone)002'", "seSpawnDark(Clone)002'", "seSpawnPink(Clone)002'"]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\fervent-wright-daa7da\scripts\play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 18", line 100, in <module>
+  File "piece 18", line 98, in q1
+  File "piece 18", line 21, in inst
+ValueError: invalid literal for int() with base 10: 'ERR #2007276: unknown handle - list it first (find / type / inspect)'
+
+
+=== piece 18
+full load of s0:  (650.0, 95.05, -693.0)
+opened (974.63, 62.34, -593.71) {'trigger': False, 'Interior': True, 'LidAnim': True} ['#-766104 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) ', '_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ', 'seSpawnRed(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (974.88, 62.27, -593.84) ']
+after one ['_Greebles/SuitCaseSpawnRed(Clone)001/Interior/ClothPickUp_Big/Trigger (974.76, 62.43, -594.05) ', 'seSpawnRed(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (974.88, 62.27, -593.84) ']
+{'shut': 6.709, 'open': 11.47, 'one': 15.1348, 'end': 17.9838}
+full load of s0:  (650.0, 95.05, -693.0)
+second at (970.0, 64.41, -606.0) ['True', 'True']
+{'there': 5.6758, 'end': 9.0195}
+[]
+full load of s0:  (650.0, 95.05, -693.0)
+{'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'} (650.0, 95.05, -693.0)
+
+=== piece 19
+watcher (774.95, 75.48, -605.84) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+first run, shut ['True', 'True']
+{'T': '11.47', 'behind': 'False', 'scale': '0', 'time': '737.0783', 'silent': 'True', 'paused': 'True'}
+on now ["ERR no field or property 'Length' on ForestOverlay.Data.ReplayClock"] of the two: 17.9838 9.0195
+second, 2 s ['True', 'True']
+5 s ['True', 'True'] {'T': '5.6758', 'behind': 'False', 'scale': '0', 'time': '740.7326', 'silent': 'True', 'paused': 'True'}
+   ["#-1031110 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   ["#-1031308 'SuitCaseSpawnBlue(Clone)001'", '(951.76, 66.94, -596.1)'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+   ["#-1031886 'SuitCaseSpawnRed(Clone)001'", '(974.71, 61.73, -593.73)'] {'trigger': True, 'Interior': False, 'LidAnim': True}
+   ["#-1032356 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)'] {'LidAnim': True, 'trigger': True, 'Interior': False}
+[]
+
+=== piece 20
+get static:TheForest.Utils.Scene GreebleZonesManager._greebleZonesData[0] -> GreebleZonesManager._greebleZonesData[0] = {GZData}  (GZData)
+get #3510372 GreebleZone.Data -> GreebleZone.Data = {GZData}  (GZData)
+fields #3510372 GreebleZone.Data -> {GZData}  (GreebleZonesManager+GZData) |   _seed = 49674 |   _instancesState = Byte[8] |   GZ = #3510372 'Greeble_SuitcaseReal 3' (GreebleZone)  (property) |   GZMid = 735  (property)
+
+=== piece 20
+zones 1838 MpSync 83 whose Data is the manager's own at its number 33
+[('#3110604', '0', "#3509810 'Greeble_Gasoline (6)' (GreebleZone)"), ('#3145438', '0', "#3509810 'Greeble_Gasoline (6)' (GreebleZone)"), ('#3070032', '0', "#3509810 'Greeble_Gasoline (6)' (GreebleZone)"), ('#3074958', '0', "#3509810 'Greeble_Gasoline (6)' (GreebleZone)"), ('#3104152', '0', "#3509810 'Greeble_Gasoline (6)' (GreebleZone)")]
+
+=== piece 21
+in the replay {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'True'} True
+after ESC {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'} False (774.95, 75.47, -605.82)
+slot 5 screen True
+['C:\\Users\\user\\AppData\\LocalLow\\SKS\\TheForest\\0\\SinglePlayer\\Slot5', 'C:\\Users\\user\\AppData\\LocalLow\\SKS\\TheForest\\<steam id>\\SinglePlayer\\Slot5']
+written True
+[]
+
+=== piece 22
+{(False, 'own number'): 1514, (False, '0'): 227, (True, 'own number'): 35, (True, '0'): 45, (False, 'null'): 14, (True, 'null'): 3}
+{('Greeble_SuitcaseReal', 'has'): 26, ('Greeble_SuitcaseClothing', 'none'): 14, ('Greeble_DeadSharks', 'has'): 5, ('Greeble_SuitcaseClothing_Caves', 'none'): 10, ('Greeble_SuitcaseReal_Caves', 'none'): 10, ('Greeble_SuitcaseClothing_Tennis_Caves', 'none'): 1, ('Greeble_SuitcaseClothing_Host', 'none'): 1, ('Greeble_SuitcaseClothing_Bathrobe_Caves', 'none'): 1, ('Greeble_SuitcaseReal_floating', 'none'): 4, ('Greeble_FlareCase', 'has'): 6, ('Greeble_FlareCase', 'none'): 1, ('Greeble_SuitcaseClothing_Pilot', 'none'): 1, ('Greeble_SuitcaseReal', 'none'): 1, ('Greeble_SuitcaseReal 8', 'has'): 1, ('Greeble_SuitcaseClothing_oldtimey', 'none'): 1}
+{'case': '1177', 'flare': '370', 'b': '535', 'c': '735'}
+
+=== piece 23
+loaded at (774.95, 75.46, -605.81) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'False'}
+there (981.5, 64.42, -593.7) {'case': 'False', 'flare': 'False', 'b': 'False', 'c': 'True'} #-1175718 (974.63, 62.34, -593.71) {'trigger': True, 'Interior': False, 'LidAnim': True} ['#-1179630 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) '] ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children']
+[["#-1175370 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)'], ["#-1175548 'SuitCaseSpawnBlue(Clone)001'", '(951.76, 66.94, -596.1)'], ["#-1175696 'SuitCaseSpawnRed(Clone)001'", '(974.71, 61.73, -593.73)'], ["#-1175990 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)'], ["#-1176366 'SuitCaseSpawnSpotty(Clone)001'", '(960.51, 67.83, -627.85)'], ["#-1176624 'SuitCaseSpawnSpotty(Clone)002'", '(975.94, 61.33, -600.51)'], ["#-1176994 'SuitCaseSpawnDark(Clone)002'", '(942.2, 65.99, -601.88)'], ["#-1177394 'SuitCaseSpawnPink(Clone)002'", '(971.15, 62.68, -618.56)']]
+['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed. - 1 more time since the last line', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[6]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[6]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[6]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/songbirds" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+
+=== piece 24
+full load of s0:  (650.0, 95.05, -693.0)
+in cave 5 (611.27, 67.92, 938.24) True
+{'cave-5': (2.1257, (610.88, 69.96, 938.13)), 'later': (4.4316, (610.88, 69.96, 938.12)), 'end': (7.2765, (610.88, 69.96, 938.11))} [[8.0, 14.2, 14.7], [6.9, 11.1, 11.8], [7.0, 10.2, 10.9]]
+[]
+full load of s0:  (650.0, 95.05, -693.0)
+watcher (650.0, 95.05, -693.0) False
+
+=== piece 25
+paused {'T': '1.5232', 'behind': 'True', 'scale': '1', 'time': '917.7919', 'silent': 'True', 'paused': 'True'}
+game time given 3.15 s, last ran at 3.15 s of 10.62 watched
+{'T': '1.5232', 'behind': 'False', 'scale': '0', 'time': '921.3375', 'silent': 'True', 'paused': 'True'}
+STEP 2: RGB [7.0, 10.7, 11.5] [6.9, 10.7, 11.5] diff [0.12, 0.25, 0.28]
+STEP 1: at the run's own picture [8.0, 14.2, 14.7] [7.0, 10.7, 11.5] game time given 0.00 s, last ran at 0.00 s of 4.62 watched {'T': '2.1257', 'behind': 'False', 'scale': '0', 'time': '921.3375', 'silent': 'True', 'paused': 'True'}
+later [6.9, 11.1, 11.8] [7.0, 10.7, 11.5] {'T': '4.4316', 'behind': 'False', 'scale': '0', 'time': '921.3375', 'silent': 'True', 'paused': 'True'}
+end [7.0, 10.2, 10.9] [7.1, 10.8, 11.6]
+[]
+(650.0, 95.05, -693.0) False
+
+=== piece 26
+paused at once {'T': '0.6283', 'behind': 'True', 'scale': '1', 'time': '944.8024', 'silent': 'True', 'paused': 'True'} game time given 4.06 s, last ran at 3.99 s of 11.82 watched
+whole 4.45 {'T': '0.6283', 'behind': 'False', 'scale': '0', 'time': '949.2568', 'silent': 'True', 'paused': 'True'}
+own picture [8.0, 14.2, 14.7] [6.9, 10.7, 11.5]
+[]
+inside (611.27, 67.92, 938.24) True
+{'surface': (2.13, (648.2, 97.02, -693.03)), 'inside': (19.78, (611.37, 69.88, 938.27)), 'later': (29.63, (611.35, 69.88, 938.27)), 'end': (31.97, (611.37, 69.88, 938.29))} [[172.4, 171.7, 126.3], [4.8, 7.7, 8.4], [4.8, 7.5, 8.1], [4.7, 7.4, 8.1]]
+full load of s0:  (650.0, 95.05, -693.0)
+
+=== piece 27
+jump into the cave 0 game time given 4.89 s, last ran at 4.78 s of 14.09 watched whole 6.1 behind False scale 0
+jump into the cave 1 game time given 5.14 s, last ran at 5.13 s of 14.10 watched whole 5.91 behind False scale 0
+jump into the cave 2 game time given 5.14 s, last ran at 5.13 s of 14.08 watched whole 5.91 behind False scale 0
+[[4.8, 7.5, 8.1], [5.0, 8.1, 8.9], [4.8, 7.7, 8.4], [5.0, 8.1, 8.8], [4.9, 8.1, 8.9]]
+still [0.08, 0.19, 0.2]
+back out game time given 1.40 s, last ran at 1.34 s of 4.65 watched [172.4, 171.7, 126.3] [179.8, 179.6, 134.0]
+[]
+
+=== piece 28
+quick load: ok (650.0, 95.05, -693.0) walks 3.2
+log lines 17289 not all stands: []
+  x1 [Warning:  HarmonyX] AccessToolsNProperty: Could not find property for type UnityEngineNApplication and name isBatchMode
+  x8 [Warning:ForestOverlay] Unity: [Error] [SteamworksNNET] SteamAPI_Init() failedN Refer to Valve's documentation or the comment above this line for more
+  x2 [Warning:ForestOverlay] FirstPersonCharacter not found yet N will keep retryingN
+  x3 [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyedN
+  x2 [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyedN N N more time since the last line
+

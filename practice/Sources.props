@@ -124,6 +124,9 @@
     <PracticeSources Include="$(RepoRoot)src/Game/WorldStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/BurnStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/PartStage.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/ShovedThings.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SheenHide.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/ShovedPick.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/HungStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SceneStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/LooseStage.cs" />
