@@ -1,0 +1,12 @@
+== pass     1a   step 1: after the axe [heads, pieces of loot], then after RESTART | want [0, 1 or more], [1, 0] | read [[0, 7], [1, 0]]
+['crates and heads on stakes: 1 put back whole, 0 broken again, 0 spare copies dropped | enemies: off in this game (Peacef']
+== pass     1b   step 2: after the axe [heads, pieces of loot], then after RESTART | want [0, 1 or more], [1, 0] | read [[0, 7], [1, 0]]
+['crates and heads on stakes: 1 put back whole, 0 broken again, 0 spare copies dropped | enemies: off in this game (Peacef']
+kinds {'Rock_Dynamic': '53', 'Skull_PickUpDynamic': '94', 'Stick_Dynamic': '57', 'ClothPickUp_Dynamic': '33'} bag {'ClothPickUp_Dynamic': 179, 'Rock_Dynamic': 2, 'Skull_PickUpDynamic': 4, 'Stick_Dynamic': 12}
+== pass     1c   step 3: broken with loot (B), first state, B, first state | want B, [1, 0], as B, [1, 0] | read [[0, 7], [1, 0], [0, 7], [1, 0]]
+== pass     1d   step 4: one stick taken; bag before, with it, after RESTART; then [heads, loot] | want one stick more, then as before; [1, 0] | read [{'ClothPickUp_Dynamic': 179, 'Rock_Dynamic': 2, 'Skull_PickUpDynamic': 4, 'Stick_Dynamic': 12}, {'ClothPickUp_Dynamic': 179, 'Rock_Dynamic': 2, 'S...
+left on the ground [('#', 'Skull_PickUpDynamic')] {'ClothPickUp_Dynamic': 180, 'Rock_Dynamic': 5, 'Skull_PickUpDynamic': 4, 'Stick_Dynamic': 14}
+== pass     1e   step 5: all taken, A, broken again, state with the loot in the bag, saved there and loaded, A | want [0, n], [1, 0], [0, 7], [0, n], [0, n], [1, 0] | read [[0, 1], [1, 0], [0, 7], [0, 1], [0, 1], [1, 0]]
+== pass     1f   step 5: the bag before, all taken, state loaded, A | want same as taken, same as before | read [{'ClothPickUp_Dynamic': 179, 'Rock_Dynamic': 2, 'Skull_PickUpDynamic': 4, 'Stick_Dynamic': 12}, {'ClothPickUp_Dynamic': 180, 'Rock_Dynamic': 5, 'S...
+== pass     1g   step 6: loot there, taken, then B, A, C, B [heads, loot] and bag | want as told | read [[0, 7], [0, 1], [([0, 7], {'ClothPickUp_Dynamic': 179, 'Rock_Dynamic': 2, 'Skull_PickUpDynamic': 4, 'Stick_Dynamic': 12}), ([1, 0], {'ClothPickUp_...
+== look     1h   the head on its stake: whole, broken, back (twice), B, loot in the bag, B | picture 1h-1-whole, 1h-2-axe-broken-1, 1h-2-back-1, 1h-2-axe-broken-2, 1h-2-back-2, 1h-3-b-loaded, 1h-5-c-loaded, 1h-6-b-again

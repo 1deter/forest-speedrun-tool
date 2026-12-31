@@ -1,0 +1,92 @@
+"""Temporary (tester-2, T-2173 by hand): never committed."""
+import re
+NAME, FILES = "stake by hand", "both"
+AT = (43.6, 81.96, 669.6)
+A, INV = "e2e-r95-a", "static:TheForest.Utils.LocalPlayer"
+B = "BepInEx_Manager OverlayPlugin._host._modules[debugview]."
+
+def lines(r, cmd):
+    return "\n".join(r.g.run(cmd, errors_ok=True)[0].lines)
+def heads(r):
+    return re.findall(r"(?m)^\s*(#-?\d+) .*HeadOnStick", lines(r, "type CutEffigy 40 max=5000"))
+def loot(r):
+    return re.findall(r"(?m)^\s*(#-?\d+)\s+Loot/(\w+)", lines(r, "type PickUp 14 max=60"))
+def ids(r, l):
+    out = {}
+    for h, n in l:
+        out[n] = r.shared("side_by_side").value(r.g.run("get %s PickUp._itemId" % h)[0])
+    return out
+def bag(r, ids):
+    out = {}
+    for n, i in sorted(ids.items()):
+        t = " ".join(r.g.run("call %s Inventory.AmountOf %s false" % (INV, i), errors_ok=True)[0].lines)
+        out[n] = int(re.findall(r"-?\d+", t)[-1])
+    return out
+def pic(r, n):
+    r.g.run("tp %.2f %.2f %.2f 270" % AT, *r.shared("side_by_side").tilt(20), "wait 0.8")
+    r.shot(n)
+def hit(r):
+    h = heads(r)
+    if len(h) != 1: return r.stop("%d heads to hit" % len(h))
+    r.g.run("call %s CutEffigy.Hit" % h[0], "wait 3")
+def take(r, l):
+    for h, n in l:
+        r.g.run("call %s PickUp.GrabEnter" % h, "wait 0.2", "press Take 5", "wait 0.6", errors_ok=True)
+def state(r, n):
+    return [len(heads(r)), len(loot(r))]
+def play(r):
+    g = r.g
+    c = r.shared("side_by_side")
+    r.cheats(GodMode=True, NoEnemies=True)
+    r.undo("set %s_brightOn false" % B)
+    g.run("tp %.2f %.2f %.2f 270" % AT, "wait 4", "set %s_brightLevel 60" % B)
+    if c.value(g.run("get %s_brightOn" % B)[0]) != "True": g.run("call %sToggleFullbright" % B)
+    if len(heads(r)) != 1: return r.stop("heads before: %s" % heads(r))
+
+
+    c5 = r.shared("05_clock_start")
+    # room in the bag first
+    for i in (57, 53): lines(r, "call %s Inventory.RemoveItem %d 8 true false" % (INV, i))
+    c5.make_state(r, A, AT, hands=True, start="manual")
+    re_a = lambda: g.run("restart " + A, "wait 2", timeout=240)
+    W = [1, 0]
+    pic(r, "1-whole")
+    # 2: the axe, twice
+    for k in ("1", "2"):
+        for dz in (2.2, 0, -2.2):
+            g.run("tp %.2f %.2f %.2f 270" % (AT[0] - 2.7, AT[1], 668.9 + dz), *c.tilt(5), "wait 0.6", *["press Fire1 5", "wait 1.4"] * 4, timeout=60)
+            if not heads(r): break
+        if heads(r):
+            print("axe missed; Hit called"); hit(r)
+        g.run("wait 2"); st = state(r, k); pic(r, "2-axe-broken-" + k)
+        mark = r.mark(); re_a()
+        r.read("step %s: after the axe [heads, pieces of loot], then after RESTART" % k, "[0, 1 or more], [1, 0]", [st, state(r, k)], lambda v: v[0][0] == 0 and v[0][1] > 0 and v[1] == W)
+        print([x[x.find("crates and"):][:120] for x in r.said(mark).splitlines() if "crates and" in x]); pic(r, "2-back-" + k)
+    # 3
+    hit(r); sb = state(r, "b"); kinds = ids(r, loot(r)); base = bag(r, kinds); print("kinds", kinds, "bag", base)
+    g.run("capture e2e-r95-b", timeout=240); re_a(); s1 = state(r, 0)
+    g.run("restore e2e-r95-b", "wait 2", timeout=240); s2 = state(r, 0); pic(r, "3-b-loaded"); re_a(); s3 = state(r, 0)
+    r.read("step 3: broken with loot (B), first state, B, first state", "B, [1, 0], as B, [1, 0]", [sb, s1, s2, s3], lambda v: v[0][0] == 0 and v[0][1] > 0 and v[1] == W and v[2] == v[0] and v[3] == W)
+    # 4
+    hit(r); l = [x for x in loot(r) if "Stick" in x[1]][:1]; take(r, l); b1 = bag(r, kinds); t = state(r, 0); re_a()
+    r.read("step 4: one stick taken; bag before, with it, after RESTART; then [heads, loot]", "one stick more, then as before; [1, 0]", [base, b1, bag(r, kinds), t, state(r, 0)],
+           lambda v: sum(v[1].values()) == sum(v[0].values()) + 1 and v[2] == v[0] and v[4] == W)
+    # 5
+    hit(r); take(r, loot(r)); full = bag(r, kinds); print("left on the ground", loot(r), full); left = state(r, 0)
+    g.run("capture e2e-r95-c", timeout=240); re_a(); w = state(r, 0); hit(r); again = state(r, 0)
+    g.run("restore e2e-r95-c", "wait 2", timeout=240); got, gb = state(r, 0), bag(r, kinds); pic(r, "5-c-loaded")
+    g.run("capture e2e-r95-d", timeout=240); g.run("restore e2e-r95-d", "wait 2", timeout=240); d = state(r, 0); re_a()
+    r.read("step 5: all taken, A, broken again, state with the loot in the bag, saved there and loaded, A", "[0, n], [1, 0], [0, 7], [0, n], [0, n], [1, 0]", [left, w, again, got, d, state(r, 0)],
+           lambda v: v[1] == W and v[2][1] > v[0][1] and v[3] == v[0] and v[4] == v[0] and v[5] == W)
+    r.read("step 5: the bag before, all taken, state loaded, A", "same as taken, same as before", [base, full, gb, bag(r, kinds)], lambda v: v[2] == v[1] != v[0] and v[3] == v[0])
+    # 6
+    hit(r); s0 = state(r, 0); g.run("capture e2e-r95-e", timeout=240); take(r, loot(r)); tk, f2 = state(r, 0), bag(r, kinds); g.run("capture e2e-r95-f", timeout=240)
+    out = []
+    for n in ("e", "A", "f", "e"):
+        re_a() if n == "A" else g.run("restore e2e-r95-" + n, "wait 2", timeout=240)
+        out.append((state(r, 0), bag(r, kinds)))
+    pic(r, "6-b-again"); re_a()
+    r.read("step 6: loot there, taken, then B, A, C, B [heads, loot] and bag", "as told", [s0, tk, out, base, f2], lambda v: [o[0] for o in v[2]] == [v[0], W, v[1], v[0]] and [o[1] for o in v[2]] == [v[3], v[3], v[4], v[3]])
+    r.look("the head on its stake: whole, broken, back (twice), B, loot in the bag, B", "1-whole", "2-axe-broken-1", "2-back-1", "2-axe-broken-2", "2-back-2", "3-b-loaded", "5-c-loaded", "6-b-again")
+
+STEPS = [("1", "by hand", ["T-2173"], play, False)]

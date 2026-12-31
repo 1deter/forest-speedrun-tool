@@ -1,0 +1,30 @@
+round 35, fights: 1 step(s)
+a round before this one left the game's saved window size in C:\Users\user\forest-window-before-game-2.json: it goes back when a round starts with the game closed
+pass     7a   the run's record: actors | want 1 or more | read [1]
+pass     7b   the lab is loaded in the replay; the log: anybody not shown | want loaded, nobody | read [True, False]
+look     7c   the boss at the same place in the same pose as in the run (each pair: the run, then the replay in first person) | picture 7c-run-boss-1, 7c-replay-boss-1, 7c-run-boss-2, 7c-replay-boss-2, 7c-run-boss-3, 7c-replay-boss-3, 7c-run-boss-4, 7c-replay-boss-4, 7c-run-boss-5, 7c-replay-boss-5, 7c-run-boss-6, 7c-replay-boss-6, 7c-run-boss-7, 7c-replay-boss-7, 7c-run-boss-8, 7c-replay-boss-8
+pass     7d   frames after a freeze in which the replay shows no copy of her | want 0 | read 0
+pass     7e   in the frames after each freeze: her copy from where she was, metres (she moved 3.5, 2.4, 3.2, 1.2, 3.9, 0.2, 3.5, 1.0) | want 0.25 at the most | read [0.2, 0.02, 0.13, 0.11, 0.14, 0.07, 0.04, 0.09]
+pass     7f   warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  7g   she turned 45 degrees and moved on in no freeze, so the line on her copy says little for T-1278, which stays open: play the step again
+
+round 35 at v0.24.534: 5 pass, 1 look, 1 by hand
+open     T-1176: step 1 not played
+open     T-1074: step 1 not played
+open     T-1075: step 1 not played
+open     T-1150: step 1 not played
+open     T-1352: step 1 not played
+open     T-1342: step 1 not played
+open     T-1278: step 1 not played
+open     T-1171: step 3 not played
+open     T-1151: step 4 not played
+open     T-1191: step 4 not played, this round never shows skinned at its moment: by hand if the Take did not skin it
+open     T-1152: step 5 not played
+open     T-1413: step 5 not played
+open     T-2251: step 6 not played
+open     T-2252: step 6 not played
+PROBLEM  git status changed during the suite:
+?? tests/rounds/95_tmp_boss.py
+
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-benz-9be221\tests\e2e\reports\round35-20261231-025736\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-benz-9be221\tests\e2e\reports\round35-20261231-025736\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-benz-9be221\tests\e2e\reports\round35-20261231-025736\log.txt
