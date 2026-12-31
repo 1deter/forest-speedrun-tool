@@ -298,12 +298,12 @@ class StandIn:
         waits = self.values["practicerun _holdWorldCfg.Value"].lower() == "true"
         if sid in self.states:
             at, hands, health, near = self.states[sid]
-            self.hands, self.near, self.values["health"] = list(hands), list(near), health
+            self.hands, self.near, self.values["health"] = list(hands), [d + 9 for d in near] if "far" in self.wrong else list(near), health
             named = ", ".join(n for n, h in (("Axe Plane", hands[0]), ("Lighter", hands[1])) if h != "0")
             if named:
                 self.log("Savestate: held at capture, equipped again for the animator: %s%s" % (
                     named, " - the hands were still coming up after 3 s, not waited for" if "arms" in self.wrong else " - the hands came up 0.4 s later"))
-            if near and waits and "hits" not in self.wrong:
+            if near and waits and "hits" in self.wrong:
                 self.back = 1
 
     def walk(self, seconds):
@@ -1208,12 +1208,15 @@ class Played(unittest.TestCase):
         self.assertRegex(text, r"(?m)^FAIL +3a")
         self.assertRegex(self.verdict(text, "T-1355"), "open .*3a FAIL")
 
-    def test_no_cannibal_or_no_hit_is_not_a_pass(self):
+    def test_no_cannibal_beside_him_or_a_hit_in_the_wait_is_not_a_pass(self):
         game, text, code = self.play("enemies")
         self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him and stayed in three tries")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
         game, text, code = self.play("hits")
-        self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 12 waits")
+        self.assertRegex(text, r"(?m)^FAIL .*hits that took health in the 5 waits")
+        self.assertRegex(self.verdict(text, "T-1271"), "^open")
+        game, text, code = self.play("far")
+        self.assertRegex(text, r"(?m)^NOT READ .*waits with a cannibal within 5 m .nearest in each: 12.6")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
 
     def test_a_death_in_a_wait_fails(self):
