@@ -303,10 +303,9 @@ namespace ForestOverlay.Game
     // wiped, 1 health more) and mutantDayCycle (on: a wake-up 5 s later).
     // EnemyHealth goes on burning her for the few seconds a burn takes, and
     // giving health back, so her health is held and put back to what it was;
-    // the burn itself is over after the replay. The colliders those timers
-    // switch (the ones creepyAnimEvents' own fields name, and all with
-    // "weapon" in the name) are left to them, else one that was on in the
-    // middle of a hit would come back on for good; what she touches
+    // the burn itself is over after the replay. The colliders of her hits
+    // (nine, `weapon...`, live) are left to those timers, else one that was
+    // on in the middle of a hit would come back on for good; what she touches
     // meanwhile does no harm (DeathTools skips an enemy's hits in a
     // replay). Her flames are objects of their own, unseen with her.
     //
@@ -345,7 +344,6 @@ namespace ForestOverlay.Game
             public Component[] Fires;                                           // her fire markers, null = none
             public GameObject[] Flame;                                          // the live flame at each
             public Renderer[][] FlameLooks;                                     // what was on of it
-            public readonly HashSet<Collider> OnTimers = new HashSet<Collider>();
         }
 
         private const int BurnFloor = 10;   // a burn's tick takes 2 (knowledge: megan-boss)
@@ -368,7 +366,7 @@ namespace ForestOverlay.Game
         private static Func<object, object> _boss;                    // its EndgameBoss
         private static Func<object, int> _health;
         private static Action<object, int> _setHealth;
-        private static Type _healthType, _eventsType;
+        private static Type _healthType;
         private static readonly List<Type> _staysOn = new List<Type>();   // of the boss's scripts
         private static PropertyInfo _fsmOf, _restartProp;
         private static FieldInfo _restartField;   // PlayMaker 1.6 (this game): a public field
@@ -428,9 +426,8 @@ namespace ForestOverlay.Game
                     _setHealth = FastField.InstanceSetter<int>(health);
                     if (_setHealth != null) _health = FastField.Instance<int>(health);
                 }
-                _eventsType = GameBridge.FindGameType("creepyAnimEvents");
-                Type day = GameBridge.FindGameType("mutantDayCycle");
-                if (_eventsType != null) _staysOn.Add(_eventsType);
+                Type events = GameBridge.FindGameType("creepyAnimEvents"), day = GameBridge.FindGameType("mutantDayCycle");
+                if (events != null) _staysOn.Add(events);
                 if (day != null) _staysOn.Add(day);
                 if (_health != null) _staysOn.Add(_healthType);   // only when her health can be held
                 _why = _ctrlField == null || _activeField == null ? "the enemy lists were not found" : null;
@@ -699,32 +696,7 @@ namespace ForestOverlay.Game
 
         private static bool StaysOn(Hidden h, Collider c)
         {
-            return h.Boss != null && (h.OnTimers.Contains(c) || c.name.IndexOf("weapon", StringComparison.OrdinalIgnoreCase) >= 0);
-        }
-
-        // The colliders creepyAnimEvents' own fields name, one or many, by the collider or by its object.
-        private static void ReadTimers(Hidden h)
-        {
-            Component events = _eventsType != null ? h.Root.GetComponentInChildren(_eventsType) : null;
-            if (events == null) return;
-            FieldInfo[] fields = _eventsType.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            for (int i = 0; i < fields.Length; i++)
-            {
-                object v = fields[i].GetValue(events);
-                IList many = v as IList;
-                if (many == null) AddTimed(h, v);
-                else for (int k = 0; k < many.Count; k++) AddTimed(h, many[k]);
-            }
-        }
-
-        private static void AddTimed(Hidden h, object v)
-        {
-            Collider c = v as Collider;
-            if (c != null) { h.OnTimers.Add(c); return; }
-            GameObject go = v as GameObject;
-            if (go == null || go == h.Root || ReferenceEquals(go.transform, h.Boss)) return;
-            Collider[] on = go.GetComponents<Collider>();
-            for (int i = 0; i < on.Length; i++) h.OnTimers.Add(on[i]);
+            return h.Boss != null && c.name.StartsWith("weapon", StringComparison.Ordinal);
         }
 
         // Each flame that burns at her now is unseen; one she has done with is as it was (its pool may give it out again).
@@ -910,7 +882,6 @@ namespace ForestOverlay.Game
                     h.Health = _health(h.HealthOf);
                     h.HeldAt = h.Health > 0 ? Math.Max(h.Health, BurnFloor) : h.Health;
                 }
-                ReadTimers(h);
             }
             Veil(h);   // once more: what was switched on during the wait
             MonoBehaviour[] ms = h.Root.GetComponentsInChildren<MonoBehaviour>(true);
