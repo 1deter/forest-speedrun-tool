@@ -27,6 +27,7 @@ namespace ForestOverlay.Modules
         private string _lobbyTeam = "";     // the team this game has hosted, joined or could not join
         private string _endReadyText = "";
         private float _nextHostLook;
+        private string _notStartedWhy;      // said under the loading screen: once more at control (null = nothing to say)
         private readonly HostWatch _hostWatch = new HostWatch();
 
         private void InitCoop() { if (Ctx.Timer != null) Ctx.Timer.EndTime = CoopEndTime; }
@@ -60,10 +61,21 @@ namespace ForestOverlay.Modules
         {
             WatchHost();
             if (_attemptOpen) { WatchEndPanel(); return; }
-            if (PlayerRef.AtTitleScreen) { _lobbyTeam = ""; _hostWatch.Reset(); return; }
+            if (PlayerRef.AtTitleScreen) { _lobbyTeam = ""; _notStartedWhy = null; _hostWatch.Reset(); return; }
             if (_spotStarting || Time.unscaledTime < _nextLobbyLook) return;
             _nextLobbyLook = Time.unscaledTime + LobbyLookEvery;
             LookForRun();
+            if (_notStartedWhy == null || !HasControl) return;
+            SayNotStarted(_notStartedWhy);
+            _notStartedWhy = null;
+        }
+
+        private bool HasControl { get { return Ctx.RunStart != null && Ctx.RunStart.PlayerHasControl; } }
+
+        private void SayNotStarted(string why)
+        {
+            if (OfficialRunsAllowed) NotStarted(why);
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
         }
 
         // A teammate's game stays in the old world when the host leaves (HOST NOT RESPONDING,
@@ -103,8 +115,9 @@ namespace ForestOverlay.Modules
                 _lobbyTeam = invite.Team;
                 Ctx.Log.LogInfo("Co-op run: the host started an official run (" + invite.CategoryId + " v" + invite.CategoryVersion + ") - no attempt here: " +
                                 (OfficialRunsAllowed ? why : NoticeRules.PracticeLoaded) + ".");
-                if (OfficialRunsAllowed) NotStarted(why);
-                else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
+                SayNotStarted(why);
+                // The game has just started: this one is over before the loading screen is.
+                _notStartedWhy = HasControl ? null : why ?? "";
                 return;
             }
             _lobbyTeam = invite.Team;

@@ -427,7 +427,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   difficulty, spawn, a random team word) and theirs reads it once a second
   (`RunModeModule.Coop.cs`), so their attempt opens when they get control.
   Nothing goes over the game's own network. A teammate with the practice
-  file loaded, or without the category, gets a notice and no attempt.
+  file loaded, or without the category, gets a notice and no attempt:
+  at START GAME and, as the loading screen outlasts it, once more when they have
+  control (T-2836).
   One who joins with CONTINUE (a saved character) gets the notice too: a run
   needs a new one. *Clock:* each player's own first input. When control comes
   differs between players (the game waits a fixed 1.3 s for the host, a random
