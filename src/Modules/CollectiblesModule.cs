@@ -50,7 +50,7 @@ namespace ForestOverlay.Modules
         public bool Complete;
     }
 
-    public sealed class CollectiblesModule : OverlayModule
+    public sealed class CollectiblesModule : OverlayModule, IHundredRows
     {
         public override ModuleKind Kind { get { return ModuleKind.Core; } }
 
@@ -79,7 +79,7 @@ namespace ForestOverlay.Modules
         // A list taller than the tab scrolls downwards, never sideways, by whole lines (T-0775):
         // every block head and line is a row, a line cut by either edge is not drawn, a group's
         // band sticks at the top of its column while the group is in view.
-        private readonly BlockScroll _rowsScroll = new BlockScroll();
+        private readonly BlockScroll _rowsScroll = new BlockScroll { LiftLoneRows = true };
         private const int TabBarId = 0x5e7b;
 
         private bool _missingOnly;
@@ -966,7 +966,7 @@ namespace ForestOverlay.Modules
             WinPx.BeginGroup(new Rect(body.x, body.y, body.width, _rowsScroll.ClipH));
             _rowsScroll.BeginRecord();
             DrawBlocks(0f, -off, m, true);
-            DrawStuckGroups(m);
+            HundredRows.Stuck(_view, m, _rowsScroll, this);   // over the lines: the same band as every heading (T-0773)
             WinPx.EndGroup();
             _rowsScroll.Commit(need, body.height, 0f);
         }
@@ -1007,81 +1007,27 @@ namespace ForestOverlay.Modules
             return WinPx.Button(r, GUIContent.none, _flat);
         }
 
+        // The lines' places are Data/HundredRows' (a test walks them); here they are drawn.
         private void DrawBlocks(float ox, float oy, float m, bool rows)
         {
             HundredView v = _view;
-            float u = m * v.Scale, py = HundredLayout.TabRowPx * u;   // the tab's pitch: an item row 19 mock px (T-0892)
             SizeBlockFonts(v, m, _blockStyle, _blockCountStyle, _groupStyle, _groupCountStyle, _itemStyle, _seatStyle);
             _countStyle.fontSize = _groupCountStyle.fontSize;
-            for (int b = 0; b < v.Blocks.Count; b++)
-            {
-                HundredBlockView blk = v.Blocks[b];
-                float bx = ox + blk.X * m, bw = blk.W * m, by = oy + HundredLayout.TabBlockTop(v, b) * u;
-                float headH = HundredLayout.TabHeadPx * u;
-                if (rows) _rowsScroll.Row(by - oy);
-                if (!rows || _rowsScroll.Shows(by, headH))
-                {
-                    Say(new Rect(bx, by, bw, 16f * u), blk.Title, _blockStyle, Color.white);
-                    Say(new Rect(bx, by, bw, 16f * u), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
-                    Fill(new Rect(bx, by + 20f * u, bw, Mathf.Max(1f, 2f * u)), Color.white);
-                }
-                float top = by + headH, subW = blk.SubW * m;
-                for (int c = 0; c < blk.Cols.Count; c++)
-                {
-                    float cx = bx + c * (subW + HundredLayout.ColGap * m), ly = top;
-                    List<HundredLine> lines = blk.Cols[c];
-                    // a column that starts on a group's band has no gap above it (the mock's first group)
-                    if (lines.Count > 0 && lines[0].Kind == HundredLineKind.Group) ly -= HundredLayout.TabGroupLead * u;
-                    int band = -1;
-                    for (int i = 0; i < lines.Count; i++)
-                    {
-                        float lh = lines[i].Cost * py, lead = lines[i].Kind == HundredLineKind.Group ? HundredLayout.TabGroupLead * u : 0f;
-                        if (rows)
-                        {
-                            if (lines[i].Kind == HundredLineKind.Group)
-                            {
-                                if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
-                                // the band's own top, under its gap: the place it sticks at is where it is drawn (no jump, T-0910)
-                                band = _rowsScroll.Band(cx, subW, ly + lead - oy, lh - lead, (b << 20) | (c << 12) | (i & 0xfff));
-                            }
-                            else _rowsScroll.Row(ly - oy);
-                        }
-                        if (!rows || (_rowsScroll.Shows(ly, lh, lead) && !_rowsScroll.Covered(cx, ly, lh)))
-                            DrawLine(lines[i], blk, cx, ly, subW, m, u, lead);
-                        ly += lh;
-                    }
-                    if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
-                }
-            }
+            HundredRows.Lines(v, ox, oy, m, rows ? _rowsScroll : null, this);
         }
 
-        // The group bands stuck at the top of their columns, over the lines (on the tab's black):
-        // the same band as every heading (MenuRows.BandFill, white capitals; T-0773).
-        private void DrawStuckGroups(float m)
+        void IHundredRows.Head(HundredBlockView blk, float x, float y, float w, float u)
         {
-            HundredView v = _view;
-            float u = m * v.Scale;
-            for (int b = 0; b < v.Blocks.Count; b++)
-            {
-                HundredBlockView blk = v.Blocks[b];
-                float bx = blk.X * m, subW = blk.SubW * m;
-                for (int c = 0; c < blk.Cols.Count; c++)
-                {
-                    float cx = bx + c * (subW + HundredLayout.ColGap * m);
-                    int s = _rowsScroll.Stuck(cx);
-                    if (s < 0) continue;
-                    int tag = _rowsScroll.BandTag(s), i = tag & 0xfff;
-                    if ((tag >> 20) != b || ((tag >> 12) & 0xff) != c || i >= blk.Cols[c].Count) continue;
-                    float y = _rowsScroll.StuckY(s);
-                    Fill(new Rect(cx, y, subW, _rowsScroll.Cover(s)), Color.black);   // the band and the ground down to the next row (T-0887)
-                    DrawLine(blk.Cols[c][i], blk, cx, y, subW, m, u, 0f);
-                }
-            }
+            Say(new Rect(x, y, w, 16f * u), blk.Title, _blockStyle, Color.white);
+            Say(new Rect(x, y, w, 16f * u), blk.Count, _blockCountStyle, blk.Complete ? Green : Color.white);
+            Fill(new Rect(x, y + 20f * u, w, Mathf.Max(1f, 2f * u)), Color.white);
         }
+
+        void IHundredRows.Ground(float x, float y, float w, float h) { Fill(new Rect(x, y, w, h), Color.black); }
 
         // One line of the tab at its pitch (T-0892): an item or a seat row 19 mock px, a group's band 22 px under
         // `lead` of gap (the mock's 7 px after the group before it; 0 for a band stuck at the top).
-        private void DrawLine(HundredLine l, HundredBlockView blk, float x, float y, float w, float m, float u, float lead)
+        void IHundredRows.Line(HundredLine l, HundredBlockView blk, float x, float y, float w, float m, float u, float lead)
         {
             float pad = HundredLayout.LinePad * m;
             switch (l.Kind)
