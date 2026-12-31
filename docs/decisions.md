@@ -3222,6 +3222,10 @@ his to overturn.
     enemy just dying as the replay begins (in no list, no body yet), which is
     not frozen. Not seen in game yet. `BodyWatch.Lying` knows the bodies, so not with
     `RecordActors` off. A dummy that is a fixed part of a place stays.
+  - *What they dropped* (T-2840, 2026-12-31; PC: clubs of dead cannibals in the
+    replay): clubs and teeth are not drawn either. What lay there when the world
+    was loaded or a state put back stays, and so does what the run took: the run
+    may need it. Other loose items stay. Not seen in game yet.
   - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
     game): the same, with her scripts for the music, her health and her
     waking left on, since switching those would end the music for good and

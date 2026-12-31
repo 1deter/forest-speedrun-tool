@@ -51,6 +51,7 @@ namespace ForestOverlay.Game
             public bool Spare;          // never taken: a stick a restore had too many of (SettleSticks)
             public bool OwnFlag;        // the game's own "hide it" flag was on already (T-2634)
             public bool ByTimer;        // the game cleared it away, nobody took it (T-2606)
+            public bool Away;           // a loose copy a restore's capture did not have: only one that has it brings it back (T-0450)
             public bool AtCapture;      // the capture being restored has this very one (MirrorRoots)
         }
 
@@ -142,15 +143,18 @@ namespace ForestOverlay.Game
         private static readonly HashSet<int> OwnSticks = new HashSet<int>();
         private static readonly List<GameObject> NewCuts = new List<GameObject>();
         private static bool _ownWorld;
+        private static string _stateWorld = "";    // the world the capture being restored was made in
         private const float SticksNear = 10f;   // of the cut, pushed ones too
         private static int _clearedAway;        // of those the last Restore put back, by the timer
 
         // T-0418: copies a restore made again, by their own instance id ->
         // the captured id they stand for, so the next restore of that
-        // capture keeps them (their new id is below its mark).
+        // capture keeps them (their new id is below its mark). With the world that capture was made in: a Full
+        // load gives a new one, and a Quick load after it must know its copies all the same (T-0450).
         private sealed class Remade
         {
             public GameObject Copy;
+            public string World;
             public int CapturedId;
         }
         private static readonly Dictionary<int, Remade> RemadeFrom = new Dictionary<int, Remade>();
@@ -503,6 +507,7 @@ namespace ForestOverlay.Game
             {
                 Taken t = TakenList[i];
                 if (t.Target == null || t.Pickup == null) { TakenList.RemoveAt(i); continue; }   // scene changed
+                if (t.Away && !t.AtCapture) { if (t.Target.activeSelf) TakenList.RemoveAt(i); continue; }
                 // The game showed it again meanwhile, or its pool gave it out elsewhere: nothing of it is ours to put back.
                 if ((t.OwnFlag && t.Target.activeSelf) || UsedElsewhere(t)) { TakenList.RemoveAt(i); continue; }
                 // A capture lists by place; one that was pushed since, or lies a hair off, is known by its own id.
@@ -1178,12 +1183,12 @@ namespace ForestOverlay.Game
         /// again for.
         private static bool PoseOf(Dictionary<int, DroppedPoses.Pose> poses, GameObject g, out DroppedPoses.Pose p, out int capturedId)
         {
-            capturedId = g.GetInstanceID();
-            if (poses.TryGetValue(capturedId, out p)) return true;
-            int via = CapturedId(g);
-            if (via == capturedId) return false;
-            capturedId = via;
-            return poses.TryGetValue(via, out p);
+            int id = g.GetInstanceID();
+            Remade rm;
+            bool made = RemadeFrom.TryGetValue(id, out rm);
+            capturedId = DroppedPoses.StandsFor(poses, _ownWorld, _stateWorld, id, made ? rm.World : null, made ? rm.CapturedId : 0);
+            p = new DroppedPoses.Pose();
+            return capturedId != 0 && poses.TryGetValue(capturedId, out p);
         }
 
         private static void NoteTimer(GameObject g, DroppedPoses.Pose p, bool reshown)
@@ -1227,6 +1232,7 @@ namespace ForestOverlay.Game
             RestoredMark = apply ? _captureMark : -1;
             if (!apply) ForgetSticks();
             _captureMark = -1;
+            DeadDrops.WorldInPlace();
             for (int i = 0; i < TakenList.Count; i++) TakenList[i].AtCapture = false;   // of that restore alone
             try
             {
@@ -1435,6 +1441,7 @@ namespace ForestOverlay.Game
                 Remade rm = new Remade();
                 rm.Copy = l.Stick;
                 rm.CapturedId = ids[place[i]];
+                rm.World = _stateWorld;
                 RemadeFrom[l.Stick.GetInstanceID()] = rm;
             }
             ForgetSticks();
@@ -1529,7 +1536,7 @@ namespace ForestOverlay.Game
         /// T-0416: also destroys things thrown since (lit flare, molotov,
         /// bomb and its blast: a root, no PickUp, not pooled, whose own
         /// component is one the game destroys it with on a timer), and, with
-        /// `dropped` (the capture's line, only for the same world), puts
+        /// `dropped` (the capture's line), puts
         /// copies that moved since back at their captured pose - the ones
         /// taken since too (their kept key is recomputed so the restore
         /// matches the capture's).
@@ -1538,7 +1545,10 @@ namespace ForestOverlay.Game
         /// removed it) is made again at its pose; it then stands for the
         /// captured id in later restores. Every matched copy is noted for
         /// ResumeTimers after the load.
-        public static MirrorResult MirrorRoots(int threshold, Transform player, string dropped)
+        /// T-0450: also for a capture of another world (threshold 0: a Full load since, the game started again):
+        /// there only what a restore of it made again (`world`, the one it was made in) is its own, all else goes
+        /// and what it had is made again. It used to lose the copies its own Full load had made.
+        public static MirrorResult MirrorRoots(int threshold, Transform player, string dropped, string world)
         {
             MirrorResult res = new MirrorResult();
             _captureMark = TakenSpans.OfInstanceId(threshold);
@@ -1553,12 +1563,12 @@ namespace ForestOverlay.Game
             FieldInfo despawn = pickUp.GetField("_poolManagerDespawnCreature", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             LoadRootTypes();
             Dictionary<int, DroppedPoses.Pose> poses = null;
-            if (threshold < 0 && threshold != SpawnMark.Unknown && !string.IsNullOrEmpty(dropped)) poses = DroppedPoses.Parse(dropped);
+            if (threshold != SpawnMark.Unknown && !string.IsNullOrEmpty(dropped)) poses = DroppedPoses.Parse(dropped);
             if (poses != null && poses.Count == 0) poses = null;
-            _ownWorld = poses != null;
-            Dictionary<int, DroppedPoses.Pose> listed = poses ?? (threshold == SpawnMark.Unknown ? null : DroppedPoses.Parse(dropped));
-            if (listed != null)
-                foreach (KeyValuePair<int, DroppedPoses.Pose> kv in listed)
+            _ownWorld = poses != null && SpawnMark.IsSameWorld(threshold);
+            _stateWorld = world ?? "";
+            if (poses != null)
+                foreach (KeyValuePair<int, DroppedPoses.Pose> kv in poses)
                 {
                     if (!kv.Value.Hangs) continue;
                     GoneSticks[kv.Key] = kv.Value;
@@ -1573,13 +1583,19 @@ namespace ForestOverlay.Game
                 for (int i = 0; i < gone.Count; i++) RemadeFrom.Remove(gone[i]);
             }
 
-            // Copies taken again after the capture are kept hidden: forget
-            // them - but not one made again for a captured copy.
+            // Copies taken again after the capture are kept hidden and stay so,
+            // whatever its list says of their place - but not one made again for a
+            // captured copy. Not forgotten: another capture may have had them (T-0450).
             for (int t = TakenList.Count - 1; t >= 0; t--)
             {
                 GameObject tg = TakenList[t].Target;
+                DroppedPoses.Pose p;
+                int cid;
                 if (tg != null && tg.transform.parent == null && SpawnMark.IsAfter(tg.GetInstanceID(), threshold) &&
-                    !(poses != null && poses.ContainsKey(CapturedId(tg)))) TakenList.RemoveAt(t);
+                    !(poses != null && PoseOf(poses, tg, out p, out cid)))
+                {
+                    if (tg.activeSelf) TakenList.RemoveAt(t); else TakenList[t].Away = true;
+                }
             }
             // A copy that rolled and was then taken: put back where it lay and
             // re-keyed, so Restore(present) finds the capture's key.
@@ -1601,7 +1617,7 @@ namespace ForestOverlay.Game
                     catch (Exception) { }
                 }
                 // The ones under a cut sapling that still lie there, pushed since.
-                for (int i = 0; i < HungTimers.Count; i++)
+                for (int i = 0; _ownWorld && i < HungTimers.Count; i++)
                 {
                     DroppedPoses.Pose p;
                     int cid;
@@ -1693,6 +1709,7 @@ namespace ForestOverlay.Game
                 Remade rm = new Remade();
                 rm.Copy = copy;
                 rm.CapturedId = remake[i];
+                rm.World = _stateWorld;
                 RemadeFrom[copy.GetInstanceID()] = rm;
                 NoteTimer(copy, p, true);
                 int had;
@@ -1704,10 +1721,12 @@ namespace ForestOverlay.Game
 
         /// T-0422: after a Full load every runtime copy is gone with the
         /// scene; make each captured `p` pose again (no world check: the
-        /// poses are positions). Call ResumeTimers a frame later.
-        public static MirrorResult RemakeAfterLoad(string dropped)
+        /// poses are positions). Call ResumeTimers a frame later. `world`: the
+        /// one the capture was made in, so its next Quick load knows them.
+        public static MirrorResult RemakeAfterLoad(string dropped, string world)
         {
             MirrorResult res = new MirrorResult();
+            _stateWorld = world ?? "";
             TimerCopies.Clear();
             TimerPoses.Clear();
             TimerReshown.Clear();

@@ -86,7 +86,7 @@ namespace ForestOverlay.Modules
                     panels = breaks + " recorded";
                 }
             }
-            string animals = ReplayAnimals.Hide(Ctx.Log) + (ActorPlay.HasAnimals(recorded) ? "" : " (the run recorded no animals)");
+            string animals = ReplayAnimals.Hide(Ctx.Log, src.World) + (ActorPlay.HasAnimals(recorded) ? "" : " (the run recorded no animals)");
             Ctx.Log.LogInfo("Replay actors: live enemies " + enemies + "; live animals " + animals + "; panel breaks " + panels + ".");
         }
 
