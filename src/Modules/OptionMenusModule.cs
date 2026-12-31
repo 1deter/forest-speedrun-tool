@@ -388,6 +388,15 @@ namespace ForestOverlay.Modules
                 float turn = !pair || !_sensShown || !OptionMenus.SensitivityMoved || !MouseSensitivity.AsDistance(_unit.Value, _dpi.Value) ? 0f
                     : i == sensX ? MouseSensitivity.YawSpeed : i == sensY ? MouseSensitivity.PitchSpeed : 0f;
                 int reads = MouseSensitivity.Reads(_unit.Value, _dpi.Value, turn);
+                // A number being typed was begun as what the row read then. Once the row reads something else
+                // (the page decided a few draws after it opened, I-1305), that text is given up: kept, it
+                // would be stored as a distance though it was the game's number, with nothing typed.
+                if (MouseSensitivity.TypedAsAnother(typingHere, _sText[i] != null, _sReads[i], reads))
+                {
+                    MenuRows.CancelTyping();
+                    typingHere = false;
+                    Ctx.Log.LogInfo("OptionMenus: " + spec.Key + " - the number being typed is given up, the row now reads another unit.");
+                }
                 if (_sFor[i] != v || _sReads[i] != reads || _sText[i] == null)
                 {
                     _sFor[i] = v;

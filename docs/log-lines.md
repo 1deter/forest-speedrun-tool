@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-371 prefixes from 2055 log calls.
+371 prefixes from 2056 log calls.
 
 ## `ActionRecorder`
 
@@ -1855,6 +1855,7 @@ Written by OptionMenus.Sensitivity.cs, OptionMenus.cs, OptionMenusModule.cs; inf
 - info `OptionMenus: the ghost tint swatch has no _TintColor material, left as the game draws it.`
 - info `OptionMenus: the tint list's pictures are made from the game's cube (<t.Length> tints), again at each open.`
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
+- info `OptionMenus: <spec.Key> - the number being typed is given up, the row now reads another unit.`
 - info `OptionMenus: <spec.Key> -> <..> (pressed on the overlay's track)`
 - info `OptionMenus: <spec.Key> -> <..> <..> a full turn at <_dpi.Value> DPI, the game's <..> (typed)`
 - info `OptionMenus: MOUSE DPI -> <typed>.`
