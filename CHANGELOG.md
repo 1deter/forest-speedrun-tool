@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.534 - 2026-12-31
+
+- Fixed: Practice: a mushroom or berry you had taken before saving a state no longer comes back when you quick load it. Right after a full load it can still stand there for a moment.
+- Fixed: Replays: a cave a runner got into without using its entrance was shown lit in the replay (new runs).
+- Fixed: Replays: a run that starts inside a cave is dark in its replay from the first second (new runs).
+- Fixed: Replays: the short sounds that slip through around a paused replay (a free camera flight, RESTART, ESC) are shorter and fainter. Known: a sound of about 0.1 s can still be heard.
+
 ## v0.24.533 - 2026-12-30
 
 - Fixed: Practice: loading a state no longer removes berries, plants or mushrooms nobody took. After a Quick load of an older state they could be gone until the next Full load.
