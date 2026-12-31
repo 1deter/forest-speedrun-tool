@@ -54,7 +54,10 @@ namespace ForestOverlay.Game
     // nothing of them changes: they lie there to be searched and cut as
     // before. One that comes during the replay is met before the first camera
     // draws it. Flames and what else gets hung on a body: its parts are
-    // read again twice a second.
+    // read again twice a second (so such a thing can be seen that long). An
+    // enemy that is dying as the replay begins is in no list of the living
+    // and has no body yet for up to 4 s: not drawn either, and not frozen,
+    // so that it ends as it would have.
     // Only ever called from WATCH.
     // ------------------------------------------------------------------
     public static class ReplayAnimals
@@ -194,7 +197,7 @@ namespace ForestOverlay.Game
         {
             _nextSweep = Time.unscaledTime + SweepEvery;
             _live.Clear();
-            try { ActorReader.Last.LiveAnimals(_live); }
+            try { ActorReader.Last.LiveAnimals(_live); ReplayEnemies.Unlisted(_live); }
             catch (Exception) { return; }   // the list stays as it was
             for (int i = 0; i < _live.Count; i++)
             {
@@ -242,11 +245,24 @@ namespace ForestOverlay.Game
             }
         }
 
+        private static bool Has(List<Renderer> all, int first, Renderer r)
+        {
+            for (int i = 0; i < first; i++) if (ReferenceEquals(all[i], r)) return true;
+            return false;
+        }
+
         // Between two draws only (nothing is out then).
         private static void ReadAgain(One one)
         {
             if (one.Root == null || !one.Root.activeInHierarchy) return;
             one.Root.GetComponentsInChildren<Renderer>(true, _partsRead);
+            // A part the game has taken off the body meanwhile is still a piece of it.
+            int under = _partsRead.Count;
+            for (int i = 0; i < one.Parts.Length; i++)
+            {
+                Renderer r = one.Parts[i];
+                if (r != null && !Has(_partsRead, under, r)) _partsRead.Add(r);
+            }
             bool same = _partsRead.Count == one.Parts.Length;
             for (int i = 0; same && i < one.Parts.Length; i++) same = ReferenceEquals(one.Parts[i], _partsRead[i]);
             if (same) return;

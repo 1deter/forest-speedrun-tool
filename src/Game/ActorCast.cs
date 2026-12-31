@@ -620,6 +620,20 @@ namespace ForestOverlay.Game
             return false;
         }
 
+        /// Enemies the game has out that are neither held here nor failed: the dying, who leave the game's
+        /// lists seconds before their body comes. Not to be frozen in the middle of it (Game/ReplayAnimals).
+        public static void Unlisted(List<GameObject> into)
+        {
+            IList pool = _held ? PoolSpawned() : null;
+            for (int i = 0; pool != null && i < pool.Count; i++)
+            {
+                Transform t = pool[i] as Transform;
+                if (t == null || !t.gameObject.activeInHierarchy) continue;
+                GameObject go = t.gameObject;
+                if (Find(go) == null && !_failed.Contains(go) && !OfTheBoss(go)) into.Add(go);
+            }
+        }
+
         private static bool _poolBound;
         private static FieldInfo _poolsField, _poolsDict, _spawnedField;
         private static PropertyInfo _poolsProp;
