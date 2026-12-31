@@ -147,6 +147,13 @@ CARRIED = (79, 87, 56, 123, 103, 205, 207, 230, 204, 44, 114)
 RACK_SLOTS = {"ArmorMannequin": 5, "SnackHolder": 10}
 
 
+def mine(r, kind, at):
+    """The slots (a weapon rack's) or the trigger of the building this step made, not of one that stood there before: they lie up to
+    5.2 m off the plot (pc-2026-12-31-tester-2-defn), and an older rack of the save is nearer."""
+    part = "WeaponRackSlot" if kind == "WeaponRack" else "MultiItemRack"
+    return [f for f in built(r).of(r, part, *at, 9) if f[0] not in getattr(r, "racks_before", ())]
+
+
 def holds(r, kind, at):
     """What it holds by the game's own fields; None when that is not told."""
     b, s, get = built(r), side(r), lambda *lines: r.g.run(*lines, errors_ok=True)
@@ -154,10 +161,10 @@ def holds(r, kind, at):
         owner, thing = ("DryingRack", "Cook") if kind == "DryingRackLite" else ("Garden", "GardenDirtPile")
         return sorted(h for h, _ in b.of(r, thing, *at)) if b.of(r, owner, *at) else None
     if kind == "WeaponRack":
-        slots = sorted(b.of(r, "WeaponRackSlot", *at), key=lambda f: f[1][0])
+        slots = sorted(mine(r, kind, at), key=lambda f: f[1][0])
         got = [s.value(x) for x in get(*["get %s WeaponRackSlot._storedItemId" % h for h, _ in slots])] if slots else [None]
     else:
-        rack = b.of(r, "MultiItemRack", *at)
+        rack = mine(r, kind, at)
         got = [s.value(x) for x in get(*["get %s MultiItemRack._storedItemIds[%d]" % (rack[0][0], k) for k in range(RACK_SLOTS[kind])])] if rack else [None]
     return None if None in got else got
 
@@ -169,14 +176,14 @@ def tries(r, kind, at, item):
     stand = lambda p, off: (b.ALL.probe("Stand", p[0], p[2] + off, 0 if off < 0 else 180), "wait 0.5")
     key = ("wait 0.15", "press Craft 3", "wait 0.8")
     if kind == "WeaponRack":
-        slots = sorted(b.of(r, "WeaponRackSlot", *at), key=lambda f: f[1][0])
+        slots = sorted(mine(r, kind, at), key=lambda f: f[1][0])
         place = b.place(r, item)
         for ask in ("set %%s WeaponRackSlot._currentAddItem %s" % place, "press Rotate 3")[0 if place is not None else 1:]:     # the one wanted, else what the rack offers next
             for h, p in slots:
                 for off in (-0.9, 0.9):
                     yield stand(p, off) + (ask.replace("%s", h),) + key
     elif kind in RACK_SLOTS:
-        for h, p in b.of(r, "MultiItemRack", *at)[:1]:
+        for h, p in mine(r, kind, at)[:1]:
             for off in (-0.9, 0.9, -1.6, 1.6):
                 for k in range(3):
                     yield stand(p, off) + ("set %s MultiItemRack.CurrentSlot %d" % (h, k),) + key
@@ -194,9 +201,15 @@ def fill(kind, at, back=2.2, pitch=0):
     """One thing put on it by the game's own key, then another; out["held"] says what it held bare, after one, after both."""
     def act(r, out):
         b, s, g = built(r), side(r), r.g
+        r.racks_before = {h for part in ("WeaponRackSlot", "MultiItemRack") for h, _ in b.of(r, part, *at, 30)}
         up(kind, at)(r, out)
         if out["wrong"][kind]:
             return
+        x, z = at
+        if kind == "WeaponRack" or kind in RACK_SLOTS:     # looked at from before its own slots
+            places = [p for _, p in mine(r, kind, at)]
+            if places:
+                x, z = (sum(p[i] for p in places) / len(places) for i in (0, 2))
         g.run(*[s.add(i, 5) for i in CARRIED], errors_ok=True)
         held = out.setdefault("held", {})[kind] = [holds(r, kind, at)]
         for i in (1, 2):
@@ -207,8 +220,8 @@ def fill(kind, at, back=2.2, pitch=0):
                 if now != held[-1]:
                     break
             held.append(now)
-            g.run(b.ALL.probe("Stand", at[0], at[1] - back, 0), *(s.tilt(pitch) if pitch else ()), "wait %g" % (30 if kind == "Garden" else 1.2), timeout=90)   # a plant just set has no size yet
-            b.seen("%s-%d" % (kind, i), *at, 5)(r, out)
+            g.run(b.ALL.probe("Stand", x, z - back, 0), *(s.tilt(pitch) if pitch else ()), "wait %g" % (30 if kind == "Garden" else 1.2), timeout=90)   # a plant just set has no size yet
+            b.seen("%s-%d" % (kind, i), *at, 9)(r, out)     # as wide as the bare one's list: did() lays them side by side
         print(kind, "held", held)
     return act
 

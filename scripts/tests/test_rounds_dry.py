@@ -778,6 +778,44 @@ class Buildings(unittest.TestCase):
             self.assertEqual(self.lines, [want], answers)
 
 
+class Racks(unittest.TestCase):
+    """Round 36 step 3 fills the rack it has just made, not an older one that stands nearer the plot (2026-12-31)."""
+
+    def play(self, new):
+        h = P.load_file(P.ROUNDS / "36_building_run.py", "rounds_36_racks")
+        at, old, r = (636.0, -711.0), ("#1", (636.0, 95.0, -713.95)), mock.Mock()
+        held, there = {"#1": "44"}, [old]
+        near = lambda r, part, x, z, within=5: sorted([f for f in there if part == "WeaponRackSlot" and abs(f[1][2] - z) <= within], key=lambda f: abs(f[1][2] - z))
+        told = {}
+
+        def run(*lines, **how):
+            for l in lines:
+                m = re.match(r"set (\S+) WeaponRackSlot._currentAddItem (\d+)", l)
+                if m:
+                    told.update(at=m.group(1), item=m.group(2))
+                elif l == "press Craft 3" and held.get(told.get("at"), "-1") == "-1":
+                    held[told["at"]] = told["item"]
+            return [mock.Mock(cmd=l, value=held.get(l.split()[1], "-1") if l.startswith("get ") else None) for l in lines]
+        r.g.run.side_effect = run
+        stood = []
+        b = mock.Mock(of=near, place=lambda r, i: i, seen=lambda *a, **k: lambda r, out: None)
+        b.ALL.probe.side_effect = lambda *a: stood.append(a) or "call " + str(a)
+        h.built, h.side = lambda r: b, lambda r: mock.Mock(value=lambda x: x.value, add=lambda *a: "")
+        h.up = lambda kind, at: lambda r, out: (there.extend(new), out.setdefault("wrong", {}).update({kind: ""}))
+        out = {}
+        h.fill("WeaponRack", at)(r, out)
+        return out["held"]["WeaponRack"], held, stood[-1]
+
+    def test_the_new_racks_own_slots(self):
+        got, held, stood = self.play([("#2", (635.5, 95.0, -716.24)), ("#3", (636.5, 95.0, -716.24))])
+        self.assertEqual(got, [["-1", "-1"], ["79", "-1"], ["79", "87"]])
+        self.assertEqual(held["#1"], "44", "the save's own rack is left alone")
+        self.assertAlmostEqual(stood[2], -718.44, places=2, msg="looked at from before the new rack")
+
+    def test_only_the_older_rack_there_is_not_read(self):
+        self.assertEqual(self.play([])[0], [None, None, None])
+
+
 class Frames(unittest.TestCase):
     """side_by_side.longest: the bridge cuts a reply at 160 characters, the log has it whole."""
 
