@@ -256,7 +256,7 @@ namespace ForestOverlay.Modules
             // Each by itself (PutBack): nothing tries again once the camera is off, so one that fails must not
             // keep the enemies, the body or his health from coming back (T-1360).
             PutBack("camera", _replayCam.End);
-            // Before the zones go: a suitcase's lid is shut as the pool takes it, and put back after that a lid the
+            // Before the zones go: a suitcase's lid is shut as the pool takes it (game-notes), and put back after that a lid the
             // watcher had open would be open wherever the pool puts it up next (T-2275).
             if (_partStage != null) PutBack("moving parts", _partStage.Clear);
             PutBack("far views", EndFarViews);

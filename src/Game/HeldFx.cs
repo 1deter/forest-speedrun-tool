@@ -41,7 +41,12 @@ namespace ForestOverlay.Game
         public static readonly Type FlickerPlain = GameType("FlickerLight");
 
         /// What takes a burning weapon's particles out of the hand: it unparents itself and follows the weapon (IL).
+        /// `weaponFollowTr`: what it follows; under the player's body for theirs (read live 2026-12-31).
         public static readonly Type LooseFlame = GameType("weaponFireParticleController");
+        private static readonly FieldInfo Follows = LooseFlame == null ? null : LooseFlame.GetField("weaponFollowTr", Any);
+
+        // Where a throw lands and the way there, on HudGui (its fields, read live 2026-12-23).
+        private static readonly string[] MarkFields = { "RangedWeaponTrajectory", "RangedWeaponHitTarget", "RangedWeaponHitGroundTarget" };
 
         private const int ClothBurning = 5, ItemBurning = 2;
         private static readonly Func<object, int> ClothState = StateOf(Cloth);
@@ -73,7 +78,10 @@ namespace ForestOverlay.Game
             if (Flicker == null) m += " LightFlicker";
             if (LightableFlare == null) m += " LightableFlareController";
             if (Burnable != null && ItemLight == null) m += " BurnableItem._firelight";
-            if (LooseFlame == null) m += " weaponFireParticleController (the watcher's own flame can stay in a replay)";
+            if (Follows == null) m += " weaponFireParticleController.weaponFollowTr (the watcher's own flame can stay in a replay)";
+            object hud = UiWatch.Hud();
+            for (int i = 0; hud != null && i < MarkFields.Length; i++)
+                if (hud.GetType().GetField(MarkFields[i], Any) == null) m += " HudGui." + MarkFields[i] + " (the mark of the watcher's own throw can stay in a replay)";
             for (int i = 0; Cloth != null && i < ClothFields.Length; i++)
                 if (Cloth.GetField(ClothFields[i], Any) == null) m += " BurnableCloth." + ClothFields[i];
             return m;
@@ -143,7 +151,41 @@ namespace ForestOverlay.Game
             return (Cloth != null && Cloth.IsInstanceOfType(c)) || (Burnable != null && Burnable.IsInstanceOfType(c));
         }
 
-        /// What sets a weapon or a torch on fire; its fire's light leaves the hand while it burns, and only this knows it.
+        /// The flames that follow something on this body, out of all in the world: a search of the whole scene.
+        public static void LooseFlamesOf(Transform body, List<Component> into)
+        {
+            into.Clear();
+            if (Follows == null) return;
+            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(LooseFlame);
+            for (int i = 0; i < all.Length; i++)
+            {
+                Component flame = all[i] as Component;
+                Transform of = Place(Follows.GetValue(flame));
+                if (flame != null && of != null && of.IsChildOf(body) && !flame.transform.IsChildOf(body)) into.Add(flame);
+            }
+        }
+
+        /// The game's marks for the throw being aimed, on or off.
+        public static void ThrowMarks(List<Transform> into)
+        {
+            into.Clear();
+            object hud = UiWatch.Hud();
+            for (int i = 0; hud != null && i < MarkFields.Length; i++)
+            {
+                FieldInfo f = hud.GetType().GetField(MarkFields[i], Any);
+                Transform t = f == null ? null : Place(f.GetValue(hud));
+                if (t != null) into.Add(t);
+            }
+        }
+
+        private static Transform Place(object o)
+        {
+            GameObject go = o as GameObject;
+            Component c = o as Component;
+            return go != null ? go.transform : c != null ? c.transform : null;
+        }
+
+        /// What sets a weapon or a torch on fire, with the light of its fire on the weapon.
         public struct Burner
         {
             public Component Script;

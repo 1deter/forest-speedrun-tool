@@ -2072,7 +2072,9 @@ the live player wears, unless the run holds the runner's own look (T-1184).
   - Burning weapon: `BurnableCloth.State` 5 or `BurnableItem._state` 2. The fire is
     instantiated from `_weaponFirePrefab` under `_weaponFireSpawn` (else the
     cloth), then `weaponFireParticleController` unparents its particles and
-    follows the weapon: a copy of the hand has none. Its light: particle
+    follows the weapon: a copy of the hand has none. The loose object (`Fire`, at
+    the scene's root) has a `Light` child of its own besides `_firelight`, which stays on the
+    weapon; only its `weaponFollowTr` / `weaponFireGo` lead back to the body (live, 2026-12-31, axe). The fire's light: particle
     size 1.2 (x 0.75 swinging) x 3/7 (cloth, x 0.8 swinging) or 6/7 (item). It does not
     shrink with the fuel.
   - Molotov, flare: `LightableItemController.fire` / `LightableFlareController.fire`
@@ -3731,7 +3733,11 @@ and gives up when the first hit is on `KillMask`; a suitcase zone's is layer
 28 alone, and `ScheduledSpawn` never tries a place twice. The seed is the
 same, so a zone filled again within the second meets its own old things: 0 of
 8 put up. A Quick load leaves some 0.55 s. A marigold's trigger (layer 28)
-can block a place too, once the flower is up.
+can block a place too, once the flower is up. As it is switched off, a
+suitcase or crate writes its mark, shuts its lid, hides the inside and shows
+the trigger (`CustomActiveValueGreebleCrate.OnDisable`, IL, session 1u; the
+suitcase's own class: not read). Switched on, it replays the mark; whether
+that shuts a lid somebody left open meanwhile is not read (T-2275).
 
 **The ground sticks and small rocks are random per spawn (IL + bridge,
 2026-10-01).** Most loose sticks (`Stick_Greeble_0N`) and small rocks
