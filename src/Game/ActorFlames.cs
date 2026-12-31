@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ForestOverlay.Data;
 using UnityEngine;
 
 namespace ForestOverlay.Game
@@ -198,9 +199,42 @@ namespace ForestOverlay.Game
             return life > 0.05f && life < 30f ? life : FadeGuess;
         }
 
-        public static void State(Marker[] markers, float burnt, float quiet)
+        private const float TrailStep = 0.05f;
+
+        /// The same on a living copy, `of` at run time `t`. The flames' particles stay in the world
+        /// where they were made (live, simulationSpace World), so they are made along the way the
+        /// body came: at one point they were a thick ball where the run had a trail (T-2838).
+        public static void State(Marker[] markers, float burnt, float quiet, ActorTrack of, float t)
         {
-            for (int i = 0; i < markers.Length; i++) State(markers[i].Flame, burnt, quiet);
+            burnt = Mathf.Clamp(burnt, 0.02f, WarmMost);
+            int steps = Mathf.CeilToInt(burnt / TrailStep);
+            float step = burnt / steps, from = t - quiet - burnt;
+            Vector3 now;
+            bool known = of.PositionAt(t, out now);
+            for (int i = 0; i < markers.Length; i++)
+            {
+                GameObject flame = markers[i].Flame;
+                ParticleSystem ps = flame != null ? flame.GetComponent<ParticleSystem>() : null;
+                if (ps == null) continue;
+                if (!known) { State(flame, burnt, quiet); continue; }
+                Transform at = flame.transform;
+                Vector3 end = at.position;
+                Making(flame, true);
+                for (int s = 1; s <= steps; s++)
+                {
+                    Vector3 was;
+                    of.PositionAt(from + s * step, out was);
+                    at.position = end + (was - now);
+                    ps.Simulate(step, true, s == 1, false);
+                }
+                at.position = end;
+                if (quiet > 0f)
+                {
+                    Making(flame, false);
+                    ps.Simulate(quiet, true, false);
+                }
+                ps.Play(true);
+            }
         }
 
         public static void Making(Marker[] markers, bool on)

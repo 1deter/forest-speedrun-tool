@@ -176,7 +176,7 @@ namespace ForestOverlay.Game
             {
                 if (!_shown[i] || _on[i] == null) continue;
                 if (_on[i].FlamesDue) Pose(i, t);   // a far one too, once: its flames are made where it is now
-                _on[i].FollowFlames();
+                _on[i].FollowFlames(_tracks[i], t);
             }
             _burnT = t;
         }

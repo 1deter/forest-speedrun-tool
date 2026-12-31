@@ -402,11 +402,11 @@ namespace ForestOverlay.Game
         public bool FlamesDue { get { return _burning && _anew; } }
 
         /// Once the copy's bones are posed this frame: its flames go to their markers.
-        public void FollowFlames()
+        public void FollowFlames(ActorTrack of, float t)
         {
             if (!_burning || _fire == null) return;
             ActorFlames.Follow(_fire);
-            if (_anew) ActorFlames.State(_fire, _burnt, _quiet);
+            if (_anew) ActorFlames.State(_fire, _burnt, _quiet, of, t);
             _anew = false;
         }
 
