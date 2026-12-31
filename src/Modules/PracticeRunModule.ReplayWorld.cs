@@ -454,7 +454,8 @@ namespace ForestOverlay.Modules
                 _worldFollows = true;
                 _labAsked = false;
                 _startCave = _appliedCave = _practice.CaveNow();
-                _world.LightBegins(_startCave.InCave);
+                // Restored from the surface, a pause in the first second stood at 19.6 where the run was at 14.8 (T-2269).
+                _world.LightBegins(_startCave.InCave && _placeKept && !_fromTitle && _before.Cave.InCave);
                 Ctx.Log.LogInfo("Replay camera: start restored, " + _startCave.Describe() + ".");
             }
             if (_watchCancelled)
