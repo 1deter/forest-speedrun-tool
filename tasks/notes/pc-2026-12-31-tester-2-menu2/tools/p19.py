@@ -1,0 +1,6 @@
+t0=time.time()
+L.open_line(r); L.put(r,"compare #2 Oth"); r.real("key",0.2,"0f",0.05); r.g.run("wait 0.3"); show("TAB",L.state(r)); r.real("key",0.2,"1c",0.05); r.g.run("wait 0.6"); show("ran, open",L.is_open(r))
+L.open_line(r); L.put(r,"compare "); show(L.rows(r)); L.close(r)
+p.on_foot(r,w17.MINE); r.g.run("wait 0.8"); pic("panel-B")
+show(L.do(r,"compare average")); r.g.run("wait 0.5"); p.on_foot(r,w17.MINE); r.g.run("wait 0.8"); r.shot("panel-avg")
+show("s",round(time.time()-t0))
