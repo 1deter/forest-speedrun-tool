@@ -1,0 +1,1 @@
+for h in ("#-254048","#-254092"): show(h,vals("get %s GameObject.layer"%h,"get %s SphereCollider.radius"%h,"get %s SphereCollider.center"%h,"get %s Transform.lossyScale"%h,"get %s GameObject.activeInHierarchy"%h))
