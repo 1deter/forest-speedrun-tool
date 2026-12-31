@@ -1046,6 +1046,7 @@ namespace ForestOverlay.Modules
             _livePack = null;
             bool saved = live != null && ReferenceEquals(live.Run, done) && live.Begun && Store.Save(live, out parts);
             if (!saved) saved = Store.Save(done, out text) || text == null;   // no text: there was nothing to save
+            done.NotSaved = !saved;
             FinishStep("save");
             if (_upload != null && Segment != null && (text != null || parts != null))
                 _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
