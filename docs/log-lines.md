@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2011 log calls.
+369 prefixes from 2012 log calls.
 
 ## `ActionRecorder`
 
@@ -2754,12 +2754,13 @@ Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, Ru
 ## `Replay sounds`
 
 Meaning: The sounds of a run (T-1196): whether the game's sounds are watched, how many a run recorded, how many its replay played.
-Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+Written by HeldSounds.cs, SoundEar.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay sounds: of the held items' scripts not looked at: <none>.`
 - info `Replay sounds: the watcher's own <path> is paused.`
 - warning `Replay sounds: the watcher's own held items stay to be heard, the game's emitter is not as expected.`
 - warning `Replay sounds: the watcher's own held items stay to be heard: <..>: <..>`
+- warning `Replay sounds: water and wind stay by the watcher, not found:<missing>.`
 - info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
 - info `Replay sounds: the replay ended - <_played> played<..>.`
 - info `Replay sounds: <Status>.`

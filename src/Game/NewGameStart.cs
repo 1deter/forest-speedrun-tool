@@ -519,6 +519,7 @@ namespace ForestOverlay.Game
             _cutscene = null;
             UncapFrames();   // no path out leaves the fast-forward's frame cap
             Mute(false);
+            HoldsSound = false;   // also where FMOD was not there to be told
         }
 
         // ------------------------------------------------------------------

@@ -4039,6 +4039,7 @@ finish counts as a new best.
   was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
   so asking them again changes nothing of the save.
+  Surf, ponds and tree wind go by the body too: they get the camera's place (T-2815, `Game/SoundEar`, with `ReplayWorld` alone).
   The plant zones' seeds and taken plants are in the watcher's save: they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one

@@ -28,6 +28,20 @@ namespace ForestOverlay.Tests
         }
 
         [Theory]
+        [InlineData("event:/ambient/water/surf", true)]
+        [InlineData("event:/ambient/wind/wind_trees", true)]
+        [InlineData("event:/ambient/fauna/songbirds", true)]
+        [InlineData("event:/ambient/fauna/ambient_creatures/deer/deer_silka", false)]   // recorded: it would sound twice
+        [InlineData("event:/combat/bombs/tick", false)]
+        [InlineData("event:/music/cave", false)]
+        [InlineData(null, false)]
+        public void What_the_watchers_world_makes_is_not_what_is_recorded(string path, bool world)
+        {
+            Assert.Equal(world, SoundSet.WorldMakes(path));
+            if (world) Assert.False(SoundSet.Wanted(path));
+        }
+
+        [Theory]
         [InlineData(Step, true)]
         [InlineData(Cry, true)]
         [InlineData("event:/combat/bombs/explosion", true)]

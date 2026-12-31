@@ -261,6 +261,7 @@ namespace ForestOverlay.Modules
                 ReplayEnemies.Back();
             }
             // Both go on after a replay, and nothing would end them now.
+            if (_ear != null) _ear.Return();
             if (_farCells != null) _farCells.Drop();
             if (_farViews != null) PutBack("far views", _farViews.Leave);
             _farUntil = 0f;
@@ -282,6 +283,7 @@ namespace ForestOverlay.Modules
             WorldPace.LetGo();
             _farViews.Uninstall();
             _farCells.Uninstall();
+            _ear.Uninstall();
             _stand.Uninstall();
             WakeNotes.Uninstall();
             NavGather.Uninstall();

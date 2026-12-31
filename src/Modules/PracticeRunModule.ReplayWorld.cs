@@ -789,6 +789,7 @@ namespace ForestOverlay.Modules
         /// world, and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
+            _ear.Return();
             PutBack("far cells", _farCells.Return);
             PutBack("far views", _farViews.Return);   // before the restore touches the world
             if (GivingBack) return;   // the replay's own (T-2511)
