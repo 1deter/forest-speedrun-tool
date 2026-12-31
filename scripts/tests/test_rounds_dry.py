@@ -23,6 +23,7 @@ _spec = importlib.util.spec_from_file_location("play_round_dry", str(HERE.parent
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 E = P.e2e
+E.look_first = lambda g: None   # nobody looks at a stand-in's slot list (test_play_hands.py has the look itself)
 KINDS = ("LeafShelter", "Fire")   # the game's buildings the rounds raise
 MEMBER = re.compile(r"_modules\[\w+\]\.([\w.\[\]]+)")
 YES = re.compile(r"\.(On|PanelOpen|GodMode|NoEnemies|_camOn|IsInCaves|IsInEndgame|CreateMode)$|^(On|IsIn\w+)$")
@@ -92,7 +93,9 @@ class YesMan(E.Game):
                 return ["x = LeafShelterBuilt #7  (GameObject)"]
             m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
             if m:
-                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot", "panel.main", "run.showTimer", "run.abort")[int(m.group(1)) % 5]]
+                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot", "panel.main", "run.showTimer", "run.abort", "run.startNewGame")[int(m.group(1)) % 6]]
+            if path.endswith(("._aheadCfg.Value", "._behindCfg.Value")):
+                return ["x = \"#40D959\"  (String)"]
             if path in ("realtimeSinceStartup", "frameCount"):
                 self.count += 90
                 return ["x = %d  (T)" % self.count]
@@ -519,6 +522,19 @@ class Dry(unittest.TestCase):
                 s.warned(r, 0, (r"'(crow|lb_\w+)_RAGDOLL' had \d+ part", "I-1615"))
             self.assertEqual(r.read.call_args[0][2], want)
             self.assertEqual("but for 1 of I-1615" in r.read.call_args[0][0], bird in lines)
+
+    def test_the_values_placed_on_their_own(self):
+        """Round 48, 3r (T-0757): each heading's own number, its colour and size; a heading without one number ends the step."""
+        m, F = P.find_round(48), P.load_file(P.ROUNDS / "pages.py", "pages_for_values").M.Frame
+        text = (P.ROUNDS / "mocks" / "hud-placed.tsv").read_text(encoding="utf-8").replace("\tLAST TIME", "\tLAST")
+        got = lambda s: (mock.patch.object(m, "pages", return_value=mock.Mock(BIG=(1920, 1080), take=lambda *a: F(s))))
+        r = mock.Mock()
+        r.stop.side_effect = P.NotRead
+        with got(text):
+            self.assertEqual(m.placed(r, "x"), {"DELTA": ("-1.2", (60, 200, 90), 2.4), "NEXT SPLIT": ("3:02.0", (255, 255, 255), 2.4), "LAST": ("0:44.1", (255, 255, 255), 2.4)})
+        with got("\n".join(l for l in text.split("\n") if not l.endswith("\t3:02.0"))), self.assertRaises(P.NotRead):
+            m.placed(r, "x")
+        self.assertEqual([round(m.seconds(t), 2) for t in ("-1.2", "+1:02.5", "3:02.0", "\u22120.4")], [-1.2, 62.5, 182, -0.4])
 
     def test_what_an_open_list_cuts(self):
         """Round 41, 1m (T-2635): a row of the page is under the list's black whole or not at all."""

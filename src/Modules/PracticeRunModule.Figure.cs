@@ -45,6 +45,7 @@ namespace ForestOverlay.Modules
         private static readonly int[] NoHeld = new int[0];
 
         private const int LastPart = 4;                // the parts after the held things (ArmsPart)
+        private const double LookMs = 4;               // the clothes, in pieces of this long (27 ms at once)
         private readonly LaterParts _armsParts = new LaterParts();
         private readonly System.Collections.Generic.List<int> _armsIds = new System.Collections.Generic.List<int>();
         private readonly int[] _oneId = new int[1];
@@ -139,7 +140,10 @@ namespace ForestOverlay.Modules
             switch (part - _armsIds.Count)
             {
                 case 0: _figurePart = "lights and fires"; _arms.UseFx(an.Fx); break;
-                case 1: _figurePart = "clothes and blood"; _arms.UseLook(an.Look); break;
+                case 1:
+                    if (!_arms.UseLookSome(an.Look, LookMs)) _armsParts.Again();
+                    _figurePart = an.Look != null && an.Look.HasAny ? "clothes and blood: " + _arms.Dress.Doing : "clothes and blood";
+                    break;
                 case 2: _figurePart = "weapon upgrades"; _arms.UseUpgrades(an.Upgrades); break;
                 default: _figurePart = "map, films, moving things"; _arms.UseView(an.View); break;
             }

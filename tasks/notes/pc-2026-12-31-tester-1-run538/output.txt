@@ -1,0 +1,235 @@
+## The restart, second by second (watch.ps1; UTC)
+
+10:33:28 +  0.1s game[6864] steam[17624] Running=1 pid=17624 windows[Steam / TheForest]
+10:33:33 +  5.8s game[] steam[17624] Running=1 pid=17624 windows[Steam]
+10:33:35 +  7.8s game[] steam[17624] Running=0 pid=17624 windows[Steam]
+10:33:37 +  9.4s game[9468] steam[17624] Running=1 pid=17624 windows[Steam]
+10:33:40 + 12.5s game[9468] steam[17624] Running=1 pid=17624 windows[Steam / TheForest Configuration]
+10:33:42 + 14.0s game[9468] steam[17624] Running=1 pid=17624 windows[Steam / TheForest]
+
+## e2e.py --main --smoke --release v0.24.538
+
+e2e: the author's window size was kept before (2560x1664, not put back yet) and stays so; now it is 1920x1080
+hygiene: slot 0/Slot1 backed up (619194 bytes)
+hygiene: slot (id)/Slot1 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  note  bridge answering after 14 s, ForestOverlay v0.24.538
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.538 (the csproj's)
+  ok    slot 1 loaded in 28 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (28 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot 0/Slot1 unchanged (619194 bytes); backup removed
+hygiene: slot (id)/Slot1 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20261231-103621.smoke.md
+e2e: the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back
+
+## Log, first start on v0.24.538 (through Steam): updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay v0.24.538.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.dll.bak).
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay.Practice v0.24.538.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.Practice.dll.bak).
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Updater: updated -> C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\patchers\ForestOverlay.Updater.dll
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.538) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, released files, timed spot: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 289 MB (garbage included).
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke538': armed after F7 restart (start: zone (812, 86, 621)).
+[Warning:ForestOverlay] Site board 'smoke538|42076c9e': Cannot connect to destination host.
+[Info   :ForestOverlay] Results panel: 0.217 - First finished run - a new personal best. vs Average: no time to compare yet.
+[Info   :ForestOverlay] Run 'smoke538': finished in 00:00.217 (best) - 0 split time(s) saved, runner '' ((runner id)); load-removed 00:00.217 (no loads).
+[Info   :ForestOverlay] Recording: WATCH pressed on the finish screen.
+[Info   :ForestOverlay] Replay camera: on - the recording of 0.22 s, 6 look sample(s), 4 body place(s), 1 screen change(s), 7 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused; the runne
+[Info   :ForestOverlay] Replay camera: off - Esc, at 0.22 s; view put right before drawing by 0.00 m at most.
+
+## Log, Dev build of the tag: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 294 MB (garbage included).
+
+## play-round.py 46 --only 1 1d --main
+
+round 46, Features switched off, and notices: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pass     1a   Views on: words this script looks for that are not offered at all | want none | read []
+pass     1b   Views off: rows of it still offered by the typed line | want none of 6 words | read []
+pass     1c   Views off, SETTINGS KEYS: its texts there | want none of 2 | read []
+look     1d   Views off, KEYS or its page, then Edit HUD's list and pieces: nothing of Views | picture 1d-off-views-page, 1d-off-views-hud
+pass     1e   Views on again: words offered that were not before | want the same as at first | read True
+pass     1f   Timing on: words this script looks for that are not offered at all | want none | read []
+pass     1g   Timing off: rows of it still offered by the typed line | want none of 5 words | read []
+pass     1h   Timing off, SETTINGS KEYS: its texts there | want none of 1 | read []
+look     1i   Timing off, KEYS or its page, then Edit HUD's list and pieces: nothing of Timing | picture 1i-off-timing-page, 1i-off-timing-hud
+pass     1j   Timing on again: words offered that were not before | want the same as at first | read True
+pass     1k   Collectibles on: words this script looks for that are not offered at all | want none | read []
+pass     1l   Collectibles off: rows of it still offered by the typed line | want none of 2 words | read []
+pass     1m   Collectibles off, SETTINGS KEYS: its texts there | want none of 1 | read []
+look     1n   Collectibles off, KEYS or its page, then Edit HUD's list and pieces: nothing of Collectibles | picture 1n-off-collectibles-page, 1n-off-collectibles-hud
+pass     1o   Collectibles on again: words offered that were not before | want the same as at first | read True
+pass     1p   Paint on: words this script looks for that are not offered at all | want none | read []
+pass     1q   Paint off: rows of it still offered by the typed line | want none of 3 words | read []
+pass     1r   Paint off, SETTINGS KEYS: its texts there | want none of 1 | read []
+look     1s   Paint off, KEYS or its page, then Edit HUD's list and pieces: nothing of Paint | picture 1s-off-paint-page, 1s-off-paint-hud
+pass     1t   Paint on again: words offered that were not before | want the same as at first | read True
+pass     1u   Game on: words this script looks for that are not offered at all | want none | read []
+pass     1v   Game off: rows of it still offered by the typed line | want none of 2 words | read []
+pass     1w   Game off, SETTINGS KEYS: its texts there | want none of 1 | read []
+look     1x   Game off, KEYS or its page, then Edit HUD's list and pieces: nothing of Game | picture 1x-off-game-page, 1x-off-game-hud
+pass     1y   Game on again: words offered that were not before | want the same as at first | read True
+pass     1z   Online on: words this script looks for that are not offered at all | want none | read []
+pass     1-27 Online off: rows of it still offered by the typed line | want none of 4 words | read []
+pass     1-28 Online on, then off, PRACTICE ONLINE: the sentence that it is off | want not there, there | read [[], ['ONLINE IS OFF. SWITCH IT ON IN SETTINGS > GENERAL TO SEE THE SHARED SPOTS.']]
+look     1-29 Online off, KEYS or its page, then Edit HUD's list and pieces: nothing of Online | picture 1-29-off-online-page, 1-29-off-online-hud
+pass     1-30 Online on again: words offered that were not before | want the same as at first | read True
+look     1da  100% on, then off: its lines in the timer are gone at once (if it had any) | picture 1da-lines-on, 1da-lines-off
+pass     1db  Timing and Online off, GENERAL: how often REPLAY stands under KEY HINTS | want 0 | read 0
+
+round 46 at v0.24.538: 25 pass, 7 look
+open     T-1250: step 1b not played, step 1k not played (--alone)
+open     T-1253: this round never shows the pages of an element that is off (round 47)
+open     T-1252: step 1b not played, step 1c not played, this round never shows hits and hard landings with Game off (by hand), the comparison run's markers
+open     T-0761: step 2 not played, this round never shows every notice of the mock's last screen, three at once, the fade
+open     T-0784: step 2 not played, this round never shows PAINT FULL, a cap on PAINT that opens KEYS
+open     T-0905: step 2 not played, this round never shows the hold ring's pixels
+open     T-0815: step 2 not played, this round never shows CAPTURED over a long warning, START STATE NOT RESTORED
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+still to play, no other game open: python scripts/play-round.py 46 --alone (1k)
+
+## play-round.py 48 --only 1 2 3 --main
+
+round 48, Edit HUD: the elements: 3 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pass     1a   Edit HUD, Inputs at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   Edit HUD, Inputs at 1920x1080, then its mock: 7 of 40 shared texts in place, 15 only in the mock, 24 only on the page (edithud-inputs-1920.txt); 2 other small texts, see its .txt | picture 1b-edithud-inputs-1920, 1b-edithud-inputs-1920-mock
+FAIL     1c   Edit HUD, Inputs at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: END (9.1 px)']
+look     1d   Edit HUD, Inputs at 1366x768: even gaps, straight columns, nothing crowded; 18 other small texts, see its .txt | picture 1d-edithud-inputs-1366
+pass     1e   Inputs' values with a percent sign | want two | read ['123%', '80%']
+pass     1f   Size 50: an x for each of the 8 keys | want 8 | read 8
+pass     1g   Size 50: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1h   Size 50: each x clear of its label, names readable, the key row over nothing, every box edge as thick; 2 other small texts, see its .txt | picture 1h-keys-50
+pass     1i   Size 100: an x for each of the 8 keys | want 8 | read 8
+pass     1j   Size 100: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1k   Size 100: each x clear of its label, names readable, the key row over nothing, every box edge as thick; 2 other small texts, see its .txt | picture 1k-keys-100
+pass     1l   Size 200: an x for each of the 8 keys | want 8 | read 8
+pass     1m   Size 200: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1n   Size 200: each x clear of its label, names readable, the key row over nothing, every box edge as thick; 2 other small texts, see its .txt | picture 1n-keys-200
+pass     1o   Size 50, names on: an x for each of the 8 keys | want 8 | read 8
+pass     1p   Size 50, names on: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1q   Size 50, names on: each x clear of its label, names readable, the key row over nothing, every box edge as thick; 2 other small texts, see its .txt | picture 1q-keys-50-names
+pass     1r   Size 100, names on: an x for each of the 8 keys | want 8 | read 8
+pass     1s   Size 100, names on: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1t   Size 100, names on: each x clear of its label, names readable, the key row over nothing, every box edge as thick; 2 other small texts, see its .txt | picture 1t-keys-100-names
+pass     1u   Size 200, names on: an x for each of the 8 keys | want 8 | read 8
+pass     1v   Size 200, names on: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1w   Size 200, names on: each x clear of its label, names readable, the key row over nothing, every box edge as thick; 2 other small texts, see its .txt | picture 1w-keys-200-names
+FAIL     2a   Edit HUD, Timer at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: A / Attempts', 'over each other: CTRL / ESC', 'and 3 more, see its .txt']
+look     2b   Edit HUD, Timer at 1920x1080, then its mock: 1 of 45 shared texts in place, 21 only in the mock, 42 only on the page (edithud-timer-1920.txt); since the mock: Live delta after Delta (T-0845); 2 other small texts, see its .txt | picture 2b-edithud-timer-1920, 2b-edithud-timer-1920-mock
+FAIL     2c   Edit HUD, Timer at 1920x1080, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: TAB / Ahead', 'over each other: CTRL / ESC', 'and 4 more, see its .txt']
+look     2d   Edit HUD, Timer at 1920x1080, scrolled 1: even gaps, straight columns, nothing crowded; 2 other small texts, see its .txt | picture 2d-edithud-timer-1920-2
+FAIL     2e   Edit HUD, Timer at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: FORWARD / Personal best', 'over each other: PLAYERLIST / Personal best', 'and 6 more, see its .txt']
+look     2f   Edit HUD, Timer at 1366x768: even gaps, straight columns, nothing crowded; 27 other small texts, see its .txt | picture 2f-edithud-timer-1366
+FAIL     2g   Edit HUD, Timer at 1366x768, scrolled 1: texts cut, over each other, struck through, key hints under 11 px | want none | read ['over each other: TAB / Ahead', 'over each other: CTRL / ESC', 'and 4 more, see its .txt']
+look     2h   Edit HUD, Timer at 1366x768, scrolled 1: even gaps, straight columns, nothing crowded; 19 other small texts, see its .txt | picture 2h-edithud-timer-1366-2
+pass     2i   Timer: its rows from the top | want delta, live delta, split time, segment time, headings | read ['DELTA', 'LIVE DELTA', 'SPLIT TIME', 'SEGMENT TIME', 'HEADINGS']
+pass     2j   Edit HUD, Finish screen at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     2k   Edit HUD, Finish screen at 1920x1080, then its mock: 4 of 61 shared texts in place, 22 only in the mock, 44 only on the page (edithud-finish-1920.txt); since the mock: only the columns the finish screen can show (T-0849); 12 other small texts, see its .txt | picture 2k-edithud-finish-1920, 2k-edithud-finish-1920-mock
+FAIL     2l   Edit HUD, Finish screen at 1366x768: texts cut, over each other, struck through, key hints under 11 px | want none | read ['too small a key hint: END (8.5 px)', 'too small a key hint: END (9.1 px)']
+look     2m   Edit HUD, Finish screen at 1366x768: even gaps, straight columns, nothing crowded; 47 other small texts, see its .txt | picture 2m-edithud-finish-1366
+pass     2n   Finish screen: its rows from the top | want best possible time, pb chance, attempts, total playtime, load-removed time, even with no loads | read ['BEST POSSIBLE TIME', 'PB CHANCE', 'ATTEMPTS', 'TOTAL PLAYTIME', 'LOAD-REMOVED TIME, EVEN WITH NO LOADS']
+pass     2o   the sample with 0 decimals: decimals of its times (7 read; the large time keeps two at least) | want 0, the large one 2 | read [0, 2]
+pass     2p   the sample with 1 decimals: decimals of its times (7 read; the large time keeps two at least) | want 1, the large one 2 | read [1, 2]
+pass     2q   the sample with 2 decimals: decimals of its times (7 read; the large time keeps two at least) | want 2, the large one 2 | read [2]
+pass     2r   the sample with 3 decimals: decimals of its times (7 read; the large time keeps two at least) | want 3, the large one 3 | read [3]
+look     2s   the sample with 0 and 3 decimals: every ticked column has its numbers, Delta too | picture 2s-sample-0, 2s-sample-3
+pass     3a   Text size S, M, L: how large the speed in the column is | want each larger than the last | read [[8.3], [9.8], [12.0]]
+look     3b   the column at S, M and L; 'Speed' before and 'm/s' after the number | picture 3b-column-S, 3b-column-L
+pass     3c   Values: rows of a developer | want none | read []
+pass     3d   an item's page: REMOVE, the row 'This value', the foot | want REMOVE, none, BACK | read [1, 0, 1]
+look     3e   an item's page, then its mock: 0 of 12 shared texts in place, 10 only in the mock, 35 only on the page (item-page.txt) | picture 3e-item-page, 3e-item-page-mock
+look     3f   values placed on their own (small capitals over a large number; the numbers wait for a run), then its mock: 0 of 7 shared texts in place, 14 only in the mock, 45 only on the page (placed.txt); since the mock: the values are the test's own | picture 3f-placed, 3f-placed-mock
+
+round 48 at v0.24.538: 24 pass, 6 FAIL, 18 look
+open     T-1401: step t not played, step 1k not played (--alone)
+open     T-0835: 1c FAIL
+open     T-0841: 1c FAIL, step 1k not played (--alone)
+open     T-0847: 1c FAIL, step 1k not played (--alone), this round never shows the block's frame resized beside an x
+open     T-0862: 1c FAIL
+open     T-0993: 1c FAIL, this round never shows every key cap's edge at 1440p
+open     T-0849: 2a FAIL, 2c FAIL, 2e FAIL, 2g FAIL, 2l FAIL
+open     T-0845: 2a FAIL, 2c FAIL, 2e FAIL, 2g FAIL, 2l FAIL
+open     T-0836: 2a FAIL, 2c FAIL, 2e FAIL, 2g FAIL, 2l FAIL
+closes   T-0846 if the pictures of 3b, 3e, 3f are right
+open     T-0912: step 3k not played (--alone), this round never shows Enter adds the item
+closes   T-0918 if the pictures of 3b, 3e, 3f are right
+closes   T-0806 if the pictures of 3b, 3e, 3f are right
+open     T-0757: this round never shows the live delta's colour, the numbers in a run (round 6)
+open     T-2203: step 1k not played (--alone)
+open     T-0863: step 3k not played (--alone), this round never shows Settings > Game > Item caps > + Item (round 45)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+still to play, no other game open: python scripts/play-round.py 48 --alone (1k, 3k)
+
+## play-round.py 6 --only 2 --main
+
+round 6, timer and finish screen: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+look     2a   five splits, first run: name, line, time, SPLIT heading, END last, a rule under it | picture 2a-five-first
+look     2b   five splits, a better run: PERSONAL BEST, DELTA column green or gold | picture 2b-five-best
+look     2c   five splits, a slower run: deltas red, no PERSONAL BEST | picture 2c-five-slow
+look     2d   SAVED / LOST on: coloured amounts, no word beside them | picture 2d-five-saved
+look     2e   all five columns off: no SPLIT heading over the bare split names | picture 2e-five-notable
+look     2f   five splits, running: the current split marked, END last and dim | picture 2f-five-run
+look     2g   the same run aborted: ABORTED in red under the name, the time grey | picture 2g-five-abort
+
+round 6 at v0.24.538: 7 look
+open     T-1274: step 1 not played, step 1r not played
+open     T-0994: step 1 not played
+open     T-1068: step 1r not played, this round never shows the menu's frames on a board with runs (PR 106's step 10)
+open     T-0742: step 2m not played, step 6 not played
+open     T-1273: step 5e not played, this round never shows whether the bare split names stay with every column off (a question, 2026-12-25)
+open     T-0745: step 3 not played, step 3c not played
+open     T-0922: step 4 not played, this round never shows the Practice page's times
+open     T-2521: step 4 not played
+open     T-1270: step 5 not played
+open     T-0861: step 5c not played
+open     T-1272: step 5c not played, step 5e not played
+open     T-1290: step 6 not played
+open     T-0995: step 6 not played
+open     T-1073: step 7b not played, this round never shows COMPACT, a profile switch, an old profile with Look = Transparent
+open     T-0893: step 7b not played
+open     T-0999: step 5w not played (--alone)
+open     T-0749: step 7 not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+still to play, no other game open: python scripts/play-round.py 6 --alone (5w, 7)

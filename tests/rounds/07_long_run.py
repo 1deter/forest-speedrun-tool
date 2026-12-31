@@ -103,6 +103,8 @@ def long_run(r, sid, sent=False):
     s.named(r, s.BOMB)
     got = {"mark": r.mark()}
     r.undo("set %s SpikeMs %s" % (TIMER, g.get(TIMER, "SpikeMs")))
+    r.set("practicerun", "_ghostCfg.Value", "true")   # its figure is set up after a finish too; a runner's own install may have it off
+    r.set("practicerun", "_ghostLookCfg.Value", "Figure")
 
     def begin(r, out):
         over(r, FREEZE)

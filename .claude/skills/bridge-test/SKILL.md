@@ -13,7 +13,8 @@ its maker (router rule 10): hand a finished change to `forest-tester`
 rather than passing your own work.
 
 A check the e2e suite already makes (`python scripts/e2e.py --list`;
-docs/bridge.md *The e2e suite*) is run, not done by hand; a check worth
+docs/bridge.md *The e2e suite*) is run, in the background as it asks for a look at
+the slot list, not done by hand; a check worth
 repeating becomes a journey in `tests/e2e/`.
 
 ## Steps

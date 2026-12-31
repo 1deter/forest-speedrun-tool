@@ -22,6 +22,7 @@ _spec = importlib.util.spec_from_file_location("play_round_under_test", os.path.
 P = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(P)
 E = P.e2e
+E.look_first = lambda g: None   # nobody looks at a stand-in's slot list (test_play_hands.py has the look itself)
 PNG = None
 
 
@@ -733,15 +734,18 @@ class RunGame(MenuGame):
     restarts), "turn" (the mouse turns the camera under the cover), "mark" (no pause in the replay),
     "hands" (the run never recorded the rock)."""
 
+    key_now, names = "F7", ["x", "run.startNewGame"]
+
     def __init__(self, root, *wrong):
         super().__init__(root, *wrong)
         self.round = P.find_round(2)
         self.cat, self.number, self.under, self.view, self.found = "zz-two", 0, 0, [10.0, 90.0], 1
+        self.names = RunGame.names   # MenuGame has its own
         self.quick, self.mat, self.combining, self.hand, self.said, self.loads = [80, 0, 0, 0], [], "0", "80", "", 0
         self.hand_log = [(0.0, "80")]   # what the run records of them
         self.files, self.cam_on = [], False
         self.CATS, self.marks = list(self.round.SITE), {}
-        self.values.update({"practicerun _replayInputsCfg.Value": "True", "practicerun _replayActionsCfg.Value": "False", "practicerun _barAutoHideCfg.Value": "True",
+        self.values.update({"practicerun _replayInputsCfg.Value": "True", "practicerun _replayActionsCfg.Value": "False", "practicerun _barAutoHideCfg.Value": "True", "inputs _onlyPressed.Value": "True",
                             "mainwindow Host.Hotkeys.HoldSeconds.Value": "0.5"})
 
     def board(self):
@@ -762,6 +766,14 @@ class RunGame(MenuGame):
 
     def answer(self, w, line):
         c = w[0]
+        if c == "get" and "_bindings" in w[2]:
+            i = int(re.search(r"\[(\d+)\]", w[2].split("_bindings")[1]).group(1))
+            if i >= 2:
+                raise KeyError("index")
+            return ['Id = "%s"  (String)' % self.names[i] if w[2].endswith(".Id") else 'Value = "%s"  (T)' % self.key_now]
+        if c == "set" and "_bindings" in w[2]:
+            self.key_now = w[3]
+            return []
         if c == "newrun":
             if self.attempt:
                 raise KeyError("cannot pick it (an attempt is open)")
@@ -806,7 +818,7 @@ class RunGame(MenuGame):
             at, item = self.hand_log[int(m.group(1))]
             return {"T": "%.3f" % at, "Ids.Length": "2", "Ids[0]": item, "Ids[1]": "-1"}[m.group(2)]
         more = {"runstab _nav.OnList": str(self.on_list), "camera Transform.eulerAngles": "(%.1f, %.1f, 0.0)" % tuple(self.view), "runmode Ctx.Run.Attempt": str(self.number),
-                "runmode Ctx.RunStart.GameLoadingShown": "False", "runmode _codeSub.text": '"F7 STARTS A NEW RUN"', "runtimer Status": '"%s"' % self.said,
+                "runmode Ctx.RunStart.GameLoadingShown": "False", "runmode _codeSub.text": '"%s STARTS A NEW RUN"' % self.key_now, "runtimer Status": '"%s"' % self.said,
                 "runtimer Run.Recorder.Elapsed": "%.3f" % self.elapsed, "#-31 QuickSelectCombine._isCraft": "True", "#-32 QuickSelectCombine._isCraft": "False",
                 "mainwindow Host.Hotkeys.HoldAfterSeconds.Value": "30", "practicerun _recFiles.Count": str(len(self.files)),
                 "practicerun _camOn": str(self.cam_on), "practicerun _actions.Count": "1" if "mark" in self.wrong else "2",
@@ -973,14 +985,6 @@ class SiteGame(RunGame):
             return ["#-61  Pine%s  (1.00, 2.00, 3.00)  9.0 m" % ("Mid" if self.trees < 3 else "High"), "#-62  PineCut  (1.00, 2.00, 3.00)  9.0 m"]
         if c == "get" and w[2].endswith("Run.Flags"):
             return ["Flags = List", "  [0] bridge"]
-        if c == "get" and "_bindings" in w[2]:
-            i = int(re.search(r"\[(\d+)\]", w[2].split("_bindings")[1]).group(1))
-            if i >= 2:
-                raise KeyError("index")
-            return ['Id = "%s"  (String)' % self.names[i] if w[2].endswith(".Id") else 'Value = "%s"  (T)' % self.key_now]
-        if c == "set" and "_bindings" in w[2]:
-            self.key_now = w[3]
-            return []
         if c == "set" and "amount_" in w[2]:
             self.kinds = w[2].split("amount_")[1] if w[3] == "1" else self.kinds
             return []
@@ -1005,7 +1009,6 @@ class SiteGame(RunGame):
 
     blast = up = wet = False
     trees = 0
-    key_now = "F7"
 
     def look_up(self, key, w):
         yes = self.creative_now() and self.on()
@@ -1245,7 +1248,7 @@ class Played(unittest.TestCase):
             game, text, code = self.play("frozen")
         self.assertEqual((code, game.running, E.CFG.read_text()), (1, False, cfg))
         self.assertIn("no longer answered: closed", text)
-        self.assertIn("the game or the bridge is gone", text)
+        self.assertIn("the round ends here: the bridge did not answer", text)
         self.assertNotRegex(text, "(?m)^closes")
 
     def test_the_settings_file_comes_back_whatever_happens(self):
@@ -1277,7 +1280,7 @@ class Played(unittest.TestCase):
     def test_the_bridge_gone_ends_it_and_says_so(self):
         game, text, code = self.play("frozen")
         self.assertEqual(code, 1)
-        self.assertIn("the game or the bridge is gone", text)
+        self.assertIn("the round ends here: the bridge did not answer", text)
         self.assertIn("PROBLEM", text)
         self.assertNotRegex(text, "(?m)^closes")
         self.locks.release_lock.assert_called_once()

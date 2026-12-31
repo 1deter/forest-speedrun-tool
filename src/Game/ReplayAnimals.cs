@@ -58,6 +58,8 @@ namespace ForestOverlay.Game
     // enemy that is dying as the replay begins is in no list of the living
     // and has no body yet for up to 4 s: not drawn either, and not frozen,
     // so that it ends as it would have.
+    // What the watcher's cannibals DROPPED (Game/DeadDrops, T-2840) is left
+    // out in the same way: their clubs, a tooth.
     // Only ever called from WATCH.
     // ------------------------------------------------------------------
     public static class ReplayAnimals
@@ -67,7 +69,8 @@ namespace ForestOverlay.Game
         private sealed class One
         {
             public GameObject Root;
-            public bool Dead;
+            public bool Dead;            // or dropped by one
+            public bool Drop;
             public Renderer[] Parts;     // every renderer under it (inactive children too); of a live one read once
             public Material[][] Own;     // each one's own materials, as last read
             public Component[] Fires;    // its fire markers (null: none, or a flame itself)
@@ -86,6 +89,7 @@ namespace ForestOverlay.Game
         private static readonly List<Material[]> _blank = new List<Material[]>();   // by length: that many of the material below
         private static Material _nothing;
         private static readonly List<Renderer> _partsRead = new List<Renderer>();
+        private static readonly List<GameObject> _dropped = new List<GameObject>();
         private static int _lain;    // BodyWatch.Lain as the bodies were last taken in
         private static bool _on;
         private static float _nextSweep;
@@ -120,8 +124,8 @@ namespace ForestOverlay.Game
         /// Animals hidden now (for the log and the tests of the PC).
         public static int Count { get { return _held.Count; } }
 
-        /// From the replay's start. Returns what happened, for the log.
-        public static string Hide(BepInEx.Logging.ManualLogSource log)
+        /// From the start of a replay of a run that changed `world`. Returns what happened, for the log.
+        public static string Hide(BepInEx.Logging.ManualLogSource log, ForestOverlay.Data.WorldSet world)
         {
             if (_on) return "already hidden";
             // With recording switched off there is no reader yet: one of its own, for its lists only.
@@ -129,13 +133,19 @@ namespace ForestOverlay.Game
             if (Nothing() == null) return "left in (no shader to hide them with)";
             _on = true;
             _lain = -1;
+            DeadDrops.Begin(world);
             Camera.onPreCull += BeforeCull;
             Camera.onPostRender += AfterDraw;
             Sweep();
             Flames();
-            int dead = 0;
-            for (int i = 0; i < _held.Count; i++) if (_held[i].Dead) dead++;
-            return _held.Count - dead + " not drawn during the replay, nor " + dead + " bodies and pieces of the dead" +
+            int dead = 0, drops = 0;
+            for (int i = 0; i < _held.Count; i++)
+            {
+                if (_held[i].Drop) drops++;
+                else if (_held[i].Dead) dead++;
+            }
+            return _held.Count - dead - drops + " not drawn during the replay, nor " + dead + " bodies and pieces of the dead" +
+                   (drops > 0 ? ", nor " + drops + " club(s) and teeth they dropped" : "") +
                    (BodyWatch.Watching ? "" : " (they are not watched, [Runs] RecordActors is off)");
         }
 
@@ -163,6 +173,7 @@ namespace ForestOverlay.Game
             int n = _held.Count;
             _held.Clear();
             _live.Clear();
+            _dropped.Clear();
             _partsRead.Clear();
             return n;
         }
@@ -221,6 +232,26 @@ namespace ForestOverlay.Game
             _live.Clear();
             for (int i = 0; i < _held.Count; i++) if (_held[i].Dead) ReadAgain(_held[i]);
             Dead();
+            Dropped(true);
+        }
+
+        private static void Dropped(bool again)
+        {
+            DeadDrops.New(_dropped, again);
+            if (_dropped.Count == 0) return;
+            for (int i = 0; i < _dropped.Count; i++) Lay(_dropped[i], true);
+            _dropped.Clear();
+        }
+
+        private static void Lay(GameObject go, bool drop)
+        {
+            One one = new One();
+            one.Root = go;
+            one.Dead = true;
+            one.Drop = drop;
+            one.Parts = go.GetComponentsInChildren<Renderer>(true);
+            one.Own = new Material[one.Parts.Length][];
+            _held.Add(one);
         }
 
         // The bodies not known yet. Asked before each camera: one number is compared.
@@ -235,13 +266,7 @@ namespace ForestOverlay.Game
                 GameObject go = lying[i].gameObject;
                 bool known = false;
                 for (int k = 0; k < _held.Count && !known; k++) known = ReferenceEquals(_held[k].Root, go);
-                if (known) continue;
-                One one = new One();
-                one.Root = go;
-                one.Dead = true;
-                one.Parts = go.GetComponentsInChildren<Renderer>(true);
-                one.Own = new Material[one.Parts.Length][];
-                _held.Add(one);
+                if (!known) Lay(go, false);
             }
         }
 
@@ -301,6 +326,7 @@ namespace ForestOverlay.Game
             try
             {
                 Dead();
+                Dropped(false);
                 for (int i = 0; i < _held.Count; i++)
                 {
                     One a = _held[i];

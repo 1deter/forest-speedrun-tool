@@ -2,7 +2,7 @@
 save and the clean-up are scripts/play-round.py's, and what is played comes as python, one piece after the other.
 
     python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 [--alone]   # in the background: one start, both files
-    python scripts/play-hands.py ok              # after a look at the picture of the slot list it names
+    python scripts/play-hands.py ok              # after a look at the picture of the slot list it names (any script that loads a save: slot_look.py)
     python scripts/play-hands.py no              # an account's saves: nothing is loaded, the game closes
     python scripts/play-hands.py do < piece.py   # once the hands are ready: plays the piece and prints what it said
     python scripts/play-hands.py more            # waits on for the last piece's answer
@@ -19,8 +19,6 @@ No save is loaded before the slot list was looked at, at each start of the game 
 that restarts the game (round 9 step 3 does) gets that question as its answer: look, `ok`, then `more`."""
 import contextlib
 import importlib.util
-import os
-import re
 import sys
 import time
 import traceback
@@ -29,11 +27,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import e2e                                  # noqa: E402
-from game_root import game_pids             # noqa: E402
+from slot_look import Box                   # noqa: E402
 
 ROUND = 35          # whose files (both) and number the hands borrow
 IDLE = 1200         # seconds without a piece until the game is closed
-LOOK_FOR = 600      # seconds for a look at the slot list
 WAIT = 570          # seconds `do` and `more` wait, under a tool call's ten minutes
 
 
@@ -42,77 +39,6 @@ def play_round():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
-
-
-class Box:
-    """The folder the two sides hand things over in."""
-
-    def __init__(self, folder=None):
-        self.at = Path(folder or e2e.REPORTS / "hands")
-
-    def empty(self):
-        self.at.mkdir(parents=True, exist_ok=True)
-        for f in self.at.iterdir():
-            if f.is_file():
-                f.unlink()
-
-    def write(self, name, text):
-        """Whole or not there."""
-        part = self.at / (name + ".part")
-        part.write_text(text, encoding="utf-8")
-        os.replace(str(part), str(self.at / name))
-
-    def answer(self, word):
-        """ok, no or end; the question goes with it, so `more` doesn't read it again."""
-        (self.at / "look").unlink(missing_ok=True)
-        self.write(word, "")
-
-    def wait(self, *names, seconds):
-        """The first of the files that comes, None after the time."""
-        end = time.time() + seconds
-        while time.time() < end:
-            for n in names:
-                if (self.at / n).exists():
-                    return self.at / n
-            time.sleep(0.2)
-        return None
-
-
-def guard(P, box, load, pids=lambda: game_pids(str(e2e.GAME_ROOT))):
-    """e2e.load_slot, but at each start of the game nothing loads before somebody looked at the slot list."""
-    looked = []
-
-    def load_slot(t, *a, **k):
-        now = sorted(pids())
-        if not e2e.in_game(t.game) and now not in looked:
-            h = re.search(r"#-?\d+", "\n".join(t.game.run("type TitleScreen")[0].lines))
-            if not h:
-                raise e2e.Abort("no title screen, so no slot list to look at")
-            t.game.run("call %s TitleScreen.OnLoad" % h.group(0), "wait 1")
-            name = "slots-%d" % (len(looked) + 1)
-            # OnLoad only says "Continue" (game-notes); the list itself is switched on for the picture, and off again.
-            row = next((l for l in t.game.run("type LoadSaveSlotInfo all max=60", errors_ok=True)[0].lines if "SP Save slots/" in l and "Slot Num" in l), "")
-            m = re.search(r"#-?\d+", row)
-            if not m:
-                raise e2e.Abort("the title screen's slot list was not found, so nobody can look at it")
-            show = "call %s Transform.parent.parent.parent.parent.gameObject.SetActive %%s" % m.group(0)
-            t.game.run(show % "true", "wait 1.5")
-            try:
-                P.Round(t.game, t.log, box.at, print, ROUND).shot(name)
-            finally:
-                t.game.run(show % "false", "wait 0.3")
-            for f in ("ok", "no"):
-                (box.at / f).unlink(missing_ok=True)
-            ask = "LOOK at %s: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (%d min)" % (box.at / (name + ".png"), LOOK_FOR // 60)
-            print(ask, file=sys.__stdout__, flush=True)
-            box.write("look", ask)
-            said = box.wait("ok", "no", seconds=LOOK_FOR)
-            (box.at / "look").unlink(missing_ok=True)
-            if said is None or said.name == "no":
-                raise e2e.Abort("the slot list was %s: nothing loaded" % ("not looked at" if said is None else "not the test save's"))
-            looked.append(now)
-        return load(t, *a, **k)
-    return load_slot
 
 
 def hands(P, box):
@@ -183,7 +109,7 @@ def give(box, text=None):
 
 
 def main(argv):
-    box = Box()
+    box = Box(e2e.REPORTS / "hands")
     if argv in (["do"], ["more"]):
         for s in (sys.stdin, sys.stdout):       # not the console's code page
             s.reconfigure(encoding="utf-8")
@@ -200,7 +126,7 @@ def main(argv):
     mod.NAME, mod.SITE, mod.LEFT = "by hand", {}, {}      # SITE: config and the overlay's folder come back whole
     mod.STEPS = [("h", "by hand", [], hands(P, box), "--alone" in argv)]
     P.find_round = lambda n: mod
-    e2e.load_slot, play_all = guard(P, box, e2e.load_slot), P.play_all
+    play_all = P.play_all
 
     def begun(*a, **k):
         box.empty()         # only once the locks are held: another one's hands may be at work

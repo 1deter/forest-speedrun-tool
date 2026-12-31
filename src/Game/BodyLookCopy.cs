@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using BepInEx.Logging;
 using ForestOverlay.Data;
 using UnityEngine;
@@ -45,35 +47,62 @@ namespace ForestOverlay.Game
         private Renderer _top;           // the copy's CoopPlayerVariations.Top: the one whose bones change
         private readonly List<GameObject> _switchedOn = new List<GameObject>();   // off on the watcher
 
+        private IEnumerator _work;       // the set-up, not done yet
+
+        /// What the set-up did last, for the log.
+        public string Doing { get; private set; }
+
         public BodyLookCopy(FigureLook look, ManualLogSource log) { _look = look; _log = log; }
 
         /// The run whose look is shown from here on; null = the watcher's own.
-        /// Looks names up: a hitch, so not mid-replay.
+        /// Looks names up: a hitch of 27 ms (2026-12-31), so not mid-replay.
         public void Use(BodyLookTrack track, Transform live, Transform body, IEnumerable<KeyValuePair<int, GameObject>> held)
         {
-            if (ReferenceEquals(_track, track)) return;
-            Clear();
-            _track = track;
-            _body = body;
-            if (track == null || !track.HasAny) return;
-            try { SetUp(track, live, body, held); }
+            UseSome(track, live, body, held, double.PositiveInfinity);
+        }
+
+        /// The same for about `ms`; true = done, else call it again with the same run (after a finish, a piece a frame:
+        /// I-1698). Until it is done the copy looks as the watcher does.
+        public bool UseSome(BodyLookTrack track, Transform live, Transform body, IEnumerable<KeyValuePair<int, GameObject>> held, double ms)
+        {
+            if (!ReferenceEquals(_track, track))
+            {
+                Clear();
+                _track = track;
+                _body = body;
+                if (track != null && track.HasAny) _work = SetUp(track, live, body, held);
+            }
+            if (_work == null) return true;
+            try
+            {
+                Stopwatch since = Stopwatch.StartNew();
+                while (_work.MoveNext())
+                    if (since.Elapsed.TotalMilliseconds >= ms) return false;
+                _work = null;
+            }
             catch (Exception ex)
             {
                 Clear();
                 _track = track;
                 if (_log != null) _log.LogWarning("Body look: the copy keeps the watcher's (" + ex.GetType().Name + " " + ex.Message + ").");
             }
+            return true;
         }
 
-        private void SetUp(BodyLookTrack track, Transform live, Transform body, IEnumerable<KeyValuePair<int, GameObject>> held)
+        /// Each `yield` is a place where it may go on in a later frame.
+        private IEnumerator SetUp(BodyLookTrack track, Transform live, Transform body, IEnumerable<KeyValuePair<int, GameObject>> held)
         {
             // The copy's own body meshes, by the places the live one's have.
+            Doing = "the body's meshes";
             Dictionary<int, GameObject> models = new Dictionary<int, GameObject>();
             HeldFx.LiveModels(models);
             List<Renderer> meshes = BodyLook.MeshesOf(live, BodyLook.NotTheBody(live, models.Values));
             Dictionary<string, Renderer> byPath = new Dictionary<string, Renderer>();
             for (int i = 0; i < meshes.Count; i++)
             {
+                yield return null;
+                Doing = "the meshes' places";
+                if (meshes[i] == null) continue;   // gone since the last frame
                 string path = BodyLook.Path(live, meshes[i].transform);
                 if (path == null || byPath.ContainsKey(path)) continue;
                 Transform twin = BodyLook.Find(body, path);
@@ -87,6 +116,8 @@ namespace ForestOverlay.Game
             string first = null;
             for (int i = 0; i < track.Parts.Count; i++)
             {
+                yield return null;
+                Doing = "the run's parts";
                 int id;
                 string path;
                 Renderer r = null;
@@ -112,13 +143,20 @@ namespace ForestOverlay.Game
                 if (s != null && !p.Held) p.WasBones = s.bones;
                 _parts.Add(p);
             }
+            yield return null;
+            Doing = "the other meshes";
             foreach (KeyValuePair<string, Renderer> kv in byPath)
             {
+                if (kv.Value == null) continue;
                 _others.Add(kv.Value);
                 _othersWere.Add(kv.Value.enabled);
                 kv.Value.enabled = false;
             }
-            int unknown = FindAssets(track);
+            IEnumerator assets = FindAssets(track);
+            while (assets.MoveNext()) yield return null;
+            int unknown = 0;
+            for (int i = 0; i < track.Names.Count; i++)
+                if (track.Names[i].Length > 0 && ((_isMesh[i] && _meshes[i] == null) || (_isMaterial[i] && _materials[i] == null))) unknown++;
             _cursor = new BodyLookTrack.Cursor(track);
             if (_log != null)
                 _log.LogInfo("Body look: " + track.Parts.Count + " parts, " + track.Keys.Count + " changes and " + track.Skin.Count + " skin changes in the run" +
@@ -126,9 +164,12 @@ namespace ForestOverlay.Game
                              (unknown > 0 ? ", " + unknown + " meshes or materials not found" : "") + ".");
         }
 
-        private int FindAssets(BodyLookTrack track)
+        private bool[] _isMesh, _isMaterial;   // what each of the track's names is
+
+        private IEnumerator FindAssets(BodyLookTrack track)
         {
-            bool[] isMesh = new bool[track.Names.Count], isMaterial = new bool[track.Names.Count];
+            Doing = "the names it wears";
+            bool[] isMesh = _isMesh = new bool[track.Names.Count], isMaterial = _isMaterial = new bool[track.Names.Count];
             for (int i = 0; i < track.Keys.Count; i++)
             {
                 BodyLookKey k = track.Keys[i];
@@ -147,13 +188,23 @@ namespace ForestOverlay.Game
             }
             _meshes = new Mesh[track.Names.Count];
             _materials = new Material[track.Names.Count];
-            if (!Fill(track, isMesh, meshes, _meshes)) { Loaded(meshes); Fill(track, isMesh, meshes, _meshes); }
-            if (!Fill(track, isMaterial, materials, _materials)) { Loaded(materials); Fill(track, isMaterial, materials, _materials); }
-            int unknown = 0;
-            for (int i = 0; i < track.Names.Count; i++)
-                if (track.Names[i].Length > 0 && ((isMesh[i] && _meshes[i] == null) || (isMaterial[i] && _materials[i] == null))) unknown++;
-            FindBones(track, isMesh);
-            return unknown;
+            if (!Fill(track, isMesh, meshes, _meshes))
+            {
+                yield return null;
+                Doing = "all loaded meshes";
+                for (IEnumerator all = Loaded(meshes); all.MoveNext();) yield return null;
+                Fill(track, isMesh, meshes, _meshes);
+            }
+            if (!Fill(track, isMaterial, materials, _materials))
+            {
+                yield return null;
+                Doing = "all loaded materials";
+                for (IEnumerator all = Loaded(materials); all.MoveNext();) yield return null;
+                Fill(track, isMaterial, materials, _materials);
+            }
+            yield return null;
+            Doing = "the clothes' bones";
+            for (IEnumerator bones = FindBones(track, isMesh); bones.MoveNext();) yield return null;
         }
 
         private static bool Fill<T>(BodyLookTrack track, bool[] wanted, Dictionary<string, T> from, T[] into) where T : UnityEngine.Object
@@ -171,11 +222,12 @@ namespace ForestOverlay.Game
         /// Everything of a kind in memory by name; a file's asset before one made at run time.
         /// About 25 ms: only as a replay or a comparison is set up, and only when the run wears
         /// something the watcher does not.
-        private static void Loaded<T>(Dictionary<string, T> into) where T : UnityEngine.Object
+        private static IEnumerator Loaded<T>(Dictionary<string, T> into) where T : UnityEngine.Object
         {
             UnityEngine.Object[] all = Resources.FindObjectsOfTypeAll(typeof(T));
             for (int i = 0; i < all.Length; i++)
             {
+                if (i % 64 == 0) yield return null;
                 T o = all[i] as T;
                 if (o == null) continue;
                 string name = BodyLook.NameOf(o);
@@ -184,7 +236,7 @@ namespace ForestOverlay.Game
         }
 
         // A top's bones, by its mesh; hats and trousers keep theirs (IL).
-        private void FindBones(BodyLookTrack track, bool[] isMesh)
+        private IEnumerator FindBones(BodyLookTrack track, bool[] isMesh)
         {
             _bones = new Transform[track.Names.Count][];
             Transform live = LiveBody();
@@ -196,7 +248,7 @@ namespace ForestOverlay.Game
             string topPath = top == null ? null : BodyLook.Path(live, top.transform);
             Transform twin = string.IsNullOrEmpty(topPath) ? null : BodyLook.Find(_body, topPath);
             _top = twin != null ? twin.GetComponent<Renderer>() : null;
-            if (groups == null || items == null || _top == null) { if (_log != null) _log.LogWarning("Body look: the clothes' bones were not found; another top may sit wrong."); return; }
+            if (groups == null || items == null || _top == null) { if (_log != null) _log.LogWarning("Body look: the clothes' bones were not found; another top may sit wrong."); yield break; }
             for (int i = 0; i < items.Length; i++)
             {
                 object item = items.GetValue(i);
@@ -209,6 +261,7 @@ namespace ForestOverlay.Game
                 int group = f == null ? -1 : Convert.ToInt32(f.GetValue(item));
                 Transform[] bones = group >= 0 && group < groups.Count ? HeldFx.Field<Transform[]>(groups[group], "Bones") : null;
                 if (bones == null) continue;
+                yield return null;
                 Transform[] mine = new Transform[bones.Length];
                 for (int b = 0; b < bones.Length; b++)
                 {
@@ -326,6 +379,7 @@ namespace ForestOverlay.Game
             _switchedOn.Clear();
             _top = null;
             _cursor = null;
+            _work = null;
             _track = null;
         }
 
@@ -337,6 +391,7 @@ namespace ForestOverlay.Game
             _switchedOn.Clear();
             _top = null;
             _cursor = null;
+            _work = null;
             _track = null;
         }
     }

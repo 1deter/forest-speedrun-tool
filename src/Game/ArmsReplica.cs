@@ -369,6 +369,12 @@ namespace ForestOverlay.Game
             if (Dress != null && Body != null && _srcRoot != null) Dress.Use(track, _srcRoot, Body.transform, _held);
         }
 
+        /// The same in pieces of about `ms`; true = done.
+        public bool UseLookSome(ForestOverlay.Data.BodyLookTrack track, double ms)
+        {
+            return Dress == null || Body == null || _srcRoot == null || Dress.UseSome(track, _srcRoot, Body.transform, _held, ms);
+        }
+
         /// The run whose weapon upgrades show (null = the watcher's own). After Prepare.
         public void UseUpgrades(ForestOverlay.Data.HeldUpgradeTrack track)
         {

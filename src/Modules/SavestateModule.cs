@@ -453,6 +453,7 @@ namespace ForestOverlay.Modules
                 _keeper.PruneDestroyed();
                 _panels.PruneDestroyed();
                 _crates.Forget();
+                DeadDrops.WorldInPlace();
                 DeathHooks.ForgetDeath();
                 DrawingsReader.ForgetView();
                 _censusLabel = "load " + _loads.Loads + (_loads.LastFromOtherScene ? " (from the title screen)" : " (game scene reloaded)") +
@@ -1199,6 +1200,7 @@ namespace ForestOverlay.Modules
             _bridge.KeepHandsIfHeld = file != null && file.CutsceneAt < 0f ? file.Held : null;
             _bridge.BlueprintsAtCapture = file != null ? file.Blueprints : null;
             _bridge.SpawnedThreshold = file != null ? SpawnMark.Threshold(file.Spawned, NatureKeeper.WorldKey()) : SpawnMark.Unknown;
+            _bridge.SpawnedWorld = file != null ? SpawnMark.WorldOf(file.Spawned) : "";
             _bridge.DroppedAtCapture = file != null ? file.Dropped : "";
             // Not before: a refused restore must leave the last one's work alone.
             _bridge.GoingThrough = delegate
@@ -2434,7 +2436,8 @@ namespace ForestOverlay.Modules
             if (f == null || string.IsNullOrEmpty(f.Dropped)) return;
             try
             {
-                PickupKeeper.MirrorResult m = PickupKeeper.RemakeAfterLoad(f.Dropped);
+                PickupKeeper.MirrorResult m = PickupKeeper.RemakeAfterLoad(f.Dropped, SpawnMark.WorldOf(f.Spawned));
+                DeadDrops.WorldInPlace();   // now: a WATCH can begin in this very frame, and the copies are the start's
                 if (m.Remade <= 0) return;
                 StringBuilder sb = new StringBuilder();
                 foreach (KeyValuePair<int, int> kv in m.RemadeCounts)

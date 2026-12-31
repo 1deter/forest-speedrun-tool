@@ -909,7 +909,7 @@ def action(t, rnd):
         return ("evidence: one `tasks.py evidence %s \"<proof>\" --by <who checked>` per verify step, then "
                 "`tasks.py set %s --status confirmed --by main`" % (tid, tid))
     if s == "released":
-        return ("in-game evidence (the game must be up): `python scripts/e2e.py --evidence` (--main in the main install) when a journey "
+        return ("in-game evidence (the game must be up): `python scripts/e2e.py --evidence` (--main in the main install; in the background, it asks for a look at the slot list) when a journey "
                 "covers %s, else forest-tester told \"Check %s in game\"; then `tasks.py set %s --status "
                 "confirmed --by main`. With no game, end the round: released is waiting, not finished - the "
                 "report shows it and a run with the game checks it first" % (tid, tid, tid))
