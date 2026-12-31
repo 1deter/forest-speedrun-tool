@@ -163,6 +163,9 @@ kbd { display: inline-block; font: 600 11px Montserrat, sans-serif; color: var(-
 .nm .l1 { display: flex; align-items: baseline; min-width: 0; }
 .nm .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .nm .tag { flex: none; }
+.board.teams .nm .l1 { flex-wrap: wrap; column-gap: 10px; }
+.board.teams .nm .tag { margin-left: 0; }
+.board.teams .nm .n { white-space: normal; overflow-wrap: anywhere; }   /* every player of a co-op team is read, on a phone too */
 .brow.own, .brow.own:hover { background: rgba(227,195,0,.16); color: var(--white); }
 .brow.own .n a { color: var(--yellow); }
 .brow.own .rk { color: #909090; }

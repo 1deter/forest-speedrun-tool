@@ -96,7 +96,7 @@ namespace ForestOverlay.Data
                 case Death: case Reload: return "deaths";
                 case RideStart: case RideEnd: case "rope-grab": case "rope-leave": case "first-input": return "movement";
                 case PauseOpen: case PauseClose: return "menu";
-                case Story: case Endgame: case "passenger": case "red-elevator": case "endgame-cutscene": case "end-button": case "hundred":
+                case Story: case Endgame: case "passenger": case "red-elevator": case "endgame-cutscene": case "end-button": case "hundred": case CoopRun.Ready: case CoopRun.NotReady:
                 case "timmy-goodbye": case "raft-out-of-world": return "progress";
             }
             if (kind.StartsWith("keycard-door", StringComparison.Ordinal) || kind.StartsWith("timmy-", StringComparison.Ordinal) ||
@@ -125,6 +125,8 @@ namespace ForestOverlay.Data
                 case "end-button": return "End button pressed";
                 case "end-button-crash": return "End button pressed: the plane crash";
                 case "end-button-shutdown": return "End button pressed: the computer shutdown";
+                case CoopRun.Ready: return "Every player at the end panel";
+                case CoopRun.NotReady: return "No longer every player at the end panel";
                 case "hundred": return "100% list checked";
                 case "shark-ragdoll": return "Shark ragdolls";
                 case "end-crash": return "Ending: plane crash";

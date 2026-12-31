@@ -93,6 +93,7 @@ namespace ForestOverlay.Modules
         private void StartNewGameKey()
         {
             if (!OfficialRunsAllowed) return;   // the practice file's own F7 acts then
+            if (RefuseJoined("F7")) return;
             RunCategory cat = Picked;
             if (SpotStart.HasRunSpot(cat)) { StartSpotCategory("F7"); return; }   // T-0638
             // A key that does nothing says why (T-0761, the notices mock).
@@ -199,6 +200,7 @@ namespace ForestOverlay.Modules
             {
                 if (!OfficialRunsAllowed) return PackBlockedText.text;
                 RunCategory cat = Picked;
+                if (JoinedRun) return CoopRun.HostStarts;
                 if (cat == null) return "Pick a category first.";
                 if (SpotStart.HasRunSpot(cat)) return SpotStart.BlockedReason(cat) ?? "";   // T-0638: Play loads its official run save
                 if (!cat.StartsAsNewGame) return NewGamePick.NoNewGame;
@@ -234,6 +236,7 @@ namespace ForestOverlay.Modules
         /// The Start / Reset click: a new game for a new-game category.
         public void StartRun()
         {
+            if (RefuseJoined("button")) return;
             RunCategory cat = Picked;
             if (cat != null && cat.StartsAsNewGame) StartNewGame("button");
             else if (SpotStart.HasRunSpot(cat)) StartSpotCategory("button");   // T-0638
@@ -374,18 +377,22 @@ namespace ForestOverlay.Modules
                 Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.RestartTheGame);
                 return "refused: run starts did not set up in this game";
             }
+            if (RefuseJoined(how)) return "refused: " + CoopRun.HostStarts;
             if (Ctx.RunStart.Busy || _spotStarting || _spotFetching)
             {
                 if (how != "bridge") Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.AnotherStart);
                 return "refused: a start is already running";
             }
 
+            // HOST ends on the game's own screen, with no cover over this window; and the exit from a
+            // co-op game needs the pause menu for itself (Game/NewGameStart.TickExit).
+            if (CoopRun.Is(cat) || MenuClose.Multiplayer()) Host.CloseAllToGame();
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
             if (_attemptOpen) EndAttempt("reset - " + how + " on a new-game start", "reset");
 
             _lastPlayedCfg.Value = cat.Id;
-            StartPreset(RunPreset.NewGame(cat.Name, diff, spawnMarker), cat, how);
+            StartPreset(CoopRun.Is(cat) ? CoopPreset(cat, diff, spawnMarker) : RunPreset.NewGame(cat.Name, diff, spawnMarker), cat, how);
             return null;
         }
 
@@ -410,9 +417,12 @@ namespace ForestOverlay.Modules
         private void NewGameLoaded(RunPreset preset, RunCategory cat, string error)
         {
             _spotStarting = false;
+            // Started or not, this lobby's run is done with: the host's tool never joins its own line.
+            if (preset.Coop) _lobbyTeam = preset.Team;
             if (error != null)
             {
                 _newGame = null;
+                if (error == CoopRun.LeftLobby) { _lobbyTeam = ""; if (Ctx.Run.Active) Ctx.Run.End(error); return; }   // the host's own choice: no notice
                 Ctx.Log.LogWarning("Run mode: the new game did not start - no attempt: " + error);
                 if (Ctx.Run.Active) Ctx.Run.End("the new game did not start: " + error);
                 NotStarted(error);
@@ -473,6 +483,7 @@ namespace ForestOverlay.Modules
             r.NewGameDifficulty = _newGame.NewGameDifficulty;
             r.NewGameSpawn = _newGame.NewGameSpawn;
             r.NewGameHash = _newGame.Hash;
+            FillCoopReport(r);
         }
 
         private string NewGameChainSpot()
@@ -519,8 +530,10 @@ namespace ForestOverlay.Modules
             {
                 // A version the site published meanwhile applies from this attempt, as with F7.
                 cat = latest;
-                again = RunPreset.NewGame(cat.Name, again.NewGameDifficulty, again.NewGameSpawn);
+                if (!again.Coop) again = RunPreset.NewGame(cat.Name, again.NewGameDifficulty, again.NewGameSpawn);
             }
+            if (again.Joined) { Ctx.Log.LogInfo("Run mode: restart on death - a co-op run another player hosts: the host starts the next."); return; }
+            if (again.Coop) again = CoopPreset(cat, again.NewGameDifficulty, again.NewGameSpawn);   // a new run, a new team word
             Ctx.Log.LogInfo("Run mode: restart on death - " + cat.Name + ", " + again.NewGameDifficulty + ", " + again.NewGameSpawn + ".");
             StartPreset(again, cat, "death");
         }

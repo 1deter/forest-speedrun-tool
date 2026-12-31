@@ -28,6 +28,19 @@ namespace ForestOverlay.Tests
             float[] cols = { 100f, 120f };
             Assert.Equal(380f, TableColumns.NameWidth(600f, cols, 70f));
             Assert.Equal(70f, TableColumns.NameWidth(250f, cols, 70f));
+            // a team's names: whole while they fit, else what the rest leaves, never under the heading
+            Assert.Equal(100f + TableColumns.Gap, TableColumns.CappedColumn(100f, 20f, 800f, 300f, 200f));
+            Assert.Equal(300f, TableColumns.CappedColumn(900f, 20f, 800f, 300f, 200f));
+            Assert.Equal(20f + TableColumns.Gap, TableColumns.CappedColumn(900f, 20f, 500f, 300f, 200f));
+            // a name that fits is never cut, whatever the fractions of its width (1080p, 1440p, 2160p)
+            string name = "CHEESECAKESPEEDRUNS + DETER";
+            for (int i = 1; i <= 2000; i++)
+            {
+                float letter = 3f + i / 300f;
+                float w = letter * name.Length;
+                Assert.Equal(name, TableColumns.Cut(name, TableColumns.CappedColumn(w, 20f, 2000f, 300f, 200f), s => s.Length * letter));
+            }
+            Assert.Equal("CHEES...", TableColumns.Cut(name, 80f + TableColumns.Gap, s => s.Length * 10f));
             Assert.Equal(380f + 100f, TableColumns.EdgeOf(380f, cols, 1));
             Assert.Equal(380f, TableColumns.EdgeOf(380f, cols, 0));
         }
@@ -38,7 +51,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("", CategoryList.NotRunnable(NewGame()));
             RunCategory hand = new RunCategory { Id = "h", Name = "H" };
             Assert.Equal(CategoryList.NotYet, CategoryList.NotRunnable(hand));
-            Assert.Equal(CategoryList.CoopNotYet, CategoryList.NotRunnable(NewGame(mp: "yes")));
+            Assert.Equal("", CategoryList.NotRunnable(NewGame(mp: "yes")));
             RunCategory refused = NewGame();
             refused.Refused.Add("clock: x");
             Assert.Equal(CategoryList.NeedsUpdate, CategoryList.NotRunnable(refused));
@@ -103,6 +116,7 @@ namespace ForestOverlay.Tests
             RunCategory coop = NewGame(mp: "yes");
             var c = CategoryList.Rules(coop);
             Assert.Contains(c, l => l.Contains("longest"));
+            Assert.Contains(c, l => l.Contains("2/2"));
             Assert.DoesNotContain(c, l => l.ToLowerInvariant().Contains("see "));
         }
 

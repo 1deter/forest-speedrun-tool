@@ -69,6 +69,7 @@ on:
       - 'src/Data/ItemSnapshot.cs'
       - 'src/Data/RunTimer.cs'
       - 'src/Data/RunsBoard.cs'
+      - 'src/Data/CoopRun.cs'
       - 'src/Data/CategoryList.cs'
       - 'src/Data/NewGamePick.cs'
       - 'src/Data/SpotStart.cs'

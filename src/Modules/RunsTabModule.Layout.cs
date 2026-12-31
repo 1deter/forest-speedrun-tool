@@ -552,7 +552,7 @@ namespace ForestOverlay.Modules
         {
             public CategoryRun Run;
             public string Head1 = "", Name = "", Aside = "", Time = "", ToolTime = "";
-            public float K = -1f, H1W, TimeW, ToolLabelW;
+            public float K = -1f, HeadW, H1W, TimeW, ToolLabelW;
             public readonly GUIContent Band = new GUIContent(""), BandAside = new GUIContent("");
         }
 

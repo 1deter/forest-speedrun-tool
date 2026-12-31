@@ -256,11 +256,12 @@ CREATE TABLE IF NOT EXISTS speedrun_boards (src TEXT PRIMARY KEY, weblink TEXT N
         public string Verdict = "";
         public int RankWhenSet;
         public long[] SplitsMs = new long[0];
+        public string[] Team;            // a co-op team's runner ids (T-2807), null = one runner
         public MergedRow Tool;           // a speedrun.com row's tool run (Source "tool", Rank 0), or null
     }
 
     /// A tool run of a board (its best per runner).
-    public sealed record ToolRun(string AttemptId, string RunnerId, string Name, long TimerMs, long SetMs, string Verdict, int RankWhenSet, long[] SplitsMs);
+    public sealed record ToolRun(string AttemptId, string RunnerId, string Name, long TimerMs, long SetMs, string Verdict, int RankWhenSet, long[] SplitsMs, string[] Team = null);
 
     /// Whether a speedrun.com time and a tool time of one linked runner are
     /// the same run. speedrun.com has no tool run id (submission from the
@@ -327,7 +328,12 @@ CREATE TABLE IF NOT EXISTS speedrun_boards (src TEXT PRIMARY KEY, weblink TEXT N
             }
             // else: the tool run is faster, a plain tool row
         }
-        var list = rows.Values
+        return Ranked(rows.Values);
+    }
+
+    private static List<MergedRow> Ranked(IEnumerable<MergedRow> rows)
+    {
+        var list = rows
             .OrderBy(r => r.TimerMs).ThenBy(r => r.Source == "tool" ? 0 : 1)
             .ThenBy(r => r.Source == "tool" ? r.AttemptId : r.SrcRunId, StringComparer.Ordinal).ToList();
         for (int i = 0; i < list.Count; i++)
@@ -341,7 +347,44 @@ CREATE TABLE IF NOT EXISTS speedrun_boards (src TEXT PRIMARY KEY, weblink TEXT N
         SrcRunId = r.Id, SrcUrl = r.Weblink,
     };
 
-    /// The runs for a category's board, merged with `tool`.
-    public List<MergedRow> MergedBoard(string categoryId, IEnumerable<ToolRun> tool) => Merge(tool, Runs(categoryId), _link);
+    /// The same for a co-op category (T-2807): a row per team, named "A + B" -
+    /// a team is its players, whatever their order. speedrun.com's run is a tool
+    /// team's when every player of it is linked and they are that team; the
+    /// faster time decides as in Merge. `person`: the runner reading it; a row
+    /// of a team they are in carries their id.
+    public static List<MergedRow> MergeTeams(IEnumerable<ToolRun> tool, IEnumerable<SrcRun> src, Func<string, string> link, string person)
+    {
+        var rows = new Dictionary<string, MergedRow>();
+        foreach (var t in tool)
+            rows["t:" + TeamKey(t.Team)] = new MergedRow
+            {
+                Source = "tool", AttemptId = t.AttemptId, RunnerId = t.RunnerId, Team = t.Team, Name = t.Name, TimerMs = t.TimerMs, SetMs = t.SetMs,
+                Verdict = t.Verdict, RankWhenSet = t.RankWhenSet, SplitsMs = t.SplitsMs,
+            };
+        var decided = new HashSet<string>();   // each team's fastest run on speedrun.com
+        foreach (var r in src.OrderBy(r => r.TimeMs).ThenBy(r => r.Id, StringComparer.Ordinal))
+        {
+            string[] linked = r.Players.Select(p => p.Id.Length > 0 ? link?.Invoke(p.Id) ?? "" : "").ToArray();
+            string key = linked.All(l => l.Length > 0) ? "t:" + TeamKey(linked)
+                : "s:" + TeamKey(r.Players.Select(p => p.Id.Length > 0 ? "u:" + p.Id : "g:" + p.Name.ToLowerInvariant()));
+            if (!decided.Add(key)) continue;
+            rows.TryGetValue(key, out var own);
+            if (own != null && SameRun(r.TimeMs, own.TimerMs)) { own.SrcRunId = r.Id; own.SrcUrl = r.Weblink; continue; }
+            if (own != null && r.TimeMs >= own.TimerMs) continue;
+            var row = SrcRow(r, r.Players[0], person != null && linked.Contains(person) ? person : "");
+            row.Name = string.Join(" + ", r.Players.Select(p => p.Name).OrderBy(n => n, StringComparer.OrdinalIgnoreCase));
+            row.Team = linked.Where(l => l.Length > 0).ToArray();
+            row.Tool = own;
+            rows[key] = row;
+        }
+        return Ranked(rows.Values);
+    }
+
+    /// The same for the same players in any order.
+    public static string TeamKey(IEnumerable<string> ids) => string.Join("+", ids.Distinct().OrderBy(x => x, StringComparer.Ordinal));
+
+    /// The runs for a category's board, merged with `tool`. `teams`: a co-op category's.
+    public List<MergedRow> MergedBoard(string categoryId, IEnumerable<ToolRun> tool, bool teams = false, string person = null) =>
+        teams ? MergeTeams(tool, Runs(categoryId), _link, person) : Merge(tool, Runs(categoryId), _link);
 
 }
