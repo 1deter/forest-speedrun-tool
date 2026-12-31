@@ -234,13 +234,15 @@ namespace ForestOverlay.Data
         private bool _dark;     // the world's cave state is on
         private float _faded;   // seconds of game time it has had since, FadeFor at most
 
-        /// A replay begins, `inCave` or not. Its light is there already only where the world was in a cave, faded,
-        /// just before (`wasDark`): put there from the surface or the title it still fades (T-2269).
-        public void LightBegins(bool inCave, bool wasDark)
+        /// Seconds of game time the cave's light has had to fade.
+        public float Faded { get { return _faded; } }
+
+        /// A replay begins, `inCave` or not. `had`: the seconds a cave's light had had in the world just before, 0 on
+        /// the surface or at the title: put into a cave from there it still fades (T-2269).
+        public void LightBegins(bool inCave, float had)
         {
-            bool faded = inCave && wasDark;
-            _dark = faded;
-            _faded = faded ? FadeFor : 0f;
+            _dark = inCave && had > 0f;
+            _faded = _dark ? Math.Min(FadeFor, had) : 0f;
         }
 
         /// Every frame after At, with the frame's game time: the light is behind where the run had it, by what

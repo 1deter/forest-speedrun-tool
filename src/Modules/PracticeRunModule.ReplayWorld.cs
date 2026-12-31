@@ -70,7 +70,7 @@ namespace ForestOverlay.Modules
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
         private bool _lightBehind;        // the cave's light has not yet faded as far as the run's (T-2268)
-        private bool _darkBefore;         // the world the start is loaded over was in a cave, its light faded
+        private float _fadedBefore;       // seconds a cave's light had had in the world the start is loaded over
         private CaveState _startCave, _appliedCave;
         private Attempt _trackOf;
         private int _trackCount;
@@ -151,7 +151,7 @@ namespace ForestOverlay.Modules
             PrepareReplayHud(take ? _watchRun : compared);
             WatchCost.Stage("the start loads");
             // Now, not _before: a replay that follows another one keeps the first one's place.
-            _darkBefore = !PlayerRef.AtTitleScreen && _practice.CaveNow().InCave && !_lightBehind;
+            _fadedBefore = !PlayerRef.AtTitleScreen && _practice.CaveNow().InCave ? _world.Faded : 0f;
             _ownRestore = true;
             try
             {
@@ -171,6 +171,7 @@ namespace ForestOverlay.Modules
         private void KeepPlace(bool atTitle, List<int> hands)
         {
             if (_placeKept) return;
+            _world.LightBegins(true, ReplayWorld.FadeFor);   // the watcher's own world: a cave there is long dark
             _startLoaded = false;
             // Still getting the last one's hands and bag: what was given back then is his game (no capture is taken now).
             _own = !atTitle && OwnLastStands && (BagReturningNow() || LoadStep.StepRunning) ? _ownLast : null;
@@ -235,7 +236,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = true;
                 _labAsked = false;
                 _startCave = _appliedCave = want;
-                _world.LightBegins(want.InCave, _before.Cave.InCave);
+                _world.LightBegins(want.InCave, _before.Cave.InCave ? ReplayWorld.FadeFor : 0f);
             }
             // Every refusal before the wait closes the window, or its reason lands in a closed window
             // after up to 10 s of nothing (checker).
@@ -457,7 +458,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = true;
                 _labAsked = false;
                 _startCave = _appliedCave = _practice.CaveNow();
-                _world.LightBegins(_startCave.InCave, _darkBefore);
+                _world.LightBegins(_startCave.InCave, _fadedBefore);
                 Ctx.Log.LogInfo("Replay camera: start restored, " + _startCave.Describe() + ".");
             }
             if (_watchCancelled)
