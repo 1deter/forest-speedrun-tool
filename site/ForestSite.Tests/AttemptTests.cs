@@ -1530,7 +1530,7 @@ public sealed class AttemptTests : IDisposable
     /// site's start code folded at `nonceMs` when there is one (none:
     /// offline).
     private static string FinishedLog(string id, string category, long timerMs, string reason = "finished", string runner = Runner, string report = null,
-                                      string nonce = null, long nonceMs = 300, long endMs = 3100, bool marks = false, string flag = null)
+                                      string nonce = null, long nonceMs = 300, long endMs = 3100, bool marks = false, string flag = null, int version = 0)
     {
         var c = new AttemptChain();
         c.Header(id, runner, "Runner", "test", category, "", "h", "seed", new DateTime(2026, 10, 4, 12, 0, 0, DateTimeKind.Utc));
@@ -1543,7 +1543,17 @@ public sealed class AttemptTests : IDisposable
         if (marks) { c.Mark(3010, 2400, "cave-enter-cave06", 1); c.Mark(3020, 2800, "cave-exit-cave06", 1); c.Mark(3030, 2900, "cave-enter-cave06", 2); }
         if (flag != null) c.Flag(3050, flag);
         c.End(endMs, reason, timerMs);
-        return c.Text + AttemptChain.ReportMarker + "\n" + (report ?? Report());   // a clean report unless given one
+        return c.Text + AttemptChain.ReportMarker + "\n" + In(report ?? Report(), category, version);   // a clean report unless given one
+    }
+
+    /// The report with its category line, as the tool writes it (version 0: a
+    /// tool that knows only the run spot's name).
+    private static string In(string report, string category, int version = 0)
+    {
+        var r = RunReport.Parse(report);
+        r.Category = category.Length > 0 ? RunCategory.Slug(category) : "";
+        r.CategoryVersion = version;
+        return r.Format();
     }
 
     /// The site's start code for a new attempt, over HTTP.
@@ -1631,15 +1641,15 @@ public sealed class AttemptTests : IDisposable
         string token = await Register(Runner), token2 = await Register(Runner2);
         // Online, short enough that the start code covers it: green. (The
         // log reaches the site at once, so a run is a few seconds long.)
-        async Task Up(string t, int n, string category, long timerMs, string reason = "finished", string runner = Runner, string report = null) =>
+        async Task Up(string t, int n, string category, long timerMs, string reason = "finished", string runner = Runner, string report = null, int version = 0) =>
             Assert.Equal(HttpStatusCode.OK, (await Post(t, "/api/attempts/" + AId(n) + "/log",
-                new StringContent(FinishedLog(AId(n), category, timerMs, reason, runner, report, await StartOnline(t, AId(n), category)),
+                new StringContent(FinishedLog(AId(n), category, timerMs, reason, runner, report, await StartOnline(t, AId(n), category), version: version),
                                   Encoding.UTF8, "text/plain"))).StatusCode);
         await Up(token, 1, "any-normal", 2_900);
         await Up(token, 2, "any-normal", 2_000);
         await Up(token, 3, "any-normal", 1_000, "reset");          // a reset is not a run
         await Up(token, 4, "Any% - Normal", 2_600);                 // a run spot's `run = ` by name
-        await Up(token, 5, "secret-draft", 1_500);
+        await Up(token, 5, "secret-draft", 1_500, version: 1);   // its exact version: a draft judges no other
         await Up(token, 6, "any-normal", 800, report: Report(r => r.OtherPlugins.Add(Mod)));   // problems found: red
         await Up(token2, 7, "any-normal", 2_500, runner: Runner2);
 
@@ -2014,7 +2024,7 @@ public sealed class AttemptTests : IDisposable
             {
                 now += 60_000;
                 string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, AId(n), category, "").Body)!["nonce"]!.GetValue<string>();
-                Assert.Equal(200, a.Log(runner, AId(n), SplitLog(AId(n), runner, timerMs, nonce, report, splits)).Status);
+                Assert.Equal(200, a.Log(runner, AId(n), SplitLog(AId(n), runner, timerMs, nonce, In(report, category), splits)).Status);
             }
             string clean = Report(r => r.Difficulty = "Normal"), modded = Report(r => { r.Difficulty = "Normal"; r.OtherPlugins.Add(Mod); });
             Up(1, Runner, 3_000, "any", clean, 1_000, 2_000);
@@ -2096,7 +2106,7 @@ public sealed class AttemptTests : IDisposable
             {
                 now += 60_000;   // each attempt a minute after the last
                 string nonce = System.Text.Json.JsonSerializer.SerializeToNode(a.Start(runner, AId(n), category, "").Body)!["nonce"]!.GetValue<string>();
-                Assert.Equal(200, a.Log(runner, AId(n), SplitLog(AId(n), runner, timerMs, nonce, report ?? Played(difficulty), splits)).Status);
+                Assert.Equal(200, a.Log(runner, AId(n), SplitLog(AId(n), runner, timerMs, nonce, In(report ?? Played(difficulty), category), splits)).Status);
             }
             Up(1, Runner, 3_000, "Normal");
             Up(2, Runner, 2_500, "Normal", null, "any", 1_000, 2_000);
@@ -2236,6 +2246,7 @@ public sealed class AttemptTests : IDisposable
     public async Task MarksTxt_GreenFinished_Served_ETag304_OthersRefused()
     {
         string token = await Register(Runner);
+        await PutCategory("any-normal", "Any% - Normal", "published");   // one the site lacks is amber
         // A finished green attempt with marks.
         Assert.Equal(HttpStatusCode.OK, (await Post(token, "/api/attempts/" + AId(1) + "/log",
             new StringContent(FinishedLog(AId(1), "any-normal", 2_000, nonce: await StartOnline(token, AId(1), "any-normal"), marks: true), Encoding.UTF8, "text/plain"))).StatusCode);
@@ -2518,6 +2529,190 @@ public sealed class AttemptTests : IDisposable
 
     private static RunCategory SpotCategory(string spot = "s-0123456789ab", string startHash = null) =>
         new() { Id = "glitched-cave", Name = "Cave run", Version = 1, Status = "published", Spot = spot, StartHash = startHash ?? StateA, AntiSplice = true };
+
+    // T-2833 (2026-12-31): the category given at the start counts. The report is outside the hash
+    // chain, so one that leaves its category out or names another is judged by the start's rules and
+    // marked: amber, with the reason for the moderators.
+    [Fact]
+    public void StartsCategory_Judges_AReportThatNamesNoneOrAnotherIsMarked()
+    {
+        string dir = Path.Combine(Path.GetTempPath(), "forest-site-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            const long day = 24L * 3600 * 1000;
+            long now = Issued;
+            var store = new Store(dir);
+            var categories = new Categories(store, () => now);
+            var a = new Attempts(store, dir, () => now, categories);
+            RunCategory Cat(string id, string name, string difficulty) => new() { Id = id, Name = name, Status = "published", Difficulty = difficulty };
+            void Save(RunCategory c) => Assert.Null(categories.Save(c.Id, c.Format(), "admin").error);
+            Save(Cat("any-normal", "Any% - Normal", "normal"));
+            Save(Cat("easy", "Easy", "any"));
+
+            // `category` as the start call gives it; the answer to the log and the page must agree.
+            (string verdict, string[] why) Run(int n, string category, string reportCategory, int version, string difficulty = "Normal", bool online = true)
+            {
+                now += 60_000;
+                string nonce = online ? System.Text.Json.JsonSerializer.SerializeToNode(a.Start(Runner, AId(n), category, "").Body)!["nonce"]!.GetValue<string>() : null;
+                string report = In(Report(r => r.Difficulty = difficulty), reportCategory, version);
+                var c = new AttemptChain();
+                c.Header(AId(n), Runner, "Runner", "test", category, "", "h", "seed", new DateTime(2026, 12, 31, 12, 0, 0, DateTimeKind.Utc));
+                if (nonce != null) c.Nonce(300, nonce);
+                c.Step(1000, 1000, true, 1, 0, 0);
+                c.Step(2000, 2000, true, 2, 0, 0);
+                c.End(2500, "finished", 2_000);
+                (string, string[]) Of(object o)
+                {
+                    var j = System.Text.Json.JsonSerializer.SerializeToNode(o)!;
+                    return (j["verdict"]!.GetValue<string>(), j["why"]!.AsArray().Select(x => x!.GetValue<string>()).ToArray());
+                }
+                var answer = Of(a.Log(Runner, AId(n), c.Text + AttemptChain.ReportMarker + "\n" + report).Body);
+                var page = Of(a.View(AId(n)));
+                Assert.Equal(answer.Item1, page.Item1);
+                Assert.Equal(answer.Item2, page.Item2);
+                return answer;
+            }
+
+            // What honest tools send: the id and its version; only a run spot's name (its slug, version 0).
+            Assert.Equal("green", Run(1, "any-normal", "any-normal", 1).verdict);
+            Assert.Equal("green", Run(2, "Any% - Normal", "Any% - Normal", 0).verdict);
+            Assert.Equal("green", Run(3, "ANY% - normal", "any-normal", 1).verdict);
+            // By hand under a word the site has no category for: nothing to say.
+            Assert.Equal("green", Run(4, "Normal", "", 0).verdict);
+            Assert.Equal("red", Run(5, "any-normal", "any-normal", 1, "Hard").verdict);
+
+            // The line left out: the start's rules all the same, and a mark.
+            var (v, why) = Run(6, "any-normal", "", 0);
+            Assert.Equal("amber", v);
+            Assert.Contains(why, w => w.StartsWith("The report leaves out the category") && w.Contains("Any% - Normal's rules"));
+            (v, why) = Run(7, "any-normal", "", 0, "Hard");
+            Assert.Equal("red", v);
+            Assert.Contains(why, w => w.StartsWith("The category is played on Normal"));
+            // Another one, with laxer rules: the same.
+            (v, why) = Run(8, "any-normal", "easy", 1);
+            Assert.Equal("amber", v);
+            Assert.Contains(why, w => w.StartsWith("The report names another category ('easy')"));
+            Assert.Equal("red", Run(9, "any-normal", "easy", 1, "Hard").verdict);
+            Assert.Equal("red", Run(10, "any-normal", "", 0, "Hard", online: false).verdict);   // offline: the log's own first lines
+            Assert.Equal("amber", Run(11, "any-normal", "any-normal", 9).verdict);              // a version nobody saved
+
+            // The rules change to Hard. A tool that has not seen it yet is judged by the version it ran under.
+            now += day;
+            Save(Cat("any-normal", "Any% - Normal", "hard"));
+            Assert.Equal("green", Run(12, "any-normal", "any-normal", 1).verdict);
+            Assert.Equal("green", Run(13, "any-normal", "any-normal", 2, "Hard").verdict);
+            // Days later it is no longer believed: online the start's version, offline a mark on the named one.
+            now += 3 * day;
+            (v, why) = Run(14, "any-normal", "any-normal", 1);
+            Assert.Equal("red", v);
+            Assert.Contains(why, w => w.StartsWith("The report names version 1 of Any% - Normal, replaced on "));
+            (v, why) = Run(15, "any-normal", "any-normal", 1, online: false);
+            Assert.Equal("amber", v);
+            Assert.Contains(why, w => w.Contains("started offline"));
+
+            // Earlier runs keep the version of their own start.
+            string Verdict(int n) => System.Text.Json.JsonSerializer.SerializeToNode(new Attempts(store, dir, () => now, categories).View(AId(n)))!["verdict"]!.GetValue<string>();
+            Assert.Equal("green", Verdict(1));
+            Assert.Equal("green", Verdict(2));
+            Assert.Equal("amber", Verdict(6));
+
+            // A start under a name the site learns later: judged by it from then on, not from the cache.
+            Assert.Equal("green", Run(16, "Caves", "", 0).verdict);
+            Save(Cat("caves", "Caves", "hard"));
+            Assert.Equal("red", System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(16)))!["verdict"]!.GetValue<string>());
+
+            // Two under one name: a hidden or draft one never judges, and a run stands on its judge's board alone.
+            string[] Board(string id) => CategoryBoard.Parse(a.CategoryBoardText(id, null, null, null)).Runs.Select(r => r.AttemptId).ToArray();
+            Save(Cat("strict", "Shared", "normal"));
+            var lax = Cat("lax", "Shared", "any");
+            lax.Status = "hidden";
+            Save(lax);
+            (v, why) = Run(17, "Shared", "lax", 1, "Hard");
+            Assert.Equal("red", v);
+            Assert.Contains(why, w => w.StartsWith("The report names another category ('lax')"));
+            lax.Status = "published";
+            Save(lax);
+            Assert.Equal("green", Run(18, "Shared", "lax", 2, "Hard").verdict);
+            Assert.Equal(new[] { AId(18) }, Board("lax"));
+            Assert.Empty(Board("strict"));
+            string[] Official(string id) => System.Text.Json.JsonSerializer.SerializeToNode(a.Official())!.AsArray().Single(c => (string)c!["id"] == id)!["runs"]!
+                .AsArray().Select(r => (string)r!["id"]).ToArray();
+            Assert.Equal(new[] { AId(18) }, Official("lax"));
+            Assert.Empty(Official("strict"));
+
+            // A draft's name brings none of its rules to the public page.
+            var draft = Cat("secret", "Secret", "hard");
+            draft.Status = "draft";
+            Save(draft);
+            Run(19, "Secret", "", 0);
+            Assert.DoesNotContain("Secret starts", System.Text.Json.JsonSerializer.Serialize(a.View(AId(19))));
+            Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(19)))!["rules"]);
+            Run(23, "secret", "", 0);
+            Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(23)))!["rules"]);
+
+            // A rename changes no earlier run's judge, a restarted site's neither.
+            Save(Cat("ren", "Before", "normal"));
+            Assert.Equal("green", Run(20, "Before", "before", 0).verdict);
+            Assert.Equal("green", Run(21, "Before", "ren", 1).verdict);
+            Assert.Equal("red", Run(22, "Before", "", 0, "Hard").verdict);
+            now += 60_000;
+            Save(Cat("ren", "After", "normal"));
+            Assert.Equal(("green", "green", "red"), (Verdict(20), Verdict(21), Verdict(22)));
+            // Started offline before the rename, sent after it.
+            Assert.DoesNotContain(Run(24, "Before", "ren", 1, online: false).why, w => w.StartsWith("The report"));
+            Assert.Equal("red", Run(25, "Before", "", 0, "Hard", online: false).verdict);
+
+            JsonNode Page(int n) => System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(n)))!;
+            // Started under a draft, published since: the first published rules judge, whatever the draft's were.
+            var early = Cat("early", "Early", "any");
+            early.Status = "draft";
+            Save(early);
+            Run(40, "Early", "early", 0, "Hard");
+            Run(41, "Early", "early", 0);
+            Run(42, "early", "early", 1, "Hard");   // names the draft's version
+            now += 60_000;
+            Save(Cat("early", "Early", "normal"));
+            Assert.Equal(("red", "green", "red"), (Verdict(40), Verdict(41), Verdict(42)));
+            Assert.Equal(new[] { AId(41) }, Board("early"));
+            Assert.Equal(new[] { AId(41) }, Official("early"));
+            Assert.Equal("red", Page(40)["verdict"]!.GetValue<string>());
+            early.Status = "draft";                 // taken back: the page as a restarted site gives it
+            now += 60_000;
+            Save(early);
+            Assert.Equal(Verdict(40), Page(40)["verdict"]!.GetValue<string>());
+
+            // Taken back to a draft, or hidden: its new rules judge nobody and are on no page, by name or by id.
+            int next = 50;
+            foreach (string status in new[] { "draft", "hidden" })
+            {
+                string id = "back-" + status, name = "Back " + status;
+                Save(Cat(id, name, "normal"));
+                Run(next, name, id, 1);
+                now += 60_000;
+                var back = Cat(id, name, "hard");
+                back.Status = status;
+                Save(back);
+                Assert.Equal("green", Page(next++)["verdict"]!.GetValue<string>());   // started while it was published
+                foreach (string start in new[] { name, id })
+                    foreach (bool online in new[] { true, false })
+                    {
+                        Assert.NotEqual("red", Run(next, start, "", 0, online: online).verdict);
+                        Assert.Null(Page(next++)["rules"]);
+                    }
+                Assert.DoesNotContain(Run(next++, name, id, 1).why, w => w.StartsWith("The report"));   // the id of the name it was started by
+                var never = Cat("never-" + status, "Never " + status, "hard");
+                never.Status = status;
+                Save(never);
+                Run(next, never.Id, "", 0);
+                Assert.Null(Page(next++)["rules"]);
+            }
+        }
+        finally
+        {
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
 
     private static AttemptChain.Replay FromSpot(string spotId, string state)
     {

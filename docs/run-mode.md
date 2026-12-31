@@ -813,8 +813,9 @@ How it works:
   sync runs a minute after start, then daily (`FOREST_SRC_SYNC=off` in
   tests). /admin's *Categories* tab edits them (*Delete category* in the
   open form, a second click within 4 s).
-- **Judging** (`Attempts.Overall`, `Categories.Judge`): the report's
-  `category = <id> v<n>` picks the version; the game must match
+- **Judging** (`Attempts.Overall`, `Categories.Judge`): the category is
+  the one the attempt was started as, the report only says its version
+  (docs/website.md *Which category judges a run*); the game must match
   (difficulty / Creative / multiplayer: red); features used are listed
   (allowed, or red if that version locks them); a category the site does
   not have is amber; **anti-splice off** = the receipt's amber (offline,
