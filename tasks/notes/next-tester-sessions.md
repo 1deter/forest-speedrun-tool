@@ -43,6 +43,8 @@ W and Y were played on 31 December (`pc-2026-12-31-tester-1-w`, `-tester-1-y1`, 
 
 AB: T-1385's cave panels passed before (round 9 step 2), `1i` is the last part. T-1563 failed once by the game's draw distance only: at Medium the sapling stands. `4`: attackers hit in the wait, health back to 100. `4l`: the lit lighter in view in the whole wait after a Full load.
 
+AB was played on 31 December (`pc-2026-12-31-tester-2-ab`): T-1418 T-1563 T-1385 closed (not yet taken off the counts and tables here). T-1271 waits only for `5`'s lines 4c and 4h, which want hits that no longer land in the wait since T-2513 (I-1706): not to be played again before that mend.
+
 AC and AA were played on 31 December (`pc-2026-12-31-tester-2-acaa`): T-0902 T-0923 closed, T-2209 before (outside the plan).
 
 AD: what the three tasks still lack. `1m`: for the zone editor, the freecam and a paused replay F5 leaves only the title line (the zone editor's white dot stays, by design); KEY HINTS off takes the first two's keys and leaves the title (Replay's tick was seen on 23 December); F2 in the freecam opens the menu and closing it leaves the freecam as it was; a value placed on its own goes in both and is back after. `1p`: the paint key held, then the erase key; the cross against the dots it leaves. `PAINT FULL` is T-0784's, by hand. `6k`: the rows of RUN LINES the module draws itself, clicked by the real mouse, then a new start; it stopped on 31 December before its first click (I-1306, mended).
