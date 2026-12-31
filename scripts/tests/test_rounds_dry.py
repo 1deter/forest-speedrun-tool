@@ -935,9 +935,10 @@ class MarkUnderTheMouse(unittest.TestCase):
         self.assertEqual(self.play(), (set(), 5 * 7))
 
     def test_a_label_on_the_key_row_a_count_on_a_cap_no_label(self):
-        self.assertEqual(self.play(label_at=980)[0] - {w for w in self.play(label_at=980)[0] if "texts over" in w}, {"what the label lies on: caps, other words"})
-        self.assertEqual(self.play(caps_at=1022)[0], {"the count \u00d73: px of air down to the row of caps"})
-        self.assertEqual(self.play(no_label=True)[0], {"its label, once", "what the label lies on: caps, other words"})
+        said = lambda **wrong: {re.sub(r".*?(label|count).*?(once|lies on|air).*", r"\1 \2", w) for w in self.play(**wrong)[0] if "texts over" not in w}
+        self.assertEqual(said(label_at=980), {"label lies on"})
+        self.assertEqual(said(caps_at=1022), {"count air"})
+        self.assertEqual(said(no_label=True), {"label once", "label lies on"})
 
 
 class LinesClicked(unittest.TestCase):

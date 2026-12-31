@@ -305,14 +305,14 @@ def marks(r):
                 g.run("wait 0.4")
                 frame = seen(r, "%s-%s" % (tag, name), "%s, the mouse on the %s" % (here, "last mark" if name == "last" else "mark with a count"))
                 label = [t for t, _ in frame.texts() if re.match(r"\d+:\d\d", t.text.strip()) and t.text.strip().endswith(upper) and t.text.strip() != upper]
-                r.read("its label, once", upper, [t.text.strip() for t in label] or None, lambda v: len(v) == 1)
-                r.read("what the label lies on: caps, other words", "nothing", under(pages.M, frame, label[0]) if label else None, lambda v: v == [])
+                r.read("%s: the label of the %s mark, once" % (here, name), upper, [t.text.strip() for t in label] or None, lambda v: len(v) == 1)
+                r.read("%s: what the label of the %s mark lies on: caps, other words" % (here, name), "nothing", under(pages.M, frame, label[0]) if label else None, lambda v: v == [])
             many_of = x.get(r, "_actions[%d].CountText" % many[-1]).strip('"')
             count = [t for t, _ in frame.texts() if t.text.strip() == many_of and t.ink[1] > track[1]]
             low = count[0].ink[1] + 0.8 * count[0].ink[3] if count else 0   # where its digits end
             below = [] if not count else [q.ink[1] for q in frame.rows if q.ink[1] > count[0].ink[1] + 4 and q.alpha > 0.05 and
                      (q.kind == "frame" or q.kind == "text" and q.text.strip() or q.kind == "fill" and min(q.ink[2:]) >= 10)]
-            r.read("the count %s: px of air down to the row of caps" % many_of, "1 or more", round(min(below) - low, 1) if count and below else None, lambda v: v >= 1)
+            r.read("%s, the count %s: px of air down to the row of caps" % (here, many_of), "1 or more", round(min(below) - low, 1) if count and below else None, lambda v: v >= 1)
             r.look(here + ": the label over the key row or just over the bar, clear of the keys drawn above it; the count clear of the cap below", tag + "-last", tag + "-count", crop=BOTTOM)
     g.run("call %s.ToggleCursor" % mod(r), "wait 0.2")
     x.leave(r)
