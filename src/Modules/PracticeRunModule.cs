@@ -279,6 +279,7 @@ namespace ForestOverlay.Modules
         {
             WatchCost.End();
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
+            WorldPace.LetGo();
             _farViews.Uninstall();
             _farCells.Uninstall();
             _stand.Uninstall();
@@ -339,6 +340,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             WatchCost.Tick();
+            WorldPace.Tick();
             if (!_camOn && !_watchPending) WatchCost.End();   // refused or cancelled
             BuildEventLine();
             FlushLineOptions();
