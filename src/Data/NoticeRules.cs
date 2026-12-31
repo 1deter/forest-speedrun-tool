@@ -52,6 +52,12 @@ namespace ForestOverlay.Data
             return n;
         }
 
+        /// The grey part's width: its text's own, cut to the room there is, but never squeezed under `least` (it wraps then).
+        public static float WhyWidth(float natural, float room, float least)
+        {
+            return Math.Min(natural, Math.Max(room, least));
+        }
+
         /// 0..1: the notice's opacity `t` seconds after it showed, of `d` seconds.
         public static float Alpha(float t, float d)
         {

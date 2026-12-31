@@ -1,6 +1,5 @@
 """Round 49 of the test plan (final-test-plan.md): the overlay on screens of other sizes and shapes, a new install's HUD,
 the menu's fixed lines against the mocks. Played by scripts/play-round.py."""
-import json
 import re
 import threading
 
@@ -15,10 +14,12 @@ LARGE = (2560, 1440)
 SHAPES = ((1920, 1080), (1440, 1080), (1024, 768))
 PIECES = ("runtimer", "runresults", "inputs")
 # page: its module and what the frame of every page has at the mock's place
-PAGES = {"practice-times": "practice", "settings-keys": "settings", "settings-deaths": "settings", "views-world": "debugview", "views-lines": "debugview", "lists-all": "collectibles"}
+PAGES = {"practice-times": "practice", "settings-keys": "settings", "settings-deaths": "settings", "views-world": "debugview", "views-lines": "debugview", "lists-all": "collectibles", "updates-ok": "update"}
 FIXED = ("FOREST OVERLAY", "EDIT HUD", "ESC", "BACK")
 SUBS = {"settings-keys": ("KEYS", "KEY REMAPS", "DEATHS", "GAME", "PAINT", "GENERAL"), "settings-deaths": ("KEYS", "KEY REMAPS", "DEATHS", "GAME", "PAINT", "GENERAL"),
         "views-world": ("WORLD", "RUN LINES", "REPLAY"), "views-lines": ("WORLD", "RUN LINES", "REPLAY"), "lists-all": ("ALL", "MISSING")}
+# words held to the mock's height alone: the tabs left of UPDATES are others with the practice file (T-0881)
+HEIGHT = {"updates-ok": ("UPDATES", "TOOL")}
 NO_LINE = ("settings-deaths", "views-world")
 
 
@@ -28,6 +29,10 @@ def lib(r):
 
 def pages(r):
     return r.shared("pages")
+
+
+def fixed(name):
+    return FIXED + SUBS.get(name, ()) + HEIGHT.get(name, ())
 
 
 def ready(r):
@@ -75,16 +80,15 @@ def gaps(r):
     ready(r)
     r.window(*m.BIG)
     r.undo("tab close")
-    opens = json.loads((m.MOCKS / "pages.json").read_text(encoding="utf-8"))
     for name in PAGES:
-        m.typed(r, opens[name]["open"])
+        m.opened(r, name)
         frame = m.take(r, "gaps-" + name)
         mock = m.M.read(m.MOCKS / (name + ".tsv"))
         same, _, _ = m.M.against(frame, mock)
-        words = FIXED + SUBS.get(name, ())
+        words = fixed(name)
         # The game's font draws a word 2 to 7 px narrower than the browser draws the mock's, which adds up along the page row: its
         # later words are held to the mock's height alone, their places by the gaps below.
-        later = SUBS.get(name, ())[1:]
+        later = SUBS.get(name, ())[1:] + HEIGHT.get(name, ())
         off = ["%s %+.0f across %+.0f down" % (s[0], s[1], s[2]) for s in same
                if m.M.words(s[0]) in words and (abs(s[2]) > 2 or abs(s[1]) > 2 and m.M.words(s[0]) not in later)]
         found = {m.M.words(s[0]) for s in same} & set(words)

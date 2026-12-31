@@ -1067,7 +1067,7 @@ Written by GameDumper.cs; warning.
 Meaning: After a finish the ghost's figure was set up for the new comparison, outside the finish's own frame (T-2205): in how many frames, and the longest of them.
 Written by PracticeRunModule.Figure.cs; info.
 
-- info `Ghost's figure: set up after the finish, a part a frame: <_figureFrames> frame(s), the longest <..> ms.`
+- info `Ghost's figure: set up after the finish, a part a frame: <_figureFrames> frame(s), the longest <..> ms (<_figureLongestPart>).`
 
 ## `GotoCave failed`
 
