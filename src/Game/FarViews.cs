@@ -30,7 +30,7 @@ namespace ForestOverlay.Game
     // and until then it would write marks of its own into a save, or show
     // with a new seed.
     //
-    // Not every zone is in the manager's list: some 270, clothing and cave
+    // Not every zone is in the manager's list: up to some 270, clothing and cave
     // suitcases among them, keep their marks to themselves (PC 2026-12-31;
     // their number in the list reads 0, another zone's). They are no part of
     // the manager's save, but the replay wakes and hides them all the same,
@@ -321,7 +321,10 @@ namespace ForestOverlay.Game
             for (int i = 0; i < found.Length; i++)
             {
                 Component zone = found[i] as Component;
-                object data = zone != null ? _dataOf.GetValue(zone, null) : null;
+                object data = null;
+                // Each by itself: one that fails must not keep the others, or the whole replay, from going on.
+                try { if (zone != null) data = _dataOf.GetValue(zone, null); }
+                catch (Exception e) { Say(e); }
                 if (data == null || _index.ContainsKey(data) || zone.transform.root.name == "Pooling") continue;
                 _index[data] = first + marks.Count;
                 marks.Add(data);
