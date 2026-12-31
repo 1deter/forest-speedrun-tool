@@ -1,0 +1,116 @@
+## r1
+body {'h': '#-136898', 'at': (643.26, 92.83, -682.86)} after 11.9 s
+animal ['GameObject.name = "tortoiseGo(Clone)001"  (String)'] (669.0, 92.7, -702.0) {'#-141652': '#-141652  boarGo(Clone)001  (699, 98.94, -722)  children 2', '#-141688': '#-141688  currentWaypoint  (689, 101, -733)  children 1', '#-141934': '#-141934  tortoise_RAGDOLL(Clone)  (669, 92.7, -702)  children 2'}
+film {'body': 20.0889, 'animal': 27.4386, 'later': 30.2963} ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 2 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 916 look(s), 314 animation key(s), 20 part(s) of the body, 3 screen change(s); reading them took 5 us a frame, 0.86 ms at the most, over 11209 frames.', '[Info   :ForestOverlay] 
+{'h': '#-136898', 'at': (643.26, 92.83, -682.86)} {'h': '#-141934', 'at': (669.0, 92.7, -702.0), 'name': ['GameObject.name = "tortoiseGo(Clone)001"  (String)']} now (643.26, 92.83, -682.86) (669.0, 92.7, -702.0)
+
+## r3
+round35-20261231-094208\u-b-before.png
+round35-20261231-094208\u-a-before.png
+round35-20261231-094208\u-fp-body.png
+round35-20261231-094208\u-fp-animal.png
+round35-20261231-094208\u-fp-later.png
+round35-20261231-094208\u-b-free.png
+round35-20261231-094208\u-a-free.png
+copies 
+  #-146650  ForestOverlay_ArmsReplica/player_BASE/clothingParent/Clothing_FullBody  (671.6, 95.05, -702)  0.0 m 
+  #-155132  ForestOverlay_Actor_tortoise_RAGDOLL/tortoise_RAGDOLL(Clone)/char_tortoise_GEO  (669, 92.7, -702)  3.5 m 
+  #-153316  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_head  (643.27, 92.83, -682.86)  34.3 m 
+  #-153364  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_rightLeg  (643.27, 92.83, -682.86)  34.3 m 
+  #-153310  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_chest  (643.27, 92.83, -682.86)  34.3 m 
+  #-153328  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_leftArm  (643.27, 92.83, -682.86)  34.3 m 
+  #-153340  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_leftLeg  (643.27, 92.83, -682.86)  34.3 m 
+  #-153352  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_rightArm  (643.27, 92.83, -682.86)  34.3 m 
+  #-154750  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_props1  (416.04, 29.69, -1706.67)  1038.7 m 
+  #-155122  ForestOverlay_Actor_tortoise_RAGDOLL/tortoise_RAGDOLL(Clone)/char_Root_Skn_J1/BodyTrigger/BillBoardSheen  (668.93, 93.6, -702.23)  3.1 m 
+  #-155112  ForestOverlay_Actor_tortoise_RAGDOLL/tortoise_RAGDOLL(Clone)/char_Root_Skn_J1/BodyTrigger/BillBoardPickUp  (668.93, 93.6, -702.23)  3.1 m 
+  #-154712  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/standingPos (1)  (643.43, 92.83, -684.09)  33.5 m 
+  #-154702  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/Trigger/BillBoardSheen  (643.27, 93.48, -682.86)  34.2 m
+round35-20261231-094208\u-b-after.png
+LOG 
+  Replay actors: 4 copy(ies) for 4 recorded actor(s) of 4 kind(s), 14 ms. 
+  Replay actors: live enemies 21 hidden and frozen for the replay; live animals 17 not drawn during the replay, nor 2 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again.
+own bodies at (643.26, 92.83, -682.86) (669.0, 92.7, -702.0)
+
+## r4
+moved to (643.26, 92.93, -680.26) (669.0, 92.8, -699.4)
+round35-20261231-094208\v-b-before.png
+round35-20261231-094208\v-a-before.png
+round35-20261231-094208\v-fp-later.png
+round35-20261231-094208\v-b-free.png
+round35-20261231-094208\v-a-free.png
+copies 
+  #-168002  ForestOverlay_ArmsReplica/player_BASE/clothingParent/Clothing_FullBody  (671.6, 95.05, -702)  0.0 m 
+  #-176482  ForestOverlay_Actor_tortoise_RAGDOLL/tortoise_RAGDOLL(Clone)/char_tortoise_GEO  (669, 92.7, -702)  3.5 m 
+  #-174660  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_chest  (643.27, 92.83, -682.86)  34.3 m 
+  #-174702  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_rightArm  (643.27, 92.83, -682.86)  34.3 m 
+  #-174714  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_rightLeg  (643.27, 92.83, -682.86)  34.3 m 
+  #-174690  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_leftLeg  (643.27, 92.83, -682.86)  34.3 m 
+  #-174666  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_head  (643.27, 92.83, -682.86)  34.3 m 
+  #-174678  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_cutUpParts/char_leftArm  (643.27, 92.83, -682.86)  34.3 m 
+  #-176100  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/char_props1  (416.04, 29.69, -1706.67)  1038.7 m 
+  #-176462  ForestOverlay_Actor_tortoise_RAGDOLL/tortoise_RAGDOLL(Clone)/char_Root_Skn_J1/BodyTrigger/BillBoardPickUp  (668.93, 93.6, -702.23)  3.1 m 
+  #-176472  ForestOverlay_Actor_tortoise_RAGDOLL/tortoise_RAGDOLL(Clone)/char_Root_Skn_J1/BodyTrigger/BillBoardSheen  (668.93, 93.6, -702.23)  3.1 m 
+  #-176062  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/standingPos (1)  (643.43, 92.83, -684.09)  33.5 m 
+  #-176052  ForestOverlay_Actor_mutant_male_Dummy/mutant_male_Dummy(Clone)/Trigger/BillBoardSheen  (643.27, 93.48, -682.86)  34.2 m
+round35-20261231-094208\v-b-after.png
+LOG 
+  Replay actors: 4 copy(ies) for 4 recorded actor(s) of 4 kind(s), 14 ms. 
+  Replay actors: live enemies 21 hidden and frozen for the replay; live animals 20 not drawn during the replay, nor 2 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 22 live animals, bodies and flames are drawn again.
+own bodies at (643.26, 92.93, -680.26) (669.0, 92.8, -699.4)
+
+## r5
+round35-20261231-094208\w-a-free.png
+own tortoise #-141934: destroyed
+round35-20261231-094208\w-a-live.png
+
+## p1
+round35-20261231-094208\n2-perf-in.png
+n2 bodies 2 | live 340 fps, longest 0.0 ms | in the replay 347 fps, longest 0.0 ms T 8.6808 | live again 339 fps, longest 0.0 ms
+round35-20261231-094208\n2-perf-live.png
+
+## p2
+made 8 17.6 s
+round35-20261231-094208\n10a-perf-in.png
+n10a bodies 10 | live 287 fps, longest 0.0 ms | in the replay 294 fps, longest 0.0 ms T 8.4948 | live again 287 fps, longest 0.0 ms
+round35-20261231-094208\n10a-perf-live.png
+
+## p3
+round35-20261231-094208\n10b-perf-in.png
+n10b bodies 9 | live 289 fps, longest 0.0 ms | in the replay 296 fps, longest 0.0 ms T 8.4882 | live again 300 fps, longest 0.0 ms
+round35-20261231-094208\n10b-perf-live.png
+
+## L
+quick 0 off 0.00 m ["Savestate restore 'e2e-t133-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.2 ms.', "Savestate restore 'e2e-t133-src' in place: done in 184 ms, identifiers 265 -> 265, del
+quick 1 off 0.00 m ["Savestate restore 'e2e-t133-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t133-src' in place: done in 189 ms, identifiers 265 -> 265, del
+quick 2 off 0.00 m ["Savestate restore 'e2e-t133-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t133-src' in place: done in 184 ms, identifiers 265 -> 265, del
+quick 3 off 0.00 m ["Savestate restore 'e2e-t133-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t133-src' in place: done in 190 ms, identifiers 265 -> 265, del
+round35-20261231-094208\L-quick.png
+full load 10.2 s off 0.00 m ['Load timing: hitch 374 ms', "Load timing: scene 'ForestMain_v08' unloaded", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", "Load timing: game timer 'LoadSave Awake': 0 ms", "Load timing: scene 'ForestMain_v08' loaded", 'Unity: [Error] GameObjects can not be made active when they are being destroyed.', "Unity: [Error] [Steamwor
+round35-20261231-094208\L-full.png
+
+## z1
+errors 2 
+  [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed. 
+  [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+warnings 
+  [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed. 
+  [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+perf 
+  Perf (30 s): 339.7 fps, worst 633 ms, 11 over 50 ms, GC x6 (GC frames 302 ms avg, 633 max) | overlay tick 0.12 ms avg, 37.51 max | GL 0.00 ms/frame, 0.5 passes (1.9 skipp 
+  Perf (30 s): 359.4 fps, worst 113 ms, 1 over 50 ms, GC x1 (GC frames 113 ms avg, 113 max) | overlay tick 0.09 ms avg, 107.82 max | GL 0.00 ms/frame, 1.4 passes (5.4 skipp 
+  Perf (30 s): 361.6 fps, worst 338 ms, 1 over 50 ms, GC x0 | overlay tick 0.19 ms avg, 311.43 max | GL 0.00 ms/frame, 2.0 passes (8.0 skipped), 20 verts/frame | heap +1025 
+  Perf (30 s): 360.6 fps, worst 185 ms, 1 over 50 ms, GC x1 (GC frames 185 ms avg, 185 max) | overlay tick 0.19 ms avg, 181.19 max | GL 0.00 ms/frame, 2.0 passes (8.1 skipp 
+  Perf (30 s): 334.2 fps, worst 218 ms, 2 over 50 ms, GC x0 | overlay tick 0.27 ms avg, 207.33 max | GL 0.00 ms/frame, 2.0 passes (7.8 skipped), 20 verts/frame | heap +1618 
+  Perf (30 s): 336.8 fps, worst 219 ms, 2 over 50 ms, GC x1 (GC frames 129 ms avg, 129 max) | overlay tick 0.22 ms avg, 208.26 max | GL 0.00 ms/frame, 2.0 passes (7.7 skipp 
+  Perf (30 s): 321.6 fps, worst 41 ms, 0 over 50 ms, GC x0 | overlay tick 0.18 ms avg, 36.48 max | GL 0.00 ms/frame, 2.0 passes (8.0 skipped), 20 verts/frame | heap +808 KB 
+  Perf (30 s): 272.5 fps, worst 139 ms, 1 over 50 ms, GC x1 (GC frames 139 ms avg, 139 max) | overlay tick 0.18 ms avg, 36.79 max | GL 0.00 ms/frame, 2.0 passes (8.0 skippe 
+  Perf (30 s): 282.7 fps, worst 347 ms, 1 over 50 ms, GC x1 (GC frames 347 ms avg, 347 max) | overlay tick 0.26 ms avg, 334.80 max | GL 0.00 ms/frame, 2.0 passes (7.7 skipp 
+  Perf (30 s): 283.2 fps, worst 366 ms, 1 over 50 ms, GC x1 (GC frames 366 ms avg, 366 max) | overlay tick 0.25 ms avg, 354.47 max | GL 0.00 ms/frame, 2.0 passes (7.7 skipp 
+  Perf (30 s): 288.8 fps, worst 441 ms, 6 over 50 ms, GC x4 (GC frames 285 ms avg, 441 max) | overlay tick 0.22 ms avg, 211.68 max | GL 0.00 ms/frame, 2.0 passes (7.7 skipp 
+  Perf (30 s): 329.2 fps, worst 159 ms, 8 over 50 ms, GC x3 (GC frames 155 ms avg, 159 max) | overlay tick 0.05 ms avg, 77.47 max | GL 0.00 ms/frame, 2.0 passes (8.0 skippe
+

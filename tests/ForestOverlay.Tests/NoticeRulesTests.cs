@@ -23,6 +23,17 @@ namespace ForestOverlay.Tests
             Assert.Equal(grey, NoticeRules.ReplayEndedWhy(why));
         }
 
+        [Theory]
+        [InlineData(119f, 900f, 119f)]    // "personal best": no wider than its words (T-2206)
+        [InlineData(400f, 900f, 400f)]
+        [InlineData(2000f, 900f, 900f)]   // a long text wraps in the room
+        [InlineData(2000f, 40f, 160f)]    // hardly any room: still a column to read
+        [InlineData(119f, 40f, 119f)]
+        public void TheGreyPartIsAsWideAsItsWords(float natural, float room, float want)
+        {
+            Assert.Equal(want, NoticeRules.WhyWidth(natural, room, 160f));
+        }
+
         [Fact]
         public void EachKindHasItsBaseAndFourWordsAddASecond()
         {

@@ -1,0 +1,7 @@
+def view_from(at,yaw=270,pitch=40): g.run("tp %.2f %.2f %.2f %d"%(at[0]+2.6,at[1]+2.2,at[2],yaw),"wait 0.4",*s.tilt(pitch)); g.run("wait 0.8")
+TT=(650.93,93.07,-678.0); TO=(644.75,93.07,-674.18)
+for n,t in(("a",TT),("b",TO)): view_from(t); pic("k9-"+n+"-before")
+m=r.mark(); x.watch(r,W); s.view(r,"Free")
+for n,t in(("a",TT),("b",TO)): aim(40,270,(t[0]+2.6,t[1]+2.8,t[2])); pic("k9-"+n+"-in")
+x.leave(r)
+for n,t in(("a",TT),("b",TO)): view_from(t); pic("k9-"+n+"-after")

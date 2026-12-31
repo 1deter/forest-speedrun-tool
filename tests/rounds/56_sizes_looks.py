@@ -11,6 +11,7 @@ FILES = "both"
 SITE = {}
 LARGE, TALL, FOUR_K = (2560, 1440), (2560, 1664), (3840, 2160)
 SPOT, FAR = "e2e-r56-dotless", (640.0, -702.0)
+VERSION_LINE = 34     # units: UpdateModule.HeadH, the version's line on Updates
 RING = (0.4, 0.45, 0.6, 0.7)
 W, ENTER, ESC = "11", "1c", "01"
 CLOCK = re.compile(r"\d+:\d\d(\.\d+)?$")
@@ -64,14 +65,16 @@ def lines(r):
     """The menu's fixed words at 2560x1664 against 1080p, which round 49 holds against the mocks: the same places, larger."""
     in_save(r)
     m, s, got = pages(r), r.shared("49_screen_sizes"), {}
-    opens = m.json.loads((m.MOCKS / "pages.json").read_text(encoding="utf-8"))
     r.undo("call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.5")
     for size in (m.BIG, TALL):
         r.window(*size)
         for page in s.PAGES:
-            m.typed(r, opens[page]["open"])
+            m.opened(r, page)
             frame = m.take(r, "lines-%s-%d" % (page, size[0]))
-            got[size, page] = {m.M.words(t[0].text): t[0].ink for t in reversed(list(frame.texts())) if m.M.words(t[0].text) in s.FIXED + s.SUBS.get(page, ())}, first_line(m, frame)
+            s.in_state(r, m, page, frame)
+            if page == "updates-err":
+                got[size, "update"] = update_lines(m, frame)
+            got[size, page] = {m.M.words(t[0].text): t[0].ink for t in reversed(list(frame.texts())) if m.M.words(t[0].text) in s.fixed(page)}, first_line(m, frame)
             got[size, "k"] = scale(r, size[1])
     k = got[TALL, "k"] / got[m.BIG, "k"] if got[m.BIG, "k"] else 0
     r.read("the menu's scale at 2560x1664 against 1080p", "above 1", round(k, 3) or None, lambda v: v > 1)
@@ -79,16 +82,48 @@ def lines(r):
         return None
     for page in s.PAGES:
         (one, line1), (two, line2) = got[m.BIG, page], got[TALL, page]
-        words = s.FIXED + s.SUBS.get(page, ())
+        words, under = s.fixed(page), 0
+        if page == "updates-err":
+            under = check_line(r, got[m.BIG, "update"], got[TALL, "update"], k, got[TALL, "k"])
+            if under is None:
+                continue
         off = ["%s is missing" % w for w in words if w not in one or w not in two]
         for w in words:
             if w in one and w in two:
                 a, b, foot = one[w], two[w], w in ("ESC", "BACK")
+                if w in s.HEIGHT.get(page, ()):     # drawn smaller on a narrow screen: its middle counts
+                    a, b = middle(a), middle(b)
                 want = (a[1] - 1080) * k + 1664 if foot else a[1] * k
-                if abs(b[1] - want) > 3 or w != "EDIT HUD" and abs(b[0] - a[0] * k) > 6 and w not in s.SUBS.get(page, ())[1:]:
+                if w == "TOOL":
+                    want += under
+                if abs(b[1] - want) > 3 or w != "EDIT HUD" and abs(b[0] - a[0] * k) > 6 and w not in s.SUBS.get(page, ())[1:] + s.HEIGHT.get(page, ()):
                     off.append("%s at %.0f, %.0f and not %.0f, %.0f" % (w, b[0], b[1], a[0] * k, want))
         r.read("%s at 2560x1664: its fixed words that don't stand where 1080p has them, %.2f times as large" % (page, k), "none", off if one and two else None, lambda v: v == [])
         r.read("%s at 2560x1664: lines over the first row, at 1080p and here" % page, "as many", [line1, line2] if one and two else None, lambda v: v[0] == v[1])
+
+
+def middle(ink):
+    return ink[0], ink[1] + ink[3] / 2.0
+
+
+def update_lines(m, frame):
+    """The middles of UPDATES' version line and of CHECK FOR UPDATES, in px from the top."""
+    under = [(t[0].text, middle(t[0].ink)[1]) for t in frame.texts() if t[0].ink[1] > 160 * frame.h / 1080.0]
+    version = [y for text, y in under if re.match(r"V\d+\.\d", text, re.I)]
+    check = [y for text, y in under if m.M.words(text) == "CHECK FOR UPDATES"]
+    return version[0] if version else None, check[0] if check else None
+
+
+def check_line(r, one, two, k, units):
+    """How much lower the Tool row stands at 2560x1664: a line, when the narrower column puts CHECK FOR UPDATES under the version (UpdateModule.DrawLeft)."""
+    if None in one + two:
+        r.read("updates-err: the version's line and CHECK FOR UPDATES", "both found at both sizes", None)
+        return None
+    line = VERSION_LINE * units
+    low = [one[1] - one[0], two[1] - two[0]]
+    r.read("updates-err: px from the middle of the version's line down to CHECK FOR UPDATES, at 1080p and at 2560x1664", "0 (the same line), then 0 or %.0f (the line under it), 6 more or less" % line,
+           [round(v) for v in low], lambda v: abs(v[0]) <= 6 and min(abs(v[1]), abs(v[1] - line)) <= 6)
+    return line if low[1] > line / 2 else 0
 
 
 def scale(r, height):
@@ -111,6 +146,13 @@ def say(r, how, *args):
     r.g.run("call %s %s" % (path(r, "practice", "Ctx.Notice." + how), " ".join(a if re.match(r"^[A-Za-z]+$", a) and a in ("Happened", "NotDone", "Waits") else '"%s"' % a for a in args)))
 
 
+def free(frame, strip):
+    """Px between a strip's last letter or cap and its right end."""
+    x, y, w, h = strip
+    ends = [f.ink[0] + f.ink[2] for f in [t[0] for t in frame.texts()] + [f for f in frame.rows if f.kind == "fill" and f.ink[3] < h - 6] if y <= f.ink[1] + f.ink[3] / 2 <= y + h and x <= f.ink[0] and f.ink[0] + f.ink[2] <= x + w]
+    return round(x + w - max(ends)) if ends else None
+
+
 def strips(frame):
     """The dark strips of the notices, top first: (x, y, w, h)."""
     k = frame.h / 1080.0
@@ -130,21 +172,28 @@ def notices(r):
             ("happened", [("Show", "Happened", "RUN ABORTED", "back at the title screen, kept as unfinished")], "white capitals, then grey, no edge"),
             ("not", [("Show", "NotDone", "RUN NOT STARTED", "pick a difficulty first")], "a red edge, white capitals, then grey"),
             ("waits", [("ShowKey", "Waits", "V0.24.470 AVAILABLE", "", "F2", "UPDATES")], "a yellow edge, a key's cap and its word"),
+            ("pinned", [("Pin", "Waiting for the first move")], "a yellow edge, WAITING FOR THE FIRST MOVE in white capitals, no grey part"),
             ("long", [("Show", "Happened", "CAPTURED", AREA)], "CAPTURED over a long warning: the grey part in several lines, whole"),
             ("failed", [("Show", "NotDone", "START STATE NOT RESTORED", "teleported only, " + AREA)], "START STATE NOT RESTORED with a long reason, whole"),
             ("three", [("Show", "Happened", "COMPARE TO", "personal best"), ("Show", "Happened", "CATEGORIES UPDATED", "from the next attempt"),
                        ("ShowKey", "Waits", "2 PROBLEM REPORTS WAITING", "", "F2", "SETTINGS")], "three at once, the newest lowest, each centred")):
+        if tag == "pinned":
+            r.undo('call %s "Waiting for the first move"' % path(r, "practice", "Ctx.Notice.Clear"))
         for one in sent:
             say(r, *one)
         r.g.run("wait 0.6")
         frame = m.take(r, "notice-" + tag, 1)
         words = [m.M.words(t[0].text) for t in frame.texts()]
-        r.read("notice %s: which of its first words are missing" % tag, "none", [s[2] for s in sent if m.M.words(s[2]) not in words] if words else None, lambda v: v == [])
+        r.read("notice %s: which of its first words are missing" % tag, "none", [w for w in (s[1] if s[0] == "Pin" else s[2] for s in sent) if m.M.words(w) not in words] if words else None, lambda v: v == [])
         m.judge(r, "notice-" + tag, frame, "notice " + tag)
         got = strips(frame)
         r.read("notice %s: how high its strips are, px" % tag, "44 each, as the mock" if tag not in ("long", "failed") else "over 44, no wider than 1200", [(s[2], s[3]) for s in got] or None,
                lambda v, n=len(sent), tall=tag in ("long", "failed"): len(v) == n and all((h > 44 and w <= 1200) if tall else h == 44 for w, h in v))
         r.read("notice %s: px its middle is off the screen's" % tag, "1 at most", [abs(s[0] + s[2] / 2.0 - 960) for s in got] or None, lambda v: max(v) <= 1)
+        if tag not in ("long", "failed"):
+            r.read("notice %s: px left free behind the last letter of each" % tag, "20 each, 5 more or less", [free(frame, s) for s in got] or None, lambda v: None not in v and all(15 <= x <= 25 for x in v))
+        if tag == "pinned":
+            say(r, "Clear", "Waiting for the first move")
         if tag == "three":
             r.read("three notices: px between them", "6 each", [b[1] - a[1] - a[3] for a, b in zip(got, got[1:])] or None, lambda v: v == [6, 6])
             say(r, "Show", "Happened", "COMPARE TO", "the record")
@@ -398,7 +447,9 @@ def menu_keys(r):
     five, t, m = r.shared("45_settings"), r.shared("20_typed_line"), pages(r)
     C = five.CONTROLS
     r.window(*m.BIG)
-    five.adding(r)
+    five.opened(r, "open settings key remaps")
+    r.undo("call " + path(r, C, "CancelAdd"))
+    five.clicked(r, "remaps-plus", "+", lambda: get(r, C, "_picking"))     # a click, as a runner does: set open over the bridge the list gets no key (I-1281, I-1699)
     r.g.run("set %s 4" % path(r, C, "_pickFirst"), "wait 0.3")
     at = get(r, C, "_pickFirst")
     want = get(r, C, "_picks[%s].Upper.text" % get(r, C, "_shown[4]"))
@@ -427,7 +478,7 @@ LEFT = {"T-0922": "the times of Practice > ONLINE and TOP TIMES: by hand", "T-10
 
 STEPS = [
     ("1", "pages at 1440p and 2560x1664", ["T-0593"], sizes, False),
-    ("1f", "the menu's fixed words at 2560x1664", ["T-0880", "T-0881", "T-0900"], lines, False),
+    ("1f", "the menu's fixed words at 2560x1664", ["T-0880", "T-0881", "T-0900", "T-2207"], lines, False),
     ("2", "the notices", ["T-0761", "T-0815"], notices, False),
     ("3", "PAINT with a spot that has no dots", ["T-1052"], dotless, False),
     ("4", "the Practice page's times", ["T-0922"], page_times, False),

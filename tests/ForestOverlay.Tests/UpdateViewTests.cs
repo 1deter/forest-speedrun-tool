@@ -11,6 +11,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AReasonOfOneLinePutsTheToolRowAsFarDownAsTheMock()
+        {
+            // T-0712-updates.html: the Tool row's text at 306.5 with "No connection", at 274.5 without; the line of
+            // the game's 12-unit text is 14 units high (read on the PC, 2026-12-31: 21.6 px with 2 units under it)
+            float adds = (UpdateView.ReasonTop + 14f + UpdateView.ReasonBelow) * MenuFrame.PxPerUnit;
+            Assert.InRange(adds, 306.5f - 274.5f - 1f, 306.5f - 274.5f + 1.5f);
+        }
+
+        [Fact]
         public void UpToDateOffersTheCheck()
         {
             UpdateLine l = Of(UpdatePhase.UpToDate);

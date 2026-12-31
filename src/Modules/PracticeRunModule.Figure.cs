@@ -49,6 +49,7 @@ namespace ForestOverlay.Modules
         private readonly System.Collections.Generic.List<int> _armsIds = new System.Collections.Generic.List<int>();
         private readonly int[] _oneId = new int[1];
         private float _figureLongest;
+        private string _figurePart = "", _figureLongestPart = "";   // named for the log only
         private int _figureFrames;
 
         // --- the copy ----------------------------------------------------------------
@@ -130,16 +131,17 @@ namespace ForestOverlay.Modules
             if (part < _armsIds.Count)
             {
                 _oneId[0] = _armsIds[part];
+                _figurePart = "item " + _armsIds[part].ToString(CultureInfo.InvariantCulture);
                 _arms.Prepare(_oneId);
                 return;
             }
             AnimTrack an = src.Anim;
             switch (part - _armsIds.Count)
             {
-                case 0: _arms.UseFx(an.Fx); break;
-                case 1: _arms.UseLook(an.Look); break;
-                case 2: _arms.UseUpgrades(an.Upgrades); break;
-                default: _arms.UseView(an.View); break;
+                case 0: _figurePart = "lights and fires"; _arms.UseFx(an.Fx); break;
+                case 1: _figurePart = "clothes and blood"; _arms.UseLook(an.Look); break;
+                case 2: _figurePart = "weapon upgrades"; _arms.UseUpgrades(an.Upgrades); break;
+                default: _figurePart = "map, films, moving things"; _arms.UseView(an.View); break;
             }
         }
 
@@ -202,6 +204,7 @@ namespace ForestOverlay.Modules
         {
             _armsParts.Wait(Time.unscaledTime);
             _figureLongest = 0f;
+            _figureLongestPart = "";
             _figureFrames = 0;
         }
 
@@ -213,15 +216,16 @@ namespace ForestOverlay.Modules
                 _armsParts.Now();
                 if (_figureFrames > 0)
                     Ctx.Log.LogInfo("Ghost's figure: set up after the finish, a part a frame: " + _figureFrames + " frame(s), the longest " +
-                                    _figureLongest.ToString("0.0", CultureInfo.InvariantCulture) + " ms.");
+                                    _figureLongest.ToString("0.0", CultureInfo.InvariantCulture) + " ms (" + _figureLongestPart + ").");
                 return;
             }
             float t = Time.realtimeSinceStartup;
-            if (_arms == null || !_arms.Alive) { if (!BuildArms()) _armsParts.Now(); }
+            if (_arms == null || !_arms.Alive) { _figurePart = "the copy"; if (!BuildArms()) _armsParts.Now(); }
             else if (_armsParts.Left && ReferenceEquals(_armsFor, src)) ArmsPart(src);
-            else BeginArms(src, false);
+            else { _figurePart = "the last run's things off"; BeginArms(src, false); }
             _figureFrames++;
-            _figureLongest = Mathf.Max(_figureLongest, (Time.realtimeSinceStartup - t) * 1000f);
+            float ms = (Time.realtimeSinceStartup - t) * 1000f;
+            if (ms > _figureLongest) { _figureLongest = ms; _figureLongestPart = _figurePart; }
         }
 
         // --- shown -------------------------------------------------------------------------
