@@ -1,15 +1,15 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and N: 228 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P: 227 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
 | R | what D, E, F and N left: two mended scripts, one mended hint | 3, and T-2203, outside the plan's 531 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
-| M, O, P | three short scripts, all alone (session 5) | 2, and T-2648 and T-2670, outside the plan's 531 |
+| P | the first finish once more, alone (session 5; M and O are done) | 1 |
 
-They are 22 of the 228. The rest is under *The other 206*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
+They are 21 of the 227. The rest is under *The other 206*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -26,9 +26,7 @@ In this order; each a fresh tester, each command run by itself, then its picture
 | J | `27 --only 1 2` | T-1080 T-1184 |
 | K | `27 --only 2n 3g 5` | T-0982, T-0979 T-1221 (with J) |
 | L | `29 --only 1 1f` (starts the game anew in between; in one command) | T-1192 T-1366 |
-| M | `22 --alone --only 9n` | T-1443 |
-| O | `99 --alone` | T-2648 |
-| P | `7 --alone --only 1`; a fresh tester: `7 --alone --only 2 3` (in one command) | T-1234 T-2670 |
+| P | `7 --alone --only 1`, with the ghost off, nothing else working on the PC | T-1234 stays open |
 | Q | the three lines for the ear, below | T-1296 T-1196 T-2292 |
 
 A script says `open ... step N not played` for a task whose steps lie in two sessions: the tester who sees the last of them closes it and names the earlier notes for the rest. Two commands of a round are two starts of the game.
@@ -45,13 +43,7 @@ G to L, never played in this form. Their hand lines now name the task that waits
 - J: T-1080 is the swing as far on in the replay as in the run; T-1184 clothes, armour, blood, mud and the wash.
 - K: `3g` is also a part of T-1626, which stays open. L: T-1366 is the ring of a hold read from the file after a new start.
 
-M: before it a copy of the game's registry key to a file (never import it). On v0.24.530 steps 9 and 9p were right but for four commands no picture showed; 9n reads those as numbers: rain (the clouds grow some 40 s first), the ground's own detail value, the game's count of cut trees, his health after `poison`. Whole = T-1443 closes, its evidence saying that the rest was judged by the answer only (the coordinator, 30 December). The four are the game's own commands: ours is that they run and that one which does nothing is not offered (T-1443.md 9). So one that 9n shows doing nothing goes on `ConsoleCommands.Never`, as a task of its own; its number then stays out of T-1443.
-
-O: whole (gate, slot, kept, kinds). Steps 1 to 4 were right in v0.24.529's gate; the FAIL lines on v0.24.530 counted racks of the save, mended.
-
-P: all of it was right in parts on several versions; only a tester's own evidence for a pass is missing.
-- T-1234: step 1's finish under 50 ms (23.3 on v0.24.528), `.run.fpk` there at once, the local site takes it (step 2), WATCH plays it (step 3). Step 3's line about the run of 12 s is not T-1234's. Step 4 is not owed: 48 of 50 ms with the allocation tracker on; a later play a little over is no proof of a fault, compare "ours" first (39.5 there, 24.5 without the tracker).
-- T-2670: step 2 right (8 of 8, 30 ms, on f88a84e95). Its other line, a game closed within a second of the finish sends the run once at the next start (T-2670.md 2), was right on f88a84e95 too: name that note in the evidence, no second play. The finish frame did not get shorter by it (29.9 against 28.8 ms): don't promise that.
+M, O and P were played on 31 December (`pc-2026-12-31-tester-2-opm`): T-1443, T-2648 and T-2670 are closed. Of P, T-1234 is open for the first finish of a start alone: 58 and 45 ms, limit 50. What our share is likely to be, and the one play that proves it: `T-1234-finish.md`.
 
 Q: no script hears. T-1296: 27 step 4's hand line (the watcher's own burning torch is silent in a replay, crackles once again after ESC). T-1196: 29 step 3's (steps, a swing, the book, each once at its moment; silent in the pause). T-2292: 34 step 1's crackle, run against replay. Beside it 31 step 1's "nothing is heard that was not in the run" (part of T-1226), and T-1360, closed but never listened to: after a replay the game's own sounds are back, none of the replay's goes on; wrong = a new task. A tester can read the sound's level and count its rises, as the gates of T-2814 did, but not tell one sound from another; so a person's ear, when denis has the time for ten minutes.
 
@@ -69,7 +61,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 
 | What | Tasks |
 |---|---|
-| Sessions R and G to Q above | 22 |
+| Sessions R, G to L, P and Q above | 21 |
 | Session S: scripts that exist (T-2196 is closed) | 34 |
 | New scripts: rounds 56, 26 and 33 (round 58's: closed but for session R's T-0957) | 18 |
 | Sessions 6 to 12: a tester's hand | 117 |

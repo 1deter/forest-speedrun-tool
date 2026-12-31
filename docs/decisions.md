@@ -4652,10 +4652,11 @@ The thread's own calls where the mock left it open, his to change:
   `unbind` it first.
 - A line on a key does nothing over a menu, and waits as the bar does: not
   while a replay shows, in a run only over the pause menu.
-- **The game's console** (stage 3): of its 185 commands, 15 are never
+- **The game's console** (stage 3): of its 185 commands, 16 are never
   offered (`Data/ConsoleCommands.Never`: they run code, send something out,
-  load a level under the player, fill the memory, or belong to the console's
-  window). Of the rest a command is offered when its code shows that it can
+  load a level under the player, fill the memory, belong to the console's
+  window, or do nothing that lasts: `terrainpixelerror`, whose value the
+  game's `PlayerPreferences.Update` writes over each frame, T-2204). Of the rest a command is offered when its code shows that it can
   run without the console being awake (no coroutine, no field its start
   fills, nothing left to its window); the log names each one left out and why. That reading cannot
   see everything: trying each offered one on the PC settles the rest

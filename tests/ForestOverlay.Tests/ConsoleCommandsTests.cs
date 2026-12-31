@@ -20,6 +20,7 @@ namespace ForestOverlay.Tests
             Assert.All(ConsoleCommands.Proven, m => Assert.Contains(m, ConsoleCommands.Rows.Select(ConsoleCommands.MethodOf)));
             foreach (string wipes in new[] { "save", "clearsaveslot", "clearallsettings", "resetstatsandachievements" }) Assert.NotNull(ConsoleCommands.Wipes(wipes));
             Assert.Null(ConsoleCommands.Wipes("cavelight"));
+            Assert.Contains("_terrainPixelError", ConsoleCommands.Never);   // the game writes its own value over it each frame (T-2204)
         }
 
         [Fact]
