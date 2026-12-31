@@ -136,4 +136,26 @@ namespace ForestOverlay.Data
 
         public void Reset() { _ready = false; _timer = float.NaN; _left = -1f; }
     }
+
+    /// What a teammate's tool says of a host who is gone (T-2834): each once
+    /// until the title screen.
+    public sealed class HostWatch
+    {
+        public enum Says { Nothing, HostLeft, LobbyGone }
+
+        private bool _left, _gone;
+
+        /// One look, in play. `left`: the host's exit is marked in the lobby;
+        /// `lobby`: the lobby's data can still be read.
+        public Says Look(bool left, bool lobby)
+        {
+            if (_left) return Says.Nothing;
+            if (left) { _left = true; return Says.HostLeft; }
+            if (lobby || _gone) return Says.Nothing;
+            _gone = true;
+            return Says.LobbyGone;
+        }
+
+        public void Reset() { _left = _gone = false; }
+    }
 }
