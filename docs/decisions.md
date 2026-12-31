@@ -4072,7 +4072,8 @@ finish counts as a new best.
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
   so asking them again changes nothing of the save.
   Surf, ponds and tree wind go by the body too: they get the camera's place (T-2815, `Game/SoundEar`, with `ReplayWorld`; ponds and birds need `ReplayFarViews` too).
-  The plant zones' seeds and taken plants are in the watcher's save: they are kept
+  The plant zones' seeds and taken plants are in the watcher's save, those of the zones outside the game's list
+  (at least 45 of suitcases) only with the zone itself (T-2851): they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one
   longer frame rather than a wait in which the watcher takes a plant that is then
