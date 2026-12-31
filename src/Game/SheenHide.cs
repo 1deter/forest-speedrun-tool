@@ -19,15 +19,23 @@ namespace ForestOverlay.Game
         private static Type _board;
         private static bool _looked;
 
-        /// All at or below `root`, until Show.
-        public void Hide(GameObject root)
+        private static bool Known()
         {
             if (!_looked)
             {
                 _looked = true;
                 _board = GameBridge.FindGameType("SheenBillboard");
             }
-            if (_board == null) return;
+            return _board != null;
+        }
+
+        /// It draws such a picture.
+        public static bool Is(Renderer r) { return Known() && r.GetComponent(_board) != null; }
+
+        /// All at or below `root`, until Show.
+        public void Hide(GameObject root)
+        {
+            if (!Known()) return;
             Component[] boards = root.GetComponentsInChildren(_board, true);
             for (int i = 0; i < boards.Length; i++)
             {

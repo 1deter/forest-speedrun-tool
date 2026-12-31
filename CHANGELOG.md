@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.543 - 2026-12-31
+
+- Fixed: Replays: suitcases and flare cases stand where the run was, also when you are far away from it.
+- Fixed: Replays: a suitcase the runner pushed before opening it opens in the replay too, and the padlock goes as it is opened.
+- Fixed: Replays: after a jump while paused, bushes and saplings beside the runner lie as in the run.
+- Fixed: Replays: a run that starts in a cave is as dark as it was, also when its replay is paused at once.
+
 ## v0.24.542 - 2026-12-31
 
 - Fixed: Replays: waterfalls and their rocks stand where the run was, also when you are far away from it.

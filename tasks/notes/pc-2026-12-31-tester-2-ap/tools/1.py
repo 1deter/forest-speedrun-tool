@@ -1,0 +1,7 @@
+b("get %s %s._url.Value"%(e2e.PLUGIN,g.mod("upload")))
+v=g.get(e2e.PLUGIN,g.mod("upload")+"._token.Value"); show("site token","empty" if not (v or "").strip('"') else "set")
+y=x.calm(r); show("here",d.here(r)); r.shot("0-start"); refind()
+g.run("capture e2e-tap-s0","wait 1",timeout=60)
+g.run("tp %.2f %.2f %.2f 270"%(Y3[0]+7,53,Y3[2]),"wait 3"); show(d.here(r),zz())
+for c in cases(): show("  ",c,solid(c[0]))
+show(closed())

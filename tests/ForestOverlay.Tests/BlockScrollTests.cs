@@ -272,6 +272,47 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, s.BandTag(s.Stuck(0f)));
         }
 
+        /// The 100% tab: every column starts on a band whose line begins a gap above it, beside a column of rows.
+        /// At every step each group in view has its band, stuck or where it stands (I-1324).
+        [Fact]
+        public void AGroupsBandIsDrawnWhereTheViewBeginsAtItsTop()
+        {
+            const float head = 24f, lead = 7f, band = 22f, row = 19f, view = 200f;
+            BlockScroll s = new BlockScroll();
+            float[] at = new float[4];
+            System.Action draw = delegate
+            {
+                s.BeginRecord();
+                s.Row(0f);                                              // the block's title
+                for (int i = 0; i < 40; i++) s.Row(head + i * row);     // the seats' column
+                float y = head - lead;
+                for (int g = 0; g < at.Length; g++)
+                {
+                    at[g] = y;
+                    int b = s.Band(100f, 80f, y + lead, band, g);
+                    y += lead + band;
+                    for (int i = 0; i < 9; i++) { s.Row(y); y += row; }
+                    s.EndBand(b, y);
+                }
+                s.Commit(y, view, 0f);
+            };
+            draw();
+            int atTop = 0;
+            for (int first = 0; first <= s.MaxFirst; first++)
+            {
+                s.First = first;
+                for (int g = 0; g < at.Length; g++)
+                {
+                    float line = at[g] - s.Offset, foot = line + lead + band;
+                    if (line + lead < -0.5f || foot > s.ClipH) continue;
+                    Assert.True(s.Shows(line, lead + band, lead), "step " + first + ", group " + g);
+                    if (line < -0.5f) { atTop++; Assert.Equal(-1, s.Stuck(100f)); }
+                }
+            }
+            Assert.True(atTop >= at.Length - 1);                        // the case itself was met
+            Assert.False(s.Shows(-lead - 2f, lead + band, lead));       // the band's own top is cut: not drawn
+        }
+
         [Fact]
         public void TwoColumnsRowsAtOneHeightAreOneRow()
         {

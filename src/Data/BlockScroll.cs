@@ -396,6 +396,10 @@ namespace ForestOverlay.Data
             return viewTop >= -Eps && viewTop + h <= ClipH + Eps;
         }
 
+        /// As Shows, for a group's band whose line begins with `gap` of ground: the band alone counts, so it is
+        /// drawn where the view begins at its top, its ground above the edge (the 100% tab lost every band there).
+        public bool Shows(float viewTop, float h, float gap) { return Shows(viewTop + gap, h - gap); }
+
         /// The wheel: one row per notch (RowScroll.WheelRows); true when the view moved.
         public bool Wheel(float deltaY) { return Step(RowScroll.WheelRows(deltaY)); }
 
