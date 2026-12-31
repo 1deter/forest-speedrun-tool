@@ -592,14 +592,14 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// input, end-button). Creative stays open in Bathrobe% and Shark% (the
     /// runner picks the difficulty), which default to it (`difficulty
     /// default = creative`, T-0695; author 2026-12-13): the others stay allowed.
-    /// Every category that is not co-op starts as the game's own new game
-    /// (decisions.md *Answers 2026-12-09*); VR% cannot be started by the tool
+    /// Every category starts as the game's own new game (decisions.md
+    /// *Answers 2026-12-09*; co-op through the game's lobby, T-2806); VR% cannot be started by the tool
     /// yet, so it keeps "by hand" and reads as not runnable in the game.
     public static void ApplyOfficial(RunCategory c)
     {
         string n = (c.Name ?? "").Trim();
         string head = n.Split(new[] { " - " }, StringSplitOptions.None)[0].Trim();
-        if (c.Multiplayer != "yes" && c.Spot.Length == 0 && !head.StartsWith("VR", StringComparison.OrdinalIgnoreCase))
+        if (c.Spot.Length == 0 && !head.StartsWith("VR", StringComparison.OrdinalIgnoreCase))
             c.Start = RunCategory.StartNewGame;
         if (string.Equals(head, "Bathrobe%", StringComparison.OrdinalIgnoreCase))
         { c.Clock = RunCategory.ClockControl; c.EndEvent = "clothing-30"; }
@@ -842,6 +842,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         // either, so it is unproven, not wrong (a wrong start is the red above).
         if (category.StartsAsNewGame && !r.IsNewGame)
             f.Add(new("warn", category.Name + " starts as the game's own new game, but the report does not say this attempt did."));
+        if (CoopRun.Is(category) && r.IsNewGame) f.Add(TeamFinding(r, category));
         if (r.Difficulty.Length > 0)
         {
             var bad = category.GameMismatch(r.Difficulty, r.Creative, r.Multiplayer);
@@ -857,6 +858,29 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
                                             : new Attempts.Finding("allowed", label + " was used, allowed by " + category.Name + "."));
         }
         return f;
+    }
+
+    /// A co-op run's team (T-2807): the report's own line, against the
+    /// category's written limit of players.
+    private static Attempts.Finding TeamFinding(RunReport r, RunCategory category)
+    {
+        if (r.Team.Length == 0) return new("bad", category.Name + " is played in co-op, but the attempt was not started as a co-op run.");
+        if (r.TeamPlayers < 2) return new("bad", category.Name + " is played in co-op, but no other player was in the game.");
+        int limit = PlayerLimit(category.Rules);
+        if (limit > 0 && r.TeamPlayers > limit)
+            return new("bad", r.TeamPlayers + " players were in the game, " + category.Name + " allows " + limit + ".");
+        return new("ok", "A co-op run with " + r.TeamPlayers + " players. It is on the board once every player's own attempt is accepted, timed by the longest.");
+    }
+
+    /// The players a category's rules allow ("Limit 5 players"); 0 = no such rule.
+    public static int PlayerLimit(IEnumerable<string> rules)
+    {
+        foreach (string rule in rules)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(rule, @"\blimit\s+(\d{1,2})\s+players\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (m.Success) return int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+        }
+        return 0;
     }
 
     /// How the site names a plane spawn: the runners' name ("Yacht"); an

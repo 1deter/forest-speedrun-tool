@@ -1,0 +1,6 @@
+join: closed
+join: the plugin's settings are as they were before the start (what they replaced: com.deter.forestoverlay.cfg.coop-pair-replaced)
+host: closed
+host: the plugin's settings are as they were before the start (what they replaced: com.deter.forestoverlay.cfg.coop-pair-replaced)
+put back: 0 of 48 files had changed; the save folder is as it was kept
+not touched: ~\AppData\LocalLow\SKS\TheForest\TheForest

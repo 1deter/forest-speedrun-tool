@@ -1,0 +1,4 @@
+real join ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+picture r5-run-f7
+--- join
+    [Info   :ForestOverlay] Run mode: new game start (F7) refused - a co-op run another player hosts.

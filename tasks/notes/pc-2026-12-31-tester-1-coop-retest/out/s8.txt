@@ -1,0 +1,16 @@
+real host ('click', 0.3, 132, 1001) sendinput: click, 2 events in 0.15 s
+BACK in the lobby: HOST GAME
+--- join
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' - the lobby was left before the game started.
+    [Info   :ForestOverlay] Run mode: off (the lobby was left before the game started) - practice features unlocked.
+host: Co-op run: the lobby is open and carries the run for the teammates' tools.
+
+BOTH IN THE LOBBY, the second tool joined the run by itself
+real host ('click', 0.3, 132, 1001) sendinput: click, 2 events in 0.16 s
+real host ('click', 0.3, 132, 1001) sendinput: click, 2 events in 0.15 s
+picture s8-title
+--- host
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' - the lobby was left before the game started.
+    [Info   :ForestOverlay] Run mode: off (the lobby was left before the game started) - practice features unlocked.
+--- join
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' - the lobby was left before the game started.

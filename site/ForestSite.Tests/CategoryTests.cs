@@ -380,8 +380,8 @@ public sealed class CategoryTests : IDisposable
     public void Drafts_StartAsANewGame_WithSpeedruncomsPlayers()
     {
         var drafts = RealSeeds().Select(Categories.Draft).ToList();
-        // Co-op has no start by the tool yet, VR% neither; every other category is ready to publish.
-        Assert.All(drafts, d => Assert.Equal(d.Multiplayer != "yes" && !d.Name.StartsWith("VR%"), d.StartsAsNewGame));
+        // VR% has no start by the tool yet; every other category, co-op too (T-2806), is ready to publish.
+        Assert.All(drafts, d => Assert.Equal(!d.Name.StartsWith("VR%"), d.StartsAsNewGame));
         Assert.Equal(8, drafts.Count(d => d.Multiplayer == "yes"));
         Assert.Equal(2, drafts.Count(d => d.Name.StartsWith("VR%")));
         // Up to 4 players on speedrun.com without being co-op categories: either is fine.

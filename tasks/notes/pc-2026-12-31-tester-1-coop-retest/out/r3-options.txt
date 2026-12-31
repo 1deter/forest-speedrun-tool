@@ -1,0 +1,18 @@
+real host ('key', 0.3, '01', 0.08) sendinput: key, 2 events in 0.58 s
+menu open, view: Pause
+real host ('click', 0.3, 215, 548) sendinput: click, 2 events in 0.15 s
+picture r3opt-options
+menu closed on its OPTIONS page, view: World
+picture r3opt-before
+real host ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+HOST GAME 8 s after F7
+picture r3opt-hostgame
+--- host
+    [Info   :ForestOverlay] Run mode: a-c4bdc4f5eef940fb ended (reset) after 14 step(s), offline; last code 553K98.
+    [Info   :ForestOverlay] Run mode: attempt 10 ended - reset - F7 on a new-game start; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run mode: new game start (F7) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+    [Info   :ForestOverlay] Run start: the pause menu opened for the exit from a co-op game (switched on: Panel - Main).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+    [Error  : Unity Log] NullReferenceException: Object reference not set to an instance of an object
+    [Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at FMOD.Studio.FMODStudioEventTracker.StopAllInstances (FMOD.Studio.EventDescription eventDescription) - 1 more time since the last line

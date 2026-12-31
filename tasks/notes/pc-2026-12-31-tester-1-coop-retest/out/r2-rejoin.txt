@@ -1,0 +1,17 @@
+teammate's view Pause
+picture r2-esc
+['#423010  HudGui/PauseMenu/Panel - Main  (59.07, 104.96, 407.48)  1211.4 m', '1 object(s), nearest first']
+teammate at the title after 3 s
+BOTH IN THE LOBBY, the second tool joined the run by itself
+--- join
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the game went back to the title screen (not saved).
+    [Info   :ForestOverlay] Run mode: a-1b176cfe24cdeb85 ended (title screen) after 205 step(s), offline; last code 4A96CT.
+    [Info   :ForestOverlay] Run mode: attempt 1 ended - back to the title screen (a reset); NOT VALID: The test bridge is on.
+    [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+    UnityEngine.Debug:LogException(Exception)
+    [Warning:ForestOverlay] Unity: [Exception] BoltException: Bolt is not running so it can't be shutdown | at BoltCore.BeginShutdown (Bolt.ControlCommandShutdown cmd)
+    [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+    UnityEngine.Debug:LogException(Exception)
+    [Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: joined 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) through the lobby - the attempt starts at control.
+picture r2-joined

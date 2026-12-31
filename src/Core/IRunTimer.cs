@@ -40,6 +40,10 @@ namespace ForestOverlay.Core
         /// event's mark) with the running timer (T-0644).
         Action BeforeFinish { get; set; }
 
+        /// Asked first of all in the finishing frame: the seconds the run
+        /// really ended at when that was before now (co-op's n/n), NaN = now.
+        Func<float> EndTime { get; set; }
+
         /// Called when a split is reached: the row and the time in seconds.
         Action<int, float> SplitReached { get; set; }
 

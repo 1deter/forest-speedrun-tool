@@ -82,6 +82,10 @@ namespace ForestOverlay.Data
         /// v0.24.486 or older should count any more (the author's call).
         public static readonly int[] AcceptedMechanisms = { NewGameMechanism, 6 };
 
+        /// A co-op new game (T-2806, Game/CoopRunStart): the game's own lobby
+        /// and opening, only the site pinned and the plane axe given.
+        public const int CoopMechanism = 1;
+
         /// A new-game start at Creative (T-0695): the game type, named as a
         /// difficulty in the log, the report and the hash (the save-name form
         /// LoadDifficulty reads). The game starts it as Peaceful under the
@@ -108,6 +112,16 @@ namespace ForestOverlay.Data
         public string NewGameDifficulty = "";
         public string NewGameSpawn = "";
 
+        /// A new game hosted through the game's own lobby.
+        public bool Coop;
+
+        /// ... by another player: this one joined their lobby.
+        public bool Joined;
+
+        /// Co-op: the line the host's lobby carries (Data/CoopInvite), and the team's word in it.
+        public string Invite = "";
+        public string Team = "";
+
         public bool IsNewGame { get { return NewGameDifficulty.Length > 0 && NewGameSpawn.Length > 0; } }
 
         /// What the hash of a new-game start covers.
@@ -120,6 +134,20 @@ namespace ForestOverlay.Data
         public static string NewGameIdentity(string difficulty, string spawn, int mechanism)
         {
             return "newgame " + difficulty + " " + spawn + " mechanism " + mechanism;
+        }
+
+        public static string CoopIdentity(string difficulty, string spawn)
+        {
+            return "coop newgame " + difficulty + " " + spawn + " mechanism " + CoopMechanism;
+        }
+
+        /// A co-op new game: the host's start, and a teammate's from what the lobby says.
+        public static RunPreset CoopGame(string name, string difficulty, string spawn)
+        {
+            RunPreset p = NewGame(name, difficulty, spawn);
+            p.Coop = true;
+            p.Hash = Segment.StateHash(CoopIdentity(p.NewGameDifficulty, p.NewGameSpawn));
+            return p;
         }
 
         /// A new-game start (T-0595): `name` the spot's, for the log.
@@ -169,7 +197,7 @@ namespace ForestOverlay.Data
         public string Describe()
         {
             if (IsNewGame)
-                return "new game " + NewGameDifficulty + ", plane spawn " + NewGameSpawn + ", " +
+                return (Coop ? "co-op " : "") + "new game " + NewGameDifficulty + ", plane spawn " + NewGameSpawn + ", " +
                        (Hash.Length >= 12 ? Hash.Substring(0, 12) : Hash);
             bool creative;
             string diff = LoadDifficulty(Mode, out creative);

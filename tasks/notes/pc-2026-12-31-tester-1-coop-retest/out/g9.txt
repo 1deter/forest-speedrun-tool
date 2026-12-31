@@ -1,0 +1,16 @@
+LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+
+Co-op run: the lobby is open and carries the run for the teammates' tools.
+
+teammate left by itself, at the title after 3 s
+BOTH IN THE LOBBY, the second tool joined the run by itself
+errors in the host's log: 4
+host: the game starts
+host Co-op run: the host's control after 73.0 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made
+join Co-op run: a teammate's control after 38.4 s, 2 player(s) in the game; plane axe given (item 80, as a save's load g
+host Run mode: attempt 11 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e10
+join Run mode: attempt 9 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101
+host ['team = 8c5b668332bc4f5b 2']
+join ['team = 8c5b668332bc4f5b 2']
+picture g9-control
+41 s
