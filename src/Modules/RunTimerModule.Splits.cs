@@ -796,6 +796,11 @@ namespace ForestOverlay.Modules
 
         public void CycleComparison()
         {
+            if (ComparisonLocked)   // as the Runs tab and `compare`: not while an attempt is open
+            {
+                Ctx.Notice.Show(NoticeKind.NotDone, "COMPARISON NOT CHANGED", "a run is on, end it first");
+                return;
+            }
             // Your own four, then each other runner on the website's board,
             // then each comparison in the linked LiveSplit file (the practice
             // file's, NextExternal).

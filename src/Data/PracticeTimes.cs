@@ -387,7 +387,8 @@ namespace ForestOverlay.Data
             for (int i = 0; i < n; i++)
             {
                 Attempt a = attempts[i];
-                kept[i] = a.Samples.Count >= 2;
+                // A run that was not saved takes no place: the best and the last five are counted over the files.
+                kept[i] = a.Samples.Count >= 2 && !a.NotSaved;
                 pins[i] = kept[i] && i < pinned.Count && pinned[i];
                 dur[i] = a.Completed ? a.Duration : float.NaN;
             }

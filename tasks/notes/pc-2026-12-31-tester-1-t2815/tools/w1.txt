@@ -1,0 +1,7 @@
+t0=time.time(); m=r.mark()
+if x.on(r): x.leave(r); g.run("wait 1")
+globals()["m5"]=s.show(r,"e2e-t122-tour"); s.view(r,"FirstPerson"); time.sleep(3.5); A=filmC["at"]
+for nm in ("plane","water"):
+    T=A[nm]["t"]; g.run(*s.stand(r,A[nm+"0"]["t"]-5),"wait 2"); play(); time.sleep(5+T-A[nm+"0"]["t"]-1); read("REPLAY %s played on from 5 s before its tp"%nm); show("   ",st()); pic("rep-"+nm)
+    g.run(*s.stand(r,.3),"wait 2"); g.run(*s.stand(r,A[nm+"0"]["t"]+.5),"wait 1"); play(); time.sleep(10); read("REPLAY %s 10 s after a jump there"%nm); show("   ",st())
+must(m,"replay"); show(round(time.time()-t0))

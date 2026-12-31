@@ -4976,3 +4976,15 @@ means settled between the author and the admin.
   2026-12-30: "more of a gimmick qol feature for later that we can deal
   with after 1.0"). Its three forced features (logs in the inventory, item
   caps, fast building) are practice tools the run tool cannot apply.
+
+## Decided 2026-12-31 (the second bug hunt)
+
+- **The category given at a run's start decides which rules judge it**
+  (coordinator, on the bug hunt's recommendation, 2026-12-31; I-1674,
+  T-2833). A report that leaves its category out or names another one is
+  judged by the start's rules and marked amber for the moderators, not
+  refused: the mark says why. The builder's own addition: the same goes for
+  a version of the category that was replaced over a day before the start, else naming an old, laxer
+  version would be the same way round. No official run exists yet, so no
+  verdict anyone relied on changes. docs/website.md *Which category judges
+  a run*.

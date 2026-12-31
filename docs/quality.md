@@ -221,7 +221,7 @@ builder, notice, settings, the reflection helpers.
 
 ### Performance and loads
 
-Paths: `src/Modules/GameFixesModule.cs` `src/Game/{InventoryFrameRate,InventoryCamHold}.cs` `src/Core/{PerfFeed,PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,FinishFrame,FinishMemory,RunMemory,AllocSeam,CameraTrim,CaveMapFade,LengthCalls,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,PerfReads,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs,WatchCost}.cs` `src/Data/{CamHoldRule,CoreMask,FinishFrames,FixRule,FrameTimeline,LoadWait,MeasurePlan,LogFollower,NavBatchRule,OceanKeyMemo,OncePerLoad,PerfSampler,PerfSummary,ProfileTable,SlowFrames,StepBytes,SweepTurn,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,symbolize-crash}.py` `tools/GcHammer/`
+Paths: `src/Modules/GameFixesModule.cs` `src/Game/{InventoryFrameRate,InventoryCamHold}.cs` `src/Core/{PerfFeed,PerfMonitor,ProcessCores,StallWatch}.cs` `src/Game/{AllocationTracker,FinishFrame,FinishMemory,RunMemory,AllocSeam,CameraTrim,CaveMapFade,LengthCalls,FrameTimer,GameLoading,GarbagePatches,GameProfiler,LeakedThreads,LoadTiming,LoadWaitSpeed,LoadWatcher,MemoryCensus,PathPoolCleanup,PerfPatches,PerfReads,RenderProbe,RestoreGarbage,StaleSubscribers,TitlePrefabs,WatchCost}.cs` `src/Data/{CamHoldRule,CoreMask,FinishFrames,FixRule,FrameTimeline,LoadWait,MeasurePlan,LogFollower,NavBatchRule,OceanKeyMemo,OncePerLoad,PerfSampler,PerfSummary,ProfileTable,SlowFrames,StepBytes,SweepTurn,SweepWindow,TerrainCells}.cs` `scripts/{launch-with-args,native-callers,profile-timeline,sample-stacks,crash-facts,symbolize-crash}.py` `tools/GcHammer/`
 
 - Verification **B**: FrameTimeline, ProfileTable, LoadTimes tests; the
   `Perf` / `Frame` / `Load timing` lines read by hand; idle garbage and the
@@ -415,7 +415,7 @@ exports the bot reads.
 
 ### Harness
 
-Paths: `scripts/{agent-cost,audit,cleanup,coop-pair,coop_checks,lint,log-catalogue,loop,merge-keepboth,page_measure,play-round,prepush,round_site,runner-file,session-start,tasks,thread-check,unity_prefs,watch-deploy,window-size}.py` `scripts/mock-pages.js` `src/Core/TextProbe.cs` `src/Data/TextInk.cs` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md` `scripts/play-hands.py`
+Paths: `scripts/{agent-cost,audit,cleanup,coop-pair,coop_checks,lint,log-catalogue,loop,merge-keepboth,page_measure,play-round,prepush,round_site,runner-file,session-start,tasks,thread-check,unity_prefs,watch-deploy,window-size}.py` `scripts/mock-pages.js` `src/Core/TextProbe.cs` `src/Data/TextInk.cs` `scripts/lint-baseline.txt` `scripts/audit-ignore.txt` `scripts/hooks/` `.claude/` `.githooks/` `.mcp.json` `CLAUDE.md` `docs/harness.md` `docs/quality.md` `docs/areas/workflow.md` `docs/areas/cloud.md` `scripts/play-hands.py` `scripts/keep-saves.py`
 
 The task file, the loop, lints, hooks, skills, agents, session start, cleanup.
 - Verification **A**: tasks, loop, lint, hooks, session and log

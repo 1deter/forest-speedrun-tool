@@ -1,0 +1,60 @@
+FAIL     09-2sa drawn round the outdoor boards before the swings: things beside the boards that went with them, and of all that went not back after RESTART | want 1 or more, none (I-1653 says a skull on a stake) | read [2, ['C1_PROPS: Head03_Head03', 'C1_PROPS: default', 'C1_PROPS: polySurface1']]
+look     09-2sb the outdoor boards: before, after twelve swings, after RESTART; the skull on its stake | picture 09-2sb-row-before, 09-2sb-row-cut, 09-2sb-row-back
+NOT READ 09-3ga 3g | read stopped: the forced crash (flew, staggered, high drag: True, False, False) is not a glider crash's landing, so a RESTART in it says nothing
+find BreakWoodSimple 6 -> 0 object(s), nearest first
+find BreakCrate 6 -> 0 object(s), nearest first
+find SkullOnStake 6 -> 0 object(s), nearest first
+find Head03 6 -> 0 object(s), nearest first
+find effigy 6 -> 0 object(s), nearest first
+find Effigy 6 -> 0 object(s), nearest first
+find Skull 6 -> 0 object(s), nearest first
+find skull 6 -> 0 object(s), nearest first
+find C1_PROPS 6 -> 0 object(s), nearest first
+find EffigyArchitect 6 -> 0 object(s), nearest first
+find BreakObject 6 -> 0 object(s), nearest first
+find breakEffigy 6 -> 0 object(s), nearest first
+type MeshFilter 5 all max=60 -> #-223816  player/player_BASE/girlHeldBase/char1_x_Bra_low  (42.11, 81.56, 669.5)  0.2 m  [inactive] | #-223840  player/player_BASE/girlHeldBase/char1_x_Hair_low  (42.12, 82.09, 669.5)  0.3 m  [inactive] | #-223848  player/player_BASE/girlHeldBase/char1_x_Hairband  (42.29, 82.17, 669.5)  0.4 m  [inactive] | #-223832  player/player_BASE/girlHeldBase/char1_x_Eye_R_low  (41.9, 82.2, 669.57)  0.5 m  [inactive] | #-223824  player/player_BASE/girlHeldBase/char1_x_Eye_L_low  (41.9, 82.2, 669.43)  0.5 m  [inactive] | #-225274  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHandWeapon/leftHandHeld/CreepySkin  (42.32, 81.45, 669.19)  0.5 m  [inactive] | #-224646  player/player_BASE/jointsOffsetVR/char_Hips/char_LeftUpLeg/leaves_Main  (41.98, 81.47, 669.15)  0.5 m  [inactive] | #-224670  player/player_BASE/jointsOffsetVR/char_Hips/char_LeftUpLeg/leaves_Main/fern_07  (41.92, 81.44, 669.22)  0.5 m  [inactive] | #-224752  player/player_BASE/jointsOffsetVR/char_Hips/char_RightUpLeg/leaves_06/fern_07  (42.08, 81.33, 669.72)  0.5 m  [inactive] | #-224662  player/player_BASE/jointsOffsetVR/char_Hips/char_LeftUpLeg/leaves_Main/fern_07  (41.92, 81.43, 669.17)  0.5 m  [inactive] | #-224744  player/player_BASE/jointsOffsetVR/char_Hips/char_RightUpLeg/leaves_06  (41.96, 81.41, 669.82)  0.5 m  [inactive] | #-224654  player/player_BASE/jointsOffsetVR/char_Hips/char_LeftUpLeg/leaves_Main/fern_07  (41.
+357 135
+#1465164  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/ClothPickUp_Dynamic/BillBoardPickUp  (40.96, 81.65, 669.05)  1.3 m  [inactive]
+#1464860  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/ClothPickUp_Dynamic/BillBoardSheen  (40.96, 81.65, 669.05)  1.3 m  [inactive]
+#1465570  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Cloth1  (40.89, 81.97, 669.12)  1.3 m
+#1464284  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Cloth1  (40.93, 81.27, 669.05)  1.4 m
+#1463866  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/ClothPickUp_Dynamic/Trigger  (40.9, 81.68, 668.7)  1.5 m  [inactive]
+#1465580  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic/BillBoardSheen  (41, 80.89, 669.04)  1.5 m  [inactive]
+#1464308  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic/BillBoardPickUp  (41, 80.89, 669.04)  1.5 m  [inactive]
+#1466024  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Stick  (40.92, 80.7, 669.09)  1.7 m
+#1465998  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic  (40.92, 80.7, 669.09)  1.7 m  [inactive]
+#1465796  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic  (40.93, 82.99, 669.09)  1.8 m  [inactive]
+#1463858  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/ClothPickUp_Dynamic  (40.89, 80.6, 669.11)  1.8 m  [inactive]
+#1465334  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic/BillBoardPickUp  (41.01, 83.18, 669.04)  1.9 m  [inactive]
+#1463952  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic/BillBoardSheen  (41.01, 83.18, 669.04)  1.9 m  [inactive]
+#1464662  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic/Trigger  (40.72, 80.98, 668.59)  1.9 m  [inactive]
+#1465248  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/HeadOnStick_Camera  (40.59, 82.98, 668.76)  2.1 m
+#1465884  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Stick_Dynamic/Trigger  (40.72, 83.27, 668.59)  2.3 m  [inactive]
+#1464388  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/Render  (41, 79.81, 669.55)  2.3 m  [inactive]
+#1466020  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic  (41, 79.81, 669.55)  2.3 m  [inactive]
+#1465040  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/Trigger  (41.67, 79.59, 668.89)  2.3 m  [inactive]
+#1464484  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/BillBoardSheen  (41.37, 79.62, 668.97)  2.4 m  [inactive]
+#1465408  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/BillBoardPickUp  (41.37, 79.62, 668.97)  2.4 m  [inactive]
+#1465934  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/Trigger  (41.33, 79.57, 669.48)  2.4 m  [inactive]
+#1465594  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Skull_PickUpDynamic  (40.81, 83.88, 669.17)  2.5 m  [inactive]
+#1465810  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/BillBoardPickUp  (41.02, 79.56, 669.4)  2.5 m  [inactive]
+#1464816  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/BillBoardSheen  (41.02, 79.56, 669.4)  2.5 m  [inactive]
+#1464424  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Skull_PickUpDynamic/Trigger  (40.94, 84.04, 669.22)  2.6 m  [inactive]
+#1464448  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Skull_PickUpDynamic/BillBoardSheen  (40.93, 84.02, 669.13)  2.6 m  [inactive]
+#1464886  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Skull_PickUpDynamic/BillBoardPickUp  (40.93, 84.02, 669.13)  2.6 m  [inactive]
+#1464158  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/Render  (41.34, 79.34, 668.9)  2.7 m  [inactive]
+#1464150  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic  (41.34, 79.34, 668.9)  2.7 m  [inactive]
+#1464808  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/BillBoardSheen  (40.64, 79.62, 669.03)  2.7 m  [inactive]
+#1464598  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/BillBoardPickUp  (40.64, 79.62, 669.03)  2.7 m  [inactive]
+#1464296  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Rock_High (1)  (41.34, 79.24, 669.04)  2.7 m
+#1465560  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/Trigger  (40.75, 79.59, 668.75)  2.7 m  [inactive]
+#1464866  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Rock_High  (40.98, 79.25, 669.69)  2.8 m
+#1464748  C1_PROPS/C1_Entrance_Room/TimmyDrawing_01_PickUp/Trigger/BillBoardSheen  (41.25, 79.36, 670.78)  2.9 m
+#1465620  C1_PROPS/C1_Entrance_Room/TimmyDrawing_01_PickUp/Trigger/BillBoardPickUp  (41.25, 79.36, 670.78)  2.9 m  [inactive]
+#1464260  C1_PROPS/C1_Entrance_Room/TimmyDrawing_01_PickUp/Trigger  (41.25, 79.36, 670.78)  2.9 m
+#1464272  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic/Render  (40.57, 79.34, 669)  3.0 m  [inactive]
+#1464664  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Loot/Rock_Dynamic  (40.57, 79.34, 669)  3.0 m  [inactive]
+#1464066  C1_PROPS/C1_Entrance_Room/TimmyDrawing_01_PickUp/Renderer  (41.23, 79.29, 670.83)  3.0 m
+#1465536  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera/Rock_High (2)  (40.58, 79.22, 669.08)  3.0 m
+inspect C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera -> #1464124  C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera |   active True, layer 11 treeMid, tag BreakableWood, scene 'Cave_01_Props_Streaming' |   position (41.37, 79.25, 669.59), local (41.37, 79.25, 669.59), rotation (358.1, 92.84, 357.5), scale (0.5, 0.48, 0.5) |   parent #1464704 C1_Entrance_Room |   distance to the player 2.7 m |   components (7): |     UnityEngine.Transform |     CutEffigy |     UnityEngine.CapsuleCollider  trigger |     spawnTimeout |     UnityEngine.Rigidbody |     FMOD_StudioEventEmitter |     TheForest.Buildings.Creation.PreventConstruction |   children (9): |     #1464284 Cloth1  {MeshFilter, MeshRenderer} |     #1465248 HeadOnStick_Camera  {MeshFilter, MeshRenderer, BoxCollider} |     #1465570 Cloth1  {MeshFilter, MeshRenderer} |     #1466024 Stick  {MeshFilter, MeshRenderer, TimedStippling_Pool} |     #1464476 Loot [inactive]  +7 children |     #1464866 Rock_High  {MeshFilter, MeshRenderer} |     #1464296 Rock_High (1)  {MeshFilter, MeshRenderer} |     #1465536 Rock_High (2)  {MeshFilter, MeshRenderer} |     #1465370 lc_perchTarget  {SphereCollider}

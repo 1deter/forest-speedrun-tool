@@ -35,7 +35,8 @@ repeating becomes a journey in `tests/e2e/`.
 
 2. **Before a test changes a save**: copy the slot to
    `SlotN.deter-backup` (router rule 15), put it back after, sizes
-   checked.
+   checked. The whole save folder: `scripts/keep-saves.py keep` /
+   `back`, never `cp -r` (docs/bridge.md *The save folder*).
 
 3. **Keep tests off the live site** (router rule 13): a finished timed
    run uploads -
