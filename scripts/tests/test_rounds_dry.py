@@ -851,6 +851,34 @@ class Frames(unittest.TestCase):
         self.assertIsNone(self.longest([30] * 64, lost=3), "some frames were not kept")
 
 
+class Hidden(unittest.TestCase):
+    """Round 19's hidden(): F5 leaves nothing the measure reads (freecam), a dot alone (zone editor), or something after all."""
+
+    def play(self, armed, saved, rows=None, ui="False"):
+        o = P.load_file(P.ROUNDS / "19_in_the_world.py", "rounds_19_hidden")
+        with tempfile.TemporaryDirectory() as d:
+            def run(*c):
+                if rows is not None:
+                    Path(d, "x.tsv").write_text("screen\t1920\t1080\tclip\n" + rows, encoding="utf-8")
+                return [mock.Mock(lines=l) for l in (armed, [], saved, [])]
+            r = mock.Mock(folder=Path(d))
+            r.g.run.side_effect = run
+            r.stop.side_effect = P.NotRead
+            r.shared.side_effect = lambda name: P.load_file(P.ROUNDS / (name + ".py"), "rounds_" + name)
+            o.get = lambda r, module, field: ui
+            return o.hidden(r, "x")
+
+    def test_it(self):
+        on, none = ["Arm returned 12"], ["Save returned -1"]
+        text = "text\t9\t40\t80\t24\t9\t40\t80\t24\t0\t0\t1920\t1080\t16\t--l\t255\t255\t255\t1\tFREECAM\n"
+        self.assertEqual(self.play(on, none), ["False", []])
+        self.assertEqual(self.play(on, ["Save returned 2"], ""), ["False", []])
+        self.assertEqual(self.play(on, ["Save returned 1"], text), ["False", ["FREECAM"]])
+        for armed, saved in ((["Arm returned 0"], none), ([], none), (on, []), (on, ["Save returned 3"])):
+            with self.assertRaises(P.NotRead):
+                self.play(armed, saved)
+
+
 class SetEmpty(unittest.TestCase):
     """I-1705: a config text that is empty is a value; a read that failed is not."""
 

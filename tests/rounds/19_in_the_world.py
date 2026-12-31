@@ -433,6 +433,28 @@ def ours(shown):
     return sorted({t.strip() for t in words(shown) if t.strip() and not TITLE.match(t.strip())})
 
 
+def hidden(r, name):
+    """[is the tool's UI on, its texts on the screen] with F5 pressed. The measure does not see the title line's own letters, so
+    a frame with nothing else of ours in it leaves no file: that is "no texts" only when the measure was on and said so."""
+    m = pages(r)
+    path = r.folder / (name + ".tsv")
+    e2e.remove([path])
+    said = r.g.run("call %s Arm" % m.PROBE, "wait 0.4", 'call %s Save "%s"' % (m.PROBE, path.as_posix()), "wait 0.1")
+    gave = [re.search(r"returned (-?\d+)", "\n".join(said[i].lines)) for i in (0, 2)]
+    if not all(gave) or int(gave[0].group(1)) <= 0:
+        return r.stop("the measure of the texts did not start for %s: is this a Dev build?" % name)
+    texts = []
+    if path.exists():
+        frame = m.M.read(path)
+        if frame.errors:
+            r.stop("the frame of %s could not be read: %s" % (name, frame.errors[0]))
+        texts = ours(frame)
+    elif gave[1].group(1) != "-1":
+        r.stop("the frame of %s was not written" % name)
+    r.shot(name)
+    return [get(r, "mainwindow", "Host.UiVisible"), texts]
+
+
 def modes_last(r):
     """T-0783, T-0810: what the modes' key rows and mocks don't show: the hide key, KEY HINTS, the menu opened in the freecam, a
     placed value."""
@@ -487,7 +509,8 @@ def modes_last(r):
         seen = ours(m.take(r, tag + "-before"))
         r.real("key", 0, "3f", 0.05)
         r.g.run("wait 0.5")
-        r.read("%s, F5 pressed: texts of the tool before, now (its title line aside)" % mode, "some, none", [len(seen), ours(m.take(r, tag + "-hidden", 1))], lambda v: v[0] > 0 and v[1] == [])
+        r.read("%s, F5 pressed: texts of the tool before; its UI on, its texts now (its title line aside)" % mode, "some; False, none", [len(seen), hidden(r, tag + "-hidden")],
+               lambda v: v[0] > 0 and v[1] == ["False", []])
         r.real("key", 0, "3f", 0.05)
         r.g.run(*(["call %s" % at(r, "practicerun", "TouchBar")] if mode == "replay" else []), "wait 0.5")
         back = ours(m.take(r, tag + "-back"))
