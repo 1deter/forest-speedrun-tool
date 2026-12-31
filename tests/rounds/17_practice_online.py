@@ -140,6 +140,8 @@ def at_once(r):
         page = p.frame(r, "asking")
         r.read("one spot picked and the next at once, the website slow: picked; places its name stands; missing on the page", "%s; 2, its row and the pane; nothing" % NEXT,
                [p.field(r, "_onId"), len(rows_of(page, NAMES[NEXT])), m.says(page, "Asking the website...")], lambda v: v[0] == NEXT and v[1] >= 2 and v[2] == [])
+        r.read("'Asking the website...' as drawn: red, green, blue, percent", "a visible grey", p.tint(page, "Asking the website..."),
+               lambda v: max(v[:3]) - min(v[:3]) <= 12 and 90 <= max(v[:3]) * v[3] / 100 <= 230)
         r.look("the page while it asks: the second spot's name, one grey line under it, no table", "asking")
         r.until("the times of the second", lambda: int(p.field(r, "_onTopCount")) > 0, 40)
         page = p.frame(r, "answered")
@@ -461,7 +463,7 @@ def by_mouse(r):
 LEFT = {"T-1101": "the refusal's font on the HUD profile page (round 47), a long split name on TIMES at 1024x768, Compare to and WATCH during a run"}
 
 STEPS = [
-    ("1", "one spot picked, the next at once", ["T-0878"], at_once, False),
+    ("1", "one spot picked, the next at once", ["T-0878", "T-0826"], at_once, False),
     ("1b", "the page beside its mock, its foot, its empty lines", ["T-0924", "T-0944", "T-0833", "T-0826", "T-0988"], looks, False),
     ("1c", "an online run watched", ["T-0878", "T-1110"], watch, False),
     ("1f", "an online run with a Full load start, Views off", ["T-1284", "T-1251"], far_start, False),
