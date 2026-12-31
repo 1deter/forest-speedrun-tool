@@ -1,0 +1,27 @@
+teammate left by itself, at the title after 3 s
+teammate in the lobby
+host: the game starts
+  2.0 s: log 'no attempt' 
+ 17.4 s: teammate's view Loading
+ 19.2 s: teammate's view PlaneCrash
+ 19.2 s: event 0
+ 36.8 s: event 1
+host left; teammate's view then: PlaneCrash
+ 45.7 s: event 2
+ 50.0 s: teammate's view WakingUp
+ 61.6 s: teammate's view World
+ 61.6 s: CONTROL
+ 63.6 s: log 'host left' 1.6 s after control seen
+pictures: ['1.6', '3.2', '4.8', '6.5', '8.1', '9.7', '11.3', '12.9', '14.5', '17.4', '19.2', '21.6', '23.3', '24.9', '26.6', '28.4', '30.0', '31.6', '33.3', '34.9', '36.7', '39.0', '40.8', '42.4', '44.0', '45.7', '48.1', '50.0', '51.8', '53.4', '55.1', '56.7', '58.4', '60.0', '61.6', '63.2 (+1.3)', '64.9 (+2.9)', '66.5 (+4.6)', '68.1 (+6.2)']
+({'no attempt': 1.<number>, 'host left': 63.60994577407837}, 1798700895.7669296)
+--- host
+    [Info   :ForestOverlay] Co-op run: the world loads, teammates' tools know the run.
+    [Info   :ForestOverlay] Co-op run: the host's control after 61.0 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+    [Warning:ForestOverlay] Run mode: attempt 3 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 3 is a-a7bf0627a1dc75ce (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 3 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 3 ended - reset - F7 on a new-game start; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+--- join
+    [Info   :ForestOverlay] Co-op run: the host started an official run (coop-try v1) - no attempt here: the practice file is loaded.
+    [Info   :ForestOverlay] Co-op run: the host left the game.

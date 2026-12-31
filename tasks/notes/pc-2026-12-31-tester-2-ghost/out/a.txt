@@ -1,0 +1,7 @@
+refusal: None
+host: starting C:\ForestCopies\2
+join: starting C:\ForestCopies\3
+picture a-lobby
+--- join
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.
