@@ -1,0 +1,1 @@
+g.run("press Take","wait 1"); own("3b-taken"); m=watch(); at("shut","3b-shut"); at("open","3b-open"); at("one","3b-one"); at("two","3b-two"); at("shut","3b-back"); at("open","3b-open2"); esc("3b-after"); show(errs(m))
