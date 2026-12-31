@@ -1,0 +1,46 @@
+== try 1, copy 2
+      1 [Info   : Unity Log] LobbyEnter
+      1 [Info   : Unity Log] CoopSteamServer.P2PSessionRequest (host): remoteId=<number>
+      1 [Info   : Unity Log] P2P Session with <number> accepted
+      1 [Info   : Unity Log] Connection:1
+      1 [Info   : Unity Log] New player joined game. Total 2 player(s).
+NullReference: 0
+== try 1, copy 3
+      1 [Info   : Unity Log] LobbyEnter
+      5 [Info   : Unity Log] ConnectAttempt: <address>
+      2 BoltConnection:PacketReceived(UdpPacket)
+      1 [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+      1 [Warning:ForestOverlay] Unity: [Exception] BoltException: Bolt is not running so it can't be shutdown | at BoltCore.BeginShutdown (Bolt.ControlCommandShutdown cmd)
+      1 [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+NullReference: 2
+== try 1, copy 4
+      1 [Info   : Unity Log] LobbyEnter
+      4 [Info   : Unity Log] ConnectAttempt: <address>
+      2 BoltConnection:PacketReceived(UdpPacket)
+NullReference: 3
+== try 2, copy 2
+      1 [Info   : Unity Log] LobbyEnter
+      1 [Info   : Unity Log] CoopSteamServer.P2PSessionRequest (host): remoteId=<number>
+      1 [Info   : Unity Log] P2P Session with <number> accepted
+      1 [Info   : Unity Log] Connection:1
+      1 [Info   : Unity Log] New player joined game. Total 2 player(s).
+      1 [Info   : Unity Log] Connection:1
+      1 BoltConnection:PacketReceived(UdpPacket)
+      1 [Info   : Unity Log] Connection:1
+      1 BoltConnection:PacketReceived(UdpPacket)
+      3 [Info   : Unity Log] Connection:1
+NullReference: 0
+== try 2, copy 3
+      1 [Info   : Unity Log] LobbyEnter
+     23 [Info   : Unity Log] ConnectAttempt: <address>
+      1 BoltConnection:PacketReceived(UdpPacket)
+      1 [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+      1 [Warning:ForestOverlay] Unity: [Exception] BoltException: Bolt is not running so it can't be shutdown | at BoltCore.BeginShutdown (Bolt.ControlCommandShutdown cmd)
+      1 [Info   : Unity Log] ConnectAttempt: <address>
+      1 [Error  : Unity Log] BoltException: Bolt is not running so it can't be shutdown
+      4 [Info   : Unity Log] ConnectAttempt: <address>
+NullReference: 0
+== try 2, copy 4
+      1 [Info   : Unity Log] LobbyEnter
+      5 [Info   : Unity Log] ConnectAttempt: <address>
+NullReference: 0
