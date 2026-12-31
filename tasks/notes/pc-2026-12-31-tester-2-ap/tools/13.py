@@ -1,0 +1,5 @@
+sp=keep()["sp"]; m=r.mark(); p0=solid(sp)
+g.run("set %s Rigidbody.velocity -5,2,0"%sp,"wait 2.5"); p1=solid(sp); show("pushed %.2f m"%e2e.dist(e2e.parse_vec(p0[0]),e2e.parse_vec(p1[0])),p1)
+p=e2e.parse_vec(p1[0]); g.run("tp %.2f %.2f %.2f 270"%(p[0]+5.5,p[1]+2.5,p[2]),"wait 1.5"); q=d.here(r); g.run("axis Vertical 0.6 %.2f"%max(0.1,(q[0]-p[0]-2.0)/3.8),"wait 1.2","release all",*s.tilt(40)); g.run("wait 1"); r.shot("13-shut")
+h=min(closed(),key=lambda z:e2e.dist(z[1],p))[0]; show("open by the game's own call",h,vals("get %s Transform.position"%sp)); g.run("call %s SuitCase.Open_Perform"%h,"wait 1.5"); r.shot("13-open"); show(parts(sp)[0],solid(sp)); g.run("press Take","wait 1"); r.shot("13-one")
+q=d.here(r); g.run("axis Vertical 0.8 0.8","wait 1.2","release all"); show("he walks into it",q,d.here(r),solid(sp)); show(errs(m))
