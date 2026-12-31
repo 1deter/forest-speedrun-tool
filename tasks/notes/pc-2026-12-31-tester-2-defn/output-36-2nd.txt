@@ -1,0 +1,37 @@
+round 36, building in a run: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+FAIL     3a   WeaponRack in the run, by the game's own fields: bare, one thing put on, another | want each other than the one before | read [['-1', '44'], ['79', '44'], ['79', '44']]
+by hand  3b   nothing changed in the run from WeaponRack-1 to WeaponRack-2: the WeaponRack: put a thing on it by hand in a run, WATCH: there at its moment, its icon too
+pass     3c   WeaponRack bare, with one thing, with another: meshes, flames and lights that differ from the run at WeaponRack, WeaponRack-1, WeaponRack-2 (log.txt names them) | want 0 each | read [0, 0, 0]
+look     3d   WeaponRack: each thing in its place at its moment, the icons and keys at it as in the run (each pair: the run, then the replay in first person) | picture 3d-run-WeaponRack, 3d-replay-WeaponRack, 3d-run-WeaponRack-1, 3d-replay-WeaponRack-1, 3d-run-WeaponRack-2, 3d-replay-WeaponRack-2
+NOT READ 3e   ArmorMannequin in the run, by the game's own fields: bare, one thing put on, another | want each other than the one before | read nothing came back
+pass     3f   SnackHolder in the run, by the game's own fields: bare, one thing put on, another | want each other than the one before | read [['0', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['49', '0', '0', '0', '0', '0', '0', '0', '0', '0'], ['49', '49', '0', '0', '0', '0', '0', '0'...
+pass     3g   SnackHolder bare, with one thing, with another: meshes, flames and lights that differ from the run at SnackHolder, SnackHolder-1, SnackHolder-2 (log.txt names them) | want 0 each | read [0, 0, 0]
+look     3h   SnackHolder: each thing in its place at its moment, the icons and keys at it as in the run (each pair: the run, then the replay in first person) | picture 3h-run-SnackHolder, 3h-replay-SnackHolder, 3h-run-SnackHolder-1, 3h-replay-SnackHolder-1, 3h-run-SnackHolder-2, 3h-replay-SnackHolder-2
+pass     3i   DryingRackLite in the run, by the game's own fields: bare, one thing put on, another | want each other than the one before | read [[], ['#-194812'], ['#-194812', '#-201460']]
+pass     3j   DryingRackLite bare, with one thing, with another: meshes, flames and lights that differ from the run at DryingRackLite, DryingRackLite-1, DryingRackLite-2 (log.txt names them) | want 0 each | read [0, 0, 0]
+look     3k   DryingRackLite: each thing in its place at its moment, the icons and keys at it as in the run (each pair: the run, then the replay in first person) | picture 3k-run-DryingRackLite, 3k-replay-DryingRackLite, 3k-run-DryingRackLite-1, 3k-replay-DryingRackLite-1, 3k-run-DryingRackLite-2, 3k-replay-DryingRackLite-2
+pass     3l   Garden in the run, by the game's own fields: bare, one thing put on, another | want each other than the one before | read [[], ['#-208578'], ['#-208578', '#-229358']]
+pass     3m   Garden bare, with one thing, with another: meshes, flames and lights that differ from the run at Garden, Garden-1, Garden-2 (log.txt names them) | want 0 each | read [0, 0, 0]
+look     3n   Garden: each thing in its place at its moment, the icons and keys at it as in the run (each pair: the run, then the replay in first person) | picture 3n-run-Garden, 3n-replay-Garden, 3n-run-Garden-1, 3n-replay-Garden-1, 3n-run-Garden-2, 3n-replay-Garden-2
+pass     3o   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+round 36 at v0.24.534: 8 pass, 1 FAIL, 4 look, 1 NOT READ, 1 by hand
+open     T-0972: step 1 not played
+open     T-0980: step 1 not played
+open     T-1581: step 1 not played, step 1s not played
+open     T-1582: step 1s not played, step 2 not played
+open     T-1580: step 2 not played, this round never shows a gate with two leaves, a real victim: by hand
+open     T-1585: step 2 not played, this round never shows a gate with two leaves: by hand
+open     T-1552: 3a FAIL, 3e NOT READ, this round never shows a stew with two things in its pot, in a run and its replay: by hand
+open     T-1584: 3a FAIL, 3e NOT READ
+open     T-1587: 3a FAIL, 3e NOT READ
+open     T-1520: step 4 not played
+open     T-1551: step 5 not played, step 5m not played (--alone), this round never shows an older run: by hand; step 10's comparison with v0.24.499: not done, round 37 step 3 measures the building recorder on against off, the house icons' own cost is measured nowhere
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\round36-20261231-052025\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\round36-20261231-052025\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\round36-20261231-052025\log.txt
+still to play, no other game open: python scripts/play-round.py 36 --alone (5m)

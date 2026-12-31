@@ -23,6 +23,9 @@ namespace ForestOverlay.Data
         /// The fade in at the start and out at the end, seconds.
         public const float FadeIn = 0.2f, FadeOut = 0.6f;
 
+        /// A teammate of an official co-op run whose host left (T-2834).
+        public const string HostLeft = "HOST LEFT", HostLeftDo = "exit to the main menu to join the next run";
+
         public static float BaseSeconds(NoticeKind kind)
         {
             return kind == NoticeKind.Waits ? WaitsSeconds : kind == NoticeKind.NotDone ? NotDoneSeconds : HappenedSeconds;

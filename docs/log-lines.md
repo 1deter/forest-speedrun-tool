@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-370 prefixes from 2038 log calls.
+370 prefixes from 2044 log calls.
 
 ## `ActionRecorder`
 
@@ -296,7 +296,9 @@ Written by CoopGame.cs, CoopRunStart.cs, RunModeModule.Coop.cs; info / warning.
 - info `Co-op run: the world loads<..>.`
 - info `Co-op run: <..>.`
 - info `Co-op run: the host has version <invite.CategoryVersion> of the category, this tool version <cat.Version> - the attempt is judged by its own.`
+- info `Co-op run: the host left the game.`
 - info `Co-op run: the host started an official run (<invite.CategoryId> v<invite.CategoryVersion>) - no attempt here: <..>.`
+- info `Co-op run: the lobby's data is gone, the host's exit was not seen in it.`
 - warning `Co-op run: the players at the end panel were not seen - the run ends as the cutscene starts.`
 
 ## `Collectibles refresh`
@@ -584,13 +586,16 @@ Written by AttemptStore.cs; warning.
 
 ## `CrateKeeper`
 
-Meaning: A crate broken since a capture cannot be put back by a Quick load (T-2631): the game's members were not found, or the copy of one failed as it broke.
+Meaning: A crate (T-2631) or a head on a stake (T-2173) broken since a capture cannot be put back by a Quick load: the game's members were not found, or the copy of one failed as it broke.
 Written by CrateKeeper.cs; warning.
 
 - warning `CrateKeeper: BreakCrate's members not found; a broken crate stays broken after a Quick load.`
+- warning `CrateKeeper: CutEffigy's members not found; a broken head on a stake stays broken after a Quick load.`
 - warning `CrateKeeper: a broken crate stays broken after a Quick load, <..>: <e.Message>`
+- warning `CrateKeeper: a broken head on a stake stays broken after a Quick load, <..>: <e.Message>`
 - warning `CrateKeeper: a crate that broke was not kept, <..>: <e.Message>`
 - warning `CrateKeeper: a crate that was hit was not read, <..>: <e.Message>`
+- warning `CrateKeeper: a head on a stake that broke was not kept, <..>: <e.Message>`
 
 ## `Cursor`
 
@@ -3254,6 +3259,7 @@ Written by ArmourShown.cs, CaveMapRedraw.cs, SavestateBridge.cs, SavestateModule
 - info `Savestate: start state of '<s.Id>' is now <s.StartState> - route <..>.`
 - info `Savestate: start state of '<s.Id>' is now the slot's own save (a run preset, <name>, <..>) - <s.StartState>.`
 - info `Savestate: the family setup that was not through in the cave ran first, <..> s<..>.`
+- warning `Savestate: the loot of heads on stakes was not laid by: <ex.Message>`
 - info `Savestate: the player's own game in a cave - <note>.`
 - warning `Savestate: the start state file of '<s.Id>' is not the one the segment expects (<s.StartState>) - recapture it to make it so.`
 - warning `Savestate: watching for late pickups failed: <ex.Message>`

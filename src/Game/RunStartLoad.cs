@@ -93,6 +93,8 @@ namespace ForestOverlay.Game
 
         public bool Busy { get { return _busy || _waiting != null || _newGame.Busy || _coop.Busy; } }
 
+        public bool PlayerHasControl { get { return _newGame.PlayerHasControl; } }
+
         /// A new-game start's cover is up: Plugin.OnGUI draws it first.
         public bool CoverNow { get { return _newGame.CoverNow; } }
 

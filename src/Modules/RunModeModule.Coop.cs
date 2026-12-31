@@ -26,6 +26,9 @@ namespace ForestOverlay.Modules
         private float _nextLobbyLook;
         private string _lobbyTeam = "";     // the team this game has hosted, joined or could not join
         private string _endReadyText = "";
+        private float _nextHostLook;
+        private string _notStartedWhy;      // said under the loading screen: once more at control (null = nothing to say)
+        private readonly HostWatch _hostWatch = new HostWatch();
 
         private void InitCoop() { if (Ctx.Timer != null) Ctx.Timer.EndTime = CoopEndTime; }
 
@@ -56,11 +59,44 @@ namespace ForestOverlay.Modules
         // Every frame, from Tick.
         private void TickCoop()
         {
+            WatchHost();
             if (_attemptOpen) { WatchEndPanel(); return; }
-            if (PlayerRef.AtTitleScreen) { _lobbyTeam = ""; return; }
+            if (PlayerRef.AtTitleScreen) { _lobbyTeam = ""; _notStartedWhy = null; _hostWatch.Reset(); return; }
             if (_spotStarting || Time.unscaledTime < _nextLobbyLook) return;
             _nextLobbyLook = Time.unscaledTime + LobbyLookEvery;
             LookForRun();
+            if (_notStartedWhy == null || !HasControl) return;
+            SayNotStarted(_notStartedWhy);
+            _notStartedWhy = null;
+        }
+
+        private bool HasControl { get { return Ctx.RunStart != null && Ctx.RunStart.PlayerHasControl; } }
+
+        private void SayNotStarted(string why)
+        {
+            if (OfficialRunsAllowed) NotStarted(why);
+            else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
+        }
+
+        // A teammate's game stays in the old world when the host leaves (HOST NOT RESPONDING,
+        // for minutes; the game's own exit does the same). Said once, nothing is done for them.
+        private void WatchHost()
+        {
+            if (_lobbyTeam.Length == 0 || Time.unscaledTime < _nextHostLook) return;
+            _nextHostLook = Time.unscaledTime + LobbyLookEvery;
+            // Not under a loading screen or in the plane: it would be over before they can act.
+            if (_spotStarting || !Ctx.Player.Found || !CoopGame.IsClient || PlayerRef.AtTitleScreen) return;
+            bool left = CoopGame.HostLeft;
+            switch (_hostWatch.Look(left, left || !string.IsNullOrEmpty(CoopGame.ReadInvite())))
+            {
+                case HostWatch.Says.HostLeft:
+                    Ctx.Log.LogInfo("Co-op run: the host left the game.");
+                    Ctx.Notice.Show(NoticeKind.Waits, NoticeRules.HostLeft, NoticeRules.HostLeftDo);
+                    break;
+                case HostWatch.Says.LobbyGone:   // the end's cutscene leaves the lobby too, or Steam is away: for the log only
+                    Ctx.Log.LogInfo("Co-op run: the lobby's data is gone, the host's exit was not seen in it.");
+                    break;
+            }
         }
 
         // In a lobby whose host started an official run: this player's part of it.
@@ -79,8 +115,9 @@ namespace ForestOverlay.Modules
                 _lobbyTeam = invite.Team;
                 Ctx.Log.LogInfo("Co-op run: the host started an official run (" + invite.CategoryId + " v" + invite.CategoryVersion + ") - no attempt here: " +
                                 (OfficialRunsAllowed ? why : NoticeRules.PracticeLoaded) + ".");
-                if (OfficialRunsAllowed) NotStarted(why);
-                else Ctx.Notice.Show(NoticeKind.NotDone, NoticeRules.RunNotStarted, NoticeRules.PracticeLoaded);
+                SayNotStarted(why);
+                // The game has just started: this one is over before the loading screen is.
+                _notStartedWhy = HasControl ? null : why ?? "";
                 return;
             }
             _lobbyTeam = invite.Team;

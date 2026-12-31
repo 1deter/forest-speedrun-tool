@@ -740,6 +740,7 @@ namespace ForestOverlay.Modules
                 case 7:
                     p.Bushes = _nature.CaptureMark();
                     p.Spawned = CaptureSpawnMark();
+                    _crates.Captured(TakenSpans.OfInstanceId(SpawnMark.Threshold(p.Spawned, NatureKeeper.WorldKey())));
                     p.Dropped = PickupKeeper.CaptureDropped(Ctx.Player.Found ? Ctx.Player.Transform : null);
                     p.CutBushes = _nature.CaptureCuts();
                     p.Chopped = _nature.CaptureChopped();
@@ -1240,6 +1241,8 @@ namespace ForestOverlay.Modules
                 int pickups = 0;
                 if (r.Ok)
                 {
+                    try { if (file != null) _crates.LayLoot(PickupKeeper.RestoringMark); }
+                    catch (Exception ex) { Ctx.Log.LogWarning("Savestate: the loot of heads on stakes was not laid by: " + ex.Message); }
                     try { pickups = _keeper.Restore(presentPickups, file != null ? new Vector3(file.X, file.Y, file.Z) : Vector3.zero); }
                     catch (Exception ex) { Ctx.Log.LogWarning("Savestate: pickup restore failed: " + ex.Message); }
                 }

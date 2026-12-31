@@ -1,0 +1,10 @@
+worst metres per freeze with the copy moved on by a clock offset:
+  -12 ms []
+   -9 ms []
+   -6 ms []
+   -3 ms []
+   +0 ms []
+   +3 ms []
+   +6 ms []
+   +9 ms []
+  +12 ms []

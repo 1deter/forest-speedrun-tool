@@ -19,5 +19,8 @@ namespace ForestOverlay.Core
 
         /// A run start's load is under way.
         bool Busy { get; }
+
+        /// The player can move: past every loading screen and the plane.
+        bool PlayerHasControl { get; }
     }
 }

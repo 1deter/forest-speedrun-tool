@@ -349,6 +349,7 @@ namespace ForestOverlay.Game
         internal string PickError { get { return _pickError; } }
         internal bool InPlane { get { return Planecrash(); } }
         internal bool HasControl { get { return AtControl(); } }
+        internal bool PlayerHasControl { get { return Bind() == null && AtControl(); } }   // asked without a start too
         internal bool TitleReady { get { return PlayerRef.AtTitleScreen && TitleLoad.FindTitle(_titleType) != null; } }
         internal string SlotNone() { return SlotToNone(); }
         internal string Axe() { return GiveAxe(); }

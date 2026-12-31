@@ -1,0 +1,23 @@
+round 10, enemies and deaths over loads: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     4ea  Reload save IN PLACE, the save and he on two sides of the vault door, a death: the notice | want RELOADED WITH A LOAD | read RELOADED WITH A LOAD
+look     4eb  the notice says why it was a load | picture 4eb-with-a-load
+pass     4ec  the log: decisions on the death, 'in place cannot apply' lines | want 1, 1 | read [1, 1]
+pass     4ed  in the save again: in the endgame, health | want False, above 0 | read ['False', 100.0]
+
+round 10 at v0.24.530: 3 pass, 1 look
+open     T-1175: step 1 not played
+open     T-1177: step 1r not played
+open     T-1388: step 2 not played
+open     T-1277: step 2 not played
+open     T-2070: step 3 not played
+closes   T-1408 if the pictures of 4eb are right
+PROBLEM  git status changed during the suite:
+ M tasks/inbox.jsonl
+
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\round10-20261231-022534\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\wizardly-zhukovsky-e038c5\tests\e2e\reports\round10-20261231-022534\log.txt

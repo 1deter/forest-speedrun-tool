@@ -378,7 +378,7 @@ def again(r):
     v.watch(r, SENT)
     replayed(r, out, "TIMES")
     if not twelve:
-        return r.by_hand("the run of 12 s was not there: play 2b and 3 in one go, or its pin, WATCH and cleared times after a new start stay unseen")
+        return r.by_hand("the run of 12 s was not there: play 2b and 3 in one go, or its pin, WATCH and cleared times after a new start stay unseen", "T-1231", "T-1292")
     r.read("the run of 12 s after the new start: attempts loaded, files read in, ms", "1, under 1000", listed(r, SHORT), lambda c: c[0] == 1 and c[1] < 1000)
     pinned(r, SHORT, "the pinned run of 12 s")
     seen(r, SHORT, "the run of 12 s after the new start")

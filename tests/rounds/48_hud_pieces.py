@@ -170,6 +170,13 @@ def values(r):
 # --- the mouse and keys ----------------------------------------------------------------------------------
 
 
+def shown_whole(frame, word, hint):
+    """[how much of the text's height nothing lies over, in percent; is the hover hint there]; the text is known by `word`. T-2203."""
+    texts = frame.texts()
+    found = [round(100 * part[3] / t.ink[3]) for t, part in texts if word in t.text and t.ink[3] > 0]
+    return [found[0] if len(found) == 1 else None, any(hint in t.text for t, _ in texts)]
+
+
 def key_clicks(r):
     h, m = lib(r), pages(r)
     ready(r)
@@ -192,6 +199,7 @@ def key_clicks(r):
     h.click(r, m.take(r, "x-default"), "DEFAULT KEYS", wait=0.8)
     frame = m.take(r, "x-sure")
     r.read("DEFAULT KEYS, one click: SURE?, the keys", "asks, nothing changed", [len(h.spots(frame, "SURE?")), letter in re.split(r"\s*,\s*", keys())], lambda v: v == [1, False])
+    r.read("the pointer still on it: how much of SURE? nothing lies over, percent, and its hint is there", "98 or more, True", shown_whole(frame, "SURE?", "The keys the game's own"), lambda v: v[0] is not None and v[0] >= 98 and v[1])
     # SURE? lapses after 3 s (SecondClick.Seconds), the frame and its picture took longer: asked anew, then clicked at once
     r.g.run("wait 3.2")
     h.click(r, m.take(r, "x-again"), "DEFAULT KEYS", wait=0.3)
@@ -200,7 +208,9 @@ def key_clicks(r):
     h.click(r, m.take(r, "x-add"), "ADD KEY")
     r.real("key", 0.3, F5, 0.08)
     r.g.run("wait 0.5")
-    r.read("ADD KEY, then F5", "says it cannot be shown", [t for t in m.texts_of([m.take(r, "x-f5")]) if "F5" in t], lambda v: len(v) == 1 and "CAN" in v[0])
+    frame = m.take(r, "x-f5")
+    r.read("ADD KEY, then F5", "says it cannot be shown", [t for t in m.texts_of([frame]) if "F5" in t], lambda v: len(v) == 1 and "CAN" in v[0])
+    r.read("the pointer still on ADD KEY: how much of the reason nothing lies over, percent, and its hint is there", "98 or more, True", shown_whole(frame, "F5 cannot", "Press a key: it lands"), lambda v: v[0] is not None and v[0] >= 98 and v[1])
     return None
 
 
@@ -228,6 +238,6 @@ STEPS = [
     ("1", "INPUTS at three sizes", ["T-0835", "T-0841", "T-0847", "T-0862", "T-0993"], inputs, False),
     ("2", "Timer and Finish screen beside their mocks", ["T-0849", "T-0845", "T-0836"], timer_pages, False),
     ("3", "VALUES", ["T-0846", "T-0912", "T-0918", "T-0806", "T-0757"], values, False),
-    ("1k", "keys removed, reset and refused by the mouse", ["T-0841", "T-0847", "T-1401"], key_clicks, True),
+    ("1k", "keys removed, reset and refused by the mouse", ["T-0841", "T-0847", "T-1401", "T-2203"], key_clicks, True),
     ("3k", "+ Item, 'mod' typed", ["T-0863", "T-0912"], add_item, True),
 ]

@@ -170,13 +170,20 @@ namespace ForestOverlay.Game
         }
 
         /// The line in the lobby's data: "" = none, null = no lobby.
-        public static string ReadInvite()
+        public static string ReadInvite() { return ReadData(CoopInvite.Key); }
+
+        /// The game's own mark on the lobby as its owner exits to the menu
+        /// (IL, tasks/notes/T-2806.md 1 and 5: CoopLobby.Destroy). A teammate's
+        /// game stays in the lobby, and in the dead world.
+        public static bool HostLeft { get { return ReadData("destroyed") == "YES"; } }
+
+        private static string ReadData(string key)
         {
             try
             {
                 object id = LobbyId();
                 if (id == null || _getData == null) return null;
-                return (string)_getData.Invoke(null, new[] { id, CoopInvite.Key }) ?? "";
+                return (string)_getData.Invoke(null, new[] { id, key }) ?? "";
             }
             catch (Exception ex) { LobbyError("read", ex); return null; }
         }

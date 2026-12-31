@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.536 - 2026-12-31
+
+- New: Runs: a teammate in a co-op run is told when the host has left (HOST LEFT).
+- Fixed: Runs: RUN NOT STARTED is said once more as a teammate gets control.
+- Fixed: Practice: a head on a stake broken since a state was made is back after a RESTART, and its loot is gone from the ground.
+- Fixed: Replays: watching a replay of the boss fight no longer shows your own living boss beside the recorded one. She stands still meanwhile and carries on afterwards.
+- Fixed: Edit HUD > Inputs: the hints of ADD KEY and DEFAULT KEYS no longer cover SURE? or the reason a key can't be shown.
+
 ## v0.24.535 - 2026-12-31
 
 - New: Runs: official co-op runs. HOST on a co-op category opens the game's own HOST GAME screen, and your teammates' tools join the run by themselves. Every player has their own clock, and the run ends when everybody is at the end panel. Tried with two players so far.

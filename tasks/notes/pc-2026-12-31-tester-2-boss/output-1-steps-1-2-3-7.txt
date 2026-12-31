@@ -1,0 +1,39 @@
+waiting: the alone lock is held by tester-1 since 2026-12-31T03:29:00
+round 95, the watcher's own boss: 3 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     1a   1: the log at WATCH | want hidden (the boss too) | read  live enemies 1 hidden (the boss too) and frozen for the replay; live animals not touched (the run recorded none); panel
+pass     1b   2: read twice 10 s apart in the replay (still on: True): metres from the first reading, renderers of hers on (of all), spawners and babies before and in it | want 0; 0 both times; no more | read [0.0, 0.0, (0, 19), (0, 19), (0, 0), (0, 0)]
+pass     1c   2: her health and states held in it | want the same twice | read ['190', '190', ['doCloseAttack', 'wait'], ['doCloseAttack', 'wait']]
+pass     1d   7: CharacterController before / in it; playerCollision ones on before / in it; any other of hers on in it | want True, False; some, none; none | read ['True', 'False', 5, 0, []]
+pass     1e   3: the boss music in it | want still the same event | read ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']
+pass     1f   1: copies of her in the replay | want 1 | read 1
+look     1g   one boss only, the copy, first person (each pair: the run, then the replay in first person) | picture 1g-run-a, 1g-replay-a, 1g-run-b, 1g-replay-b, 1g-run-c, 1g-replay-c, 1g-run-d, 1g-replay-d
+look     1h   one boss only, third person (each pair: the run, then the replay in third person) | picture 1h-run-a, 1h-third-a, 1h-run-c, 1h-third-c
+look     1i   one boss only from the free camera; she stood at (-414.25, -351.99, 410.34) | picture 1i-1-free
+pass     1j   3: she stands where she stood: metres from the last reading before WATCH, and from her place in the replay | want under 0.5 | read [0.0, 0.01]
+pass     1k   3: health before, in it, after; blood before, after | want the same (1 by recharge) | read ['190', '190', '190', ['0', '0', '0', '0'], ['0', '0', '0', '0']]
+pass     1l   3: renderers of hers on before, after | want the same | read [(19, 19), (19, 19)]
+pass     1m   3: the boss music before, after | want the same event, playing | read [['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING'], ['{EventInstance}', 'isValid() returned True', 'getPlayb...
+FAIL     1n   7: CharacterController after; playerCollision ones on before, after; weapon ones on after that were off before WATCH | want True, the same, none | read ['True', ['playerCollisionHead2826', 'playerCollisionLeftLeg12836', 'playerCollisionLeftLeg22846', 'playerCollisionRightLeg12856', 'playerCollision...
+look     1o   3: hurt before WATCH and after the replay: the same blood on her | picture 1o-1-hurt-before, 1o-3-after
+FAIL     1p   3: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [8.3, 0, 4, [42, 42, 42, 42, 42, 42, 42, 42]]
+FAIL     1q   3: a blow of his axe: her health before and after | want less | read no blow landed in 12
+pass     1r   exceptions since WATCH; warnings of the replay | want none | read [[], []]
+FAIL     4a   4: weapon colliders on as WATCH began; 4 s into it; right after leaving | want one or more; none but stompers; none that was not on before the swing | read [[], [], []]
+FAIL     4b   4: metres from where she stood, health in / after, music | want 0, same, playing | read [0.01, '190', '190', ['{EventInstance}', 'isValid() returned False', 'getPlaybackState() returned STOPPED']]
+pass     4c   4: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [99.0, 325, 7, [25, 25, 42]]
+pass     4d   4: each hit on him: her state and the weapon on at it or just before | want never without an attack | read [(25, ['doLongAttack', 'wait'], []), (25, ['doLongAttack', 'wait'], []), (42, ['doCloseAttack', 'wait'], [])]
+FAIL     4e   4: music after | want playing | read ['{EventInstance}', 'isValid() returned False', 'getPlaybackState() returned STOPPED']
+FAIL     6a   6: health and blood at WATCH, after; burning at WATCH, after; renderers on in it | want the same; burning, not burning; 0 | read ['183', '183', ['0.5027', '0.5027', '0.5027', '0.5027'], ['0.5027', '0.5027', '0.5027', '0.5027'], 'False', 'False', (0, 19)]
+look     6b   6: alight, in the replay (free camera; no flames where she stands), after | picture 6b-6-burning, 6b-6-in-replay, 6b-6-after
+pass     6c   6: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [104.8, 77, 7, [84, 42, 42, 42]]
+
+round 95 at v0.24.534: 14 pass, 7 FAIL, 5 look
+open     T-2835: 1n FAIL, 1p FAIL, 1q FAIL, 4a FAIL, 4b FAIL, 4e FAIL, 6a FAIL, step 5 not played, step 8 not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-032935\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-032935\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-032935\log.txt
+
+[exited with code 0]

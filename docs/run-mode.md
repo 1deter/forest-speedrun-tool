@@ -427,7 +427,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   difficulty, spawn, a random team word) and theirs reads it once a second
   (`RunModeModule.Coop.cs`), so their attempt opens when they get control.
   Nothing goes over the game's own network. A teammate with the practice
-  file loaded, or without the category, gets a notice and no attempt.
+  file loaded, or without the category, gets a notice and no attempt:
+  at START GAME and, as the loading screen outlasts it, once more when they have
+  control (T-2836).
   One who joins with CONTINUE (a saved character) gets the notice too: a run
   needs a new one. *Clock:* each player's own first input. When control comes
   differs between players (the game waits a fixed 1.3 s for the host, a random
@@ -445,7 +447,10 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   presses again if it closes before the title (`NewGameStart.TickExit`); the
   overlay's own window closes at HOST. A teammate cannot restart, from the lobby to
   the end of the attempt ("The host starts the next run."), whatever category
-  they have picked. The teammate's start waits for no load (the lobby reads
+  they have picked. When the host leaves, the game keeps a teammate in the old
+  world (HOST NOT RESPONDING); the tool only tells them HOST LEFT and to exit to
+  the main menu (T-2834, from the lobby's own "destroyed" mark; a host whose game
+  or connection dies leaves no such mark). The teammate's start waits for no load (the lobby reads
   as one); on the lobby screens any other start is refused ("leave the lobby
   first"). Leaving the lobby ends the start
   without a notice. With three or four players nothing differs: each

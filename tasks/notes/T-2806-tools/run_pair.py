@@ -138,12 +138,28 @@ def join(C, j, mark):
     print("BOTH IN THE LOBBY, the second tool joined the run by itself")
 
 
+def leave(C, j, mark):
+    """The second player's own EXIT: after the host left, their game stays in the old world (HOST NOT RESPONDING)."""
+    if C.at_title(j):
+        return
+    if "Co-op run: the host left the game" not in j.log_since(mark):
+        print("NOTE: the second game's log has no line that the host left (T-2834)")
+    j.do("press Esc", "wait 1")
+    lines, error = j.run("type MenuMain all")[0]
+    m = re.search(r"#-?\d+", "\n".join(lines))
+    if error or not m:
+        raise C.Stopped("the second game's pause menu was not found")
+    j.do("call %s MenuMain.OnExitMenu" % m.group(0))
+    C.until("the second game is back at the title", 60, lambda: C.at_title(j), j.sleep, j.clock)
+
+
 def after_f7(C, h, j):
     """The host's F7 inside the co-op game (with a spawn: newrun remembers none), then as `lobby` with both games up."""
     mark = j.log_size()
     h.do("call %sStartNewGame F7 Normal planecrashPos1" % RUNMODE)
     number = create(C, h, "the host's F7 brings the HOST GAME screen")
-    C.until("the second game is back at the title", 60, lambda: C.at_title(j), j.sleep, j.clock)
+    leave(C, j, mark)
+    mark = j.log_size()
     j.do("wait 1", "call %s AutoJoinAfterMPInvite.SetInvitedToGameId %s" % (C.TITLE, number))
     join(C, j, mark)
 

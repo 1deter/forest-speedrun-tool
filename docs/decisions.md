@@ -3214,8 +3214,14 @@ his to overturn.
     are now asked every frame for their live flame, which is hidden
     the same way. Not covered: the flames on a body of the watcher's
     world that died burning.
-  - *Not covered:* the live endgame boss (not in the lists, not probed),
-    the enemies' FMOD sounds while hidden (not listened to yet), a hit
+  - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
+    game): the same, with her scripts for the music, her health and her
+    waking left on, since switching those would end the music for good and
+    wipe her blood; her health is held and put back, the nine
+    colliders of her hits (`weapon...`) are left to the game's own timers, her flames
+    are unseen too (two lights at her fire markers are not: 4 to 5 s of glow). A burn (4 to 5 s) goes on: after a longer replay she no longer
+    burns and has the health she had.
+  - *Not covered:* the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).
   First game run (9fe335e2): unseen for the first 1.4 s, then every
   freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public

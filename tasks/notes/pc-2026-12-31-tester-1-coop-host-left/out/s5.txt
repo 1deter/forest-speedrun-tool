@@ -1,0 +1,43 @@
+real host ('key', 0.2, '11', 0.3) sendinput: key, 2 events in 0.80 s
+real join ('key', 0.2, '11', 0.3) sendinput: key, 2 events in 0.80 s
+host at the panel, view EndCrash
+join at the panel, view EndCrash
+Co-op run: every player at the end panel (2/2) at 0:26.689.
+cutscene: Game event: end-crash frame 171066
+picture s5-a
+picture s5-b
+picture s5-c
+host view EndCrash title False host left: 0 | lobby gone: 0
+--- host
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 0:27.929.
+    [Info   :ForestOverlay] Run mode: a-e35047f10cba65e0 ended (finished) after 29 step(s), offline; last code ZXRV8J.
+    [Info   :ForestOverlay] Run mode: attempt 5 ended - finished 'Co-op try' in 27.93 s; NOT VALID: A game cheat is on: GodMode; The test bridge is on.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 00:27.929 (best) - 0 split time(s) saved, runner <name>; load-removed 00:27.929 (no loads).
+    [Info   :ForestOverlay] Game event: end-crash frame 250773
+join view EndCrash title False host left: 0 | lobby gone: 0
+--- join
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 0:26.689.
+    [Info   :ForestOverlay] Run mode: a-4ff9654607f2cb32 ended (finished) after 29 step(s), offline; last code M5MRDY.
+    [Info   :ForestOverlay] Run mode: attempt 5 ended - finished 'Co-op try' in 26.69 s; NOT VALID: A game cheat is on: GodMode; The test bridge is on.
+    [Info   :ForestOverlay] Results panel: 26.689 - First finished run - a new personal best. Run mode attempt 5 (a-4ff9654607f2cb32).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 00:26.689 (best) - 0 split time(s) saved, runner <name>; load-removed 00:26.689 (no loads).
+    [Info   :ForestOverlay] Game event: end-crash frame 171066
+04:37:08 [('host', 'EndCrash', 'True', False), ('join', 'EndCrash', 'True', False)]
+04:37:50 [('host', None, 'False', False), ('join', None, 'False', False)]
+picture s5-d
+host view None title False host left: 0 | lobby gone: 0
+--- host
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 0:27.929.
+    [Info   :ForestOverlay] Run mode: a-e35047f10cba65e0 ended (finished) after 29 step(s), offline; last code ZXRV8J.
+    [Info   :ForestOverlay] Run mode: attempt 5 ended - finished 'Co-op try' in 27.93 s; NOT VALID: A game cheat is on: GodMode; The test br
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 00:27.929 (best) - 0 split time(s) saved, runner <name>
+    [Info   :ForestOverlay] Game event: end-crash frame 250773
+join view None title False host left: 0 | lobby gone: 1
+--- join
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 0:26.689.
+    [Info   :ForestOverlay] Run mode: a-4ff9654607f2cb32 ended (finished) after 29 step(s), offline; last code M5MRDY.
+    [Info   :ForestOverlay] Run mode: attempt 5 ended - finished 'Co-op try' in 26.69 s; NOT VALID: A game cheat is on: GodMode; The test br
+    [Info   :ForestOverlay] Results panel: 26.689 - First finished run - a new personal best. Run mode attempt 5 (a-4ff9654607f2cb32).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 00:26.689 (best) - 0 split time(s) saved, runner <name>
+    [Info   :ForestOverlay] Game event: end-crash frame 171066
+    [Info   :ForestOverlay] Co-op run: the lobby's data is gone, the host's exit was not seen in it.

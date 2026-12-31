@@ -125,8 +125,11 @@ class Round:
             shutil.copyfile(str(self.folder / (s + ".png")), str(self.folder / (to + ".png")))
         return self._line(LOOK, what, shots=[(s, crop) for s in own])
 
-    def by_hand(self, what):
-        return self._line(BY_HAND, what)
+    def by_hand(self, what, *only):
+        """What the script can't show. `only`: the tasks that wait for it; none named = every task of the step."""
+        line = self._line(BY_HAND, what)
+        line["only"] = list(only)
+        return line
 
     def stop(self, why):
         raise NotRead(why)
@@ -341,7 +344,7 @@ def verdicts(steps, kept, left={}):
         missing = ["step %s not played%s" % (sid, " (--alone)" if alone else "") for sid, alone in where if not kept.get(sid)]
         bad = ["%s %s" % (l["id"], l["status"]) for l in lines if l["status"] in (FAIL, NOT_READ)]
         looks = [l["id"] for l in lines if l["status"] == LOOK]
-        hand = [l["id"] for l in lines if l["status"] == BY_HAND]
+        hand = [l["id"] for l in lines if l["status"] == BY_HAND and (not l.get("only") or task in l["only"])]
         if missing or bad or task in left:
             out.append("open     %s: %s" % (task, ", ".join(bad + missing + (["this round never shows " + left[task]] if task in left else []))))
         elif looks or hand:
