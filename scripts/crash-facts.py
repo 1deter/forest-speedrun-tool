@@ -16,7 +16,7 @@ frame. "walk stops" = the next frame can't be told, what follows would be a
 guess. Needs `pip install minidump` (capstone too, if there: it adds the
 faulting instruction). Dev-time only. No dump goes into git, this text may.
 """
-import bisect, datetime, glob, importlib.util, os, re, struct, sys
+import bisect, datetime, glob, importlib.util, logging, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("symcrash", os.path.join(HERE, "symbolize-crash.py"))
@@ -153,6 +153,7 @@ def unwind(img, rva, regs, read):
 class Dump:
     def __init__(self, path, game):
         from minidump.minidumpfile import MinidumpFile
+        logging.disable(logging.CRITICAL)   # it prints a traceback for a dump without the process block, and goes on
         self.path, self.game = path, game
         self.m = MinidumpFile.parse(path)
         with open(path, "rb") as f:

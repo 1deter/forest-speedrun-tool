@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2011 log calls.
+369 prefixes from 2012 log calls.
 
 ## `ActionRecorder`
 
@@ -3771,6 +3771,7 @@ Written by CursorController.cs; warning.
 Meaning: Leaked worker threads cleaned up after a load.
 Written by LeakedThreads.cs; info.
 
+- info `Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.`
 - info `Threads: removed <removed> older FocusLostAudio cop<..> and its worker thread (<AudioCopiesRemoved> this session).`
 - info `Threads: woke the destroyed WorkScheduler's thread so it exits (<SchedulersWoken> this session).`
 
