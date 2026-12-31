@@ -422,6 +422,28 @@ namespace ForestOverlay.Game
             return best;
         }
 
+        /// The pickups at or below `of`, on or off: what goes as each is taken, and its name in a run.
+        internal static void PickupsIn(GameObject of, List<Transform> goes, List<string> names)
+        {
+            Bind();
+            goes.Clear();
+            names.Clear();
+            for (int k = 0; k < 2; k++)
+            {
+                Type t = k == 0 ? _pickUp : _clothing;
+                if (t == null) continue;
+                Component[] all = of.GetComponentsInChildren(t, true);
+                for (int i = 0; i < all.Length; i++)
+                {
+                    string name = PickupName(all[i]);
+                    Transform target = Target(all[i]).transform;
+                    if (name == null || !target.IsChildOf(of.transform) || goes.Contains(target)) continue;
+                    goes.Add(target);
+                    names.Add(name);
+                }
+            }
+        }
+
         // Recorded is the place of what the game destroys, which can be a parent of the pickup.
         private static Vector3 Place(Component c)
         {

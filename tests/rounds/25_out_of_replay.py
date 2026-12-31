@@ -1,6 +1,8 @@
 """Round 25 of the test plan (final-test-plan.md): out of a replay. Played by scripts/play-round.py. What he holds, wears
 and carries is read before each WATCH and after it. The plan's spear is the climbing axe here (its id is known); a
 replay is left by the camera's own switch, which ends it as ESC does (replays.py)."""
+import re
+
 import e2e
 
 NAME = "out of a replay"
@@ -191,7 +193,7 @@ def upgrade(r):
     g.run("wait 2")
     r.read("room for 7 more rocks, all carried, over a WATCH: the most, how many", was, [top(), many(r, ROCK)], lambda v: v == was)
     said = r.said(mark)
-    r.read("the log", "'your own game is back' (the whole game comes back, T-2511), no '(refused)'", ["your own game is back" in said, "(refused)" in said], lambda v: v == [True, False])
+    r.read("the log", "'your own game is back' (the whole game comes back, T-2511), no '(n refused)'", ["your own game is back" in said, bool(re.search(r"\d+ refused\)", said))], lambda v: v == [True, False])
     x.watch(r, NEAR)
     g.run("go " + BARE, "wait 3")
     r.read("the same with a Go out of the replay", was, [top(), many(r, ROCK)], lambda v: v == was)
