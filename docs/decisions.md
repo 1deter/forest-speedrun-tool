@@ -4064,7 +4064,8 @@ finish counts as a new best.
   handed the camera's place as well (T-2010, `Game/FarCells`, same switch): which cells are
   asked for plants, rocks and trees at all (from 480 m on there were none), and how far large
   trees are drawn (from about 400 m on there were none). Waterfalls and their rocks have a setting of
-  their own that asks for the nearest player: it reads as off while the place is lent and is never written (T-2846). After the replay the places it went
+  their own that asks for the nearest player: it reads as off while the place is lent and is never written (T-2846); so do the zones of suitcases and flare cases,
+  but for those that show as the replay begins: the watcher's own opened one stays as it is (T-2847). After the replay the places it went
   through are asked again bit by bit, every other frame, never the whole map at once: that
   was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),

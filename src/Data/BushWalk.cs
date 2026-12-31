@@ -138,19 +138,19 @@ namespace ForestOverlay.Data
 
         /// How the run came into a bush it stands in at `t`, by the game's measure: which way and how fast its own listener
         /// said (I-1565), and `swayed`, how far the bush's time has gone since (by that speed, so one who stands holds it).
-        /// The bush's trigger is round `middle`; `reach` = its radius and the visitor's. False = it is not in there, or was all along.
-        public static bool CameIn(IList<RunSample> samples, float t, Vector3 middle, float reach, out Vector3 way, out float speed, out float swayed)
+        /// The bush's trigger is round `middle`; `reach` = its radius and the visitor's, `tall` = how far its straight part goes up and down (a sapling's trunk). False = it is not in there, or was all along.
+        public static bool CameIn(IList<RunSample> samples, float t, Vector3 middle, float reach, out Vector3 way, out float speed, out float swayed, float tall = 0f)
         {
             way = Vector3.zero;
             speed = swayed = 0f;
-            if (samples == null || samples.Count == 0 || !Within(ReplayCamera.PositionAt(samples, t), middle, reach)) return false;
+            if (samples == null || samples.Count == 0 || !Within(ReplayCamera.PositionAt(samples, t), middle, reach, tall)) return false;
             float stop = Mathf.Max(samples[0].T, t - LookBack), came = t;
-            while (came >= stop && Within(ReplayCamera.PositionAt(samples, came), middle, reach)) came -= Stride;
+            while (came >= stop && Within(ReplayCamera.PositionAt(samples, came), middle, reach, tall)) came -= Stride;
             if (came < stop)
             {
                 // Less than a stride into the run it may still have been outside.
                 came = stop;
-                if (Within(ReplayCamera.PositionAt(samples, came), middle, reach)) return false;
+                if (Within(ReplayCamera.PositionAt(samples, came), middle, reach, tall)) return false;
             }
             // It was outside at `came`. The listener is followed from earlier on; an earlier visit is not this one.
             Listener l = new Listener(samples, came);
@@ -158,7 +158,7 @@ namespace ForestOverlay.Data
             while (l.Next(t))
             {
                 if (inside) { swayed += l.Speed * Frame; continue; }
-                if (l.T <= came || !Within(l.At, middle, reach)) continue;
+                if (l.T <= came || !Within(l.At, middle, reach, tall)) continue;
                 inside = true;
                 way = l.Way;
                 speed = Mathf.Min(l.Speed, MostSpeed);
@@ -181,11 +181,11 @@ namespace ForestOverlay.Data
             return Mathf.Min(l.Speed, MostSpeed);
         }
 
-        // The visitor stands upright: only what is beyond its straight part counts of the height.
-        private static bool Within(Vector3 p, Vector3 middle, float reach)
+        // The visitor stands upright, and a tall trigger too: only what is beyond their straight parts counts of the height.
+        private static bool Within(Vector3 p, Vector3 middle, float reach, float tall)
         {
             Vector3 d = p - middle;
-            d.y = Mathf.Max(0f, Mathf.Abs(d.y) - Straight);
+            d.y = Mathf.Max(0f, Mathf.Abs(d.y) - Straight - tall);
             return d.sqrMagnitude < reach * reach;
         }
 

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using BepInEx.Logging;
 using ForestOverlay.Data;
 using HarmonyLib;
@@ -31,6 +32,9 @@ namespace ForestOverlay.Game
     // replay lends its place the setting reads as off. It is never written:
     // there is nothing to give back, and one that a cave brings meanwhile
     // goes by the camera too. Read on the scheduler's thread as well.
+    // GreebleZone.MpSync is the same for 83 zones, of suitcases and flare
+    // cases (T-2847). Those that show as the replay begins keep their own
+    // measure: one the watcher has opened is not to be put up anew by it.
     //
     // THE END: the grid is asked at once, in the same frame. What the
     // replay woke far off is asked again bit by bit (Data/CellTrail).
@@ -44,7 +48,7 @@ namespace ForestOverlay.Game
     public sealed class FarCells
     {
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-        private const string ForAll = "_mpCheckAllPlayers";
+        private const string ForAll = "_mpCheckAllPlayers", Synced = "MpSync";
         private const float Step = 2f;     // metres the camera goes before its place is handed over anew
 
         private sealed class Place
@@ -55,6 +59,7 @@ namespace ForestOverlay.Game
 
         private static volatile Place _asked;   // null: the body's
         private static volatile bool _byLoc;    // looks go by PlayerLoc alone, which has the camera's place
+        private static volatile Dictionary<object, bool> _stay;   // zones that go on as they are; never changed once it is here
         private static bool _drawn;             // the grid goes by _eye
         private static Vector3 _eye;
         private static Component _grid;
@@ -64,6 +69,8 @@ namespace ForestOverlay.Game
         private readonly CellTrail _trail = new CellTrail();
         private Harmony _harmony;
         private MethodInfo _draw;
+        private Type _zone;       // null: its switch is not read otherwise
+        private Func<object, bool> _synced, _shows;
         private bool _cells, _lent;
         private Place _again;     // the trail's, kept while it asks one place
 
@@ -75,7 +82,7 @@ namespace ForestOverlay.Game
         public void Install(string harmonyId)
         {
             _harmony = new Harmony(harmonyId + ".farcells");
-            string missing = Each(Grid, "CullingGrid") + Each(Looks, "LOD_GroupToggle");
+            string missing = Each(Grid, "CullingGrid") + Each(delegate(Type t) { return Reads(t, ForAll, "ByLoc"); }, "LOD_GroupToggle") + Each(Zones, "GreebleZone");
             // The game destroys pickups the watcher owns as their cell is asked: without that held back, no cell is lent.
             string pickups = Each(delegate(Type t) { return Skipped(t, "PickUp", "OwnershipCheck"); }, "PickUp");
             missing += pickups;
@@ -124,15 +131,41 @@ namespace ForestOverlay.Game
             return "";
         }
 
-        private string Looks(Type t)
+        private string Reads(Type t, string field, string patch)
         {
             MethodInfo m = t != null ? t.GetMethod("ThreadedRefresh", Any, null, Type.EmptyTypes, null) : null;
-            if (m == null) return " LOD_GroupToggle.ThreadedRefresh";
+            if (m == null) return " ThreadedRefresh with " + field;
             _asks = 0;
-            _harmony.Patch(m, null, null, Own("ByLoc"));
+            _harmony.Patch(m, null, null, Own(patch));
             if (_asks > 0) return "";
             _harmony.Unpatch(m, HarmonyPatchType.All, _harmony.Id);
-            return " LOD_GroupToggle." + ForAll;
+            return " " + t.Name + "." + field;
+        }
+
+        private string Zones(Type t)
+        {
+            _synced = t != null ? FastField.Instance<bool>(t.GetField(Synced, Any)) : null;
+            _shows = t != null ? FastField.Instance<bool>(t.GetField("currentlyVisible", Any)) : null;
+            if (_synced == null || _shows == null) return " GreebleZone's switches";
+            string missing = Reads(t, Synced, "ZoneByLoc");
+            if (missing.Length == 0) _zone = t;
+            return missing;
+        }
+
+        private Dictionary<object, bool> Showing()
+        {
+            Dictionary<object, bool> all = new Dictionary<object, bool>(new Same());
+            if (_zone == null) return all;
+            UnityEngine.Object[] zones = WakeNotes.All(_zone);
+            for (int i = 0; i < zones.Length; i++) if (_synced(zones[i]) && _shows(zones[i])) all[zones[i]] = true;
+            return all;
+        }
+
+        // Asked on the scheduler's thread: none of Unity's own Equals there.
+        private sealed class Same : IEqualityComparer<object>
+        {
+            bool IEqualityComparer<object>.Equals(object a, object b) { return ReferenceEquals(a, b); }
+            int IEqualityComparer<object>.GetHashCode(object a) { return RuntimeHelpers.GetHashCode(a); }
         }
 
         // Left out while a place is lent.
@@ -167,6 +200,7 @@ namespace ForestOverlay.Game
             _asked = null;
             _again = null;
             _drawn = _lent = _byLoc = false;
+            _stay = null;
             _trail.Clear();
         }
 
@@ -175,7 +209,10 @@ namespace ForestOverlay.Game
         /// Every frame of a replay, with FarViews.Lend.
         public void Lend(Vector3 camera)
         {
-            _lent = _byLoc = true;
+            bool begins = !_lent;
+            _lent = true;
+            if (begins) _stay = Showing();   // before the scheduler's thread reads the switches otherwise
+            _byLoc = true;
             if (_cells)
             {
                 Place was = _asked;
@@ -191,6 +228,7 @@ namespace ForestOverlay.Game
         {
             if (!_lent) return;
             _lent = _byLoc = false;
+            _stay = null;
             _asked = null;
             bool drew = _drawn;
             _drawn = false;
@@ -253,7 +291,21 @@ namespace ForestOverlay.Game
         private static IEnumerable<CodeInstruction> ByLoc(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> list = new List<CodeInstruction>(instructions);
-            _asks = SwitchReads.Through(list, ForAll, typeof(FarCells).GetMethod("AsksAll", BindingFlags.Static | BindingFlags.NonPublic));
+            _asks = SwitchReads.Through(list, ForAll, typeof(FarCells).GetMethod("AsksAll", BindingFlags.Static | BindingFlags.NonPublic), false);
+            return list;
+        }
+
+        private static bool ZoneAsksAll(bool own, object zone)
+        {
+            if (!own || !_byLoc) return own;
+            Dictionary<object, bool> stay = _stay;
+            return stay == null || stay.ContainsKey(zone);
+        }
+
+        private static IEnumerable<CodeInstruction> ZoneByLoc(IEnumerable<CodeInstruction> instructions)
+        {
+            List<CodeInstruction> list = new List<CodeInstruction>(instructions);
+            _asks = SwitchReads.Through(list, Synced, typeof(FarCells).GetMethod("ZoneAsksAll", BindingFlags.Static | BindingFlags.NonPublic), true);
             return list;
         }
 

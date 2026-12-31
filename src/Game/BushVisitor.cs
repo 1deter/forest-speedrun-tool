@@ -234,9 +234,9 @@ namespace ForestOverlay.Game
                 if (!ReferenceEquals(of, _lentFor))
                 {
                     Vector3 middle;
-                    float reach, swayed;
-                    Trigger(_near[k], out middle, out reach);
-                    if (!BushWalk.CameIn(_samples, _t, middle, reach, out _way, out _speed, out swayed)) { _lentAt = _t; _never.Add(of); continue; }
+                    float reach, tall, swayed;
+                    Trigger(_near[k], out middle, out reach, out tall);
+                    if (!BushWalk.CameIn(_samples, _t, middle, reach, out _way, out _speed, out swayed, tall)) { _lentAt = _t; _never.Add(of); continue; }
                     _lentFor = of;
                     _lentAt = _t;
                 }
@@ -259,8 +259,8 @@ namespace ForestOverlay.Game
                 bool met = _met.Contains(bush);
                 if (met && !bestMet) continue;
                 Vector3 middle;
-                float reach;
-                Trigger(_near[i], out middle, out reach);
+                float reach, tall;
+                Trigger(_near[i], out middle, out reach, out tall);
                 float far = (middle - p).sqrMagnitude;
                 if (far >= near && met == bestMet) continue;
                 near = far;
@@ -284,8 +284,9 @@ namespace ForestOverlay.Game
         }
 
         // Its middle, and how near the visitor's own middle line meets it.
-        private static void Trigger(Collider c, out Vector3 middle, out float reach)
+        private static void Trigger(Collider c, out Vector3 middle, out float reach, out float tall)
         {
+            tall = 0f;
             SphereCollider ball = c as SphereCollider;
             if (ball != null)
             {
@@ -296,7 +297,9 @@ namespace ForestOverlay.Game
             }
             Bounds box = c.bounds;
             middle = box.center;
-            reach = (box.extents.x + box.extents.z) / 2f + BushWalk.Radius;
+            float wide = (box.extents.x + box.extents.z) / 2f;
+            reach = wide + BushWalk.Radius;
+            tall = Mathf.Max(0f, box.extents.y - wide);
         }
 
         private void Met(Collider other)
@@ -316,11 +319,11 @@ namespace ForestOverlay.Game
         private void Sway(Component c, Bush kind, Collider trigger)
         {
             Vector3 middle, way;
-            float reach, speed, swayed;
-            Trigger(trigger, out middle, out reach);
+            float reach, tall, speed, swayed;
+            Trigger(trigger, out middle, out reach, out tall);
             // Somebody else is in it (the watcher themselves): it takes a second one, whose numbers have other names.
             if (kind.SetTimer == null || kind.SetForce == null || _taken.Contains(c)) _walk.Meet();
-            else if (_samples != null && BushWalk.CameIn(_samples, _t, middle, reach, out way, out speed, out swayed)) _fresh.Add(new Fresh { Bush = c, Kind = kind, Force = speed, Swayed = swayed });
+            else if (_samples != null && BushWalk.CameIn(_samples, _t, middle, reach, out way, out speed, out swayed, tall)) _fresh.Add(new Fresh { Bush = c, Kind = kind, Force = speed, Swayed = swayed });
         }
 
         private void Remember(Component c, Bush kind)

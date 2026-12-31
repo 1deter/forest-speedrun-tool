@@ -510,6 +510,12 @@ namespace ForestOverlay.Tests
             List<RunSample> s = Run();
             Assert.True(BushWalk.CameIn(s, 9f, new Vector3(8f, 1.5f, 0f), 1.5f, out way, out speed, out swayed));
             Assert.False(BushWalk.CameIn(s, 9f, new Vector3(8f, 4f, 0f), 1.5f, out way, out speed, out swayed));
+            // A sapling's, 8 m high: its middle is over their head all the way.
+            Assert.True(BushWalk.CameIn(s, 9f, new Vector3(8f, 4f, 0f), 1.5f, out way, out speed, out swayed, 3.2f));
+            float wide = swayed, force = speed;
+            Assert.True(BushWalk.CameIn(s, 9f, X(8f), 1.5f, out way, out speed, out swayed));
+            Assert.Equal(speed, force, 3);
+            Assert.Equal(swayed, wide, 3);
         }
     }
 }
