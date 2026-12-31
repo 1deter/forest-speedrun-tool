@@ -1,0 +1,9 @@
+                host              join              join2             
+scene           ForestMain_v08    TitleScene        ForestMain_v08    
+player          in the world      none              in the world      
+bolt running    True              False             True              
+server          True              False             False             
+client          False             False             True              
+in a lobby      True              False             True              
+other players   0                 ?                 1                 
+time scale      1                 1                 1                 

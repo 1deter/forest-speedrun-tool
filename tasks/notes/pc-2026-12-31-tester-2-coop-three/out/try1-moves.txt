@@ -1,0 +1,12 @@
+start
+   host   self (328.36, 44.66, 1230.52)   sees the other at (-212.65, 174.41, 563.89)
+   join   self (-212.65, 174.41, 563.89)   sees the other at (0, 0, 0)
+   join2  self (-212.65, 174.41, 563.89)   sees the other at (328.36, 44.66, 1230.52)
+join moved by 15 m in x
+   host   self (328.36, 44.66, 1230.52)   sees the other at (-212.65, 174.41, 563.89)
+   join   self (-196.45, 171.21, 566.7)   sees the other at (0, 0, 0)
+   join2  self (-212.65, 174.41, 563.89)   sees the other at (328.36, 44.66, 1230.52)
+join2 moved by 30 m in x
+   host   self (328.36, 44.66, 1230.52)   sees the other at None
+   join   self (-196.46, 171.21, 566.7)   sees the other at None
+   join2  self (-182.69, 178.79, 563.8)   sees the other at (328.36, 44.66, 1230.52)
