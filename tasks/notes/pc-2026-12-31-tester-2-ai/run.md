@@ -21,11 +21,11 @@ The strongest channel of each choice is the row's own brightness to within 3. Th
 ## The tasks
 
 - **Closed: T-0735.** The 180 in its verify line is from the drawn cubes of 13 December; since T-1030 row and list are the game's own cubes, and they match.
-- **Open: T-2010.** Step 8 was the last part and is played, but its behaviour names rocks, and one is missing at 830 m (I-1707). Not compared with v0.24.504, as the step's words ask.
+- **Open: T-2010.** Step 8 was the last part and is played, but its behaviour names rocks, and one is missing at 830 m (I-1307). Not compared with v0.24.504, as the step's words ask.
 - **Open: T-2193.** Its step 7 is right for DEATHS and GAME. Left: GENERAL over a restart and the log (`1 --only 6`), and step 8, the QA tab, which no script shows; I found no note that anyone saw it.
 - T-2297 is open for `3b` and a first death by hand; `3` and `3w` were seen again here. T-0958, named by round 45, was closed before.
 
-Filed: I-1707 (boulder and branch), I-1708 (Cave 5 brighter in the replay; cause not known).
+Filed: I-1307 (boulder and branch), I-1708 (Cave 5 brighter in the replay; cause not known).
 
 ## Script faults
 
