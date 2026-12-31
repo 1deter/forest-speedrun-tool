@@ -128,17 +128,18 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     {
         start = (start ?? "").Trim();
         RunCategory now = null;
-        bool settled = true;
         if (start.Length > 0) now = Current(start);
+        var then = PublishedAt(at);
+        bool settled = then.Any(c => c.Id == now?.Id);
         // Neither published at the start nor now: its rules are nobody's to read.
-        bool Shown(RunCategory c) => c.Status == "published" || PublishedAt(at).Any(p => p.Id == c.Id);
+        bool Shown(RunCategory c) => c.Status == "published" || then.Any(p => p.Id == c.Id);
         if (now != null && !Shown(now)) now = null;
         if (start.Length > 0 && now == null)
         {
             // The published names of that moment, so that a rename changes no run's
             // judge; else today's (a category made or published since). Two can share
             // a name: the report's choice, and it stands on that one's board alone.
-            var named = Named(PublishedAt(at), start);
+            var named = Named(then, start);
             settled = named.Count > 0;
             if (!settled) named = Named(Published(), start);
             if (named.Count == 0) named = Named(PublishedAt(null), start);   // sent long after an offline start: renamed meanwhile
@@ -148,21 +149,26 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         }
         bool same = r.Category.Length > 0 && (r.Category == now?.Id || r.Category == start || r.Category == RunCategory.Slug(start));
         if (now == null)
+        {
+            same = same || PublishedAt(null).Any(c => c.Id == r.Category && string.Equals(c.Name, start, StringComparison.OrdinalIgnoreCase));
             return (r.Category.Length == 0 ? null : Version(r.Category, r.CategoryVersion),
                     start.Length == 0 || r.Category.Length == 0 || same ? null
                         : "The report names another category ('" + r.Category + "') than the attempt was started as ('" + start + "').", false);
+        }
 
-        var versions = new List<(int V, long At)>();
+        // The published versions alone: a draft's rules judge nobody.
+        var versions = new List<(int V, long At, RunCategory C)>();
         using (var c = _store.Open())
         {
             using var cmd = c.CreateCommand();
-            cmd.CommandText = "SELECT version, at FROM category_versions WHERE id = $id ORDER BY version";
+            cmd.CommandText = "SELECT version, at, text FROM category_versions WHERE id = $id ORDER BY version";
             cmd.Parameters.AddWithValue("$id", now.Id);
             using var read = cmd.ExecuteReader();
-            while (read.Read()) versions.Add((read.GetInt32(0), read.GetInt64(1)));
+            while (read.Read())
+                if (Read(read.GetString(2)) is { Status: "published" } was) versions.Add((read.GetInt32(0), read.GetInt64(1), was));
         }
-        int then = versions.FindLastIndex(v => v.At <= at);
-        var atStart = versions.Count == 0 ? now : Version(now.Id, versions[Math.Max(then, 0)].V) ?? now;
+        int last = versions.FindLastIndex(v => v.At <= at);   // -1: published only after the start, so by its first rules
+        var atStart = versions.Count == 0 ? now : versions[Math.Max(last, 0)].C;
         string by = atStart.Name + "'s rules at its start.";
         if (r.Category.Length == 0)
             return (atStart, "The report leaves out the category the attempt was started as: it is judged by " + by, settled);
@@ -171,12 +177,12 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         if (r.CategoryVersion == 0) return (atStart, null, settled);   // a tool that had only the run spot's name
 
         int i = versions.FindIndex(v => v.V == r.CategoryVersion);
-        if (i < 0 || i > then)
+        if (i < 0 || i > last)
             return (atStart, "The report names a version of " + atStart.Name + " (" + r.CategoryVersion + ") that was not there at the start: it is judged by " + by, settled);
-        if (i == then || versions[i + 1].At >= at - OldVersionMs) return (Version(now.Id, r.CategoryVersion) ?? atStart, null, settled);
+        if (i == last || versions[i + 1].At >= at - OldVersionMs) return (versions[i].C, null, settled);
         string old = "The report names version " + r.CategoryVersion + " of " + atStart.Name + ", replaced on " + Iso(versions[i + 1].At).Substring(0, 10) + ": ";
         return online ? (atStart, old + "it is judged by " + by, settled)
-                      : (Version(now.Id, r.CategoryVersion) ?? atStart, old + "the attempt was started offline, so it is judged by that version.", settled);
+                      : (versions[i].C, old + "the attempt was started offline, so it is judged by that version.", settled);
     }
 
     private static List<RunCategory> Named(List<RunCategory> list, string name) =>

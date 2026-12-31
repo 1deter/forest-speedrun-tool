@@ -2662,9 +2662,27 @@ public sealed class AttemptTests : IDisposable
             Assert.DoesNotContain(Run(24, "Before", "ren", 1, online: false).why, w => w.StartsWith("The report"));
             Assert.Equal("red", Run(25, "Before", "", 0, "Hard", online: false).verdict);
 
-            // Taken back to a draft, or hidden: its new rules judge nobody and are on no page, by name or by id.
             JsonNode Page(int n) => System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(n)))!;
-            int next = 26;
+            // Started under a draft, published since: the first published rules judge, whatever the draft's were.
+            var early = Cat("early", "Early", "any");
+            early.Status = "draft";
+            Save(early);
+            Run(40, "Early", "early", 0, "Hard");
+            Run(41, "Early", "early", 0);
+            Run(42, "early", "early", 1, "Hard");   // names the draft's version
+            now += 60_000;
+            Save(Cat("early", "Early", "normal"));
+            Assert.Equal(("red", "green", "red"), (Verdict(40), Verdict(41), Verdict(42)));
+            Assert.Equal(new[] { AId(41) }, Board("early"));
+            Assert.Equal(new[] { AId(41) }, Official("early"));
+            Assert.Equal("red", Page(40)["verdict"]!.GetValue<string>());
+            early.Status = "draft";                 // taken back: the page as a restarted site gives it
+            now += 60_000;
+            Save(early);
+            Assert.Equal(Verdict(40), Page(40)["verdict"]!.GetValue<string>());
+
+            // Taken back to a draft, or hidden: its new rules judge nobody and are on no page, by name or by id.
+            int next = 50;
             foreach (string status in new[] { "draft", "hidden" })
             {
                 string id = "back-" + status, name = "Back " + status;
@@ -2681,6 +2699,7 @@ public sealed class AttemptTests : IDisposable
                         Assert.NotEqual("red", Run(next, start, "", 0, online: online).verdict);
                         Assert.Null(Page(next++)["rules"]);
                     }
+                Assert.DoesNotContain(Run(next++, name, id, 1).why, w => w.StartsWith("The report"));   // the id of the name it was started by
                 var never = Cat("never-" + status, "Never " + status, "hard");
                 never.Status = status;
                 Save(never);
