@@ -1248,7 +1248,7 @@ class Played(unittest.TestCase):
             game, text, code = self.play("frozen")
         self.assertEqual((code, game.running, E.CFG.read_text()), (1, False, cfg))
         self.assertIn("no longer answered: closed", text)
-        self.assertIn("the game or the bridge is gone", text)
+        self.assertIn("the round ends here: the bridge did not answer", text)
         self.assertNotRegex(text, "(?m)^closes")
 
     def test_the_settings_file_comes_back_whatever_happens(self):
@@ -1280,7 +1280,7 @@ class Played(unittest.TestCase):
     def test_the_bridge_gone_ends_it_and_says_so(self):
         game, text, code = self.play("frozen")
         self.assertEqual(code, 1)
-        self.assertIn("the game or the bridge is gone", text)
+        self.assertIn("the round ends here: the bridge did not answer", text)
         self.assertIn("PROBLEM", text)
         self.assertNotRegex(text, "(?m)^closes")
         self.locks.release_lock.assert_called_once()
