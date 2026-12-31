@@ -1,0 +1,275 @@
+== s0
+P1 (650.0, 95.05, -693.0)
+male dead after 10.3 s new roots 
+  #-122032  mutant_male(Clone)0130  (643.13, 92.83, -685.03)  children 2  [inactive] 
+  #-123282  currentWaypoint  (650, 95.05, -693)  children 0 
+  #-123294  lastPlayerSighting  (645.97, 96.05, -681.91)  children 0 
+  #-123356  mutantWorldPosition  (643.13, 92.83, -685.03)  children 1 
+  #-123408  EnemyFireBody(Clone)  (642.69, 93.13, -685.4)  children 0 
+  #-123420  EnemyFireArms(Clone)  (643.13, 93.21, -686.28)  children 0 
+  #-123432  EnemyFireArms(Clone)  (643.53, 93, -684.02)  children 0 
+  #-123510  TeethPickup_Dynamic(Clone)  (645.86, 92.83, -681.31)  children 2 
+  #-123598  Club_Dynamic(Clone)  (644.58, 93.08, -683.49)  children 1 
+  #-123664  mutant_male_Dummy(Clone)  (643.13, 92.83, -685.03)  children 18
+club(s) [('#-123510', '#-123510: destroyed'), ('#-123598', (644.58, 93.08, -683.49))]
+HOME {'Club': (647.0, 93.08, -692.1), 'Rock': (647.0, 92.73, -693.9), 'Stick': (647.0, 94.12, -693.0)}
+CHECK captured OK [('Club', '#-123598', 0.0), ('Rock', '#-125380', 0.0), ('Stick', '#-125310', 0.0)]
+DROPPED LINE in the log 
+  [Info   :ForestOverlay] Savestate captured 'e2e-t450a-src' -> e2e-t450a-src.fosave: serialized in 382 ms (objects listed + 1st component 148.4 ms, 329 components 31.8 ms (largest 5.2 ms), packed 201.6 ms, GC x3, total 1276 ms, frames' work 490 ms), 389 KB, streaming force-unloaded, 265 identifiers, 103 world pickups listed, book: showing 'Index' (of 50), held SnowShoes, Warmsuit, 490 cave panels,  
+  [Info   :ForestOverlay] Bridge #227: shot e2e-r35-s0-captured -> done in 1.00 s
+
+== s1
+CHECK s1-full OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+took 13.9 s
+LOG s1-full 
+  Unity: [Error] GameObjects can not be made active when they are being destroyed. 
+  Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line 
+  Savestate after the load: re-made 3 copy(ies) the load cleared (Club x1, Stick x1, Rock x1).
+CHECK s1-restart1 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s1-restart1 
+  Savestate restore start state of 'e2e-t450a' in place: done in 185 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put
+CHECK s1-restart2 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s1-restart2 
+  Savestate restore start state of 'e2e-t450a' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put
+CHECK s1-restart3 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s1-restart3 
+  Savestate restore start state of 'e2e-t450a' in place: done in 168 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put
+
+== s2
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+TAKE Stick taken 20 -> 20
+CHECK s2-restart1 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s2-restart1 
+  Savestate restore start state of 'e2e-t450a' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 1, despawn timers set as at the capture 2 | cave: sur
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+nothing to take Stick
+TAKE Rock **still there** 10 -> 10
+CHECK s2-restart2 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s2-restart2 
+  Savestate restore start state of 'e2e-t450a' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 1, despawn timers set as at the capture 
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+TAKE Stick taken 20 -> 20
+TAKE Rock **still there** 10 -> 10
+CHECK s2-restart3 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s2-restart3 
+  Savestate restore start state of 'e2e-t450a' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 3 item(s) made since the capture (Feather x3), moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 1, despawn timers set as at the capture 
+
+== s3
+male dead after 9.0 s new roots 
+  #-204658  currentWaypoint  (648.6, 95.05, -693)  children 0 
+  #-204670  lastPlayerSighting  (645.36, 96.05, -689.57)  children 0 
+  #-204732  mutantWorldPosition  (649.65, 92.83, -689.63)  children 1 
+  #-287328  EnemyFireBody(Clone)  (650.22, 93.13, -689.72)  children 0 
+  #-287340  EnemyFireArms(Clone)  (650.66, 93.18, -688.82)  children 0 
+  #-287352  EnemyFireArms(Clone)  (648.63, 92.98, -689.99)  children 0 
+  #-287462  TeethPickup_Dynamic(Clone)  (643.84, 92.83, -689.1)  children 2 
+  #-288158  Club_Dynamic(Clone)  (647.58, 93.08, -689.6)  children 1 
+  #-289568  mutant_male_Dummy(Clone)  (649.65, 92.83, -689.63)  children 18
+a second club fell ['#-288158  Club_Dynamic(Clone)  (647.58, 93.08, -689.6)  children 1']
+before RESTART [('Club', '#-232904', (646.36, 93.04, -691.09)), ('Club', '#-288158', (647.58, 93.08, -689.6)), ('Rock', '#-233008', (646.39, 92.73, -694.22)), ('Stick', '#-232958', (641.43, 92.83, -692.8)), ('Stick', '#-284798', (647.8, 94.12, -691.4))]
+CHECK s3-restart1 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s3-restart1 
+  Savestate restore start state of 'e2e-t450a' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 4 item(s) made since the capture (Feather x2, Stick x1, Club x1), removed 1 thing(s) thrown since the capture (effect x1), moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured,
+all loose within 30 m [('Club', '#-232904', (646.35, 93.04, -691.08)), ('Rock', '#-233008', (646.36, 92.73, -694.22)), ('Stick', '#-232958', (641.27, 92.83, -692.75))]
+CHECK s3-restart2 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s3-restart2 
+  Savestate restore start state of 'e2e-t450a' in place: done in 169 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23
+
+== s2b
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+nothing to take Stick
+TAKE Rock taken 5 -> 6
+lying after taking [('Stick', '#-232958', (641.16, 92.81, -692.78))]
+CHECK s2b-restart1 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s2b-restart1 
+  Savestate restore start state of 'e2e-t450a' in place: done in 180 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 2, despawn timers set as at the capture 2 | cave: sur
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+nothing to take Stick
+TAKE Rock taken 5 -> 6
+lying after taking [('Stick', '#-232958', (640.87, 92.81, -692.44))]
+CHECK s2b-restart2 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s2b-restart2 
+  Savestate restore start state of 'e2e-t450a' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 2, despawn timers set as at the capture 2 | cave: sur
+
+== s5a
+captured in this world {'Club': (646.43, 93.04, -691.18), 'Rock': (646.34, 92.73, -694.23), 'Stick': (641.33, 92.81, -692.72)}
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+TAKE Stick taken 15 -> 15
+TAKE Rock taken 5 -> 6
+CHECK s5n-restart1 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5n-restart1 
+  Savestate restore start state of 'e2e-t450n' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), moved 2 copy(ies) back to where they lay at the capture, re-made 1 copy(ies) gone since the capture (Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, 
+CHECK s5n-restart2 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5n-restart2 
+  Savestate restore start state of 'e2e-t450n' in place: done in 169 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+CAPTURED e2e-t450-b {'Rock': (646.34, 92.73, -694.23), 'Stick': (641.33, 92.81, -692.72)}
+CHECK s5b-1 no club OK [('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5b-1 no club 
+  Savestate restore 'e2e-t450-b' in place: done in 208 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s)
+CHECK s5b-2 club OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5b-2 club 
+  Savestate restore 'e2e-t450a-src' in place: done in 206 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 1, despawn timers set as at the capture 2 | cave: s
+CHECK s5b-3 no club OK [('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5b-3 no club 
+  Savestate restore 'e2e-t450-b' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, re-made 2 copy(ies) gone since the capture (Feather x2), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at 
+
+== s2c
+TAKE Stick **still there** 15 -> 15
+nothing to take Club
+TAKE Rock taken 5 -> 6
+lying after taking [('Stick', '#-232958', (638.27, 92.8, -686.17))]
+CHECK s2c-restart1 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s2c-restart1 
+  Savestate restore start state of 'e2e-t450a' in place: done in 170 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 2 item(s) made since the capture (Feather x2), moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 2, despawn timers set as at the capture 
+TAKE Stick **still there** 15 -> 15
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+TAKE Rock taken 5 -> 6
+lying after taking [('Stick', '#-232958', (641.0, 92.8, -685.49))]
+CHECK s2c-restart2 OK [('Club', '#-232904', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s2c-restart2 
+  Savestate restore start state of 'e2e-t450a' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 2, despawn timers set as at the capture 
+
+== s5b
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club taken 0 -> 1
+CAPTURED e2e-t450-c1 {'Rock': (646.34, 92.73, -694.23), 'Stick': (641.37, 92.81, -692.99)}
+male dead after 9.0 s new roots 
+  #-206030  currentWaypoint  (647.68, 95.05, -691.07)  children 0 
+  #-206042  lastPlayerSighting  (645.29, 96.05, -679.87)  children 0 
+  #-206104  mutantWorldPosition  (647.9, 92.83, -676.45)  children 1 
+  #-412336  EnemyFireBody(Clone)  (648.3, 93.13, -676.05)  children 0 
+  #-412348  EnemyFireArms(Clone)  (647.86, 93.15, -675.14)  children 0 
+  #-412360  EnemyFireArms(Clone)  (647.53, 92.98, -677.45)  children 0 
+  #-412400  TeethPickup_Dynamic(Clone)  (646.73, 92.83, -680.27)  children 2 
+  #-413100  Club_Dynamic(Clone)  (646.56, 93.08, -678.07)  children 1 
+  #-414486  mutant_male_Dummy(Clone)  (647.9, 92.83, -676.45)  children 18 
+  #-416206  Feather_High(Clone)  (655.28, 98.84, -732.43)  children 3
+CAPTURED e2e-t450-c2 {'Club': (647.03, 93.08, -692.14), 'Rock': (646.34, 92.73, -694.23), 'Stick': (641.37, 92.81, -692.99)}
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club **still there** 0 -> 0
+CHECK s5c-1 no club OK [('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5c-1 no club 
+  Savestate restore 'e2e-t450-c1' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 2 item(s) made since the capture (Club x1, Feather x1), removed 1 thing(s) thrown since the capture (effect x1), moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, de
+CHECK s5c-2 club OK [('Club', '#-428848', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5c-2 club 
+  Savestate restore 'e2e-t450-c2' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, re-made 2 copy(ies) gone since the capture (Club x1, Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cav
+CHECK s5c-3 club OK [('Club', '#-428848', 0.0), ('Rock', '#-233008', 0.0), ('Stick', '#-232958', 0.0)]
+LOG s5c-3 club 
+  Savestate restore 'e2e-t450-c2' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s
+
+== s5c
+CHECK s5d-0 full OK [('Club', '#-552874', 0.0), ('Rock', '#-552814', 0.0), ('Stick', '#-552764', 0.0)]
+took 13.5 s
+LOG s5d-0 full 
+  Unity: [Error] GameObjects can not be made active when they are being destroyed. 
+  Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. 
+  Savestate after the load: re-made 4 copy(ies) the load cleared (Stick x1, Rock x1, Club x1, Feather x1).
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club **still there** 0 -> 0
+CHECK s5d-1 no club OK [('Rock', '#-552814', 0.0), ('Stick', '#-552764', 0.0)]
+LOG s5d-1 no club 
+  Savestate restore 'e2e-t450-c1' in place: done in 188 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 2 item(s) made since the capture (Club x1, Feather x1), moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface stat
+CHECK s5d-2 club OK [('Club', '#-568122', 0.0), ('Rock', '#-552814', 0.0), ('Stick', '#-552764', 0.0)]
+LOG s5d-2 club 
+  Savestate restore 'e2e-t450-c2' in place: done in 169 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, re-made 2 copy(ies) gone since the capture (Club x1, Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cav
+CHECK s5d-3 club OK [('Club', '#-568122', 0.0), ('Rock', '#-552814', 0.0), ('Stick', '#-552764', 0.0)]
+LOG s5d-3 club 
+  Savestate restore 'e2e-t450-c2' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s
+bag has a club already: removed ['RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True']
+TAKE Club **still there** 0 -> 0
+
+== s2d
+CHECK s2d-0 OK [('Club', '#-606754', 0.0), ('Rock', '#-606858', 0.0), ('Stick', '#-606808', 0.0)]
+LOG s2d-0 
+  Savestate restore 'e2e-t450a-src' in place: done in 168 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 3 item(s) made since the capture (Stick x1, Rock x1, Club x1), re-made 3 copy(ies) gone since the capture (Club x1, Stick x1, Rock x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the captu
+TAKE Stick taken try 1, bag 15 -> 16
+TAKE Club taken try 1, bag 0 -> 1
+lying after taking [('Rock', '#-606858', (647.0, 92.73, -693.9))]
+CHECK s2d-restart1 OK [('Club', '#-606754', 0.0), ('Rock', '#-606858', 0.0), ('Stick', '#-606808', 0.0)]
+LOG s2d-restart1 
+  Savestate restore start state of 'e2e-t450a' in place: done in 170 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 2, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s) blacked out as walking o
+TAKE Stick taken try 1, bag 15 -> 16
+TAKE Club taken try 1, bag 0 -> 1
+lying after taking [('Rock', '#-606858', (646.31, 92.73, -694.23))]
+CHECK s2d-restart2 OK [('Club', '#-606754', 0.0), ('Rock', '#-606858', 0.0), ('Stick', '#-606808', 0.0)]
+LOG s2d-restart2 
+  Savestate restore start state of 'e2e-t450a' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 3 item(s) made since the capture (Feather x3), moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 2, despawn timers set as at the capture 
+
+== s5e
+TAKE Club taken try 1, bag 0 -> 1
+True
+CAPTURED e2e-t450-c3 {'Rock': (646.3, 92.73, -694.24), 'Stick': (641.29, 92.81, -692.99)}
+male dead after 9.0 s new roots 
+  #-524350  currentWaypoint  (647.6, 95.05, -691.08)  children 0 
+  #-524362  lastPlayerSighting  (647.08, 96.05, -693.79)  children 0 
+  #-524424  mutantWorldPosition  (647.78, 92.84, -698.03)  children 1 
+  #-642996  EnemyFireBody(Clone)  (647.8, 93.14, -698.6)  children 0 
+  #-643008  EnemyFireArms(Clone)  (648.76, 93.19, -698.85)  children 0 
+  #-643020  EnemyFireArms(Clone)  (647.39, 92.98, -697.06)  children 0 
+  #-643270  Feather_High(Clone)  (670.44, 94.62, -669.62)  children 3 
+  #-643834  Club_Dynamic(Clone)  (647.42, 93.08, -696)  children 1 
+  #-645236  mutant_male_Dummy(Clone)  (647.78, 92.84, -698.03)  children 18
+CAPTURED e2e-t450-c4 {'Club': (646.89, 93.08, -691.97), 'Rock': (646.28, 92.73, -694.26), 'Stick': (641.29, 92.81, -692.99)}
+TAKE Club taken try 1, bag 0 -> 1
+True
+CHECK s5e-1 no club OK [('Rock', '#-606858', 0.03), ('Stick', '#-606808', 0.0)]
+LOG s5e-1 no club 
+  Savestate restore 'e2e-t450-c3' in place: done in 172 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 2 item(s) made since the capture (Feather x2), removed 1 thing(s) thrown since the capture (effect x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 0, despawn timers set as at the capture 2 | cave: sur
+CHECK s5e-2 club OK [('Club', '#-643834', 0.0), ('Rock', '#-606858', 0.0), ('Stick', '#-606808', 0.0)]
+LOG s5e-2 club 
+  Savestate restore 'e2e-t450-c4' in place: done in 168 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, re-made 1 copy(ies) gone since the capture (Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 1, despawn timers set as at
+CHECK s5e-3 club OK [('Club', '#-643834', 0.0), ('Rock', '#-606858', 0.0), ('Stick', '#-606808', 0.0)]
+LOG s5e-3 club 
+  Savestate restore 'e2e-t450-c4' in place: done in 171 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s
+TAKE Club taken try 1, bag 0 -> 1
+True
+
+== s5f
+CHECK s5f-0 full OK [('Club', '#-786296', 0.0), ('Rock', '#-786186', 0.0), ('Stick', '#-786136', 0.0)]
+took 13.4 s
+LOG s5f-0 full 
+  Unity: [Error] GameObjects can not be made active when they are being destroyed. 
+  Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. 
+  Savestate after the load: re-made 4 copy(ies) the load cleared (Stick x1, Rock x1, Feather x1, Club x1).
+TAKE Club taken try 1, bag 0 -> 1
+True
+CHECK s5f-1 no club OK [('Rock', '#-786186', 0.03), ('Stick', '#-786136', 0.0)]
+LOG s5f-1 no club 
+  Savestate restore 'e2e-t450-c3' in place: done in 168 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s) blacked out as walking o
+CHECK s5f-2 club OK [('Club', '#-786296', 0.0), ('Rock', '#-786186', 0.0), ('Stick', '#-786136', 0.0)]
+LOG s5f-2 club 
+  Savestate restore 'e2e-t450-c4' in place: done in 169 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, re-made 1 copy(ies) gone since the capture (Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 1, despawn timers set as at
+CHECK s5f-3 club OK [('Club', '#-786296', 0.0), ('Rock', '#-786186', 0.0), ('Stick', '#-786136', 0.0)]
+LOG s5f-3 club 
+  Savestate restore 'e2e-t450-c4' in place: done in 174 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23 cave mouth(s
+TAKE Club taken try 1, bag 0 -> 1
+True
+
+== s4b
+lying before []
+CHECK s4-restart1 OK [('Club', '#-120406', 0.0), ('Rock', '#-120510', 0.0), ('Stick', '#-120460', 0.0)]
+LOG s4-restart1 
+  Savestate restore start state of 'e2e-t450a' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, re-made 3 copy(ies) gone since the capture (Club x1, Stick x1, Rock x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surfa
+CHECK s4-restart2 OK [('Club', '#-120406', 0.0), ('Rock', '#-120510', 0.0), ('Stick', '#-120460', 0.0)]
+LOG s4-restart2 
+  Savestate restore start state of 'e2e-t450a' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23
+CHECK s4-restart3 OK [('Club', '#-120406', 0.0), ('Rock', '#-120510', 0.0), ('Stick', '#-120460', 0.0)]
+LOG s4-restart3 
+  Savestate restore start state of 'e2e-t450a' in place: done in 161 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture 2 | cave: surface state set, 23
+a Full load among them? ['Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.5 ms.', "Savestate restore start state of 'e2e-t450a': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 1 ms after the load, worn, its effe", "Savestate restore start state of 'e2e-t450a' in place: done in 162 ms, identifiers 265 -> 26
+TAKE Stick taken try 1, bag 15 -> 16
+TAKE Club taken try 1, bag 0 -> 1
+TAKE Rock taken try 1, bag 5 -> 6
+CHECK s4-restart4 OK [('Club', '#-120406', 0.0), ('Rock', '#-120510', 0.0), ('Stick', '#-120460', 0.0)]
+LOG s4-restart4 
+  Savestate restore start state of 'e2e-t450a' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), the right hand emptied for the capture's, pickups put back 3, despawn timers set as at the capture 
+

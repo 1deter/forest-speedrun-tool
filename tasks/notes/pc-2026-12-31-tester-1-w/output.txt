@@ -1,0 +1,119 @@
+$ python scripts/play-round.py 56 --alone --only 6k --main --by tester-1
+round 56, Other sizes and looks: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+look     6ka  KEY REMAPS, the list of actions scrolled by four: the first row on the screen is the marked one, JUMP | picture 6ka-remaps-scrolled
+pass     6kb  ENTER on that list: the action it waits for a key for | want JUMP, the list still at row 4 | read ['JUMP', '4']
+pass     6kc  two letters typed into the runner's name, then a real ESC: what stood there, the name, typing on, the menu | want two letters more; the old name; ended; open | read [2, True, True, 'True']
+
+round 56 at v0.24.538: 2 pass, 1 look
+open     T-0593: step 1 not played, step 1k not played (--alone), this round never shows 4K only where the PC can show a window that large
+open     T-0880: step 1f not played
+open     T-0881: step 1f not played
+open     T-0900: step 1f not played
+open     T-2207: step 1f not played
+open     T-0761: step 2 not played
+open     T-0815: step 2 not played
+open     T-1052: step 3 not played, step 3k not played (--alone)
+open     T-0922: step 4 not played, this round never shows the times of Practice > ONLINE and TOP TIMES: by hand
+open     T-0779: step 5 not played
+open     T-0839: step 5 not played
+open     T-1073: step 4l not played
+open     T-1053: step 2t not played, this round never shows NEW LOOK beside a second notice: by hand
+open     T-0993: step 3k not played (--alone)
+open     T-0905: step 3r not played (--alone)
+open     T-0749: step 4k not played (--alone)
+closes   T-1050 if the pictures of 6ka are right
+closes   T-1386 if the pictures of 6ka are right
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: reports\round56-20261231-112004\sheet1.jpg
+all the rest: reports\round56-20261231-112004\log.txt
+still to play, no other game open: python scripts/play-round.py 56 --alone (3k, 3r, 4k, 1k)
+
+$ python scripts/play-round.py 2 --only 3l 5 --main --by tester-1
+round 2, a run from a new game: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pass     5a   aborted: a run open, the line under the code | want False, F7 STARTS A NEW RUN | read ['False', 'F7 STARTS A NEW RUN']
+look     5b   the notice of the abort | picture 5b-aborted
+look     5c   the code box between two runs, the notice gone | picture 5c-between
+look     5d   aborted once more: RUN OVER | picture 5d-over
+pass     5e   what the timer says then | want The run is over ... | read The run is over. The next run starts with a new game.
+pass     5f   'aborted by the runner' in the log for it | want none | read False
+look     5g   bottom right RESTART RUN, no ENTER key beside it | picture 5g-restart
+look     3la  the run before the load: the title line, the code, the timer and the INPUTS piece | picture 3la-load-before
+NOT READ 3lb  a save loaded in an open run | read stopped: the picture is not of a load in an open run (before it True, after it False; run open False, loading False)
+
+round 2 at v0.24.538: 3 pass, 5 look, 1 NOT READ
+open     T-0949: step 1 not played
+open     T-0709: step 2 not played
+open     T-0600: step 2 not played
+open     T-0601: step 2 not played
+open     T-1358: step 2 not played, this round never shows a passenger and a drawing ticked on the 100% list
+open     T-1079: step 3 not played, step 6 not played, step 7 not played
+open     T-1690: step 3 not played, step 6 not played, step 7 not played, this round never shows the same marks on a practice spot, each once (T-1690-in-game.md 4)
+open     T-1045: step 6 not played
+open     T-0602: step 6 not played
+open     T-0866: this round never shows the line with the key rebound (round 3, step 5)
+closes   T-0647 if the pictures of 5b, 5c, 5d, 5g are right
+open     T-1050: this round never shows KEY REMAPS: ENTER takes the marked row
+open     T-0779: 3lb NOT READ
+open     T-1603: step 7 not played, this round never shows the recording's own share of a frame (T-1603.md 9)
+open     T-0947: step 1m not played (--alone)
+open     T-0516: step 4 not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: reports\round02-20261231-112126\sheet1.jpg
+all the rest: reports\round02-20261231-112126\log.txt
+still to play, no other game open: python scripts/play-round.py 2 --alone (1m, 4)
+
+$ python scripts/play-round.py 3 --only 5 --main --by tester-1
+round 3, what the report says of a run: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pass     5a   the key on J: the line between two runs | want J STARTS A NEW RUN | read J STARTS A NEW RUN
+look     5b   that line in the code box, top centre | picture 5b-rebound
+
+round 3 at v0.24.538: 1 pass, 1 look
+open     T-0695: step 1 not played
+open     T-0708: step 1 not played
+open     T-0697: step 1 not played
+open     T-0244: step 2 not played
+open     T-0268: step 2 not played
+open     T-0644: step 3 not played
+open     T-2329: step 3 not played, this round never shows an older run, whose hits have no kind (T-2329-in-game.md 8, the practice file)
+open     T-2328: step 3 not played
+open     T-0543: step 4 not played
+open     T-2552: step 4 not played
+closes   T-0262 if the pictures of 5b are right
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: reports\round03-20261231-112335\sheet1.jpg
+all the rest: reports\round03-20261231-112335\log.txt
+
+$ python scripts/play-round.py 7 --alone --only 1 --main --by tester-1
+round 7, a long run: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pass     1a   e2e-r7-plain: timed bombs he owned before and after each throw (bomb 1: the key, try 1, bomb 2: the key, try 2) | want one less, twice | read [[5, 4], [5, 4]]
+pass     1b   the longest frame from the finish to 4 s after it, ms (the memory cleaned up by the script a second before it) | want under 50 | read 33
+pass     1c   the run's files right after its finish, no menu opened | want one, .run.fpk | read ['20261231_112745_186.879.run.fpk']
+pass     1d   the log's memory lines: Finish memory, the 2 s after it, Run memory of the three minutes | want 1, 1, 1 | read [1, 1, 1]
+pass     1e   the lines count KB: the run's KB/s, the finish's steps, the 2 s after | want none (the tracker is off) | read [False, False, False]
+pass     1f   the run's record: sounds, kinds | want 5 or more, 3 or more, as round 29 asks | read [4673, 85]
+pass     1g   the log's line on the sounds it watches: calls left to reflection | want it names none | read none
+
+round 7 at v0.24.538: 7 pass
+open     T-1234: step 2 not played (--alone), step 3 not played (--alone)
+open     T-1237: step 4 not played (--alone)
+open     T-1238: step 4 not played (--alone)
+open     T-1424: step 4 not played (--alone), this round never shows as many sounds and kinds as a fight recorded before it; by ear: WATCH of the long run sounds as the run did, running sounds end with it
+open     T-1230: step 2 not played (--alone), step 3b not played (--alone), this round never shows by eye on the website: the run's page shows its path and splits
+open     T-0953: step 2 not played (--alone), this round never shows a run with a cave entry and a death restart: the summary's loads and rows against the log's Load timing lines; the overlay's tick in the Perf line with and without the summary
+open     T-1231: step 2b not played (--alone), step 3 not played (--alone)
+open     T-1292: step 3 not played (--alone), step 3b not played (--alone)
+open     T-1232: step 3 not played (--alone), step 3b not played (--alone)
+open     T-1710: step 5 not played (--alone), this round never shows T-1710.md list 1 E and F (run mode with the run file alone, the 20 s after a restart); the kept log inside a problem report's zip
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: reports\round07-20261231-112536\log.txt
+still to play, no other game open: python scripts/play-round.py 7 --alone (2, 2b, 3, 3b, 4, 5)
+
+[Info   :ForestOverlay] Finish memory: heap 346.6 of 378.1 MB; end the recording 1.4 ms, header and performance 2.3 ms, save 3.5 ms, queue the upload 0.1 ms, results 3.2 ms, compare and log 0.4 ms, the rest 1.0 ms; heap 346.9 of 378.1 MB
+[Info   :ForestOverlay] Ghost's figure: set up after the finish, a part a frame: 9 frame(s), the longest 26.8 ms (clothes and blood).
+[Info   :ForestOverlay] Finish frame: 23.7 ms (frame 76624: scripts 1.1, physics 17.8, drawing 5.0, waiting 0.0; ours 18.5: update 17.1, drawing 1.4 with the finish card 0.8); before it: 284 frame(s) in 1000.9 ms, 3.5 ms each (ours 0.4), the longest 9.2 ms (frame 76388: scripts 6.7, physics 0.0, drawing 2.4, waiting 0.0; ours 5.8: update 5.5, drawing 0.3); after it: 585 frame(s), the longest 30.2 ms (frame 77075: scripts 28.2, physics 0.0, drawing 2.0, waiting 0.0; ours 27.3: update 27.1, drawing 0.3 with the finish card 0.2); the card was prepared.
+[Info   :ForestOverlay] Finish memory, the 2 s after: all frames 2004.1 ms; heap 348.0 of 378.1 MB
+[Info   :ForestOverlay] Spikes: 6 frame(s) of 10 ms or more: 24 ms (frame 76624), 30 ms (frame 77075), 12 ms (frame 77506), 11 ms (frame 77563), 11 ms (frame 77619), 33 ms (frame 77863)

@@ -69,7 +69,7 @@ def inputs(r):
     on(r, "inputs")
     r.set("inputs", "_namesCfg.Value", "false")
     r.set("inputs", "_pitchCfg.Value", h.get(r, "_pitchCfg.Value", "inputs"))   # as it is: brought back after the sizes
-    got = m.beside(r, "edithud-inputs", ["SIZE", "OPACITY", "ADD KEY"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "inputs"), what=("Edit HUD, Inputs", "open edit hud"))
+    got = m.beside(r, "edithud-inputs", ["SIZE", "OPACITY", "ADD KEY"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "inputs"), what=("Edit HUD, Inputs", "open edit hud"), fine=h.END)
     r.read("Inputs' values with a percent sign", "two", sorted(t[0].text for t in got[m.BIG][0].texts() if re.match(r"^\d+%$", t[0].text.strip())), lambda v: len(v) == 2)
     r.window(*m.BIG)
     for names in ("false", "true"):
@@ -81,19 +81,20 @@ def inputs(r):
             frame = m.take(r, tag)
             crosses, keys = len(h.spots(frame, "\u00d7")), int(h.get(r, "_keys.Count", "inputs") or 0)
             r.read("Size %d%s: an x for each of the %d keys" % (size, ", names on" if names == "true" else "", keys), str(keys), crosses, lambda v, keys=keys: v == keys > 3)
-            tiny = m.judge(r, tag, frame, "Size %d%s" % (size, ", names on" if names == "true" else ""))
+            tiny = m.judge(r, tag, frame, "Size %d%s" % (size, ", names on" if names == "true" else ""), fine=h.END)
             r.look("Size %d%s: each x clear of its label, names readable, the key row over nothing, every box edge as thick%s" % (size, ", names on" if names == "true" else "", tiny), tag)
 
 
 def timer_pages(r):
     h, m = lib(r), pages(r)
     ready(r)
+    h.without_inputs(r)
     on(r, "runtimer")
     on(r, "runresults")
-    got = m.beside(r, "edithud-timer", ["LAYOUT", "COLUMNS", "DELTA"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "timer"), what=("Edit HUD, Timer", "open edit hud"))
+    got = m.beside(r, "edithud-timer", ["LAYOUT", "COLUMNS", "DELTA"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "timer"), what=("Edit HUD, Timer", "open edit hud"), fine=h.END)
     order(r, m, got[m.BIG], "Timer", ["DELTA", "LIVE DELTA", "SPLIT TIME", "SEGMENT TIME", "HEADINGS"])
     h.close(r)
-    got = m.beside(r, "edithud-finish", ["COLUMNS", "LINES"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "finish"), what=("Edit HUD, Finish screen", "open edit hud"))
+    got = m.beside(r, "edithud-finish", ["COLUMNS", "LINES"], (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda: h.to(r, "finish"), what=("Edit HUD, Finish screen", "open edit hud"), fine=h.END)
     order(r, m, got[m.BIG], "Finish screen", ["BEST POSSIBLE TIME", "PB CHANCE", "ATTEMPTS", "TOTAL PLAYTIME", "LOAD-REMOVED TIME, EVEN WITH NO LOADS"])
     r.window(*m.BIG)
     r.option("edit.results.col1", "on")   # Delta is off in a new profile
@@ -122,11 +123,9 @@ def order(r, m, frames, page, words):
     r.read("%s: its rows from the top" % page, ", ".join(words).lower(), seen, lambda v: v == words)
 
 
-def values(r):
-    h, m = lib(r), pages(r)
-    ready(r)
-    layout = h.path(r, h.HUD + "._layout")
-    # a profile of the step's own, so that yours keeps its values
+def own_profile(r):
+    """A HUD profile of the step's own, so that yours keeps its values; gives back the name of yours."""
+    h = lib(r)
     first = h.hud(r, "_activeCfg.Value")
     if not first:
         return r.stop("the profile in use could not be read")
@@ -135,6 +134,22 @@ def values(r):
     r.g.run("call " + h.path(r, h.HUD + ".NewProfile"), "call " + h.path(r, h.HUD + ".LeaveLevel"), "wait 0.5")
     if h.hud(r, "_activeCfg.Value") == first:
         return r.stop("no profile of the step's own was made")
+    return first
+
+
+def drop_profile(r, first):
+    h = lib(r)
+    h.to(r, "list")
+    delete = "call " + h.path(r, h.HUD + ".DeleteProfile")
+    if h.hud(r, "_activeCfg.Value") != first:
+        r.g.run(delete, "wait 0.6", delete, "wait 0.5")
+
+
+def values(r):
+    h, m = lib(r), pages(r)
+    ready(r)
+    layout = h.path(r, h.HUD + "._layout")
+    first = own_profile(r)
     h.shows(r, "ShowSpeed", True)
     r.g.run('call %s.SetText ShowSpeed "Speed" "m/s"' % layout, "call " + h.path(r, h.HUD + ".Rebuild"), "wait 0.3")
     drawn = []
@@ -152,18 +167,120 @@ def values(r):
     frame = m.take(r, "item-page")
     r.read("an item's page: REMOVE, the row 'This value', the foot", "REMOVE, none, BACK", [len(h.spots(frame, "REMOVE")), len(h.spots(frame, "This value")), len(h.spots(frame, "BACK"))], lambda v: v == [1, 0, 1])
     m.with_mock(r, "edithud-item", "item-page", frame, "an item's page")
-    # the placed values
+    on_their_own(r)
+    m.with_mock(r, "hud-placed", "placed", m.take(r, "placed"), "values placed on their own (small capitals over a large number; the numbers are step 3r's)")
+    h.close(r)
+    drop_profile(r, first)
+    return None
+
+
+# --- the placed values in a run ----------------------------------------------------------------------------
+
+
+def on_their_own(r):
+    """Live delta, Next split and Last time ticked on and placed on their own."""
+    h = lib(r)
     for key in ("ShowRunDelta", "ShowNextSplit", "ShowLastTime"):
         h.shows(r, key, True)
         h.to(r, key)
         r.g.run("call %s 1" % h.path(r, h.HUD + ".SetPlaceTo"), "wait 0.3")
-    m.with_mock(r, "hud-placed", "placed", m.take(r, "placed"), "values placed on their own (small capitals over a large number; the numbers wait for a run)")
+
+
+def placed(r, name):
+    """{heading: (the number under it, its colour, its size against the heading's)} of the values at the bottom centre; a
+    value that is not drawn is not in it. The picture `name` is taken too."""
+    m = pages(r)
+    low = [t[0] for t in m.take(r, name, 3).texts() if t[0].ink[1] > 0.6 * m.BIG[1]]
+    across, out = lambda t: t.ink[0] + t.ink[2] / 2, {}
+    for word in ("DELTA", "NEXT SPLIT", "LAST"):
+        heads = [t for t in low if t.text.strip() == word]
+        if len(heads) > 1:
+            r.stop("%s stands %d times in %s" % (word, len(heads), name))
+        for head in heads:
+            under = [t for t in low if t is not head and abs(across(t) - across(head)) < 12 and 0 < t.ink[1] - head.ink[1] < 60]
+            if len(under) != 1:
+                r.stop("%d texts, not one, under %s in %s" % (len(under), word, name))
+            out[word] = under[0].text.strip(), tuple(int(c) for c in under[0].color), round(under[0].size / head.size, 1)
+    return out
+
+
+def seconds(text):
+    """A shown time or delta in seconds."""
+    sign = -1 if text[:1] in "-\u2212" else 1
+    total = 0.0
+    for part in text.lstrip("+-\u2212").split(":"):
+        total = total * 60 + float(part)
+    return sign * total
+
+
+def in_a_run(r):
+    """T-0757: the three values placed on their own through a first, a faster and a slower run of round 6's spot with one split."""
+    h, six = lib(r), r.shared("06_timer")
+    ready(r)
+    on(r, "runtimer")
+    six.make(r)
+    r.cheats(GodMode=True, NoEnemies=True)
+    six.compare_to_best(r)
+    r.undo("call %s %s.AbortRun" % (e2e.PLUGIN, r.g.mod("practicerun")))
+    first = own_profile(r)
+    on_their_own(r)
     h.close(r)
-    # the step's own profile goes
-    h.to(r, "list")
-    delete = "call " + h.path(r, h.HUD + ".DeleteProfile")
-    if h.hud(r, "_activeCfg.Value") != first:
-        r.g.run(delete, "wait 0.6", delete, "wait 0.5")
+    r.g.run("tab close", "wait 0.3")
+    timer = lambda field: h.get(r, field, "runtimer")
+    colour = {way: tuple(int(timer("_%sCfg.Value" % way).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) for way in ("ahead", "behind")}
+    near = lambda a, b: all(abs(x - y) <= 3 for x, y in zip(a, b))
+
+    def split(stall):
+        """A run past its split, stood still before it."""
+        six.place(r, six.LIVE)
+        if stall:
+            r.g.run("axis Vertical 1 0.65", "wait 0.7", "wait %.1f" % stall)
+        six.west(r, 639.5)
+        r.g.run("wait 0.5")
+        if timer("Run.Splits.Count") != "1":
+            r.stop("%s splits done, not one" % timer("Run.Splits.Count"))
+
+    split(six.STALL)
+    if timer("Attempts.Count") != "0":
+        return r.stop("the spot has a run already: this one is not its first")
+    r.read("the first run, past its split, nothing to compare with: which of Live delta, Next split, Last time are drawn", "none", sorted(placed(r, "own-first")), lambda v: v == [])
+    six.finish(r, six.LIVE)
+    slow = float(timer("Attempts[0].Duration"))
+
+    split(0)
+    got = placed(r, "own-ahead")
+    r.read("a faster run, past its split: the values drawn", "DELTA, LAST, NEXT SPLIT", sorted(got), lambda v: v == ["DELTA", "LAST", "NEXT SPLIT"])
+    if len(got) == 3:
+        r.read("how much larger each number is than its heading", "2 to 3 times", [v[2] for v in got.values()], lambda v: all(2 <= x <= 3 for x in v))
+        r.read("Live delta: the number, its colour, the timer's for ahead", "a minus, that colour", [got["DELTA"][0], got["DELTA"][1], colour["ahead"]], lambda v: seconds(v[0]) < 0 and near(v[1], v[2]))
+        r.read("Next split (the end), Last time: against the run before it, %.2f s" % slow, "both that, 0.1 s more or less", [got["NEXT SPLIT"][0], got["LAST"][0]],
+               lambda v: all(abs(seconds(x) - slow) <= 0.1 for x in v))
+    six.finish(r, six.LIVE)
+    fast = min(float(timer("Attempts[%d].Duration" % i)) for i in (0, 1))
+    if fast > slow - 1:   # each picture costs the run it is taken in more than a second
+        return r.stop("the second run was not a second faster than the first (%.2f, %.2f s), so a third is not behind it" % (fast, slow))
+
+    split(six.STALL + 2)   # longer than the picture held the second run up at the same place
+    got = placed(r, "own-behind")
+    r.read("a slower run: Live delta, its colour, the timer's for behind", "a plus, that colour", [got["DELTA"][0], got["DELTA"][1], colour["behind"]] if "DELTA" in got else None,
+           lambda v: seconds(v[0]) > 0 and near(v[1], v[2]))
+    # a comparison with no time at the next split: taken away for a moment, then the same run's again (it is the last one too)
+    stats = h.path(r, "Stats.", "runtimer")
+    back = 'set %sPbSplits "@%sLastSplits"' % (stats, stats.replace(" ", "::", 1))
+    r.undo(back)
+    r.g.run("set %sPbSplits null" % stats, "wait 0.5")
+    r.read("no time in the comparison there: the values drawn", "DELTA, LAST", sorted(placed(r, "own-no-next")), lambda v: v == ["DELTA", "LAST"])
+    r.g.run(back, "wait 0.5")
+    r.read("the time there again: is Next split drawn", "yes, by itself", "yes" if "NEXT SPLIT" in placed(r, "own-next") else "no", lambda v: v == "yes")
+    layout = h.path(r, h.HUD + "._layout")
+    r.g.run('call %s.SetText ShowRunDelta "" ""' % layout, "call " + h.path(r, h.HUD + ".Rebuild"), "wait 0.5")
+    left = sorted(placed(r, "own-bare"))
+    r.read("Live delta's text taken away: the headings left", "LAST, NEXT SPLIT", left, lambda v: v == ["LAST", "NEXT SPLIT"])
+    low = (0.25, 0.7, 0.75, 0.95)
+    r.look("Live delta, Next split and Last time at the bottom centre in a run: ahead (green), behind (red), Next split gone; a small lighter heading over a large number, in one centred row", "own-ahead", "own-behind", "own-no-next", crop=low)
+    r.look("Live delta with no text before it: the number alone", "own-bare", crop=low)
+    r.g.run("call %s %s.AbortRun" % (e2e.PLUGIN, r.g.mod("practicerun")), "wait 0.4")
+    drop_profile(r, first)
     return None
 
 
@@ -230,7 +347,7 @@ def add_item(r):
     r.g.run("call " + h.path(r, h.HUD + ".CloseAdd"))
 
 
-LEFT = {"T-0757": "the live delta's colour, the numbers in a run (round 6)", "T-0993": "every key cap's edge at 1440p", "T-0847": "the block's frame resized beside an x",
+LEFT = {"T-0993": "every key cap's edge at 1440p", "T-0847": "the block's frame resized beside an x",
         "T-0863": "Settings > Game > Item caps > + Item (round 45)", "T-0912": "Enter adds the item"}
 
 STEPS = [
@@ -238,6 +355,7 @@ STEPS = [
     ("1", "INPUTS at three sizes", ["T-0835", "T-0841", "T-0847", "T-0862", "T-0993"], inputs, False),
     ("2", "Timer and Finish screen beside their mocks", ["T-0849", "T-0845", "T-0836"], timer_pages, False),
     ("3", "VALUES", ["T-0846", "T-0912", "T-0918", "T-0806", "T-0757"], values, False),
+    ("3r", "the placed values in a run", ["T-0757"], in_a_run, False),
     ("1k", "keys removed, reset and refused by the mouse", ["T-0841", "T-0847", "T-1401", "T-2203"], key_clicks, True),
     ("3k", "+ Item, 'mod' typed", ["T-0863", "T-0912"], add_item, True),
 ]

@@ -7,6 +7,7 @@ import e2e
 
 NAME = "Views"
 FILES = "both"
+SITE = {}     # a config and folder of the round's own, also in the main install
 SPOT = "e2e-r18-run"
 WORLD, LINES, REPLAY = 0, 1, 2
 VIEWS = "debugview"

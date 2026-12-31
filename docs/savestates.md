@@ -487,8 +487,9 @@ false). A Quick load removes the dropped `*_Dynamic` copy made after the
 capture (T-0411): the file's `spawned` line holds the instance id at the
 capture, and scene-root items with a lower id are destroyed (game-notes
 *Dropped copies and instance ids*). A file without the line, or an
-unreadable one, removes nothing; a file of another world removes every
-runtime-made root item. A pickup that has the
+unreadable one, removes nothing; a file of another world (a Full
+load since, or the game started again) removes every runtime-made root item but the copies a load
+of it made again, and makes the captured ones that are missing again (T-0450, seen in game 2026-12-31). A pickup that has the
 flag on already is kept as well, and one taken since the capture is found a step
 (0.1 m) beside its listed place too, in the same world only (T-2634, not yet
 seen in game). A pool's one that was hidden stays so where the game has put up its

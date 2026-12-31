@@ -103,6 +103,17 @@ namespace ForestOverlay.Data
             return ids;
         }
 
+        /// The captured id a copy (instance id `id`) stands for, 0 for none: its own, in the world the state was
+        /// made in; else the one a restore of a state made in the same world made it again for (`madeIn`, null
+        /// for a copy nobody made again; `madeFor`). A Full load gives a new world: there no id is the capture's
+        /// own, but the copies the load made again still are its copies (T-0450).
+        public static int StandsFor(Dictionary<int, Pose> poses, bool ownWorld, string world, int id, string madeIn, int madeFor)
+        {
+            if (poses == null) return 0;
+            if (ownWorld && poses.ContainsKey(id)) return id;
+            return madeIn != null && madeIn == world && poses.ContainsKey(madeFor) ? madeFor : 0;
+        }
+
         /// Instance id -> pose. A part that does not parse is skipped; never null.
         public static Dictionary<int, Pose> Parse(string line)
         {
