@@ -39,7 +39,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Performance and loads | B | B | B | A | B | T-0534 | 2026-12-20 |
 | TAS and trajectory | B | B | B | A | B | T-0088 | 2026-12-20 |
 | Dev tools | B | B | B | B | B | | 2026-12-20 |
-| Bridge, e2e and QA | B | A | B | B | B | T-0394, T-0555 | 2026-12-20 |
+| Bridge, e2e and QA | B | A | B | B | B | T-0394 | 2026-12-31 |
 | Release and updater | A | A | A | A | A | | 2026-12-20 |
 | Site app | B | A | B | A | B | T-0285, T-0304, T-0456, T-0488, T-0639 | 2026-12-20 |
 | Site maps and 3D world | C | C | B | C | B | T-0061, T-0062, T-0191 | 2026-12-20 |
@@ -312,6 +312,8 @@ Paths: `tests/rounds/` `scripts/{all-blueprints,replay-showcase,fake-src}.py` `s
 - 2026-12-04 (T-0472, built): the bridge, live session, probes, dumpers, profilers, census, QA module and the Developer tab (with TAS and the trajectory preview; author, 2026-12-04) are built in the `Dev` configuration only, while the Perf / System / Frame lines and the Stall dumps ship (csproj `DevSources`, a `lint.py` check that every entry exists, CI builds both); e2e and the MCP server need a Dev build, and `status` names a build with no bridge. Grades unchanged until it is released and the smoke runs on a Dev build.
 - Re-graded 2026-12-08: BridgeMcp remote mode (T-0491) and the `log` tool's line cap (T-0538) confirmed. Gaps **B** (was A, against the table: an open P4 bug): the e2e restore journey fails before any restore - no cuttable bush at its Slot 1 spot (T-0555, held until after the refactor). `Tools.cs` 1,277, `ObjectProbe.cs` 1,185 lines. Grade unchanged (B).
 - Re-graded 2026-12-20 (weekly cleanup): T-0958 added the bridge `setting` command (read / set any declared setting); T-0910 / T-0921 drawing reads. Grades unchanged.
+- 2026-12-31, for T-0555 only: the restores journey finds its bush again and passes on a Dev build of
+  d8226e1c0 (test copy 2, slot 5). The grades are left as they are; the rest of the row was not looked at.
 
 ### Release and updater
 
