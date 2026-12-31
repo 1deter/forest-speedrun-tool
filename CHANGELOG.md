@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.542 - 2026-12-31
+
+- Fixed: Replays: waterfalls and their rocks stand where the run was, also when you are far away from it.
+- Fixed: Replays: a replay paused inside a cave gets as dark as the run was there.
+- Changed: Runs: when the website doesn't have a category's run spot, RUN NOT STARTED says to tell the moderators.
+
 ## v0.24.541 - 2026-12-31
 
 - New: Options > CONTROLS: SENSITIVITY UNIT shows the mouse sensitivity as CM or IN, the distance your mouse travels for a full turn. Type your mouse's DPI in the MOUSE DPI row under it. GAME is the game's own number, as before.
