@@ -3884,7 +3884,7 @@ Written by TreeViews.cs; info / warning.
 
 ## `TwinPickups`
 
-Meaning: A pickup a load had put back is hidden again, as a second one of the game's own stood at the same place (T-2263).
+Meaning: Of two pickups at one place after a load one is hidden: the one we put back, as the game put up its own (T-2263), or the game's own where the capture had none (T-2266).
 Written by TwinPickups.cs; info / warning.
 
 - info `TwinPickups: <b.Target.name> put back by a restore is hidden, the game put up its own (<c.name>) at the same place.`

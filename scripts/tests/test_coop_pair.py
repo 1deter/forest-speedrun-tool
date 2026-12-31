@@ -50,7 +50,7 @@ class Fake:
                 "Instance.Info.LobbyId": LOBBY if lobby else None,
                 "isClient": str(bool(client)), "isServer": str(not self.joiner and w["started"]),
                 "isRunning": str(bool(connected or (not self.joiner and w["started"]))), "timeScale": "1",
-                "SceneTracker.allPlayerEntities.Count": "1" if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}.get(path)
+                "SceneTracker.allPlayerEntities.Count": str(w["others"]) if w["started"] and w["connects"] and w["lets_in"] and w["both"]() else "0"}.get(path)
 
     def world_in(self, up):
         """The world is there a few looks after the scene."""
@@ -107,9 +107,10 @@ class Pair(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp(prefix="coop-")
         self.addCleanup(shutil.rmtree, self.tmp, True)
-        self.world = {"lets_in": True, "invites": True, "connects": True, "starts_client": True, "old_player": False, "started": False, "both": lambda: all(g.on for g in self.games)}
+        self.world = {"lets_in": True, "invites": True, "connects": True, "starts_client": True, "old_player": False, "started": False, "both": lambda: all(g.on for g in self.games), "others": 1}
         self.games = [Fake(self.copy(n), self.world) for n in (2, 3)]
         self.said, self.now = [], 0.0
+        self.free, self.disk = 40 * C.GB, 100 * C.GB
         self.rules = ["v2.30|Action=Allow|Active=TRUE|Dir=In|App=%s\\TheForest.exe|Name=x|" % g.root for g in self.games]
         self.windows = [("TheForest", "TheForest.exe", True), ("Notes", "notepad.exe", False)]
         side = C.Side
@@ -154,7 +155,8 @@ class Pair(unittest.TestCase):
 
     def go(self, *argv):
         self.said = []
-        code = C.main(list(argv) + ["--host", self.games[0].root, "--join", self.games[1].root],
+        joins = [a for g in self.games[1:] for a in ("--join", g.root)]
+        code = C.main(list(argv) + ["--host", self.games[0].root] + joins, memory=lambda: self.free, disk=lambda root: self.disk,
                       launch=self.launch, pids=self.pids, say=self.said.append,
                       rules=lambda: self.rules, look=lambda: self.windows)
         return code, "\n".join(self.said)
@@ -166,6 +168,70 @@ class Pair(unittest.TestCase):
         self.assertEqual(self.games[1].args, ["+connect_lobby", LOBBY])
         self.assertRegex(said, r"other players +1 +1")
         self.assertRegex(said, r"client +False +True")
+
+    def more(self, players):
+        for n in range(len(self.games) + 2, players + 2):
+            self.games.append(Fake(self.copy(n), self.world))
+            self.rules.append("v2.30|Action=Allow|Active=TRUE|Dir=In|App=%s\\TheForest.exe|" % self.games[-1].root)
+        self.world["others"] = players - 1
+
+    def test_three_and_four_in_one_world(self):
+        for players in (3, 4):
+            self.more(players)
+            self.world["started"] = False
+            for g in self.games:
+                g.on, g.new, g.said = False, False, []
+            code, said = self.go("try", "--players", str(players))
+            self.assertEqual(code, 0, said)
+            self.assertIn("ALL %d PLAYERS ARE IN ONE WORLD" % players, said)
+            self.assertRegex(said, "other players" + " +%d" % (players - 1) * players)
+            self.assertTrue(any("_playerCountInput.value %d" % players in l for l in self.games[0].said))
+            for g in self.games:
+                self.assertGreater(sum("SetResolution 1280 720 false" in l for l in g.said), 1, "at the start and in the world")
+            for g in self.games[1:]:
+                self.assertEqual((g.args, g.new), (["+connect_lobby", LOBBY], True))
+            self.assertLess(said.index("join: in the lobby"), said.index("join2: starting"), "one after another")
+        self.assertIn("isClient = True", self.go("run", "join3", "get static:BoltNetwork isClient")[1])
+        code, said = self.go("close")
+        self.assertEqual((code, [g.on for g in self.games]), (0, [False] * 4), said)
+
+    def test_two_players_get_no_small_window(self):
+        self.free = 0
+        self.assertEqual(self.go("try")[0], 0, "and no memory is asked for")
+        self.assertFalse([l for g in self.games for l in g.said if "SetResolution" in l or "targetFrameRate" in l])
+
+    def test_too_little_for_three(self):
+        self.more(3)
+        for self.free, self.disk, why in ((12 * C.GB, 99 * C.GB, "3 games need 13 GB of free memory"), (None, 99 * C.GB, "was not read"), (40 * C.GB, C.GB, "the disk of")):
+            code, said = self.go("try")
+            self.assertEqual((code, [g.on for g in self.games]), (2, [False] * 3))
+            self.assertIn(why, said)
+
+    def test_a_third_that_is_not_let_in(self):
+        self.more(3)
+        self.world["others"] = 1
+        code, said = self.go("try")
+        self.assertEqual(code, 1)
+        self.assertRegex(said, r"(?s)STOPPED at: each sees the 2 other players.*one Steam account")
+        self.assertEqual(self.go("check")[0], 2)
+        self.assertIn("the 2 teammates are not in the host's world", "\n".join(self.said))
+
+    def test_players_and_copies_must_fit(self):
+        self.assertEqual(self.go("try", "--players", "3")[0], 2)
+        self.assertEqual([g.on for g in self.games], [False] * 2)
+        self.more(3)
+        self.games[2] = self.games[1]
+        self.assertEqual(self.go("try")[0], 2, "one folder twice")
+        seen = []
+        C.main(["close", "--players", "4"], pids=lambda root: seen.append(root) or [], say=self.said.append)
+        self.assertEqual(seen, [], "no copies here, none looked for")
+
+    def test_close_names_a_copy_it_was_not_told_of(self):
+        self.go("try")
+        real, C.JOINS = C.JOINS, (self.games[1].root, self.copy(9))
+        self.addCleanup(setattr, C, "JOINS", real)
+        pids, self.pids = self.pids, lambda root: [1] if root == C.JOINS[1] else pids(root)
+        self.assertIn("a game still runs from %s" % C.JOINS[1], self.go("close")[1])
 
     def test_the_lobby_is_friends_only_for_two(self):
         self.go("try")

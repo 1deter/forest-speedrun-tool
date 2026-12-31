@@ -9,6 +9,8 @@
     python scripts/coop-pair.py alone                  # host only and start: co-op with one player
 
     --host C:\\ForestCopies\\2 --join C:\\ForestCopies\\3     the two copies (scripts/game-copy.py make)
+    --players 3 (or 4)                                      so many games: the teammates are then --join, C:\\ForestCopies\\4
+                                                            and \\5 (or name each: --join A --join B); give it to every command
     --difficulty Normal                                     Peaceful, Normal or Creative (the buttons proved so far)
 
 The route is the game's own (docs/co-op-replays.md *Can two games on this PC join each other?*): the host opens a
@@ -21,7 +23,11 @@ the app's private registry copy, finds no Steam there and has no co-op (2026-12-
 
 Never the main install, and never a game that runs already: both must be test copies, closed, with the Dev build.
 Take both locks first (game-2, game-3) and `alone` if a timed check could run beside it.
-Exit code: 0 done (`try`: both players are in one world; `check`: all passed), 1 a step did not come or a game gave no answer, 2 not started.
+With three or four, `try` first looks whether the PC has the memory and disk for them, and each game gets a small window and
+30 frames a second. Not seen to work: Steam and the game's network tell players apart by the Steam account, and here every
+teammate has the same one, so try three before a fourth copy is made (tasks/notes/T-2817.md).
+
+Exit code: 0 done (`try`: all players are in one world; `check`: all passed), 1 a step did not come or a game gave no answer, 2 not started.
 """
 import argparse
 import contextlib
@@ -54,7 +60,18 @@ READS = (("scene", None, None), PLAYER,
 LOG_WORDS = re.compile(r"steam|lobby|coop|bolt|p2p|udpkit|connect|kick|refus|denied", re.I)
 
 
+JOINS = tuple("C:\\ForestCopies\\%d" % n for n in (3, 4, 5))
 FIREWALL = r"SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\FirewallRules"
+
+
+# Three or four games at once. Measured 2026-12-22 (T-0641): 2 GB of memory a game, two uncapped ones fill the graphics card.
+MOST = 4
+GB = 1024 ** 3
+MEMORY_A_GAME, MEMORY_LEFT, DISK_LEFT = 3 * GB, 4 * GB, 2 * GB
+SMALL = ("set static:UnityEngine.QualitySettings vSyncCount 0", "set static:UnityEngine.Application targetFrameRate 30",
+         "call static:UnityEngine.Screen SetResolution 1280 720 false")
+ONE_ACCOUNT = ("the teammates here all have the one Steam account, and the game's network knows a player by it: a later teammate that "
+               "is refused, or that throws an earlier one out, most likely shows that limit and no fault of the tool")
 
 
 class Stopped(Exception):
@@ -310,14 +327,21 @@ def start(side, args, launch, say, ready):
         until("%s started" % side.name, 120, lambda: ready(side), side.sleep, side.clock)
 
 
-def host(side, difficulty, launch, say, screen):
+def small(side):
+    """A small window at 30 frames a second. The game's own options can set them again as a scene loads, so also in the world."""
+    side.do(*SMALL)
+
+
+def host(side, difficulty, launch, say, screen, players=2):
     """The host's lobby, every step proved live 2026-12-13 (docs/game-notes.md *The host's lobby screen*)."""
     start(side, [], launch, say, at_title)
+    if players > 2:
+        small(side)
     side.do("call %s TitleScreen.OnCoOp" % TITLE, "wait 1", "call %s TitleScreen.OnMpHost" % TITLE, "wait 1",
             "call %s TitleScreen.%s" % (TITLE, DIFFICULTIES[difficulty]))
     until("the HOST GAME screen", 60, lambda: side.get(SCREEN, "CoopSteamNGUI._currentScreen") == "LobbySetup", side.sleep, side.clock)
     lobby = "CoopSteamNGUI._lobbySetupScreen."
-    side.do("set %s %s_playerCountInput.value 2" % (SCREEN, lobby), "set %s %s_privateOnlyToggle.value true" % (SCREEN, lobby),
+    side.do("set %s %s_playerCountInput.value %d" % (SCREEN, lobby, players), "set %s %s_privateOnlyToggle.value true" % (SCREEN, lobby),
             "call %s CoopSteamNGUI.OnHostLobbySetup" % SCREEN)
     until("the host's lobby", 60, lambda: side.get("static:CoopLobby", "IsInLobby") == "True", side.sleep, side.clock)
     number = until("the host lobby's number", 20, lambda: lobby_number(side), side.sleep, side.clock)
@@ -335,23 +359,46 @@ def begin(side, say):
     say("host: the game starts")
 
 
-def pair(h, j, difficulty, launch, say, screen):
-    number = host(h, difficulty, launch, say, screen)
+def join_lobby(j, number, launch, say, who="the second game"):
     start(j, ["+connect_lobby", number], launch, say, answers)   # it may leave the title by itself
     # Its log's line, not only the title: NEW before the invitation is there would have nothing to join
-    until("the second game shows the invitation", 120, lambda: INVITED in j.log_since(0), j.sleep, j.clock)
+    until("%s shows the invitation" % who, 120, lambda: INVITED in j.log_since(0), j.sleep, j.clock)
     j.do("wait 1", "call %s AutoJoinAfterMPInvite.OnClientNewGame" % TITLE)
-    say("join: invited, NEW pressed")
-    until("the second game enters the lobby (Steam refuses it: see its picture)", 120,
+    say("%s: invited, NEW pressed" % j.name)
+    until("%s enters the lobby (Steam refuses it: see its picture)" % who, 120,
           lambda: j.get("static:CoopLobby", "IsInLobby") == "True", j.sleep, j.clock)
-    say("join: in the lobby")
+    say("%s: in the lobby" % j.name)
+
+
+def join_world(j, say, who="the second game"):
+    # isClient may be true before the host has let it in (not known), so it is a step of its own and no proof
+    until("%s starts its side of the network" % who, 120, lambda: j.get("static:BoltNetwork", "isClient") == "True", j.sleep, j.clock)
+    say("%s: its side of the network is on (whether the host let it in shows in the next step)" % j.name)
+    until("%s is let in and its world loads" % who, 180, lambda: world(j), j.sleep, j.clock)
+
+
+def pair(h, j, difficulty, launch, say, screen):
+    group(h, [j], difficulty, launch, say, screen)
+
+
+def group(h, joins, difficulty, launch, say, screen):
+    """The host and one to three teammates into one world, each brought to the lobby before the next one starts."""
+    sides, names = [h] + joins, ("the second game", "the third game", "the fourth game")
+    number = host(h, difficulty, launch, say, screen, players=len(sides))
+    for j, who in zip(joins, names):
+        join_lobby(j, number, launch, say, who)
+        if len(joins) > 1:
+            small(j)
     begin(h, say)
     until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
-    # isClient may be true before the host has let it in (not known), so it is a step of its own and no proof
-    until("the second game starts its side of the network", 120, lambda: j.get("static:BoltNetwork", "isClient") == "True", j.sleep, j.clock)
-    say("join: its side of the network is on (whether the host let it in shows in the next step)")
-    until("the second game is let in and its world loads", 180, lambda: world(j), j.sleep, j.clock)
-    until("each sees the other player", 60, lambda: all(s.read()["other players"] == "1" for s in (h, j)), h.sleep, h.clock)
+    for j, who in zip(joins, names):
+        join_world(j, say, who)
+    if len(joins) > 1:
+        for s in sides:
+            small(s)
+    others = str(len(joins))
+    until("each sees the other player" if len(joins) == 1 else "each sees the %s other players" % others, 60,
+          lambda: all(s.read()["other players"] == others for s in sides), h.sleep, h.clock)
 
 
 def table(sides, say):
@@ -384,7 +431,7 @@ def what_is_known(sides, say):
 
 def refusal(roots, pids=G.game_pids):
     """Why these folders are not started, or None."""
-    if len(roots) == 2 and G.same_folder(*roots):
+    if any(G.same_folder(a, b) for i, a in enumerate(roots) for b in roots[i + 1:]):
         return "--host and --join are one folder: a copy each"
     for root in roots:
         if G.copy_number(root) is None:
@@ -394,6 +441,41 @@ def refusal(roots, pids=G.game_pids):
             return why
         if pids(root):
             return "a game already runs from %s: close it first" % root
+    return None
+
+
+def free_memory():
+    """Bytes of memory free for new programs, by Windows; None when it cannot be read."""
+    import ctypes
+
+    class Status(ctypes.Structure):
+        _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+            (n, ctypes.c_ulonglong) for n in ("all", "free", "all_paged", "free_paged", "all_virtual", "free_virtual", "extended")]
+    status = Status(length=ctypes.sizeof(Status))
+    try:
+        if not ctypes.WinDLL("kernel32").GlobalMemoryStatusEx(ctypes.byref(status)):
+            return None
+    except (AttributeError, OSError):   # no Windows here
+        return None
+    return min(status.free, status.free_paged)
+
+
+def free_disk(root):
+    return shutil.disk_usage(root).free
+
+
+def too_little(roots, memory, disk):
+    """Why this PC cannot carry so many games now, or None. An amount that was not read refuses too."""
+    need, have = len(roots) * MEMORY_A_GAME + MEMORY_LEFT, memory()
+    if have is None:
+        return "the free memory was not read, and %d games need %d GB" % (len(roots), need // GB)
+    if have < need:
+        return "%d games need %d GB of free memory (%d each, %d for the rest), %.1f GB are free: close something, or play fewer" % (
+            len(roots), need // GB, MEMORY_A_GAME // GB, MEMORY_LEFT // GB, have / GB)
+    for root in roots:
+        left = disk(root)
+        if left < DISK_LEFT:
+            return "the disk of %s has %.1f GB free, the games need %d for their logs and saves" % (root, left / GB, DISK_LEFT // GB)
     return None
 
 
@@ -488,24 +570,31 @@ def launch_outside(args, root):
     return 1
 
 
-def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rules, look=windows):
+def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rules, look=windows,
+         memory=free_memory, disk=free_disk):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("cmd", choices=("try", "alone", "check", "read", "run", "close"))
-    ap.add_argument("rest", nargs="*", help="run: host or join, then the bridge commands; check: names (none: all that fit)")
+    ap.add_argument("rest", nargs="*", help="run: host or join (join2, join3), then the bridge commands; check: names (none: all that fit)")
     ap.add_argument("--host", default=r"C:\ForestCopies\2")
-    ap.add_argument("--join", default=r"C:\ForestCopies\3")
+    ap.add_argument("--join", action="append", help=r"a teammate's copy, once for each (C:\ForestCopies\3, then \4 and \5)")
+    ap.add_argument("--players", type=int, choices=range(2, MOST + 1), help="how many games (2, or one more than the --join named)")
     ap.add_argument("--may-ask", action="store_true", help="try, alone: start a copy no active incoming firewall rule names, though Windows may then ask denis")
     ap.add_argument("--alone", action="store_true", help="check: the host alone is meant (else a missing second player refuses)")
     ap.add_argument("--difficulty", default="Normal", choices=sorted(DIFFICULTIES))
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):   # a window's title can hold what a Windows code page cannot
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    h, j = Side("host", a.host), Side("join", a.join)
-    sides = [h] if a.cmd == "alone" else [h, j]
+    joins = list(a.join or JOINS[:(a.players or 2) - 1])
+    if len(joins) + 1 != (a.players or len(joins) + 1) or len(joins) + 1 > MOST:
+        say("coop-pair: --players counts the host and each --join named (%d here), %d at most" % (len(joins) + 1, MOST))
+        return 2
+    h = Side("host", a.host)
+    mates = [Side("join" if i == 0 else "join%d" % (i + 1), root) for i, root in enumerate(joins)]
+    sides = [h] if a.cmd == "alone" else [h] + mates
     screen = lambda: name_what_is_in_the_way(look, say)
     try:
         if a.cmd in ("try", "alone"):
-            why = refusal([s.root for s in sides], pids)
+            why = refusal([s.root for s in sides], pids) or (too_little([s.root for s in sides], memory, disk) if len(sides) > 2 else None)
             if why:
                 say("coop-pair: not started: " + why)
                 return 2
@@ -518,49 +607,56 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
                     "takes the keys from every game until denis answers it. Ask denis first; --may-ask starts all the same" % " and ".join(new))
                 return 2
             if a.cmd == "try":
-                pair(h, j, a.difficulty, launch or launch_outside, say, screen)
+                group(h, mates, a.difficulty, launch or launch_outside, say, screen)
             else:
                 host(h, a.difficulty, launch or launch_outside, say, screen)
                 begin(h, say)
                 until("the host's world", 180, lambda: world(h), h.sleep, h.clock)
             table(sides, say)
             screen()
-            say("BOTH PLAYERS ARE IN ONE WORLD" if a.cmd == "try" else "CO-OP WITH ONE PLAYER IS ON")
+            say("CO-OP WITH ONE PLAYER IS ON" if a.cmd == "alone" else "BOTH PLAYERS ARE IN ONE WORLD" if len(sides) == 2 else "ALL %d PLAYERS ARE IN ONE WORLD" % len(sides))
         elif a.cmd == "check":
             here = [s if answers(s) else None for s in sides]
             if here[0] is None or not world(h):
                 say("coop-pair: no host in a world; `try` or `alone` first")
                 return 2
-            second = None if a.alone else here[1]
-            if not a.alone and (second is None or h.read()["other players"] != "1"):
-                say("coop-pair: the second player is not in the host's world; nothing was checked (`check --alone` for the host alone)")
+            others = here[1:]
+            if not a.alone and (None in others or h.read()["other players"] != str(len(mates))):
+                say("coop-pair: %s not in the host's world; nothing was checked (`check --alone` for the host alone)"
+                    % ("the second player is" if len(mates) == 1 else "the %d teammates are" % len(mates)))
                 return 2
-            good = coop_checks.play(a.rest, h, second, say, stopped=(Stopped,))
+            good = coop_checks.play(a.rest, h, None if a.alone else others[0] if len(others) == 1 else others, say, stopped=(Stopped,))
             screen()
             return 0 if good else 1
         elif a.cmd == "read":
             return 0 if table(sides, say) else 1
         elif a.cmd == "run":
-            if len(a.rest) < 2 or a.rest[0] not in ("host", "join"):
-                say('coop-pair: run host|join "<command>" ...')
+            if len(a.rest) < 2 or a.rest[0] not in [s.name for s in sides]:
+                say('coop-pair: run %s "<command>" ...' % "|".join(s.name for s in sides))
                 return 2
             bad = False
-            for command, (lines, error) in zip(a.rest[1:], (h if a.rest[0] == "host" else j).run(*a.rest[1:], timeout=300)):
+            for command, (lines, error) in zip(a.rest[1:], next(s for s in sides if s.name == a.rest[0]).run(*a.rest[1:], timeout=300)):
                 say("\n".join(["> " + command] + lines + (["error: " + error] if error else [])))
                 bad = bad or bool(error)
             return 1 if bad else 0
         else:
-            return close(sides, pids, say)
+            code = close(sides, pids, say)
+            for root in JOINS:
+                if not any(G.same_folder(root, s.root) for s in sides) and pids(root):
+                    say("a game still runs from %s: if it is this session's, `close` again with the --players of its start" % root)
+            return code
     except Stopped as e:
         say("STOPPED at: %s" % e)
         screen()
+        if len(sides) > 2:
+            say(ONE_ACCOUNT)
         what_is_known(sides, say)
         return 1
     return 0
 
 
 def close(sides, pids, say):
-    """The second game first, so that the host sees it leave. Asks the game to quit; never another game's process."""
+    """The teammates first, so that the host sees them leave. Asks the game to quit; never another game's process."""
     left = False
     for s in reversed(sides):
         if G.copy_number(s.root) is None:

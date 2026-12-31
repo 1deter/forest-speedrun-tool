@@ -371,7 +371,7 @@ worktree sees the same one) and hold `{holder, since, pid}`:
 - `game` - `e2e.py [--by NAME] [--wait S]` takes it for its run (with its
   pid) and frees it after; a lock its `--by` already holds is used, not
   freed. forest-tester and skill `bridge-test` take it by hand.
-- `game-2`, `game-3` - the same for a test copy of the game (docs/bridge.md
+- `game-2` to `game-5` - the same for a test copy of the game (docs/bridge.md
   *Two games at once*). `lock take game` and `e2e.py` take the one of the
   game their checkout drives.
 - `alone` - a check that measures time: no other game may run. `lock take
