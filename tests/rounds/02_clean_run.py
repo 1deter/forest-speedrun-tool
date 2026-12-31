@@ -23,6 +23,7 @@ ME = "static:TheForest.Utils.LocalPlayer"
 HAND = ME + " Inventory.RightHand._itemId"
 AXE, ROCK = 80, 53
 CRAFTED_AXE, BOMB = (57, 53, 54), (31, 91, 37, 41, 280)   # a stick, a rock, a rope; what a timed bomb takes
+MADE = {CRAFTED_AXE: 87, BOMB: 29}
 LISTED = (88, 63)                                         # the modern axe and the pedometer, both on the 100% list
 F7 = "41"
 TOP_LEFT, CODE, BOTTOM_LEFT, MENU_END = (0, 0, 0.4, 0.3), (0.35, 0, 0.65, 0.2), (0, 0.6, 0.4, 1), (0.5, 0.75, 1, 1)
@@ -96,13 +97,44 @@ def turned(a, b):
     return max(abs((x - y + 180) % 360 - 180) for x, y in zip(a, b))
 
 
-def craft(r, items):
+def told(b):
+    """The number a call answered with, or None."""
+    m = re.search(r"(-?\d+)\s*$", "\n".join(b.lines))
+    return int(m.group(1)) if m else None
+
+
+def on_mat(r):
+    """How many kinds of thing lie on the mat, or None."""
+    n = r.g.get(ME, "Inventory._craftingCog.Ingredients.Count")
+    return int(n) if re.match(r"\d+$", n or "") else None
+
+
+def clear_mat(r):
+    """What the last craft made still lies on the mat: back into the bag with it."""
     cog = "call %s Inventory._craftingCog." % ME
-    r.g.run(cog + "Close")   # what the last craft made still lies on the mat
-    r.g.run(*["call %s Inventory.AddItem %d 1 true false null" % (ME, i) for i in items], "wait 0.3")
+    r.g.run(cog + "Close")
+    if on_mat(r):
+        r.g.run(cog + "IngredientCleanUp", "wait 0.4", errors_ok=True)
+
+
+def craft(r, items, room=False):
+    """`room`: one of what is made leaves a full bag first, since a bag that is full of it may be why the
+    game takes no recipe (round 26 on 2026-12-31: the second bomb; not proved)."""
+    cog, made = "call %s Inventory._craftingCog." % ME, MADE.get(items)
+    clear_mat(r)
+    left = on_mat(r)
+    bag = lambda: [told(b) for b in r.g.run("call %s Inventory.AmountOf %d false" % (ME, made), "call %s Inventory.GetMaxAmountOf %d" % (ME, made))] if made else None
+    had = bag()
+    if room and had and None not in had and had[0] >= had[1]:
+        r.g.run("call %s Inventory.RemoveItem %d 1 true false" % (ME, made), "wait 0.3")
+        had = bag()
+    given = r.g.run(*["call %s Inventory.AddItem %d 1 true false null" % (ME, i) for i in items], "wait 0.3")
     r.g.run(*[cog + "Add %d 1 null" % i for i in items], cog + "CheckForValidRecipe")
     if r.g.get(ME, "Inventory._craftingCog.CanCraft") != "True":
-        r.stop("the mat does not take %s as a recipe" % (items,))
+        lies = on_mat(r)
+        clear_mat(r)   # nothing of it stays for the next craft: not on the mat, and not in the bag either
+        r.g.run(*["call %s Inventory.RemoveItem %d 1 true false" % (ME, i) for i, b in zip(items, given) if "\n".join(b.lines).rstrip().endswith("True")], "wait 0.3")
+        return r.stop("the mat does not take %s as a recipe: %s kind(s) on it before, %s with them; in the bag and at most of what it makes: %s" % (items, left, lies, had))
     at = elapsed(r) if running(r) else None   # the moment of the craft: laying the things out takes over a second
     r.g.run(cog + "DoCraft", "wait 0.8")
     return at

@@ -42,10 +42,10 @@ def long_run(r):
     for i, at in enumerate(TIMES):
         r.until("%d s into the run" % at, lambda: clean.elapsed(r) >= at, 40)
         if i == 0:
-            clean.craft(r, clean.BOMB)   # the slot has its crafted axe already, and a second one is no recipe
+            clean.craft(r, clean.BOMB, room=True)   # the slot has its crafted axe already, and a second one is no recipe
         elif i == 2:   # three of a kind within 10 s: one mark with its count
             for _ in range(3):
-                clean.craft(r, clean.BOMB)
+                clean.craft(r, clean.BOMB, room=True)
         elif i % 2:   # the pause menu is an action of the run; what the bridge puts in the bag is none
             g.run("press Esc", "wait 1", "call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.3")
         if i == 1:   # he turns round between the two moments step 3 looks at

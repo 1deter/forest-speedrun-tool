@@ -19,7 +19,7 @@ In this order; each a fresh tester, each command run by itself, then its picture
 | Session | Commands | Closes |
 |---|---|---|
 | AG (what is left) | `38 --only 1t 2b` | T-1891 |
-| AH | `5 --only 4`, `26 --alone --only 4u 5m` (the PC alone) | T-1271 T-1216 T-1617 |
+| AH (what is left) | `26 --alone --only 4u 5m` (the PC alone) | T-1216 T-1617 |
 | AI | `32 --only 1`, `40 --only 3 3w`, `41 --only 3b`, `45 --only 6` | T-2010 T-0735 T-2193 |
 | AJ | `33 --only 3` (12 min), `python scripts/e2e.py launch restores` | T-2151 T-0555 |
 | G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
@@ -49,7 +49,7 @@ AD and Z were played on 31 December (`pc-2026-12-31-tester-2-adz`): T-0783 T-081
 
 AE and AF were played on 31 December (`pc-2026-12-31-tester-2-ae`, `-af`): T-0543 T-0826 T-0988 T-0962 T-0971 closed.
 
-AH: `5` step 4: at 40 health a cannibal killed him during the capture; no death counts there now, and a capture he was hit in is made again. The 100-health half was right on 31 December. `26`: `4s`, `4` (25 December) and `5` were right; `4u` flies the paused replay by the real W and mouse, then loads a state by a Full load over it; `5m` puts the real mouse on the last mark and on one with a count (three crafts, ×3) at four sizes. T-1216 and T-1617 close with them: name the earlier notes. The air under a count is measured to its line, not its letters, and is only 1 to 2 px at 1280x960: the picture settles a FAIL just under 1. A lone 1 in `5`'s "hits that took health" can be the game's own healing after a blow in the capture: play the step once more. Both are first plays: a step that stops with a line about itself is the script's fault.
+AH: `5` step 4: at 40 health a cannibal killed him during the capture; no death counts there now, and a capture he was hit in is made again. The 100-health half was right on 31 December. `26`: `4s`, `4` (25 December) and `5` were right; `4u` flies the paused replay by the real W and mouse, then loads a state by a Full load over it; `5m` puts the real mouse on the last mark and on one with a count (three crafts, ×3) at four sizes. T-1216 and T-1617 close with them: name the earlier notes. The air under a count is measured to its line, not its letters, and is only 1 to 2 px at 1280x960: the picture settles a FAIL just under 1. A lone 1 in `5`'s "hits that took health" can be the game's own healing after a blow in the capture: play the step once more. The run's own bombs: on 31 December the second one was no recipe, cause not proved. Before each one there is room for it in the bag now, a failed craft leaves nothing behind, and its line says how many kinds lay on the mat before (0 is right), how many with the five (5), and how many bombs are in the bag of how many. Both are first plays: a step that stops with a line about itself is the script's fault.
 
 AI: T-0735 also wants the cubes in the open list as bright as the closed row's: read a pixel of each in the picture. T-2193's own step 9 has nothing to look at any more. AJ: the effigy runs under a replay of 110 s, then until it burns out; `restores` is the suite's own bush.
 
