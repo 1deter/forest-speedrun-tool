@@ -61,6 +61,21 @@ class Hands(unittest.TestCase):
         look = L.Looker(e2e, box, pids, shot)
         return lambda: (look(self.game), loads.append(1)), loads, shots
 
+    def test_whose_files_and_site(self):
+        """Both files on an empty site, or with --run-file round 1's: the run file alone, at the title, its categories kept."""
+        for given, number, files, site in ((["--alone"], "35", "both", False), (["--run-file", "--slot", "5"], "1", "run", True)):
+            p, went = load("play-round"), []
+            p.main = lambda a, p=p, went=went: went.append((a, p.find_round(int(a[0])))) or 0
+            was, H.play_round = H.play_round, lambda p=p: p
+            try:
+                self.assertEqual(H.main(list(given)), 0)
+            finally:
+                H.play_round = was
+            args, mod = went[0]
+            self.assertEqual(args, [number] + [a for a in given if a != "--run-file"])
+            self.assertEqual((mod.FILES, bool(mod.SITE), getattr(mod, "START", "") == "title"), (files, site, site))
+            self.assertEqual((len(mod.STEPS), mod.STEPS[0][4]), (1, "--alone" in given))
+
     def test_nothing_loads_unseen(self):
         for answer in ("no", None):
             fn, loads, _ = self.guarded(answer, lambda: [1])
