@@ -29,7 +29,7 @@ WORDS = {"instancingtestspawn": "2 1 1 1", "setvrrenderscale": "1", "spawnitem":
          "placebuiltobjects": "1", "selectblueprint": "Fire", "timescale": "1", "gametimescale": "1", "hitlocalplayer": "5", "setskill": "runtime 10", "setstat": "full", "setrainbonus": "0",
          "setplayervariation": "0", "setplayertshirtmat": "0", "setvariationextra": "Jacket", "addclothingbyid": "1", "findpassenger": "1", "gototag": "Player",
          "sendmessageto": "player " + MADE_UP, "filteraudio": MADE_UP, "setwindintensity": "0.5", "motionblursamples": "8", "setshadowlevel": "3", "setdrawdistance": "3",
-         "terrainpixelerror": "5", "targetframerate": "120", "setcurrentday": "3", "getlayerculldistance": "Default", "setlayerculldistance": "Default 0", "cutdowntrees": "count",
+         "targetframerate": "120", "setcurrentday": "3", "getlayerculldistance": "Default", "setlayerculldistance": "Default 0", "cutdowntrees": "count",
          "cutgrass": "2", "growgrass": "2", "logtextures": "1000", "lightingtimeofdayoverride": "off", "forcerain": "sunny", "achievementloglevel": "none", "diagrenderers": ""}
 # Is the ground drawn: `terrainrender` writes the first (game-notes, "The terrain is drawn in caves"); the mask is the camera's layers.
 GROUND = (("static:UnityEngine.Terrain", "activeTerrain.drawHeightmap"), ("static:UnityEngine.Terrain", "activeTerrain.enabled"), ("static:UnityEngine.Camera", "main.cullingMask"))
@@ -40,7 +40,6 @@ KINDS = (
     ("picture", "the picture's colours and glow are plainer", (), ("allowpostprocessing off",), 12, ("allowpostprocessing on",)),
     ("sun", "the sun's shafts and shadows differ", (), ("allowsunshine off",), 12, ("allowsunshine on",)),
     ("way of drawing", "light and shadows differ", (), ("forcerenderingpath VERTEXLIT",), 12, ("forcerenderingpath USEPLAYERSETTINGS",)),
-    ("ground's detail", "hills far off are coarser", (), ("terrainpixelerror 200",), 12, ("terrainpixelerror 5",)),
     ("clock", "night", (), ("lightingtimeofdayoverride night",), 8, ("lightingtimeofdayoverride off",)),
     ("lamp", "a light round him in the night", ("lightingtimeofdayoverride night",), ("cavelight on",), 6, ("cavelight off", "lightingtimeofdayoverride off")),
     ("rain", "heavy rain", (), ("forcerain heavy",), 70, ("forcerain sunny",)),
@@ -280,27 +279,22 @@ def numbers(r):
 
 
 def quiet(r):
-    """Step 9n: those whose doing no picture showed on 30 December (rain, ground's detail, trees, poison), read as numbers, and the armsy taken away again."""
+    """Step 9n: those whose doing no picture showed on 30 December (rain, trees, poison), read as numbers, and the armsy taken away again."""
     def body(names):
-        need = ("forcerain", "terrainpixelerror", "cutdowntrees", "poison", "spawnmutant", "killclosestenemy")
+        need = ("forcerain", "cutdowntrees", "poison", "spawnmutant", "killclosestenemy")
         gone = [n for n in need if n not in names]
         if gone:
             return r.read("offered: " + ", ".join(need), "all", "not offered: " + ", ".join(gone), lambda v: False)
-        f, sky, land = lib(r).first(r), "static:TheForest.Utils.Scene", "static:UnityEngine.Terrain"
+        f, sky = lib(r).first(r), "static:TheForest.Utils.Scene"
         r.g.run("release all", "tp %.2f %.2f %.2f 270" % (f.X, f.Y, f.Z), "wait 1")
         play(r, ["time noon"])
-        fine = lambda: float(r.g.get(land, "activeTerrain.heightmapPixelError") or "nan")
-        v = [fine()]
-        for text in ("terrainpixelerror 200", "terrainpixelerror 5"):
-            play(r, [text])
-            v.append(fine())
-        r.read("`terrainpixelerror 200`, then `5`: the ground's own value before, after each", "another one, 200, 5", v, lambda v: v[0] == v[0] and v[0] != 200 and v[1:] == [200, 5])
+        r.read("offered: terrainpixelerror, whose value the game writes over each frame (T-2204)", "no", "yes" if "terrainpixelerror" in names else "no", lambda v: v == "no")
         # It counts by the game's own list of trees; how many it said stand cut, before and after.
         def cut():
             said = play(r, ["cutdowntrees count"])[0][2]
             print("`cutdowntrees count` answered:", said)
-            m = re.search(r"\d+", said)
-            return int(m.group(0)) if m else None
+            m = re.search(r"Cut down/Total trees\D*\d+ / (\d+) / \d+", said)     # "Removed/Cut down/Total trees: 36 / 27 / 8628"
+            return int(m.group(1)) if m else None
         v = [cut()]
         play(r, ["cutdowntrees 50"])
         r.g.run("wait 8")
@@ -472,7 +466,7 @@ def loads(r):
                "yes, 150, 2; no, about 0, 1", [changed, now], lambda v: v[0][0] == "yes" and abs(v[0][1] - 150) < 3 and v[0][2] == 2 and v[1][0] == "no" and (v[1][1] < 12 or v[1][1] > 355) and v[1][2] == 1)
 
 
-LEFT = {"T-1443": "9 and 9p passed on 30 December but for what 9n reads: 9n whole closes it. 9p shows one command of each kind; the rest of a kind, and those with nothing to see (coop, profiler, logs), are taken by their answer in step 9 alone"}
+LEFT = {"T-1443": "closed on 31 December (9 and 9p on the 30th, 9n on the 31st): nothing here is owed. 9p shows one command of each kind; the rest of a kind, and those with nothing to see (coop, profiler, logs), are taken by their answer in step 9 alone"}
 
 STEPS = [
     ("14", "the run file has none of it", ["T-1443"], run_file, True),
