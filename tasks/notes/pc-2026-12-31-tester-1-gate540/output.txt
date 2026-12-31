@@ -1,0 +1,231 @@
+== round 7 --alone --only 1
+round 7, a long run: 1 step(s)
+pass     1a   e2e-r7-plain: timed bombs he owned before and after each throw (bomb 1: the key, try 1, bomb 2: the key, try 2) | want one less, twice | read [[5, 4], [5, 4]]
+pass     1b   the longest frame from the finish to 4 s after it, ms (the memory cleaned up by the script a second before it) | want under 50 | read 25
+pass     1c   the run's files right after its finish, no menu opened | want one, .run.fpk | read ['20261231_130402_187.056.run.fpk']
+pass     1d   the log's memory lines: Finish memory, the 2 s after it, Run memory of the three minutes | want 1, 1, 1 | read [1, 1, 1]
+pass     1e   the lines count KB: the run's KB/s, the finish's steps, the 2 s after | want none (the tracker is off) | read [False, False, False]
+pass     1f   the run's record: sounds, kinds | want 5 or more, 3 or more, as round 29 asks | read [5240, 84]
+pass     1g   the log's line on the sounds it watches: calls left to reflection | want it names none | read none
+round 7 at v0.24.539: 7 pass
+Ghost's figure: set up after the finish, a part a frame: 11 frame(s), the longest 4.3 ms (clothes and blood: the meshes' places).
+
+== the pieces by hand (play-hands), what each printed
+title, before Options | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+round35-20261231-125027\s8-display.png
+DISPLAY up | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+round35-20261231-125027\s8-controls.png
+CONTROLS up, first open | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.32, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.32, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.02, 0.01)  (Vector3)
+LOG 
+   [Info   :ForestOverlay] OptionMenus: Fov's slider is pressed through the overlay's shorter track (first of the menu's sliders). 
+   [Info   :ForestOverlay] OptionMenus: the CONTROLS page shows X and Y sensitivity apart, 3 pieces below moved down a row for the tick (first of this start).
+round35-20261231-125027\s8-back.png
+after a real BACK | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+round35-20261231-125027\s8-reopen.png
+reopened | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.32, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.32, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.02, 0.01)  (Vector3)
+CONTROLS up at once: True
+round35-20261231-125027\s8-ydrag.png
+Y dragged by the real mouse, config still off | game X,Y,smooth ['0.0721  (Single)', '0.4147  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+LOG 
+   [Info   :ForestOverlay] OptionMenus: Mouse Y Sensitivity -> 41.5 (pressed on the overlay's track)
+second start, before Options | game X,Y,smooth ['0.0721  (Single)', '0.4147  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.414742, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+round35-20261231-125027\s8-start2.png
+second start, CONTROLS up | game X,Y,smooth ['0.0721  (Single)', '0.4147  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.414742, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.32, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.32, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.02, 0.01)  (Vector3)
+unchanged True ['0.0721  (Single)', '0.4147  (Single)', '0  (Single)']
+BACK | game X,Y,smooth ['0.0721  (Single)', '0.4147  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.414742, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+round35-20261231-125027\s8-start2-re.png
+reopened on CONTROLS | game X,Y,smooth ['0.0721  (Single)', '0.4147  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.414742, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+unchanged True
+LOG 
+   [Info   :ForestOverlay] OptionMenus: Fov's slider is pressed through the overlay's shorter track (first of the menu's sliders). 
+   [Info   :ForestOverlay] OptionMenus: the CONTROLS page shows X and Y sensitivity apart, 3 pieces below moved down a row for the tick (first of this start). 
+before the untick | game X,Y,smooth ['0.0721  (Single)', '0.4147  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.414742, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+round35-20261231-125027\s7-untick.png
+real click on the tick: off | game X,Y,smooth ['0.0721  (Single)', '0.0721  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.414742, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -23, 0)  (Vector3)
+   Panel - Devices on True at (-974, -162.7, 0.01)  (Vector3)
+round35-20261231-125027\s1-title.png
+step 1: reopened, equal, off | game X,Y,smooth ['0.0721  (Single)', '0.0721  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -23, 0)  (Vector3)
+   Panel - Devices on True at (-974, -162.7, 0.01)  (Vector3)
+round35-20261231-125027\s2-drag.png
+step 2: row dragged | game X,Y,smooth ['0.2174  (Single)', '0.2174  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+round35-20261231-125027\s4-yplace.png
+step 4: drag where Y's bar was | game X,Y,smooth ['0.2174  (Single)', '0.2174  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+drag on SMOOTHING's label (no change wanted) | game X,Y,smooth ['0.2174  (Single)', '0.2174  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+round35-20261231-125027\s2-typing.png
+round35-20261231-125027\s2-typed.png
+typed 7.2 | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+LOG 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's 7.2 (it was 41.5). 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 21.7 (pressed on the overlay's track) 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows. 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's 21.7 (it was 21.7). 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 7.2 (typed)
+round35-20261231-125027\s5-tick.png
+real click on the tick row: on | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.32, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.32, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.02, 0.01)  (Vector3)
+Y dragged alone | game X,Y,smooth ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+round35-20261231-125027\s5-xinput-off.png
+round35-20261231-125027\s5-devices.png
+round35-20261231-125027\s5-1366.png
+1366x768 | game X,Y,smooth ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.32, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.32, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.02, 0.01)  (Vector3)
+round35-20261231-125027\s5-alldev-on.png
+SMOOTHING dragged at its moved place | game X,Y,smooth ['0.072  (Single)', '0.5134  (Single)', '0.2174  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+and back to 0 | game X,Y,smooth ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0721, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+down lit -1 ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] sel #-8614 'BG'  (GameObject)
+down lit -1 ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] sel #-8614 'BG'  (GameObject)
+down lit -1 ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] sel #-8614 'BG'  (GameObject)
+down lit -1 ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] sel #-8614 'BG'  (GameObject)
+up lit -1 ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] sel #-8614 'BG'  (GameObject)
+up lit -1 ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] sel #-8614 'BG'  (GameObject)
+right lit -1 ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] sel #-8614 'BG'  (GameObject)
+round35-20261231-125027\s5-keys.png
+LOG 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows. 
+   [Info   :ForestOverlay] OptionMenus: Mouse Y Sensitivity -> 51.3 (pressed on the overlay's track) 
+   [Info   :ForestOverlay] OptionMenus: Xinput -> OFF (click) 
+   [Info   :ForestOverlay] OptionMenus: Xinput -> ON (click) 
+   [Info   :ForestOverlay] OptionMenus: Mouse SMOOTHING -> 22 (pressed on the overlay's track) 
+   [Info   :ForestOverlay] OptionMenus: Mouse SMOOTHING -> 0 (pressed on the overlay's track)
+loaded True
+pause menu, before | game X,Y,smooth ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.513396, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown False
+round35-20261231-125027\p-open.png
+round35-20261231-125027\p5-split.png
+pause: CONTROLS, split kept | game X,Y,smooth ['0.072  (Single)', '0.5134  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.513396, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.31, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.31, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.01, 0.01)  (Vector3)
+pause: Y dragged | game X,Y,smooth ['0.072  (Single)', '0.3161  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.513396, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+tab switch and back | game X,Y,smooth ['0.072  (Single)', '0.3161  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.513396, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -67.31, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -67.31, 0)  (Vector3)
+   Panel - Devices on True at (-974, -207.01, 0.01)  (Vector3)
+round35-20261231-125027\p7-untick.png
+pause: unticked | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.513396, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -23, 0)  (Vector3)
+   Panel - Devices on True at (-974, -162.7, 0.01)  (Vector3)
+round35-20261231-125027\p5-tick.png
+pause: ticked | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.513396, 'MouseSmoothing2': 0.0} | SeparateMouseXY = true | tick True joined False shown True
+pause: unticked again | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.513396, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+round35-20261231-125027\p1-reopen.png
+pause: reopened, one row | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.072, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+   Panel - Input/Option - Invert Mouse on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse X Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse Y Sensitivity on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Mouse SMOOTHING on True at (0, -23, 0)  (Vector3)
+   Panel - Input/Option - Xinput on True at (0, -23, 0)  (Vector3)
+   Panel - Devices on True at (-974, -162.7, 0.01)  (Vector3)
+LOG 
+   [Info   :ForestOverlay] OptionMenus: Mouse Y Sensitivity -> 31.6 (pressed on the overlay's track) 
+   [Info   :ForestOverlay] OptionMenus: ghost tint swatch raised x3 (RGBA(0.796, 0.796, 0.796, 1.000) -> RGBA(2.388, 2.388, 2.388, 1.000)). 
+   [Info   :ForestOverlay] OptionMenus: a slider takes a press anywhere over its bar: Sound Effects 303 x 30 -> 208 x 42 (first of the menu's sliders). 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's 7.2 (it was 31.6). 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows. 
+   [Info   :ForestOverlay] OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's 7.2 (it was 7.2). 
+at (650.0, 95.05, -693.0)
+quick 0 off 0.00 m ["Savestate restore 'e2e-t141-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.2 ms.', "Savestate restore 'e2e-t141-src' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloa", "Load timing: scene 'MainSceneGreebles' loaded (additive)"]
+quick 1 off 0.00 m ["Savestate restore 'e2e-t141-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t141-src' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloa", "Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)"]
+quick 2 off 0.00 m ["Savestate restore 'e2e-t141-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.2 ms.', "Savestate restore 'e2e-t141-src' in place: done in 168 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloa", "Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)"]
+quick 3 off 0.00 m ["Savestate restore 'e2e-t141-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t141-src' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloa", "Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)"]
+round35-20261231-125027\L-quick.png
+full load 10.1 s off 0.00 m ['Load timing: hitch 316 ms', "Load timing: scene 'ForestMain_v08' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: game timer 'LoadSave Awake': 0 ms", "Load timing: scene 'ForestMain_v08' loaded", "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", 'Load timing: hitch 1317 ms', 'Load timing: hitch 792 ms', 'Load timing: hitch 339 ms', 'Load timing: hitch 201 ms', 'Load timing: hitch 490 ms', "Load timing: scene 'MainSceneGreebles' loaded (additive)", "Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)"]
+round35-20261231-125027\L-full.png
+after finish 1 ["Ghost's figure: set up after the finish, a part a frame: 10 frame(s), the longest 4.3 ms (clothes and blood: the meshes' places)."]
+round35-20261231-125027\G-finish.png
+LOG 
+   [Info   :ForestOverlay] Replay actors: reading cannibals:True babies:True boss:True health:True. 
+   [Info   :ForestOverlay] Replay actors: reading animals:True. 
+   [Info   :ForestOverlay] Replay actors: reading birds:True geese:True. 
+   [Info   :ForestOverlay] Replay actors: 2 goose flock(s) found in this level. 
+   [Info   :ForestOverlay] Replay cards: HudGui's fields on no card: StomachOutline, Stomach, StomachStarvation, ThirstOutline, Hydration, ThirstDamageTimer, TimmyStomachOutline, TimmyStomach, ArmorBar, ColdArmorBar, ArmorNibbles, HealthBar, HealthBarTarget, Stam 
+   [Info   :ForestOverlay] Replay cards: watching 993 piece(s), 23 part(s) of the HUD found by what they stand on. 
+   [Info   :ForestOverlay] Replay actors: reading fire - cannibals:True animals:True. 
+   [Info   :ForestOverlay] Replay keys: the run recorded 1 key change(s), 1 quick slot change(s), 0 thing(s) that happened. 
+   [Info   :ForestOverlay] Replay runner: the run recorded 39 look(s), 79 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 12 us a frame, 1.02 ms at the most, over 476 frames. 
+   [Info   :ForestOverlay] Replay sounds: the run recorded 2 sound(s) of 1 kinds. 
+   [Info   :ForestOverlay] Replay cards: the run recorded 8 state(s) of 10 piece(s), 10 change(s). 
+   [Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 0 place(s) on their way. 
+   [Info   :ForestOverlay] Replay actors: the run recorded 1 actor(s) in 6 key(s) and 0 break(s). 
+   [Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 133 change(s). 
+   [Info   :ForestOverlay] Replay stones: the run recorded 25 loose stone(s) and stick(s). 
+   [Info   :ForestOverlay] Ghost's figure: set up after the finish, a part a frame: 10 frame(s), the longest 4.3 ms (clothes and blood: the meshes' places).
+finish 1 ["Ghost's figure: set up after the finish, a part a frame: 10 frame(s), the longest 4.0 ms (clothes and blood: the meshes' places)."]
+H-next clock running True
+WATCH asked 1.89 s after the card was seen
+round35-20261231-125027\H-watch-eyes.png
+ERR no field or property '_view' on ForestOverlay.Modules.PracticeRunModule
+LOG 
+   [Info   :ForestOverlay] Replay camera: restoring the start state of 'e2e-t141-h' before playing, from surface. 
+   [Info   :ForestOverlay] Replay camera: start restored, surface. 
+   [Info   :ForestOverlay] Replay camera: on - the recording of 8.22 s, 238 look sample(s), 12 body place(s), 1 screen change(s), 239 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused; the  
+   [Info   :ForestOverlay] Replay camera: the runner's body hidden, 310 renderer(s). 
+   [Info   :ForestOverlay] Replay camera: the game's bottom-left lines off screen. 
+   [Info   :ForestOverlay] Replay camera: the game's own key prompts hidden.
+replay on True
+round35-20261231-125027\H-watch-third.png
+after real ESC: replay on False
+round35-20261231-125027\H-esc.png
+RESTART asked 1.60 s after the card was seen
+H-re clock running True
+[]
+LOG 
+   [Info   :ForestOverlay] Savestate restore start state of 'e2e-t141-h' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 2 item(s) made since the capture (Feather x2), re-made 1 copy(ies) gone since the capture (Feather x1), ' 
+   [Info   :ForestOverlay] Savestate restore start state of 'e2e-t141-h' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0,
+WHOLE LOG 
+  2x [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. 
+  1x [Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode 
+  1x [Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying. 
+  1x [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - # more time since the last line
+third start | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.072, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+round35-20261231-125027\s1-start3.png
+equal, off, first open | game X,Y,smooth ['0.072  (Single)', '0.072  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.072, 'MouseSensitivityY': 0.072, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined True shown True
+LOG 
+   [Info   :ForestOverlay] OptionMenus: the CONTROLS page shows one MOUSE SENSITIVITY row (the game's X and Y set together) (first of this start).
