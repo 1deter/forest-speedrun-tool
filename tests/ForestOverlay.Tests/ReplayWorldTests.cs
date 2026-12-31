@@ -33,6 +33,14 @@ namespace ForestOverlay.Tests
             E(40f, "cave-exit", "Cave 5 - Submerged Cave"),
         };
 
+        [Fact]
+        public void From_a_cave_to_a_run_that_starts_outside_a_later_cave_fades_in_full()
+        {
+            var w = new ReplayWorld();
+            w.LightBegins(false, true);
+            Assert.InRange(Runs(w, 30f, CaveState.Surface), ReplayWorld.FadeFor - 0.2f, ReplayWorld.FadeFor + 0.01f);
+        }
+
         // Seconds of game time the paused replay at `t` lets run, at 0.05 a frame.
         private static float Runs(ReplayWorld w, float t, CaveState start)
         {
@@ -71,7 +79,7 @@ namespace ForestOverlay.Tests
         public void Played_into_the_cave_the_light_is_never_behind_and_a_later_jump_gives_the_rest()
         {
             var w = new ReplayWorld();
-            w.LightBegins(false);
+            w.LightBegins(false, false);
             for (float t = 1f; t < 2.759f; t += 0.05f)
             {
                 w.At(InAndOut, t, CaveState.Surface);
@@ -86,7 +94,7 @@ namespace ForestOverlay.Tests
         public void A_run_that_began_in_a_cave_has_its_light_from_the_start(bool faded, float seconds)
         {
             var w = new ReplayWorld();
-            w.LightBegins(faded);
+            w.LightBegins(true, faded);
             Assert.InRange(Runs(w, 0.5f, new CaveState(true, "cave06")), Mathf.Max(0f, seconds - 0.2f), seconds + 0.01f);
         }
 

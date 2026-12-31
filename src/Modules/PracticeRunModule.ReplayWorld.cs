@@ -70,6 +70,7 @@ namespace ForestOverlay.Modules
         private bool _worldFollows;       // the start was restored: the run's caves and lab follow
         private bool _labAsked;
         private bool _lightBehind;        // the cave's light has not yet faded as far as the run's (T-2268)
+        private bool _darkBefore;         // the world the start is loaded over was in a cave, its light faded
         private CaveState _startCave, _appliedCave;
         private Attempt _trackOf;
         private int _trackCount;
@@ -149,6 +150,8 @@ namespace ForestOverlay.Modules
             _startLoaded = true;
             PrepareReplayHud(take ? _watchRun : compared);
             WatchCost.Stage("the start loads");
+            // Now, not _before: a replay that follows another one keeps the first one's place.
+            _darkBefore = !PlayerRef.AtTitleScreen && _practice.CaveNow().InCave && !_lightBehind;
             _ownRestore = true;
             try
             {
@@ -232,7 +235,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = true;
                 _labAsked = false;
                 _startCave = _appliedCave = want;
-                _world.LightBegins(want.InCave && _before.Cave.InCave);
+                _world.LightBegins(want.InCave, _before.Cave.InCave);
             }
             // Every refusal before the wait closes the window, or its reason lands in a closed window
             // after up to 10 s of nothing (checker).
@@ -454,8 +457,7 @@ namespace ForestOverlay.Modules
                 _worldFollows = true;
                 _labAsked = false;
                 _startCave = _appliedCave = _practice.CaveNow();
-                // Restored from the surface, a pause in the first second stood at 19.6 where the run was at 14.8 (T-2269).
-                _world.LightBegins(_startCave.InCave && _placeKept && !_fromTitle && _before.Cave.InCave);
+                _world.LightBegins(_startCave.InCave, _darkBefore);
                 Ctx.Log.LogInfo("Replay camera: start restored, " + _startCave.Describe() + ".");
             }
             if (_watchCancelled)
