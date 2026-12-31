@@ -1,0 +1,20 @@
+round 33, fires and food: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-lichterman-bbcb45\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3a   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     3b   82 s of the game's time in a replay that played: how much older the lit effigy grew by its own timer, s | want 12 at the most, what passed outside it | read 10.4
+pass     3c   the effigy's own flag that it is lit, its end still to come: before the replay, after it | want True, True both times | read [['True', 'True'], ['True', 'True']]
+look     3d   the effigy burns after the replay as before it | picture 3d-effigy-before, 3d-effigy-after
+pass     3e   the same effigy left alone: its own seconds until it burnt out, without the replay's | want 600, 15 more or less | read 603
+look     3f   the effigy burnt out: no flames, no light | picture 3f-effigy-out
+
+round 33 at v0.24.541: 4 pass, 2 look
+open     T-1630: step 1 not played, step 1g not played, step 1p not played, this round never shows a raft broken with its fire: by hand
+open     T-1890: step 1 not played, step 1g not played, step 1p not played, this round never shows what the reading costs beside ten lit fires: round 37's step 4
+open     T-2296: step 2 not played, step 2c not played, step 2r not played, step 2w not played, step 2p not played, this round never shows the pot; cooked and burnt starts and the count of cooked meals (5), a rack's food that is done (9), a cooked piece on a fire that is out (12): by hand
+closes   T-2151 if the pictures of 3d, 3f are right
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-lichterman-bbcb45\tests\e2e\reports\round33-20261231-174703\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-lichterman-bbcb45\tests\e2e\reports\round33-20261231-174703\log.txt
