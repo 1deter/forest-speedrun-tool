@@ -284,6 +284,68 @@ def in_a_run(r):
     return None
 
 
+def cut_names(r):
+    """T-0779: a split name too long for its column, on the timer and the finish screen, and the attempts, in a first and a second run."""
+    h, m, six = lib(r), pages(r), r.shared("06_timer")
+    ready(r)
+    on(r, "runtimer")
+    on(r, "runresults")
+    r.window(*m.BIG)
+    six.make(r)
+    f = six.first(r)
+    y = f.ground(r.g, f.X, f.Z)
+    e2e.segments(r.context(), f.spot(LONG_SPOT, f.X, y + 0.1, f.Z, end=632, more="check    = box 641.00 %.2f %.2f 0.2 20 20\nsplit    = %s" % (y, f.Z, LONG)))
+    r.cheats(GodMode=True, NoEnemies=True)
+    r.undo("call %s %s.AbortRun" % (e2e.PLUGIN, r.g.mod("practicerun")))
+    first = own_profile(r)
+    h.shows(r, "ShowAttempts", True)
+    h.close(r)
+    r.g.run("tab close", "wait 0.3")
+    counts = lambda: [int(h.get(r, f, "runtimer")) for f in ("Started", "Attempts.Count")]
+
+    def seen(name, where):
+        """The long name as drawn, and what stands right of it in its row."""
+        texts = [t[0] for t in m.take(r, name, 3).texts()]
+        cut = cut_rows(texts, LONG)
+        r.read("%s: the long split name as drawn, a time or line right of it, clear of it" % where, "once, cut with dots, clear", [(c, clear) for c, _, clear in cut], lambda v: len(v) == 1 and v[0][1])
+        return texts
+
+    def attempts(texts, what):
+        started, done = counts()
+        want = "%d" % done if started <= done else "%d (%d finished)" % (started, done)
+        got = [" ".join(t.text.split()) for t in texts if "ATTEMPTS" in t.text.upper()]
+        beside = [t.text.strip() for t in texts for a in texts if a.text.strip().upper() == "ATTEMPTS" and t is not a and abs(t.ink[1] - a.ink[1]) < 8]
+        r.read("Attempts %s, ticked on Edit HUD" % what, want, " ".join(got + beside), lambda v: v.upper().endswith(want.upper()) and v.upper().startswith("ATTEMPTS"))
+
+    six.place(r, LONG_SPOT)
+    six.west(r, 639.5)
+    r.g.run("wait 0.3")
+    seen("cut-timer", "the timer")
+    six.finish(r, LONG_SPOT)
+    r.g.run("wait 1")
+    attempts(seen("cut-finish", "the finish screen"), "after the first run")
+    six.place(r, LONG_SPOT)
+    six.west(r, 646)
+    attempts(seen("cut-again", "the timer again"), "in the second run")
+    r.look("a long split name ends in dots, on the timer and on the finish screen, its numbers in their columns", "cut-timer", "cut-finish")
+    r.g.run("call %s %s.AbortRun" % (e2e.PLUGIN, r.g.mod("practicerun")), "wait 0.4")
+    drop_profile(r, first)
+    return None
+
+
+def cut_rows(texts, name):
+    """[(the cut name, its text, does all right of it in its row begin past its end)] of `name` drawn shorter with dots at the end."""
+    out = []
+    for t in texts:
+        shown = t.text.strip()
+        bare = shown.rstrip(".\u2026")
+        if bare == shown or len(bare) < 4 or not name.upper().startswith(bare.strip().upper()):
+            continue
+        right = [o for o in texts if o is not t and abs(o.ink[1] + o.ink[3] / 2 - t.ink[1] - t.ink[3] / 2) < 6 and o.ink[0] > t.ink[0]]
+        out.append((shown, t, bool(right) and all(o.ink[0] >= t.ink[0] + t.ink[2] for o in right)))
+    return out
+
+
 # --- the mouse and keys ----------------------------------------------------------------------------------
 
 
@@ -347,8 +409,11 @@ def add_item(r):
     r.g.run("call " + h.path(r, h.HUD + ".CloseAdd"))
 
 
+LONG_SPOT, LONG = "e2e-r48-long", "The long way round the yacht to the second cave entrance"
+
 LEFT = {"T-0993": "every key cap's edge at 1440p", "T-0847": "the block's frame resized beside an x",
-        "T-0863": "Settings > Game > Item caps > + Item (round 45)", "T-0912": "Enter adds the item"}
+        "T-0863": "Settings > Game > Item caps > + Item (round 45)", "T-0912": "Enter adds the item",
+        "T-0779": "loads and the title screen (round 2, steps 6, 3l, 3f; round 56, 5)"}
 
 STEPS = [
     ("t", "Action names at the title", ["T-1401"], waiting, False),
@@ -356,6 +421,7 @@ STEPS = [
     ("2", "Timer and Finish screen beside their mocks", ["T-0849", "T-0845", "T-0836"], timer_pages, False),
     ("3", "VALUES", ["T-0846", "T-0912", "T-0918", "T-0806", "T-0757"], values, False),
     ("3r", "the placed values in a run", ["T-0757"], in_a_run, False),
+    ("3l", "a long split name and the attempts", ["T-0779"], cut_names, False),
     ("1k", "keys removed, reset and refused by the mouse", ["T-0841", "T-0847", "T-1401", "T-2203"], key_clicks, True),
     ("3k", "+ Item, 'mod' typed", ["T-0863", "T-0912"], add_item, True),
 ]

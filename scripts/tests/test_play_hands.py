@@ -11,6 +11,7 @@ import threading
 import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -25,6 +26,7 @@ def load(name):
 
 
 H, P = load("play-hands"), load("play-round")
+L = e2e.slot_look
 
 
 class Game:
@@ -47,50 +49,56 @@ class Hands(unittest.TestCase):
         self.game = Game()
 
     def guarded(self, answer, pids):
-        loads, shots = [], []
+        """e2e.load_slot's guard over the stand-in; what follows it is counted as a load."""
+        loads, shots, box = [], [], self.box
 
-        class R:
-            def __init__(self, *a):
-                pass
-
-            def shot(self, name):
-                shots.append(name)
-                if answer:
-                    threading.Timer(0.1, self_box.write, (answer, "")).start()
-        self_box = self.box
-        was, H.LOOK_FOR = H.LOOK_FOR, 1
-        self.addCleanup(setattr, H, "LOOK_FOR", was)
-        here = lambda g: False
-        old, e2e.in_game = e2e.in_game, here
-        self.addCleanup(setattr, e2e, "in_game", old)
-        fake = types.SimpleNamespace(Round=R)
-        return H.guard(fake, self.box, lambda t, *a: loads.append(a), pids), types.SimpleNamespace(game=self.game, log=None), loads, shots
+        def shot(g, to):
+            shots.append(to.stem)
+            if answer:
+                threading.Timer(0.1, box.write, (answer, "")).start()
+        was, L.LOOK_FOR = L.LOOK_FOR, 1
+        self.addCleanup(setattr, L, "LOOK_FOR", was)
+        look = L.Looker(box, pids, shot)
+        return lambda: (look(self.game), loads.append(1)), loads, shots
 
     def test_nothing_loads_unseen(self):
         for answer in ("no", None):
-            fn, t, loads, _ = self.guarded(answer, lambda: [1])
+            fn, loads, _ = self.guarded(answer, lambda: [1])
             self.box.write("ok", "")        # an old answer is no answer
             with self.assertRaises(e2e.Abort), contextlib.redirect_stdout(io.StringIO()):
-                fn(t, 5)
+                fn()
             self.assertEqual(loads, [])
 
     def test_one_look_a_start(self):
         run = [1]
-        fn, t, loads, shots = self.guarded("ok", lambda: list(run))
-        fn(t, 5)
-        fn(t, 5)
+        fn, loads, shots = self.guarded("ok", lambda: list(run))
+        fn()
+        fn()
         self.assertEqual(shots, ["slots-1"])
         run[0] = 2
-        fn(t, 5)
+        fn()
         self.assertEqual((shots, len(loads)), (["slots-1", "slots-2"], 3))
         self.assertEqual([l.split(" ")[-1] for l in self.game.lines if l.startswith("call #-77 ")], ["true", "false"] * 2)
 
     def test_no_slot_list_no_load(self):
-        fn, t, loads, shots = self.guarded("ok", lambda: [1])
+        fn, loads, shots = self.guarded("ok", lambda: [1])
         self.game.LIST = "0 object(s)"
         with self.assertRaises(e2e.Abort):
-            fn(t, 5)
+            fn()
         self.assertEqual((loads, shots), ([], []))
+
+    def test_every_load_asks(self):
+        """e2e.load_slot asks before the slot is picked; a step that loads by another way asks itself."""
+        t = types.SimpleNamespace(game=self.game)
+        with mock.patch.object(e2e, "in_game", lambda g: False), mock.patch.object(e2e, "look_first", side_effect=e2e.Abort("no")):
+            with self.assertRaises(e2e.Abort), contextlib.redirect_stdout(io.StringIO()):
+                t.log = mock.Mock()
+                e2e.load_slot(t)
+        self.assertFalse([l for l in self.game.lines if "OnSlotSelection" in l])
+        for f in sorted((HERE.parent.parent / "tests" / "rounds").glob("*.py")):
+            text = f.read_text(encoding="utf-8")
+            if "LoadSlotWithoutMenu" in text or "load_save(" in text:
+                self.assertRegex(text, r"look_first\(r|in_save\(r\)", f.name)
 
     def test_pieces(self):
         r = P.Round(self.game, None, Path(self.tmp.name), lambda *a: None, 35)
@@ -118,10 +126,10 @@ class Hands(unittest.TestCase):
         self.assertEqual([l["step"] for l in r.lines], ["10-4e", "10-4e", "h2"])
 
     def test_a_piece_that_restarts_the_game(self):
-        fn, t, loads, _ = self.guarded(None, lambda: [1])
-        H.LOOK_FOR = 20
+        fn, loads, _ = self.guarded(None, lambda: [1])
+        L.LOOK_FOR = 20
         r = P.Round(self.game, None, Path(self.tmp.name), lambda *a: None, 35)
-        r.step, r.again = "h", lambda: fn(t, 5)
+        r.step, r.again = "h", fn
         with contextlib.redirect_stdout(io.StringIO()):
             hands = threading.Thread(target=H.hands(P, self.box), args=(r,))
             hands.start()

@@ -621,6 +621,11 @@ automate as much as possible; ask only for what has no call - memory
 `automate-ingame-actions`); **updating / restarting the game is fine
 any time** (*Game data is disposable*).
 
+**A script that loads a save asks first** (T-2201, `scripts/slot_look.py`): at each start of the game it takes a
+picture of the slot list, names it (`LOOK at ...`) and waits up to 10 minutes. Look: ANONYMOUS = `python
+scripts/play-hands.py ok`, an account = `no`, nothing is loaded. So run `play-round.py`, `e2e.py`,
+`all-blueprints.py` and `replay-showcase.py` in the background and read their output.
+
 **Loading a save** (author: "you don't need me to start the game or
 load a save"): `game launch` (a Dev build installed), then `type TitleScreen`
 (a new launch answers `unknown handle` until something is listed; the

@@ -23,7 +23,8 @@ the holder.
 Each journey is a file in tests/e2e/ (NAME, SMOKE, TASKS, run(t)). The game is
 driven through the forest MCP server's own code: `forest-bridge-mcp --call
 <tool> <json>` (built into tools/BridgeMcp/bin/cli, a copy no running MCP
-server locks). Every wait has a timeout; nothing waits on a person.
+server locks). Every wait has a timeout. One waits on whoever started it, at each start of the game: a
+look at the slot list before a save is loaded (scripts/slot_look.py), so run it in the background.
 
 Test hygiene is code (10b): before the first journey the save slot is copied
 to SlotN.e2e-backup in every account's folder, uploads are turned off and the config, git status, god
@@ -54,6 +55,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import game_root as G  # noqa: E402 - which install this checkout drives (T-0641)
+import slot_look  # noqa: E402
 import unity_prefs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -321,11 +323,22 @@ def check_save_read(lines, slot):
                    "then the game again" % (slot, folder))
 
 
+_looker = None
+
+
+def look_first(g):
+    """Nothing is loaded before the slot list was looked at, at this start of the game."""
+    global _looker
+    _looker = _looker or slot_look.Looker()
+    _looker(g)
+
+
 def load_slot(t, slot=SLOT, timeout=150):
-    """Title screen -> the slot's save (docs/bridge.md *Loading a save*)."""
+    """Title screen -> the slot's save (docs/bridge.md *Loading a save*), once somebody looked at the slot list."""
     g = t.game
     if in_game(g):
         return
+    look_first(g)
     mark = t.log.mark()
     lines = g.run("type TitleScreen")[0].lines
     m = re.search(r"#(-?\d+)", "\n".join(lines))

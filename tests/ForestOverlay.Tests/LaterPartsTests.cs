@@ -21,6 +21,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APartNotDoneComesAgainBeforeTheNext()   // the clothes, in pieces (I-1698)
+        {
+            LaterParts p = new LaterParts();
+            p.Again();
+            Assert.Equal(-1, p.Take());
+            p.Begin(2);
+            Assert.Equal(0, p.Take());
+            Assert.Equal(1, p.Take());
+            Assert.False(p.Left);
+            p.Again();
+            Assert.True(p.Left);
+            Assert.Equal(1, p.Take());
+            Assert.False(p.Left);
+        }
+
+        [Fact]
         public void ANewComparisonBeginsAnew_AndDropLeavesNothing()
         {
             LaterParts p = new LaterParts();

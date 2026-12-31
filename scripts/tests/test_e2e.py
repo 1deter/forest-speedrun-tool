@@ -315,7 +315,7 @@ class SaveRead(unittest.TestCase):
         g.status.return_value = {"scene": "TitleScene", "player": None}
         g.run.return_value = [mock.Mock(lines=["TitleScreen #-12"])]
         t = mock.Mock(game=g)
-        with mock.patch.object(E, "check_save_read", side_effect=E.Fail("no save")):
+        with mock.patch.object(E, "check_save_read", side_effect=E.Fail("no save")), mock.patch.object(E, "look_first"):
             with self.assertRaises(E.Fail):
                 E.load_slot(t)
         t.ok.assert_not_called()
