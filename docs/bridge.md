@@ -467,10 +467,10 @@ second player.
 refuses); `read`, `run host|join "<bridge command>"`, `close`. Only test copies,
 never the main install; take `game-2` and `game-3` first.
 
-**Three or four players** (T-2817, not yet played): `--players 3` or `4` on every command,
+**Three or four players need a separate Steam account for each teammate**, so not on this PC
+(T-2817, played 2026-12-31: the host never counted more than two). The way is there: `--players 3` or `4` on every command,
 with `C:\ForestCopies\4` and `\5` as the next teammates (`join2`, `join3`). `try` refuses when
-memory or disk is short and gives each game a small window at 30 frames a second. One
-Steam account may not be enough for two teammates: [T-2817.md](../tasks/notes/T-2817.md).
+memory or disk is short and gives each game a small window at 30 frames a second: [T-2817.md](../tasks/notes/T-2817.md).
 
 - **`close` puts the plugin's settings file back as it was before the start**, a
   change made on purpose in between too; what it replaced stays beside it
