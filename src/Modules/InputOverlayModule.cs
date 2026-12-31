@@ -919,7 +919,8 @@ namespace ForestOverlay.Modules
             {
                 // the mock's two bare capitals at the row's right (T-0835): DEFAULT KEYS last
                 float dw = EditRows.WordWidth(DefaultText), aw = EditRows.WordWidth(AddText);
-                Rect defR = new Rect(w - dw, y, dw, EditRows.RowH - 4f), addR = new Rect(w - dw - 18f - aw, y, aw, EditRows.RowH - 4f);
+                // as high as EditRows.Word's own, so SURE? stands level with the word it replaces (I-1716)
+                Rect defR = new Rect(w - dw, y, dw, MenuRows.SideRow.H), addR = new Rect(w - dw - 18f - aw, y, aw, MenuRows.SideRow.H);
                 if (EditRows.Word(addR.xMax, y, AddText, true))
                 {
                     _capturing = true;
