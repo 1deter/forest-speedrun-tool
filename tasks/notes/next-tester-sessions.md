@@ -7,7 +7,7 @@ Counted from the round scripts and the task file on 2026-12-31, after tester-2's
 | R | what D, E, F and N left: two mended scripts, one mended hint | 3, and T-2203, outside the plan's 531 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
-| P | the first finish once more, alone (session 5; M and O are done) | 1 |
+| P | the first finish once more, alone (session 5; M and O are done) | none: T-1234 is counted here and stays open |
 
 They are 21 of the 227. The rest is under *The other 206*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
