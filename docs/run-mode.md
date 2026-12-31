@@ -378,7 +378,7 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     would start a clock mid-game, or with `clock = control` nothing could
     start it). The timer remembers that the clock ran (`RunTimer.ClockRan`,
     set at the clock's start, cleared only by a new placement - a new-game
-    start - or when the run is dropped), not whether it is running now.
+    start, a run spot's restart - or when the run is dropped), not whether it is running now.
     So the first `[` (held 0.5 s past 30 s into the run, T-0516) stops the timed run (kept as an unfinished attempt,
     the notice says "Run aborted. The next run starts with a new game.", for a
     run spot "... starts at the spot again.", `RunTiming.OverStatus`, T-2209)
@@ -386,14 +386,14 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     timer stays stopped, no input and no end button starts or finishes
     anything; the same after a finished run. With nothing running (a
     second `[`, or one after the finish) the notice says "The run is over.
-    The next run starts with a new game." and the log `abort key with no
+    The next run starts with a new game." (a run spot's as above) and the log `abort key with no
     run going - nothing aborted` (`RunTiming.AfterAbort`: Ended / Over,
     T-0647).
     `RunTimerModule.ArmRun` asks `CanArm` too, so no other path arms it
     (log `not armed after <cause>`). The abort ends run mode's attempt
     with reason "aborted" (`IRunTimer.Aborted` -> `EndAttempt`, T-0694),
     so the Runs tab and `newrun` can start the next one; the next official
-    run only comes from a new-game start. An armed run that has not started stays
+    run only comes from a new-game start or a run spot's restart. An armed run that has not started stays
     armed through `[`; practice's abort arms its spot again as before.
   - **The site** (`Attempts.StartEnd`, tested): a finished attempt of a
     `start = newgame` category from plugin v0.24.459 on
