@@ -26,7 +26,8 @@ class Side:
         self.view, self.holding, self.running, self.card = "PlaneCrash", False, False, False
         self.camera, self.paused, self.hp, self.target, self.dead = False, False, 90.0, 100.0, False
         self.choice, self.spots, self.said, self.logs = "GameDeath", {}, [], ""
-        self.ready, self.other, self.posted = False, None, None
+        self.ready, self.others, self.posted = False, [], None
+        self.at = (1.0, 2.0, 3.0)
         self.timing, self.sid = "timing is off" not in self.wrong and "timing stays off" not in self.wrong, ""
 
     def clock(self):
@@ -43,8 +44,9 @@ class Side:
             self.paused = self.t == 1.2
         if not self.dead:
             self.hp = min(self.target, self.hp + 0.5 * t)
-        if self.other and not self.other.dead:
-            self.other.hp = min(self.other.target, self.other.hp + 0.5 * t)
+        for o in self.others:
+            if not o.dead:
+                o.hp = min(o.target, o.hp + 0.5 * t)
 
     def scale(self):
         stands = (self.holding and "stands in the wait" in self.wrong) or (self.paused and "stands in a paused replay" in self.wrong)
@@ -58,8 +60,9 @@ class Side:
 
     def collect(self, posted, timeout=60):
         """Both games work at once: what the other was given has begun when this one's last rows are written."""
-        if self.other and self.other.posted:
-            self.other.done, self.other.posted = self.other.run(*self.other.posted), None
+        for o in sorted(self.others, key=lambda o: (o.posted or [""])[0] != "hold Take 1"):   # who presses goes first
+            if o.posted:
+                o.done, o.posted = o.run(*o.posted), None
         if self.posted:
             self.done, self.posted = self.run(*self.posted), None
         return self.done
@@ -93,8 +96,9 @@ class Side:
                 self.logs += "the world waits with you\n"
         elif c.startswith("axis Vertical"):
             self.holding, self.running = False, "clock never starts" not in self.wrong
-        elif c.startswith("tp ") and self.running:
-            self.card = True
+        elif c.startswith("tp "):
+            self.at = tuple(float(n) for n in c.split()[1:4])
+            self.card = self.card or self.running
         elif "CloseResults" in c:
             self.card = False
         elif c.startswith("set player PlayerStats.HealthTarget "):
@@ -127,11 +131,13 @@ class Side:
         elif c.endswith("PlayerAnimator"):
             return ["PlayerAnimator() returned #-1 'player_BASE' (Animator)"], None
         elif c.startswith("type Animator"):
-            return ["#-1  player/player_BASE  (1, 2, 3)  0.1 m", "#-3  seagull  (1, 2, 3)  1.0 m", "#-2  player_net(Clone)/player_BASE  (1, 2, 3)  2.5 m"], None
+            return ["#-1  player/player_BASE  (1, 2, 3)  0.1 m", "#-3  seagull  (1, 2, 3)  1.0 m"] + [
+                "#-2%d  player_net(Clone)/player_BASE  (%g, %g, %g)  2.5 m" % ((i,) + o.at) for i, o in enumerate(self.others)], None
         elif "GetFloat" in c:
-            still = 0.0 if "never turns" in self.wrong | self.other.wrong else None
-            seen = getattr(self.other, "angle", 0.0) + ("angle" in self.wrong)
-            angle = {"#-1": getattr(self, "angle", 0.0), "#-3": seen}.get(c.split()[1], 0.0 if "the copy stands" in self.wrong else seen)
+            still = 0.0 if "never turns" in self.wrong.union(*[o.wrong for o in self.others]) else None
+            who = c.split()[1]
+            seen = getattr(self.others[int(who[3:]) if who[:3] == "#-2" else 0], "angle", 0.0) + ("angle" in self.wrong)
+            angle = {"#-1": getattr(self, "angle", 0.0), "#-3": seen}.get(who, 0.0 if "the copy stands" in self.wrong else seen)
             angle = angle if still is None else still
             return ["GetFloat(String) returned %.4f" % angle], None
         elif c.startswith("type SceneLoadTrigger"):
@@ -144,8 +150,8 @@ class Side:
             self.takes = getattr(self, "takes", 0) + 1
             if self.takes % 2 == 0:
                 self.view, self.ready = "EndCrash", True
-                if self.other and self.other.ready:
-                    for s in (self, self.other):
+                if self.others and all(o.ready for o in self.others):
+                    for s in [self] + self.others:
                         s.logs += ("Game event: end-button-crash (crash) frame 5\n" + ("" if "no end-button" in s.wrong else "Game event: end-button (crash) frame 5\n")
                                    + "Game event: end-crash frame 9\nGame event: game-end frame 9\n")
         elif c == "press Esc":
@@ -162,13 +168,19 @@ class Side:
 
     def read(self, c):
         path = c.split(" ")[-1].split("].", 1)[1] if "_modules[" in c else c.split(" ", 2)[2]
-        n = sum(1 for s in (self, self.other) if s and s.ready)
-        said = {"time": getattr(self, "game", 0.0), "timeScale": self.scale(), "Inventory.CurrentView": self.view, "Transform.position": "(1.0, 2.0, 3.0)",
-                "SceneTracker.allPlayerEntities[0].transform.position": "(1.0, 2.0, 3.1)", "PlayerStats.Health": self.hp, "PlayerStats.Dead": self.dead,
+        n = sum(1 for s in [self] + self.others if s.ready)
+        m = re.match(r"SceneTracker.allPlayerEntities\[(\d+)\].transform.position$", path)
+        if m and int(m.group(1)) < len(self.others):
+            o = self.others[0 if "one copy for all" in self.wrong else int(m.group(1))]
+            return ["%s = (%g, %g, %g)" % ((path,) + o.at[:2] + (o.at[2] + 0.1,))], None
+        if re.match(r"SceneTracker.allPlayerEntities\[\d+\]$", path):
+            return ["%s = #-9 'player_net(Clone)' (BoltEntity)" % path], None
+        said = {"time": getattr(self, "game", 0.0), "timeScale": self.scale(), "Inventory.CurrentView": self.view, "Transform.position": "(%g, %g, %g)" % self.at,
+                "PlayerStats.Health": self.hp, "PlayerStats.Dead": self.dead,
                 "_restartHold.Holding": self.holding, "Run.Recorder.State": "Running" if self.running else "Idle", "_resultsOpen": self.card,
-                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "SceneTracker.allPlayerEntities[0]": "#-9 'player_net(Clone)' (BoltEntity)", "MutantControler.activeCannibals.Count": 14, "_replayActorsCfg.Value": "actors are off" not in self.wrong, "ReferenceAttempt.Actors.Actors.Count": 2, "ReferenceAttempt.Actors.Actors[0].Kind": "animal:rabbit",
+                "_camOn": self.camera, "_clock.Paused": self.paused, "_clock.T": getattr(self, "t", 0), "MutantControler.activeCannibals.Count": 14, "_replayActorsCfg.Value": "actors are off" not in self.wrong, "ReferenceAttempt.Actors.Actors.Count": 2, "ReferenceAttempt.Actors.Actors[0].Kind": "animal:rabbit",
                 "ReferenceAttempt.Actors.Actors[1].Kind": "animal:deer" if "no enemy recorded" in self.wrong else "mutant_male", "_hidden.Count": int("hides enemies" in self.wrong), "_choiceCfg.Value": self.choice, "isRunning": True,
-                "HudGui.MpEndCrashLabel.text": "%d/2" % n, "activateEndCrash.enabled": True, "width": 1920, "height": 1080, "fullScreen": False, "_multiplayer": True}
+                "HudGui.MpEndCrashLabel.text": "%d/%d" % (n, 1 + len(self.others)), "activateEndCrash.enabled": True, "width": 1920, "height": 1080, "fullScreen": False, "_multiplayer": True}
         return ([], "null") if path not in said or path in self.wrong else (["%s = %s" % (path, said[path])], None)
 
     def log_size(self):
@@ -185,13 +197,13 @@ class Side:
 
 
 class CoopChecks(unittest.TestCase):
-    def play(self, *names, wrong=(), two=False, dies_at=None):
-        self.h, self.j = Side("host", wrong), Side("join") if two else None
+    def play(self, *names, wrong=(), two=False, dies_at=None, mates=0):
+        self.h, self.js = Side("host", wrong), [Side("join" if n < 1 else "join%d" % (n + 1)) for n in range(mates or int(two))]
         self.h.dies_at = dies_at
-        if two:
-            self.h.other, self.j.other = self.j, self.h
+        for s in [self.h] + self.js:
+            s.others = [o for o in [self.h] + self.js if o is not s]
         self.said = []
-        ok = K.play(names, self.h, self.j, self.said.append, stopped=(Lost,))
+        ok = K.play(names, self.h, self.js if mates else self.js[0] if two else None, self.said.append, stopped=(Lost,))
         return ok, "\n".join(self.said)
 
     def test_all_of_a_host_alone(self):
@@ -206,6 +218,28 @@ class CoopChecks(unittest.TestCase):
         self.assertTrue(ok, said)
         self.assertIn("join waits: the other's world runs on", said)
         self.assertRegex(said, r"pass +both have taken it: what join's label said")
+
+    def test_three_and_four_players(self):
+        for mates in (2, 3):
+            ok, said = self.play(mates=mates)
+            self.assertTrue(ok, said)
+            last = "join%d" % mates
+            self.assertEqual(len(re.findall("metres between", said)), mates * (mates + 1), "each has each")
+            for line in ("host waits: %s's world runs on" % last, "%s waits: join's world runs on" % last, "the replay plays: %s's world runs on" % last,
+                         "%s up, then down" % last, "%s's activeCannibals" % last, "join2 has taken it too: the host's label: 3" if mates > 2 else "join has taken it too",
+                         "all %d have taken it: what %s's label said" % (mates + 1, last), "%s: the end's events" % last):
+                self.assertIn(line, said)
+            self.assertRegex(said, r"pass .*his label: 1/%d " % (mates + 1))
+            self.assertTrue(all(s.spots == {} for s in self.js))
+
+    def test_one_copy_that_stands_for_two(self):
+        ok, said = self.play("seen", mates=2, wrong=("one copy for all",))
+        self.assertFalse(ok)
+        self.assertRegex(said, "FAIL +host: metres between where it has join2")
+
+    def test_a_teammate_whose_copy_stands(self):
+        ok, said = self.play("look", mates=2, wrong=("the copy stands",))
+        self.assertRegex(said, r"FAIL +join2 up, then down")
 
     def test_a_slow_bridge_fails_nothing(self):
         self.addCleanup(setattr, Side, "costs", Side.costs)

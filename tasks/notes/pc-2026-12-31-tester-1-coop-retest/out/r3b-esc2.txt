@@ -1,0 +1,30 @@
+real host ('key', 0.3, '01', 0.08) sendinput: key, 2 events in 0.58 s
+real Esc in play, view: Pause
+real host ('key', 0.3, '01', 0.08) sendinput: key, 2 events in 0.58 s
+again: World
+real host ('key', 0.3, '3C', 0.08) sendinput: key, 2 events in 0.58 s
+real host ('click', 0.3, 1785, 1021) sendinput: click, 2 events in 0.16 s
+Esc at 2.00 s
+  +0.00 view Pause, menu on False
+  +0.31 view World, menu on False
+  +0.63 view Pause, menu on True
+  +1.23 view ERR, menu on True
+  +5.51 view ERR, menu on ERR
+HOST GAME 7 s after the click
+picture esc2-hostgame
+--- host
+    [Info   :ForestOverlay] Run mode: closed the pause menu.
+    [Info   :ForestOverlay] Run mode: a-657f5ccc7df1bb48 ended (reset) after 11 step(s), offline; last code NFMPVX.
+    [Info   :ForestOverlay] Run mode: attempt 5 ended - reset - button on a new-game start; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run mode: new game start (button) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+    [Info   :ForestOverlay] Run start: the pause menu opened for the exit from a co-op game.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+    [Info   : Unity Log] # Init Steam account info, polling for user stats and achievements
+LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+
+Co-op run: the lobby is open and carries the run for the teammates' tools.
+
+teammate left by itself, at the title after 3 s
+BOTH IN THE LOBBY, the second tool joined the run by itself
+errors in the host's log: 0

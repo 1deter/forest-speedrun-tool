@@ -1,0 +1,1 @@
+t0=time.time(); m=r.mark(); leave("ESC","pause","E2 nothing burning ESC",3.0); leave("ESC","pause","E3 nothing burning ESC",3.0); must(m,"r5"); show(round(time.time()-t0))

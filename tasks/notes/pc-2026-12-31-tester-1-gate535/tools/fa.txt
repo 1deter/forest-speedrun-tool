@@ -1,0 +1,16 @@
+SL="e2e-t116-littour"; S1=filmT["at"]["soda"]["t"]+2
+def flight(i,k,reps=1):
+    if not x.on(r): globals()["m5"]=s.show(r,SL); s.view(r,"FirstPerson"); time.sleep(3.5)
+    s.view(r,"FirstPerson")
+    if val("get %s._clock.Paused"%s.runner(r))[0]=="False": sp("pause")
+    g.run(*s.stand(r,S1),"wait 2"); sp("play"); time.sleep(1.2); q=met(17500); time.sleep(.9)
+    a=time.time(); subprocess.run([sys.executable,"scripts/sendinput.py","key","0.05","39","0.05"]+([str(reps),"0.05"] if reps>1 else [])); j=time.time(); time.sleep(.6); z=st()
+    s.view(r,"Free"); time.sleep(.6); c0=cxyz(); f=time.time(); subprocess.Popen([sys.executable,"scripts/sendinput.py","key","0.05",k,"7.5"]); o=[]
+    while time.time()-f<12.1:
+        y=val(WP+"Gate.Muted",WP+"Gate.Paused",WP+"_sound"); o.append(("%.1f"%(time.time()-f),("M" if y[0]=="True" else "-")+("P" if y[1]=="True" else "-"))); time.sleep(.1)
+    c1=cxyz(); q[0].wait(); L=[[float(v) for v in l.split()] for l in open(q[1]).read().split("\n") if l.strip()]
+    pre=[b for t_,b in L if t_<a]; dn=[(t_-j,b) for t_,b in L if t_>=a and b>=1e-4]; late=[(t_,b) for t_,b in dn if t_>.2]
+    show("FLIGHT %d%s: before SPACE max %.4f; last sound %.2f s after the key was up; from 0.2 s on %.1f s: max %.4f %s"%(i," (SPACE x%d)"%reps if reps>1 else "",max(pre),max([t_ for t_,b in dn] or [-9]),L[-1][0]-j-.2,max([b for t_,b in late] or [0]),["%.2f:%.4f"%v for v in late][:4]))
+    show("   paused",z["paused"],z["T"],"gate",[v for n,v in enumerate(o) if n==0 or v[1]!=o[n-1][1]],"flew %.0f m, still until %.1f s after the keys were up"%(sum((p-q_)**2 for p,q_ in zip(c0,c1))**.5,L[-1][0]-f-7.9))
+globals().update(flight=flight,SL=SL,S1=S1)
+flight(1,"11"); flight(2,"1F")

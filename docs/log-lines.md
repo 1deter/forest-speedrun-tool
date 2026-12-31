@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-370 prefixes from 2037 log calls.
+370 prefixes from 2040 log calls.
 
 ## `ActionRecorder`
 
@@ -2777,12 +2777,13 @@ Written by NightSwap.cs, SkyReader.cs, SkyStage.cs, PracticeRunModule.Sky.cs, Ru
 ## `Replay sounds`
 
 Meaning: The sounds of a run (T-1196): whether the game's sounds are watched, how many a run recorded, how many its replay played.
-Written by HeldSounds.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
+Written by HeldSounds.cs, SoundEar.cs, SoundStage.cs, SoundWatch.cs, PracticeRunModule.Props.cs, RunTimerModule.Actors.cs; info / warning.
 
 - info `Replay sounds: of the held items' scripts not looked at: <none>.`
 - info `Replay sounds: the watcher's own <path> is paused.`
 - warning `Replay sounds: the watcher's own held items stay to be heard, the game's emitter is not as expected.`
 - warning `Replay sounds: the watcher's own held items stay to be heard: <..>: <..>`
+- warning `Replay sounds: water and wind stay by the watcher, not found:<missing>.`
 - info `Replay sounds: <set.Sounds.Count> recorded (<set.Names.Count> kinds, <_running.Count> that run on).`
 - info `Replay sounds: the replay ended - <_played> played<..>.`
 - info `Replay sounds: <Status>.`
@@ -2910,6 +2911,7 @@ Meaning: A spot run's life: armed, splits and checkpoints, finished (time, best)
 Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, PracticeRunModule.cs, RunTimerModule.Splits.cs, RunTimerModule.cs; info / warning.
 
 - info `Run '<_timer.Segment.Id>': aborted - restarting from checkpoint <..>.`
+- info `Run '<_timer.Segment.Id>': restart from checkpoint <..> refused, the game's loading screen is still up.`
 - info `Run '<_timer.Segment.Id>': resumed from checkpoint <..>/<_timer.Segment.Checkpoints.Count> at <..> - practice: not saved as a run, its live segments can be golds.`
 - info `Run '<done.AnchorLabel>': finished from checkpoint <..> at <..> - practice, not saved as a run.`
 - warning `Run '<seg.Id>': checkpoint <..> not restored - <err>.`
@@ -3802,6 +3804,7 @@ Written by CursorController.cs; warning.
 Meaning: Leaked worker threads cleaned up after a load.
 Written by LeakedThreads.cs; info.
 
+- info `Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.`
 - info `Threads: removed <removed> older FocusLostAudio cop<..> and its worker thread (<AudioCopiesRemoved> this session).`
 - info `Threads: woke the destroyed WorkScheduler's thread so it exits (<SchedulersWoken> this session).`
 

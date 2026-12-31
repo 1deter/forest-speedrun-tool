@@ -1,0 +1,1 @@
+t0=time.time(); m=r.mark(); leave("ESC","pause","E4 ESC, axe lit in the run"); must(m,"r6"); show(round(time.time()-t0))

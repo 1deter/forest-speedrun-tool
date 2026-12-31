@@ -128,6 +128,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/LooseStage.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FarViews.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FarCells.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/SoundEar.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/AssetIndex.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/ReplayDraw.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SampleHouses.cs" />
@@ -197,6 +198,7 @@
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayMarks.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayPace.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ShineHold.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Data/SoundGate.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/WorldPlay.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/SpotGrid.cs" />
     <PracticeSources Include="$(RepoRoot)src/Data/ReplayWorld.cs" />

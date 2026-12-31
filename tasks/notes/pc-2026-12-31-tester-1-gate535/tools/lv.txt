@@ -1,0 +1,24 @@
+def leave(way,held,tag,T0=None,sid="e2e-t116-fire"):
+    if x.on(r): x.leave(r); g.run("wait 1")
+    if held=="start": q=met(15000); x.watch(r,"e2e-t116-lit"); s.hold(r); e=[]; time.sleep(.3)
+    else:
+        globals()["m5"]=s.show(r,sid); s.view(r,"FirstPerson"); time.sleep(3.5); g.run(*s.stand(r,T0 if T0 is not None else filmF["at"]["burning"]["t"]+.5),"wait 2"); sp("play"); time.sleep(1); sp("pause"); e=em("before"); q=met(11000); time.sleep(.9)
+    hs=[z.split()[0] for z in e][:3]; a=st(); show("--",tag,a); j=time.time(); R0=re.search(r"= ([\d.]+)",g.run("get static:UnityEngine.Time realtimeSinceStartup")[0].lines[0]); base=time.time()-float(R0[1])
+    one_=["get static:UnityEngine.Time realtimeSinceStartup",WP+"_sound","get %s._camOn"%s.runner(r),WP+"Gate.Muted"]+["call %s FMOD_StudioEventEmitter.getPlaybackState"%h for h in hs]+["wait 0.05"]
+    SM=one_*30
+    if way=="ESC": subprocess.Popen([sys.executable,"scripts/sendinput.py","key","0.2","01","0.06"])
+    if way=="RESTART": SM=["restart "+sid]+SM
+    if way=="WATCH": x.ask(r,"e2e-t116-fire" if held=="start" else "e2e-t116-lit")
+    R=[b for b in g.run(*SM,errors_ok=True,timeout=120) if not b.cmd.startswith(("wait","restart"))]; w=len(one_)-1; last=None; out_t=None
+    for i in range(0,len(R)-w+1,w):
+        v=[(b.lines or ["ERR gone"])[0] if not b.error else "gone" for b in R[i:i+w]]; t_=base+float(v[0].split("= ")[1].split()[0])-j; k=(v[1].split("= ")[1].split()[0],"replay "+("on" if "True" in v[2] else "off"))+("muted" if "True" in v[3] else "heard",)+tuple(z.split()[-1] for z in v[4:])
+        if "off" in k[1] and out_t is None: out_t=t_
+        if k!=last: show("    %.2f s"%t_,k); last=k
+    time.sleep(max(0,j+6.5-time.time())); q[0].wait(); L=[l.split() for l in open(q[1]).read().split("\n") if l.strip()]
+    show("  max per 0.25 s from the way out on:"," ".join("%.3f"%max([float(b) for a_,b in L if j+i*.25<=float(a_)<j+(i+1)*.25] or [-1]) for i in range(24)))
+    show("  sound by 0.02 s, first 1.6 s:"," ".join("%.2f:%.3f"%(i*.02,max([float(b) for a_,b in L if j+i*.02<=float(a_)<j+(i+1)*.02] or [0])) for i in range(80) if max([float(b) for a_,b in L if j+i*.02<=float(a_)<j+(i+1)*.02] or [0])>1e-4))
+    Z=[(float(a_)-j,float(b)) for a_,b in L if float(a_)>=j+.03]; on=next((t_ for t_,b in Z if b>=5e-4),None)
+    if on is not None: F=[b for t_,b in Z if on<=t_<on+.25]; N=[b for t_,b in Z if on+.25<=t_<on+1.25]; show("  FIRST HEARD %.2f s after the key / call; replay off seen at %s; first 0.25 s max %.4f, next second max %.4f mean %.4f -> %s"%(on,"%.2f"%out_t if out_t else "-",max(F),max(N),sum(N)/len(N),"BURST" if max(F)>1.3*max(N) else "no burst"))
+    else: show("  NEVER HEARD")
+    show("  after:",{"on":x.on(r),"sound":val(WP+"_sound",WP+"Gate.Muted")}); em("after") if x.on(r) else None
+globals()["leave"]=leave; show("leave ok")

@@ -426,7 +426,7 @@ function categoriesView(data, spots) {
     bar.say("Saving…");
     const done = [];
     for (const [e, out] of outs) {
-      try { const r = await adminCall("PUT", "/categories/" + out.id, categoryText(out)); done.push(out.name + " v" + r.version); e.saved(); e.say("Saved as version " + r.version + "."); }
+      try { const r = await adminCall("PUT", "/categories/" + out.id + "?from=" + e.version(), categoryText(out)); done.push(out.name + " v" + r.version); e.saved(r.version); e.say("Saved as version " + r.version + "."); }
       catch (err) {
         e.say("Failed: " + err.message);
         bar.busy(false);
@@ -454,11 +454,11 @@ function categoriesView(data, spots) {
     if (leaveRefused()) return;   // it reloads the list
     const name = prompt("The new category's name (e.g. Manhunt - Hard):");
     if (!name || !name.trim()) return;
-    const id = slug(name.trim());
+    const id = slug(name.trim()).slice(0, 60);   // an id is 60 at most, a name 80
     if (list.some(x => x.id === id)) { sync.say("A category with that id exists: " + id); return; }
     const c = { id, name: name.trim(), status: "draft", difficulty: "any", creative: "any", multiplayer: "any", start: "byhand", clock: "first-input", end: "", spot: "", spawn: "", antisplice: true,
       amber: true, moves: [], banned: [], rules: [], src: "", logcap: 0, caps: [], features: data.features.map(f => ({ key: f.key, label: f.label, policy: f.def })) };
-    adminCall("PUT", "/categories/" + id, categoryText(c)).then(again("categories"), e => sync.say("Failed: " + e.message));
+    adminCall("PUT", "/categories/" + id + "?from=0", categoryText(c)).then(again("categories"), e => sync.say("Failed: " + e.message));
   }
 
   return el("section", { class: "hasbar" },
@@ -618,7 +618,7 @@ function categoryEditor(x, data, spots, onChange, copy) {
       return [said[kind]];
     });
     out.banned = bannedList.slice();
-    out.moveRules = data.moves.filter(m => moves[m.key].value === "banned" && !out.rules.includes(saved[m.key].rule)).map(m => m.rule);
+    out.moveRules = data.moves.filter(m => moves[m.key].value === "banned" && !out.rules.includes(saved[m.key].rule) && !out.banned.some(b => m.stems.some(s => ("no " + b).toLowerCase().includes("no " + s.toLowerCase())))).map(m => m.rule);
     return out;
   }
 
@@ -770,7 +770,8 @@ function categoryEditor(x, data, spots, onChange, copy) {
   // The caps picker adds and removes by click / Enter, the rest by input / change.
   for (const ev of ["input", "change", "click", "keyup"]) node.addEventListener(ev, () => { apply(); onChange(); });
   // saved(): a save went through, so a retry after a later editor fails does not save it again.
-  return { node, dirty: () => state() !== loaded, saved: () => { loaded = state(); }, collect, settings, say, name: () => name.value.trim() || x.name };
+  // version(): the one this form was read at; the server refuses a save over a newer one.
+  return { node, dirty: () => state() !== loaded, saved: v => { loaded = state(); x.version = v; }, version: () => x.version, collect, settings, say, name: () => name.value.trim() || x.name };
 }
 
 // The game's item list (wwwroot/items.json, read from the game's database):

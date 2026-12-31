@@ -1,0 +1,28 @@
+host, second lobby: Co-op run: the lobby is open and carries the run for the teammates' tools.
+--- join
+teammate invited again: None
+host: the game starts
+host Co-op run: the host's control after 274.2 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collect
+join Co-op run: a teammate's control after 17.5 s, 2 player(s) in the game; plane axe given (item 80, as a save's load gives it; the game's collected line NOT hidden).
+--- host
+    [Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+    [Info   :ForestOverlay] Co-op run: the world loads, teammates' tools know the run.
+    [Info   :ForestOverlay] Co-op run: the host's control after 274.2 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives
+    [Info   :ForestOverlay] Run 'newgame-coop-try': timed by run mode (practice mode is off).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': armed after run start (start: event first-input).
+    [Warning:ForestOverlay] Run mode: attempt 2 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 2 is a-501d0e8a4e726259 (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 2 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test b
+--- join
+    [Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Run start: 'Co-op try' waits for the load under way.
+    [Info   :ForestOverlay] Run start: 'Co-op try' waited 22.7 s for the load before it.
+    [Info   :ForestOverlay] Co-op run: joined 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) through the lobby - the attempt starts at control.
+    [Info   :ForestOverlay] Co-op run: the world loads.
+    [Warning:ForestOverlay] Unity: [Exception] NullReferenceException | at CoopTreeId.State_Pristine ()
+    [Info   :ForestOverlay] Co-op run: a teammate's control after 17.5 s, 2 player(s) in the game; plane axe given (item 80, as a save's load gives it; the game's collected line NOT hidden).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': timed by run mode (practice mode is off).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': armed after run start (start: event first-input).
+    [Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 1 is a-b9122ede93751a6d (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 1 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test b

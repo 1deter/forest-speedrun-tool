@@ -1,0 +1,9 @@
+def sp5(i,T,tag,word):
+    if val("get %s._clock.Paused"%s.runner(r))[0]=="False": tap(); time.sleep(.4)
+    g.run(*s.stand(r,T-1.5),"wait 1.5"); tap(); time.sleep(1.2); o0=own(); tap(); time.sleep(.5); a=own(); time.sleep(1); b_=own(); q=met(3200); time.sleep(1); t=tap(); time.sleep(.25); c=own(); time.sleep(.5); d=own(); q[0].wait()
+    f=lambda o:{k:v for k,v in o.items() if re.search(word,k)}
+    show("SPACE out %d, %s: heard after %s s"%(i,tag,heard(q[1],t)),"| silent before",max(float(l.split()[1]) for l in open(q[1]) if l.strip() and float(l.split()[0])<t)<1e-4); show("   before",f(o0),"held",f(a),"1 s on",f(b_),"after 0.25 s",f(c),"0.75 s",f(d))
+globals()["sp5"]=sp5; t0=time.time()
+if not x.on(r): globals()["m5"]=s.show(r,"e2e-t116-fire"); s.view(r,"FirstPerson"); time.sleep(3)
+sp5(1,15.5,"torch lit in the run","fire|burn|torch|light"); sp5(2,17.5,"torch","fire|burn|torch|light"); sp5(3,27.6,"fuse","bomb|fire|burn"); sp5(4,28.4,"fuse","bomb|fire|burn"); sp5(5,30.4,"explosion","bomb|fire|burn")
+show("all at 15.5?",own()); must(m5,"SPACE out"); show(round(time.time()-t0))

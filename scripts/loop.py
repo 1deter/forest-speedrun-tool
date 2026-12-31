@@ -541,9 +541,9 @@ def same_path(a, b):
 # driver per game. A check that measures time needs every other game closed.
 # `alone` is that check's: taking it asks the other games' drivers to stop (their next take is refused,
 # their refresh says so) and waits until their locks are free.
-GAME_LOCKS = ("game", "game-2", "game-3")
+GAME_LOCKS = ("game", "game-2", "game-3", "game-4", "game-5")
 LOCK_NAMES = ("release", "alone") + GAME_LOCKS
-LOCK_MAX = {"release": 3 * 3600, "alone": 2 * 3600, "game": 2 * 3600, "game-2": 2 * 3600, "game-3": 2 * 3600}
+LOCK_MAX = dict({"release": 3 * 3600, "alone": 2 * 3600}, **{n: 2 * 3600 for n in GAME_LOCKS})
 LOCK_POLL = 2.0
 
 

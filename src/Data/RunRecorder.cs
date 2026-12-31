@@ -132,6 +132,8 @@ namespace ForestOverlay.Data
         public DateTime RecordedUtc;
         public float Duration;
         public bool Completed;
+        /// Finished, but its file could not be written: it is here only until the spot is read again.
+        public bool NotSaved;
 
         /// Read from a file only (I-1260): its header said it closes with an end line (AttemptFormat.EndsKey),
         /// and that line was read. A file that says so and has none was cut short: it is not a run.

@@ -371,7 +371,7 @@ worktree sees the same one) and hold `{holder, since, pid}`:
 - `game` - `e2e.py [--by NAME] [--wait S]` takes it for its run (with its
   pid) and frees it after; a lock its `--by` already holds is used, not
   freed. forest-tester and skill `bridge-test` take it by hand.
-- `game-2`, `game-3` - the same for a test copy of the game (docs/bridge.md
+- `game-2` to `game-5` - the same for a test copy of the game (docs/bridge.md
   *Two games at once*). `lock take game` and `e2e.py` take the one of the
   game their checkout drives.
 - `alone` - a check that measures time: no other game may run. `lock take
@@ -541,10 +541,12 @@ python scripts/play-hands.py --by tester-2          # the same frame for what no
 python scripts/replay-showcase.py [--list | --from PART | --only PART ... | stop | skip]   # every replay feature shown by itself to someone watching (docs/bridge.md *The rounds*)
 python scripts/page_measure.py <game.tsv> [<mock.tsv>]   # what a ruler can tell of a menu page (docs/bridge.md *A page measured*); node scripts/mock-pages.js <fonts> renders the mocks for it
 python scripts/runner-file.py list | remove http://127.0.0.1:<port>  # the only way at %APPDATA%\ForestOverlay\runner.txt: addresses and "token set / empty", never a token (T-2200)
+python scripts/keep-saves.py keep | back <folder> | nested  # the game's save folder around a hand-made test; is TheForest\TheForest only a copy? (docs/bridge.md)
 python scripts/window-size.py keep | back | show  # the author's saved window size around starts of the game by hand; e2e.py keeps it itself (docs/bridge.md, I-1285)
 python scripts/read-report.py <zip> [--full]  # a tester's report zip in ~50 lines: header, errors, slow ticks, perf, last actions
 python scripts/log-catalogue.py                 # after changing a log line: rewrites docs/log-lines.md (every prefix + meaning; --check in lint.py)
 python scripts/symbolize-crash.py <crash.dmp>   # names the functions in a Unity crash dump (player PDB)
+python scripts/crash-facts.py <crash folder> ...  # each dump in a few lines: a true stack walk, mono.dll functions and their texts, the log's end
 python scripts/sample-stacks.py 60 --after "<log text>"   # where the live game's main thread is; --snapshot N walks every thread
 python scripts/profile-timeline.py record out.json 60   # a timeline of the live game: main-thread stack every 10 ms (Unity PDB names), CPU per thread, log lines; `report out.json [--from text] [--to text]` reads it (T-0534; game folder from FOREST_ROOT)
 python scripts/agent-cost.py                    # what each subagent costs

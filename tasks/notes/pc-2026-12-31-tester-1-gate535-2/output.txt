@@ -1,0 +1,594 @@
+=== r3
+round 80, v0.24.535 gate, session 2: 1 step(s)
+the other install (game-2) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+pass     3a   log: 'Co-op run: not found in this game' lines so far | want 0 | read 0
+look     3b   Runs tab: 100% and Any% under FULL GAME, ZZ Two and ZZ Door under MISCELLANEOUS | picture 3b-list
+pass     3c   1680x1050: the comparison is a board run | want Board | read Board
+look     3d   1680x1050: COMPARE with a board run picked, SPLIT 1..6 and TOTAL whole, the long name ends in ... | picture 3d-cmp1610
+pass     3e   1280x800: the comparison is a board run | want Board | read Board
+look     3f   1280x800: COMPARE with a board run picked, SPLIT 1..6 and TOTAL whole, the long name ends in ... | picture 3f-cmp1610s
+pass     3g   1280x960: the comparison is a board run | want Board | read Board
+look     3h   1280x960: COMPARE with a board run picked, SPLIT 1..6 and TOTAL whole, the long name ends in ... | picture 3h-cmp43
+pass     3i   1024x768: the comparison is a board run | want Board | read Board
+look     3j   1024x768: COMPARE with a board run picked, SPLIT 1..6 and TOTAL whole, the long name ends in ... | picture 3j-cmp43s
+
+round 80 at v0.24.534: 5 pass, 5 look
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+open     T-2830: step 1 not played
+open     T-2832: step 2 not played, step 4 not played
+open     T-2212: step 6 not played
+open     T-2816: step 5 not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-022914\sheet1.jpg
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-022914\log.txt
+=== r12
+round 80, v0.24.535 gate, session 2: 2 step(s)
+the other install (game-2) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+pass     1a   the attempt open, the clock running at control | want True | read True
+pass     1b   he can move at control: place before, after | want different | read ['(441.3, 71.95, 643.15)', '(432.68, 68.63, 638.36)']
+look     1c   the finish screen | picture 1c-finish
+pass     1d   its final time beside the clock before the craft (197.30) | want 0 to 6 s later | read 2.371
+pass     1e   the attempt's log on the local site: puts of it | want one, 2xx | read ['POST /api/attempts/a-f06a09c045e9e107/log 200']
+pass     1f   checkpoints in the log: sent, not taken | want 2 or 3, 0 | read [3, 0]
+look     1g   the official run: 10 warning or error line(s): [Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on. || [Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive! || [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 mo || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1] || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1] || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1] | picture 
+pass     2a   'Splits: next comparison' bound to F1 | want names the key | read NEXT COMPARISON NO KEY > F1
+pass     2b   the key pressed with an attempt open: open, comparison before and after | want True, unchanged | read ['True', 'Average', 'Average']
+look     2c   the notice COMPARISON NOT CHANGED, VS as it was | picture 2c-cmp-in-run
+pass     2d   the attempt over, the key again: open, before, after | want False, another | read ['False', 'Average', 'BestSegments']
+look     2e   the comparison's change on screen | picture 2e-cmp-after
+look     2f   the key's run: 8 warning or error line(s): [Warning:ForestOverlay] Run mode: attempt 2 flagged - the test bridge is on. || [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 mo || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1] || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1] || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1] || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/bird_flyaway_small" "ERR_STUDIO_NOT_LOADED" Instances[1] | picture 
+
+round 80 at v0.24.534: 8 pass, 5 look
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+closes   T-2830 if the pictures of 1c, 1g are right
+open     T-2832: step 4 not played
+open     T-2212: step 6 not played
+open     T-2816: step 5 not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-023108\sheet1.jpg
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-023108\log.txt
+=== r1c
+round 80, v0.24.535 gate, session 2: 1 step(s)
+the other install (game-2) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+look     1ca  frames of 10 ms and more in 6 s: beside 40.4528: Spikes() returned "0 frame(s) of 10 ms or more" || CHECKPOINT 58.4232: Spikes() returned "0 frame(s) of 10 ms or more" || beside 75.4261: Spikes() returned "0 frame(s) of 10 ms or more" || beside 90.4271: Spikes() returned "0 frame(s) of 10 ms or more" || beside 105.4188: Spikes() returned "0 frame(s) of 10 ms or more" || CHECKPOINT 118.4185: Spikes() returned "0 frame(s) of 10 ms or more" || beside 130.4201: Spikes() returned "0 frame(s) of 10 ms or more" | picture 
+
+round 80 at v0.24.534: 1 look
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+closes   T-2830 if the pictures of 1c, 1g, 1ca are right
+open     T-2832: step 4 not played
+open     T-2212: step 6 not played
+open     T-2816: step 5 not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: no sheet (PIL is not installed), single ones in C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-023802
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-023802\log.txt
+=== r654
+round 80, v0.24.535 gate, session 2: 3 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+pass     6a   T-2212, the first load | want stays as the game keeps it, no removed | read first load, the title's FocusLostAudio copy stays as the game keeps it.
+look     6b   start and first load: 0 warning or error line(s):  | picture 
+pass     6c   Quick loads in place, ms | want under 260 | read [177.0, 180.0, 180.0, 180.0]
+pass     6d   T-2212, a Full load after it | want removed 2 older FocusLostAudio copies | read woke the destroyed WorkScheduler's thread so it exits (1 this session). | removed 2 older FocusLostAudio copies and its worker thread (2 this sessi...
+look     6e   WATCH plays | picture 6e-watch
+pass     6f   WATCH on, then left | want True, False | read [True, False]
+look     6g   the own world after ESC | picture 6g-after-watch
+look     6h   states, loads, WATCH: 2 warning or error line(s): [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed. || [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 mo | picture 
+pass     5a   the replay stands: sound, muted, paused, replay on | want Paused, True, True, True | read ['Paused', 'True', 'True', 'True']
+FAIL     5b   level between the restart (+1 s) and 1 s before control (at 4.4 s) | want 0 | read 0.002
+pass     5c   level in the 10 s after control | want above 0.001 | read 0.003
+pass     5d   after it: sound, muted, paused, replay on | want On, False, False, False | read ['On', 'False', 'False', 'False']
+look     5e   the new game at control | picture 5e-new-control
+look     5f   the new game out of a paused replay: 1 warning or error line(s): [Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive! | picture 
+NOT READ 4a   the checkpoint key on a loading screen | read stopped: the loading screen: not within 30 s
+
+round 80 at v0.24.534: 7 pass, 1 FAIL, 6 look, 1 NOT READ
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+closes   T-2830 if the pictures of 1c, 1g, 1ca are right
+open     T-2832: 4a NOT READ
+closes   T-2212 if the pictures of 6b, 6e, 6g, 6h are right
+open     T-2816: 5b FAIL
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-024117\sheet1.jpg
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-024117\log.txt
+=== r54
+round 80, v0.24.535 gate, session 2: 2 step(s)
+the other install (game-2) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+NOT READ 5a   a new game out of a paused replay | read stopped: the way out of the old world: not within 40 s
+NOT READ 4a   the checkpoint key on a loading screen | read stopped: the loading screen: not within 30 s
+
+round 80 at v0.24.534: 2 NOT READ
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+closes   T-2830 if the pictures of 1c, 1g, 1ca are right
+open     T-2832: 4a NOT READ
+closes   T-2212 if the pictures of 6b, 6e, 6g, 6h are right
+open     T-2816: 5a NOT READ
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-024801\log.txt
+=== r54b
+round 80, v0.24.535 gate, session 2: 2 step(s)
+the other install (game-2) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+pass     5a   the replay stands: sound, muted, paused, replay on | want Paused, True, True, True | read ['Paused', 'True', 'True', 'True']
+pass     5b   control in the new game | want True | read True
+pass     5c   level between the restart (+1 s) and 1 s before control (at 14.6 s) | want 0 | read 0
+pass     5d   level in the 10 s after control | want above 0.001 | read 0.248
+pass     5e   after it: sound, muted, paused, replay on | want On, False, False, False | read ['On', 'False', 'False', 'False']
+look     5f   the new game at control | picture 5f-new-control
+look     5g   the new game out of a paused replay: 10 warning or error line(s): [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed. || [Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying. || [Warning:ForestOverlay] Screen effects: not found after a game update, so neither recorded nor shown: blood; frost and grey; water; the dive lamp; the head joint; || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1] || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1] || [Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1] | picture 
+NOT READ 4a   the checkpoint key on a loading screen | read stopped: the loading screen: not within 30 s
+
+round 80 at v0.24.534: 5 pass, 2 look, 1 NOT READ
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+closes   T-2830 if the pictures of 1c, 1g, 1ca are right
+open     T-2832: 4a NOT READ
+closes   T-2212 if the pictures of 6b, 6e, 6g, 6h are right
+closes   T-2816 if the pictures of 5f, 5g are right
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-025102\sheet1.jpg
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-025102\log.txt
+=== r4L
+round 80, v0.24.535 gate, session 2: 2 step(s)
+the other install (game-2) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+look     5La  live new game, control at 14.5 s, level per second: -1:0.008 0:0.008 1:0.000 2:0.000 3:0.000 4:0.000 5:0.000 6:0.000 7:0.000 8:0.000 9:0.000 10:0.000 11:0.000 12:0.000 13:0.000 14:0.335 15:0.012 16:0.012 17:0.012 18:0.013 19:0.012 20:0.011 21:0.010 22:0.010 23:0.009 24:0.138 25:0.009 26:0.008 27:0.007 28:0.008 29:0.007 30:0.008 31:0.007 32:0.007 | picture 
+NOT READ 4a   the checkpoint key on a loading screen | read stopped: `get BepInEx_Manager OverlayPlugin._host._modules[deaths]._godModeCfg.Value`: no field or property '_godModeCfg' on ForestOverlay.Modules.DeathReloadModule
+
+round 80 at v0.24.534: 1 look, 1 NOT READ
+closes   T-2816 if the pictures of 5La, 5f, 5g are right
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+closes   T-2830 if the pictures of 1c, 1g, 1ca are right
+open     T-2832: 4a NOT READ
+closes   T-2212 if the pictures of 6b, 6e, 6g, 6h are right
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: no sheet (PIL is not installed), single ones in C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-025532
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-025532\log.txt
+=== r4M
+round 80, v0.24.535 gate, session 2: 1 step(s)
+the other install (game-2) is in use: the window size kept there, 1920x1080, goes back at the end
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+pass     4a   the key's action in the loading screen: still loading, its answer | want True, Still busy. | read ['True', 'Still busy.']
+pass     4b   log: restart from checkpoint 1 refused | want 1 | read 1
+look     4c   after the load: in the world, no loading screen left | picture 4c-cp-after
+pass     4d   the key's action after the load: resumed after split; its line | want 0 or more; empty | read ['0', '']
+look     4e   the checkpoint restart: 3 warning or error line(s): [Warning:ForestOverlay] Quick-load: account and achievement listeners not subscribed again; achievements count again after a title trip. || [Warning:ForestOverlay] Unity: [Exception] InvalidOperationException: Steamworks is not initialized. | at Steamworks.InteropHelp.TestIfAvailableClient () || [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed. | picture 
+
+round 80 at v0.24.534: 3 pass, 2 look
+closes   T-2816 if the pictures of 5La, 5f, 5g are right
+closes   T-2831 if the pictures of 3b, 3d, 3f, 3h, 3j are right
+closes   T-2830 if the pictures of 1c, 1g, 1ca are right
+closes   T-2832 if the pictures of 2c, 2e, 2f, 4c, 4e are right
+closes   T-2212 if the pictures of 6b, 6e, 6g, 6h are right
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-025742\sheet1.jpg
+all the rest: C:\Users\<user>\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-bohr-5e5067\tests\e2e\reports\round80-20261231-025742\log.txt
+=== tests/e2e/reports/round80-20261231-022914: chosen lines of its log
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Runs board: e2e-new-game, every difficulty, top not read - the website answered 404.
+[Info   :ForestOverlay] Run mode: 4 categories from the site (changed: 100% (new), Any% (new), ZZ Door (new), ZZ Two (new), Test: new game (e2e) (removed), testing category - super cool category (removed)).
+[Info   :ForestOverlay] Run mode: category picked - Any% v1 (zz-any).
+=== tests/e2e/reports/round80-20261231-023108: chosen lines of its log
+ASKED ['POST /api/attempts 200', 'POST /api/attempts/a-f06a09c045e9e107/checkpoints 200', 'POST /api/attempts/a-f06a09c045e9e107/checkpoints 200', 'POST /api/attempts/a-f06a09c045e9e107/checkpoints 200', 'POST /api/attempts/a-f06a09c045e9e107/log 200']
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run mode: 4 categories from the site (changed: 100% (new), Any% (new), ZZ Door (new), ZZ Two (new), Test: new game (e2e) (removed), testing category - super cool category (removed)).
+[Warning:ForestOverlay] Runs board: e2e-new-game, every difficulty, top not read - the website answered 404.
+[Info   :ForestOverlay] Run mode: category picked - ZZ Two v1 (zz-two).
+[Info   :ForestOverlay] Run mode: new game start (bridge) - ZZ Two v1, Normal, Pond Camp (planecrashPos3), start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2.
+[Info   :ForestOverlay] New game start: the plane pick and the skip input patched, mouse look held under the cover.
+[Info   :ForestOverlay] New game start: 'ZZ Two' (new game Normal, plane spawn planecrashPos3, c296fb061908) - the title's New Game at Normal, fast-forward x3.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] New game start: the plane after 4.6 s - (index 6 of 12), crashSite 6, the skipped draw made; the skip pressed.
+[Info   :ForestOverlay] New game start: Normal, site planecrashPos3 (index 6 of 12), crashSite 6, the skipped draw made, control after 12.9 s (fast-forward 8.2 s real time, 2369 frames); clock 16.30 s, time of day 303.42; Health 28, Energy 10, at 441.3, 71.9, 643.1; x1 until the plane was down (4.1 s real) and 0.5 s of game time after; muted 3898 frames; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden); sounds: 46 started during it - 17 moved to their place, 5 already over, 24 ended by the game, 0 looping.
+[Info   :ForestOverlay] Run 'newgame-zz-two': timed by run mode (practice mode is off).
+[Info   :ForestOverlay] Run 'newgame-zz-two': armed after run start (start: manual).
+[Info   :ForestOverlay] Run 'newgame-zz-two': clock started at control (frame 4446).
+[Info   :ForestOverlay] Run mode: the clock starts at control and the run ends on the event crafted-bomb-timed.
+[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+[Info   :ForestOverlay] Run mode: attempt 1 is a-f06a09c045e9e107 (asking the site for its start code).
+[Info   :ForestOverlay] Run mode: attempt 1 started (ZZ Two from a new game (Normal, plane spawn planecrashPos3, start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2), Normal) - practice locked; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Run mode: a-f06a09c045e9e107 got the site's start code after 130 ms.
+[Info   :ForestOverlay] Spikes: 32 frame(s) of 10 ms or more: 10144 ms (frame 0), 168 ms (frame 1, memory clean-up), 40 ms (frame 2), 76 ms (frame 3, memory clean-up), 26 ms (frame 12), 51 ms (frame 167), 25 ms (frame 169), 41 ms (frame 548), 29 ms (frame 1370, memory clean-up), 58 ms (frame 1843), 1646 ms (frame 1851, memory clean-up), 499 ms (frame 1852), 331 ms (frame 1854, memory clean-up), 32 ms (frame 1855), 40 ms (frame 1856), 33 ms (frame 2074), 35 ms (frame 2076), 46 ms (frame 2174), 147 ms (frame 2175), 169 ms (frame 2176), 114 ms (frame 2810, memory clean-up), 217 ms (frame 3104), 416 ms (frame 3105), 153 ms (frame 3106), 76 ms (frame 3107), 109 ms (frame 3109, memory clean-up), 36 ms (frame 3161), 223 ms (frame 3289), 39 ms (frame 3290), 42 ms (frame 3525), 125 ms (frame 4446), 38 ms (frame 4894)
+[Info   :ForestOverlay] Attempts: checkpoint a-f06a09c045e9e107 step 61 sent.
+[Info   :ForestOverlay] Attempts: checkpoint a-f06a09c045e9e107 step 121 sent.
+[Info   :ForestOverlay] Attempts: checkpoint a-f06a09c045e9e107 step 181 sent.
+[Info   :ForestOverlay] Spikes: 77 frame(s) of 10 ms or more: 11 ms (frame 5406), 14 ms (frame 5463), 17 ms (frame 5644), 11 ms (frame 5645), 12 ms (frame 5985), 114 ms (frame 6175, memory clean-up), 11 ms (frame 6313), 11 ms (frame 6375), 12 ms (frame 6752), 11 ms (frame 10001), 12 ms (frame 13499), 36 ms (frame 16600), 12 ms (frame 16963), 13 ms (frame 20502), 10 ms (frame 24666), 11 ms (frame 28658), 10 ms (frame 31024), 12 ms (frame 32246), 12 ms (frame 32349), 10 ms (frame 33187), 11 ms (frame 34274), 12 ms (frame 34332), 13 ms (frame 34389), 14 ms (frame 34406), 11 ms (frame 34466), 11 ms (frame 34487), 10 ms (frame 34945), 14 ms (frame 34957), 23 ms (frame 34958), 32 ms (frame 34959), 25 ms (frame 34964), 12 ms (frame 34984), 14 ms (frame 35165), 12 ms (frame 35651), 19 ms (frame 36142), 14 ms (frame 36145), 11 ms (frame 36149), 12 ms (frame 36152), 34 ms (frame 36154), 23 ms (frame 36155), 20 ms (frame 36157), 28 ms (frame 36158), 10 ms (frame 36160), 73 ms (frame 36162), 11 ms (frame 36163), 30 ms (frame 36167), 27 ms (frame 36168), 16 ms (frame 36169), 20 ms (frame 36171), 12 ms (frame 36173), 14 ms (frame 36286), 16 ms (frame 36412), 41 ms (frame 36413), 48 ms (frame 36414), 15 ms (frame 36415), 16 ms (frame 36452), 11 ms (frame 37266), 10 ms (frame 37365), 14 ms (frame 38887), 11 ms (frame 42553), 10 ms (frame 44556), 17 ms (frame 45986), 34 ms (frame 46531), 10 ms (frame 46600), 13 more not kept
+[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!
+[Info   :ForestOverlay] Replay sounds: the run recorded 20 sound(s) of 10 kinds.
+[Info   :ForestOverlay] Run mode: a-f06a09c045e9e107 ended (finished) after 201 step(s), online; last code 6GQN61.
+[Info   :ForestOverlay] Run mode: attempt 1 ended - finished 'ZZ Two' in 199.67 s; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Run 'newgame-zz-two': finished in 03:19.667 (best) - 0 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 03:19.667 (no loads).
+[Info   :ForestOverlay] Attempts: a-f06a09c045e9e107 log sent - red ["Run mode flagged the attempt: the test bridge is on."].
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Threads: removed 2 older FocusLostAudio copies and its worker thread (2 this session).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/songbirds" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/bird_flyaway_small" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/crows/crow" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run 'newgame-zz-two': disarmed - left the level, the game went back to the title screen (not saved).
+[Info   :ForestOverlay] Run mode: new game start (bridge) - ZZ Two v1, Normal, Pond Camp (planecrashPos3), start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2.
+[Info   :ForestOverlay] New game start: 'ZZ Two' (new game Normal, plane spawn planecrashPos3, c296fb061908) - the title's New Game at Normal, fast-forward x3.
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (3 this session).
+[Info   :ForestOverlay] New game start: the plane after 4.0 s - (index 6 of 12), crashSite 6, the skipped draw made; the skip pressed.
+[Info   :ForestOverlay] New game start: Normal, site planecrashPos3 (index 6 of 12), crashSite 6, the skipped draw made, control after 12.4 s (fast-forward 8.4 s real time, 2513 frames); clock 16.30 s, time of day 303.42; Health 28, Energy 10, at 441.3, 71.9, 643.1; x1 until the plane was down (4.2 s real) and 0.5 s of game time after; muted 3688 frames; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden); sounds: 44 started during it - 17 moved to their place, 5 already over, 22 ended by the game, 0 looping.
+[Info   :ForestOverlay] Run 'newgame-zz-two': timed by run mode (practice mode is off).
+[Info   :ForestOverlay] Run 'newgame-zz-two': armed after run start (start: manual).
+[Info   :ForestOverlay] Run 'newgame-zz-two': clock started at control (frame 81510).
+[Info   :ForestOverlay] Run mode: the clock starts at control and the run ends on the event crafted-bomb-timed.
+[Warning:ForestOverlay] Run mode: attempt 2 flagged - the test bridge is on.
+[Info   :ForestOverlay] Run mode: attempt 2 is a-008fd6f84e91b886 (not sent - sending attempts is off).
+[Info   :ForestOverlay] Run mode: attempt 2 started (ZZ Two from a new game (Normal, plane spawn planecrashPos3, start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2), Normal) - practice locked; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Run 'newgame-zz-two': unfinished after 01:14.298 (aborted, 0 split(s) reached) - kept for PB chance and playtime.
+[Info   :ForestOverlay] Run 'newgame-zz-two': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.
+[Info   :ForestOverlay] Run mode: a-008fd6f84e91b886 ended (aborted) after 76 step(s), offline; last code 12W7XG.
+[Info   :ForestOverlay] Run mode: attempt 2 ended - aborted by the runner - the clock had run; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (2 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (4 this session).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/bird_flyaway_small" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/crows/crow" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run 'newgame-zz-two': disarmed - left the level, the game went back to the title screen (not saved).
+=== tests/e2e/reports/round80-20261231-023802: chosen lines of its log
+WINDOW beside 40.4528: Spikes() returned "0 frame(s) of 10 ms or more"
+WINDOW CHECKPOINT 58.4232: Spikes() returned "0 frame(s) of 10 ms or more"
+WINDOW beside 75.4261: Spikes() returned "0 frame(s) of 10 ms or more"
+WINDOW beside 90.4271: Spikes() returned "0 frame(s) of 10 ms or more"
+WINDOW beside 105.4188: Spikes() returned "0 frame(s) of 10 ms or more"
+WINDOW CHECKPOINT 118.4185: Spikes() returned "0 frame(s) of 10 ms or more"
+WINDOW beside 130.4201: Spikes() returned "0 frame(s) of 10 ms or more"
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run mode: 4 categories from the site (changed: 100% (new), Any% (new), ZZ Door (new), ZZ Two (new), Test: new game (e2e) (removed), testing category - super cool category (removed)).
+[Warning:ForestOverlay] Runs board: e2e-new-game, every difficulty, top not read - the website answered 404.
+[Info   :ForestOverlay] Run mode: category picked - ZZ Two v1 (zz-two).
+[Info   :ForestOverlay] Run mode: new game start (bridge) - ZZ Two v1, Normal, Pond Camp (planecrashPos3), start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2.
+[Info   :ForestOverlay] New game start: the plane pick and the skip input patched, mouse look held under the cover.
+[Info   :ForestOverlay] New game start: 'ZZ Two' (new game Normal, plane spawn planecrashPos3, c296fb061908) - the title's New Game at Normal, fast-forward x3.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] New game start: the plane after 4.3 s - (index 6 of 12), crashSite 6, the skipped draw made; the skip pressed.
+[Info   :ForestOverlay] New game start: Normal, site planecrashPos3 (index 6 of 12), crashSite 6, the skipped draw made, control after 12.5 s (fast-forward 8.2 s real time, 2376 frames); clock 16.32 s, time of day 303.42; Health 28, Energy 10, at 441.3, 71.9, 643.1; x1 until the plane was down (4.0 s real) and 0.5 s of game time after; muted 3575 frames; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden); sounds: 45 started during it - 15 moved to their place, 5 already over, 25 ended by the game, 0 looping.
+[Info   :ForestOverlay] Run 'newgame-zz-two': timed by run mode (practice mode is off).
+[Info   :ForestOverlay] Run 'newgame-zz-two': armed after run start (start: manual).
+[Info   :ForestOverlay] Run 'newgame-zz-two': clock started at control (frame 3971).
+[Info   :ForestOverlay] Run mode: the clock starts at control and the run ends on the event crafted-bomb-timed.
+[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+[Info   :ForestOverlay] Run mode: attempt 1 is a-f84c3e6825ac8a93 (asking the site for its start code).
+[Info   :ForestOverlay] Run mode: attempt 1 started (ZZ Two from a new game (Normal, plane spawn planecrashPos3, start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2), Normal) - practice locked; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Run mode: a-f84c3e6825ac8a93 got the site's start code after 117 ms.
+[Info   :ForestOverlay] Spikes: 40 frame(s) of 10 ms or more: 9813 ms (frame 0), 155 ms (frame 1, memory clean-up), 38 ms (frame 2), 60 ms (frame 3, memory clean-up), 44 ms (frame 159), 35 ms (frame 396), 26 ms (frame 1101, memory clean-up), 51 ms (frame 1370), 1602 ms (frame 1378, memory clean-up), 411 ms (frame 1379), 50 ms (frame 1380), 314 ms (frame 1381, memory clean-up), 45 ms (frame 1382), 37 ms (frame 1384), 30 ms (frame 1592), 35 ms (frame 1594), 34 ms (frame 1708), 105 ms (frame 1709), 184 ms (frame 1710), 115 ms (frame 2475, memory clean-up), 203 ms (frame 2668), 412 ms (frame 2669), 142 ms (frame 2670), 76 ms (frame 2671), 118 ms (frame 2673, memory clean-up), 38 ms (frame 2720), 224 ms (frame 2837), 26 ms (frame 2838), 98 ms (frame 2878, memory clean-up), 44 ms (frame 3041), 112 ms (frame 3971), 11 ms (frame 4254), 10 ms (frame 4255), 11 ms (frame 4596), 17 ms (frame 4833), 12 ms (frame 5206), 166 ms (frame 5221, memory clean-up), 14 ms (frame 5222), 18 ms (frame 5511), 12 ms (frame 7416)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Spikes: 1 frame(s) of 10 ms or more: 10 ms (frame 20612)
+[Info   :ForestOverlay] Attempts: checkpoint a-f84c3e6825ac8a93 step 61 sent.
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Spikes: 1 frame(s) of 10 ms or more: 21 ms (frame 27760)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Spikes: 3 frame(s) of 10 ms or more: 10 ms (frame 34252), 18 ms (frame 34326), 36 ms (frame 37248)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Spikes: 1 frame(s) of 10 ms or more: 10 ms (frame 39958)
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Spikes: 1 frame(s) of 10 ms or more: 11 ms (frame 45666)
+[Info   :ForestOverlay] Attempts: checkpoint a-f84c3e6825ac8a93 step 121 sent.
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Spikes: 0 frame(s) of 10 ms or more
+[Info   :ForestOverlay] Run 'newgame-zz-two': unfinished after 02:19.655 (aborted, 0 split(s) reached) - kept for PB chance and playtime.
+[Info   :ForestOverlay] Run 'newgame-zz-two': aborted by the runner - an official run's clock is not armed again; a new game starts the next run.
+[Info   :ForestOverlay] Run mode: a-f84c3e6825ac8a93 ended (aborted) after 141 step(s), online; last code P09W1J.
+[Info   :ForestOverlay] Run mode: attempt 1 ended - aborted by the runner - the clock had run; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Attempts: a-f84c3e6825ac8a93 log sent - red ["Run mode flagged the attempt: the test bridge is on."].
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Threads: removed 2 older FocusLostAudio copies and its worker thread (2 this session).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run 'newgame-zz-two': disarmed - left the level, the game went back to the title screen (not saved).
+=== tests/e2e/reports/round80-20261231-024117: chosen lines of its log
+NEWGAME states [(1.2, ['On', 'False', 'False', 'False'])] control 4.41234827041626
+NEWGAME level per second from the restart -4:0.000 -3:0.000 -2:0.000 -1:0.000 0:0.007 1:0.002 2:0.002 3:0.002 4:0.002 5:0.002 6:0.002 7:0.003 8:0.003 9:0.002 10:0.002 11:0.002 12:0.002 13:0.002 14:0.002 15:0.002 16:0.002 17:0.002 18:0.002 19:0.002 20:0.002 21:0.002 22:0.002 23:0.003 24:0.002 25:0.003 26:0.003 27:0.003 28:0.003 29:0.004 30:0.004 31:0.003 32:0.003 33:0.003 34:0.003 35:0.003 36:0.002 37:0.003 38:0.003 39:0.002 40:0.002 41:0.002 42:0.002 43:0.002 44:0.002 45:0.002 46:0.002 47:0.002 48:0.002 49:0.003 50:0.002 51:0.002 52:0.002 53:0.002 54:0.002 55:0.002 56:0.002 57:0.002 58:0.002 59:0.002 60:0.002 61:0.002 62:0.002 63:0.002 64:0.002 65:0.002 66:0.002 67:0.002 68:0.002 69:0.002 70:0.002 71:0.002 72:0.002 73:0.002 74:0.002 75:0.002 76:0.002 77:0.002 78:0.002 79:0.002 80:0.002 81:0.002 82:0.002 83:0.002 84:0.002 85:0.002 86:0.002 87:0.002 88:0.002 89:0.002 90:0.002 91:0.002 92:0.002 93:0.002 94:0.002 95:0.002 96:0.002 97:0.002 98:0.002 99:0.002 100:0.002 101:0.002 102:0.002 103:0.002 104:0.001 105:0.001
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 294 MB (garbage included).
+[Info   :ForestOverlay] Savestate restore start state of 'e2e-t172-a' in place: done in 177 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 105 ms (enemies 23, sliding doors 19, nature 23, guide + to-do list 19), 2 scene search(es), 7 kept | the load's steps, ms: before the restore 28, the save's ids read 17, streaming unload 189, LoadNow 141, the loader's frames 37, streaming back + hands 11
+[Info   :ForestOverlay] Run 'e2e-t172-a': armed after start-state restore (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-t172-a': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-t172-a': hold ended (Input).
+[Info   :ForestOverlay] Replay sounds: the run recorded 2 sound(s) of 1 kinds.
+[Info   :ForestOverlay] Run 'e2e-t172-a': finished in 00:06.580 (best) - 0 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:06.580 (no loads).
+[Info   :ForestOverlay] Savestate restore 'e2e-t172-q' in place: done in 180 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 removed (spawned since) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 10 ms, 0 scene search(es), 9 kept | the load's steps, ms: before the restore 8, the save's ids read 13, streaming unload 224, LoadNow 143, the loader's frames 37, streaming back + hands 7
+[Info   :ForestOverlay] Savestate restore 'e2e-t172-q' in place: done in 180 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 removed (spawned since) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 10 ms, 0 scene search(es), 9 kept | the load's steps, ms: streaming unload 247, LoadNow 144, the loader's frames 37, streaming back + hands 9
+[Info   :ForestOverlay] Savestate restore 'e2e-t172-q' in place: done in 180 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 2 removed (spawned since) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 10 ms, 0 scene search(es), 9 kept | the load's steps, ms: streaming unload 246, LoadNow 142, the loader's frames 39, streaming back + hands 9
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Threads: removed 2 older FocusLostAudio copies and its worker thread (2 this session).
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+[Info   :ForestOverlay] Load 2 finished: Mono heap 473 MB (garbage included).
+[Info   :ForestOverlay] Savestate restore start state of 'e2e-t172-a' in place: done in 333 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | after the load: 61 ms (sliding doors 20, nature 20, guide + to-do list 17), 2 scene search(es), 6 kept | the load's steps, ms: file read 6, before the restore 23, the save's ids read 12, streaming unload 199, LoadNow 297, the loader's frames 36, streaming back + hands 14
+[Info   :ForestOverlay] Replay sounds: 2 recorded (1 kinds, 0 that run on).
+[Info   :ForestOverlay] Replay sounds: of the held items' scripts not looked at: TheForest.Items.World.LightableItemController keeps no event, TheForest.Items.World.LightableFlareController keeps no event.
+[Info   :ForestOverlay] Replay sounds: the replay ended - 2 played.
+[Info   :ForestOverlay] Savestate restore 'the watcher's own game' in place: done in 196 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 8 ms, 0 scene search(es), 9 kept | the load's steps, ms: the save's ids read 13, streaming unload 221, LoadNow 162, the loader's frames 34, streaming back + hands 6
+[Info   :ForestOverlay] Run 'e2e-t172-new': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-t172-new': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-t172-new': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-t172-new': hold ended (Input).
+[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!
+[Info   :ForestOverlay] Replay sounds: the run recorded 9 sound(s) of 9 kinds.
+[Info   :ForestOverlay] Run 'e2e-t172-new': finished in 00:11.684 (best) - 0 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:11.684 (no loads).
+[Info   :ForestOverlay] Replay sounds: 9 recorded (9 kinds, 0 that run on).
+[Info   :ForestOverlay] Replay sounds: the replay ended - 3 played.
+[Info   :ForestOverlay] Run 'e2e-t172-new': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-t172-new': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-t172-new': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (2 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (3 this session).
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[2]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[2]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[2]
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run 'e2e-t172-new': disarmed - left the level, the game went back to the title screen (not saved).
+[Info   :ForestOverlay] Run 'e2e-t172-new': hold ended (Left).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (4 this session).
+[Info   :ForestOverlay] Load 3 finished (from the title screen): Mono heap 479 MB (garbage included).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.329.
+[Info   :ForestOverlay] Replay sounds: the run recorded 5 sound(s) of 2 kinds.
+[Info   :ForestOverlay] Run 'e2e-r6-again': finished in 00:02.312 (best) - 1 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:02.312 (no loads).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.320.
+=== tests/e2e/reports/round80-20261231-024801: chosen lines of its log
+HEALTH 100 True
+HEALTH after 100
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 301 MB (garbage included).
+[Info   :ForestOverlay] Run mode: 'e2e-t172-new' loads as practice - no official run while the practice pack is loaded.
+[Info   :ForestOverlay] New game start: the plane pick and the skip input patched, mouse look held under the cover.
+[Info   :ForestOverlay] New game start: 'e2e-t172-new' (new game Normal, plane spawn planecrashPos3, c296fb061908) - to the title through the pause menu's exit, then the title's New Game at Normal, fast-forward x3; cheats off first: GodMode.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Screen effects: not found after a game update, so neither recorded nor shown: blood; frost and grey; water; the dive lamp; the head joint;
+[Info   :ForestOverlay] Threads: removed 2 older FocusLostAudio copies and its worker thread (2 this session).
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (3 this session).
+[Info   :ForestOverlay] New game start: the plane after 5.9 s - (index 6 of 12), crashSite 6, the skipped draw made; the skip pressed.
+[Info   :ForestOverlay] Load 2 finished (from the title screen): Mono heap 416 MB (garbage included).
+[Info   :ForestOverlay] New game start: Normal, site planecrashPos3 (index 6 of 12), crashSite 6, the skipped draw made, control after 14.2 s (fast-forward 8.2 s real time, 2199 frames); clock 16.39 s, time of day 303.42; Health 100, Energy 10, at 441.3, 71.9, 643.1; x1 until the plane was down (4.1 s real) and 0.5 s of game time after; muted 3548 frames; slot Slot1 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden); sounds: 36 started during it - 15 moved to their place, 6 already over, 15 ended by the game, 0 looping.
+[Info   :ForestOverlay] Run 'e2e-t172-new': armed after run start (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.318.
+[Info   :ForestOverlay] Replay sounds: the run recorded 4 sound(s) of 1 kinds.
+[Info   :ForestOverlay] Run 'e2e-r6-again': finished in 00:02.303 (best) - 1 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:02.303 (no loads).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.327.
+=== tests/e2e/reports/round80-20261231-025102: chosen lines of its log
+NEWGAME states [(16.3, ['On', 'False', 'False', 'False'])] control 14.630185604095459
+NEWGAME level per second from the restart -4:0.000 -3:0.000 -2:0.000 -1:0.000 0:0.000 1:0.000 2:0.000 3:0.000 4:0.000 5:0.000 6:0.000 7:0.000 8:0.000 9:0.000 10:0.000 11:0.000 12:0.000 13:0.000 14:0.251 15:0.036 16:0.088 17:0.036 18:0.016 19:0.013 20:0.013 21:0.012 22:0.010 23:0.011 24:0.248 25:0.046 26:0.009 27:0.009 28:0.010 29:0.009 30:0.009 31:0.008 32:0.008 33:0.008 34:0.009 35:0.010 36:0.012 37:0.013 38:0.013 39:0.013 40:0.014 41:0.012 42:0.013 43:0.012 44:0.012 45:0.012 46:0.011 47:0.011 48:0.011 49:0.016 50:0.013 51:0.013 52:0.012 53:0.014 54:0.012 55:0.012
+HEALTH 100 True
+HEALTH after 100
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 306 MB (garbage included).
+[Info   :ForestOverlay] Run mode: 'e2e-t172-new' loads as practice - no official run while the practice pack is loaded.
+[Info   :ForestOverlay] New game start: the plane pick and the skip input patched, mouse look held under the cover.
+[Info   :ForestOverlay] New game start: 'e2e-t172-new' (new game Normal, plane spawn planecrashPos3, c296fb061908) - to the title through the pause menu's exit, then the title's New Game at Normal, fast-forward x3; cheats off first: GodMode.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Screen effects: not found after a game update, so neither recorded nor shown: blood; frost and grey; water; the dive lamp; the head joint;
+[Info   :ForestOverlay] Threads: removed 2 older FocusLostAudio copies and its worker thread (2 this session).
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (3 this session).
+[Info   :ForestOverlay] New game start: the plane after 5.8 s - (index 6 of 12), crashSite 6, the skipped draw made; the skip pressed.
+[Info   :ForestOverlay] Load 2 finished (from the title screen): Mono heap 416 MB (garbage included).
+[Info   :ForestOverlay] New game start: Normal, site planecrashPos3 (index 6 of 12), crashSite 6, the skipped draw made, control after 14.0 s (fast-forward 8.2 s real time, 2179 frames); clock 16.38 s, time of day 303.42; Health 100, Energy 10, at 441.3, 71.9, 643.1; x1 until the plane was down (4.0 s real) and 0.5 s of game time after; muted 3525 frames; slot Slot1 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden); sounds: 40 started during it - 17 moved to their place, 5 already over, 18 ended by the game, 0 looping.
+[Info   :ForestOverlay] Run 'e2e-t172-new': armed after run start (start: event first-input).
+[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!
+[Info   :ForestOverlay] Replay sounds: the run recorded 9 sound(s) of 8 kinds.
+[Info   :ForestOverlay] Run 'e2e-t172-new': finished in 00:11.927 (best) - 0 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:11.927 (no loads).
+[Info   :ForestOverlay] Replay sounds: 9 recorded (8 kinds, 0 that run on).
+[Info   :ForestOverlay] Replay sounds: of the held items' scripts not looked at: TheForest.Items.World.LightableItemController keeps no event, TheForest.Items.World.LightableFlareController keeps no event.
+[Info   :ForestOverlay] Replay sounds: the replay ended - 3 played.
+[Info   :ForestOverlay] Run mode: 'e2e-t172-new' loads as practice - no official run while the practice pack is loaded.
+[Info   :ForestOverlay] New game start: 'e2e-t172-new' (new game Normal, plane spawn planecrashPos3, c296fb061908) - to the title through the pause menu's exit, then the title's New Game at Normal, fast-forward x3; cheats off first: GodMode.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (2 this session).
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run 'e2e-t172-new': disarmed - left the level, the level unloaded (not saved).
+[Warning:ForestOverlay] Screen effects: not found after a game update, so neither recorded nor shown: blood; frost and grey; water; the dive lamp; the head joint;
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (4 this session).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 4 more times since the last line
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (5 this session).
+[Info   :ForestOverlay] New game start: the plane after 5.9 s - (index 6 of 12), crashSite 6, the skipped draw made; the skip pressed.
+[Info   :ForestOverlay] Load 3 finished (from the title screen): Mono heap 435 MB (garbage included).
+[Info   :ForestOverlay] New game start: Normal, site planecrashPos3 (index 6 of 12), crashSite 6, the skipped draw made, control after 14.3 s (fast-forward 8.3 s real time, 2190 frames); clock 16.53 s, time of day 303.42; Health 100, Energy 10, at 441.3, 71.9, 643.1; x1 until the plane was down (4.2 s real) and 0.5 s of game time after; muted 3636 frames; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden); sounds: 42 started during it - 16 moved to their place, 4 already over, 22 ended by the game, 0 looping.
+[Info   :ForestOverlay] Run 'e2e-t172-new': armed after run start (start: event first-input).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (3 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (6 this session).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1] - 1 more time since the last line
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1] - 1 more time since the last line
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1] - 1 more time since the last line
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run 'e2e-t172-new': disarmed - left the level, the game went back to the title screen (not saved).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (7 this session).
+[Info   :ForestOverlay] Load 4 finished (from the title screen): Mono heap 578 MB (garbage included).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.324.
+[Info   :ForestOverlay] Replay sounds: the run recorded 4 sound(s) of 1 kinds.
+[Info   :ForestOverlay] Run 'e2e-r6-again': finished in 00:02.307 (best) - 1 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:02.307 (no loads).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.330.
+=== tests/e2e/reports/round80-20261231-025532: chosen lines of its log
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 307 MB (garbage included).
+[Info   :ForestOverlay] Run mode: 'e2e-t172-new' loads as practice - no official run while the practice pack is loaded.
+[Info   :ForestOverlay] New game start: the plane pick and the skip input patched, mouse look held under the cover.
+[Info   :ForestOverlay] New game start: 'e2e-t172-new' (new game Normal, plane spawn planecrashPos3, c296fb061908) - to the title through the pause menu's exit, then the title's New Game at Normal, fast-forward x3; cheats off first: GodMode.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Screen effects: not found after a game update, so neither recorded nor shown: blood; frost and grey; water; the dive lamp; the head joint;
+[Info   :ForestOverlay] Threads: removed 2 older FocusLostAudio copies and its worker thread (2 this session).
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (3 this session).
+[Info   :ForestOverlay] New game start: the plane after 5.8 s - (index 6 of 12), crashSite 6, the skipped draw made; the skip pressed.
+[Info   :ForestOverlay] Load 2 finished (from the title screen): Mono heap 415 MB (garbage included).
+[Info   :ForestOverlay] New game start: Normal, site planecrashPos3 (index 6 of 12), crashSite 6, the skipped draw made, control after 14.1 s (fast-forward 8.3 s real time, 2279 frames); clock 16.40 s, time of day 303.42; Health 100, Energy 10, at 441.3, 71.9, 643.1; x1 until the plane was down (4.1 s real) and 0.5 s of game time after; muted 3690 frames; slot Slot1 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden); sounds: 33 started during it - 17 moved to their place, 6 already over, 10 ended by the game, 0 looping.
+[Info   :ForestOverlay] Run 'e2e-t172-new': armed after run start (start: event first-input).
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (2 this session).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (4 this session).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 4 more times since the last line
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Run 'e2e-t172-new': disarmed - left the level, the game went back to the title screen (not saved).
+[Info   :ForestOverlay] Threads: removed 1 older FocusLostAudio copy and its worker thread (5 this session).
+[Info   :ForestOverlay] Load 3 finished (from the title screen): Mono heap 435 MB (garbage included).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.332.
+[Info   :ForestOverlay] Replay sounds: the run recorded 5 sound(s) of 2 kinds.
+[Info   :ForestOverlay] Run 'e2e-r6-again': finished in 00:02.313 (best) - 1 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:02.313 (no loads).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.319.
+=== tests/e2e/reports/round80-20261231-025742: chosen lines of its log
+HEALTH 100 False
+HEALTH after 100
+PRESSED IN THE LOAD [('call BepInEx_Manager OverlayPlugin._host._modules[practicerun].RestartFromCheckpointKey', None, ['RestartFromCheckpointKey(): done']), ('get static:ForestOverlay.Game.GameLoading Now', None, ['Now = True  (Boolean)']), ('get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._cpStatus.text', None, ['OverlayPlugin._host._modules[practicerun]._cpStatus.text = "Still busy."  (String)'])]
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Replay sounds: watching the game's sounds.
+[Info   :ForestOverlay] LeakedThreads: installed (WorkScheduler, FocusLostAudio).
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Threads: first load, the title's FocusLostAudio copy stays as the game keeps it.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 301 MB (garbage included).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.322.
+[Info   :ForestOverlay] Replay sounds: the run recorded 4 sound(s) of 1 kinds.
+[Info   :ForestOverlay] Run 'e2e-r6-again': finished in 00:02.306 (best) - 1 split time(s) saved, runner '' (r-f4d6f67f067a4ce7); load-removed 00:02.306 (no loads).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.324.
+[Info   :ForestOverlay] Death (Capture, ReloadSave): reloads the save - you chose Reload the save [the game's own load].
+[Info   :ForestOverlay] Death (Capture): quick-loading without the menu.
+[Info   :ForestOverlay] Run 'e2e-r6-again': aborted - reload on death.
+[Info   :ForestOverlay] Run 'e2e-r6-again': unfinished after 00:12.641 (reload on death, 1 split(s) reached) - kept for PB chance and playtime.
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after reload (start: event first-input).
+[Warning:ForestOverlay] Quick-load: account and achievement listeners not subscribed again; achievements count again after a title trip.
+[Warning:ForestOverlay] Unity: [Exception] InvalidOperationException: Steamworks is not initialized. | at Steamworks.InteropHelp.TestIfAvailableClient ()
+[Info   :ForestOverlay] Run 'e2e-r6-again': restart from checkpoint 1 refused, the game's loading screen is still up.
+[Info   :ForestOverlay] Threads: woke the destroyed WorkScheduler's thread so it exits (1 this session).
+[Info   :ForestOverlay] Threads: removed 2 older FocusLostAudio copies and its worker thread (2 this session).
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Info   :ForestOverlay] Load 2 finished: Mono heap 485 MB (garbage included).
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after F7 restart (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (start) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': the world waits with you (time scale 0) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': hold ended (Input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': checkpoint 1/1 at 00:01.322.
+[Info   :ForestOverlay] Run 'e2e-r6-again': aborted - restarting from checkpoint 1.
+[Info   :ForestOverlay] Run 'e2e-r6-again': unfinished after 00:04.435 (restart from checkpoint, 1 split(s) reached) - kept for PB chance and playtime.
+[Info   :ForestOverlay] Run 'e2e-r6-again': restoring checkpoint 1/1's state (captured 2026-12-31 02:59:12 UTC, clock 00:01.629).
+[Info   :ForestOverlay] Savestate restore checkpoint 1 of 'e2e-r6-again' in place: done in 208 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 removed (spawned since) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 115 ms, 2 scene search(es), 7 kept
+[Info   :ForestOverlay] Run 'e2e-r6-again': armed after checkpoint restore (start: event first-input).
+[Info   :ForestOverlay] Run 'e2e-r6-again': held after the restart (checkpoint 1) until your first input.
+[Info   :ForestOverlay] Run 'e2e-r6-again': resumed from checkpoint 1/1 at 00:01.629 - practice: not saved as a run, its live segments can be golds.

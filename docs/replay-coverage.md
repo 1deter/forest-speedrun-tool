@@ -139,7 +139,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 ## Sounds
 
 A replay plays the sounds the watcher's world makes by itself (wind, sea,
-birds; far from the watcher's body they were missing, T-2815), and every other sound the run recorded (T-1196: built, not heard in
+birds; round the replay's camera, T-2815), and every other sound the run recorded (T-1196: built, not heard in
 game yet). Runs recorded before it are silent. A load starts the world's sounds fresh and has nothing to bring back
 except one that was running (a cutscene's is kept in step).
 
@@ -153,6 +153,7 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 |---|---|
 | How a sound was set (a step's depth in water, its speed, blood): played with the defaults | *Bombs* (T-1196) |
 | Birds, wind, water: the watcher's own, not the run's | on purpose |
+| What the runner's own body makes in the water (`on_ocean`, `underwater_ocean`): neither recorded nor made round the camera | **nobody** (I-1295) |
 | The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1296, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |

@@ -4046,6 +4046,7 @@ finish counts as a new best.
   was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
   so asking them again changes nothing of the save.
+  Surf, ponds and tree wind go by the body too: they get the camera's place (T-2815, `Game/SoundEar`, with `ReplayWorld`; ponds and birds need `ReplayFarViews` too).
   The plant zones' seeds and taken plants are in the watcher's save: they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one
@@ -4982,3 +4983,15 @@ means settled between the author and the admin.
   2026-12-30: "more of a gimmick qol feature for later that we can deal
   with after 1.0"). Its three forced features (logs in the inventory, item
   caps, fast building) are practice tools the run tool cannot apply.
+
+## Decided 2026-12-31 (the second bug hunt)
+
+- **The category given at a run's start decides which rules judge it**
+  (coordinator, on the bug hunt's recommendation, 2026-12-31; I-1674,
+  T-2833). A report that leaves its category out or names another one is
+  judged by the start's rules and marked amber for the moderators, not
+  refused: the mark says why. The builder's own addition: the same goes for
+  a version of the category that was replaced over a day before the start, else naming an old, laxer
+  version would be the same way round. No official run exists yet, so no
+  verdict anyone relied on changes. docs/website.md *Which category judges
+  a run*.

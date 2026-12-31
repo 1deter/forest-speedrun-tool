@@ -78,6 +78,8 @@ namespace ForestOverlay.Tests
         {
             Assert.Equal(0, CategoryList.GroupOf(NewGame()));
             Assert.Equal(1, CategoryList.GroupOf(NewGame("clothing-bathrobe")));
+            Assert.Equal(0, CategoryList.GroupOf(NewGame("end-button-crash")));      // 100% (mock T-0594: full game)
+            Assert.Equal(0, CategoryList.GroupOf(NewGame("end-button-shutdown")));
         }
 
         [Fact]

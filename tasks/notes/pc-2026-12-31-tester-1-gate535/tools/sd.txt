@@ -1,0 +1,9 @@
+t0=time.time(); globals()["m5"]=s.show(r,"e2e-t124-loud"); s.view(r,"FirstPerson"); time.sleep(3); E_=filmX["at"].get("bomb",{}).get("t"); D_=float(val("get %s._clock.Duration"%s.runner(r))[0]) if not val("get %s._clock.Duration"%s.runner(r))[0].startswith("?") else None; show("duration",D_,"bomb",E_)
+def again(tag):
+    show(tag,"stands at the end:",st(),own()); q=met(4200); time.sleep(1); t=tap(); time.sleep(.3); a=own(); time.sleep(.6); b_=own(); T=val("get %s._clock.T"%s.runner(r))[0]; q[0].wait()
+    L=[(float(l.split()[0])-t,float(l.split()[1])) for l in open(q[1]) if l.strip()]; show("  SPACE: heard after",heard(q[1],t),"silent before",max(b for z,b in L if z<0)<1e-4,"| max per 0.1 s"," ".join("%.4f"%max([b for z,b in L if i*.1<=z<(i+1)*.1] or [0]) for i in range(24))); show("  0.3 s",a,"0.9 s",b_,"T",T)
+D=D_ or 9.5
+g.run(*s.stand(r,max(.2,D-3)),"wait 1.5"); tap(); time.sleep(5); again("ran to its end")
+if val("get %s._clock.Paused"%s.runner(r))[0]=="False": tap(); time.sleep(.5)
+g.run(*s.stand(r,D-1.5),"wait 1"); tap(); time.sleep(1.2); tap(); time.sleep(.5); show("paused near the end",own()); g.run(*s.stand(r,D),"wait 1"); again("jumped to the end in a pause")
+x.leave(r); must(m5,"end of the replay"); show(round(time.time()-t0))

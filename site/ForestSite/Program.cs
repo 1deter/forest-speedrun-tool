@@ -1082,12 +1082,12 @@ admin.MapDelete("/allowed", (string kind, string text) =>
 // Categories: any admin (author, 2026-10-02: one role at this size).
 admin.MapGet("/categories", () => Results.Json(new { list = categories.AdminList(), lastSync = categories.LastSync(),
     features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, toggle = f.Toggle, def = f.Default }),
-    moves = RunCategory.Moves.Select(m => new { key = m.Key, rule = m.Rule, detects = m.Detects }),
+    moves = RunCategory.Moves.Select(m => new { key = m.Key, rule = m.Rule, detects = m.Detects, stems = m.Stems }),
     ends = Categories.Ends.Select(e => new { @event = e.Event, words = e.Words }),
     spawns = PlaneSites.ByName().Select(i => new { marker = PlaneSites.All[i].Marker, name = PlaneSites.All[i].Name }) }));
-admin.MapPut("/categories/{id}", async (HttpContext c, string id) =>
+admin.MapPut("/categories/{id}", async (HttpContext c, string id, int? from) =>
 {
-    var (saved, error) = categories.Save(id, await Body(c.Request), c.Items["admin"] as string ?? "?");
+    var (saved, error) = categories.Save(id, await Body(c.Request), c.Items["admin"] as string ?? "?", from);
     return error != null ? Problem(400, error) : Results.Json(new { id = saved.Id, version = saved.Version });
 });
 // T-0250: refused (409) while any attempt names the category.

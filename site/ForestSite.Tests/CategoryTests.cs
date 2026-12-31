@@ -154,6 +154,85 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal("", cats.Current(normal).MovePolicy("bomb-boost"));
     }
 
+    private static List<Categories.Seed> One(string rules) => new() { new("s1", "Any% - Normal", rules, "normal", "no", "no") };
+
+    [Fact]
+    public void Sync_RemovedThenHidden_IsNotFlaggedAgain()
+    {
+        var cats = New();
+        var there = One("-No Coop");
+        cats.Apply(there);
+        string id = RunCategory.Slug("Any% - Normal");
+        var none = new List<Categories.Seed>();
+        cats.Apply(none);
+        Assert.Equal("hidden", cats.AcceptSource(id, "maks").Status);
+        Assert.Empty(cats.Apply(none));
+        Assert.Null(cats.AcceptSource(id, "maks"));                    // nothing waiting
+    }
+
+    [Fact]
+    public void Sync_AChangeSpeedrunComTookBack_NoLongerWaits()
+    {
+        var cats = New();
+        var there = One("-No Coop");
+        cats.Apply(there);
+        string id = RunCategory.Slug("Any% - Normal");
+        Assert.Null(cats.Save(id, cats.Current(id).Format(), "maks").error);
+        cats.Apply(new List<Categories.Seed>());                       // gone for a day
+        cats.Apply(there);
+        Assert.Null(cats.AcceptSource(id, "maks"));                    // was: Hide this category
+        cats.Apply(One("-No Coop\n-No OOB"));
+        cats.Apply(there);
+        Assert.Null(cats.AcceptSource(id, "maks"));                    // was: a rule speedrun.com no longer has
+    }
+
+    [Fact]
+    public void Accept_ABanSpeedrunComDropped_LeavesWithItsRule()
+    {
+        var cats = New();
+        cats.Apply(One("-No Coop\n-No OOB\n-No explosives glitch"));
+        string id = RunCategory.Slug("Any% - Normal");
+        var c = cats.Current(id);
+        c.Banned.Add("Sequence breaks");                               // a moderator's own
+        Assert.Null(cats.Save(id, c.Format(), "maks").error);
+        cats.Apply(One("-No Coop\n-No explosives glitch\n-No water walking"));
+        var after = cats.AcceptSource(id, "maks");
+        Assert.Equal(new[] { "Explosives glitch", "Sequence breaks", "Water walking" }, after.Banned.OrderBy(b => b).ToArray());
+        Assert.DoesNotContain(Categories.RuleLines(after), l => l.Contains("OOB"));
+    }
+
+    [Fact]
+    public void Accept_AMoveARuleSettled_GoesAndComesWithTheRule()
+    {
+        var cats = New();
+        cats.Apply(One("-No Coop\n-No explosives glitch"));
+        string id = RunCategory.Slug("Any% - Normal");
+        var c = cats.Current(id);
+        Assert.Equal(RunCategory.MoveBanned, c.MovePolicy("bomb-boost"));
+        c.SetMove("lift", RunCategory.MoveBanned);                     // a moderator's own answer, no rule says it
+        c.Status = "published";
+        Assert.Null(cats.Save(id, c.Format(), "maks").error);
+        cats.Apply(One("-No Coop"));
+        var after = cats.AcceptSource(id, "maks");
+        Assert.Equal(("", RunCategory.MoveBanned), (after.MovePolicy("bomb-boost"), after.MovePolicy("lift")));
+        Assert.DoesNotContain(CategoryList.Rules(Categories.AsShown(after)), l => l.Contains("bomb", StringComparison.OrdinalIgnoreCase));
+        cats.Apply(One("-No Coop\n-No explosives glitch"));
+        Assert.Equal(RunCategory.MoveBanned, cats.AcceptSource(id, "maks").MovePolicy("bomb-boost"));
+    }
+
+    [Fact]
+    public void Save_OverAVersionSomebodyElseChanged_IsRefused()
+    {
+        var cats = New();
+        string text = "[category]\nid = x\nname = X\n";
+        Assert.Null(cats.Save("x", text, "a", 0).error);
+        Assert.NotNull(cats.Save("x", text, "b", 0).error);                  // a "new" category that exists
+        Assert.Null(cats.Save("x", text + "multiplayer = yes\n", "a", 1).error);
+        Assert.NotNull(cats.Save("x", text + "difficulty = hard\n", "b", 1).error);   // b's form was read at version 1
+        Assert.Equal(("yes", "any", 2), (cats.Current("x").Multiplayer, cats.Current("x").Difficulty, cats.Current("x").Version));
+        Assert.Null(cats.Save("x", text, "b").error);                        // no version named: as before
+    }
+
     [Fact]
     public void RuleLines_TheGameIsSentWhatTheSiteShows()   // T-2813; the twin of category.js rulesBand
     {

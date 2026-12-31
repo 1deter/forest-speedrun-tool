@@ -1,0 +1,31 @@
+﻿round 35, fights: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     7a   the run's record: actors | want 1 or more | read [1]
+pass     7b   the lab is loaded in the replay; the log: anybody not shown | want loaded, nobody | read [True, False]
+look     7c   the boss at the same place in the same pose as in the run (each pair: the run, then the replay in first person) | picture 7c-run-boss-1, 7c-replay-boss-1, 7c-run-boss-2, 7c-replay-boss-2, 7c-run-boss-3, 7c-replay-boss-3, 7c-run-boss-4, 7c-replay-boss-4, 7c-run-boss-5, 7c-replay-boss-5, 7c-run-boss-6, 7c-replay-boss-6, 7c-run-boss-7, 7c-replay-boss-7, 7c-run-boss-8, 7c-replay-boss-8
+pass     7d   frames after a freeze in which the replay shows no copy of her | want 0 | read 0
+pass     7e   in the frames after each freeze: her copy from where she was, metres (she moved 5.8, 2.8, 5.4, 0.1, 0.1, 0.6, 13.0, 5.2) | want 0.25 at the most | read [0.13, 0.1, 0.19, 0.07, 0.06, 0.07, 0.13, 0.08]
+pass     7f   warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  7g   she turned 45 degrees and moved on in no freeze, so the line on her copy says little for T-1278, which stays open: play the step again
+
+round 35 at v0.24.530: 5 pass, 1 look, 1 by hand
+open     T-1176: step 1 not played
+open     T-1074: step 1 not played
+open     T-1075: step 1 not played
+open     T-1150: step 1 not played
+open     T-1352: step 1 not played
+open     T-1342: step 1 not played
+open     T-1278: step 1 not played
+open     T-1171: step 3 not played
+open     T-1151: step 4 not played
+open     T-1191: step 4 not played, this round never shows skinned at its moment: by hand if the Take did not skin it
+open     T-1152: step 5 not played
+open     T-1413: step 5 not played
+open     T-2251: step 6 not played
+open     T-2252: step 6 not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\round35-20261231-003804\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\round35-20261231-003804\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\round35-20261231-003804\log.txt

@@ -1,0 +1,16 @@
+t0=time.time(); m=r.mark()
+def amb(): 
+    n0=len(open(W).read()); g.run("call static:WSnd Now %s event:/ambient a"%W,errors_ok=True); return sorted(set(re.sub("event:/ambient/","",l.split(" ")[0]) for l in open(W).read()[n0:].splitlines() if l.startswith("event:") and " STOPPED " not in l))
+if x.on(r): x.leave(r); g.run("wait 1")
+g.run("tp 330 33 1405 0","wait 6"); read("OWN WORLD by the water, before WATCH")
+globals()["m5"]=s.show(r,"e2e-t122-tour"); s.view(r,"FirstPerson"); time.sleep(3.5); A=filmC["at"]
+g.run(*s.stand(r,A["water0"]["t"]+.5),"wait 1"); play(); time.sleep(9); read("REPLAY water, watched from a body that stood by the water")
+x.leave(r); g.run("wait 1.5"); read("after ESC, own world",1000)
+globals()["m5"]=s.show(r,"e2e-t122-tour"); s.view(r,"FirstPerson"); time.sleep(3.5); g.run(*s.stand(r,A["water0"]["t"]+.5),"wait 1"); play(); time.sleep(4)
+x.leave(r); g.run("tp 650 96 -693 0","wait 4"); a0=amb(); show("far from water, ambient",a0); q=met(9000); time.sleep(1); j=time.time(); g.run("tp 330 33 1405 0"); seen_=set(a0)
+while time.time()-j<7:
+    for e in amb():
+        if e not in seen_: seen_.add(e); show("   new %.1f s after the tp: %s"%(time.time()-j,e))
+    time.sleep(.15)
+q[0].wait(); L=[l.split() for l in open(q[1]).read().split("\n") if l.strip()]; show("level per 0.5 s from 1 s before the tp:"," ".join("%.4f"%max([float(b) for a_,b in L if j-1+i*.5<=float(a_)<j-.5+i*.5] or [-1]) for i in range(16)))
+must(m,"4 and 5"); show(round(time.time()-t0))

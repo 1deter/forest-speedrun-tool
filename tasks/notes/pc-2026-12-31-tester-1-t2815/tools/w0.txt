@@ -1,0 +1,20 @@
+W="C:/ForestCopies/t122/out/reads.txt"
+def ld():
+    for l in ("call static:System.Reflection.Assembly LoadFrom C:/ForestCopies/t122/probe/out/RProbeT122b.dll","set BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._allTypes null","call BepInEx_Manager OverlayPlugin._host._modules[bridge]._probe._typeCache.Clear"):
+        for q in g.run(l,errors_ok=True): show(l[:60],str(q.error or "ok")[:150])
+def read(tag,lev=1500):
+    v=level(tag,lev); L0=len(open(W).read()) if os.path.exists(W) else 0
+    for q in g.run("call static:WSnd Now %s event: %s"%(W,re.sub(r"\W+","_",tag)),"call static:WEmit Near %s 150 %s"%(W,re.sub(r"\W+","_",tag)),errors_ok=True):
+        if q.error: show("  probe",str(q.error)[:200])
+    t=open(W).read()[L0:]; S=t.splitlines(); show("   ",[l for l in S if l.startswith("PLACES")])
+    pl=[l for l in S if l.startswith("event:") and "STOPPED" not in l]; show("   events:",[(re.sub("event:/","",l.split(" ")[0]),re.search(r" d (\d+) ",l)[1],re.search(r"aud (\S+)",l)[1]) for l in pl if "/ambient/" in l] or "NO ambient event","| others",sum("/ambient/" not in l for l in pl))
+    show("   LINE/AREA on:",[(l.split(" | ")[0][:70],re.search(r"max (\S+)",l)[1],l[l.index("sources"):][:60]) for l in S if l.startswith(("LINE","AREA")) and " active True" in l][:9])
+    em=[l for l in S if l.startswith("EMIT") and " active True" in l]; show("   emitters near, active",len(em),"enabled",sum("enabled True" in l for l in em),"playing",[l[:60] for l in em if " STOPPED " not in l][:8])
+import os
+def play(): g.run("set %s._clock.Paused false"%s.runner(r)); 
+def tour2(r_,out):
+    for nm,tp_ in (("plane","356 70 1040 0"),("water","330 33 1405 0")):
+        g.run("tp "+tp_,"wait 0.5"); moment(r,out,nm+"0"); g.run("wait 9"); read("LIVE "+nm); pic("live-"+nm); moment(r,out,nm); g.run("wait 6")
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")}); ld()
+t0=time.time(); m=r.mark(); full("e2e-t116-a")
+filmC=s.film(r,"e2e-t122-tour",[(1.5,tour2,None),(0,("wait 0.5",),"end")],state={"hands":True}); globals()["filmC"]=filmC; show(filmC["at"]); must(m,"film"); show(round(time.time()-t0))

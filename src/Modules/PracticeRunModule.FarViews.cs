@@ -26,6 +26,7 @@ namespace ForestOverlay.Modules
         private BepInEx.Configuration.ConfigEntry<bool> _farViewsCfg;
         private FarViews _farViews;
         private FarCells _farCells;     // what stands there at all
+        private SoundEar _ear;         // and its water and wind
         private bool _farHeld, _farStood, _stoodBefore;   // held for this; stood on something then, at WATCH
         private float _farUntil, _comingUntil;            // unscaled; game time
         private Vector3 _nearAt, _restsAt;                // the near views are in there; the camera's last place
@@ -39,13 +40,17 @@ namespace ForestOverlay.Modules
             _farViews.Install(OverlayPlugin.PluginGuid);
             _farCells = new FarCells(ctx.Log);
             _farCells.Install(OverlayPlugin.PluginGuid);
+            _ear = new SoundEar(ctx.Log);
+            _ear.Install(OverlayPlugin.PluginGuid);
         }
 
         /// Once the camera stands for this frame.
         private void LendFarViews()
         {
-            if (!_farViewsCfg.Value || !_replayWorldCfg.Value || GameLoading.Now || MenuClose.Multiplayer() || _replayCam.Camera == null) return;
+            if (!_replayWorldCfg.Value || GameLoading.Now || MenuClose.Multiplayer() || _replayCam.Camera == null) { _ear.Return(); return; }
             Vector3 at = _replayCam.Camera.transform.position;
+            _ear.Lend(at);
+            if (!_farViewsCfg.Value) return;
             bool on = _farViews.Lent;
             _farViews.Lend(at);
             if (!_farViews.Lent) return;
@@ -70,6 +75,7 @@ namespace ForestOverlay.Modules
             // Put back where they stood at WATCH, not where the start had them.
             if (_placeKept) _farStood = _stoodBefore;
             if (_farHeld) _comingUntil = Time.time + ComeIn;
+            _ear.Return();
             PutBack("far cells", _farCells.Return);
             _farViews.Return();
         }

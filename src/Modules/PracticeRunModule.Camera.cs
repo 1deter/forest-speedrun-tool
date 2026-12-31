@@ -435,6 +435,10 @@ namespace ForestOverlay.Modules
             WatchCost.Lap("enemies and animals shown");
             TickReplaySky(src, _clock.T);
             TickReplayProps(src, _clock.T, played);
+            // At its end nothing goes on from here: PLAY begins anew, and would let the held rests out first.
+            bool over = _clock.AtEnd && WorldPace.Silent;
+            if (over && !_endHushed) HushRun();
+            _endHushed = over;
             WatchCost.Lap("sounds shown");
             UpdateLines();
             UpdateReplay();

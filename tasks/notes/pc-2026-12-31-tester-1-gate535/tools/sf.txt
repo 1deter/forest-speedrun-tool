@@ -1,0 +1,1 @@
+t0=time.time(); m=full("e2e-t116-a"); show([l[:200] for l in r.said(m).splitlines() if re.search(r"Threads:|Load \d+ finished|FocusLost",l)]); must(m,"full load"); show("Quick after it",lines(quick("e2e-t116-a"),r"in place: done")); pic("end"); show(round(time.time()-t0))

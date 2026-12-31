@@ -485,6 +485,18 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ABestThatWasNotSavedDoesNotTakeTheSavedBestsRecording()
+        {
+            // the newest is a new best whose file could not be written: the best on file keeps its recording
+            var all = new List<Attempt>();
+            for (int i = 0; i < 8; i++) all.Add(Rec(i, i == 0 ? 50f : i == 7 ? 45f : 60f + i, 3));
+            all[7].NotSaved = true;
+            var into = new List<int>();
+            RecordingDrop.Drops(all, new List<bool>(), -1, new List<int>(), into);
+            Assert.Equal(new List<int> { 1 }, into);   // 0 the saved best, 2..6 the last five saved
+        }
+
+        [Fact]
         public void NothingDropsWhileEveryRecordingIsKept()
         {
             var all = new List<Attempt> { Rec(0, 60f, 3), Rec(1, 61f, 3), Rec(2, 59f, 3) };
