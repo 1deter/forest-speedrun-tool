@@ -1,0 +1,21 @@
+round 40, caves, the lab and cutscenes in replays: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3a   the replay's camera from the run's at cave-5, cave-2, cave-2-later, metres | want 0.08 at the most | read [0.0, 0.0, 0.0]
+look     3b   Cave 5 before the death, Cave 2 from the wake-up on; no trees, no black ground (each pair: the run, then the replay in first person) | picture 3b-run-cave-5, 3b-replay-cave-5, 3b-run-cave-2, 3b-replay-cave-2, 3b-run-cave-2-later, 3b-replay-cave-2-later
+pass     3c   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     3d   after it: is the watcher in a cave | want False, as before WATCH | read False
+pass     3wa  the replay's camera from the run's at land, inside, inside-later, out-again, end, metres | want 0.08 at the most | read [0.0, 0.0, 0.0, 0.0, 0.01]
+look     3wb  the surface, Cave 5, the surface again: each with its own light, trees and walls (each pair: the run, then the replay in first person) | picture 3wb-run-land, 3wb-replay-land, 3wb-run-inside, 3wb-replay-inside, 3wb-run-inside-later, 3wb-replay-inside-later, 3wb-run-out-again, 3wb-replay-out-again
+pass     3wc  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     3wd  after it: is the watcher in a cave | want False, as before WATCH | read False
+
+round 40 at v0.24.541: 6 pass, 2 look
+open     T-1211: step 1 not played, step 1o not played, this round never shows a keycard door and an endgame device: by hand
+open     T-1215: step 2 not played, step 2z not played, this round never shows a real cutscene: by hand
+open     T-2297: step 3b not played, step 3r not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round40-20261231-163452\sheet1.jpg, tests\e2e\reports\round40-20261231-163452\sheet2.jpg
+all the rest: tests\e2e\reports\round40-20261231-163452\log.txt

@@ -1,0 +1,18 @@
+round 32, far from the watcher: what it costs: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1a   warnings of the replay in the log | want a start line and no warning | read ['on']
+look     1b   ReplayFarViews off: the far places without their near plants, no hole in the ground, no error | picture 1b-run-180-m, 1b-off-180-m, 1b-run-830-m, 1b-off-830-m
+pass     1c   warnings of the replay in the log | want a start line and no warning | read ['on']
+look     1d   the watcher in a cave, the run outside: daylight, trees and plants as in the run | picture 1d-run-180-m, 1d-from-cave-180-m, 1d-run-830-m, 1d-from-cave-830-m
+pass     1e   after it: is he in the cave still | want True | read True
+
+round 32 at v0.24.541: 3 pass, 2 look
+open     T-2010: this round never shows 8 the other way round (he outside, the run in a cave): round 40's steps 3 and 3w show it
+open     T-2154: step 2 not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round32-20261231-163212\sheet1.jpg
+all the rest: tests\e2e\reports\round32-20261231-163212\log.txt
+still to play, no other game open: python scripts/play-round.py 32 --alone (2)
