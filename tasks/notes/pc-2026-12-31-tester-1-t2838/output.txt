@@ -1,0 +1,420 @@
+## piece 1
+members EnemyHealth Douse -> EnemyHealth : Bolt.EntityBehaviour  [Assembly-CSharp] |   field Boolean doused |   field Int32 douseMult |   method Void douseEnemy() |   method Void setFireDouse() |   method Void resetDouse() | -- from Bolt.EntityBehaviour
+members EnemyHealth Burn -> EnemyHealth : Bolt.EntityBehaviour  [Assembly-CSharp] |   field Boolean alreadyBurnt |   field Material Burnt |   method Void Burn() |   method Void disableBurn() |   method Void singeBurn() | -- from Bolt.EntityBehaviour
+## piece 2
+film {'t20': {'t': 20.8273, 'seen': 20.81935, 'camera': (648.12, 97.02, -693.02), 'more': []}} ['[Info   :ForestOverlay] Replay actors: the run recorded 1 actor(s) in 9 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 135 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 19 loose stone(s) and stick(s).']
+male #-138426 (646.16, 96.05, -694.84)
+call #-138426 EnemyHealth.Douse -> ERR no method 'Douse' on EnemyHealth
+call #-138426 EnemyHealth.Burn -> Burn(): done
+round35-20261231-072120\s1a-lit.png
+lit ['#-139774  EnemyFireArms(Clone)  (650.75, 93.18, -695.1)  2.9 m ; True  (Boolean) ; 60  (Int32) ; (650.7, 93.25, -695.09)  (Vector3)', '#-139762  EnemyFireBody(Clone)  (650.18, 93.13, -695.9)  3.5 m ; True  (Boolean) ; 100  (Int32) ; (650.18, 93.13, -695.9)  (Vector3)', '#-139786  EnemyFireArms(Clone)  (648.96, 92.63, -695.53)  3.7 m ; True  (Boolean) ; 60  (Int32) ; (648.57, 92.98, -695.8)  (Vector3)']
+WATCH on 6.5 s after the light
+round35-20261231-072120\s1a-0.3.png
++1.7 s in the replay T 2.4445 enemies [] fires ['#-139774  EnemyFireArms(Clone)  (152.84, 76.93, -743.95)  500.1 m ; True  (Boolean) ; 0  (Int32) ; (152.84, 76.93, -743.95)  (Vector3)', '#-139762  EnemyFireBody(Clone)  (151.94, 76.89, -744.2)  501.0 m ; True  (Boolean) ; 0  (Int32) ; (151.94, 76.89, -744.2)  (Vector3)', '#-139786  EnemyFireArms(Clone)  (150.85, 76.74, -743.02)  502.0 m ; True  (Boolean) ; 0  (Int32) ; (150.85, 76.74, -743.02)  (Vector3)']
+round35-20261231-072120\s1a-2.png
++4.4 s in the replay T 5.069 enemies [] fires []
+round35-20261231-072120\s1a-4.png
++6.4 s in the replay T 7.0872 enemies [] fires []
+round35-20261231-072120\s1a-7.png
++8.4 s in the replay T 9.1053 enemies [] fires []
+round35-20261231-072120\s1a-10.png
++11.4 s in the replay T 12.1334 enemies [] fires []
+round35-20261231-072120\s1a-14.png
++15.4 s in the replay T 16.1662 enemies [] fires []
+left 25.3 s after the light
+round35-20261231-072120\s1a-after0.png
+after, 26.7 s from the light enemies 0 fires []
+round35-20261231-072120\s1a-after1.png
+after, 33.7 s from the light enemies 0 fires []
+round35-20261231-072120\s1a-after2.png
+after, 40.8 s from the light enemies 0 fires []
+log ['[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies not touched (the run recorded none); live animals 17 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals are drawn again.']
+## piece 3
+male #-162554 (637.8, 96.05, -691.46)
+[('set #-162554 EnemyHealth.douseMult 2', 'EnemyHealth.douseMult: 1 -> 2'), ('call #-162554 EnemyHealth.Burn', 'Burn(): done'), ('wait 0.6', ''), ('shot t129-q1a-lit', 'screenshot -> C:\\Program Files (x86)\\Steam\\steamapps\\common\\'), ('wait 0.1', ''), ('call BepInEx_Manager OverlayPlugin._host._mod', 'Enter(Boolean stay): done')]
+batch took 2.0 s
+WATCH on 3.4 s after the light
+round35-20261231-072120\q1a-0.2.png
++0.2 s, 6.5 from the light T 1.7288 enemies [] fires ['#-200702  EnemyFireArms(Clone)  (637.81, 95.97, -697.22)  12.9 m ; True  (Boolean) ; 60  (Int32) ; (636.71, 96.93, -698.44)  (Vector3)', '#-200690  EnemyFireBody(Clone)  (637.25, 96.04, -697.6)  13.6 m ; True  (Boolean) ; 100  (Int32) ; (636.97, 95.96, -697.86)  (Vector3)', '#-200714  EnemyFireArms(Clone)  (636.85, 94.56, -698.07)  14.1 m ; True  (Boolean) ; 60  (Int32) ; (636.82, 94.47, -698.25)  (Vector3)', '#-212398  mutant_male(Clone)0322/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShould ; True  (Boolean) ; 60  (Int32) ; (1056.76, 68.78, 412.84)  (Vector3)']
+round35-20261231-072120\q1a-1.5.png
++1.5 s, 9.1 from the light T 4.5546 enemies [] fires ['#-200690  EnemyFireBody(Clone)  (636.97, 95.96, -697.86)  13.9 m ; True  (Boolean) ; 100  (Int32) ; (636.97, 95.96, -697.86)  (Vector3)', '#-200714  EnemyFireArms(Clone)  (636.82, 94.47, -698.25)  14.2 m ; True  (Boolean) ; 60  (Int32) ; (636.82, 94.47, -698.25)  (Vector3)', '#-200702  EnemyFireArms(Clone)  (636.8, 96.87, -698.41)  14.4 m ; True  (Boolean) ; 60  (Int32) ; (636.8, 96.87, -698.41)  (Vector3)']
+round35-20261231-072120\q1a-3.png
++3.0 s, 11.7 from the light T 7.1835 enemies [] fires ['#-200690  EnemyFireBody(Clone)  (636.97, 95.96, -697.86)  13.9 m ; True  (Boolean) ; 100  (Int32) ; (636.97, 95.96, -697.86)  (Vector3)', '#-200714  EnemyFireArms(Clone)  (636.82, 94.47, -698.25)  14.2 m ; True  (Boolean) ; 60  (Int32) ; (636.82, 94.47, -698.25)  (Vector3)', '#-200702  EnemyFireArms(Clone)  (636.8, 96.87, -698.41)  14.4 m ; True  (Boolean) ; 60  (Int32) ; (636.8, 96.87, -698.41)  (Vector3)']
+round35-20261231-072120\q1a-5.png
++5.0 s, 14.3 from the light T 9.8083 enemies [] fires ['#-200690  EnemyFireBody(Clone)  (636.97, 95.96, -697.86)  13.9 m ; True  (Boolean) ; 15  (Int32) ; (636.97, 95.96, -697.86)  (Vector3)', '#-200714  EnemyFireArms(Clone)  (636.82, 94.47, -698.25)  14.2 m ; True  (Boolean) ; 2  (Int32) ; (636.82, 94.47, -698.25)  (Vector3)', '#-200702  EnemyFireArms(Clone)  (636.8, 96.87, -698.41)  14.4 m ; True  (Boolean) ; 0  (Int32) ; (636.8, 96.87, -698.41)  (Vector3)']
+round35-20261231-072120\q1a-7.png
++7.0 s, 17.0 from the light T 12.433 enemies [] fires ['#-200690  EnemyFireBody(Clone)  (636.97, 95.96, -697.86)  13.9 m ; True  (Boolean) ; 0  (Int32) ; (636.97, 95.96, -697.86)  (Vector3)', '#-200714  EnemyFireArms(Clone)  (636.82, 94.47, -698.25)  14.2 m ; True  (Boolean) ; 0  (Int32) ; (636.82, 94.47, -698.25)  (Vector3)', '#-200702  EnemyFireArms(Clone)  (636.8, 96.87, -698.41)  14.4 m ; True  (Boolean) ; 0  (Int32) ; (636.8, 96.87, -698.41)  (Vector3)']
+round35-20261231-072120\q1a-9.png
++9.0 s, 19.8 from the light T 15.2664 enemies [] fires ['#-200690  EnemyFireBody(Clone)  (636.97, 95.96, -697.86)  13.9 m ; True  (Boolean) ; 0  (Int32) ; (636.97, 95.96, -697.86)  (Vector3)', '#-200714  EnemyFireArms(Clone)  (636.82, 94.47, -698.25)  14.2 m ; True  (Boolean) ; 0  (Int32) ; (636.82, 94.47, -698.25)  (Vector3)', '#-200702  EnemyFireArms(Clone)  (636.8, 96.87, -698.41)  14.4 m ; True  (Boolean) ; 0  (Int32) ; (636.8, 96.87, -698.41)  (Vector3)']
+round35-20261231-072120\q1a-12.png
++12.0 s, 22.5 from the light T 17.8889 enemies [] fires ['#-200690  EnemyFireBody(Clone)  (636.97, 95.96, -697.86)  13.9 m ; True  (Boolean) ; 0  (Int32) ; (636.97, 95.96, -697.86)  (Vector3)', '#-200714  EnemyFireArms(Clone)  (636.82, 94.47, -698.25)  14.2 m ; True  (Boolean) ; 0  (Int32) ; (636.82, 94.47, -698.25)  (Vector3)', '#-200702  EnemyFireArms(Clone)  (636.8, 96.87, -698.41)  14.4 m ; True  (Boolean) ; 0  (Int32) ; (636.8, 96.87, -698.41)  (Vector3)']
+round35-20261231-072120\q1a-14.5.png
++14.5 s, 24.5 from the light T 19.9072 enemies [] fires []
+left 27.3 s after the light
+round35-20261231-072120\q1a-after0.png
+after, 28.9 s from the light enemies [('#-169414', [631.0, 92.8, -687.0])] fires []
+round35-20261231-072120\q1a-after1.png
+after, 33.7 s from the light enemies [('#-169414', [614.2, 92.8, -683.8])] fires []
+round35-20261231-072120\q1a-after2.png
+after, 38.8 s from the light enemies [('#-169414', [624.9, 92.8, -686.3])] fires []
+round35-20261231-072120\q1a-after3.png
+after, 43.6 s from the light enemies [('#-169414', [628.8, 92.8, -686.9])] fires []
+log ['[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies not touched (the run recorded none); live animals 17 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals are drawn again.']
+## piece 4
+male #-170786 (636.2, 96.05, -688.33)
+[('set #-170786 EnemyHealth.douseMult 2', 'EnemyHealth.douseMult: 1 -> 2'), ('call #-170786 EnemyHealth.Burn', 'Burn(): done'), ('wait 0.6', ''), ('shot t129-q1b-lit', 'screenshot -> C:\\Program Files (x86)\\Steam\\steamapps\\common\\'), ('wait 0.1', ''), ('call BepInEx_Manager OverlayPlugin._host._mod', 'Enter(Boolean stay): done')]
+batch took 2.0 s
+WATCH on 3.4 s after the light
+round35-20261231-072120\q1b-0.2.png
++0.2 s, 6.4 from the light T 1.9296 enemies [] fires ['#-238432  EnemyFireArms(Clone)  (636.95, 94.42, -686.4)  14.6 m ; True  (Boolean) ; 60  (Int32) ; (636.4, 94.73, -685.59)  (Vector3)', '#-238408  EnemyFireBody(Clone)  (636.65, 95.82, -686.47)  14.9 m ; True  (Boolean) ; 100  (Int32) ; (636.03, 95.91, -686.08)  (Vector3)', '#-238420  EnemyFireArms(Clone)  (636.64, 95.88, -685.81)  15.2 m ; True  (Boolean) ; 60  (Int32) ; (635.52, 96.03, -686.29)  (Vector3)', '#-253432  mutant_male(Clone)0332/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShould ; True  (Boolean) ; 60  (Int32) ; (1056, 69.03, 408.46)  (Vector3)']
+round35-20261231-072120\q1b-2.png
++2.0 s, 9.0 from the light T 4.549 enemies [] fires ['#-238432  EnemyFireArms(Clone)  (636.4, 94.73, -685.59)  15.5 m ; True  (Boolean) ; 60  (Int32) ; (636.4, 94.73, -685.59)  (Vector3)', '#-238408  EnemyFireBody(Clone)  (636.03, 95.91, -686.08)  15.6 m ; True  (Boolean) ; 100  (Int32) ; (636.03, 95.91, -686.08)  (Vector3)', '#-238420  EnemyFireArms(Clone)  (635.52, 96.03, -686.29)  16.0 m ; True  (Boolean) ; 60  (Int32) ; (635.52, 96.03, -686.29)  (Vector3)']
+round35-20261231-072120\q1b-5.png
++5.0 s, 11.6 from the light T 7.1761 enemies [] fires ['#-238432  EnemyFireArms(Clone)  (636.4, 94.73, -685.59)  15.5 m ; True  (Boolean) ; 9  (Int32) ; (636.4, 94.73, -685.59)  (Vector3)', '#-238408  EnemyFireBody(Clone)  (636.03, 95.91, -686.08)  15.6 m ; True  (Boolean) ; 12  (Int32) ; (636.03, 95.91, -686.08)  (Vector3)', '#-238420  EnemyFireArms(Clone)  (635.52, 96.03, -686.29)  16.0 m ; True  (Boolean) ; 4  (Int32) ; (635.52, 96.03, -686.29)  (Vector3)']
+left 14.6 s after the light
+round35-20261231-072120\q1b-after0.png
+after, 17.1 s from the light enemies [('#-177646', [628.4, 92.8, -690.7]), ('#-176274', [603.0, 92.6, -684.4])] fires ['#-238420  EnemyFireArms(Clone)  (200.56, 56.89, -218.58)  654.6 m ; True  (Boolean) ; 0  (Int32) ; (200.56, 56.89, -218.58)  (Vector3)', '#-238408  EnemyFireBody(Clone)  (200, 56.77, -218.59)  655.0 m ; True  (Boolean) ; 0  (Int32) ; (200, 56.77, -218.59)  (Vector3)', '#-238432  EnemyFireArms(Clone)  (199.48, 55.6, -218.89)  655.2 m ; True  (Boolean) ; 0  (Int32) ; (199.48, 55.6, -218.89)  (Vector3)']
+round35-20261231-072120\q1b-after1.png
+after, 21.9 s from the light enemies [('#-176274', [603.0, 92.6, -684.4]), ('#-177646', [601.0, 98.6, -716.4])] fires []
+round35-20261231-072120\q1b-after2.png
+after, 26.9 s from the light enemies [('#-177646', [619.5, 94.3, -710.1]), ('#-176274', [603.0, 92.6, -684.4])] fires []
+round35-20261231-072120\q1b-after3.png
+after, 31.8 s from the light enemies [('#-177646', [627.2, 93.0, -706.0]), ('#-176274', [603.0, 92.6, -684.4])] fires []
+log ['[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies not touched (the run recorded none); live animals 17 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 17 live animals are drawn again.']
+## piece 5
+in the run ('#-179018', (638.62, 96.05, -682.87))
+['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.']
+## piece 6
+male #-83176 (646.18, 96.05, -694.4)
+[('set #-83176 EnemyHealth.douseMult 2', 'EnemyHealth.douseMult: 1 -> 2'), ('call #-83176 EnemyHealth.Burn', 'Burn(): done'), ('wait 0.6', ''), ('shot t129-d1-lit', 'screenshot -> C:\\Program Files (x86)\\Steam\\steamapps\\common\\'), ('wait 0.1', ''), ('call BepInEx_Manager OverlayPlugin._host._mod', 'Enter(Boolean stay): done')]
+batch took 2.0 s
+WATCH on 3.2 s after the light
+round35-20261231-072120\d1-0.2.png
++0.2 s, 6.3 from the light T 1.8616 enemies [('#-302876', [603.0, 92.6, -684.4])] fires ['#-281584  EnemyFireBody(Clone)  (646.06, 96.02, -691)  4.5 m ; False  (Boolean) ; 100  (Int32) ; (646.49, 96.02, -690.87)  (Vector3)', '#-281608  EnemyFireArms(Clone)  (646.07, 94.54, -690.57)  4.6 m ; False  (Boolean) ; 60  (Int32) ; (647.25, 94.54, -691.16)  (Vector3)', '#-281596  EnemyFireArms(Clone)  (645.74, 97.06, -691.36)  5.0 m ; False  (Boolean) ; 60  (Int32) ; (646.49, 97.06, -690.74)  (Vector3)', '#-301962  mutant_male(Clone)0352/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShould ; False  (Boolean) ; 60  (Int32) ; (466.3, 65.21, -250.19)  (Vector3)', '#-300590  mutant_male(Clone)0341/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShould ; False  (Boolean) ; 60  (Int32) ; (470.23, 65.34, -252.01)  (Vector3)']
+round35-20261231-072120\d1-2.png
++2.0 s, 9.0 from the light T 4.4889 enemies [('#-302876', [603.0, 92.6, -684.4])] fires ['#-281608  EnemyFireArms(Clone)  (647.25, 94.54, -691.16)  3.3 m ; False  (Boolean) ; 60  (Int32) ; (647.25, 94.54, -691.16)  (Vector3)', '#-281584  EnemyFireBody(Clone)  (646.83, 96.02, -691.11)  3.8 m ; False  (Boolean) ; 100  (Int32) ; (646.83, 96.02, -691.11)  (Vector3)', '#-281596  EnemyFireArms(Clone)  (646.49, 97.06, -690.74)  4.6 m ; False  (Boolean) ; 60  (Int32) ; (646.49, 97.06, -690.74)  (Vector3)']
+round35-20261231-072120\d1-4.png
++4.0 s, 11.6 from the light T 7.1254 enemies [('#-302876', [603.0, 92.6, -684.4])] fires ['#-281608  EnemyFireArms(Clone)  (647.25, 94.54, -691.16)  3.3 m ; False  (Boolean) ; 60  (Int32) ; (647.25, 94.54, -691.16)  (Vector3)', '#-281584  EnemyFireBody(Clone)  (646.83, 96.02, -691.11)  3.8 m ; False  (Boolean) ; 90  (Int32) ; (646.83, 96.02, -691.11)  (Vector3)', '#-281596  EnemyFireArms(Clone)  (646.49, 97.06, -690.74)  4.6 m ; False  (Boolean) ; 56  (Int32) ; (646.49, 97.06, -690.74)  (Vector3)']
+round35-20261231-072120\d1-6.png
++6.0 s, 14.2 from the light T 9.7561 enemies [('#-302876', [603.0, 92.6, -684.4])] fires ['#-281608  EnemyFireArms(Clone)  (647.25, 94.54, -691.16)  3.3 m ; False  (Boolean) ; 0  (Int32) ; (647.25, 94.54, -691.16)  (Vector3)', '#-281584  EnemyFireBody(Clone)  (646.83, 96.02, -691.11)  3.8 m ; False  (Boolean) ; 0  (Int32) ; (646.83, 96.02, -691.11)  (Vector3)', '#-281596  EnemyFireArms(Clone)  (646.49, 97.06, -690.74)  4.6 m ; False  (Boolean) ; 0  (Int32) ; (646.49, 97.06, -690.74)  (Vector3)']
+round35-20261231-072120\d1-9.png
++9.0 s, 16.9 from the light T 12.3838 enemies [('#-302876', [603.0, 92.6, -684.4])] fires ['#-281608  EnemyFireArms(Clone)  (647.25, 94.54, -691.16)  3.3 m ; False  (Boolean) ; 0  (Int32) ; (647.25, 94.54, -691.16)  (Vector3)', '#-281584  EnemyFireBody(Clone)  (646.83, 96.02, -691.11)  3.8 m ; False  (Boolean) ; 0  (Int32) ; (646.83, 96.02, -691.11)  (Vector3)', '#-281596  EnemyFireArms(Clone)  (646.49, 97.06, -690.74)  4.6 m ; False  (Boolean) ; 0  (Int32) ; (646.49, 97.06, -690.74)  (Vector3)']
+left 19.9 s after the light
+round35-20261231-072120\d1-after0.png
+after, 21.6 s from the light enemies [('#-211940', [635.4, 92.8, -692.5]), ('#-88664', [627.3, 92.8, -670.0]), ('#-85920', [603.2, 92.4, -680.7])] fires []
+round35-20261231-072120\d1-after1.png
+after, 26.4 s from the light enemies [('#-211940', [631.6, 92.8, -689.8]), ('#-88664', [615.4, 90.3, -656.3]), ('#-85920', [599.9, 87.8, -661.1])] fires []
+round35-20261231-072120\d1-after2.png
+after, 31.2 s from the light enemies [('#-211940', [631.6, 92.8, -689.8])] fires []
+round35-20261231-072120\d1-after3.png
+after, 36.0 s from the light enemies [('#-211940', [631.6, 92.8, -689.8])] fires []
+log ['[Info   :ForestOverlay] Replay actors: 9 copy(ies) for 9 recorded actor(s) of 5 kind(s), 24 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 23 hidden (the boss too), frozen once the restore has placed them for the replay; live animals 18 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 22 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals are drawn again.']
+## piece 7
+male #-90036 (646.42, 96.05, -689.39)
+[('set #-90036 EnemyHealth.douseMult 2', 'EnemyHealth.douseMult: 1 -> 2'), ('call #-90036 EnemyHealth.Burn', 'Burn(): done'), ('wait 0.6', ''), ('shot t129-d2-lit', 'screenshot -> C:\\Program Files (x86)\\Steam\\steamapps\\common\\'), ('wait 0.1', ''), ('call BepInEx_Manager OverlayPlugin._host._mod', 'Enter(Boolean stay): done')]
+batch took 2.0 s
+WATCH on 3.2 s after the light
+round35-20261231-072120\d2-1.png
++1.0 s, 6.7 from the light T 2.2476 enemies [('#-163926', [603.0, 92.6, -684.4])] fires ['#-323272  EnemyFireArms(Clone)  (648.17, 96.08, -693.87)  2.3 m ; False  (Boolean) ; 60  (Int32) ; (648.17, 96.08, -693.87)  (Vector3)', '#-323260  EnemyFireBody(Clone)  (647.98, 96.07, -694.45)  2.7 m ; False  (Boolean) ; 100  (Int32) ; (647.98, 96.07, -694.45)  (Vector3)', '#-323284  EnemyFireArms(Clone)  (647.47, 94.66, -694.97)  3.2 m ; False  (Boolean) ; 60  (Int32) ; (647.47, 94.66, -694.97)  (Vector3)']
+left 9.6 s after the light
+round35-20261231-072120\d2-after0.png
+after, 12.0 s from the light enemies [('#-252974', [647.7, 92.8, -691.9]), ('#-119050', [631.6, 92.8, -689.8])] fires ['#-323272  EnemyFireArms(Clone)  (973.44, 58.82, -487.41)  385.0 m ; True  (Boolean) ; 0  (Int32) ; (973.44, 58.82, -487.41)  (Vector3)', '#-323260  EnemyFireBody(Clone)  (973.26, 58.8, -486.83)  385.1 m ; True  (Boolean) ; 0  (Int32) ; (969.02, 57.38, -478.74)  (Vector3)', '#-323284  EnemyFireArms(Clone)  (973.26, 57.35, -486.18)  385.6 m ; True  (Boolean) ; 0  (Int32) ; (969.82, 56.06, -479.1)  (Vector3)']
+round35-20261231-072120\d2-after1.png
+after, 16.8 s from the light enemies [('#-252974', [652.2, 92.8, -689.0]), ('#-119050', [631.6, 92.8, -689.8])] fires []
+round35-20261231-072120\d2-after2.png
+after, 21.9 s from the light enemies [('#-119050', [631.6, 92.8, -689.8]), ('#-252974', [642.4, 92.1, -652.5])] fires []
+round35-20261231-072120\d2-after3.png
+after, 26.7 s from the light enemies [('#-119050', [631.6, 92.8, -689.8]), ('#-252974', [665.0, 86.8, -640.6])] fires []
+log ['[Info   :ForestOverlay] Replay actors: 9 copy(ies) for 9 recorded actor(s) of 5 kind(s), 24 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 24 hidden (the boss too), frozen once the restore has placed them for the replay; live animals 18 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 22 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals are drawn again.']
+## piece 8
+in the run ('#-120422', (642.83, 96.05, -688.35))
+['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.']
+## piece 9
+male #-121794 (643.07, 96.05, -683.41)
+[('set #-121794 EnemyHealth.douseMult 2', 'EnemyHealth.douseMult: 1 -> 2'), ('call #-121794 EnemyHealth.Burn', 'Burn(): done'), ('wait 0.6', ''), ('shot t129-e1-lit', 'screenshot -> C:\\Program Files (x86)\\Steam\\steamapps\\common\\'), ('wait 0.1', ''), ('call BepInEx_Manager OverlayPlugin._host._mod', 'Enter(Boolean stay): done')]
+batch took 2.2 s
+WATCH on 2.6 s after the light
+round35-20261231-072120\e1-0.2.png
++0.2 s, 5.7 from the light T 2.0245 enemies [('#-252974', [639.5, 96.0, -714.2]), ('#-121794', [634.5, 92.8, -668.0])] fires ['#-357168  EnemyFireArms(Clone)  (634.17, 94.33, -668.42)  29.2 m ; False  (Boolean) ; 60  (Int32) ; (634.17, 94.33, -668.42)  (Vector3)', '#-357156  EnemyFireArms(Clone)  (635.22, 96.05, -667.7)  29.3 m ; False  (Boolean) ; 60  (Int32) ; (635.22, 96.05, -667.7)  (Vector3)', '#-357144  EnemyFireBody(Clone)  (634.41, 95.86, -667.9)  29.6 m ; False  (Boolean) ; 99  (Int32) ; (634.41, 95.86, -667.9)  (Vector3)', '#-90494  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftSh ; False  (Boolean) ; 60  (Int32) ; (613.34, 69.17, -610.53)  (Vector3)', '#-212398  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShou ; False  (Boolean) ; 60  (Int32) ; (589.79, 70.07, -617.06)  (Ve
+round35-20261231-072120\e1-2.png
++2.0 s, 8.8 from the light T 5.0637 enemies [('#-252974', [639.5, 96.0, -714.2]), ('#-121794', [634.5, 92.8, -668.0])] fires ['#-357168  EnemyFireArms(Clone)  (634.17, 94.33, -668.42)  29.2 m ; False  (Boolean) ; 60  (Int32) ; (634.17, 94.33, -668.42)  (Vector3)', '#-357156  EnemyFireArms(Clone)  (635.22, 96.05, -667.7)  29.3 m ; False  (Boolean) ; 60  (Int32) ; (635.22, 96.05, -667.7)  (Vector3)', '#-357144  EnemyFireBody(Clone)  (634.41, 95.86, -667.9)  29.6 m ; False  (Boolean) ; 100  (Int32) ; (634.41, 95.86, -667.9)  (Vector3)', '#-90494  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftSh ; False  (Boolean) ; 60  (Int32) ; (613.34, 69.17, -610.53)  (Vector3)', '#-212398  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShou ; False  (Boolean) ; 60  (Int32) ; (589.79, 70.07, -617.06)  (V
+round35-20261231-072120\e1-5.png
++5.0 s, 11.8 from the light T 8.1009 enemies [('#-252974', [639.5, 96.0, -714.2]), ('#-121794', [634.5, 92.8, -668.0])] fires ['#-357168  EnemyFireArms(Clone)  (634.17, 94.33, -668.42)  29.2 m ; False  (Boolean) ; 60  (Int32) ; (634.17, 94.33, -668.42)  (Vector3)', '#-357156  EnemyFireArms(Clone)  (635.22, 96.05, -667.7)  29.3 m ; False  (Boolean) ; 56  (Int32) ; (635.22, 96.05, -667.7)  (Vector3)', '#-357144  EnemyFireBody(Clone)  (634.41, 95.86, -667.9)  29.6 m ; False  (Boolean) ; 81  (Int32) ; (634.41, 95.86, -667.9)  (Vector3)', '#-90494  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftSh ; False  (Boolean) ; 60  (Int32) ; (613.34, 69.17, -610.53)  (Vector3)', '#-212398  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShou ; False  (Boolean) ; 60  (Int32) ; (589.79, 70.07, -617.06)  (V
+left 14.6 s after the light
+round35-20261231-072120\e1-after0.png
+after, 17.3 s from the light enemies [('#-121794', [647.2, 92.8, -690.8]), ('#-119050', [639.7, 92.8, -674.4]), ('#-252974', [639.3, 96.0, -714.4])] fires ['#-357168  EnemyFireArms(Clone)  (639.99, 94.98, -679.02)  17.2 m ; True  (Boolean) ; 0  (Int32) ; (642.06, 94.7, -681.87)  (Vector3)', '#-357156  EnemyFireArms(Clone)  (640.67, 96.33, -678.52)  17.3 m ; True  (Boolean) ; 0  (Int32) ; (645.65, 96.24, -685.72)  (Vector3)', '#-357144  EnemyFireBody(Clone)  (640.17, 96.15, -678.82)  17.3 m ; True  (Boolean) ; 0  (Int32) ; (647.22, 96.05, -689.24)  (Vector3)', '#-90494  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftSh ; True  (Boolean) ; 60  (Int32) ; (564.76, 73.32, -626.37)  (Vector3)', '#-212398  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShou ; True  (Boolean) ; 60  (Int32) ; (544
+round35-20261231-072120\e1-after1.png
+after, 22.5 s from the light enemies [('#-121794', [649.4, 92.8, -690.5]), ('#-252974', [639.3, 96.0, -714.4]), ('#-119050', [627.0, 92.8, -680.4])] fires ['#-90494  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftSh ; True  (Boolean) ; 60  (Int32) ; (501.23, 101.32, -709.72)  (Vector3)', '#-212398  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShou ; True  (Boolean) ; 60  (Int32) ; (497.69, 111.22, -736.25)  (Vector3)']
+round35-20261231-072120\e1-after2.png
+after, 28.0 s from the light enemies [('#-121794', [647.4, 92.8, -692.6]), ('#-119050', [630.7, 92.8, -681.9]), ('#-252974', [639.3, 96.0, -714.4])] fires ['#-90494  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftSh ; True  (Boolean) ; 60  (Int32) ; (501.9, 131.13, -782.66)  (Vector3)', '#-212398  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShou ; True  (Boolean) ; 60  (Int32) ; (500.96, 132.69, -794.57)  (Vector3)']
+round35-20261231-072120\e1-after3.png
+after, 33.4 s from the light enemies [('#-121794', [647.6, 92.8, -692.0]), ('#-252974', [639.3, 96.0, -714.4]), ('#-119050', [604.6, 92.5, -681.7])] fires ['#-90494  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftSh ; True  (Boolean) ; 60  (Int32) ; (501.89, 131.01, -782.63)  (Vector3)', '#-212398  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShou ; True  (Boolean) ; 60  (Int32) ; (500.95, 132.65, -794.6)  (Vector3)']
+log ['[Info   :ForestOverlay] Replay actors: 10 copy(ies) for 10 recorded actor(s) of 5 kind(s), 35 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 26 hidden (the boss too) and frozen for the replay; live animals 18 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 26 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 19 live animals are drawn again.']
+the burnt one after #-121794 ['EnemyHealth.Health = 86  (Int32)']
+## piece 10
+film {'burn1': 10.7147, 'burn2': 15.784, 'burn3': 20.8597, 'out': 33.1333} ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 4 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 988 look(s), 494 animation key(s), 21 part(s) of the body, 204 screen change(s); reading them took 8 us a frame, 0.20 ms at the most, over 9657 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 96 sound(s) of 25 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 11 state(s) of 13 piece(s), 13 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 14 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 10 actor(s) in 2284 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 0 moving
+away0 9.5
+run1 
+   #-385998  EnemyFireArms(Clone)  (643.32, 94.51, -688.23)  6.8 m ; True  (Boolean) ; 60  (Int32) ; (643.04, 94.69, -688.28)  (Vector3) 
+   #-385974  EnemyFireBody(Clone)  (643.53, 96.01, -687.69)  7.1 m ; True  (Boolean) ; 100  (Int32) ; (643.51, 95.94, -688.3)  (Vector3) 
+   #-385986  EnemyFireArms(Clone)  (643.73, 96.04, -686.99)  7.5 m ; True  (Boolean) ; 60  (Int32) ; (644.58, 96.27, -688.81)  (Vector3)
+away2 4.8
+run2 
+   #-385998  EnemyFireArms(Clone)  (645.99, 94.76, -692.19)  2.4 m ; True  (Boolean) ; 58  (Int32) ; (646.28, 95.02, -692.1)  (Vector3) 
+   #-385974  EnemyFireBody(Clone)  (646.12, 96.12, -691.45)  2.8 m ; True  (Boolean) ; 85  (Int32) ; (646.09, 95.9, -691.36)  (Vector3) 
+   #-385986  EnemyFireArms(Clone)  (645.76, 95.92, -690.79)  3.4 m ; True  (Boolean) ; 42  (Int32) ; (646.57, 96.57, -691.48)  (Vector3)
+away3 3.4
+run3 
+   #-385986  EnemyFireArms(Clone)  (647.5, 96.21, -690.54)  2.8 m ; True  (Boolean) ; 0  (Int32) ; (648.15, 96.83, -690.38)  (Vector3) 
+   #-385998  EnemyFireArms(Clone)  (646.77, 94.46, -690.21)  3.2 m ; True  (Boolean) ; 0  (Int32) ; (648.17, 94.61, -691.06)  (Vector3) 
+   #-385974  EnemyFireBody(Clone)  (647.01, 95.78, -690.1)  3.2 m ; True  (Boolean) ; 0  (Int32) ; (648.56, 95.71, -690.45)  (Vector3)
+find 
+   #-385998  EnemyFireArms(Clone)  (648.02, 94.73, -691)  2.0 m 
+   #-385974  EnemyFireBody(Clone)  (648.39, 96.11, -690.34)  2.9 m 
+   #-385986  EnemyFireArms(Clone)  (648.7, 96.23, -689.66)  3.6 m 
+   3 object(s), nearest first
+space 
+   #-385998  EnemyFireArms(Clone)  (648.02, 94.73, -691)  2.0 m -> ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace) | ParticleSystem.simulationSpace = World  (ParticleSystemSimulationSpace) | ParticleSystem.startLifetime = 4  (Single) 
+   #-385974  EnemyFireBody(Clone)  (648.39, 96.11, -690.34)  2. -> ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace) | ParticleSystem.simulationSpace = World  (ParticleSystemSimulationSpace) | ParticleSystem.startLifetime = 4  (Single) 
+   #-385986  EnemyFireArms(Clone)  (648.7, 96.23, -689.66)  3.6 -> ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace) | ParticleSystem.simulationSpace = World  (ParticleSystemSimulationSpace) | ParticleSystem.startLifetime = 4  (Single)
+## piece 11
+round35-20261231-072120\s3-jump0-burn1.png
+burn1 T 10.7147 
+   #-410338  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (644.49, 95.62, -686.48)  8.6 m ; True  (Boolean) ; 60  (Int32) ; (644.49, 95.62, -686.48)  (Vector3) 
+   #-410326  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (643.81, 95.44, -685.97)  9.4 m ; True  (Boolean) ; 100  (Int32) ; (643.81, 95.44, -685.97)  (Vector3) 
+   #-410350  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (643.21, 94.27, -685.48)  10.2 m ; True  (Boolean) ; 60  (Int32) ; (643.21, 94.27, -685.48)  (Vector3)
+round35-20261231-072120\s3-jump1-burn2.png
+burn2 T 15.784 
+   #-410338  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (645.91, 95.6, -691.01)  4.6 m ; True  (Boolean) ; 59  (Int32) ; (645.91, 95.6, -691.01)  (Vector3) 
+   #-410326  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (645.27, 95.8, -691.11)  5.1 m ; True  (Boolean) ; 100  (Int32) ; (645.27, 95.8, -691.11)  (Vector3) 
+   #-410350  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (644.37, 94.54, -691.19)  5.9 m ; True  (Boolean) ; 59  (Int32) ; (644.37, 94.54, -691.19)  (Vector3)
+round35-20261231-072120\s3-jump2-burn3.png
+burn3 T 20.8597
+round35-20261231-072120\s3-jump3-burn1.png
+burn1 T 10.7147 
+   #-416196  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (644.49, 95.62, -686.48)  8.6 m ; True  (Boolean) ; 60  (Int32) ; (644.49, 95.62, -686.48)  (Vector3) 
+   #-416184  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (643.81, 95.44, -685.97)  9.4 m ; True  (Boolean) ; 100  (Int32) ; (643.81, 95.44, -685.97)  (Vector3) 
+   #-416208  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (643.21, 94.27, -685.48)  10.2 m ; True  (Boolean) ; 60  (Int32) ; (643.21, 94.27, -685.48)  (Vector3)
+round35-20261231-072120\s3-jump4-out.png
+out T 33.1333
+## piece 12
+round35-20261231-072120\s4-played-burn1.png
+burn1 
+   #-416842  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (644.44, 95.6, -686.43)  8.6 m ; True  (Boolean) ; 60  (Int32) ; (644.44, 95.6, -686.43)  (Vector3) 
+   #-416830  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (643.83, 95.44, -686.03)  9.3 m ; True  (Boolean) ; 100  (Int32) ; (643.83, 95.44, -686.03)  (Vector3) 
+   #-416854  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (643.26, 94.26, -685.51)  10.1 m ; True  (Boolean) ; 60  (Int32) ; (643.26, 94.26, -685.51)  (Vector3)
+round35-20261231-072120\s4-played-burn2.png
+burn2 
+   #-416842  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (645.91, 95.76, -690.92)  4.6 m ; True  (Boolean) ; 60  (Int32) ; (645.91, 95.76, -690.92)  (Vector3) 
+   #-416830  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (645.32, 95.88, -691.16)  5.1 m ; True  (Boolean) ; 100  (Int32) ; (645.32, 95.88, -691.16)  (Vector3) 
+   #-416854  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (644.48, 94.57, -691.31)  5.8 m ; True  (Boolean) ; 60  (Int32) ; (644.48, 94.57, -691.31)  (Vector3)
+round35-20261231-072120\s4-played-burn3.png
+burn3
+log ['[Info   :ForestOverlay] Replay actors: 10 copy(ies) for 10 recorded actor(s) of 5 kind(s), 25 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 27 hidden (the boss too), frozen once the restore has placed them for the replay; live animals 19 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 19 live animals are drawn again.']
+## piece 13
+{'c1': 11.1181, 'c2': 14.4923, 'c3': 17.67, 'c4': 20.8304}
+## piece 14
+round35-20261231-072120\f-jump0-c1.png
+c1 T 11.1181 
+   #-452624  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (636.32, 95.25, -694.65)  13.8 m ; True  (Boolean) ; 59  (Int32) ; (636.32, 95.25, -694.65)  (Vector3) 
+   #-452636  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (635.73, 94.37, -694.64)  14.4 m ; True  (Boolean) ; 59  (Int32) ; (635.73, 94.37, -694.64)  (Vector3) 
+   #-452612  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (635.67, 95.61, -694.64)  14.4 m ; True  (Boolean) ; 99  (Int32) ; (635.67, 95.61, -694.64)  (Vector3)
+round35-20261231-072120\f-jump1-c2.png
+c2 T 14.4923 
+   #-452636  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (633.96, 94.29, -689.43)  16.4 m ; True  (Boolean) ; 59  (Int32) ; (633.96, 94.29, -689.43)  (Vector3) 
+   #-452612  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (633.8, 95.49, -689.52)  16.6 m ; True  (Boolean) ; 100  (Int32) ; (633.8, 95.49, -689.52)  (Vector3) 
+   #-452624  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (633.51, 95.6, -688.56)  17.1 m ; True  (Boolean) ; 59  (Int32) ; (633.51, 95.6, -688.56)  (Vector3)
+round35-20261231-072120\f-jump2-c3.png
+c3 T 17.67 
+   #-452612  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (632.11, 96.35, -688.48)  18.5 m ; True  (Boolean) ; 45  (Int32) ; (632.11, 96.35, -688.48)  (Vector3) 
+   #-452636  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (631.98, 94.74, -688.33)  18.6 m ; True  (Boolean) ; 30  (Int32) ; (631.98, 94.74, -688.33)  (Vector3) 
+   #-452624  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (631.63, 97.09, -688.22)  19.1 m ; True  (Boolean) ; 30  (Int32) ; (631.63, 97.09, -688.22)  (Vector3)
+round35-20261231-072120\f-jump3-c4.png
+c4 T 20.8304
+round35-20261231-072120\f-jump4-c1.png
+c1 T 11.1181 
+   #-455272  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (636.32, 95.25, -694.65)  13.8 m ; True  (Boolean) ; 59  (Int32) ; (636.32, 95.25, -694.65)  (Vector3) 
+   #-455284  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clone)  (635.73, 94.37, -694.64)  14.4 m ; True  (Boolean) ; 59  (Int32) ; (635.73, 94.37, -694.64)  (Vector3) 
+   #-455260  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clone)  (635.67, 95.61, -694.64)  14.4 m ; True  (Boolean) ; 99  (Int32) ; (635.67, 95.61, -694.64)  (Vector3)
+round35-20261231-072120\f-played-c2.png
+round35-20261231-072120\f-played-c4.png
+log []
+## piece 15
+tab close -> window was not open
+members spawnMutants amount_ -> spawnMutants : UnityEngine.MonoBehaviour  [Assembly-CSharp] |   field Int32 amount_male_skinny |   field Int32 amount_female_skinny |   field Int32 amount_skinny_pale |   field Int32 amount_male |   field Int32 amount_female |   field Int32 amount_fireman |   field Int32 amount_pale |   field Int32 amount_armsy |   field Int32 amount_vags |   field Int32 amount_baby |   field Int32 amount_fat |   field Int32 amount_girl
+round35-20261231-072120\mol-lit.png
+--held
+['0 object(s), nearest first']
+--in flight, world stopped
+set static:UnityEngine.Time timeScale 1 -> timeScale: 0 -> 1
+wait 1.5 -> 
+round35-20261231-072120\mol-landed.png
+--landed
+## piece 16
+tp 650.00 95.05 -693.00 330 -> at (650, 95.05, -693)
+wait 0.5 -> 
+call static:TheForest.Utils.LocalPlayer Inventory.AddItem 71 2 true false null -> AddItem(Int32 itemId, Int32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties) returned True
+call static:TheForest.Utils.LocalPlayer Inventory.Equip 71 false -> Equip(Int32 itemId, Boolean pickedUpFromWorld) returned True
+wait 2 -> 
+press Lighter -> pressing Lighter from frame 220867 for 1 frame(s)
+wait 2.6 -> 
+round35-20261231-072120\mol2-lit.png
+0.1 ['#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.2 ['#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.3 ['#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.4 ['#-461324  Molotov_unlit(Clone)  (649.03, 97.25, -690.38)  3.6 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.5 ['#-461324  Molotov_unlit(Clone)  (647.11, 96.48, -687.06)  6.8 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.6 ['#-461324  Molotov_unlit(Clone)  (644.98, 95.28, -683.35)  10.9 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.7 ['#-461324  Molotov_unlit(Clone)  (643.09, 93.93, -680.08)  14.7 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.8 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+0.9 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.0 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.1 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.2 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.3 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.4 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.5 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.6 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.7 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+1.8 ['#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+round35-20261231-072120\mol2-after.png
+## piece 17
+round35-20261231-072120\mol3-lit.png
+flying ['#-461592  Molotov_unlit(Clone)  (649.23, 97.16, -690.39)  3.4 m', '#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  17.5 m', '#-460972  Molotov_unlit(Clone)  (631.4, 96.49, -692.63)  18.7 m']
+round35-20261231-072120\mol3-after.png
+--landed
+['0 object(s), nearest first']
+['mutantFireBombSetup : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  field Boolean wet', '  field Boolean broken', '  field GameObject fireGo', '  field GameObject damageGo', '  field MasterFireSpread fireSpread', '  field GameObject contactFireGo', '  field GameObject gridBlockerGo', '  method Void Start()', '  method Void OnTriggerEnter(Collider other)', '  method Void OnCollisionEnter(Collision collision)', '  method Void doBreak()', '  method Void StartCleanUp()', '  method Void enableFire()']
+## piece 18
+round35-20261231-072120\mol4-lit.png
+flying ['#-462178  Molotov_unlit(Clone)  (648.02, 97.69, -702.38)  3.4 m', '#-461592  Molotov_unlit(Clone)  (641.97, 92.88, -678)  27.3 m', '#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  27.7 m']
+#-154114  mutant_male(Clone)0150/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/char_LeftHand -> World  (ParticleSystemSimulationSpace) | 60  (Int32)
+round35-20261231-072120\mol4-after.png
+--loaded, prefabs too
+#-253972  mutant_male(Clone)033200/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantF -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-154654  mutant_male(Clone)0150/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantFir -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-139424  mutant_male(Clone)014020000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/muta -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-164924  mutant_male(Clone)020120/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantF -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-124164  mutant_male(Clone)013222020/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/muta -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-342808  mutant_male(Clone)0380/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantFir -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-178644  mutant_male(Clone)030100/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantF -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-177272  mutant_male(Clone)029000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantF -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-86918  mutant_male(Clone)00322000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutant -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-121420  mutant_male(Clone)01100200/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutan -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-89662  mutant_male(Clone)005100/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantFi -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-88290  mutant_male(Clone)004020/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantFi -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-212938  mutant_male(Clone)032201/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutantF -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+#-91034  mutant_male(Clone)006002002/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/mutan -> World  (ParticleSystemSimulationSpace) | 0  (Int32)
+mutantFireBombSetup ['#-253946  mutant_male(Clone)033200/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/', '#-154628  mutant_male(Clone)0150/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/ch', '#-139398  mutant_male(Clone)014020000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightA', '#-164898  mutant_male(Clone)020120/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/', '#-124138  mutant_male(Clone)013222020/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightA', '#-342782  mutant_male(Clone)0380/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/ch', '#-178618  mutant_male(Clone)030100/mutant_male_BASE/char_Hips/char_Spine/c
+Molotov ['#-462178  Molotov_unlit(Clone)  (649.1, 92.9, -680.61)  17.6 m', '#-461592  Molotov_unlit(Clone)  (641.97, 92.88, -678)  21.1 m', '#-461324  Molotov_unlit(Clone)  (641.68, 92.87, -677.74)  21.4 m', '3 object(s), nearest first']
+## piece 19
+type LightableItemController 6 max=5 #-47218  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ | 1 object(s), nearest first
+members LightableItemController TheForest.Items.World.LightableItemController : UnityEngine.MonoBehaviour  [Assembly-CSharp] | field GameObject fire | field GameObject _vrTriggerGo | field Boolean isLit | field Int32 _molotovId | field Int32 _lighterId | field Boolean lighterWasEquipped | field Boolean checkForEquipped | field Boolean isActive | field String fmodEvent | prop  Boolean isLighting get set | method Void Start() | method Void OnEnable() | method Void Update() | method Void ResetIsLighting() | method Void GotClean() | method Void OnDisable() | method Void OnDestroy() | method Void OnProjectileThrown(GameObject projectile) | method IEnumerator forceFireOff() | method Void enableFire() | method Void disableBlock() | method Void disableActive() | method Void setIsLit() | method Void checkStashLighter() | method Boolean IsUnlit()
+type mutantScriptSetup all max=1 #-198186  girlMutant(Clone)0/girl_base  (669.79, 92.8, -710.05)  4.7 m | (58 more - max=N, a radius or a narrower name) | 59 object(s), nearest first
+['mutantScriptSetup.thrownFireBombGo = null']
+## piece 20
+["mutantScriptSetup.thrownFireBombGo = #23340 'mutantFireBomb'  (GameObject)"]
+inspect #23340 ['#23340  mutantFireBomb', "  active True (inactive in hierarchy), layer 15 Held, tag Untagged, scene ''", '  position (310.84, 46.31, 1194.55), local (310.84, 46.31, 1194.55), rotation (0, 0, 0), scale (1, 1, 1)', '  distance to the player 1906.9 m', '  components (9):', '    UnityEngine.Transform', '    UnityEngine.Rigidbody', '    rockSound', '    mutantFireBombSetup', '    destroyAfter', '    UnityEngine.SphereCollider', '    BoltEntity', '    CoopAutoAttach', '    CoopRigidbody2', '  children (4):', '    #23360 tennisBall  {MeshFilter, MeshRenderer}', '    #23368 ProjectileFire  {SphereCollider, MasterFireSpread, FMOD_StudioEventEmitter}  +2 children', '    #23378 SmirBroken [inactive]  {FMOD_StudioEventEmitter, MasterFireSpread, destroyAfter}  +5 children']
+["GetChild(Int32 index) returned #23360 'tennisBall' (Transform)"]
+["GetChild(Int32 index) returned #23368 'ProjectileFire' (Transform)", "  [0] #131694 'Interaction' (Transform)", "  [1] #136226 'Light' (Transform)"]
+call #-47218 LightableItemController.enableFire -> enableFire(): done
+call #-47218 LightableItemController.setIsLit -> setIsLit(): done
+wait 1 -> 
+round35-20261231-072120\mol5-lit.png
+flying ['#-465108  Molotov_unlit(Clone)  (636.56, 97.51, -685.13)  3.4 m', '#-462178  Molotov_unlit(Clone)  (649.1, 92.9, -680.61)  15.2 m', '2 object(s), nearest first']
+round35-20261231-072120\mol5-after.png
+## piece 21
+#23340  mutantFireBomb 
+  #23360  mutantFireBomb/tennisBall 
+  #23368  mutantFireBomb/ProjectileFire 
+    #131694  mutantFireBomb/ProjectileFire/Interaction 
+      #139484  mutantFireBomb/ProjectileFire/Interaction/Damage 
+      #139486  mutantFireBomb/ProjectileFire/Interaction/Warmth 
+    #136226  mutantFireBomb/ProjectileFire/Light 
+  #23378  mutantFireBomb/SmirBroken 
+    #136206  mutantFireBomb/SmirBroken/Fire PS
+       main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+       startLifetime ['ParticleSystem.startLifetime = 1  (Single)']
+      #139482  mutantFireBomb/SmirBroken/Fire/Light 
+    #136210  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_015 
+      #139542  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #143218  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+    #136214  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_022 
+      #139514  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #143230  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+    #136218  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_033 
+      #139500  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #143236  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+    #136222  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_060 
+      #139528  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #143224  mutantFireBomb/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+  #23388  mutantFireBomb/heldFire PS
+     main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+     startLifetime ['ParticleSystem.startLifetime = 1  (Single)']
+call static:TheForest.Items.ItemDatabase ItemById 71 -> ItemById(Int32 id) returned {Item}
+_throwerProjectilePrefab no field or property '_throwerProjectilePrefab' on System.Collections.Generic.KeyValuePair`2[[System.Int32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[TheForest.Items.Item, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]
+_projectilePrefab no field or property '_projectilePrefab' on System.Collections.Generic.KeyValuePair`2[[System.Int32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[TheForest.Items.Item, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]
+_worldPrefab no field or property '_worldPrefab' on System.Collections.Generic.KeyValuePair`2[[System.Int32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[TheForest.Items.Item, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]
+_heldPrefab no field or property '_heldPrefab' on System.Collections.Generic.KeyValuePair`2[[System.Int32, mscorlib, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089],[TheForest.Items.Item, Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> Inventory.RightHand._itemId = 71  (Int32)
+get #-47218 LightableItemController.isLit -> LightableItemController.isLit = False  (Boolean)
+fields static:TheForest.Utils.LocalPlayer Inventory.RightHand -> #-24868 'Molotov_Inv7' (InventoryItemView)  (TheForest.Items.Inventory.InventoryItemView) |   _itemId = 71 |   _isCraft = False |   _canEquipFromCraft = True |   _canDropFromInventory = False |   _addMaxToCraft = False |   _allowMultiView = False |   _maxMultiViews = 20 |   _renderers = RendererDefinition[2] |   _held = #-47218 'MolotovHeld' |   _heldWeaponInfo = null |   _worldPrefab = #36214 'Molotov' |   _altWorldPrefab = #36216 'Molotov_unlit' |   _inventory = #-21558 'player' (PlayerInventory) |   _bonusListener = null |   _modelOffsetTr = null |   _materialWhenAttachedToPack = null |   _itemSpreadIndex = 0 |   _ignoreItemSpread = False |   _onScreenSizeRatio = 1 |   _hovered = False |   _hasUpgrades = False |   _multiViews = null |   _item = {Item} |   _properties = {ItemProperties} |   _itemSpread = null |   ItemCach
+no overload of FindObjectsOfTypeAll takes these 1 argument(s); candidates: FindObjectsOfTypeAll(Type type): cannot write a System.Type from text
+## piece 22
+#36214  Molotov 
+  #63318  Molotov/SmirBroken 
+    #111088  Molotov/SmirBroken/ZBrush_defualt_group_cell_015 
+      #114502  Molotov/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #116634  Molotov/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+    #111092  Molotov/SmirBroken/ZBrush_defualt_group_cell_022 
+      #114488  Molotov/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #116640  Molotov/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+    #111096  Molotov/SmirBroken/ZBrush_defualt_group_cell_033 
+      #114474  Molotov/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #116628  Molotov/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+    #111100  Molotov/SmirBroken/ZBrush_defualt_group_cell_060 
+      #114460  Molotov/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4) PS
+         main.simulationSpace ['ParticleSystem.main.simulationSpace = World  (ParticleSystemSimulationSpace)']
+         startLifetime ['ParticleSystem.startLifetime = 4  (Single)']
+        #116622  Molotov/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)/Light PS
+           main.simulationSpace ['ParticleSystem.main.simulationSpace = Local  (ParticleSystemSimulationSpace)']
+           startLifetime ['ParticleSystem.startLifetime = 3  (Single)']
+  #63326  Molotov/Molotov 
+    #111104  Molotov/Molotov/Bottle_Low 
+    #111106  Molotov/Molotov/Cloth_Low 
+    #111108  Molotov/Molotov/Sticker 
+    #97276  Molotov/Molotov/fireSmall_base (1) 
+      #114510  Molotov/Molotov/fireSmall_base (1)/FireSmall 
+      #114512  Molotov/Molotov/fireSmall_base (1)/joint1 
+        #116616  Molotov/Molotov/fireSmall_base (1)/joint1/joint2 
+      #114516  Molotov/Molotov/fireSmall_base (1)/Light 
+get #23340 mutantFireBombSetup.fireGo -> mutantFireBombSetup.fireGo = null
+get #23340 mutantFireBombSetup.damageGo -> mutantFireBombSetup.damageGo = #131694 'Interaction'  (GameObject)
