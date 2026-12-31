@@ -285,7 +285,7 @@ def in_a_run(r):
 
 
 def cut_names(r):
-    """T-0779: a split name too long for its column, on the timer and the finish screen, and the attempts, in a first and a second run."""
+    """T-0779: a split name too long for its column, on the timer and the finish screen, and the attempts in a second run."""
     h, m, six = lib(r), pages(r), r.shared("06_timer")
     ready(r)
     on(r, "runtimer")
