@@ -129,8 +129,9 @@ namespace ForestOverlay.Game
                 Held h = _held[i];
                 if (h.Root != null && h.Root.gameObject.activeInHierarchy && Lies(h))
                 {
-                    // Nudged by a script of the game's: held where it was put.
-                    if ((h.Root.position - h.Put).sqrMagnitude > 0.0001f) { h.Root.position = h.Put; h.Root.rotation = h.Lay; }
+                    // Let loose, nudged or turned by a script of the game's: held as it was put.
+                    if (h.Body != null && !h.Body.isKinematic) h.Body.isKinematic = true;
+                    if ((h.Root.position - h.Put).sqrMagnitude > 0.0001f || Quaternion.Angle(h.Root.rotation, h.Lay) > 1f) { h.Root.position = h.Put; h.Root.rotation = h.Lay; }
                     continue;
                 }
                 Let(h);
