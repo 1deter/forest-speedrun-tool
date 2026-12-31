@@ -968,7 +968,8 @@ section**, apart from the runners' spots.
   back as a new player (not CONTINUE) completes it with the new attempt. A co-op
   board's names wrap (`.board.teams`), so a phone shows every player; the RUNS
   list cuts them. The RUNS list, the account page's best runs, `/api/official`
-  and an attempt's place use the same rows. Red (`Categories.Judge`): not started as a co-op run, nobody else
+  and an attempt's place use the same rows. Red (`Categories.Judge`): not
+  started as a co-op run, nobody else
   in the game, more players than the rules' "Limit N players". Red
   (`Attempts.StartEnd`): no `all-ready` event before the end, or a final time
   before the last one's (a later time is only slower).

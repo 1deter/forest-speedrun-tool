@@ -375,7 +375,8 @@ namespace ForestOverlay.Modules
         }
 
         // The picked run's columns by the one rule: each is its longest text (heading included) + the gap.
-        // The Compare to column's heading can name a whole co-op team: cut, so the split names keep SplitRoom.
+        // The Compare to column's heading can name a whole co-op team: a runner's name is cut, so the
+        // split names keep the room they need (SplitRoom at most). The other headings are never cut.
         private const float SplitRoom = 120f;
         private static readonly Func<string, float> _headWidth = HeadWidth;
         private static float HeadWidth(string s) { return WidthOf(s, St(11, TextAnchor.MiddleLeft, CGrey)); }
@@ -397,7 +398,11 @@ namespace ForestOverlay.Modules
                 others += v.Fixed[c];
             }
             float named = Math.Max(pickCells, WidthOf(v.PickHead, head));
-            v.Fixed[pick - 1] = TableColumns.CappedColumn(named, pickCells, tw, others, SplitRoom);
+            if (v.Kind != Reference.Board) { v.Fixed[pick - 1] = TableColumns.Column(named); return; }
+            float split = 0f;
+            for (int i = 0; i < v.Rows; i++) split = Math.Max(split, WidthOf(v.Names[i], cell));
+            split = Math.Min(SplitRoom, TableInset + split + TableColumns.Gap);
+            v.Fixed[pick - 1] = TableColumns.CappedColumn(named, pickCells, tw, others, split);
             v.Heads[pick] = TableColumns.Cut(v.PickHead, v.Fixed[pick - 1], _headWidth);
         }
 
