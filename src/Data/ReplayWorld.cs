@@ -63,6 +63,7 @@ namespace ForestOverlay.Data
         private float _at;
         private CaveState _start, _cave;
         private bool _lab;
+        private float _since;   // the run's time the cave state came on, or long ago
 
         /// `canRestore`: the run's spot has a start state a replay can
         /// restore; `atTitle`: no world is loaded (T-0974).
@@ -224,6 +225,33 @@ namespace ForestOverlay.Data
         /// lab is needed.
         public bool LabNeeded { get { return _lab; } }
 
+        /// The game's light fades to a cave's in its own time. A replay paused 1.5 s after a jump into one stood at
+        /// 16 of 255 where the run was at 6; 5 s on it was at 6 as well (live, 2026-12-30).
+        public const float FadeFor = 6f;
+        private const float LongAgo = -1000f;
+        private const float FadeSlack = 0.1f;   // frames: the replay's clock and the game's are read apart
+
+        private bool _dark;     // the world's cave state is on
+        private float _faded;   // seconds of game time it has had since, FadeFor at most
+
+        /// A replay begins: `faded` = in a cave whose light is there already.
+        public void LightBegins(bool faded)
+        {
+            _dark = faded;
+            _faded = faded ? FadeFor : 0f;
+        }
+
+        /// Every frame after At, with the frame's game time: the light is behind where the run had it, by what
+        /// the run itself had had since it went in. A replay that stands lets the game's time run on for it (T-2268).
+        public bool LightBehind(float gameTime)
+        {
+            bool was = _dark;
+            _dark = _cave.InCave;
+            if (!_dark || !was) _faded = 0f;   // the switch's own frame counts for nothing
+            else _faded = Math.Min(FadeFor, _faded + gameTime);
+            return _dark && Math.Min(FadeFor, _at - _since) - _faded > FadeSlack;
+        }
+
         /// Events read by the last call to At (the tests check the cursor).
         public int Read { get; private set; }
 
@@ -239,6 +267,7 @@ namespace ForestOverlay.Data
                 _start = _cave = start;
                 _lab = false;
                 _next = 0;
+                _since = LongAgo;
             }
             _at = t;
             Read = 0;
@@ -248,6 +277,7 @@ namespace ForestOverlay.Data
                 RunEvent e = events[_next];
                 if (e.T > t) break;
                 Read++;
+                bool was = _cave.InCave;
                 if (e.Kind == EventNames.CaveExit) _cave = CaveState.Surface;
                 else if (e.Kind == EventNames.CaveEnter)
                 {
@@ -255,6 +285,7 @@ namespace ForestOverlay.Data
                     if (id != null || e.Detail == EventNames.CaveNoNumber) _cave = new CaveState(true, id ?? "");
                 }
                 else if (e.Kind == RunAudit.Endgame && e.Detail == BusEvents.EndgameEnteredText) _lab = true;
+                if (_cave.InCave && !was) _since = e.T;
             }
             return _cave;
         }
