@@ -208,11 +208,58 @@ def of_run(r, name):
     return [t for t in ALL.things(file.read_text(encoding="utf-8")) if still(t) and t.root != COMPARED] or None if file.exists() else None
 
 
+def changed(r, one, two):
+    """How many of a building's things differ between two moments of the run; 0 too when a list is missing."""
+    a, b = of_run(r, one), of_run(r, two)
+    return len([d for d in ALL.differences(a, b) if d[0] in WRONG and MADE.search(d[1].root)]) if a and b else 0
+
+
+def parts(path):
+    """How many of the buildings' meshes a list names; None when it was not written."""
+    if not path.exists():
+        return None
+    return len([t for t in ALL.things(path.read_text(encoding="utf-8")) if t.sort == "mesh" and still(t) and MADE.search(t.root)])
+
+
+def through(r, out, name, at, radius, lines, times, gap=0.03):
+    """`lines` in the run, and how many meshes the buildings round `at` have, counted twice before them and `times` times
+    after, each with the run's clock. Gives back the lines' own answers."""
+    s = side(r)
+    to = [r.folder / ("run-%s-%03d.txt" % (name, i)) for i in range(times + 2)]
+    e2e.remove(to)
+    one = lambda i: [s.elapsed(r), probe("Drawn", *at, radius, to[i]), "wait %.2f" % gap]
+    b = r.g.run(*one(0), *one(1), *lines, *[c for i in range(2, times + 2) for c in one(i)], errors_ok=True, timeout=180)
+    clock = [s.number(a) for a in b[:6:3] + b[6 + len(lines)::3]]
+    out.setdefault("through", {})[name] = {"at": (*at, radius), "t": clock, "many": [parts(p) for p in to]}
+    return b[6:6 + len(lines)]
+
+
+def dip(many):
+    """How many meshes were gone for a moment: fewer than both before and after; None when one was not counted."""
+    return max(0, min(many[0], many[-1]) - min(many)) if many and None not in many else None
+
+
+def never_missing(r, out, name, what):
+    """The replay at each time counted in through(): nothing gone for a moment that was not gone in the run."""
+    s = side(r)
+    s.view(r, "FirstPerson")
+    kept = out.get("through", {}).get(name) or {"t": [], "many": []}
+    now = []
+    for i, t in enumerate(kept["t"]):
+        to = r.folder / ("replay-%s-%03d.txt" % (name, i))
+        e2e.remove([to])
+        if t is not None:
+            r.g.run(*s.stand(r, t)[:-1], "wait 0.15", probe("Drawn", *kept["at"], to))
+        now.append(parts(to))
+    print("%s, meshes counted: run %s, replay %s" % (name, kept["many"], now))
+    pair = [dip(kept["many"]), dip(now)]
+    r.read("%s, %d times from just before it: meshes gone for a moment, run and replay" % (what, len(now)), "no more in the replay", pair if None not in pair else None, lambda v: v[1] <= v[0])
+
+
 def did(r, one, two, what):
     """Did the run itself change a building between two of its moments? If not, `what` is a step by hand: a replay in
     which nothing changes either would prove nothing."""
-    a, b = of_run(r, one), of_run(r, two)
-    many = len([d for d in ALL.differences(a, b) if d[0] in WRONG and MADE.search(d[1].root)]) if a and b else 0
+    many = changed(r, one, two)
     print("the run, from %s to %s: %d things differ" % (one, two, many))
     if not many:
         r.by_hand("nothing changed in the run from %s to %s: %s" % (one, two, what))

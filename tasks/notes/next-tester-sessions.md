@@ -1,14 +1,14 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD, Z, AB, AE and AF: 185 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AG to AJ go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half and tester-2's rest of W and Y, AC, AA, AD, Z, AB, AE, AF and AG: 182 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. AG to AJ go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
-| AG to AJ | broken buildings, restarts; the first-move wait, the replay bar; far plants, the ghost tint, the QA tab; an effigy. No one needs to be there | 12 |
+| AG to AJ | broken buildings, restarts; the first-move wait, the replay bar; far plants, the ghost tint, the QA tab; an effigy. No one needs to be there | 9 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
 
-They are 29 of the 185. The rest is under *The other 156*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
+They are 26 of the 182. The rest is under *The other 156*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -18,7 +18,7 @@ In this order; each a fresh tester, each command run by itself, then its picture
 
 | Session | Commands | Closes |
 |---|---|---|
-| AG | `38 --only 1t 2b`, `10 --only 1`, `14 --only 2`, `14 --alone --only 2e` | T-1624 T-1891 T-1175 T-2230 |
+| AG (what is left) | `38 --only 1t 2b` | T-1891 |
 | AH | `5 --only 4`, `26 --alone --only 4u 5m` (the PC alone) | T-1271 T-1216 T-1617 |
 | AI | `32 --only 1`, `40 --only 3 3w`, `41 --only 3b`, `45 --only 6` | T-2010 T-0735 T-2193 |
 | AJ | `33 --only 3` (12 min), `python scripts/e2e.py launch restores` | T-2151 T-0555 |
@@ -53,9 +53,7 @@ AH: `5` step 4: at 40 health a cannibal killed him during the capture; no death 
 
 AI: T-0735 also wants the cubes in the open list as bright as the closed row's: read a pixel of each in the picture. T-2193's own step 9 has nothing to look at any more. AJ: the effigy runs under a replay of 110 s, then until it burns out; `restores` is the suite's own bush.
 
-AG: `38`'s 2l was right on 27 December (the tasks' evidence), `1t` and `2b` are the rest.
-
-AG was played on 31 December (`pc-2026-12-31-tester-2-ag`): T-1175 T-1624 T-2230 closed. T-1891 is left: `38`'s 1t does not set the trap again and 2b does not compare the repair, both the script's faults (inbox).
+AG was played on 31 December (`pc-2026-12-31-tester-2-ag`): T-1175 T-1624 T-2230 closed. T-1891 is left, mended since (I-1707): the script held Take 2.5 s where the game wants 3 or 4, so `1t` holds it 5.5 s; `2b` hits the shelter until it leans by more than 3 degrees. Both count the meshes in run and replay through the reset and the repair: none may be gone for a moment that the run had. If the trap is still not set again, `1t`'s hand line says what the game told: the hold 1 s in (about 0.3 = it was taken), and any exception (`ResetTraps.RestoreSafe` threw a NullReference when called by the bridge on 24 December; the same after a real hold would be the game's own fault with a trap built by the script: then one built and set by hand).
 
 X: rounds 46 to 48 were right on 28 December (`rounds-tester-2-2026-12-28.md`); these steps bring together what one task needs from several rounds. T-1253: `47` step 1 of that day is its other half. It was played on 31 December (`pc-2026-12-31-tester-1-run538`): T-1253 closed. T-0757 was closed by `48 --only 3r` in Y: a first, a faster and a slower run with Live delta, Next split and Last time placed on their own (their numbers, the delta's green and red, Next split gone with no time to compare with); how they look with no run is in X's notes. Its six FAIL lines were the script's: END is a split, and the input display's letters lay under the page; mended in `47` and `48`.
 
@@ -85,7 +83,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 
 | What | Tasks |
 |---|---|
-| Sessions AG to AJ, G to L and Q above | 29 |
+| Sessions AG to AJ, G to L and Q above | 26 |
 | Session S: scripts that exist | 1 |
 | New scripts: round 56's T-0593 | 1 |
 | Sessions 6 to 12: a tester's hand | 117 |
