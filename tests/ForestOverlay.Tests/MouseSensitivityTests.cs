@@ -23,6 +23,14 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AJoinedYIsWrittenOnlyWhenXMoves()
+        {
+            Assert.False(MouseSensitivity.Follows(0.5f, 0.5f));      // looking at the page: Y 0.5003 keeps its value
+            Assert.True(MouseSensitivity.Follows(0.5f, 0.5001f));    // the smallest drag step
+            Assert.False(MouseSensitivity.Separate(false, 0.5f, 0.5003f));
+        }
+
+        [Fact]
         public void RowsMoveOnlyByADistanceThatIsOneRow()
         {
             Assert.True(MouseSensitivity.PitchOk(43.75f));    // live, 2026-12-31

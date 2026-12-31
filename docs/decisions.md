@@ -5034,6 +5034,10 @@ means settled between the author and the admin.
   distance past the game's range stops at its end. Built only after the
   factor from mouse counts to the game's axis is measured in game
   (`tasks/notes/mouse-sensitivity-measure.md`).
+- The thread's calls, not the author's (T-2841): apart, the rows keep the
+  game's own translated names X SENSITIVITY / Y SENSITIVITY, not the mock's
+  HORIZONTAL / VERTICAL; the tick row takes the pointer only, the keys and a
+  pad step past it (the game's page has no key step to give it).
 - Official runs: it writes only the game's own two values inside the
   slider's range, so the thread reads it as allowed; not yet put to the
   moderators.

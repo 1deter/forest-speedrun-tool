@@ -140,7 +140,7 @@ namespace ForestOverlay.Modules
             if (!OptionMenus.MenuOpen || OptionMenus.Count == 0 && !OptionMenus.PendingOpen)
             {
                 if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
-                if (!OptionMenus.MenuOpen) return;
+                if (!OptionMenus.MenuOpen) { _sensShown = false; return; }   // the next open decides one row or two afresh
             }
             if (OptionMenus.OverlayWindow) return;   // the overlay's own menu is over it
 
@@ -383,10 +383,24 @@ namespace ForestOverlay.Modules
                 // the page came up: values that differ are never hidden behind one row
                 _sensShown = true;
                 _sensJoined = !MouseSensitivity.Separate(_separateXY.Value, vx, vy);
+                _sensX = vx;
             }
             OptionMenus.LayOutSensitivity(_sensJoined);
-            if (_sensJoined && vy != vx) OptionMenus.FollowSlider(y, vx);
+            if (!_sensJoined && !OptionMenus.SensitivityMoved && !MouseSensitivity.Differ(vx, vy))
+            {
+                // the rows below could not be moved, so the tick row has no place apart: one row stays (the
+                // game side has logged why), else the tick would be gone with no way back
+                _sensJoined = true;
+                if (_separateXY.Value) _separateXY.Value = false;
+                OptionMenus.LayOutSensitivity(true);
+            }
+            // Y follows a change of X, whoever made it (a drag, a typed number, the keys); looking at the page
+            // writes nothing, so a Y a hair off X (inside MouseSensitivity.Same) keeps its value
+            if (_sensJoined && MouseSensitivity.Follows(_sensX, vx)) OptionMenus.FollowSlider(y, vx);
+            _sensX = vx;
         }
+
+        private float _sensX;   // X's value at the last draw
 
         // The SEPARATE X AND Y row: in Y's place while joined, under Y while apart. Label left, tick right.
         private void DrawSensitivityTick(float k, Event e, bool listOpen)
@@ -413,12 +427,13 @@ namespace ForestOverlay.Modules
             }
             else
             {
-                float vx = OptionMenus.SliderValue(x);
+                float vx = OptionMenus.SliderValue(x), was = OptionMenus.SliderValue(y);
                 GameSliders.Spec spec = OptionMenus.SliderSpec(x);
                 OptionMenus.FollowSlider(y, vx);   // while Y's row still shows: stored at once
                 _sensJoined = true;
+                _sensX = vx;
                 _separateXY.Value = false;
-                Ctx.Log.LogInfo("OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's " + GameSliders.Text(spec, vx) + ".");
+                Ctx.Log.LogInfo("OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's " + GameSliders.Text(spec, vx) + " (it was " + GameSliders.Text(spec, was) + ").");
             }
         }
 

@@ -1857,7 +1857,7 @@ Written by OptionMenus.Sensitivity.cs, OptionMenus.cs, OptionMenusModule.cs; inf
 - info `OptionMenus: the tint pictures could not be made (<why>); the tint list shows TINT 1-4.`
 - info `OptionMenus: <spec.Key> -> <..> (pressed on the overlay's track)`
 - info `OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows.`
-- info `OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's <..>.`
+- info `OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's <..> (it was <..>).`
 
 ## `PadInput`
 
