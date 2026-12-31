@@ -1,0 +1,2 @@
+for i,k in enumerate(("11","1F","11","1F")): fly(i+13,k)
+s.view(r,"FirstPerson"); time.sleep(2); sp("SPACE"); level("plays after",1200); must(m5,"flights 2")
