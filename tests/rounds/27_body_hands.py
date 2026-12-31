@@ -283,7 +283,10 @@ def alight(r, out):
 def torch(r, out):
     s = side(r)
     r.g.run(*s.STASH)
-    s.held(r, s.FLASHLIGHT)
+    r.g.run(s.add(s.FLASHLIGHT), s.equip(s.FLASHLIGHT))
+    hands = lambda: [r.g.get(ME, "Inventory.%s._itemId" % h) for h in ("RightHand", "LeftHand")]
+    # it was never seen in the right hand (2026-12-31): either hand will do
+    r.until("the flashlight in a hand", lambda: str(s.FLASHLIGHT) in hands(), 10)
     r.g.run("wait 1.5")
 
 
@@ -310,6 +313,10 @@ def lights(r):
     s.beside(r, out, names[:3], "the lighter in the hand and lit as in the run, else dark", crop=None)
     s.beside(r, out, names[3:], "the axe's fire and its light, the flashlight's light", crop=None)
     s.over(r, mark)
+    # the mat takes axe and cloth once a start, not after a load either (seen 2026-12-31): a new start for the second one
+    r.restart_game()
+    e2e.load_slot(r.context(), e2e.SLOT)
+    x.calm(r)
     wrapped(r)
     r.shot("own-fire-before")
     mark = s.show(r, FIRE)

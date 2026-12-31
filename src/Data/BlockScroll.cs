@@ -17,7 +17,7 @@ namespace ForestOverlay.Data
     {
         private struct BandRec
         {
-            public float X, W, Top, H, End, Gap;
+            public float X, W, Top, H, End, Gap, Last;
             public int Tag;
         }
 
@@ -129,6 +129,16 @@ namespace ForestOverlay.Data
         public void EndBand(int band, float bottom)
         {
             if (band >= 0 && band < _recBandN) _recBands[band].End = bottom;
+        }
+
+        /// As above, for a frame whose columns' rows don't stand level (the 100% tab, I-1717): `last` is the group's
+        /// last row's height. The band then sticks only while it leaves that row whole under it; past that the
+        /// column is lifted (LiftLoneRows), as long as the row is whole itself: never a row without its band
+        /// nor a band with no row.
+        public void EndBand(int band, float bottom, float last)
+        {
+            EndBand(band, bottom);
+            if (band >= 0 && band < _recBandN) _recBands[band].Last = last;
         }
 
         /// Ends the record: the rows' tops sorted, one per height (two columns'
@@ -275,12 +285,13 @@ namespace ForestOverlay.Data
                     _lifted[i] = false;
                     if (b.End < float.MaxValue && b.End > bottom) bottom = b.End;
                     if (b.Top >= off - Eps) continue;
-                    if (b.End > off + Eps && b.End < float.MaxValue) lone = i;   // some of its group is still in view
+                    // some of its group is still in view (Last: its last row whole)
+                    if (b.End < float.MaxValue && (b.Last > 0f ? b.End - b.Last >= off - Eps : b.End > off + Eps)) lone = i;
                     // the band covers its height, on to the next row's top, so no half row shows under it
                     float cover = CoverAt(off, b.H, b.Gap);
                     // it sticks while more than that is left of its group: its last row is not hidden under
                     // it and it never stands over the next band (T-0887)
-                    if (b.End > off + cover + Eps) { found = i; _cover[i] = cover; }
+                    if (b.Last > 0f && LiftLoneRows ? b.End - b.Last >= off + cover - Eps : b.End > off + cover + Eps) { found = i; _cover[i] = cover; }
                 }
                 _colShift[c] = 0f;
                 if (found < 0 && lone >= 0 && LiftLoneRows)
@@ -304,7 +315,7 @@ namespace ForestOverlay.Data
             // The rows' tops are the frame's, not a column's: a first row's foot is read from them only where
             // they are one column's (one column, or KEYS' two of one row height); repeated while a cut moves
             // the clip under a band already looked at.
-            if (_colN != 1 && !LiftLoneRows) return;
+            if (_colN != 1 && (!LiftLoneRows || _bands[0].Last > 0f)) return;
             bool cut = true;
             for (int pass = 0; cut && pass <= _bandN; pass++)
             {

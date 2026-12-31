@@ -17,7 +17,7 @@ What each task is about stands in its own note; here is only what is still owed.
 4. In a piece: `m.typed(r,"open settings keys")` opens a page, `x.watch(r,"<spot>")` / `x.leave(r)` a replay, `b(add(29,2))` gives two timed bombs, `b(equip(80))`
    puts the axe in the hand, `step("38_hit_broken","2")` plays a round's own step, `r.said(mk)` is the log since `mk=r.mark()`.
    Scan codes: ESC 01, ENTER 1c, BACK 0e, CTRL 1d, A 1e, K 25, F2 3c, `/` 35, SPACE 39, W 11.
-   Items: axe 80, stick 57, rock 53, cloth 33, booze 37, sap 104, feather 42, meat 123, arrow 83, bow 79, molotov 71, bomb 29, dynamite 175, lighter 48.
+   Items: flashlight 51, rock bags 282 and 214, axe 80, stick 57, rock 53, cloth 33, booze 37, sap 104, feather 42, meat 123, arrow 83, bow 79, molotov 71, bomb 29, dynamite 175, lighter 48.
 5. "Same moment" = the replay paused and put to the run's clock: `side_by_side.film(...)` then `beside(...)` does both, as in round 27's `lights`.
    A page whose rows are asked for by number may answer with a type's name only (`settings._frame.S`): scroll by single notches and look at the picture.
    Real letter keys don't always reach the game (I opened no bag in 2b): the bag is `call static:TheForest.Utils.LocalPlayer Inventory.ToggleInventory`.
@@ -26,7 +26,7 @@ What each task is about stands in its own note; here is only what is still owed.
 6. A task is done when every line of its row was seen. Seen under `--by tester-2`, `tasks.py` may refuse `confirmed`: record the evidence, leave it open, say so.
 7. Stop after about ten minutes of game or when something needs working out: the rest goes to the next tester with one line why.
 
-**Order.** 2a and 2b are played. 4a, 4b, 3a, 3b, 5a, then the others in their number's order. 3a and 3b start with `--run-file`. The real mouse and keys need the PC alone (`--alone`): all but 5a to 5c.
+**Order.** 2a, 2b and 4a are played. 4b, 4c, 3a, 3b, 5a, then the others in their number's order. 3a and 3b start with `--run-file`. The real mouse and keys need the PC alone (`--alone`): all but 5a to 5c.
 
 | Sitting | About | Tasks |
 |---|---|---|
@@ -36,6 +36,7 @@ What each task is about stands in its own note; here is only what is still owed.
 | 3b | the run file alone: marks, buildings, the log | T-0644 T-2328 T-1710 T-2210 |
 | 4a | replays: what he carries | T-1354 T-1189 T-1183 T-1187 |
 | 4b | replays: a cave, the sea, a bomb | T-1172 T-1181 T-1368 |
+| 4c | what 4a left: bags over a save, the lights' step, a recording | T-1354 T-1183 T-1187 T-0775 |
 | 5a | repairs, the raft, the cards (round 38's own steps) | T-2152 T-1214 T-2254 T-1589 |
 | 5b | gates, a blueprint, fires and traps | T-1580 T-1582 T-1585 T-1213 |
 | 5c | a load in a run, on the water | T-1891 T-1588 |
@@ -68,9 +69,9 @@ Set-up: `r.window(1920,1080)`, a save loaded. `E.to(r,"values")` opens a page of
 
 | Task | Do | Each picture must show |
 |---|---|---|
-| T-0775 | The changelog and the spot list were right. **Left, from the build that has I-1324:** the 100% tab at 1024x768 with a made-up list of 45 groups of 14 (255 lines still fit). Pictures at 0, 1, 2 and 3 notches, one in the middle, one at the end. (The changelog is empty until a check: round 42's `ready`, `offer("0.99.2", LONG*4)`, `check`.) | at every notch each column whose group has rows on the page shows that group's band, at one notch too; no half row at the top or bottom. Bare ground up to a row high under a stuck band is by design: the columns' rows don't stand level, and no row is shown cut |
+| T-0775 (T-2852) | Seen in 4a's sitting: notches 0 to 3 and the end right, mid-list a last row without its heading. **Left, from the build that has I-1717:** the 100% tab at 1024x768 with the shipped list and a made-up one of 45 groups of 14. Single notches through the middle, a picture at each of ten in a row, then one at the end. | no row at a column's top without its group's heading, no heading at the top with no row under it; no half row. A column may stand one heading lower for a notch: that is the mend. Bare ground up to a row high under a heading is by design |
 | T-1138 | NEW, DUPLICATE and DELETE are round 47's `3p` and were right. Left: 1. a NEW profile (its naming opens at once: ENTER), RENAME with one click, CTRL+A (it keeps the old name), type `rig`, ENTER. 2. move the timer 50 px, RESET with one click (SURE? counts as its question). 3. DELETE the new one, the old profile back. | 1. the name being typed after the first click, then the new name at the foot. 2. SURE? after the first click, after the second the timer where it was. 3. the first profile's name at the foot |
-| T-0847 | `E.to(r,"inputs")`, Size 50, 100, 200. At each: a picture at 100 % crop; a click on the x of a key in the block's middle and of one at its edge; then drag the block's right edge by 40 px (its top left corner stays, so look for the edge anew at the next size). DEFAULT KEYS after each size, two clicks. **From the build that has I-1325:** one click on DEFAULT KEYS, a picture. | at every size no x lies on a letter; the clicked key is gone, the others stay; the block grew, no key went; SURE? stands level with ADD KEY beside it |
+| T-0847 (T-2852) | Played, right at every size; SURE? stands level (31 December). It asks only when the keys are not the default ones: take a key off first. | nothing left |
 | T-0912 | `E.to(r,"values")`: click `+  Item`, type `rope`, ENTER; open the new item's page; ESC. Then the bag open (by the call above), F2 > EDIT HUD, ESC twice. | the row reads `+ Item`; the results in capitals; ENTER put ROPE on the list; its page has `Text before` in dim capitals, REMOVE alone on its row, the foot ESC BACK, and ESC goes back to the list, whose foot is ESC DONE; at the end the bag as before |
 | T-0894 | In the pause menu (at the title ESC on Options does nothing, the task leaves that page as it is; its BACK works): ESC, OPTIONS, GRAPHICS, a click on BACK; again with a real ESC; OPTIONS once more, ESC. Then F2 > EDIT HUD. | the pause list after each BACK and ESC; behind Edit HUD the game alone, no line of Options. The log: no warning that BACK had no effect |
 
@@ -102,10 +103,10 @@ Set-up: `x.calm(r); x.run_of(r,"hand4-plain")` makes a spot with a start state a
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1354 | 1. The spot's run first, without a bag. Then a small rock bag: 1 rope (54) and 1 rabbit skin on the mat (its number is not in our notes: `s=r.shared("side_by_side"); b(*["call %s.Ctx.Inventory.NameForId %d" % (s.runner(r),i) for i in range(30,240)])` names the items). `b(add(53,60))`; read `call static:TheForest.Utils.LocalPlayer Inventory.GetMaxAmountOf 53` and `Inventory.AmountOf 53 false`. WATCH, ESC, read. 2. The reverse: a start state made with the bag, then a save loaded that has none, WATCH, ESC, read. 3. Save, load, read. | the two numbers the same before and after, each time; log: no `(<n> refused)` with a number |
-| T-1189 | `craft(r,(80,104,42))`: axe, 1 sap, 1 feather; the upgraded axe in the hand (a picture must show the feather, else it is not one). 1. A run with it, a swing, on a spot with `state=False`. Then a load for a bare axe, WATCH: PLAYER, zoomed out by the wheel, FREE CAM. 2. A run with the bare axe, watched with the upgraded one. | the runner's axe as in the run's picture, never the watcher's; after ESC the own axe with its own things |
-| T-1183 | `step("27_body_hands","4")` first (lighter, burning axe, flashlight). By hand: a run that lights the lighter (`27`'s `alight`), goes into deep water (round 28's `swim` has a place) and out, on a spot with `state=False`. WATCH once with the own lighter away, once lit: read `Inventory.DefaultLight._lighterFlame.activeSelf` just before, it must say so. | the step's own lines; the replay's flame goes out at the water, as in the run, both times |
-| T-1187 | A run on a spot with `state=False` in Cave 2 (`tp -186.83 53.45 1011.40`), Fullbright off. Then in the own hand a lit lighter (`alight`), a burning axe (`wrapped`), a timed bomb. For each: WATCH, PLAYER and FREE CAM, a picture, ESC. Once more from the Developer tab's RECORDINGS (RECORD, 10 s, DONE, WATCH). A burning axe lasts under a minute: read `Inventory.IsWeaponBurning` after the last picture. | the replay as dark as the run's picture, no light of the watcher's; after ESC the own thing in the hand and as bright as before |
+| T-1354 | WATCH was right both ways (31 December: 10 / 10 and 5 / 5 rocks, most / held). **Left:** save, load, read. Slot 5's save owns both rock bags already, so the mat takes no recipe: take them away by `call static:TheForest.Utils.LocalPlayer Inventory.RemoveItem 282 1 true false` and the same with 214 (the rocks stay: take those above 5 away too), give them back by `b(add(282))`, `b(add(214))`. With both bags `b(add(53,60))`, read `Inventory.GetMaxAmountOf 53` and `Inventory.AmountOf 53 false`; save, load that save, read. The same once without them. | the two numbers the same before the save and after the load, each time |
+| T-1189 | Played, right both ways (31 December). For another time: `craft(r,(80,104,42))` puts no feather on, and neither does round 27's `sharpen`; with the bag open it works (`craft` in `pc-2026-12-25-gate514-c/tools/lab.py`). | nothing left |
+| T-1183 | By hand played, right: the flame goes out under water and is back on land, own lighter away and lit. **Left:** the round's own step, in 4c. | see 4c |
+| T-1187 | Played in Cave 2, two faults: an own burning axe (I-1718) and an own timed bomb (I-1719) light the replay; the lighter is right. **Left:** the recordings, in 4c; axe and bomb again from a build that says it mends them. | see 4c |
 
 ## 4b: replays: a cave, the sea, a bomb
 
@@ -114,6 +115,17 @@ Set-up: `x.calm(r); x.run_of(r,"hand4-plain")` makes a spot with a start state a
 | T-1172 | A spot outside Cave 5 with a start state; in its run through the door (round 40's `walks_in`), then `type BreakWoodSimple 60`. A panel there: `call #<id> BreakWoodSimple.CutDown`. None: `tp -1297.13 -180.76 1225.08 122` (round 9's panels) and `wait 5` in the same run. 1. WATCH to the end, ESC, then go there and count them again. 2. WATCH, in the middle a Quick load; the same with a checkpoint and a savestate; a real ESC after each. Loads in the middle were right on 22 December: one of each is enough. | 1. broken in the replay at its moment, as many as before the run after ESC. 2. log `Replay camera: off - a state is restored`, no `cave switch` after it; the runner stands at the state's place, ESC doesn't move him |
 | T-1181 | `r.cheats(GodMode=False, NoEnemies=False)` (God mode itself writes 100). Noclip on first, then `Stats.Health` and `Stats.HealthTarget` to 40, 20 s among cannibals (`r.shared("run_report").spawn(r, <kind>)`, the kinds are in round 3's `hits`), then `tp 690 44 -320` (round 38's sea) and swum down for 10 s; then WATCH any run, ESC. Read both numbers before, during and after each. | 40 and 40 each time; log `Deaths: no damage` |
 | T-1368 | A paused comparison replay under Compare to was right (round 25 step 4c). Left: a run with three timed bombs thrown (`29_used_heard`'s `throw_bomb`; God mode on), 10 m off; WATCH, a picture in the frame after each blast's moment. | every blast at its moment, as many as in the run; the start of the WATCH without a stop of a second |
+
+## 4c: what 4a left
+
+About 15 minutes. After a film that stopped half way use a new spot's name: WATCH plays the spot's best run. `r.undo` takes bridge lines, no function.
+
+| Task | Do | What must be there |
+|---|---|---|
+| T-1354 | The row in 4a: bag sizes over a save and a load. | as there |
+| T-1183 | `step("27_body_hands","4")`: lighter, burning axe, flashlight, then the watcher's own fire. It starts the game anew before the last part (the mat takes axe and cloth once a start): look at the slot list, `ok`, `more`. If it stops at the flashlight, write down `get static:TheForest.Utils.LocalPlayer Inventory.LeftHand._itemId` and the same with `RightHand`, and a picture of the hands. After a flashlight the Lighter key takes the flashlight: `b(equip(48))` first. | the step's own lines; its own burning axe is likely to light the replay (I-1718): then that is the known fault, say so |
+| T-1187 | In Cave 2 (`tp -186.83 53.45 1011.40`), Fullbright off, nothing in the hand: Developer tab > RECORDINGS: RECORD, 10 s with the lighter lit for a part of it, DONE. Then the own lighter lit (`alight`), WATCH from its row, PLAYER and FREE CAM, a picture each, ESC. | as dark as the place was, light only while the runner's lighter burns; after ESC the own lighter still lit |
+| T-0775 | The row in 2b, if this build has I-1717's mend. | as there |
 
 ## 5a: repairs, the raft, the cards
 
