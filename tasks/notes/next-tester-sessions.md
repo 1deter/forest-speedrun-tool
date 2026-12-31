@@ -1,15 +1,15 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X and W: 209 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. W, Y and Z go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W, and tester-1's X, W and Y's first half: 205 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. W, Y and Z go to the main install while game copy 2 is held: see *On the main install*. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
 | W | what it left, PC alone at the end. No one needs to be there | 2 |
-| Y, Z | Edit HUD and features switched off; the menu's pages; Practice's lists. No one needs to be there | 13 |
+| Y, Z | Edit HUD and features switched off; the menu's pages; Practice's lists. No one needs to be there | 9 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
 
-They are 32 of the 209. The rest is under *The other 177*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
+They are 28 of the 205. The rest is under *The other 177*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
@@ -20,7 +20,7 @@ In this order; each a fresh tester, each command run by itself, then its picture
 | Session | Commands | Closes |
 |---|---|---|
 | W | `2 --only 6 3l 3f`, `48 --only 3l`, `54 --only 4`, `7 --alone --only 1` (a build with T-2208) | T-0779 T-0866, T-2208 (outside the plan) |
-| Y | `48 --only 3r`, `53`, `18 --only 7 9`, `45 --only 5 6`, `47 --only 1`, `49 --only 3`, `56 --only 1f`, `48 --alone --only 3k` (a build with T-2207; two testers if one gets full: the first five, the last three) | T-0757 T-0763 T-0807 T-0956 T-0773 T-0883 T-0863, T-2207 (outside the plan) |
+| Y | `45 --only 6`, `48 --alone --only 3k` | T-0956 T-0863, and T-0883 with the notes of Y's first half (`45` step 5) and of v0.24.538's game test (`49` step 3) |
 | Z | `15 --only 1 5`, `17 --only 1b 2`, `3 --only 4`, `15 --alone --only 1m` | T-0826 T-0985 T-0988 T-0984 T-0543 T-0814 |
 | G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
 | H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 |
@@ -44,11 +44,13 @@ W was played on 31 December (`pc-2026-12-31-tester-1-w`): T-1050 and T-2206 clos
 - T-0866: `54 --only 4`: F7 RESTARTS THE RUN under the code after a run of a run spot is aborted.
 - T-2208 (I-1698): `7 --alone --only 1`, the end of the log line `Ghost's figure: set up after the finish`: more frames than before, the longest under 12 ms. Over it, write its name down: it says now which piece of the clothes it was.
 
-X: rounds 46 to 48 were right on 28 December (`rounds-tester-2-2026-12-28.md`); these steps bring together what one task needs from several rounds. T-1253: `47` step 1 of that day is its other half. It was played on 31 December (`pc-2026-12-31-tester-1-run538`): T-1253 closed. T-0757 waits for `48 --only 3r` in Y, new: a first, a faster and a slower run with Live delta, Next split and Last time placed on their own (their numbers, the delta's green and red, Next split gone with no time to compare with); how they look with no run is in X's notes. Its six FAIL lines were the script's: END is a split, and the input display's letters lay under the page; mended in `47` and `48`.
+X: rounds 46 to 48 were right on 28 December (`rounds-tester-2-2026-12-28.md`); these steps bring together what one task needs from several rounds. T-1253: `47` step 1 of that day is its other half. It was played on 31 December (`pc-2026-12-31-tester-1-run538`): T-1253 closed. T-0757 was closed by `48 --only 3r` in Y: a first, a faster and a slower run with Live delta, Next split and Last time placed on their own (their numbers, the delta's green and red, Next split gone with no time to compare with); how they look with no run is in X's notes. Its six FAIL lines were the script's: END is a split, and the input display's letters lay under the page; mended in `47` and `48`.
 
 ### On the main install
 
 Every command of W, Y and Z runs with `--main`. Before it: `game-copy.py off` in the tester's own worktree, uploads off, the bridge on, a Dev build; a new worktree's first start builds the bridge's program and seems to do nothing for two minutes. Each of these rounds brings its own config, spots and local website and puts denis's back at its end; the steps that lean on a setting or a key set it themselves. The slot is 1 of the test saves: the list must say ANONYMOUS. `49`'s 3 and `56`'s 1f hold UPDATES against NOT CHECKED here too. Pictures of Settings > GENERAL may show denis's runner name: leave those out of the repo.
+
+Y's first half was played on 31 December (`pc-2026-12-31-tester-1-y1`): T-0757 T-0763 T-0807 T-0773 closed. `49 --only 3` and `56 --only 1f` passed in v0.24.538's game test. `45` step 6 failed by the script (LINES was off, so four rows refused), mended.
 
 Y: T-0773 is every page of Settings and Edit HUD: `53`, `45`, `47` here, `48` from X's notes. T-0763: WORLD is `53`'s step 5, the other two `18`'s. T-0883: the groups of PAINT and GAME are `45`'s step 5, the page rows `49`'s. T-0863: `45`'s item list and `3k`. `49` and `1f` hold UPDATES against the mock of NOT CHECKED now (T-2207): the Tool row stands within 2 px of it at 1080p; at 2560x1664 CHECK FOR UPDATES goes under the version, one line, and Tool with it.
 
@@ -78,7 +80,7 @@ Sorted on 30 December. Every open task of the plan is in one session, once. A sc
 
 | What | Tasks |
 |---|---|
-| Sessions W, Y, Z, G to L and Q above | 32 |
+| Sessions W, Y, Z, G to L and Q above | 28 |
 | Session S: scripts that exist (T-2196 is closed, T-0866 is W's, X to Z took 14) | 19 |
 | New scripts: rounds 26 and 33, and round 56's T-0593 | 4 |
 | Sessions 6 to 12: a tester's hand | 117 |

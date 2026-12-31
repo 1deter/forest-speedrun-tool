@@ -80,6 +80,7 @@ class Looker:
         if now in self.looked:
             return
         box.at.mkdir(parents=True, exist_ok=True)
+        g.run("tab close", "wait 0.3", errors_ok=True)   # a page of ours left open would cover the list (round 45)
         h = re.search(r"#-?\d+", "\n".join(g.run("type TitleScreen")[0].lines))
         if not h:
             raise e2e.Abort("no title screen, so no slot list to look at")

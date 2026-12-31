@@ -6,7 +6,7 @@ Dev build of a7666dbec (it calls itself v0.24.538), main install, both files, si
 |---|---|
 | `48 --only 3r` | **PASS**: 9 of 9, 2 pictures right (`48-3r.jpg`, from the top: ahead, behind, no time to compare with, no text). The new step did not stop |
 | `53` | **PASS**: 32 of 32, 27 pictures right. WORLD is not its mock any more since T-1066: one column, no preview |
-| `18 --only 7 9` | **PASS**: every check, pictures right but one small thing: REPLAY's preview has its caption over the forearm, so "First" is faint (`18-replay-caption.jpg`, I-1701) |
+| `18 --only 7 9` | **PASS**: every check, pictures right but one small thing: REPLAY's preview has its caption over the forearm, so "First" is faint (`18-replay-caption.jpg`, I-1667) |
 | `45 --only 5 6` | Step 5 **PASS**. Step 6: 4 pass, **6b FAIL, the script's fault**, see below |
 | `47 --only 1` | **PASS**: 7 of 7, 6 pictures right; `1n` by eye: Speed's p whole, ESC cap with four lines |
 
