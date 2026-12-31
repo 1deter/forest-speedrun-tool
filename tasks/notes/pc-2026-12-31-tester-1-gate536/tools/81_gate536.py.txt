@@ -1,0 +1,71 @@
+"""v0.24.536's gate, step 1 and the hints at 1280x720. One-off."""
+import re, time
+import e2e
+NAME = "v0.24.536 gate"
+FILES = "both"
+START = "title"
+
+
+def lines(r, mark, rx, most=60):
+    out = [l[:420] for l in r.said(mark).splitlines() if re.search(rx, l) and "Bridge #" not in l]
+    print("LINES %s\n   " % rx + "\n   ".join(out[:most]))
+    return out
+
+
+def bad(r, mark, tag):
+    b = lines(r, mark, r"\[Error|\[Warning|Exception|not found in this game")
+    r._line("look", "%s: %d warning or error line(s): %s" % (tag, len(b), " || ".join(x[:170] for x in b[:6])))
+    return b
+
+
+SPOT = "e2e-t175-a"
+
+
+def loads(r):
+    g, s = r.g, r.shared("side_by_side")
+    x = s.lib(r)
+    m0 = r.mark()
+    e2e.load_slot(r.context(), e2e.SLOT)
+    g.run("wait 6")
+    th = lines(r, m0, r"Threads:")
+    r.read("T-2212, the first load", "stays as the game keeps it, no removed", " | ".join(l.split("Threads: ")[-1] for l in th), lambda v: "FocusLostAudio copy stays" in v and "removed" not in v)
+    bad(r, m0, "start and first load")
+    r.cheats(GodMode=True, NoEnemies=True)
+    m = r.mark()
+    s.film(r, SPOT, [(3, ("axis Vertical 1 1", "wait 1"), "walk")], state={"hands": True})
+    g.run("capture e2e-t175-q", "wait 1.5")
+    for i in range(3):
+        g.run("restore e2e-t175-q", "wait 2", timeout=200)
+    q = lines(r, m, r"in place: done|-> done in")
+    ms = [float(v) for l in q for v in re.findall(r"in place: done in (\d+) ms", l)]
+    r.read("Quick loads in place, ms", "under 260", ms, lambda v: len(v) >= 3 and max(v[-3:]) < 260)
+    m1 = r.mark()
+    g.run("restore e2e-t175-q load", timeout=200)
+    r.until("the full load", lambda: re.search(r"Load \d+ finished", r.said(m1)), 90)
+    g.run("wait 5")
+    th = lines(r, m1, r"Threads:|Load \d+ finished")
+    r.read("T-2212, a Full load after it", "removed 2 older FocusLostAudio copies", " | ".join(l.split("Threads: ")[-1] for l in th if "Threads:" in l), lambda v: "removed 2 older FocusLostAudio copies" in v)
+    x.watch(r, SPOT)
+    g.run("wait 3")
+    r.look("WATCH plays", r.shot("watch"))
+    on = x.on(r)
+    x.leave(r)
+    g.run("wait 1")
+    r.read("WATCH on, then left", "True, False", [on, x.on(r)], lambda v: v == [True, False])
+    r.look("the own world after ESC", r.shot("after-watch"))
+    bad(r, m, "states, loads, WATCH")
+
+
+def small(r):
+    m48, p = r.shared("48_hud_pieces"), r.shared("pages")
+    p.BIG = (1280, 720)   # 48's ready() sets the window to it
+    m48.pages = lambda r: p
+    m48.key_clicks(r)
+    r.read("the window's size", "1280, 720", [r.g.get("static:UnityEngine.Screen", v) for v in ("width", "height")], lambda v: v == ["1280", "720"])
+    r.look("the window after it", r.shot("small-end"))
+
+
+STEPS = [
+    ("1", "start, loads, WATCH, ESC", [], loads, True),
+    ("2", "the hints at 1280x720", [], small, True),
+]
