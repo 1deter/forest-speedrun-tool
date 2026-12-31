@@ -20,3 +20,21 @@ No `T-2178.md` in the tree; the steps are those of the task's own record.
 The run was only 0.2 s long because the end zone is close to the start; the replay is as short.
 The smoke plays none of v0.24.537's own changes. No crash, no Windows Firewall question. Whole output: `output.txt`.
 What `e2e.py --release` wrote on the released tasks was taken out again.
+
+## T-2839 (f192ffb6c): NO RESULT, steps 1 to 5 open
+
+The Dev build of that commit started and loaded clean (slot list ANONYMOUS), and the run without a kill was made (`e2e-deadA`, no start state). Then my set-up failed and the session was past its 250k context cap:
+the cannibal called with `EnemyHealth.Hit 5000` did not die, in two tries (the second hit it again and again for 25 s; its health read 91 at the end). Why is not known. No replay was watched, so nothing is known of the bodies, for or against. An arm under the body or a root of its own: not seen.
+
+For the next try:
+- Kill as `b7.py` of `../pc-2026-12-31-tester-1-gate537/tools` does: `EnemyHealth.douseMult 2`, `EnemyHealth.Health 8`, `EnemyHealth.Burn`, then wait up to 25 s for the `..._Dummy(Clone)`. That gave a body there.
+- An animal stood 18 m from the spot at the start.
+- The cut: `DamageCorpse.CutDown()`, one of them for each part. By IL it makes a new object when `instantiateCutPrefab` is set, else it switches on `MyCut`, which is in the body already; not proved live.
+- `t2839-scripts/`: `p1` (the run) worked, `p2` and the kill in `p3` did not; the rest of `p3` (cut, WATCH, pictures, places before and after) has never run. They go after `p0.py` and `q1.py` of the gate537 tools, through `play-hands.py do`.
+
+## The PC afterwards
+
+- v0.24.537's released files (byte-equal) are installed. The updater patcher beside them was last written by a start of mine; I did not compare it with the release's, the tool renews it at its next start.
+- denis's config (117 files) and saves (48, the nested copy not counted) are byte-equal to the start; my spots, runs, logs and my slot 1 of folder 0 are gone. The nested `TheForest\TheForest` was not touched.
+- Window size 2560x1664, read through WMI. Game closed by its own exit, Steam runs and was not restarted, all locks free, `game-copy.py off` run, `runner.txt` lists the live site alone.
+- Nothing was sent to speedrun.com or the live site. No crash. My copy of the config is deleted; `C:/ForestCopies/t131` holds the kept saves, logs and pictures.
