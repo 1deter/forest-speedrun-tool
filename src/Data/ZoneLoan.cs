@@ -95,22 +95,6 @@ namespace ForestOverlay.Data
             return -1;
         }
 
-        /// Things that stood are not taken because their zone went: they get back the mark from `before`. How many.
-        public static int Restand(byte[] states, byte[] before, bool[] stood)
-        {
-            int n = 0;
-            if (states == null || before == null || stood == null || states.Length != before.Length || states.Length != stood.Length) return 0;
-            for (int i = 0; i < states.Length; i++)
-            {
-                if (!stood[i] || states[i] != Taken || before[i] == Taken) continue;
-                states[i] = before[i];
-                n++;
-            }
-            return n;
-        }
-
-        private const byte Taken = 255;
-
         public int Seed(int i) { return _zones[i].Seed; }
         public byte[] States(int i) { return _zones[i].States != null ? (byte[])_zones[i].States.Clone() : null; }
         public object Plants(int i) { return _zones[i].Plants; }

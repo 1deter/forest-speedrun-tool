@@ -72,8 +72,6 @@ namespace ForestOverlay.Game
             public Component[] Loose;   // no manager: the zones that keep their own marks, in the order of All
             public string[] Names;      // and what each is known by once its scene has made it anew
             public Vector3[] Places;
-            public bool[][] Stood;      // of those that showed at the start: which of its places had its thing
-            public byte[][] Were;       // and their marks then
             public int First, Count;
         }
 
@@ -81,7 +79,7 @@ namespace ForestOverlay.Game
 
         private readonly ManualLogSource _log;
         private Harmony _harmony;
-        private FieldInfo _all, _plants, _things;
+        private FieldInfo _all, _plants;
         private Func<Vector3> _place;
         private Action<Vector3> _look;           // PlayerLoc
         private Func<object, int> _seed;
@@ -142,7 +140,6 @@ namespace ForestOverlay.Game
                 _states = FastField.Instance<byte[]>(states);
                 _setStates = FastField.InstanceSetter<byte[]>(states);
                 _plants = Field(zone, "InstanceData");
-                _things = Field(zone, "instances");
                 _shows = FastField.Instance<bool>(shows);
                 _setShows = FastField.InstanceSetter<bool>(shows);
                 FieldInfo up = Field(zone, "scheduledSpawnIndex");
@@ -241,7 +238,7 @@ namespace ForestOverlay.Game
             _given.Clear();
             _scenes = SceneCache.SceneEvents;
             _lookAt = 0f;
-            Renew();
+            if (!Renew()) _lookAt = Time.time + Settles;
             for (int i = 0; i < _loan.Count; i++)
             {
                 // Each by itself: one that fails must not keep the others from the save.
@@ -273,7 +270,7 @@ namespace ForestOverlay.Game
                 if (_endedAt >= 0) { _been.Clear(); _endedAt = -2; }
                 if (_been.Count == 0 || (_been[_been.Count - 1] - at).sqrMagnitude > Step * Step) _been.Add(at);
             }
-            if (ReplayEnemies.Restores != _restores || GameLoading.Now || PlayerRef.AtTitleScreen) { if (Time.time >= _until) Finish(); return; }
+            if (ReplayEnemies.Restores != _restores || GameLoading.Now || PlayerRef.AtTitleScreen) { Finish(); return; }
             ComeIn();
             if (Time.time < _until) return;
             if (!_looked)
@@ -379,8 +376,6 @@ namespace ForestOverlay.Game
                 z.Loose = null;
                 z.Names = null;
                 z.Places = null;
-                z.Stood = null;
-                z.Were = null;
                 if (z.Manager == null || z.All == null) continue;
                 _managers.Add(z);
                 count += z.Count;
@@ -430,39 +425,15 @@ namespace ForestOverlay.Game
             z.Loose = zones.ToArray();
             z.Names = new string[zones.Count];
             z.Places = new Vector3[zones.Count];
-            z.Stood = new bool[zones.Count][];
-            z.Were = new byte[zones.Count][];
             for (int i = 0; i < zones.Count; i++)
             {
                 z.Names[i] = zones[i].name;
                 z.Places[i] = zones[i].transform.position;
-                if (!_shows(zones[i])) continue;
-                z.Stood[i] = Standing(zones[i]);
-                z.Were[i] = StatesOf(marks[i]);
             }
             z.First = first;
             z.Count = marks.Count;
             _managers.Add(z);
             return z.Count;
-        }
-
-        private bool[] Standing(Component zone)
-        {
-            GameObject[] all = _things != null ? _things.GetValue(zone) as GameObject[] : null;
-            if (all == null) return null;
-            bool[] stand = new bool[all.Length];
-            for (int i = 0; i < all.Length; i++) stand[i] = all[i] != null && all[i].activeSelf;
-            return stand;
-        }
-
-        // One outside the lists was in sight and is hidden for the first time. The watcher takes nothing during a replay:
-        // a thing that stood at its start and reads as taken went with its scene (seen in caves, PC 2026-12-31).
-        private void ReadLoose(int at, object data, Component zone)
-        {
-            Zones z = _managers[_managers.Count - 1];
-            byte[] states = StatesOf(data);
-            int mended = z.Loose != null && at >= z.First ? ZoneLoan.Restand(states, z.Were[at - z.First], z.Stood[at - z.First]) : 0;
-            _loan.Read(at, _seed(data), states, mended > 0 ? null : PlantsOf(zone));   // null: made anew from the marks
         }
 
         // --- one zone -------------------------------------------------------------------
@@ -585,7 +556,7 @@ namespace ForestOverlay.Game
                 object data = f._dataOf.GetValue(__instance, null);
                 int at;
                 if (data == null || !f._index.TryGetValue(data, out at)) { GreebleKeeper.Hidden(__instance as Component); return; }
-                if (f._loan.Unread(at)) f.ReadLoose(at, data, __instance as Component);
+                if (f._loan.Unread(at)) f._loan.Read(at, f._seed(data), f.StatesOf(data), f.PlantsOf(__instance as Component));
             }
             catch (Exception e) { f.Say(e); }
         }
