@@ -83,9 +83,10 @@ def mocks(r):
     h, m = lib(r), pages(r)
     in_game(r)
     plain(r)
+    h.without_inputs(r)
     for page, (name, words) in PAGES.items():
         got = m.beside(r, name, words, (m.BIG, m.WIDE), module="mainwindow", scroll=SCROLL, then=lambda page=page: h.to(r, page),
-                       what=("Edit HUD, " + {"list": "its list", "values": "Values", "ShowSpeed": "Speed"}[page], "open edit hud"))
+                       what=("Edit HUD, " + {"list": "its list", "values": "Values", "ShowSpeed": "Speed"}[page], "open edit hud"), fine=h.END)
         h.close(r)
         if page == "list":
             first = got[m.BIG][0]

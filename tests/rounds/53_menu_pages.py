@@ -4,6 +4,7 @@ import e2e
 
 NAME = "menu pages beside their mocks (first five)"
 FILES = "both"
+SITE = {}     # a config and folder of the round's own, also in the main install
 START = "title"
 
 
