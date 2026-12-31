@@ -21,7 +21,7 @@ namespace ForestOverlay.Modules
     public sealed partial class PracticeRunModule
     {
         private const float FarFrom = 30f;      // metres the camera goes before near views are missed
-        private const float NearFrom = 10f;     // and beside the runner of a paused replay: small bushes have theirs within 10 m, trees 15 (T-2848)
+        private const float NearFrom = 10f;     // and the runner, in a paused replay that looks at them: small bushes have theirs within 10 m, trees 15 (T-2848)
         private const float ComeIn = 1.5f;      // seconds for them to come in
         private const float RestsFor = 0.3f;    // seconds: the camera has stopped
 
@@ -32,6 +32,7 @@ namespace ForestOverlay.Modules
         private bool _farHeld, _farStood, _stoodBefore;   // held for this; stood on something then, at WATCH
         private float _farUntil, _comingUntil;            // unscaled; game time
         private Vector3 _nearAt, _restsAt;                // the near views are in there; the camera's last place
+        private Vector3 _nearRunner;                      // where the runner was then: turning the view round them is no jump
         private float _restsFrom;
 
         private void InitFarViews(Core.ModuleContext ctx)
@@ -47,7 +48,7 @@ namespace ForestOverlay.Modules
         }
 
         /// Once the camera stands for this frame.
-        private void LendFarViews()
+        private void LendFarViews(Vector3 runner)
         {
             if (!_replayWorldCfg.Value || GameLoading.Now || MenuClose.Multiplayer() || _replayCam.Camera == null) { _ear.Return(); return; }
             Vector3 at = _replayCam.Camera.transform.position;
@@ -57,14 +58,15 @@ namespace ForestOverlay.Modules
             _farViews.Lend(at);
             if (!_farViews.Lent) return;
             _farCells.Lend(at);
-            if (!on) { _nearAt = _restsAt = at; _farStood = Ctx.Bridge.StandsOnGround(); }
+            if (!on) { _nearAt = _restsAt = at; _nearRunner = runner; _farStood = Ctx.Bridge.StandsOnGround(); }
             if ((at - _restsAt).sqrMagnitude > 0.25f) { _restsAt = at; _restsFrom = Time.unscaledTime; }
             // While it plays the views follow the camera, and only a jump is further than that in one frame.
-            float miss = _clock.Paused && _camView != ReplayView.Free ? NearFrom : FarFrom;
-            bool far = (at - _nearAt).sqrMagnitude > miss * miss;
+            bool far = (at - _nearAt).sqrMagnitude > FarFrom * FarFrom ||
+                       _clock.Paused && _camView != ReplayView.Free && (runner - _nearRunner).sqrMagnitude > NearFrom * NearFrom;
             if (!_barScrub && (!_clock.Paused || far && Time.unscaledTime - _restsFrom > RestsFor))
             {
                 _nearAt = at;
+                _nearRunner = runner;
                 if (far) WorldPace.Settle();
             }
             if (!_farHeld && (at - PlayerPosition()).sqrMagnitude < FarFrom * FarFrom) return;

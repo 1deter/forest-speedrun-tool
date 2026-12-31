@@ -4081,8 +4081,7 @@ finish counts as a new best.
   trees hang on the pool, not on the save: `GreebleKeeper` keeps them the same way.
   `Random.seed` is not kept: every zone sets it wherever a player walks.
   Near views come in on the game's time: a paused replay lets the world run 1.5 s
-  once the camera rests 30 m or more from where it last did (10 m or more with the runner, not in
-  FREE CAM: a tree's near look has 15 m, and a far look bends for nobody; T-2848), and a spot that waits
+  once the camera rests 30 m or more from where it last did (or, not in FREE CAM, the runner 10 m or more: a tree's near look has 15 m, and a far look bends for nobody; T-2848), and a spot that waits
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.

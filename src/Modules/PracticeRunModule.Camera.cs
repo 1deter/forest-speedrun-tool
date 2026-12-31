@@ -429,7 +429,7 @@ namespace ForestOverlay.Modules
             _camSnap = false;
             _screenFx.Show(_replayCam.Camera, screen, ViewNow(src, screen));
             WatchCost.Lap("camera and arms placed");
-            LendFarViews();
+            LendFarViews(ReplayCamera.PositionAt(src.Samples, _clock.T));
             WatchCost.Lap("far views");
 
             TickReplayActors(src, _clock.T);
