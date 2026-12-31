@@ -851,6 +851,27 @@ class Frames(unittest.TestCase):
         self.assertIsNone(self.longest([30] * 64, lost=3), "some frames were not kept")
 
 
+class SetEmpty(unittest.TestCase):
+    """I-1705: a config text that is empty is a value; a read that failed is not."""
+
+    def play(self, lines):
+        g = mock.Mock(mod=lambda m: "_modules[3]", get=lambda t, p: E.parse_value(lines[0]) if lines else "")
+        g.run.side_effect = lambda *c: [mock.Mock(lines=lines if c[0].startswith("get") else ["set"])]
+        r = P.Round(g, None, None, print, 45)
+        r.set("practicerun", "_extraCfg.Value", "pb")
+        return r, [c.args[0] for c in g.run.call_args_list]
+
+    def test_an_empty_text_is_set_and_put_back(self):
+        r, said = self.play(['_modules[3]._extraCfg.Value = ""  (String)'])
+        self.assertTrue(said[-1].endswith("_extraCfg.Value pb") or said[-1].endswith('_extraCfg.Value "pb"'), said)
+        self.assertTrue(r._undo[0][0].endswith('_extraCfg.Value ""'), r._undo)
+
+    def test_nothing_read_stops(self):
+        for lines in ([], ["_extraCfg.Value = "]):
+            with self.assertRaises(P.NotRead):
+                self.play(lines)
+
+
 class LinesClicked(unittest.TestCase):
     """Round 45's 6k against a page of its rows as MenuRows lays them out at 1080p (1.35 px a unit)."""
 

@@ -16,6 +16,7 @@ CURSOR = "static:UnityEngine.Cursor"
 STAIRS, ROPE_TOP, SEA = (618.0, -711.0), (489, 57.5, -86), (330, 45, 1405)      # off the finish box at x 638; round 4's rope; round 39's sea
 KEYS = {"H": "23", "T": "14", "O": "18", "K": "25", "W": "11", "Q": "10", "E": "12", "R": "13", "SHIFT": "2a", "ESC": "01"}   # scan codes
 TITLE = re.compile(r"^(FOREST OVERLAY|PRACTICE|DEV|BRIDGE|V?\d+\.\d+\.\d+\S*)\b", re.I)   # the tool's own line at the top stays
+VALUE = "Zz speed"   # a name of the step's own
 BOTTOM, TOP = (0, 0.9, 1, 1), (0, 0, 1, 0.12)
 
 
@@ -427,6 +428,104 @@ def real_keys(r):
     r.look("KEYS at the row of Paint, lit", r.shot("keys-at-paint"))
 
 
+def ours(shown):
+    """The texts of the tool on the screen but its own title line."""
+    return sorted({t.strip() for t in words(shown) if t.strip() and not TITLE.match(t.strip())})
+
+
+def modes_last(r):
+    """T-0783, T-0810: what the modes' key rows and mocks don't show: the hide key, KEY HINTS, the menu opened in the freecam, a
+    placed value."""
+    m, h, own = pages(r), r.shared("edit_hud"), r.shared("48_hud_pieces")
+    ready(r)
+    r.window(*m.BIG)
+    r.option("edit.timer.look", "Panel")
+    for name, key in (("ui.toggleAll", "F5"), ("panel.main", "F2")):
+        bind(r, name, key)
+    host = at(r, "mainwindow", "Host.")
+    r.undo("set %sUiVisible true" % host)
+    # one value of the HUD on its own at the bottom centre, under a name nothing else has
+    first = own.own_profile(r)
+    h.shows(r, "ShowSpeed", True)
+    r.g.run('call %s.SetText ShowSpeed "%s" "m/s"' % (h.path(r, h.HUD + "._layout"), VALUE), "call " + h.path(r, h.HUD + ".Rebuild"), "wait 0.3")
+    h.to(r, "ShowSpeed")
+    r.g.run("call %s 1" % h.path(r, h.HUD + ".SetPlaceTo"), "wait 0.3")
+    h.close(r)
+    r.g.run("tab close", "go " + SPOT, "wait 1")
+    value = lambda shown: len([t for t in words(shown) if VALUE.upper() in t.upper()])
+    r.read("in play: a value placed on its own", "there", value(m.take(r, "value", 1)), lambda v: v == 1)
+    gate = lambda: get(r, "mainwindow", "Host._inMode")
+    for mode, on, off, hint, title in (("zone editor", editor, leave_editor, "hints.zone", None), ("freecam", fly, lambda r: freecam(r, False), "hints.freecam", "FREECAM"),
+                                       ("replay", paused_replay, lambda r: lib(r).leave(r), None, None)):
+        tag = "last-" + mode.split()[0]
+        on(r)
+        shown = m.take(r, tag)
+        if hint:
+            r.read("%s on: the placed value, DONE in the key row" % mode, "gone, there", [value(shown), "DONE" in words(shown)], lambda v: v == [0, True])
+            r.option(hint, "off")
+            r.g.run("wait 0.3")
+            bare = m.take(r, tag + "-nohints", 1)
+            low = [t[0].text for t in bare.texts() if t[0].ink[1] > 0.9 * m.BIG[1]]
+            top = [t[0].text for t in bare.texts() if t[0].ink[1] < 0.1 * m.BIG[1] and not TITLE.match(t[0].text.strip()) and (title is None or t[0].text == title)]
+            r.read("%s, its KEY HINTS tick off: texts at the foot, the mode's title" % mode, "none, there", [low, top], lambda v: v[0] == [] and v[1] != [])
+            r.option(hint, "on")
+            r.g.run("wait 0.3")
+            r.read("%s, the tick on again: DONE" % mode, "there", "DONE" in words(m.take(r, tag + "-hints")), lambda v: v is True)
+        if mode == "freecam":
+            r.real("key", 0, "3c", 0.05)
+            r.g.run("wait 1")
+            r.read("freecam, F2 pressed: a page of ours open, the freecam, the HUD held back", "True, True, False",
+                   [get(r, "mainwindow", "PanelOpen"), get(r, "debugview", "_freeCamOn"), gate()], lambda v: v == ["True", "True", "False"])
+            r.shot(tag + "-f2")
+            r.real("key", 0, "3c", 0.05)
+            r.g.run("wait 1")
+            r.read("F2 again: a page of ours open, the freecam, the HUD held back, the placed value", "False, True, True, gone",
+                   [get(r, "mainwindow", "PanelOpen"), get(r, "debugview", "_freeCamOn"), gate(), value(m.take(r, tag + "-closed"))], lambda v: v == ["False", "True", "True", 0])
+            r.look("F2 in the freecam: the menu as in play; closed: the freecam as before it", tag + "-f2", tag + "-closed")
+        if mode == "replay":
+            r.g.run("call %s" % at(r, "practicerun", "TouchBar"), "wait 0.3")
+        seen = ours(m.take(r, tag + "-before"))
+        r.real("key", 0, "3f", 0.05)
+        r.g.run("wait 0.5")
+        r.read("%s, F5 pressed: texts of the tool before, now (its title line aside)" % mode, "some, none", [len(seen), ours(m.take(r, tag + "-hidden", 1))], lambda v: v[0] > 0 and v[1] == [])
+        r.real("key", 0, "3f", 0.05)
+        r.g.run(*(["call %s" % at(r, "practicerun", "TouchBar")] if mode == "replay" else []), "wait 0.5")
+        back = ours(m.take(r, tag + "-back"))
+        r.read("%s, F5 again: texts of the tool" % mode, "some", back, lambda v: len(v) > 0)
+        r.look("%s, F5 pressed: only the title line%s, then all of it back" % (mode, " and the dot to aim by" if mode == "zone editor" else ""), tag + "-hidden", tag + "-back")
+        off(r)
+    r.look("the zone editor and the freecam with KEY HINTS off: the title alone, no key at the foot", "last-zone-nohints", "last-freecam-nohints")
+    r.g.run("release all", "tab close", "select " + SPOT, "go " + SPOT, "wait 1")
+    r.read("in play again: the placed value", "there", value(m.take(r, "value-back", 1)), lambda v: v == 1)
+    own.drop_profile(r, first)
+    h.close(r)
+
+
+def cross(r):
+    """T-0783: PAINT's cross while its keys are held, beside what the mock says of it (T-0712-modes, pt)."""
+    ready(r)
+    r.window(*pages(r).BIG)
+    bind(r, "paint.paint", "K")
+    bind(r, "paint.erase", "T")
+    r.g.run("release all", "tab close", "go " + SPOT, "wait 1")
+    r.undo("call " + at(r, "paint", "Clear"))
+    r.real("move", 0, 20, 0, 30, 0.02)   # he looks at the ground before him
+    for what, key, n in (("paint", "K", "1"), ("erase", "T", "2")):
+        hold = threading.Thread(target=lambda: r.real("key", 0, KEYS[key], 6))
+        hold.start()
+        r.g.run("wait 1.5")
+        now = get(r, "paint", "_cross")
+        r.shot("cross-" + what)
+        up = not hold.is_alive()
+        hold.join()
+        if up:
+            r.stop("the key was up before the picture was taken")
+        r.g.run("wait 0.4")
+        r.read("the %s key held, then up: the cross (0 none, 1 paint, 2 erase)" % what, "%s, 0" % n, [now, get(r, "paint", "_cross")], lambda v, n=n: v == [n, "0"])
+    r.look("the paint key held: a round dot at the middle in the colour of the dots it leaves; the erase key held: the same dot, white. No title, no key row",
+           "cross-paint", "cross-erase", crop=(0.4, 0.35, 0.6, 0.65))
+
+
 LEFT = {"T-0923": "Edit HUD's key row (round 47), the row before and after a replay is paused", "T-1293": "the freecam by its key at the title, its buttons clicked after"}
 
 STEPS = [
@@ -437,6 +536,8 @@ STEPS = [
     ("6", "run lines at the feet", ["T-1149"], at_the_feet, False),
     ("6w", "a run line over stairs, a rope and water", ["T-1149"], over_all, False),
     ("1", "the zone editor by real mouse and keys", ["T-0523", "T-0803", "T-0809", "T-0810"], real_zone, True),
+    ("1m", "the modes: F5, KEY HINTS, F2, a placed value", ["T-0783", "T-0810"], modes_last, True),
+    ("1p", "PAINT's cross", ["T-0783"], cross, True),
     ("2", "freecam left by ESC and from the window", ["T-0817", "T-1293"], real_freecam, True),
     ("4r", "the rebound keys pressed, a cap clicked", ["T-0776"], real_keys, True),
 ]
