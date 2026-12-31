@@ -23,6 +23,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void RowsMoveOnlyByADistanceThatIsOneRow()
+        {
+            Assert.True(MouseSensitivity.PitchOk(43.75f));    // live, 2026-12-31
+            Assert.True(MouseSensitivity.PitchOk(44.31f));
+            Assert.False(MouseSensitivity.PitchOk(0f));
+            Assert.False(MouseSensitivity.PitchOk(-44f));     // Y above X: not the page we know
+            Assert.False(MouseSensitivity.PitchOk(120f));
+            Assert.False(MouseSensitivity.PitchOk(float.NaN));
+        }
+
+        [Fact]
         public void TheFactorIsTheGamesLerpAndClampsLikeIt()
         {
             Assert.Equal(0.25f, MouseSensitivity.Factor(0f), 5);
