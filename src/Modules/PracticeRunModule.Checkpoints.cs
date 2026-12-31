@@ -225,6 +225,13 @@ namespace ForestOverlay.Modules
             if (_timer.Segment == null) { CheckpointMessage(NoticeRules.CheckpointWhy(false)); return; }
             if (_savestates == null) { CheckpointMessage("Savestates not available."); return; }
             if (_cpRestoring || _savestates.Busy) { CheckpointMessage("Still busy."); return; }
+            // As a restart (T-1139): a Quick load over the game's own loading screen once left it up for good.
+            if (GameLoading.UnderWay)
+            {
+                Ctx.Log.LogInfo("Run '" + _timer.Segment.Id + "': restart from checkpoint " + (index + 1) + " refused, the game's loading screen is still up.");
+                CheckpointMessage("Still busy.");
+                return;
+            }
 
             string error;
             CheckpointState st = _savestates.ReadCheckpointState(_timer.Segment, index, out error);
