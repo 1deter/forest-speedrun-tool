@@ -740,6 +740,7 @@ namespace ForestOverlay.Modules
                 case 7:
                     p.Bushes = _nature.CaptureMark();
                     p.Spawned = CaptureSpawnMark();
+                    _crates.Captured(TakenSpans.OfInstanceId(SpawnMark.Threshold(p.Spawned, NatureKeeper.WorldKey())));
                     p.Dropped = PickupKeeper.CaptureDropped(Ctx.Player.Found ? Ctx.Player.Transform : null);
                     p.CutBushes = _nature.CaptureCuts();
                     p.Chopped = _nature.CaptureChopped();

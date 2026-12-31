@@ -37,7 +37,7 @@ namespace ForestOverlay.Tests
             Assert.Equal(-1, s.At(5));
             s.Broke(20);
             Assert.Equal(0, s.At(30));
-            s.Whole(40);
+            Assert.Equal(-1, s.Whole(40, 30));             // a capture has it
             s.Broke(60);                                   // by hand again
             int[] marks = { -1, 10, 20, 39, 40, 59, 60, 1000 };
             int[] lies = { -1, -1, 0, 0, -1, -1, 1, 1 };
@@ -49,9 +49,44 @@ namespace ForestOverlay.Tests
         {
             TakenSpans gone = new TakenSpans();
             BreakSpans s = new BreakSpans();
-            s.Broke(20); gone.Add(20, 40); s.Whole(40);
+            s.Broke(20); gone.Add(20, 40); s.Whole(40, 30);
             s.Broke(60);
             for (int mark = -1; mark < 80; mark++) Assert.Equal(CrateRule.WholeAt(mark, 60, gone), s.At(mark) < 0);
+        }
+
+        [Fact]
+        public void An_older_breaks_loot_shown_again_is_the_one_from_then_on()
+        {
+            BreakSpans s = new BreakSpans();
+            s.Broke(20);
+            s.Whole(40, 30);
+            s.Broke(60);
+            s.BrokenAgain(65, 66);                         // the later one's own capture: nothing changes
+            Assert.Equal(1, s.At(68));
+            s.BrokenAgain(30, 70);                         // the first one's, while broken by the later one
+            Assert.Equal(1, s.At(69));
+            Assert.Equal(0, s.At(75));
+            Assert.Equal(-1, s.Whole(80, 75));
+            Assert.Equal(-1, s.At(85));
+            s.BrokenAgain(65, 90);                         // it stood whole
+            Assert.Equal(1, s.At(95));
+            Assert.Equal(0, s.At(75));
+            Assert.Equal(-1, s.Whole(100, 65));            // an earlier capture has that one
+            s.BrokenAgain(50, 110);                        // whole at that capture: nothing lies there
+            Assert.Equal(-1, s.At(115));
+            s.Broke(120);
+            Assert.Equal(2, s.At(125));
+        }
+
+        [Fact]
+        public void What_no_capture_has_can_go()
+        {
+            BreakSpans s = new BreakSpans();
+            Assert.Equal(-1, s.Whole(5, 1));
+            s.Broke(20);
+            Assert.Equal(0, s.Whole(40, 10));
+            s.Broke(60);
+            Assert.Equal(-1, s.Whole(80, 60));
         }
 
         [Fact]

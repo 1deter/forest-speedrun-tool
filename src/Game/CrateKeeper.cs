@@ -78,6 +78,7 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static GameObject _holder;
         private static FieldInfo _left, _loot;
+        private static int _captured = -1;     // the newest capture's mark
         private Harmony _harmony;
 
         public void Install(string harmonyId, ManualLogSource log)
@@ -156,15 +157,17 @@ namespace ForestOverlay.Game
                 Back back;
                 Loot all = Backs.TryGetValue(c.GetInstanceID(), out back) ? back.Loot : new Loot();
                 Kept k = Keep(c, all);
-                if (k != null) Lies(k, loot);
+                if (k == null) return;
+                all.Of.Add(loot);
+                all.When.Broke(k.Broke);
             }
             catch (Exception e) { _log.LogWarning("CrateKeeper: a head on a stake that broke was not kept, " + e.GetType().Name + ": " + e.Message); }
         }
 
-        private static void Lies(Kept k, GameObject loot)
+        /// A capture was made, with this mark.
+        public void Captured(int mark)
         {
-            k.Loot.Of.Add(loot);
-            k.Loot.When.Broke(k.Broke);
+            if (mark > _captured) _captured = mark;
         }
 
         /// Of a capture being put back, before its pickups are: of each head on a stake the loot that lay there
@@ -249,11 +252,7 @@ namespace ForestOverlay.Game
                 if (!b.Gone.Covers(mark)) continue;
                 Kept k = Keep(b.Crate, b.Loot);
                 if (k == null) continue;
-                if (k.Loot != null)
-                {
-                    int lies = k.Loot.When.At(mark);                  // LayLoot has it there
-                    Lies(k, lies >= 0 ? k.Loot.Of[lies] : null);
-                }
+                if (k.Loot != null) k.Loot.When.BrokenAgain(mark, k.Broke);
                 UnityEngine.Object.Destroy(b.Crate.gameObject);   // without the pieces: they are long gone
                 again++;
             }
@@ -271,7 +270,11 @@ namespace ForestOverlay.Game
                     dropped++;
                     continue;
                 }
-                if (!CrateRule.WholeAt(mark, k.Broke, k.Gone)) continue;
+                if (!CrateRule.WholeAt(mark, k.Broke, k.Gone))
+                {
+                    if (k.Loot != null) k.Loot.When.BrokenAgain(mark, PickupKeeper.Now());
+                    continue;
+                }
                 if (k.Left != null)
                 {
                     if (roots == null) roots = new List<GameObject>(SceneManager.GetActiveScene().GetRootGameObjects());
@@ -293,7 +296,8 @@ namespace ForestOverlay.Game
                     b.Gone = k.Gone ?? new TakenSpans();
                     int now = PickupKeeper.Now();
                     b.Gone.Add(k.Broke, now);
-                    if (b.Loot != null) b.Loot.When.Whole(now);
+                    int unasked = b.Loot != null ? b.Loot.When.Whole(now, _captured) : -1;
+                    if (unasked >= 0) UnityEngine.Object.Destroy(b.Loot.Of[unasked]);
                     Backs[crate.GetInstanceID()] = b;
                 }
                 Broken.RemoveAt(i);
