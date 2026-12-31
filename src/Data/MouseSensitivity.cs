@@ -38,6 +38,16 @@ namespace ForestOverlay.Data
         /// only looked at writes nothing.
         public static bool Follows(float xBefore, float xNow) { return xBefore != xNow; }
 
+        /// Draws both values must stand still before the page is decided (the game fills its sliders at the end
+        /// of the menu's first frame).
+        public const int StillDraws = 3;
+
+        /// The count of draws in a row with both values unchanged: one more, or 0 after a change.
+        public static int Still(int count, float xBefore, float xNow, float yBefore, float yNow)
+        {
+            return xBefore == xNow && yBefore == yNow ? count + 1 : 0;
+        }
+
         /// Whether the distance between the X and the Y row (the menu's units; 43.75 live) is one row, so the
         /// rows below can move down by it. Anything else: a layout we do not know, nothing is moved.
         public static bool PitchOk(float pitch) { return pitch >= 25f && pitch <= 70f; }

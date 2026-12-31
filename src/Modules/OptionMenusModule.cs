@@ -140,7 +140,7 @@ namespace ForestOverlay.Modules
             if (!OptionMenus.MenuOpen || OptionMenus.Count == 0 && !OptionMenus.PendingOpen)
             {
                 if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
-                if (!OptionMenus.MenuOpen) { _sensShown = false; return; }   // the next open decides one row or two afresh
+                if (!OptionMenus.MenuOpen) { _sensShown = false; _sensStill = 0; return; }   // the next open decides one row or two afresh
             }
             if (OptionMenus.OverlayWindow) return;   // the overlay's own menu is over it
 
@@ -314,7 +314,7 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < n; i++)
             {
                 if (!OptionMenus.SliderShown(i)) continue;
-                if (pair && _sensJoined && i == sensY) continue;   // Y follows X; its place is the tick row's
+                if (pair && _sensShown && _sensJoined && i == sensY) continue;   // Y follows X; its place is the tick row's
                 bool typingHere = MenuRows.TypingText(_sOwner[i]) != null;
                 if (shut && !repaint && !typingHere) continue;   // the press flies the freecam (I-0576)
                 bool dragging = _drag == i;
@@ -376,10 +376,16 @@ namespace ForestOverlay.Modules
         // One row or two (T-2841), each repaint while the page shows.
         private void LayOutSensitivity(bool pair, int x, int y)
         {
-            if (!pair) { _sensShown = false; return; }
+            if (!pair) { _sensShown = false; _sensStill = 0; return; }
             float vx = OptionMenus.SliderValue(x), vy = OptionMenus.SliderValue(y);
             if (!_sensShown)
             {
+                // the game fills its sliders at the end of the menu's first frame: nothing is decided, hidden or
+                // written until both values have stood still for a few draws, else a Y that differs would be
+                // read as equal and then follow X when the real values arrive
+                _sensStill = MouseSensitivity.Still(_sensStill, _sensX, vx, _sensY, vy);
+                _sensX = vx; _sensY = vy;
+                if (_sensStill < MouseSensitivity.StillDraws) return;
                 // the page came up: values that differ are never hidden behind one row
                 _sensShown = true;
                 _sensJoined = !MouseSensitivity.Separate(_separateXY.Value, vx, vy);
@@ -400,7 +406,8 @@ namespace ForestOverlay.Modules
             _sensX = vx;
         }
 
-        private float _sensX;   // X's value at the last draw
+        private float _sensX, _sensY;   // the values at the last draw
+        private int _sensStill;         // draws in a row both stood still, while the page waits to be decided
 
         // The SEPARATE X AND Y row: in Y's place while joined, under Y while apart. Label left, tick right.
         private void DrawSensitivityTick(float k, Event e, bool listOpen)

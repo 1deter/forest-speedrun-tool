@@ -31,6 +31,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ThePageIsDecidedOnlyOnceTheGameHasFilledItsSliders()
+        {
+            // first draw: the sliders still at the prefab's values; then the game writes the saved 0.0784 / 0.0846
+            int n = 0;
+            n = MouseSensitivity.Still(n, 0f, 0.5f, 0f, 0.5f);
+            Assert.Equal(0, n);
+            n = MouseSensitivity.Still(n, 0.5f, 0.5f, 0.5f, 0.5f);
+            Assert.True(n < MouseSensitivity.StillDraws);
+            n = MouseSensitivity.Still(n, 0.5f, 0.0784f, 0.5f, 0.0846f);
+            Assert.Equal(0, n);                                   // they moved: wait again
+            for (int i = 0; i < MouseSensitivity.StillDraws; i++) n = MouseSensitivity.Still(n, 0.0784f, 0.0784f, 0.0846f, 0.0846f);
+            Assert.Equal(MouseSensitivity.StillDraws, n);
+            Assert.True(MouseSensitivity.Separate(false, 0.0784f, 0.0846f));
+        }
+
+        [Fact]
         public void RowsMoveOnlyByADistanceThatIsOneRow()
         {
             Assert.True(MouseSensitivity.PitchOk(43.75f));    // live, 2026-12-31
