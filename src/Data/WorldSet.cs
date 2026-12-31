@@ -135,21 +135,35 @@ namespace ForestOverlay.Data
             return true;
         }
 
-        /// When the pickup `name` (`state` as WorldMark.GoneAs says it) near p was taken, the nearest one from `from` on;
-        /// MaxValue when the run took none there.
-        public float TakenAt(float from, string name, string state, Vector3 p, float reach)
+        /// When each of these pickups (`states` as WorldMark.GoneAs says it) was taken from `from` on, within `reach`;
+        /// MaxValue for one the run left. A mark is one thing's only, the nearest one's: older runs name no part.
+        public void TakenAt(float from, List<string> names, List<string> states, List<Vector3> places, float reach, List<float> times)
         {
-            float best = float.MaxValue, at = reach * reach;
-            for (int i = 0; i < Marks.Count; i++)
+            times.Clear();
+            for (int k = 0; k < names.Count; k++) times.Add(float.MaxValue);
+            List<int> used = new List<int>();
+            for (;;)
             {
-                WorldMark m = Marks[i];
-                if (m.T < from || m.Kind != WorldMark.Pickup || m.Name != name || m.Value == null || !m.Value.StartsWith(WorldMark.Gone, StringComparison.Ordinal) || WorldMark.OtherPart(m.Value, state)) continue;
-                float d = (m.P - p).sqrMagnitude;
-                if (d >= at) continue;
-                at = d;
-                best = m.T;
+                float at = reach * reach;
+                int thing = -1, mark = -1;
+                for (int i = 0; i < Marks.Count; i++)
+                {
+                    WorldMark m = Marks[i];
+                    if (m.T < from || m.Kind != WorldMark.Pickup || m.Value == null || !m.Value.StartsWith(WorldMark.Gone, StringComparison.Ordinal) || used.Contains(i)) continue;
+                    for (int k = 0; k < names.Count; k++)
+                    {
+                        if (times[k] != float.MaxValue || m.Name != names[k] || WorldMark.OtherPart(m.Value, states[k])) continue;
+                        float d = (m.P - places[k]).sqrMagnitude;
+                        if (d >= at) continue;
+                        at = d;
+                        thing = k;
+                        mark = i;
+                    }
+                }
+                if (mark < 0) return;
+                times[thing] = Marks[mark].T;
+                used.Add(mark);
             }
-            return best;
         }
 
         public static bool IsLine(string first) { return first == "wm"; }

@@ -148,6 +148,9 @@ namespace ForestOverlay.Game
             public Quaternion Turn0;
             // What the runner takes out of the copy, and when.
             public GameObject Emptied;    // the copy these are in
+            // What lies on the watcher's own open suitcase (CoverBag).
+            public Component InsideOf;
+            public GameObject Inside;
             public readonly List<GameObject> Things = new List<GameObject>();
             public readonly List<float> Go = new List<float>();
             public GameObject Copy, Bared;   // Bared: the copy, its meshes off
@@ -1205,7 +1208,9 @@ namespace ForestOverlay.Game
         }
 
         private static readonly List<Transform> Goes = new List<Transform>();
-        private static readonly List<string> Names = new List<string>();
+        private static readonly List<string> Names = new List<string>(), States = new List<string>();
+        private static readonly List<Vector3> Places = new List<Vector3>();
+        private static readonly List<float> Times = new List<float>();
         private const float TakenReach = 1f;   // metres: it can be pushed between opening and taking
 
         // The things in a copy of an opened suitcase that the runner takes out later.
@@ -1217,18 +1222,63 @@ namespace ForestOverlay.Game
             if (_run.World == null || _run.World.Empty) return;
             WorldStage.PickupsIn(a.Target, Goes, Names);
             if (Goes.Count == 0) return;
+            States.Clear();
+            Places.Clear();
+            for (int i = 0; i < Goes.Count; i++)
+            {
+                States.Add(WorldMark.GoneAs(Goes[i].name, Goes[i].parent != null));
+                Places.Add(Goes[i].position);
+            }
+            _run.World.TakenAt(a.Track.From, Names, States, Places, TakenReach, Times);
             // Stripped, but still the same objects in the same order.
             Transform[] of = a.Target.GetComponentsInChildren<Transform>(true), copy = a.Copy.transform.GetChild(0).GetComponentsInChildren<Transform>(true);
             for (int i = 0; i < Goes.Count && of.Length == copy.Length; i++)
             {
-                float t = _run.World.TakenAt(a.Track.From, Names[i], WorldMark.GoneAs(Goes[i].name, Goes[i].parent != null), Goes[i].position, TakenReach);
                 int at = Array.IndexOf(of, Goes[i]);
-                if (t == float.MaxValue || at <= 0) continue;
+                if (Times[i] == float.MaxValue || at <= 0) continue;
                 a.Things.Add(copy[at].gameObject);
-                a.Go.Add(t);
+                a.Go.Add(Times[i]);
+                AsDrawn(Goes[i], copy[at]);
             }
             Goes.Clear();
             Names.Clear();
+        }
+
+        // One that Game/WorldStage hides just now is dark in the copy too.
+        private void AsDrawn(Transform of, Transform copy)
+        {
+            Renderer[] a = of.GetComponentsInChildren<Renderer>(true), b = copy.GetComponentsInChildren<Renderer>(true);
+            if (a.Length != b.Length) return;
+            for (int i = 0; i < a.Length; i++) if (!SheenHide.Is(a[i]) && b[i].enabled) return;
+            for (int i = 0; i < a.Length; i++) if (!SheenHide.Is(a[i])) b[i].enabled = true;
+        }
+
+        // The watcher's own open suitcase, and what lies on it: what else hid some of it (Game/WorldStage) may have lit it since.
+        private void CoverBag(Actor a)
+        {
+            if (!ReferenceEquals(a.InsideOf, a.Owner))
+            {
+                a.InsideOf = a.Owner;
+                PartTable.Objects(a.Owner, "InsidePos", _objects);
+                a.Inside = _objects.Count > 0 ? _objects[0] : null;
+            }
+            Cover(a, a.Target);
+            if (a.Inside != null) Cover(a, a.Inside);
+        }
+
+        private void Cover(Actor a, GameObject g)
+        {
+            g.GetComponentsInChildren<Renderer>(false, _read);
+            bool any = false;
+            for (int i = 0; i < _read.Count; i++)
+            {
+                if (!_read[i].enabled || SheenHide.Is(_read[i])) continue;
+                _read[i].enabled = false;
+                if (!a.Off.Contains(_read[i])) a.Off.Add(_read[i]);
+                any = true;
+            }
+            _read.Clear();
+            if (any) a.Pictures.Hide(g);
         }
 
         // One part that has begun and is not found, when the camera is near: its
@@ -1682,15 +1732,18 @@ namespace ForestOverlay.Game
                 bool put = step > 1 && a.Kind.Owner == PartTable.Blueprint;
                 // Put in here since: before its moment it is still a ghost.
                 bool ghost = step == 1 && a.Kind.Owner == PartTable.Blueprint && a.Target.layer == PartTable.BuiltLayer;
-                bool copy = want && (!live || put || ghost);
+                // The watcher's own open suitcase can be emptied already, or hold another thing: always a copy.
+                bool bag = a.Kind.Shoved && a.Member == "Interior";
+                bool copy = want && (!live || put || ghost || bag);
                 if (a.Copy != null && a.Ghost != ghost) { UnityEngine.Object.Destroy(a.Copy); a.Copy = null; a.CopySkin = null; }
                 a.Ghost = ghost;
                 // Its logs fly, its flames and light stay until the last of it goes.
-                if (live && (!want || put || ghost)) Hide(a, step == 0 && t < a.Over && !a.Sudden);
+                if (live && (!want || put || ghost || bag)) Hide(a, !bag && step == 0 && t < a.Over && !a.Sudden);
                 else if (a.Hidden) Draw(a);
+                if (bag && a.Hidden) CoverBag(a);
                 if (copy && a.Copy == null)
                 {
-                    a.Copy = CopyOf(a.Target, false);
+                    a.Copy = CopyOf(a.Target, false, bag);
                     if (_scene.Covers(a.Track)) _scene.Bare(a.Copy);
                     if (ghost) AsGhost(a.Copy);
                     if (put) foreach (Transform one in a.Copy.GetComponentsInChildren<Transform>(true)) one.gameObject.layer = PartTable.BuiltLayer;
@@ -1702,7 +1755,7 @@ namespace ForestOverlay.Game
                     a.Copy.transform.rotation = a.Target.transform.rotation;
                     a.Copy.transform.GetChild(0).localScale = a.Target.transform.lossyScale;
                 }
-                if (copy && a.Kind.Shoved)
+                if (copy && bag)
                 {
                     if (!ReferenceEquals(a.Emptied, a.Copy)) Fill(a);
                     for (int i = 0; i < a.Things.Count; i++) if (a.Things[i] != null && a.Things[i].activeSelf != t < a.Go[i]) a.Things[i].SetActive(t < a.Go[i]);
