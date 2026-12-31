@@ -386,7 +386,8 @@ def saved(r):
     to = other_value(every.get(sid, ""), now) if now else None
     if to is None:
         return r.stop("Views > REPLAY's Camera has no other word to pick: %s" % (every.get(sid) or "not listed"))
-    r.option(sid, to)
+    r.g.run("setting %s %s" % (sid, to), "wait 0.3")   # back by value: `restore` is forgotten over the new start
+    r._undo.append(("setting %s %s" % (sid, now),))
     r.read("Views > REPLAY's Camera, was %s: now" % now, to, shown(r, sid), lambda v: v.lower() == to.lower())
     r.g.run("wait 1")
     r.restart_game()
@@ -444,7 +445,7 @@ def lines_clicked(r):
     # Next seconds only: a slider with its own tick at the row's right end, a filled square while it is on
     frame, (x, y, w, h) = row("Next seconds only")
     level = [f.ink for f in frame.rows if f.kind == "fill" and abs(f.ink[1] + f.ink[3] / 2 - y - h / 2) < 8 and x < f.ink[0] < LINES_END]
-    ticks = [i for i in level if 10 <= i[2] <= 16 and 10 <= i[3] <= 16]
+    ticks = [i for i in level if 14 <= i[2] <= 22 and 14 <= i[3] <= 22]   # MenuRows.TickSide, 13 units of 1.35 px at 1080p
     tracks = [i for i in level if i[3] <= 8 and 40 <= i[2] <= 400]
     if not ticks or not tracks:
         return r.stop("the slider or the tick of Next seconds only was not found on the page")
@@ -459,8 +460,9 @@ def lines_clicked(r):
     marks, words = "_markFieldsCfg.Value", lambda v: [w for w in v.upper().split(",") if w in LABELS]
     on("DOTS", marks, "the checkpoints", "dot", lambda v: v == "dot")
     on("LABELS", marks, "the checkpoints", "time, delta and speed again", lambda v: words(v) == list(LABELS))
-    for i, word in enumerate(LABELS):
-        on(word, marks, "what a label still holds", ", ".join(LABELS[i + 1:]).lower() or "none of the three", lambda v, i=i: words(v) == list(LABELS[i + 1:]))
+    # the last one ticked can't be taken off ("Keep one ticked."), so TIME comes back before SPEED goes
+    for word, left in (("TIME", ["DELTA", "SPEED"]), ("DELTA", ["SPEED"]), ("TIME", ["TIME", "SPEED"]), ("SPEED", ["TIME"])):
+        on(word, marks, "what a label holds now", ", ".join(left).lower(), lambda v, left=left: words(v) == left)
     for word, token in (("Best", "pb"), ("Last", "last"), ("Best segments", "best")):
         on(word, "_extraCfg.Value", "the lines picked", "%s among them" % token, lambda v, token=token: token in v.split(","))
     r.look("RUN LINES after the clicks: Keep after fail and Next seconds only off, BY SPEED, the three of MORE LINES ticked", r.shot("clicked-lines-end"))

@@ -20,7 +20,8 @@ In this order; each a fresh tester, each command run by itself, then its picture
 | Session | Commands | Closes |
 |---|---|---|
 | Z | `15 --only 1 5`, `17 --only 1b 2`, `3 --only 4`, `15 --alone --only 1m` | T-0826 T-0985 T-0988 T-0984 T-0543 T-0814 |
-| AA | AB | `5 --only 3s 4 4l`, `9 --only 1 1i` | T-1271 T-1418 T-1385 T-1563 |
+| AA | `19 --only 1h 3`, `19 --alone --only 1` | T-0783 T-0810 T-0902 T-0923 |
+| AB | `5 --only 3s 4 4l`, `9 --only 1 1i` | T-1271 T-1418 T-1385 T-1563 |
 | AC (from v0.24.541) | `54 --only 4`, `48 --only 3l`, `45 --only 6`, `45 --alone --only 6k` | T-0956, and T-2209 (outside the plan) |
 | G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
 | H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 |
@@ -95,7 +96,6 @@ Their steps were right in parts on older builds, or one task needs two rounds' l
 |---|---|---|
 | `10 --only 1` | two RESTARTs close together | T-1175 |
 | `14 --only 2`, then `14 --alone --only 2e` | a cave door's walk ended by RESTART, by ESC | T-2230 |
-| `19 --only 1h 3`, `47 --only 1`, then `19 --alone --only 1` | the in-world modes beside their mocks, their key rows | T-0783 T-0810 T-0902 T-0923 |
 | `26 --only 5` | the replay bar at other sizes | T-1617 |
 | `32 --only 1`, `40 --only 3 3w` | plants by the runner; the run in a cave | T-2010 |
 | `37 --only 1` | every blueprint, run against replay (long) | T-1586 |

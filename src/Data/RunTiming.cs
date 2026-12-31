@@ -64,7 +64,7 @@ namespace ForestOverlay.Data
         /// any time since the run was placed (RunTimer.ClockRan) - not "is
         /// running now", so a second abort, or one after the finish, is
         /// refused like the first. The timed run is over; the next starts
-        /// with a new game. One that has not started yet stays armed: its
+        /// with a new game, a run spot's at the spot again. One that has not started yet stays armed: its
         /// start is still ahead.
         public static bool RearmAfterAbort(bool official, bool clockRan)
         {
