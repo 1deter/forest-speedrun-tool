@@ -135,6 +135,23 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// When the pickup `name` (`state` as WorldMark.GoneAs says it) near p was taken, the nearest one from `from` on;
+        /// MaxValue when the run took none there.
+        public float TakenAt(float from, string name, string state, Vector3 p, float reach)
+        {
+            float best = float.MaxValue, at = reach * reach;
+            for (int i = 0; i < Marks.Count; i++)
+            {
+                WorldMark m = Marks[i];
+                if (m.T < from || m.Kind != WorldMark.Pickup || m.Name != name || m.Value == null || !m.Value.StartsWith(WorldMark.Gone, StringComparison.Ordinal) || WorldMark.OtherPart(m.Value, state)) continue;
+                float d = (m.P - p).sqrMagnitude;
+                if (d >= at) continue;
+                at = d;
+                best = m.T;
+            }
+            return best;
+        }
+
         public static bool IsLine(string first) { return first == "wm"; }
 
         /// One line of a file; a broken one, one out of order or one past the cap is skipped.
