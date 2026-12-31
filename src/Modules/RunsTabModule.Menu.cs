@@ -369,21 +369,36 @@ namespace ForestOverlay.Modules
             public int[][] Col;
             public float[] Fixed;
             public int Rows;           // every row, TOTAL last
-            public float HeadK = -1f, HeadW, H1W, MeasK = -1f;
+            public float HeadK = -1f, HeadW, H1W, MeasK = -1f, MeasW;
             public GUIContent HeadState;
+            public string PickHead;    // the Compare to column's heading, uncut
         }
 
         // The picked run's columns by the one rule: each is its longest text (heading included) + the gap.
-        private void MeasurePick(MenuPick v)
+        // The Compare to column's heading can name a whole co-op team: cut, so the split names keep SplitRoom.
+        private const float SplitRoom = 120f;
+        private static readonly Func<string, float> _headWidth = HeadWidth;
+        private static float HeadWidth(string s) { return WidthOf(s, St(11, TextAnchor.MiddleLeft, CGrey)); }
+
+        private void MeasurePick(MenuPick v, float tw)
         {
-            v.MeasK = WinPx.K;
+            v.MeasK = WinPx.K; v.MeasW = tw;
+            int pick = v.IsOwn ? v.Heads.Length - 1 : 2;
+            if (v.PickHead == null) v.PickHead = v.Heads[pick];
+            v.Heads[pick] = v.PickHead;
+            float others = 0f, pickCells = 0f;
             GUIStyle cell = St(14, TextAnchor.MiddleLeft, CWhite), head = St(11, TextAnchor.MiddleLeft, CGrey);
             for (int c = 0; c < v.Fixed.Length; c++)
             {
-                float m = WidthOf(v.Heads[c + 1], head);
+                float m = c + 1 == pick ? 0f : WidthOf(v.Heads[c + 1], head);
                 for (int i = 0; i < v.Rows; i++) m = Math.Max(m, WidthOf(v.Cell[i][c], cell));
+                if (c + 1 == pick) { pickCells = m; continue; }
                 v.Fixed[c] = TableColumns.Column(m);
+                others += v.Fixed[c];
             }
+            float named = Math.Max(pickCells, WidthOf(v.PickHead, head));
+            v.Fixed[pick - 1] = TableColumns.CappedColumn(named, pickCells, tw, others, SplitRoom);
+            v.Heads[pick] = TableColumns.Cut(v.PickHead, v.Fixed[pick - 1], _headWidth);
         }
 
         private MenuPick _mp;
@@ -495,7 +510,7 @@ namespace ForestOverlay.Modules
             }
             OwnRunData own = OwnRuns(cat.Id);
             MenuPick v = BuildMenuPick(b, run, own, narrow, ranked != null);
-            if (v.MeasK != WinPx.K) MeasurePick(v);
+            if (v.MeasK != WinPx.K || v.MeasW != rw - MGut) MeasurePick(v, rw - MGut);
             float ln = Ln;
 
             // one band: #rank NAME, the date (and the rank when set) grey at its right; a sent run's state beside it (T-1010)

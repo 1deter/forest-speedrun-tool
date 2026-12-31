@@ -32,6 +32,15 @@ namespace ForestOverlay.Tests
             Assert.Equal(100f + TableColumns.Gap, TableColumns.CappedColumn(100f, 20f, 800f, 300f, 200f));
             Assert.Equal(300f, TableColumns.CappedColumn(900f, 20f, 800f, 300f, 200f));
             Assert.Equal(20f + TableColumns.Gap, TableColumns.CappedColumn(900f, 20f, 500f, 300f, 200f));
+            // a name that fits is never cut, whatever the fractions of its width (1080p, 1440p, 2160p)
+            string name = "CHEESECAKESPEEDRUNS + DETER";
+            for (int i = 1; i <= 2000; i++)
+            {
+                float letter = 3f + i / 300f;
+                float w = letter * name.Length;
+                Assert.Equal(name, TableColumns.Cut(name, TableColumns.CappedColumn(w, 20f, 2000f, 300f, 200f), s => s.Length * letter));
+            }
+            Assert.Equal("CHEES...", TableColumns.Cut(name, 80f + TableColumns.Gap, s => s.Length * 10f));
             Assert.Equal(380f + 100f, TableColumns.EdgeOf(380f, cols, 1));
             Assert.Equal(380f, TableColumns.EdgeOf(380f, cols, 0));
         }

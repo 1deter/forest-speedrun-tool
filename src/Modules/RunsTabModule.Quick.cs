@@ -516,7 +516,7 @@ namespace ForestOverlay.Modules
             _lwRuns = TableColumns.Column(Math.Max(mRuns, _lhRuns));
             // a co-op team's names give way to the category's name and are cut
             _lwBy = TableColumns.CappedColumn(mBy, _lhBy, room, _lwRecord + _lwBest + _lwRuns, MenuRows.BandPad + mName + 12f);
-            for (int i = 0; i < _lrows.Length; i++) _lrows[i].By = TextCut.Ellipsis(_lrows[i].By, _lwBy - TableColumns.Gap, _byWidth);
+            for (int i = 0; i < _lrows.Length; i++) _lrows[i].By = TableColumns.Cut(_lrows[i].By, _lwBy, _byWidth);
         }
 
         private void DrawCategoryList(float w, float h)
