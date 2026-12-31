@@ -309,10 +309,16 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         var row = Rows("WHERE id = $id", ("$id", id ?? "")).FirstOrDefault();
         if (row?.PendingName == null) return null;
         var c = Read(row.Text);
-        if (row.PendingName == Removed) { c.Status = "hidden"; return Put(c, by, row.SrcName, row.SrcRules, true); }
+        // Remembered as taken: otherwise the next check finds it gone "anew" and flags it again.
+        if (row.PendingName == Removed) { c.Status = "hidden"; return Put(c, by, Removed, "", true); }
         c.Name = row.PendingName;
+        // A banned move read off a rule goes and comes with that rule; the moderators' own stay.
+        var was = BannedOf(c.Rules);
         c.Rules.Clear();
         c.Rules.AddRange(SplitRules(row.PendingRules));
+        var now = BannedOf(c.Rules);
+        c.Banned.RemoveAll(b => was.Contains(b) && !now.Contains(b));
+        c.Banned.AddRange(now.Where(b => !was.Contains(b) && !c.Banned.Contains(b)).ToList());
         return Put(c, by, row.PendingName, row.PendingRules, true);
     }
 
@@ -353,6 +359,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public bool DismissSource(string id) =>
         _store.Update(@"UPDATE categories SET src_name = COALESCE(pending_name, src_name), src_rules = COALESCE(pending_rules, src_rules),
                           pending_name = NULL, pending_rules = NULL WHERE id = $id AND pending_name IS NOT NULL", ("$id", id ?? "")) == 1;
+
+    private void DropPending(string id) =>
+        _store.Update("UPDATE categories SET pending_name = NULL, pending_rules = NULL WHERE id = $id", ("$id", id));
 
     // --- speedrun.com ------------------------------------------------------------
 
@@ -602,6 +611,13 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             }
             if (row.SrcName == s.Name && row.SrcRules == s.Rules)
             {
+                // speedrun.com is back at the text last taken: whatever was waiting is no longer its.
+                if (row.PendingName != null)
+                {
+                    DropPending(row.Id);
+                    row = row with { PendingName = null, PendingRules = null };
+                    done.Add("speedrun.com took its change back: " + row.Id);
+                }
                 // Same text from speedrun.com, but a draft picks up what an earlier
                 // version of the site did not set up yet (T-0645, T-0695, T-2620,
                 // T-2805), except the settings a person changed (T-2809).

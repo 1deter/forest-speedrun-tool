@@ -154,6 +154,53 @@ public sealed class CategoryTests : IDisposable
         Assert.Equal("", cats.Current(normal).MovePolicy("bomb-boost"));
     }
 
+    private static List<Categories.Seed> One(string rules) => new() { new("s1", "Any% - Normal", rules, "normal", "no", "no") };
+
+    [Fact]
+    public void Sync_RemovedThenHidden_IsNotFlaggedAgain()
+    {
+        var cats = New();
+        var there = One("-No Coop");
+        cats.Apply(there);
+        string id = RunCategory.Slug("Any% - Normal");
+        var none = new List<Categories.Seed>();
+        cats.Apply(none);
+        Assert.Equal("hidden", cats.AcceptSource(id, "maks").Status);
+        Assert.Empty(cats.Apply(none));
+        Assert.Null(cats.AcceptSource(id, "maks"));                    // nothing waiting
+    }
+
+    [Fact]
+    public void Sync_AChangeSpeedrunComTookBack_NoLongerWaits()
+    {
+        var cats = New();
+        var there = One("-No Coop");
+        cats.Apply(there);
+        string id = RunCategory.Slug("Any% - Normal");
+        Assert.Null(cats.Save(id, cats.Current(id).Format(), "maks").error);
+        cats.Apply(new List<Categories.Seed>());                       // gone for a day
+        cats.Apply(there);
+        Assert.Null(cats.AcceptSource(id, "maks"));                    // was: Hide this category
+        cats.Apply(One("-No Coop\n-No OOB"));
+        cats.Apply(there);
+        Assert.Null(cats.AcceptSource(id, "maks"));                    // was: a rule speedrun.com no longer has
+    }
+
+    [Fact]
+    public void Accept_ABanSpeedrunComDropped_LeavesWithItsRule()
+    {
+        var cats = New();
+        cats.Apply(One("-No Coop\n-No OOB\n-No explosives glitch"));
+        string id = RunCategory.Slug("Any% - Normal");
+        var c = cats.Current(id);
+        c.Banned.Add("Sequence breaks");                               // a moderator's own
+        Assert.Null(cats.Save(id, c.Format(), "maks").error);
+        cats.Apply(One("-No Coop\n-No explosives glitch\n-No water walking"));
+        var after = cats.AcceptSource(id, "maks");
+        Assert.Equal(new[] { "Explosives glitch", "Sequence breaks", "Water walking" }, after.Banned.OrderBy(b => b).ToArray());
+        Assert.DoesNotContain(Categories.RuleLines(after), l => l.Contains("OOB"));
+    }
+
     [Fact]
     public void Save_OverAVersionSomebodyElseChanged_IsRefused()
     {
