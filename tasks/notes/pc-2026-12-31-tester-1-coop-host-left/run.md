@@ -9,7 +9,7 @@ No Windows question. Whole output: `out/`. Pictures: [crops.jpg](crops.jpg).
 | T-2834.1 `lobby`, `start`, `next` | PASS | `next` ran through on its first use, 23 s: the teammate's log says `the host left the game`, no NOTE, the teammate left the old world and joined the new lobby ([next1](out/next1.txt)). `start` was run through `tools/go.py` of the last retest, which calls the same functions and skips the plane |
 | T-2834.2 the look | PASS | HOST LEFT with *exit to the main menu to join the next run*, line 2.7 s after the host's F7, one line in 23 s; in the pictures at 4 s and 7 s, gone at 23 s. Clock ran on: 1:19, 1:21, 1:38 ([s2](out/s2.txt)) |
 | T-2834.3 teammate leaves first | PASS | neither side has a line or a notice in 12 s ([s3](out/s3.txt)) |
-| T-2834.4 host leaves, teammate in the plane | PASS | real F7. Nothing at 5 s and 10 s in the plane; HOST LEFT about 1 s or less after control ([s4](out/s4.txt)) |
+| T-2834.4 host leaves, teammate in the plane | PASS | real F7. Nothing at 5 s and 10 s in the plane; HOST LEFT right after control, in one picture with ATTEMPT 4 STARTED ([s4](out/s4.txt)) |
 | T-2834.5 both finish | PASS | 27.929 / 26.689; no HOST LEFT in the cutscene or the epilogue. The teammate's log has `the lobby's data is gone` once after it, as the note says is normal ([s5](out/s5.txt)) |
 | T-2806.10 practice file | PASS | RUN NOT STARTED *the practice file is loaded*, no attempt; the host's attempt started and its clock ran. Played twice ([s10](out/s10.txt), [s10c](out/s10c.txt)) |
 | T-2806.11 CONTINUE | PASS on the second way | RUN NOT STARTED *joined with a saved character, a run needs a new one*, no attempt; the host's attempt 9 started and ran ([s11c](out/s11c.txt)) |
