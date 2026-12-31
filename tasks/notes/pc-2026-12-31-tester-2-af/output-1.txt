@@ -1,0 +1,67 @@
+round 1, run menus: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game ...
+look     1a   1920x1080, the list: groups, records, rows on one left edge, icons and tabs crisp | picture 1a-list1080
+look     1b   1920x1080, a page: title beside RULES, PLAY bottom right, SRC tags, nothing over BACK | picture 1b-page1080
+pass     1c   1920x1080, three down in PLANE SPAWN: the map's name, the lit row | want the same, not empty | read ['CENTER VILLAGE', 'CENTER VILLAGE']
+look     1d   1920x1080, the open list: the lit row and its dot on the map, the picked row bold | picture 1d-spawn1080
+look     1e   1920x1080, RULES: its box's edges whole, the rules inside | picture 1e-rules1080
+pass     1f   1920x1080, PLAY with another mod's flag up: box, its reason | want open, names the mod | read ['True', 'Mods loaded: ZZ Test Mod Test bridge on']
+look     1g   1920x1080, the warning box: edges as RULES', whole | picture 1g-warn1080
+pass     1h   1920x1080, back out of the box: still on the page | want closed, page | read ['False', 'False']
+look     1i   1920x1080 fullscreen, the list: groups, records, rows on one left edge, icons and tabs crisp | picture 1i-listfull
+look     1j   1920x1080 fullscreen, a page: title beside RULES, PLAY bottom right, SRC tags, nothing over BACK | picture 1j-pagefull
+pass     1k   1920x1080 fullscreen, three down in PLANE SPAWN: the map's name, the lit row | want the same, not empty | read ['CENTER VILLAGE', 'CENTER VILLAGE']
+look     1l   1920x1080 fullscreen, the open list: the lit row and its dot on the map, the picked row bold | picture 1l-spawnfull
+look     1m   1920x1080 fullscreen, RULES: its box's edges whole, the rules inside | picture 1m-rulesfull
+pass     1n   1920x1080 fullscreen, PLAY with another mod's flag up: box, its reason | want open, names the mod | read ['True', 'Mods loaded: ZZ Test Mod Test bridge on']
+look     1o   1920x1080 fullscreen, the warning box: edges as RULES', whole | picture 1o-warnfull
+pass     1p   1920x1080 fullscreen, back out of the box: still on the page | want closed, page | read ['False', 'False']
+look     1q   1366x768, the list: groups, records, rows on one left edge, icons and tabs crisp | picture 1q-list768
+look     1r   1366x768, a page: title beside RULES, PLAY bottom right, SRC tags, nothing over BACK | picture 1r-page768
+pass     1s   1366x768, three down in PLANE SPAWN: the map's name, the lit row | want the same, not empty | read ['CENTER VILLAGE', 'CENTER VILLAGE']
+look     1t   1366x768, the open list: the lit row and its dot on the map, the picked row bold | picture 1t-spawn768
+look     1u   1366x768, RULES: its box's edges whole, the rules inside | picture 1u-rules768
+pass     1v   1366x768, PLAY with another mod's flag up: box, its reason | want open, names the mod | read ['True', 'Mods loaded: ZZ Test Mod Test bridge on']
+look     1w   1366x768, the warning box: edges as RULES', whole | picture 1w-warn768
+pass     1x   1366x768, back out of the box: still on the page | want closed, page | read ['False', 'False']
+look     1y   1024x768, the list: groups, records, rows on one left edge, icons and tabs crisp | picture 1y-list1024
+look     1z   1024x768, a page: title beside RULES, PLAY bottom right, SRC tags, nothing over BACK | picture 1z-page1024
+pass     1-27 1024x768, three down in PLANE SPAWN: the map's name, the lit row | want the same, not empty | read ['MAIN VILLAGE SOUTH', 'MAIN VILLAGE SOUTH']
+look     1-28 1024x768, the open list: the lit row and its dot on the map, the picked row bold | picture 1-28-spawn1024
+look     1-29 1024x768, RULES: its box's edges whole, the rules inside | picture 1-29-rules1024
+pass     1-30 1024x768, PLAY with another mod's flag up: box, its reason | want open, names the mod | read ['True', 'Mods loaded: ZZ Test Mod Test bridge on']
+look     1-31 1024x768, the warning box: edges as RULES', whole | picture 1-31-warn1024
+pass     1-32 1024x768, back out of the box: still on the page | want closed, page | read ['False', 'False']
+
+round 1 at v0.24.541: 12 pass, 20 look
+open     T-0593: this round never shows 1440p, 4K and the other tabs
+open     T-0594: step 1k not played (--alone)
+closes   T-1012 if the pictures of 1a, 1b, 1d, 1e, 1g, 1i, 1j, 1l, 1m, 1o, 1q, 1r, 1t, 1u, 1w, 1y, 1z, 1-28, 1-29, 1-31 are right
+open     T-1013: step 1k not played (--alone), step 2k not played (--alone)
+closes   T-1015 if the pictures of 1a, 1b, 1d, 1e, 1g, 1i, 1j, 1l, 1m, 1o, 1q, 1r, 1t, 1u, 1w, 1y, 1z, 1-28, 1-29, 1-31 are right
+open     T-0605: step 1k not played (--alone)
+open     T-0740: step 1r not played, step 4k not played (--alone)
+open     T-1052: step 4k not played (--alone), this round never shows PAINT with a dotless spot, a pressed key in Red and Blue
+open     T-0738: step 3 not played
+open     T-1394: step 3 not played, step 1r not played, this round never shows ADD KEY that ends with its page
+open     T-0867: step 3 not played, step 3k not played (--alone)
+open     T-2193: step 3 not played, step 6 not played, step 3k not played (--alone), this round never shows Settings > GAME, the QA tab, another palette (T-2193.md 7 to 9)
+open     T-0988: step 3w not played
+open     T-2194: step 5 not played, step 1r not played
+open     T-0748: step 5s not played, this round never shows the page with both files (round 44)
+open     T-0960: step 5s not played, this round never shows two columns with both files (round 44)
+open     T-0963: step 5s not played, this round never shows KEYS and both files (rounds 44, 53)
+open     T-1441: step 5r not played, this round never shows its other steps (round 20)
+open     T-1442: step 5r not played, this round never shows its other steps (round 20), a line on a key during a run
+open     T-2503: step 1r not played, step 3k not played (--alone)
+open     T-2551: step 1r not played
+open     T-0694: step 1r not played, step 1k not played (--alone)
+open     T-0696: step 1k not played (--alone)
+open     T-1016: step 4s not played (--alone), step 4d not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\round01-20261231-155055\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\round01-20261231-155055\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cool-heisenberg-176866\tests\e2e\reports\round01-20261231-155055\log.txt
+still to play, no other game open: python scripts/play-round.py 1 --alone (1k, 2k, 3k, 4k, 4s, 4d)
