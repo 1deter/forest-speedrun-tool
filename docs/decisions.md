@@ -3219,7 +3219,7 @@ his to overturn.
     waking left on, since switching those would end the music for good and
     wipe her blood; her health is held and put back, the nine
     colliders of her hits (`weapon...`) are left to the game's own timers, her flames
-    are unseen too. A burn (4 to 5 s) goes on: after a longer replay she no longer
+    are unseen too (two lights at her fire markers are not: 4 to 5 s of glow). A burn (4 to 5 s) goes on: after a longer replay she no longer
     burns and has the health she had.
   - *Not covered:* the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).
