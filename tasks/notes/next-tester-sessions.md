@@ -4,7 +4,7 @@ Counted from the round scripts and the task file on 2026-12-31, after tester-2's
 
 | Sessions | What | Closes |
 |---|---|---|
-| W | what it left, PC alone at the end. No one needs to be there | 2 |
+| W, Y | played on 31 December (`pc-2026-12-31-tester-2-wy`): T-0779 T-0866 T-0863 T-0883 closed; T-0956 open, eleven of its controls not read back | 0 |
 | Y, Z | Edit HUD and features switched off; the menu's pages; Practice's lists. No one needs to be there | 9 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
