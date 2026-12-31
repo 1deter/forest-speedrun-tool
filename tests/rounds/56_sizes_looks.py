@@ -11,6 +11,7 @@ FILES = "both"
 SITE = {}
 LARGE, TALL, FOUR_K = (2560, 1440), (2560, 1664), (3840, 2160)
 SPOT, FAR = "e2e-r56-dotless", (640.0, -702.0)
+VERSION_LINE = 34     # units: UpdateModule.HeadH, the version's line on Updates
 RING = (0.4, 0.45, 0.6, 0.7)
 W, ENTER, ESC = "11", "1c", "01"
 CLOCK = re.compile(r"\d+:\d\d(\.\d+)?$")
@@ -70,6 +71,9 @@ def lines(r):
         for page in s.PAGES:
             m.opened(r, page)
             frame = m.take(r, "lines-%s-%d" % (page, size[0]))
+            s.in_state(r, m, page, frame)
+            if page == "updates-err":
+                got[size, "update"] = update_lines(m, frame)
             got[size, page] = {m.M.words(t[0].text): t[0].ink for t in reversed(list(frame.texts())) if m.M.words(t[0].text) in s.fixed(page)}, first_line(m, frame)
             got[size, "k"] = scale(r, size[1])
     k = got[TALL, "k"] / got[m.BIG, "k"] if got[m.BIG, "k"] else 0
@@ -78,16 +82,48 @@ def lines(r):
         return None
     for page in s.PAGES:
         (one, line1), (two, line2) = got[m.BIG, page], got[TALL, page]
-        words = s.fixed(page)
+        words, under = s.fixed(page), 0
+        if page == "updates-err":
+            under = check_line(r, got[m.BIG, "update"], got[TALL, "update"], k, got[TALL, "k"])
+            if under is None:
+                continue
         off = ["%s is missing" % w for w in words if w not in one or w not in two]
         for w in words:
             if w in one and w in two:
                 a, b, foot = one[w], two[w], w in ("ESC", "BACK")
+                if w in s.HEIGHT.get(page, ()):     # drawn smaller on a narrow screen: its middle counts
+                    a, b = middle(a), middle(b)
                 want = (a[1] - 1080) * k + 1664 if foot else a[1] * k
+                if w == "TOOL":
+                    want += under
                 if abs(b[1] - want) > 3 or w != "EDIT HUD" and abs(b[0] - a[0] * k) > 6 and w not in s.SUBS.get(page, ())[1:] + s.HEIGHT.get(page, ()):
                     off.append("%s at %.0f, %.0f and not %.0f, %.0f" % (w, b[0], b[1], a[0] * k, want))
         r.read("%s at 2560x1664: its fixed words that don't stand where 1080p has them, %.2f times as large" % (page, k), "none", off if one and two else None, lambda v: v == [])
         r.read("%s at 2560x1664: lines over the first row, at 1080p and here" % page, "as many", [line1, line2] if one and two else None, lambda v: v[0] == v[1])
+
+
+def middle(ink):
+    return ink[0], ink[1] + ink[3] / 2.0
+
+
+def update_lines(m, frame):
+    """The middles of UPDATES' version line and of CHECK FOR UPDATES, in px from the top."""
+    under = [(t[0].text, middle(t[0].ink)[1]) for t in frame.texts() if t[0].ink[1] > 160 * frame.h / 1080.0]
+    version = [y for text, y in under if re.match(r"V\d+\.\d", text, re.I)]
+    check = [y for text, y in under if m.M.words(text) == "CHECK FOR UPDATES"]
+    return version[0] if version else None, check[0] if check else None
+
+
+def check_line(r, one, two, k, units):
+    """How much lower the Tool row stands at 2560x1664: a line, when the narrower column puts CHECK FOR UPDATES under the version (UpdateModule.DrawLeft)."""
+    if None in one + two:
+        r.read("updates-err: the version's line and CHECK FOR UPDATES", "both found at both sizes", None)
+        return None
+    line = VERSION_LINE * units
+    low = [one[1] - one[0], two[1] - two[0]]
+    r.read("updates-err: px from the middle of the version's line down to CHECK FOR UPDATES, at 1080p and at 2560x1664", "0 (the same line), then 0 or %.0f (the line under it), 6 more or less" % line,
+           [round(v) for v in low], lambda v: abs(v[0]) <= 6 and min(abs(v[1]), abs(v[1] - line)) <= 6)
+    return line if low[1] > line / 2 else 0
 
 
 def scale(r, height):
@@ -442,7 +478,7 @@ LEFT = {"T-0922": "the times of Practice > ONLINE and TOP TIMES: by hand", "T-10
 
 STEPS = [
     ("1", "pages at 1440p and 2560x1664", ["T-0593"], sizes, False),
-    ("1f", "the menu's fixed words at 2560x1664", ["T-0880", "T-0881", "T-0900"], lines, False),
+    ("1f", "the menu's fixed words at 2560x1664", ["T-0880", "T-0881", "T-0900", "T-2207"], lines, False),
     ("2", "the notices", ["T-0761", "T-0815"], notices, False),
     ("3", "PAINT with a spot that has no dots", ["T-1052"], dotless, False),
     ("4", "the Practice page's times", ["T-0922"], page_times, False),

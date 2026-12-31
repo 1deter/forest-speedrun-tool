@@ -14,12 +14,14 @@ LARGE = (2560, 1440)
 SHAPES = ((1920, 1080), (1440, 1080), (1024, 768))
 PIECES = ("runtimer", "runresults", "inputs")
 # page: its module and what the frame of every page has at the mock's place
-PAGES = {"practice-times": "practice", "settings-keys": "settings", "settings-deaths": "settings", "views-world": "debugview", "views-lines": "debugview", "lists-all": "collectibles", "updates-ok": "update"}
+PAGES = {"practice-times": "practice", "settings-keys": "settings", "settings-deaths": "settings", "views-world": "debugview", "views-lines": "debugview", "lists-all": "collectibles", "updates-err": "update"}
 FIXED = ("FOREST OVERLAY", "EDIT HUD", "ESC", "BACK")
 SUBS = {"settings-keys": ("KEYS", "KEY REMAPS", "DEATHS", "GAME", "PAINT", "GENERAL"), "settings-deaths": ("KEYS", "KEY REMAPS", "DEATHS", "GAME", "PAINT", "GENERAL"),
         "views-world": ("WORLD", "RUN LINES", "REPLAY"), "views-lines": ("WORLD", "RUN LINES", "REPLAY"), "lists-all": ("ALL", "MISSING")}
 # words held to the mock's height alone: the tabs left of UPDATES are others with the practice file (T-0881)
-HEIGHT = {"updates-ok": ("UPDATES", "TOOL")}
+HEIGHT = {"updates-err": ("UPDATES", "TOOL")}
+# what a page must say to be in its mock's state: a test copy never checks for updates, so its grey line is there (T-2207)
+SAYS = {"updates-err": ("NOT CHECKED",)}
 NO_LINE = ("settings-deaths", "views-world")
 
 
@@ -33,6 +35,13 @@ def pages(r):
 
 def fixed(name):
     return FIXED + SUBS.get(name, ()) + HEIGHT.get(name, ())
+
+
+def in_state(r, m, name, frame):
+    """Stops when the page is not in the state its mock draws."""
+    missing = m.says(frame, *SAYS.get(name, ()))
+    if missing:
+        r.stop("%s does not say %s: another state than its mock's, nothing to compare" % (name, ", ".join(missing)))
 
 
 def ready(r):
@@ -83,6 +92,7 @@ def gaps(r):
     for name in PAGES:
         m.opened(r, name)
         frame = m.take(r, "gaps-" + name)
+        in_state(r, m, name, frame)
         mock = m.M.read(m.MOCKS / (name + ".tsv"))
         same, _, _ = m.M.against(frame, mock)
         words = fixed(name)
@@ -289,7 +299,7 @@ LEFT = {"T-0880": "'Skip bigger than' and its slider (gone from WORLD since 2026
 
 STEPS = [
     ("1", "a new install's HUD at 1080p and 1440p", ["T-0739", "T-1652"], new_install, False),
-    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962"], gaps, False),
+    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962", "T-2207"], gaps, False),
     ("4", "checkpoint labels in the world at 1440p", ["T-1651"], labels, False),
     ("2", "the HUD on other shapes", ["T-1619"], shapes, False),
     ("2k", "the timer dragged at 1440x1080, a restart", ["T-1619"], drag, True),
