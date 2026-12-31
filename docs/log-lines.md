@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2014 log calls.
+369 prefixes from 2017 log calls.
 
 ## `ActionRecorder`
 
@@ -567,9 +567,12 @@ Meaning: A crate broken since a capture cannot be put back by a Quick load (T-26
 Written by CrateKeeper.cs; warning.
 
 - warning `CrateKeeper: BreakCrate's members not found; a broken crate stays broken after a Quick load.`
+- warning `CrateKeeper: CutEffigy's members not found; a broken head on a stake stays broken after a Quick load.`
 - warning `CrateKeeper: a broken crate stays broken after a Quick load, <..>: <e.Message>`
+- warning `CrateKeeper: a broken head on a stake stays broken after a Quick load, <..>: <e.Message>`
 - warning `CrateKeeper: a crate that broke was not kept, <..>: <e.Message>`
 - warning `CrateKeeper: a crate that was hit was not read, <..>: <e.Message>`
+- warning `CrateKeeper: a head on a stake that broke was not kept, <..>: <e.Message>`
 
 ## `Cursor`
 
