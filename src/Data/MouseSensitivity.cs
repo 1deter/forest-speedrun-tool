@@ -131,6 +131,14 @@ namespace ForestOverlay.Data
             return Distance(unit, dpi, s, speed).ToString(Unit(unit) == In ? "0.00" : "0.0", System.Globalization.CultureInfo.InvariantCulture);
         }
 
+        /// What a row's number is built as: 0 = the game's own number, else one value per unit, DPI
+        /// and turn speed. The shown text is rebuilt when this or the stored value changes.
+        public static int Reads(int unit, int dpi, float speed)
+        {
+            if (speed <= 0f || !AsDistance(unit, dpi)) return 0;
+            return (dpi * 4 + Unit(unit)) * 16 + (int)speed;
+        }
+
         /// Whether typed text is a number at all (8 on the way to 800 is; "fast" is not).
         public static bool IsNumber(string typed)
         {

@@ -205,5 +205,21 @@ namespace ForestOverlay.Tests
             Assert.True(b > a);
             Assert.Equal("36.5", MouseSensitivity.DistanceText(MouseSensitivity.Cm, 400, b, MouseSensitivity.YawSpeed));
         }
+
+        [Fact]
+        public void TheShownNumberIsBuiltAgainForAnotherUnitDpiOrAxis()
+        {
+            int cm = MouseSensitivity.Reads(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed);
+            Assert.NotEqual(0, cm);
+            Assert.NotEqual(cm, MouseSensitivity.Reads(MouseSensitivity.In, 800, MouseSensitivity.YawSpeed));
+            Assert.NotEqual(cm, MouseSensitivity.Reads(MouseSensitivity.Cm, 1600, MouseSensitivity.YawSpeed));
+            Assert.NotEqual(cm, MouseSensitivity.Reads(MouseSensitivity.Cm, 800, MouseSensitivity.PitchSpeed));
+            Assert.Equal(cm, MouseSensitivity.Reads(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed));
+            // the game's number: the unit GAME, no DPI yet, or a page that has not decided (speed 0)
+            Assert.Equal(0, MouseSensitivity.Reads(MouseSensitivity.Game, 800, MouseSensitivity.YawSpeed));
+            Assert.Equal(0, MouseSensitivity.Reads(MouseSensitivity.Cm, 0, MouseSensitivity.YawSpeed));
+            Assert.Equal(0, MouseSensitivity.Reads(MouseSensitivity.Cm, 800, 0f));
+            Assert.NotEqual(0, MouseSensitivity.Reads(MouseSensitivity.In, MouseSensitivity.MaxDpi, MouseSensitivity.PitchSpeed));
+        }
     }
 }

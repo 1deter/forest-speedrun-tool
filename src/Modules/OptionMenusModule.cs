@@ -70,7 +70,7 @@ namespace ForestOverlay.Modules
         private object[] _sOwner = new object[0];     // a slider row's typing identity
         private string[] _sText = new string[0];
         private float[] _sFor = new float[0];
-        private float[] _sTurn = new float[0];        // the turn speed the text was built for; 0 = the game's number
+        private int[] _sReads = new int[0];           // what the text was built as (MouseSensitivity.Reads); 0 = the game's number
         private readonly FocusLight _light = new FocusLight();
         private int _lit = FocusLight.Pointer;          // the row or slider the keys / a pad stepped to; else the pointer's
         private static readonly Color BarBack = new Color(0.467f, 0.467f, 0.467f, 1f);
@@ -318,7 +318,7 @@ namespace ForestOverlay.Modules
             int n = OptionMenus.SliderCount;
             if (n > _sOwner.Length)
             {
-                _sOwner = new object[n]; _sText = new string[n]; _sFor = new float[n]; _sTurn = new float[n];
+                _sOwner = new object[n]; _sText = new string[n]; _sFor = new float[n]; _sReads = new int[n];
                 for (int j = 0; j < n; j++) _sOwner[j] = new object();
             }
             bool repaint = e.type == EventType.Repaint;
@@ -383,10 +383,11 @@ namespace ForestOverlay.Modules
                 // (not while the unit row has no place: there would be no way back to the game's number)
                 float turn = !pair || !_sensShown || !OptionMenus.SensitivityMoved || !MouseSensitivity.AsDistance(_unit.Value, _dpi.Value) ? 0f
                     : i == sensX ? MouseSensitivity.YawSpeed : i == sensY ? MouseSensitivity.PitchSpeed : 0f;
-                if (_sFor[i] != v || _sTurn[i] != turn || _sText[i] == null)
+                int reads = MouseSensitivity.Reads(_unit.Value, _dpi.Value, turn);
+                if (_sFor[i] != v || _sReads[i] != reads || _sText[i] == null)
                 {
                     _sFor[i] = v;
-                    _sTurn[i] = turn;   // the unit, the DPI or the page's decision changed what the number is
+                    _sReads[i] = reads;   // the unit, the DPI or the page's decision changed what the number is
                     _sText[i] = turn > 0f ? MouseSensitivity.DistanceText(_unit.Value, _dpi.Value, v, turn) : GameSliders.Text(spec, v);
                 }
                 string kept;
