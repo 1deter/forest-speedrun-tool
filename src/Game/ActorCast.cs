@@ -307,7 +307,10 @@ namespace ForestOverlay.Game
     // (nine, `weapon...`, live) are left to those timers, else one that was
     // on in the middle of a hit would come back on for good; what she touches
     // meanwhile does no harm (DeathTools skips an enemy's hits in a
-    // replay). Her flames are objects of their own, unseen with her.
+    // replay).
+    //
+    // A burning one's flames are objects of their own in the world, not under it
+    // (Game/ActorFire): unseen with it, for the boss and for all (I-1683).
     //
     // Not covered: the enemies' FMOD sounds (not listened to on the PC yet). Live
     // animals are Game/ReplayAnimals: not drawn, nothing else (T-2331).
@@ -335,15 +338,15 @@ namespace ForestOverlay.Game
             public readonly List<MonoBehaviour> FsmParts = new List<MonoBehaviour>();
             public readonly List<Collider> Colliders = new List<Collider>();
             public readonly List<MonoBehaviour> Scripts = new List<MonoBehaviour>();
+            public Component[] Fires;                                           // its fire markers, null = not read yet
+            public GameObject[] Flame;                                          // the live flame at each
+            public Renderer[][] FlameLooks;                                     // what was on of it
             // The boss alone: what the game knows as her hangs under Root, and which of the two moves is not known.
             public Transform Boss;
             public Vector3 BossP;
             public Quaternion BossR;
             public object HealthOf;
             public int Health, HeldAt;
-            public Component[] Fires;                                           // her fire markers, null = none
-            public GameObject[] Flame;                                          // the live flame at each
-            public Renderer[][] FlameLooks;                                     // what was on of it
         }
 
         private const int BurnFloor = 10;   // a burn's tick takes 2 (knowledge: megan-boss)
@@ -497,7 +500,7 @@ namespace ForestOverlay.Game
             for (int i = _hidden.Count - 1; i >= 0; i--)
             {
                 Hidden h = _hidden[i];
-                if (h.Root == null) { Show(h); _hidden.RemoveAt(i); continue; }   // the game destroyed it; her flames may live on
+                if (h.Root == null) { Show(h); _hidden.RemoveAt(i); continue; }   // the game destroyed it; its flames may live on
                 if (!h.Root.activeInHierarchy)
                 {
                     // The game put it back in its pool (a cave left behind): it is the game's
@@ -699,7 +702,7 @@ namespace ForestOverlay.Game
             return h.Boss != null && c.name.StartsWith("weapon", StringComparison.Ordinal);
         }
 
-        // Each flame that burns at her now is unseen; one she has done with is as it was (its pool may give it out again).
+        // Each flame that burns at it now is unseen; one it has done with is as it was (its pool may give it out again).
         private static void VeilFlames(Hidden h)
         {
             for (int i = 0; h.Fires != null && i < h.Fires.Length; i++)
@@ -806,7 +809,6 @@ namespace ForestOverlay.Game
                 if (!h.Scripts.Contains(m)) h.Scripts.Add(m);
             }
             VeilRenderers(h);
-            if (h.Boss == null) return;
             if (h.Fires == null)
             {
                 h.Fires = ActorFire.Spawners(h.Root, null) ?? new Component[0];
@@ -927,7 +929,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < h.FsmParts.Count; i++) if (h.FsmParts[i] != null && h.FsmParts[i].enabled) h.FsmParts[i].enabled = false;
             for (int i = 0; i < h.Colliders.Count; i++) if (h.Colliders[i] != null && h.Colliders[i].enabled) h.Colliders[i].enabled = false;
             for (int i = 0; i < h.Scripts.Count; i++) if (h.Scripts[i] != null && h.Scripts[i].enabled) h.Scripts[i].enabled = false;
-            if (h.Boss != null) VeilFlames(h);
+            VeilFlames(h);
             if (!h.Frozen) return;   // not placed by its restore yet: no place to hold
             Transform t = h.Root.transform;
             if (t.position != h.P) t.position = h.P;

@@ -3005,6 +3005,8 @@ his to overturn.
     One that dies burning: T-2271 below. One flag an actor, not one a marker: the game lights
     them together. The sound is left to the sound recorder. Cost: a few
     field reads an actor a reading, markers found once when it is taken.
+    After a jump while paused they are made once the body has its pose, and the watcher's own burning
+    cannibals' flames are hidden with them (T-2838).
   - **Flames on one that died burning** (T-2271, 2026-12-24; game-notes
     *Flames at a death*). At the swap the game hangs the same flame
     objects on bones of the dead body. The actor recorder remembers the
