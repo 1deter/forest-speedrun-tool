@@ -948,7 +948,9 @@ section**, apart from the runners' spots.
   new-game start already (T-2620, `Categories.ApplyOfficial`; not co-op, not
   VR%, which the tool can't start yet) and the moves its rules settle
   (T-2805, `SettleMoves`); a draft somebody saved gets them too, but for the
-  settings that person changed (T-2809, `SetUpEdited`). The attempt page's *Start* row shows the difficulty and spawn
+  settings that person changed (T-2809, `SetUpEdited`); Accept takes such a
+  move's answer back when speedrun.com drops its rule, and gives it with a
+  new one (T-2831). The attempt page's *Start* row shows the difficulty and spawn
   (`Categories.SpawnName` - the marker until T-0596 names them; the one
   place to change).
 - **The run's start rule and end** (T-0536): /admin's category form has

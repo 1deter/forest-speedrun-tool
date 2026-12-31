@@ -315,7 +315,7 @@ namespace ForestOverlay.Modules
             _report = new RunReport();
             _report.Attempt = Ctx.Run.Attempt;
             _report.Started = Ctx.Run.Started;
-            _report.StartedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+            _report.StartedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
             _report.PluginVersion = OverlayPlugin.PluginVersion;
             _report.PracticeBefore = before;
             _report.PracticePack = PracticePack.ReportWords;   // never "loaded": OfficialRunsAllowed
@@ -332,7 +332,7 @@ namespace ForestOverlay.Modules
             _modCounts = new ModCounts();
             _modCounts.Due(RunIntegrity.PatchedCount(), RunIntegrity.DetourCount(), RunIntegrity.AssemblySignature(true), false);
             _reportPath = Path.Combine(Path.Combine(Ctx.ConfigDirectory, "run-reports"),
-                                       "attempt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".txt");
+                                       "attempt-" + DateTime.Now.ToString("yyyyMMdd_HHmmss", System.Globalization.CultureInfo.InvariantCulture) + ".txt");   // RunReportFiles.Find looks for this calendar
             Watch(false);
             WriteReport();
             BeginChain(label);

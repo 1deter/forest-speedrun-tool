@@ -209,7 +209,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         var lines = c.Rules.Where(l => !RuleCovered(l, c)).Select(RuleWords).Where(l => l.Length > 0).ToList();
         var starts = lines.Where(l => Is(l, @"^time starts\b")).ToList();
         var not = lines.Where(l => Is(l, @"^no\s+")).ToList();
-        var rest = lines.Except(starts).Except(not).ToList();
+        var rest = lines.Where(l => !starts.Contains(l) && !not.Contains(l)).ToList();   // not Except: it drops a line written twice
         foreach (string b in c.Banned)
             if (!not.Any(n => n.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0)) not.Add("No " + b);
         var r = new List<string>();
@@ -242,7 +242,7 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         banned = c.Banned, rules = c.Rules, src = c.Source, logcap = c.LogCap,
         // moves: the answers ("" = undecided), the written banned move that may mean it, the rule that bans it and whether the category's name contradicts that rule; moveRules: the banned ones in words.
         moves = RunCategory.Moves.Select(m => new { key = m.Key, policy = c.MovePolicy(m.Key), written = c.BannedTextFor(m.Key), rule = c.RuleBanning(m.Key), clash = Clash(c, m.Key) != null }).ToList(),
-        moveRules = c.MoveRules(),
+        moveRules = AsShown(c).MoveRules(),   // as the game counts them: a banned line says its move too
         caps = c.ItemCaps.Select(k => new { name = k.Key, cap = k.Value }).ToList(),
         features = RunCategory.Features.Select(f => new { key = f.Key, label = f.Label, policy = c.Policy(f.Key) }).ToList(),
     };
@@ -251,7 +251,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
 
     /// A moderator's save: one [category] block. The version is the site's
     /// (the next one); the id must be the URL's. Returns the saved category.
-    public (RunCategory saved, string error) Save(string id, string text, string by)
+    /// `from`: the version the sender's copy was read at (0: a new category),
+    /// refused when the category has moved on - another moderator's save or a
+    /// speedrun.com check would be written over; null: not checked.
+    public (RunCategory saved, string error) Save(string id, string text, string by, int? from = null)
     {
         if (!RunCategory.ValidId(id)) return (null, "an id is lowercase letters, digits and dashes");
         var list = RunCategory.Parse(text ?? "");
@@ -264,8 +267,16 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
         // an end that is not a game event (a zone, an item count, a manual
         // end), is refused here - the reader would fall back to the default.
         if (c.Refused.Count > 0) return (null, string.Join("; ", c.Refused));
-        return (Put(c, by, null, null), null);
+        lock (_saving)
+        {
+            if (from is int v && (Rows("WHERE id = $id", ("$id", c.Id)).FirstOrDefault()?.Version ?? 0) != v)
+                return (null, v == 0 ? "a category with that id exists - reload the page"
+                                     : "this category was changed since you opened it - reload the page, then change it again");
+            return (Put(c, by, null, null), null);
+        }
     }
+
+    private readonly object _saving = new();
 
     /// Writes a new version of `c` (src fields kept unless given).
     private RunCategory Put(RunCategory c, string by, string srcName, string srcRules, bool clearPending = false)
@@ -293,15 +304,30 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
 
     /// speedrun.com's change taken: its name and rules into the category
     /// (the moderators' other settings kept).
-    public RunCategory AcceptSource(string id, string by)
+    public RunCategory AcceptSource(string id, string by) { lock (_saving) return Accept(id, by); }
+
+    private RunCategory Accept(string id, string by)
     {
         var row = Rows("WHERE id = $id", ("$id", id ?? "")).FirstOrDefault();
         if (row?.PendingName == null) return null;
         var c = Read(row.Text);
-        if (row.PendingName == Removed) { c.Status = "hidden"; return Put(c, by, row.SrcName, row.SrcRules, true); }
+        // Remembered as taken: otherwise the next check finds it gone "anew" and flags it again.
+        if (row.PendingName == Removed) { c.Status = "hidden"; return Put(c, by, Removed, "", true); }
+        // A banned move read off a rule goes and comes with that rule; the moderators' own stay.
+        var was = BannedOf(c.Rules);
+        var settled = RunCategory.Moves.Where(m => BannedByRule(c, m.Key)).Select(m => m.Key).ToList();
         c.Name = row.PendingName;
         c.Rules.Clear();
         c.Rules.AddRange(SplitRules(row.PendingRules));
+        var now = BannedOf(c.Rules);
+        c.Banned.RemoveAll(b => was.Contains(b) && !now.Contains(b));
+        c.Banned.AddRange(now.Where(b => !was.Contains(b) && !c.Banned.Contains(b)).ToList());
+        foreach (var m in RunCategory.Moves)
+        {
+            bool before = settled.Contains(m.Key), after = BannedByRule(c, m.Key);
+            if (before && !after && c.MovePolicy(m.Key) == RunCategory.MoveBanned) c.SetMove(m.Key, "");
+            else if (after && !before && c.MovePolicy(m.Key).Length == 0) c.SetMove(m.Key, RunCategory.MoveBanned);
+        }
         return Put(c, by, row.PendingName, row.PendingRules, true);
     }
 
@@ -342,6 +368,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     public bool DismissSource(string id) =>
         _store.Update(@"UPDATE categories SET src_name = COALESCE(pending_name, src_name), src_rules = COALESCE(pending_rules, src_rules),
                           pending_name = NULL, pending_rules = NULL WHERE id = $id AND pending_name IS NOT NULL", ("$id", id ?? "")) == 1;
+
+    private void DropPending(string id) =>
+        _store.Update("UPDATE categories SET pending_name = NULL, pending_rules = NULL WHERE id = $id", ("$id", id));
 
     // --- speedrun.com ------------------------------------------------------------
 
@@ -440,8 +469,10 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     private static void SettleMoves(RunCategory c)
     {
         foreach (var m in RunCategory.Moves)
-            c.SetMove(m.Key, c.RuleBanning(m.Key) != null && Clash(c, m.Key) == null ? RunCategory.MoveBanned : "");
+            c.SetMove(m.Key, BannedByRule(c, m.Key) ? RunCategory.MoveBanned : "");
     }
+
+    private static bool BannedByRule(RunCategory c, string move) => c.RuleBanning(move) != null && Clash(c, move) == null;
 
     /// The rule that bans a move the category's own name is about, or null:
     /// speedrun.com has "No explosives glitch" on Any% Bombs too. Not
@@ -568,7 +599,9 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
     /// untouched ones applied, changes to edited ones waiting for a moderator,
     /// a draft's settings nobody changed set up from the rules (T-2809),
     /// removed ones marked. Returns what it did, for the admin log.
-    public List<string> Apply(IList<Seed> seeds)
+    public List<string> Apply(IList<Seed> seeds) { lock (_saving) return ApplyNow(seeds); }
+
+    private List<string> ApplyNow(IList<Seed> seeds)
     {
         var done = new List<string>();
         var rows = Rows();
@@ -591,6 +624,13 @@ CREATE TABLE IF NOT EXISTS category_sync (k TEXT PRIMARY KEY, v TEXT NOT NULL);"
             }
             if (row.SrcName == s.Name && row.SrcRules == s.Rules)
             {
+                // speedrun.com is back at the text last taken: whatever was waiting is no longer its.
+                if (row.PendingName != null)
+                {
+                    DropPending(row.Id);
+                    row = row with { PendingName = null, PendingRules = null };
+                    done.Add("speedrun.com took its change back: " + row.Id);
+                }
                 // Same text from speedrun.com, but a draft picks up what an earlier
                 // version of the site did not set up yet (T-0645, T-0695, T-2620,
                 // T-2805), except the settings a person changed (T-2809).

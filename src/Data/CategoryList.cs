@@ -20,12 +20,14 @@ namespace ForestOverlay.Data
         public const string CoopNotYet = "CO-OP NOT IN THE TOOL YET";
         public const string NeedsUpdate = "UPDATE THE TOOL TO RUN IT";
 
-        /// 0 = FULL GAME (the run ends at the end panel), 1 = MISCELLANEOUS (it ends on another event).
+        /// 0 = FULL GAME (the run ends at the end panel, on either ending or one of the two: 100%),
+        /// 1 = MISCELLANEOUS (it ends on another event).
         /// The site's file has no group yet (docs/mocks/T-0594.html lists Inbounds% as
         /// miscellaneous: that one needs a `group` line, an open follow-up).
         public static int GroupOf(RunCategory c)
         {
-            return c == null || c.EndEvent == RunCategory.DefaultEndEvent ? 0 : 1;
+            return c == null || c.EndEvent == RunCategory.DefaultEndEvent ||
+                   c.EndEvent == EndgameEvents.EndButtonCrash || c.EndEvent == EndgameEvents.EndButtonShutdown ? 0 : 1;
         }
 
         /// "" = Play can start it; else why not, short (shown where PLAY would be and on the list).

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-369 prefixes from 2011 log calls.
+369 prefixes from 2012 log calls.
 
 ## `ActionRecorder`
 
@@ -2887,6 +2887,7 @@ Meaning: A spot run's life: armed, splits and checkpoints, finished (time, best)
 Written by PracticeRunModule.Checkpoints.cs, PracticeRunModule.RestartHold.cs, PracticeRunModule.cs, RunTimerModule.Splits.cs, RunTimerModule.cs; info / warning.
 
 - info `Run '<_timer.Segment.Id>': aborted - restarting from checkpoint <..>.`
+- info `Run '<_timer.Segment.Id>': restart from checkpoint <..> refused, the game's loading screen is still up.`
 - info `Run '<_timer.Segment.Id>': resumed from checkpoint <..>/<_timer.Segment.Checkpoints.Count> at <..> - practice: not saved as a run, its live segments can be golds.`
 - info `Run '<done.AnchorLabel>': finished from checkpoint <..> at <..> - practice, not saved as a run.`
 - warning `Run '<seg.Id>': checkpoint <..> not restored - <err>.`

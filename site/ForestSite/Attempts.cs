@@ -166,9 +166,11 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         if (row != null && row.Runner != runner) return Fail(409, "this attempt id is someone else's");
         if (row?.LogMs != null)
         {
-            string kept = LogText(id);
-            return kept == text ? new(200, new { verdict = row.Verdict, why = Lines(row.Why), existing = true })
-                                : Fail(409, "this attempt's log is in already; logs are never replaced");
+            if (AttemptChain.StripPerf(LogText(id)) != AttemptChain.StripPerf(text)) return Fail(409, "this attempt's log is in already; logs are never replaced");
+            // The verdict as the first answer gave it (the report and the category count),
+            // not the stored receipt alone: a lost answer must not turn a red run green.
+            var kept = JudgedLog(id, row);
+            return new(200, new { verdict = kept.Verdict, why = kept.Why, existing = true });
         }
         long bytes = System.Text.Encoding.UTF8.GetByteCount(text ?? "");
         var (logs, sent) = LogsToday(runner);
