@@ -1,0 +1,60 @@
+round 15, Practice page: lists and empty states: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+pass     1a   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1b   practice local at 1920x1080, then its mock: 5 of 13 shared texts in place, 1 only in the mock, 6 only on the page (practice-empty-1920.txt); since the mock: key hints are white at rest (T-0936); 'No spots yet' alone (T-1410) | picture 1b-practice-empty-1920, 1b-practice-empty-1920-mock
+pass     1c   practice local at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1d   practice local at 1024x768: even gaps, straight columns, nothing crowded | picture 1d-practice-empty-1024
+pass     1e   no spots, at the title screen: NEW SPOT HERE as drawn (red, green, blue, %) | want white at 35 %, there is no place to save | read [255, 255, 255, 35]
+pass     1f   no spots, at the title screen: upright lines on the page | want one | read [567]
+look     1g   no spots, at the title screen: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key | picture 1g-empty-screen
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1h   practice local at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     1i   practice local at 1920x1080, then its mock: 5 of 13 shared texts in place, 1 only in the mock, 6 only on the page (practice-empty-1920.txt); since the mock: key hints are white at rest (T-0936); 'No spots yet' alone (T-1410) | picture 1i-practice-empty-1920, 1i-practice-empty-1920-mock
+pass     1j   no spots, in a game: NEW SPOT HERE as drawn (red, green, blue, %) | want white | read [255, 255, 255, 100]
+pass     1k   no spots, in a game: upright lines on the page | want one | read [567]
+look     1l   no spots, in a game: a grey 'No spots yet', one line under the search field, NEW SPOT HERE with its key | picture 1l-empty-game
+pass     5a   long names with checkpoints, TIMES at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5b   long names with checkpoints, TIMES at 1920x1080: even gaps, straight columns, nothing crowded | picture 5b-long-names-with-checkpoints,-times-1920
+pass     5c   long names with checkpoints, TIMES at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5d   long names with checkpoints, TIMES at 1024x768: even gaps, straight columns, nothing crowded; 16 other small texts, see its .txt | picture 5d-long-names-with-checkpoints,-times-1024
+pass     5e   long names with checkpoints, TIMES: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5f   long names with checkpoints, TIMES: the word IMPORT | want nowhere | read []
+pass     5g   long names with checkpoints, EDIT at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5h   long names with checkpoints, EDIT at 1920x1080: even gaps, straight columns, nothing crowded | picture 5h-long-names-with-checkpoints,-edit-1920
+pass     5i   long names with checkpoints, EDIT at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5j   long names with checkpoints, EDIT at 1024x768: even gaps, straight columns, nothing crowded; 8 other small texts, see its .txt | picture 5j-long-names-with-checkpoints,-edit-1024
+pass     5k   long names with checkpoints, EDIT: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5l   long names with checkpoints, EDIT: the word IMPORT | want nowhere | read []
+pass     5m   a long name, TIMES at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5n   a long name, TIMES at 1920x1080: even gaps, straight columns, nothing crowded | picture 5n-a-long-name,-times-1920
+pass     5o   a long name, TIMES at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5p   a long name, TIMES at 1024x768: even gaps, straight columns, nothing crowded; 13 other small texts, see its .txt | picture 5p-a-long-name,-times-1024
+pass     5q   a long name, TIMES: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5r   a long name, TIMES: the word IMPORT | want nowhere | read []
+pass     5s   a long name, untimed, EDIT at 1920x1080: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5t   a long name, untimed, EDIT at 1920x1080: even gaps, straight columns, nothing crowded | picture 5t-a-long-name,-untimed,-edit-1920
+pass     5u   a long name, untimed, EDIT at 1024x768: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+look     5v   a long name, untimed, EDIT at 1024x768: even gaps, straight columns, nothing crowded; 6 other small texts, see its .txt | picture 5v-a-long-name,-untimed,-edit-1024
+pass     5w   a long name, untimed, EDIT: the upright lines' width, the level ones' | want one width | read [1.0]
+pass     5x   a long name, untimed, EDIT: the word IMPORT | want nowhere | read []
+
+round 15 at v0.24.540: 23 pass, 13 look
+closes   T-0936 if the pictures of 1b, 1d, 1g, 1i, 1l, 1ma, 1mc are right
+closes   T-0989 if the pictures of 1b, 1d, 1g, 1i, 1l are right
+open     T-0826: this round never shows the online page's empty lines (round 17)
+open     T-1410: step 3 not played
+closes   T-0884 if the pictures of 1b, 1d, 1g, 1i, 1l, 1ma, 1mc are right
+closes   T-0898 if the pictures of 1b, 1d, 1g, 1i, 1l, 5b, 5d, 5h, 5j, 5n, 5p, 5t, 5v, 1ma, 1mc are right
+open     T-0822: step 2 not played
+open     T-0829: step 2 not played
+open     T-0821: step 4 not played
+open     T-0985: this round never shows the BY line under a title: it needs a website spot (round 17)
+open     T-0988: this round never shows the online list's line (round 17)
+closes   T-0942 if the pictures of 5b, 5d, 5h, 5j, 5n, 5p, 5t, 5v are right
+closes   T-0927 if the pictures of 5b, 5d, 5h, 5j, 5n, 5p, 5t, 5v are right
+open     T-1049: this round never shows the first-start box at 1024x768 (round 44)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round15-20261231-145520\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round15-20261231-145520\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round15-20261231-145520\log.txt

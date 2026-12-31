@@ -224,6 +224,27 @@ def click_run(r, at):
     call(r, "ClickRun", "@%s::%s" % tuple(one), "false", "@%s::%s" % tuple(two))
 
 
+def rules(r):
+    """T-0988: every long line of the Runs tab, upright and level, is one pixel of the screen, at two sizes."""
+    m = r.shared("pages")
+    undo_all(r)
+
+    def widths(name):
+        thin = [x.ink for x in m.take(r, name).rows if x.kind == "fill" and x.alpha > 0.05 and min(x.ink[2:]) <= 5 and max(x.ink[2:]) > 200]
+        return [sorted({round(w, 1) for _, _, w, h in thin if h > w}), sorted({round(h, 1) for _, _, w, h in thin if w > h})]
+    for w, h in (m.BIG, (1366, 768)):
+        r.window(w, h)
+        open_runs(r)
+        rows(r)
+        r.g.run("wait 0.4")
+        r.read("Runs at %dx%d, the list: how wide its level lines are, px" % (w, h), "1", widths("rules-list-%d" % w)[1], lambda v: v == [1.0])
+        page(r, "zz-any")
+        click_run(r, 0)   # a run of the tool: its splits and TOTAL have lines too
+        r.g.run("wait 0.4")
+        r.read("a category's page: how wide its upright lines are, its level ones, px", "1, 1", widths("rules-page-%d" % w), lambda v: v == [[1.0], [1.0]])
+        r.look("Runs at %dx%d, the list and a page: the line between the board and the picked run as thin as the level ones" % (w, h), "rules-list-%d" % w, "rules-page-%d" % w)
+
+
 # --- the command line ------------------------------------------------------------------------------
 
 
@@ -618,6 +639,7 @@ LEFT = {"T-0748": "the page with both files (round 44)", "T-0960": "two columns 
 STEPS = [
     ("1", "list, page, spawn list, RULES and the warning box at four sizes", ["T-0593", "T-0594", "T-1012", "T-1013", "T-1015", "T-0605", "T-0740", "T-1052"], pages, False),
     ("3", "the board: difficulties, speedrun.com rows, CHECK NOW", ["T-0738", "T-1394", "T-0867", "T-2193"], boards, False),
+    ("3w", "the lines' width on the list and a page", ["T-0988"], rules, False),
     ("5", "`run` with difficulty and spawn", ["T-2194"], commands, False),
     ("5s", "GENERAL in the run file", ["T-0748", "T-0960", "T-0963"], run_file_general, False),
     ("5r", "the run file's command line: no practice word", ["T-1441", "T-1442"], run_file_words, False),
