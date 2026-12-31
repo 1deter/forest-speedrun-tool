@@ -287,9 +287,9 @@ STEPS = [
     ("1o", "a suitcase and a crate on land", ["T-1211"], land, False),
     ("2", "a cutscene", ["T-1215"], scene, False),
     ("2z", "a sleep", ["T-1215"], sleep, False),
-    ("3", "a run that dies in another cave", ["T-2297"], dies_in_cave, False),
+    ("3", "a run that dies in another cave", ["T-2297", "T-2010"], dies_in_cave, False),
     ("3b", "a run that begins in Cave 2", ["T-2297"], begins_in_2, False),
-    ("3w", "into a cave and out, no start state", ["T-2297"], walks_in, False),
+    ("3w", "into a cave and out, no start state", ["T-2297", "T-2010"], walks_in, False),
     ("3r", "On death = revive in a cave", ["T-2297"], revived, False),
 ]
-LEFT = {"T-1211": "a keycard door and an endgame device: by hand", "T-1215": "a real cutscene: by hand"}
+LEFT = {"T-2010": "a boulder missing 830 m off (I-1307): round 32's step 1", "T-1211": "a keycard door and an endgame device: by hand", "T-1215": "a real cutscene: by hand"}

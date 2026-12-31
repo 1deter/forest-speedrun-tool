@@ -4063,7 +4063,8 @@ finish counts as a new best.
   136 ms), so loose stones on open ground come from the run (T-2612). Two more scripts go by the body and are
   handed the camera's place as well (T-2010, `Game/FarCells`, same switch): which cells are
   asked for plants, rocks and trees at all (from 480 m on there were none), and how far large
-  trees are drawn (from about 400 m on there were none). After the replay the places it went
+  trees are drawn (from about 400 m on there were none). Waterfalls and their rocks have a setting of
+  their own that asks for the nearest player: it reads as off while the place is lent and is never written (T-2846). After the replay the places it went
   through are asked again bit by bit, every other frame, never the whole map at once: that
   was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),

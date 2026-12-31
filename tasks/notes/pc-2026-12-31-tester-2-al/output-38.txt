@@ -1,0 +1,23 @@
+round 38, buildings hit and broken: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-lichterman-bbcb45\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1ta  a deadfall trap set, sprung, set again, sprung: meshes, flames and lights that differ from the run at trap-set, trap-sprung, trap-again, trap-twice (log.txt names them) | want 0 each | read [0, 0, 0, 0]
+FAIL     1tb  the trap set again, 42 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 1
+look     1tc  all three sticks fall, then it stands as the run has it, and they fall again (each pair: the run, then the replay in first person) | picture 1tc-run-trap-set, 1tc-replay-trap-set, 1tc-run-trap-sprung, 1tc-replay-trap-sprung, 1tc-run-trap-again, 1tc-replay-trap-again, 1tc-run-trap-twice, 1tc-replay-trap-twice
+pass     1td  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+round 38 at v0.24.541: 2 pass, 1 FAIL, 1 look
+open     T-1589: step 1 not played, step 3 not played
+open     T-1213: 1tb FAIL, step 1 not played
+open     T-1624: 1tb FAIL, step 2l not played
+open     T-1891: 1tb FAIL, step 2b not played, step 2l not played
+open     T-2152: step 2 not played, step 2b not played, step 3 not played
+open     T-2293: step 2l not played
+open     T-2294: step 2l not played
+open     T-1214: step 3 not played, this round never shows the sled and the glider: round 39
+open     T-2254: step 4 not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-lichterman-bbcb45\tests\e2e\reports\round38-20261231-174111\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-lichterman-bbcb45\tests\e2e\reports\round38-20261231-174111\log.txt

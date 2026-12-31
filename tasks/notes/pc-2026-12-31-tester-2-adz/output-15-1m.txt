@@ -1,0 +1,27 @@
+round 15, Practice page: lists and empty states: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+starting the game ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+look     1ma  the empty page: every key hint white; the second picture, the mouse on NEW SPOT HERE: cap and word gold together, no other hint | picture 1ma-hint-hover-before, 1ma-hint-hover
+pass     1mb  Timing off, the mouse on the grey TIMES: the hint | want Timing is off - Settings > GENERAL | read ['Timing is off - Settings > GENERAL']
+look     1mc  the hint stands by the grey TIMES, whole, over nothing it hides | picture 1mc-times-hover
+
+round 15 at v0.24.540: 1 pass, 2 look
+open     T-0936: step 1 not played
+open     T-0989: step 1 not played
+open     T-0826: step 1 not played, this round never shows the online page's empty lines (round 17)
+open     T-1410: step 1 not played, step 3 not played
+open     T-0884: step 1 not played
+open     T-0898: step 1 not played, step 5 not played
+open     T-0822: step 2 not played
+open     T-0829: step 2 not played
+open     T-0821: step 4 not played
+open     T-0985: step 5 not played, this round never shows the BY line under a title: it needs a website spot (round 17)
+open     T-0988: step 5 not played, this round never shows the online list's line (round 17)
+open     T-0942: step 5 not played
+open     T-0927: step 5 not played
+open     T-1049: step 5 not played, this round never shows the first-start box at 1024x768 (round 44)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round15-20261231-145329\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round15-20261231-145329\log.txt

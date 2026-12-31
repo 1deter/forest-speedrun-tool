@@ -3855,6 +3855,9 @@ held at 87.5, only the light override at the run's time) against live.
   is 13.6. The sun goes by the light override, the moon by `TimeOfDay`
   (`TheForestAtmosphere.Update`, IL_114f to IL_118a). The exposure is **not**
   proved: `GammaWorldAndDay` set to 2.5 did not change the picture.
+- **The light fades to a cave's in game time** (live, 2026-12-30, tasks/notes/T-2268.md): cave flag on and time
+  stopped about 1.5 s later, the picture stands at 16 of 255 (38 without the flag); 5 s on it is at 6, as live. Which
+  part fades (ambient light, exposure) was not read.
 - `Clock.GoDark` / `GoLight` switch `NightTimeSfx` / `DayTimeSfx`; a cave
   entered sets `Clock.Dark`, and the next `Clock.Update` goes by the time again.
 
@@ -7674,7 +7677,10 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   cells of 250 m round `LocalPlayer.Transform` for looks, plants, pickups and
   rain collectors; `CullingGrid.Update` has the large trees' renderers on only
   in cells of 75 m whose middle is within 356 m (`_onRadius` 250 + a cell's
-  diagonal) of that place, read once; `CullingGridRenderer.OnEnable` takes the
+  diagonal) of that place, read once; a `LOD_GroupToggle` with `_mpCheckAllPlayers`
+  on measures by `sceneTracker.GetClosestPlayerDistanceFromPos` in its
+  `ThreadedRefresh` (IL and live, 2026-12-31: of 22 toggles within 400 m of a place
+  on the plain the three named `Waterfall` had it, their rock bodies included); `CullingGridRenderer.OnEnable` takes the
   state of the cell it stands in at that moment, `OnDisable` switches it on.
   `PickUp.OwnershipCheck` destroys or hides a pickup the player owns as
   soon as its cell is asked. One that is kept hidden instead of destroyed is

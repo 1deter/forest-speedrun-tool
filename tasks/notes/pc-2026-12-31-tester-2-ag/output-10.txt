@@ -1,0 +1,17 @@
+round 10, enemies and deaths over loads: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-visvesvaraya-173889\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1a   two RESTARTs 0.5 s apart, five times: cannibals 5 s later | want 14 each time, one off at the most | read [14, 14, 14, 14, 14]
+pass     1b   two RESTARTs 0.9 s apart, five times: cannibals 5 s later | want 14 each time, one off at the most | read [14, 14, 14, 14, 14]
+
+round 10 at v0.24.541: 2 pass
+closes   T-1175
+open     T-1177: step 1r not played
+open     T-1388: step 2 not played
+open     T-1277: step 2 not played
+open     T-2070: step 3 not played
+open     T-1408: step 4e not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-visvesvaraya-173889\tests\e2e\reports\round10-20261231-160949\log.txt

@@ -56,8 +56,10 @@ class StandIn:
                        "mainwindow PanelOpen": "False", "inputs ElementOn": "True", "practicerun _autoRestart.Value": "False",
                        "practicerun _holdWorldCfg.Value": "True", "practice _page": "Local", "practice _view": "Times",
                        "practice _edOpen": "-2147483648", "health": "100", "zoneeditor _active": "False",
-                       "practicerun _camOn": "False", "deaths _choiceCfg.Value": "RestartSpot"}
+                       "practicerun _camOn": "False", "deaths _choiceCfg.Value": "RestartSpot",
+                       "static:ForestOverlay.Game.DeathHooks HeldFrame": "-1000"}
         self.asked, self.unsaid, self.back, self.stall = [], [], 0, 0
+        self.blows, self.dead = 3 if "blow" in wrong else 99 if "blows" in wrong else 0, 0
 
     def log(self, text):
         """As BepInEx: a line is in the file up to 2 s after it was said."""
@@ -143,6 +145,11 @@ class StandIn:
             return []
         if c == "capture":
             (E.CONFIG / "savestates" / (w[1] + ".fosave")).write_text("x")
+            if self.blows and self.near:   # a blow lands as the state is written; it kills him unless no death counts
+                self.blows -= 1
+                self.values["health"] = "0"
+                if float(self.values["static:ForestOverlay.Game.DeathHooks HeldFrame"]) < self.frame:
+                    self.dead += 1
             self.states[w[1][:-4]] = (list(self.pos), list(self.hands), self.values["health"], list(self.near))
             return []
         if c == "select":
@@ -213,7 +220,7 @@ class StandIn:
         if key == "static:ForestOverlay.Core.PracticePack Loaded":
             return "True"
         if key.endswith("DeathHooks Deaths"):
-            return "0"
+            return str(self.dead)
         m = re.match(r"static:ForestOverlay.Modules.PracticeModule (\w+)(?:\[(\d)\].text)?$", key)
         if m:
             words = {"ClockKindWords": ["FIRST INPUT", "ITEM", "EVENT"], "SplitKindWords": ["ITEM", "EVENT"]}[m.group(1)]
@@ -298,12 +305,12 @@ class StandIn:
         waits = self.values["practicerun _holdWorldCfg.Value"].lower() == "true"
         if sid in self.states:
             at, hands, health, near = self.states[sid]
-            self.hands, self.near, self.values["health"] = list(hands), list(near), health
+            self.hands, self.near, self.values["health"] = list(hands), [d + 9 for d in near] if "far" in self.wrong else list(near), health
             named = ", ".join(n for n, h in (("Axe Plane", hands[0]), ("Lighter", hands[1])) if h != "0")
             if named:
                 self.log("Savestate: held at capture, equipped again for the animator: %s%s" % (
                     named, " - the hands were still coming up after 3 s, not waited for" if "arms" in self.wrong else " - the hands came up 0.4 s later"))
-            if near and waits and "hits" not in self.wrong:
+            if near and waits and "hits" in self.wrong:
                 self.back = 1
 
     def walk(self, seconds):
@@ -823,6 +830,7 @@ class RunGame(MenuGame):
                 "mainwindow Host.Hotkeys.HoldAfterSeconds.Value": "30", "practicerun _recFiles.Count": str(len(self.files)),
                 "practicerun _camOn": str(self.cam_on), "practicerun _actions.Count": "1" if "mark" in self.wrong else "2",
                 "static:TheForest.Utils.LocalPlayer Inventory._craftingCog.CanCraft": str(len(self.mat) in (3, 5)),
+                "static:TheForest.Utils.LocalPlayer Inventory._craftingCog.Ingredients.Count": str(len(self.mat)),
                 "static:TheForest.Utils.LocalPlayer Inventory._quickSelectItemIds[1]": str(self.quick[1]),
                 "static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId": self.hand}
         return more[key] if key in more else super().look_up(key, w)
@@ -833,6 +841,8 @@ class RunGame(MenuGame):
             self.found += int(w[3]) in self.round.LISTED and not ("list" in self.wrong and w[3] == "63")
         elif where == "FoundNow":
             return ["FoundNow() returned %d" % self.found]
+        elif where in ("AmountOf", "GetMaxAmountOf"):
+            return ["%s() returned %d" % (where, 0 if where == "AmountOf" else 5)]
         elif where == "Add" and "Cog" in m:
             self.mat.append(int(w[3]))
         elif where == "DoCraft":
@@ -1208,13 +1218,24 @@ class Played(unittest.TestCase):
         self.assertRegex(text, r"(?m)^FAIL +3a")
         self.assertRegex(self.verdict(text, "T-1355"), "open .*3a FAIL")
 
-    def test_no_cannibal_or_no_hit_is_not_a_pass(self):
+    def test_no_cannibal_beside_him_or_a_hit_in_the_wait_is_not_a_pass(self):
         game, text, code = self.play("enemies")
         self.assertRegex(text, r"(?m)^NOT READ +4a .*no cannibal hit him and stayed in three tries")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
         game, text, code = self.play("hits")
-        self.assertRegex(text, r"(?m)^NOT READ .*hits put back in the 12 waits")
+        self.assertRegex(text, r"(?m)^FAIL .*hits that took health in the 5 waits")
         self.assertRegex(self.verdict(text, "T-1271"), "^open")
+        game, text, code = self.play("far")
+        self.assertRegex(text, r"(?m)^NOT READ .*waits with a cannibal within 5 m .nearest in each: 12.6")
+        self.assertRegex(self.verdict(text, "T-1271"), "^open")
+
+    def test_a_blow_before_the_capture_is_captured_again(self):
+        """2026-12-31: at 40 health the first blow killed him while the spot was captured."""
+        game, text, code = self.play("blow", args=["--only", "4"])
+        self.assertEqual((code, game.blows, game.values["static:ForestOverlay.Game.DeathHooks HeldFrame"]), (0, 0, "-1000"), text)
+        game, text, code = self.play("blows", args=["--only", "4"])
+        self.assertRegex(text, r"(?m)^NOT READ .*no capture at 100 health in 12 tries")
+        self.assertEqual(game.values["static:ForestOverlay.Game.DeathHooks HeldFrame"], "-1000")
 
     def test_a_death_in_a_wait_fails(self):
         text = self.play("death")[1]
@@ -1396,7 +1417,7 @@ class Menus(Timer):
             return super().play(*wrong, args=args, running=running)
 
     def test_round_1_on_a_game_as_it_should_be(self):
-        steps = [s[0] for s in P.find_round(1).STEPS if not s[4] and s[0] != "5s"]   # 5s measures a page, which this stand-in has not
+        steps = [s[0] for s in P.find_round(1).STEPS if not s[4] and s[0] not in ("5s", "3w")]   # these measure a page, which this stand-in has not
         game, text, code = self.play(args=["--only"] + steps)
         self.assertEqual(code, 0, text)
         self.assertNotRegex(text, r"(?m)^(FAIL|NOT READ|PROBLEM|note)")

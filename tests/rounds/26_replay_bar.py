@@ -2,6 +2,8 @@
 is the round's own, about 25 s with a craft and the pause menu along the way. What overlaps on the screen is measured from the drawn
 frame (Core/TextProbe, scripts/page_measure.py), as in round 53."""
 
+import re
+
 import e2e
 
 NAME = "the replay bar and the views"
@@ -12,6 +14,7 @@ LONG, OLD = "e2e-r26-long", "e2e-r26-old"
 TIMES = (2, 7, 12, 17, 22)      # seconds into the run: a craft, then the pause menu every other time
 DAY = "static:TheForestAtmosphere Instance.TimeOfDay"
 SIZES = ((1920, 1080), (1440, 1080), (1280, 960), (1024, 768))
+W = "11"                        # the key's scan code
 BOTTOM = (0.0, 0.6, 1.0, 1.0)
 TIME = "static:UnityEngine.Time"
 
@@ -39,7 +42,10 @@ def long_run(r):
     for i, at in enumerate(TIMES):
         r.until("%d s into the run" % at, lambda: clean.elapsed(r) >= at, 40)
         if i == 0:
-            clean.craft(r, clean.BOMB)   # the slot has its crafted axe already, and a second one is no recipe
+            clean.craft(r, clean.BOMB, room=True)   # the slot has its crafted axe already, and a second one is no recipe
+        elif i == 2:   # three of a kind within 10 s: one mark with its count
+            for _ in range(3):
+                clean.craft(r, clean.BOMB, room=True)
         elif i % 2:   # the pause menu is an action of the run; what the bridge puts in the bag is none
             g.run("press Esc", "wait 1", "call static:ForestOverlay.Game.MenuClose IfOpen", "wait 0.3")
         if i == 1:   # he turns round between the two moments step 3 looks at
@@ -246,10 +252,71 @@ def sizes(r):
         g.run("call %s.TouchBar" % mod(r), "wait 0.5")
         name = "free%d" % w
         seen(r, name, "FREE CAM at %dx%d" % (w, h))
-        r.look("%dx%d: the marks' labels over the key row, x2 and the like clear of the caps" % (w, h), name, crop=BOTTOM)
+        r.look("%dx%d: the whole bar, its key row and the keys above it in place, a mark's count clear of the caps" % (w, h), name, crop=BOTTOM)
     x.leave(r)
     dial = [l for l in r.said(mark).splitlines() if "ial" in l and "Replay" in l]
     r.read("a dial line logged on the size changes", "none", dial[:2], lambda v: v == [])
+
+
+def under(M, frame, what):
+    """What of the bar the letters of `what` share ground with: other texts, key caps. A line's height is mostly air: its middle counts."""
+    x, y, w, h = what.ink
+    mine = (x, y + h / 4, w, h / 2)
+    caps = [(q.kind, q.ink) for q in frame.rows if q.kind in ("frame", "fill") and q.alpha > 0.05 and 10 <= min(q.ink[2:]) and max(q.ink[2:]) < frame.w / 4]
+    words = [(t.text, (t.ink[0], t.ink[1] + t.ink[3] / 4, t.ink[2], t.ink[3] / 2)) for t, _ in frame.texts() if t is not what and t.text != what.text]
+    return [n for n, ink in caps + words if M.cross(mine, ink)]
+
+
+def marks(r):
+    """T-1617 (T-1617.md 1 and 2): the real mouse on a mark: its label's place; a mark's count over the caps."""
+    x, g = lib(r), r.g
+    long_run(r)
+    pages = r.shared("pages")
+    r.set("practicerun", "_replayInputsCfg.Value", "true")
+    r.set("practicerun", "_replayMarkersCfg.Value", "true")
+    x.watch(r, LONG)
+    pause(r)
+    seek(r, 5)
+    n = int(x.get(r, "_actions.Count") or 0)
+    if not n:
+        return r.stop("the replay has no marks")
+    number = lambda field: float(x.get(r, field).split()[0])
+    many = [i for i in range(n) if number("_actions[%d].Count" % i) > 1]
+    if not many:
+        return r.stop("no mark of the run has a count: its three crafts were not one mark")
+    long = number("_clock.Duration")
+    for v, sizes in (("Free", SIZES), ("FirstPerson", SIZES[:1])):
+        for w, h in sizes:
+            r.window(w, h)
+            view(r, v)
+            if x.get(r, "_cursorFree") != "True":
+                g.run("call %s.ToggleCursor" % mod(r), "wait 0.2")
+            g.run("call %s.TouchBar" % mod(r), "wait 0.4")
+            here = "%s %dx%d" % ("FREE CAM" if v == "Free" else "PLAYER", w, h)
+            tag = "%s%d" % (v.lower(), w)
+            frame = pages.take(r, tag + "-bar")
+            tall = round(8 * h / 1080)
+            track = max([q.ink for q in frame.rows if q.kind == "fill" and abs(q.ink[3] - tall) < 0.6 and q.ink[1] > h * 0.6] or [(0, 0, 0, 0)], key=lambda q: q[2])
+            if track[2] < w * 0.4:
+                return r.stop("the bar's track was not found at " + here)
+            for name, i in (("last", n - 1), ("count", many[-1])):
+                at, upper = number("_actions[%d].T" % i), x.get(r, "_actions[%d].Upper" % i).strip('"')
+                r.real("hover", 0, int(round(track[0] + at / long * track[2])), int(track[1] + track[3] + 5))
+                g.run("wait 0.4")
+                frame = seen(r, "%s-%s" % (tag, name), "%s, the mouse on the %s" % (here, "last mark" if name == "last" else "mark with a count"))
+                label = [t for t, _ in frame.texts() if re.match(r"\d+:\d\d", t.text.strip()) and t.text.strip().endswith(upper) and t.text.strip() != upper]
+                r.read("%s: the label of the %s mark, once" % (here, name), upper, [t.text.strip() for t in label] or None, lambda v: len(v) == 1)
+                r.read("%s: what the label of the %s mark lies on: caps, other words" % (here, name), "nothing", under(pages.M, frame, label[0]) if label else None, lambda v: v == [])
+            many_of = x.get(r, "_actions[%d].CountText" % many[-1]).strip('"')
+            count = [t for t, _ in frame.texts() if t.text.strip() == many_of and t.ink[1] > track[1]]
+            low = count[0].ink[1] + 0.8 * count[0].ink[3] if count else 0   # where its digits end
+            below = [] if not count else [q.ink[1] for q in frame.rows if q.ink[1] > count[0].ink[1] + 4 and q.alpha > 0.05 and
+                     (q.kind == "frame" or q.kind == "text" and q.text.strip() or q.kind == "fill" and min(q.ink[2:]) >= 10)]
+            r.read("%s, the count %s: px of air down to the row of caps" % (here, many_of), "1 or more", round(min(below) - low, 1) if count and below else None, lambda v: v >= 1)
+            r.look(here + ": the label over the key row or just over the bar, clear of the keys drawn above it; the count clear of the cap below", tag + "-last", tag + "-count", crop=BOTTOM)
+    g.run("call %s.ToggleCursor" % mod(r), "wait 0.2")
+    x.leave(r)
+    return None
 
 
 # --- step 6 ----------------------------------------------------------------------------------------------
@@ -271,6 +338,42 @@ def own_menu(r):
     r.look("the bar is up again at once", r.shot("menu-closed"), crop=BOTTOM)
     x.leave(r)
     r.by_hand("a new run in which OPTIONS > GAMEPLAY > ghost building tint is changed (T-2030.md 1 to 4, T-2250.md 1 to 3): the swatches in the run's colours, your own menu on top")
+
+
+def paused_fly_load(r):
+    """T-1216 (T-1210.md part 0, 2 and 7): flying in a paused replay, then a Full load over it."""
+    x, g, f = lib(r), r.g, lib(r).first(r)
+    value = f.number
+    long_run(r)
+    state = "e2e-r26-full"
+    x.calm(r)
+    g.run("capture " + state, timeout=100)
+    fixed = "get %s fixedDeltaTime" % TIME
+    before = value(g.run(fixed)[0])
+    x.watch(r, LONG)
+    seek(r, 5)
+    pause(r)
+    view(r, "Free")
+    eye = lambda: [f.vec(b) for b in g.run("get MainCamNew Transform.position", "get MainCamNew Transform.eulerAngles")]
+    day = lambda: value(g.run("get " + DAY)[0])
+    (at, turned), then, clock = eye(), day(), seconds(r)
+    r.shot("fly-a")
+    r.real("key", 0, W, 1.0)
+    r.real("move", 0, 20, 15, 0, 0.01)
+    g.run("wait 0.3")
+    to, turn = eye()
+    r.read("paused, FREE CAM, W held 1 s: metres flown", "above 1", round(e2e.dist(at, to), 1), lambda v: v > 1)
+    r.read("the mouse moved: degrees the view turned", "above 2", round(abs((turn[1] - turned[1] + 180) % 360 - 180), 1), lambda v: v > 2)
+    r.read("meanwhile: the game's time runs at, the day moved, the replay moved", "0, 0, 0", [g.get(TIME, "timeScale"), round(day() - then, 4), round(seconds(r) - clock, 2)], lambda v: v == ["0", 0, 0])
+    r.look("flown while paused: another place, birds, leaves and the runner as they were", "fly-a", r.shot("fly-b"))
+    if x.get(r, "_clock.Paused") != "True":
+        return r.stop("the replay was not paused any more before the Full load")
+    g.run("restore %s load" % state, "wait 5", timeout=300)
+    r.read("a Full load over the paused replay: a replay on, the game's time, its fixed step as before", "False, 1, %g" % before, [x.on(r), g.get(TIME, "timeScale"), value(g.run(fixed)[0])],
+           lambda v: v[:2] == [False, "1"] and abs(v[2] - before) < 0.0001)
+    r.read("then: metres walked", "above 0.3", x.free(r), lambda v: v > 0.3)
+    r.look("after it: his own view and hands, no bar", r.shot("after-full"))
+    return None
 
 
 def speeds(r):
@@ -345,7 +448,9 @@ STEPS = [
     ("3", "the views", ["T-1188", "T-1180"], views, False),
     ("4", "paused, a load while paused, Edit HUD", ["T-1216", "T-0970"], stands, False),
     ("4s", "the world at 0.1 to 2 times the speed, left from the end", ["T-1216"], speeds, False),
+    ("4u", "flying in a paused replay, a Full load over it", ["T-1216"], paused_fly_load, True),
     ("5", "FREE CAM at four sizes", ["T-1617"], sizes, False),
+    ("5m", "the mouse on a mark, a mark's count", ["T-1617"], marks, True),
     ("6", "his own Esc menu", ["T-2250", "T-2030"], own_menu, False),
     ("2n", "a run saved without inputs", ["T-0971"], no_inputs, False),
     ("3w", "the wheel, ESC in the window", ["T-1188", "T-0903"], wheel, True),

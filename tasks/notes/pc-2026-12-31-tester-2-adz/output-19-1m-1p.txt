@@ -1,0 +1,48 @@
+round 19, In the world: zones, freecam, paint, run lines: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1ma  in play: a value placed on its own | want there | read 1
+pass     1mb  zone editor on: the placed value, DONE in the key row | want gone, there | read [0, True]
+pass     1mc  zone editor, its KEY HINTS tick off: texts at the foot, the mode's title | want none, there | read [[], ['END', 'e2e-r19-zones']]
+pass     1md  zone editor, the tick on again: DONE | want there | read True
+pass     1me  zone editor, F5 pressed: texts of the tool before; its UI on, its texts now (its title line aside) | want some; False, none | read [27, ['False', []]]
+pass     1mf  zone editor, F5 again: texts of the tool | want some | read ['0°', '1 M', 'BACKSPACE', 'CLICK', 'DONE', 'DOWN / UP', 'END', 'ESC', 'FAST', 'FIRST CORNER', 'FLY', 'G', 'GRID', 'NEXT ZONE', 'PLACE', 'PREVIOUS'...
+look     1mg  zone editor, F5 pressed: only the title line and the dot to aim by, then all of it back | picture 1mg-last-zone-hidden, 1mg-last-zone-back
+pass     1mh  freecam on: the placed value, DONE in the key row | want gone, there | read [0, True]
+pass     1mi  freecam, its KEY HINTS tick off: texts at the foot, the mode's title | want none, there | read [[], ['FREECAM']]
+pass     1mj  freecam, the tick on again: DONE | want there | read True
+pass     1mk  freecam, F2 pressed: a page of ours open, the freecam, the HUD held back | want True, True, False | read ['True', 'True', 'False']
+pass     1ml  F2 again: a page of ours open, the freecam, the HUD held back, the placed value | want False, True, True, gone | read ['False', 'True', 'True', 0]
+look     1mm  F2 in the freecam: the menu as in play; closed: the freecam as before it | picture 1mm-last-freecam-f2, 1mm-last-freecam-closed
+pass     1mn  freecam, F5 pressed: texts of the tool before; its UI on, its texts now (its title line aside) | want some; False, none | read [16, ['False', []]]
+pass     1mo  freecam, F5 again: texts of the tool | want some | read ['12', 'CTRL', 'DONE', 'DOWN / UP', 'ESC', 'FAST', 'FLY', 'FREECAM', 'PANEL', 'Q E', 'SCROLL', 'SHIFT', 'SLOW', 'SPEED', 'TAB', 'W A S D']
+look     1mp  freecam, F5 pressed: only the title line, then all of it back | picture 1mp-last-freecam-hidden, 1mp-last-freecam-back
+pass     1mq  replay, F5 pressed: texts of the tool before; its UI on, its texts now (its title line aside) | want some; False, none | read [35, ['False', []]]
+pass     1mr  replay, F5 again: texts of the tool | want some | read [', .', '.', '/ 00:01.347', '00:01.347', '1', '1 S', '1.35', '1×', '2', '3', '5', '5 S', 'ACTIONS', 'CURSOR', 'DELTA', 'DONE', 'END', 'ESC', 'FRAME...
+look     1ms  replay, F5 pressed: only the title line, then all of it back | picture 1ms-last-replay-hidden, 1ms-last-replay-back
+look     1mt  the zone editor and the freecam with KEY HINTS off: the title alone, no key at the foot | picture 1mt-last-zone-nohints, 1mt-last-freecam-nohints
+pass     1mu  in play again: the placed value | want there | read 1
+pass     1pa  the paint key held, then up: the cross (0 none, 1 paint, 2 erase) | want 1, 0 | read ['1', '0']
+pass     1pb  the erase key held, then up: the cross (0 none, 1 paint, 2 erase) | want 2, 0 | read ['2', '0']
+look     1pc  the paint key held: a round dot at the middle in the colour of the dots it leaves; the erase key held: the same dot, white. No title, no key row | picture 1pc-cross-paint, 1pc-cross-erase
+
+round 19 at v0.24.540: 18 pass, 6 look
+open     T-0810: step 1h not played, step 1 not played (--alone)
+open     T-0783: step 3 not played
+open     T-0902: step 3 not played
+open     T-0923: step 3 not played, this round never shows Edit HUD's key row (round 47), the row before and after a replay is paused
+open     T-0803: step 3 not played, step 1 not played (--alone)
+open     T-0776: step 4 not played, step 4r not played (--alone)
+open     T-1009: step 5 not played
+open     T-1149: step 6 not played, step 6w not played
+open     T-0523: step 1 not played (--alone)
+open     T-0809: step 1 not played (--alone)
+open     T-0817: step 2 not played (--alone)
+open     T-1293: step 2 not played (--alone), this round never shows the freecam by its key at the title, its buttons clicked after
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round19-20261231-144649\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\elegant-lederberg-4abb3a\tests\e2e\reports\round19-20261231-144649\log.txt
+still to play, no other game open: python scripts/play-round.py 19 --alone (1, 2, 4r)
