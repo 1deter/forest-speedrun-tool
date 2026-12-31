@@ -1,0 +1,2 @@
+fresh(); x.calm(r); m=r.mark(); lab=r.shared("40_caves_lab"); at=lab.in_cave5(r); show("in cave 5",at,d.in_cave(r)); x.clock(r).make_state(r,"e2e-tao-c5",at,hands=True,narrow=True)
+out=s.film(r,"e2e-tao-c5",[(1.5,None,"cave-5"),(4,None,"later"),(0,("wait 1",),"end")],state={"hands":True},at=at); show({k:(v["t"],v["camera"]) for k,v in out["at"].items()},[lum("run-"+k) for k in out["at"]]); show(errs(m)); fresh(); x.calm(r); show("watcher",d.here(r),d.in_cave(r))
