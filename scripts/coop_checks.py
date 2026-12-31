@@ -262,7 +262,7 @@ class Checks:
             if hid:
                 self.read("the replay plays: live enemies it hid", "0", hid, lambda v: v == 0)
             else:
-                self.say("  told     live enemies it hid: %s (no proof: it hides them only for a run that recorded some; `enemies` has one)" % hid)
+                self.say("  told     live enemies it hid: %s (no proof when none were near; `enemies` has some)" % hid)
             if self.value(side, "practicerun", "_clock.Paused") != "True":
                 self.call(side, "practicerun", "_clock.TogglePause")
             self.read("the replay is paused", "True", self.value(side, "practicerun", "_clock.Paused"), lambda v: v == "True")

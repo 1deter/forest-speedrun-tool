@@ -190,7 +190,7 @@ namespace ForestOverlay.Data
         }
 
         /// The run recorded a cannibal, a baby or the boss (an animal is not
-        /// an enemy): a replay then hides the live ones (T-1152).
+        /// an enemy).
         public static bool HasEnemies(List<ActorTrack> actors)
         {
             if (actors == null) return false;
@@ -202,8 +202,7 @@ namespace ForestOverlay.Data
             return false;
         }
 
-        /// The run recorded animals (fish, birds and geese too): its copies take the place of
-        /// the watcher's own, which are then not drawn (T-2331).
+        /// The run recorded animals (fish, birds and geese too).
         public static bool HasAnimals(List<ActorTrack> actors)
         {
             if (actors == null) return false;
