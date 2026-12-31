@@ -141,3 +141,23 @@ ControlSettings | on | (794, -49.93, -12) | VRGameobjectSwitcherOLD
     VR | on | (2, 0, 0) | UILabel, UiTranslationLabel
   Gamepad nav | on | (-523, 323, 0) | ActionTriggerEvent, ActionTriggerEvent
 ```
+
+## Part 2: not played yet; what could be read without the mouse (tester-2, 2026-12-31)
+
+The PC was not free (another game under `alone`), and this session ran out of room. Steps 2 to 6 are all open, and so are the real clicks, drags, hover and arrow keys on moved rows (part 1, 7).
+
+Read in the pause menu (steps 1 and 7):
+
+| What | Value |
+|---|---|
+| `MainRotator.rotationSpeed` / `dampingTime` / `dampingOverride` / `rotationRange` | 5 / 0.01 / 0 / (0, 999) |
+| `CamRotator.rotationSpeed` / `dampingTime` / `dampingOverride` / `rotationRange` | **4** / 0.01 / 0 / (145, 0) |
+| `MouseSensitivityX` / `Y` / `MouseSmoothing` / `MouseInvert` | 0.0721 / 0.0658 / 0 / False |
+| Windows pointer speed; "Enhance pointer precision" | 10 (the middle notch); off (0, 0, 0). As found, not changed |
+| Rewired (1.1.10.0.U5) `InputBehavior` "Default", the project's only one | `mouseXYAxisSensitivity` **0.1**, `mouseXYAxisMode` MouseAxis, `mouseXYAxisDeltaCalc` Normal |
+| Rewired's mouse source | `UnityUnifiedMouseSource`, `inputSource` UnityKeyboardAndMouse |
+| Frame cap | `MaxFrameRate` -1 |
+
+So Rewired has a sensitivity of its own (0.1), and the names say it takes the mouse from Unity's input, not from a raw input path of its own. The behaviour was read from Rewired's `UserData`; the running player's own copy (`mapping.GetInputBehavior 0 0`) was not opened. X and Y turn at different speeds at the same setting (5 against 4) if the formula holds. Axis units per count, and whether the pointer speed reaches the axis, are still unknown.
+
+Scripts used, on the PC: `C:\ForestCopies\t2841` (`b.py` drives copy 2 over the bridge; `lib.py`, `nav.py`, `exp.py`, `hits.py`, `lay2.py` are part 1). They name this session's worktree in `b.py`'s first lines.
