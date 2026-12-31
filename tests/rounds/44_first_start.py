@@ -1,6 +1,9 @@
 """Round 44 of the test plan (final-test-plan.md): the two boxes of a first start, and Settings > GENERAL with nothing
 sent, with an account on the round's own site, with a token the site refuses, with held problem reports. The run file's
-GENERAL is round 1's step 5g. No token is ever read or printed. Played by scripts/play-round.py."""
+GENERAL is round 1's step 5g. No token is ever read or printed. Played by scripts/play-round.py.
+
+4k deletes and sends what is held, so it stops while older reports are held on that copy: it is a tester's to set them aside,
+tasks/notes/round-44-held-reports.md."""
 import e2e
 import round_site
 
@@ -207,7 +210,7 @@ def answered(r):
 
     r.g.run("call %s %s.ReadHeld" % (e2e.PLUGIN, r.g.mod("problems")))
     if state()[0]:
-        return r.stop("%d reports are held already and this step deletes what is held: send or delete them first" % state()[0])
+        return r.stop("%d reports are held already and this step deletes what is held: set them aside first, tasks/notes/round-44-held-reports.md" % state()[0])
 
     def offer(text):
         """Its row on GENERAL, one report made and held: where a word of it stands."""

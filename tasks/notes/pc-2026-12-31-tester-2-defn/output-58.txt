@@ -1,0 +1,54 @@
+round 58, The run file alone, each control clicked: 4 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1ka  GENERAL: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 7, none, none, none | read [7, [], [], []]
+pass     1kb  GENERAL, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 1, none, none, none | read [1, [], [], []]
+by hand  1kc  GENERAL, not clicked: OPEN of the website and GET KEY open the browser, PASTE reads the clipboard for a speedrun.com key (T-1010 has them)
+pass     1kd  DEATHS: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 2, none, none, none | read [2, [], [], []]
+pass     1ke  Settings: rows of several controls that no script clicks | want none | read []
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     4ka  GENERAL: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 17, none, none, none | read [17, [], [], []]
+pass     4kb  GENERAL, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 1, none, none, none | read [1, [], [], []]
+by hand  4kc  GENERAL, not clicked: OPEN of the website and GET KEY open the browser, PASTE reads the clipboard for a speedrun.com key (T-1010 has them)
+pass     4kd  DEATHS: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 3, none, none, none | read [3, [], [], []]
+pass     4ke  DEATHS, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 2, none, none, none | read [2, [], [], []]
+pass     4kf  GAME: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 5, none, none, none | read [5, [], [], []]
+pass     4kg  ITEM CAPS, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 6, none, none, none | read [6, [], [], []]
+pass     4kh  PAINT: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 1, none, none, none | read [1, [], [], []]
+pass     4ki  CLEAR answered yes: dots left | want 0 | read 0
+pass     4kj  PAINT, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 5, none, none, none | read [5, [], [], []]
+pass     4kk  Settings: rows of several controls that no script clicks | want none | read []
+pass     5ka  RUN LINES: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 6, none, none, none | read [6, [], [], []]
+pass     5kb  RUN LINES, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 14, none, none, none | read [14, [], [], []]
+pass     5kc  RUN LINES and REPLAY: rows of several controls that no script clicks | want none | read []
+pass     5kd  REPLAY: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 6, none, none, none | read [6, [], [], []]
+pass     6ka  Edit HUD timer: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 9, none, none, none | read [9, [], [], []]
+pass     6kb  Edit HUD timer, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 10, none, none, none | read [10, [], [], []]
+pass     6kc  Edit HUD timer: rows of several controls that no script clicks | want none | read []
+pass     6kd  Edit HUD finish: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 13, none, none, none | read [13, [], [], []]
+pass     6ke  Edit HUD finish: rows of several controls that no script clicks | want none | read []
+pass     6kf  Edit HUD inputs: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 5, none, none, none | read [5, [], [], []]
+pass     6kg  Edit HUD inputs, rows of several controls: those whose value changed by a click; those that did not, those not found on the page, those not put back | want 1, none, none, none | read [1, [], [], []]
+pass     6kh  Edit HUD inputs: rows of several controls that no script clicks | want none | read []
+pass     6ki  the x of A clicked: keys that went | want A | read ['A']
+pass     6kj  DEFAULT KEYS, one click: SURE?, the keys | want asks, nothing changed | read [1, False]
+pass     6kk  SURE? clicked: the keys | want as before | read True
+pass     6kl  ADD KEY, then F5 | want says it cannot be shown | read ['F5 CANNOT BE SHOWN: THE BLOCK HAS THE MAIN KEYS, THE ARROWS AND THE MOUSE.']
+
+round 58 at v0.24.534: 30 pass, 2 by hand
+open     T-0759: step 1 not played, this round never shows a death with each answer (round 4, steps 4 and 4p)
+open     T-0748: step 1 not played, this round never shows the held reports' row (round 44, step 4k)
+open     T-0960: step 1 not played
+open     T-2196: step 2 not played, step 2r not played
+open     T-0739: step 3 not played
+open     T-1652: step 3 not played
+closes   T-0781 if 4kc is done by hand
+open     T-0955: this round never shows the held reports' row (round 44, step 4k)
+open     T-0957: this round never shows the Practice edit rows (round 16, step 2k)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\round58-20261231-045419\log.txt

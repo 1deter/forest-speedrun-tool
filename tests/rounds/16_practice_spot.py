@@ -227,6 +227,7 @@ def edit_rows(r):
     k.row("Name: a letter typed", of("_selected.Name"), c.beside("Name"), keys=(M, ENTER))
     k.row("Group: a new one typed", of("_selected.Category"), row("Group"), keys=(M, O, D, ENTER))
     k.row("Start: SAVE HERE", lambda: [p.field(r, "_stripHasState"), p.field(r, "_startStatusLabel.text")], c.word("SAVE HERE"), wait=6)
+    p.show(r, ROWS, p.EDIT)     # SAVE HERE closes the menu, by design: a capture is taken in the game, not in its menu
     if k.row("Compare to: its list opens", runs("_cmpDd.IsOpen"), row("Compare to")):
         k.row("Compare to: AVERAGE", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + "._compareCfg.Value"), c.word("Average"))
     auto = lambda: c.value(r, "edit.spot.autoRestart")
