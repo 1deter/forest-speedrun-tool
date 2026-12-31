@@ -1,0 +1,6 @@
+﻿round 10, enemies and deaths over loads: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+NOT READ 4ea  a death with the save in place, the save in the endgame | read stopped: no log line /Load \d+ finished/ within 150 s (slot 5 loading)

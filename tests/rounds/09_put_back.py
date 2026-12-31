@@ -217,7 +217,9 @@ def stagger(r):
 
 def crash(r):
     """T-1063.md 8. The bridge's tp cancels the stagger of the next landing for 30 s (DeathTools._landingArmed): that is why the
-    crash forced on 22 December gave none, so it is taken off again in the air. He flies, then falls as fast as a crash."""
+    crash forced on 22 December gave none. It also switches fall damage off (allowFallDamage, pc-2026-12-22-tester-1h), without
+    which no landing is hard, and on 31 December he had flown off into a tree. So: he flies, is put over the open place again
+    without the bridge's tp, both are set as in a real fall, then he falls as fast as a crash."""
     c, g, f = clock(r), r.g, r.load("08_first_move")
     if not e2e.in_game(g):
         e2e.load_slot(r.context(), e2e.SLOT)
@@ -238,12 +240,16 @@ def crash(r):
         mark = r.mark()                  # it takes 2.5 s: before he flies
         g.run("tp %.1f %.1f %.1f 270" % (f.X, y + 70, f.Z), "wait 1.2")
         flew = now("AnimControl.flyingGlider")[0]
-        g.run("set static:ForestOverlay.Game.DeathTools _landingArmed false", "set %s AnimControl.disconnectFromGlider true" % ME, "set player Rigidbody.velocity 0,-36,0")
+        g.run("set static:ForestOverlay.Game.DeathTools _landingArmed false", "set player Transform.position %.1f,%.1f,%.1f" % (f.X, y + 35, f.Z),
+              "set %s AnimControl.disconnectFromGlider true" % ME, "set player Rigidbody.velocity 0,-36,0", "set %s FpCharacter.allowFallDamage true" % ME)
         end = time.time() + 8
         while time.time() < end:
             got = now(stagger, drag)
             if "True" in got:
                 break
+        else:
+            names = ["FpCharacter." + n for n in ("prevVelocity", "prevVelocityXZ", "jumpingTimer", "allowFallDamage", "Grounded")]
+            print("no hard landing: he is at", here(r), dict(zip(names, now(*names))))
         return [flew] + got, mark
     got, _ = fall()
     if "True" in got[1:]:
@@ -307,14 +313,12 @@ def stake(r):
     r.look("the outdoor boards: before, after twelve swings, after RESTART; the skull on its stake", "row-before", "row-cut", "row-back")
 
 
-LEFT = {"T-2201": "it only names the object of I-1653; the task is the rounds' own"}
-
 STEPS = [
     ("1", "a sapling and a green bush, an older spot then a newer one", ["T-1385", "T-1563"], plants, False),
     ("1i", "an item taken between two captures", ["T-1385"], items, False),
     ("2", "cave panels", ["T-1385", "T-1090", "T-1046"], panels, False),
     ("3", "RESTART on a cliff climb and out of a blast", ["T-1063"], stagger, False),
     ("3g", "RESTART out of a glider crash", ["T-1063"], crash, False),
-    ("2s", "the skull on a stake by the outdoor boards", ["T-2201"], stake, False),
+    ("2s", "the skull on a stake by the outdoor boards", ["T-2833"], stake, False),
     ("2h", "no stream of hitches after a RESTART", ["T-1046"], hitches, True),
 ]

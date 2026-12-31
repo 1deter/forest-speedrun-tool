@@ -429,13 +429,26 @@ class Dry(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertFalse([l for l in lines if "RESTART while" in l["what"] or "right after" in l["what"]], lines)
 
-    def test_no_save_outside_the_endgame(self):
-        """Round 10's 4e saves nothing where the game does not count him in the endgame."""
+    def test_a_death_beyond_the_vault_door(self):
+        """Round 10's 4e: he dies only once the game counts him in the endgame, the save being on land; nothing is saved there."""
         class Land(Lab):
+            stuck, inside = False, "False"
+
             def answer(self, cmd):
-                return ["x = False  (Boolean)"] if cmd.endswith("IsInEndgame") else super().answer(cmd)
+                if cmd.startswith("tp 147.00 -405.00") and self.lab and not self.stuck:
+                    self.inside = "True"
+                return ["x = %s  (Boolean)" % self.inside] if cmd.endswith("IsInEndgame") else super().answer(cmd)
+
+        class Stuck(Land):
+            stuck = True
+        killed = lambda said: [i for i, c in enumerate(said) if "PlayerStats.Hit 1000" in c]
         errors, said, lines = self.play(10, game=Land, only=lambda sid: sid == "4e")
-        self.assertFalse([c for c in said if "JustSave" in c], "saved though he is not in the endgame")
+        self.assertEqual(errors, [])
+        self.assertEqual(len(killed(said)), 1)
+        self.assertTrue(next(i for i, c in enumerate(said) if "ForceLoad" in c) < killed(said)[0])
+        self.assertFalse([c for c in said if "JustSave" in c])
+        errors, said, lines = self.play(10, game=Stuck, only=lambda sid: sid == "4e")
+        self.assertEqual(killed(said), [], "he dies though he is on the save's side of the door")
         self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
 
     def test_the_stand_in_for_the_releases(self):
