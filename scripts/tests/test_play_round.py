@@ -52,7 +52,7 @@ class StandIn:
         self.values = {"static:Cheats GodMode": "False", "static:Cheats NoEnemies": "False", "static:Cheats InfiniteEnergy": "False",
                        "static:UnityEngine.Screen width": "1920", "static:UnityEngine.Screen height": "1080",
                        "static:UnityEngine.Screen fullScreen": "False", "upload _enabled.Value": "True", "upload _asked.Value": "True",
-                       "mainwindow PanelOpen": "False", "practicerun _autoRestart.Value": "False",
+                       "mainwindow PanelOpen": "False", "inputs ElementOn": "True", "practicerun _autoRestart.Value": "False",
                        "practicerun _holdWorldCfg.Value": "True", "practice _page": "Local", "practice _view": "Times",
                        "practice _edOpen": "-2147483648", "health": "100", "zoneeditor _active": "False",
                        "practicerun _camOn": "False", "deaths _choiceCfg.Value": "RestartSpot"}
@@ -839,7 +839,7 @@ class RunGame(MenuGame):
             self.said = "The run is over. The next run starts with a new game." if not self.attempt else "Run aborted."
             self.attempt, self.state = False, "Idle"
         elif where == "LoadSlotWithoutMenu":
-            self.loads = 4
+            self.loads = 12   # asked so often while the two pictures of it are taken
             return ["LoadSlotWithoutMenu() returned null"]
         elif where == "Add" and "_recFiles" in m:
             self.files.append(w[3])

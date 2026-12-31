@@ -243,20 +243,30 @@ def loading(r):
 
 
 def load_inside(r):
-    """A save loaded while a run is open. The tool ends the run there (a game loaded outside the run), so nothing is recorded on."""
+    """A save loaded while a run is open: the one load an attempt stays open over. A death's own reload can't show it, the
+    attempt ends at the death (T-0554). The tool ends the run once the save is in (a game loaded outside the run)."""
+    inputs = "%s.%s" % (r.g.mod("inputs"), "ElementOn")
+    if r.g.get(e2e.PLUGIN, inputs) != "True":     # one more piece of the HUD, to see it go
+        r.undo("call %s %s.SetElementOn false" % (e2e.PLUGIN, r.g.mod("inputs")))
+        r.g.run("call %s %s.SetElementOn true" % (e2e.PLUGIN, r.g.mod("inputs")))
     start(r, OTHER)
+    r.g.run("wait 8")     # the notice of the start is gone
+    r.look("the run before the load: the title line, the code, the timer and the INPUTS piece", r.shot("load-before"))
     here = r.g.mod("deaths")
     r.g.run("set static:TheForest.Utils.GameSetup Slot %d" % e2e.SLOT)
     said = "\n".join(r.g.run("call %s %s._loader.LoadSlotWithoutMenu" % (e2e.PLUGIN, here))[0].lines)
     if "returned" in said and "null" not in said:
         r.stop("the save did not load: " + said[-160:])
     r.until("the loading screen", lambda: loading(r), 15)
-    held = is_open(r)
-    r.shot("load")
-    still = loading(r)
-    if not (held and still):
-        r.stop("the picture is not of a load in an open run (run open %s, loading %s)" % (held, still))
-    r.look("a save loading in an open run: only the title line, the code and the timer over it", "load")
+    # the first moment still shows the old game's last frame: the picture that counts is of the loading screen
+    for name, wait in (("load", 1.5), ("load-late", 1.5)):
+        r.g.run("wait %.1f" % wait)
+        held = is_open(r) and loading(r)
+        r.shot(name)
+        still = is_open(r) and loading(r)
+        if not (held and still):
+            r.stop("the picture is not of a load in an open run (before it %s, after it %s; run open %s, loading %s)" % (held, still, is_open(r), loading(r)))
+    r.look("a save loading in an open run, 1.5 and 3 s in: the game's logo and LOADING, over it the title line, the code and the timer, not INPUTS and nothing else", "load", "load-late")
     r.until("the end of the load", lambda: not loading(r) and e2e.in_game(r.g), 120)
     r.g.run("wait 2")
     r.look("after the load, the save's game: is a code or a timer still up", r.shot("loaded"))
