@@ -1,0 +1,238 @@
+## The restart, second by second (watch.ps1; UTC)
+
+12:25:22 +  0.0s game[5564] steam[17624] Running=1 pid=17624 windows[Steam / TheForest]
+12:25:28 +  5.7s game[] steam[17624] Running=1 pid=17624 windows[Steam]
+12:25:30 +  7.8s game[] steam[17624] Running=0 pid=17624 windows[Steam]
+12:25:31 +  9.3s game[15220] steam[17624] Running=1 pid=17624 windows[Steam]
+12:25:34 + 12.4s game[15220] steam[17624] Running=1 pid=17624 windows[Steam / TheForest Configuration]
+12:25:36 + 13.9s game[15220] steam[17624] Running=1 pid=17624 windows[Steam / TheForest]
+
+## e2e.py --main --smoke --release v0.24.539
+
+e2e: the author's window size was kept before (2560x1664, not put back yet) and stays so; now it is 2560x1664
+hygiene: slot 0/Slot1 backed up (619194 bytes)
+hygiene: slot (id)/Slot1 backed up (582010 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  note  bridge answering after 14 s, ForestOverlay v0.24.539
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.539 (the csproj's)
+  ok    slot 1 loaded in 30 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (30 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot 0/Slot1 unchanged (619194 bytes); backup removed
+hygiene: slot (id)/Slot1 unchanged (582010 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20261231-121517.smoke.md
+e2e: the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back
+
+## Log, first start on v0.24.539 (through Steam): updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay v0.24.539.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.dll.bak).
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay.Practice v0.24.539.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.Practice.dll.bak).
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Updater: updated -> C:\Program Files (x86)\Steam\steamapps\common\The Forest\BepInEx\patchers\ForestOverlay.Updater.dll
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.539) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, released files, timed spot: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 288 MB (garbage included).
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke539': armed after F7 restart (start: zone (812, 86, 621)).
+[Warning:ForestOverlay] Site board 'smoke539|f928ec11': Cannot connect to destination host.
+[Info   :ForestOverlay] Results panel: 0.984 - First finished run - a new personal best. vs Average: no time to compare yet.
+[Info   :ForestOverlay] Run 'smoke539': finished in 00:00.984 (best) - 0 split time(s) saved, runner '' ((runner id)); load-removed 00:00.984 (no loads).
+[Info   :ForestOverlay] Recording: WATCH pressed on the finish screen.
+[Info   :ForestOverlay] Replay camera: on - the recording of 0.98 s, 28 look sample(s), 27 body place(s), 1 screen change(s), 29 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 scri
+[Info   :ForestOverlay] Replay camera: off - Esc, at 0.98 s; view put right before drawing by 0.00 m at most.
+
+## Log, Dev build of the tag, e2e smoke: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 301 MB (garbage included).
+
+## Log, Dev build of the tag, replay check: updates, runs, every warning and error
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Load 1 finished (from the title screen): Mono heap 294 MB (garbage included).
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+[Info   :ForestOverlay] Replay camera: on - the recording of 8.76 s, 252 look sample(s), 15 body place(s), 3 screen change(s), 253 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 sc
+[Info   :ForestOverlay] Replay camera: off - turned off, at 6.83 s; view put right before drawing by 0.00 m at most.
+[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Info   :ForestOverlay] Replay camera: on - the recording of 8.76 s, 252 look sample(s), 15 body place(s), 3 screen change(s), 253 position(s), view free. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) 
+[Info   :ForestOverlay] Replay camera: off - turned off, at 6.83 s; view put right before drawing by 0.00 m at most.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Info   :ForestOverlay] Replay camera: on - the recording of 8.76 s, 252 look sample(s), 15 body place(s), 3 screen change(s), 253 position(s), view free. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) 
+[Info   :ForestOverlay] Replay camera: off - turned off, at 2.45 s; view put right before drawing by 0.00 m at most.
+[Info   :ForestOverlay] Replay camera: on - the recording of 8.76 s, 252 look sample(s), 15 body place(s), 3 screen change(s), 253 position(s), view free. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) 
+[Info   :ForestOverlay] Replay camera: off - turned off, at 2.45 s; view put right before drawing by 0.00 m at most.
+
+## Piece s0
+
+P1 (650.0, 95.05, -693.0)
+male dead after 9.9 s new roots
+  #-121024  mutant_male(Clone)0130  (640.12, 92.83, -684.87)  children 2  [inactive]
+  #-122274  currentWaypoint  (650, 95.05, -693)  children 0
+  #-122286  lastPlayerSighting  (644.06, 96.05, -684.58)  children 0
+  #-122348  mutantWorldPosition  (640.12, 92.83, -684.87)  children 1
+  #-122400  EnemyFireBody(Clone)  (639.55, 93.13, -684.89)  children 0
+  #-122412  EnemyFireArms(Clone)  (639.35, 93.18, -685.83)  children 0
+  #-122424  EnemyFireArms(Clone)  (641.08, 93.03, -684.36)  children 0
+  #-122502  TeethPickup_Dynamic(Clone)  (641.67, 92.83, -686.35)  children 2
+  #-122554  EnemyFireArms(Clone)  (641.08, 93.03, -684.36)  children 0
+  #-122566  EnemyFireArms(Clone)  (639.35, 93.18, -685.83)  children 0
+  #-122578  EnemyFireBody(Clone)  (639.55, 93.13, -684.89)  children 0
+  #-122590  Club_Dynamic(Clone)  (642.16, 93.08, -684.59)  children 1
+  #-122650  mutant_male_Dummy(Clone)  (640.12, 92.83, -684.87)  children 18
+club(s) [('#-122502', (641.67, 92.83, -686.35)), ('#-122590', (642.16, 93.08, -684.59))]
+HOME {'Club': (647.0, 93.08, -692.1), 'Rock': (647.0, 92.73, -693.9), 'Stick': (647.0, 94.12, -693.0)}
+CHECK captured OK [('Club', '#-122590', 0.0), ('Rock', '#-124372', 0.0), ('Stick', '#-124308', 0.0)]
+DROPPED LINE in the log
+  [Info   :ForestOverlay] Savestate captured 'e2e-t450a-src' -> e2e-t450a-src.fosave: serialized in 368 ms (objects listed + 1st component 144.5 ms, 329 components 32.5 ms (largest 5.6 ms), packed 191.0 ms, GC x3, total 1300 ms, frames' work 530 ms), 389 KB, streaming force-unloaded, 265 identifiers, 103 world pickups listed, bo
+  [Info   :ForestOverlay] Bridge #225: shot e2e-r35-s0-captured -> done in 1.00 s
+
+
+## Piece w
+
+CHECK s1-full OK [('Club', '#-231920', 0.0), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+took 13.4 s
+LOG s1-full
+  Unity: [Error] GameObjects can not be made active when they are being destroyed.
+  Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+  Savestate after the load: re-made 3 copy(ies) the load cleared (Club x1, Stick x1, Rock x1).
+CHECK s1-restart1 OK [('Club', '#-231920', 0.0), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+LOG s1-restart1
+  Savestate restore start state of 'e2e-t450a' in place: done in 184 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the captur
+CHECK s1-restart2 OK [('Club', '#-231920', 0.01), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+LOG s1-restart2
+  Savestate restore start state of 'e2e-t450a' in place: done in 160 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured
+CHECK s1-restart3 OK [('Club', '#-231920', 0.01), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+LOG s1-restart3
+  Savestate restore start state of 'e2e-t450a' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured
+CHECK in the run OK [('Club', '#-231920', 0.01), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+film {'stand': 2.4465, 'end': 6.8332} ['Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', 'Replay runner: the run recorded 252 look(s), 158 animation key(s), 20 part(s) of the body, 3 screen change(s); reading them took 5 us a frame, 0.10 ms at the most, over 3320 frames.', 'Repla
+CHECK after the run OK [('Club', '#-231920', 0.01), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+CHECK w1, in the replay OK [('Club', '#-231920', 0.01), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+CHECK w1, after leaving OK [('Club', '#-231920', 0.01), ('Rock', '#-232024', 0.0), ('Stick', '#-231974', 0.0)]
+LOG w1
+  Replay actors: live enemies 0 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 18 not drawn during the replay, nor 0 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded.
+  Replay actors: the replay ended - 0 live enemies switched back on as they were.
+  Replay actors: the replay ended - 19 live animals, bodies and flames are drawn again.
+LOG w1
+  Savestate restore start state of 'e2e-t450a' in place: done in 163 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the captur
+  Savestate restore 'the watcher's own game' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the capture
+CHECK w2-full OK [('Club', '#-396142', 0.0), ('Rock', '#-396246', 0.0), ('Stick', '#-396196', 0.0)]
+took 13.3 s
+LOG w2-full
+  Unity: [Error] GameObjects can not be made active when they are being destroyed.
+  Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+  Savestate after the load: re-made 3 copy(ies) the load cleared (Club x1, Stick x1, Rock x1).
+CHECK w2-restart OK [('Club', '#-396142', 0.0), ('Rock', '#-396246', 0.0), ('Stick', '#-396196', 0.0)]
+LOG w2-restart
+  Savestate restore start state of 'e2e-t450a' in place: done in 185 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the captur
+CHECK w2, in the replay OK [('Club', '#-396142', 0.0), ('Rock', '#-396246', 0.0), ('Stick', '#-396196', 0.0)]
+CHECK w2, after leaving **NOT AS WANTED** [('Club', '#-396142', 0.0), ('Rock', '#-396246', 0.67), ('Stick', '#-396196', 5.41)]
+LOG w2
+  Replay actors: live enemies 0 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 11 not drawn during the replay, nor 0 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded.
+  Replay actors: the replay ended - 0 live enemies switched back on as they were.
+  Replay actors: the replay ended - 12 live animals, bodies and flames are drawn again.
+  Replay actors: reading fire - cannibals:True animals:True.
+LOG w2
+  Savestate restore start state of 'e2e-t450a' in place: done in 188 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured
+  Savestate restore 'the watcher's own game' in place: done in 185 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured,
+CHECK w3-restart OK [('Club', '#-396142', 0.0), ('Rock', '#-396246', 0.0), ('Stick', '#-396196', 0.0)]
+LOG w3-restart
+  Savestate restore start state of 'e2e-t450a' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\admiring-golick-180b9b\scripts\play-hands.py", line 157, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 130, in <module>
+  File "piece 2", line 67, in burnkill
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\admiring-golick-180b9b\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\admiring-golick-180b9b\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: a male: not within 20 s
+
+
+## Piece w9
+
+CHECK w4-full OK [('Club', '#-557242', 0.0), ('Rock', '#-557346', 0.0), ('Stick', '#-557296', 0.0)]
+took 13.7 s
+LOG w4-full
+  Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+  Savestate after the load: re-made 3 copy(ies) the load cleared (Club x1, Stick x1, Rock x1).
+CHECK w4-restart OK [('Club', '#-557242', 0.0), ('Rock', '#-557346', 0.0), ('Stick', '#-557296', 0.0)]
+LOG w4-restart
+  Savestate restore start state of 'e2e-t450a' in place: done in 201 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0, despawn timers set as at the captur
+CHECK w4, in the replay OK [('Club', '#-557242', 0.0), ('Rock', '#-557346', 0.0), ('Stick', '#-557296', 0.0)]
+all within 30 m in the replay [('Club', '#-557242'), ('Rock', '#-557346'), ('Stick', '#-557296')]
+BEFORE WATCH / AFTER LEAVING w4 SAME
+  Club #-557242: (647.0, 93.08, -692.1) -> (647.0, 93.08, -692.1)
+  Rock #-557346: (646.39, 92.73, -694.23) -> (646.39, 92.73, -694.23)
+  Stick #-557296: (641.71, 92.83, -693.18) -> (641.71, 92.83, -693.18)
+LOG
+  Replay actors: live enemies 16 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 11 not drawn during the replay, nor 0 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded.
+  Replay actors: the replay ended - 16 live enemies switched back on as they were.
+  Replay actors: the replay ended - 11 live animals, bodies and flames are drawn again.
+
+
+## Piece w10
+
+CHECK w5-restart OK [('Club', '#-557242', 0.0), ('Rock', '#-557346', 0.0), ('Stick', '#-557296', 0.0)]
+LOG w5-restart
+  Savestate restore start state of 'e2e-t450a' in place: done in 181 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured
+male dead after 10.2 s new roots
+  #-601192  mutant_male(Clone)0130  (645.6, 92.83, -696.12)  children 2  [inactive]
+  #-602442  currentWaypoint  (655, 95.05, -693)  children 0
+  #-602454  lastPlayerSighting  (641.9, 96.05, -694.61)  children 0
+  #-602516  mutantWorldPosition  (645.6, 92.83, -696.12)  children 1
+  #-602760  EnemyFireBody(Clone)  (646.11, 93.13, -696.36)  children 0
+  #-602772  EnemyFireArms(Clone)  (646.63, 93.18, -695.6)  children 0
+  #-602784  EnemyFireArms(Clone)  (644.53, 92.98, -696.09)  children 0
+  #-604056  Club_Dynamic(Clone)  (643.65, 93.08, -695.49)  children 1
+  #-605626  mutant_male_Dummy(Clone)  (645.6, 92.83, -696.12)  children 18
+an own cannibal's club [('#-604056', (647.0, 93.08, -690.6))]
+CHECK w5, in the replay OK [('Club', '#-557242', 0.0), ('Rock', '#-557346', 0.0), ('Stick', '#-557296', 0.0)]
+all within 30 m in the replay [('Club', '#-557242'), ('Rock', '#-557346'), ('Stick', '#-557296')]
+BEFORE WATCH / AFTER LEAVING w5 **DIFFERENT**
+  Club #-557242: (647.0, 93.08, -692.1) -> (647.0, 93.08, -692.1)
+  Club #-604056: (647.0, 93.08, -690.6) -> None
+  Club #-633668: None -> (647.0, 93.08, -690.6)
+  Rock #-557346: (646.39, 92.73, -694.23) -> (646.39, 92.73, -694.23)
+  Stick #-557296: (641.7, 92.83, -693.18) -> (641.7, 92.83, -693.18)
+LOG
+  Replay actors: live enemies 16 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 13 not drawn during the replay, nor 0 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded.
+  Replay actors: the replay ended - 16 live enemies switched back on as they were.
+  Replay actors: the replay ended - 13 live animals, bodies and flames are drawn again.
+
