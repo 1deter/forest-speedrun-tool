@@ -319,6 +319,6 @@ STEPS = [
     ("2", "cave panels", ["T-1385", "T-1090", "T-1046"], panels, False),
     ("3", "RESTART on a cliff climb and out of a blast", ["T-1063"], stagger, False),
     ("3g", "RESTART out of a glider crash", ["T-1063"], crash, False),
-    ("2s", "the skull on a stake by the outdoor boards", ["T-2833"], stake, False),
+    ("2s", "the skull on a stake by the outdoor boards", ["T-2173"], stake, False),
     ("2h", "no stream of hitches after a RESTART", ["T-1046"], hitches, True),
 ]
