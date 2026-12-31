@@ -74,7 +74,7 @@ namespace ForestOverlay.Game
         private Func<object, bool> _synced, _shows;
         private Dictionary<object, bool> _woken;   // zones the replay that ended at _endedAt put up: no watcher's
         private float _endedAt;
-        private const float Woken = 3f;            // seconds: by then the game has hidden them again
+        private const float Woken = 3f;            // the game's seconds: by then the game has hidden them again
         private bool _cells, _lent;
         private Place _again;     // the trail's, kept while it asks one place
 
@@ -169,7 +169,7 @@ namespace ForestOverlay.Game
         private Dictionary<object, bool> WatchersOwn()
         {
             Dictionary<object, bool> all = Showing();
-            if (_woken != null && Time.unscaledTime - _endedAt < Woken)
+            if (_woken != null && Time.time - _endedAt < Woken)
                 foreach (object zone in _woken.Keys) all.Remove(zone);
             _woken = null;
             return all;
@@ -179,7 +179,7 @@ namespace ForestOverlay.Game
         {
             _woken = Showing();
             if (own != null) foreach (object zone in own.Keys) _woken.Remove(zone);
-            _endedAt = Time.unscaledTime;
+            _endedAt = Time.time;
         }
 
         // Asked on the scheduler's thread: none of Unity's own Equals there.
@@ -272,7 +272,7 @@ namespace ForestOverlay.Game
         public void Tick(Vector3 body)
         {
             if (_lent) return;
-            if (_woken != null && Time.unscaledTime - _endedAt >= Woken) _woken = null;
+            if (_woken != null && Time.time - _endedAt >= Woken) _woken = null;
             if (_trail.Count == 0) { _asked = _again = null; return; }
             if (GameLoading.Now || PlayerRef.AtTitleScreen) { Drop(); return; }
             Vector3 spot;

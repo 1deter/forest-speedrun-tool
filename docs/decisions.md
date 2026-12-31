@@ -3879,7 +3879,8 @@ finish counts as a new best.
   and its despawns through (as for the first move, T-1179), and for 1.5 s after a cave or lab
   switch the game runs at 1 or more even in a paused replay, since it places
   enemies and streams areas on its own time. The same after a far jump on the bar in a pause, and once
-  a free camera that flew over 30 m comes to rest in one. Nothing is heard meanwhile (T-2808): the sounds are muted there, not paused, so what
+  a free camera that flew over 30 m comes to rest in one; half a second after a shorter jump (1.2 to 10 m) where the
+  runner comes to a bush or leaves one, or it would stand upright until the replay plays (T-2848). Nothing is heard meanwhile (T-2808): the sounds are muted there, not paused, so what
   starts then does not come all at once later. The pause menu keeps its own 0
   and 1, and the sounds are on under it so its buttons click. In co-op the
   time scale is not touched, as the game's own pause doesn't.
@@ -4080,7 +4081,8 @@ finish counts as a new best.
   trees hang on the pool, not on the save: `GreebleKeeper` keeps them the same way.
   `Random.seed` is not kept: every zone sets it wherever a player walks.
   Near views come in on the game's time: a paused replay lets the world run 1.5 s
-  once the camera rests 30 m or more from where it last did, and a spot that waits
+  once the camera rests 30 m or more from where it last did (10 m or more with the runner, not in
+  FREE CAM: a tree's near look has 15 m, and a far look bends for nobody; T-2848), and a spot that waits
   for the first input stops the world that much later after a far replay.
   Once the camera is 30 m off the body is held still, and until there is ground
   under it again (1.5 s at most): a rock's collider can go with its near look.

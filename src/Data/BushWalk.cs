@@ -86,7 +86,7 @@ namespace ForestOverlay.Data
         {
             bool stands = now <= _now;
             _now = now;
-            Waits = stands && (_at != At.In || Jumps(t, p, true));
+            Waits = stands && (_at != At.In || (p - _p).sqrMagnitude > StepFar * StepFar);   // at another time in one place it lies as it did
             if (stands && _at == At.In)
             {
                 // No bush and no listener sees a move now: what was moved shows once the time runs.

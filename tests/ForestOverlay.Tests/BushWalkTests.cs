@@ -274,7 +274,6 @@ namespace ForestOverlay.Tests
         [Theory]
         [InlineData(60f, 0.3f)]
         [InlineData(15f, 0.3f)]
-        [InlineData(60f, 5f)]     // from inside the bush, to another time in it
         public void AShortPausedJumpAsksForAMomentAndThenItLies(float fps, float from)
         {
             Game g = new Game { Fps = fps };
@@ -285,6 +284,17 @@ namespace ForestOverlay.Tests
             g.Pause(1f, 0f);
             Assert.True(g.Walk.Waits);
             g.Settle(BushWalk.MoveIn);
+            g.Pause(1f, 0f);
+            Assert.False(g.Walk.Waits);
+            LiesAsInPlainPlay(g);
+        }
+
+        [Fact]
+        public void AnotherTimeInOnePlaceAsksForNothing()
+        {
+            Game g = new Game();
+            g.Play(5f);
+            g.T = 9f;
             g.Pause(1f, 0f);
             Assert.False(g.Walk.Waits);
             LiesAsInPlainPlay(g);

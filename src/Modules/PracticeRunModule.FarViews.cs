@@ -20,6 +20,7 @@ namespace ForestOverlay.Modules
     public sealed partial class PracticeRunModule
     {
         private const float FarFrom = 30f;      // metres the camera goes before near views are missed
+        private const float NearFrom = 10f;     // and beside the runner of a paused replay: small bushes have theirs within 10 m, trees 15 (T-2848)
         private const float ComeIn = 1.5f;      // seconds for them to come in
         private const float RestsFor = 0.3f;    // seconds: the camera has stopped
 
@@ -58,7 +59,8 @@ namespace ForestOverlay.Modules
             if (!on) { _nearAt = _restsAt = at; _farStood = Ctx.Bridge.StandsOnGround(); }
             if ((at - _restsAt).sqrMagnitude > 0.25f) { _restsAt = at; _restsFrom = Time.unscaledTime; }
             // While it plays the views follow the camera, and only a jump is further than that in one frame.
-            bool far = (at - _nearAt).sqrMagnitude > FarFrom * FarFrom;
+            float miss = _clock.Paused && _camView != ReplayView.Free ? NearFrom : FarFrom;
+            bool far = (at - _nearAt).sqrMagnitude > miss * miss;
             if (!_barScrub && (!_clock.Paused || far && Time.unscaledTime - _restsFrom > RestsFor))
             {
                 _nearAt = at;
