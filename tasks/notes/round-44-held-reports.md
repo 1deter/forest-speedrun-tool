@@ -10,8 +10,9 @@ reports there it stops before it clicks anything. They are not a tester's to del
    (`Get-FileHash`): the zips hold logs, so none of it, no list of names either, goes into the notes. How many is enough there.
 3. Move the files, not the folder, to a new empty folder outside the game's and the repository's.
 4. Play: `python scripts/play-round.py 44 --alone --only 4k --by <tester>`.
-5. The game is closed again. What lies in `held` now is the round's own: leave it, and move each file back beside it. A name
-   that is there already is not overwritten: stop and say so. Then compare the sums with the list, and only then take the
+5. The game is closed again. What lies in `held` now is the round's own: move it out to a folder of its own first, as the tool
+   keeps 20 held reports at most and drops the oldest beyond that. Then move each file back. A name that is there already is
+   not overwritten: stop and say so. Then compare the sums with the list, and only then take the
    empty folder away.
 
 `pending`, `refused` and the other files of `problems` stay as they are.

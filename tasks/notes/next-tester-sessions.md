@@ -4,10 +4,10 @@ Counted from the round scripts and the task file on 2026-12-31, after tester-2's
 
 | Sessions | What | Closes |
 |---|---|---|
-| R | what D, E, F and N left: two mended scripts, one mended hint | 3 (T-2203 stands outside the plan's 531) |
+| R | what D, E, F and N left: two mended scripts, one mended hint | 3, and T-2203, outside the plan's 531 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
-| M, O, P | three short scripts, all alone (session 5) | 4 (T-2648 and T-2670 stand outside the plan's 531) |
+| M, O, P | three short scripts, all alone (session 5) | 2, and T-2648 and T-2670, outside the plan's 531 |
 
 They are 22 of the 228. The rest is under *The other 206*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
