@@ -1,0 +1,19 @@
+round 95, the watcher's own boss: 2 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     5a   5: renderers of hers on before, after; metres moved; the log; copies | want the same, 0 | read [(20, 20), (0, 20), (20, 20), 0.0, [' live enemies 19 hidden (the boss too) and frozen for the replay; live animals not touched (the run recorded n...
+look     5b   5: seated before; the replay in first person and from the free camera (one Megan in the seat); seated after | picture 5b-5-seat-before, 5b-5-first, 5b-5-free, 5b-5-seat-after
+look     5c   5: the fight after the cutscene | picture 5c-5-fight
+pass     5d   5: the boss music in the fight | want playing | read ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']
+pass     5e   5: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [34.1, 245, 5, [42, 42, 42, 42, 42, 99]]
+pass     8a   8: the scene over after leaving; metres he walks in half a second; she is changed; music | want True, over 0.5, True, playing | read [True, 3.1, 'True', ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']]
+look     8b   8: her change, the replay, left again, the end | picture 8b-8-before, 8b-8-in, 8b-8-left, 8b-8-end
+
+round 95 at v0.24.534: 4 pass, 3 look
+open     T-2835: 1n FAIL, 1p FAIL, 1q FAIL, 6a FAIL
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-041340\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-041340\log.txt
+4423:state Armed
+tests/e2e/reports/round95-20261231-041340\sheet1.jpg (1300, 851)
+
+[exited with code 0]

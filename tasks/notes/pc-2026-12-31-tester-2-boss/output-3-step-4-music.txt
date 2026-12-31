@@ -1,0 +1,31 @@
+round 95, the watcher's own boss: 3 step(s)
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     4a   4: weapon colliders on as WATCH began; 4 s into it; right after leaving; 3 s later at the latest | want one or more; any; the same; off once the swing is over | read [['weaponRightLeg', 'weaponRightLegUpper'], ['weaponRightLeg', 'weaponRightLegUpper'], ['weaponRightLeg', 'weaponRightLegUpper'], 0.4]
+pass     4b   4: metres from where she stood in it (some frames after leaving), health in / after, music in it | want about 0, same, playing | read [0.07, '370', '370', ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']]
+pass     4c   4: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost) | want walks, turns, states change, 1 hit or more | read [120.8, 34, 12, [42, 42, 25]]
+pass     4d   4: he stands at her feet for about 10 s: her state at each hit on him | want only attacks or the moment after one | read ['doCloseAttack']
+pass     4e   4: music after | want playing | read ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']
+pass     4f   4: the boss music at the end, after all these replays | want playing | read ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']
+NOT READ 5a   from the seat | read stopped: the replay: not within 60 s
+NOT READ 8a   while she changes | read stopped: the replay: not within 60 s
+
+round 95 at v0.24.534: 6 pass, 2 NOT READ
+open     T-2835: 1n FAIL, 1p FAIL, 1q FAIL, 6a FAIL, 5a NOT READ, 8a NOT READ
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\zealous-chebyshev-5b9126\tests\e2e\reports\round95-20261231-040421\log.txt
+1163:EndgameBoss #-165408 'girl_base' hers #-165408
+2481:music after her change ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']
+4139:music at the start ['{EventInstance}', 'isValid() returned True', 'getPlaybackState() returned SUSTAINING']
+8942:try 0 doMidAttack 0.10 on just before [] on right after WATCH []
+9043:try 1 doMidAttack 0.22 on just before [] on right after WATCH []
+9138:try 2 doCloseAttack 0.34 on just before [] on right after WATCH []
+9233:try 3 doCloseAttack 0.46 on just before [] on right after WATCH []
+9364:try 4 doMidAttack 0.58 on just before [] on right after WATCH []
+9477:try 5 doLongAttack 0.70 on just before [] on right after WATCH []
+9578:try 6 doCloseAttack 0.10 on just before [] on right after WATCH []
+9721:try 7 doJumpAttack 0.22 on just before [] on right after WATCH []
+9972:try 8 toArmSmashAttack 0.34 on just before ['weaponRightLeg', 'weaponRightLegUpper'] on right after WATCH ['weaponRightLeg', 'weaponRightLegUpper']
+17870:an overworld Megan taken away: #-114164  girlMutant(Clone)0  (152.7, 77.85, -742.3)  500.0 m
+[Info   :ForestOverlay] Replay camera: not started - a run is going, finish or abort it first.
+
+[exited with code 0]

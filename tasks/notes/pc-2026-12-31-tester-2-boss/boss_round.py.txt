@@ -1,0 +1,359 @@
+"""Temporary (tester-2, T-2835.md *In game* 1 to 8): never committed as a round."""
+import re, math, time
+import e2e
+NAME, FILES = "the watcher's own boss", "both"
+ME = "static:TheForest.Utils.LocalPlayer"
+SID = "e2e-r95-boss"
+F = {}
+
+def S(r): return r.shared("side_by_side")
+def X(r): return r.shared("replays")
+def R35(r): return r.shared("35_fights")
+def toggle(r): return "call %s.ToggleReplayCamera" % S(r).runner(r)
+def pausekey(r): return "call %s._clock.TogglePause" % S(r).runner(r)
+def vals(r, *lines):
+    return [S(r).value(b) if not b.error else "ERR " + str(b.error)[:80] for b in r.g.run(*lines, errors_ok=True)]
+def v3(t):
+    m = re.search(r"\((-?[\d.]+), (-?[\d.]+), (-?[\d.]+)\)", t or "")
+    return tuple(float(x) for x in m.groups()) if m else None
+
+def base(r):
+    """(girl_base, girlMutant(Clone)) handles of the live one."""
+    f = R35(r).her(r)
+    if not f: r.stop("she is not there")
+    h = f[0][0]
+    m = re.search(r"#-?\d+", "\n".join(r.g.run("get %s Transform.parent.gameObject" % h)[0].lines))
+    return h, m.group(0)
+
+def parts(r, kind, word, all_=True):
+    """[(handle, name)] of hers with that component."""
+    out = []
+    for l in r.g.run("type %s all max=3000" % kind, errors_ok=True)[0].lines:
+        m = re.match(r"\s*(#-?\d+)\s+(girlMutant\(Clone\)(?!\d)\S*(?: \(\d+\)\S*)*)", l)
+        if m and re.search(word, m.group(2)): out.append((m.group(1), m.group(2).split("/")[-1]))
+    return out
+
+def colliders(r):
+    """{name#: (handle, component)} of hers, taken once."""
+    if "col" not in F:
+        F["col"] = [(h, n, k) for k in ("CapsuleCollider", "SphereCollider", "BoxCollider") for h, n in parts(r, k, "")]
+    return F["col"]
+def on_of(r, word):
+    c = [(h, n, k) for h, n, k in colliders(r) if re.search(word, n)]
+    v = vals(r, *["get %s %s.enabled" % (h, k) for h, n, k in c])
+    return {"%s%s" % (n, h[-4:]): x == "True" for (h, n, k), x in zip(c, v)}
+def weapons(r): return on_of(r, "^weapon")
+def ons(d): return sorted(k for k, v in d.items() if v)
+def rend(r):
+    if "rend" not in F:
+        F["rend"] = [(h, k) for k in ("SkinnedMeshRenderer", "MeshRenderer") for h, n in parts(r, k, "")]
+    v = vals(r, *["get %s %s.enabled" % (h, k) for h, k in F["rend"]])
+    return sum(1 for x in v if x == "True"), len(v)
+
+def emitter(r):
+    if "emit" not in F:
+        F["emit"] = None
+        hs = [m.group(1) for l in r.g.run("type FMOD_StudioEventEmitter all max=40", errors_ok=True)[0].lines for m in [re.match(r"\s*(#-?\d+)", l)] if m and "girl" not in l]
+        for h in hs[:25]:
+            if vals(r, "get %s FMOD_StudioEventEmitter.evt" % h)[0] == "null":
+                F["emit"] = h; break
+    return F["emit"]
+def music(r, h):
+    """[the event is held, its handle is valid, its state as FMOD says]"""
+    out = [vals(r, "get %s creepyAnimEvents.bossFightEvent" % h)[0]]
+    out += [" ".join(r.g.run("call %s creepyAnimEvents.bossFightEvent.isValid" % h, errors_ok=True)[0].lines)]
+    e = emitter(r)
+    if e:
+        b = r.g.run("set %s FMOD_StudioEventEmitter.evt @%s::creepyAnimEvents.bossFightEvent" % (e, h), "call %s FMOD_StudioEventEmitter.getPlaybackState" % e,
+                    "set %s FMOD_StudioEventEmitter.evt null" % e, errors_ok=True)
+        out.append(" ".join(b[1].lines) or str(b[1].error))
+        if b[0].error: out.append(str(b[0].error)[:120])
+    return out
+def plays(m): return "null" not in m[0] and "True" in m[1] and (len(m) < 3 or "PLAYING" in m[2] or "SUSTAIN" in m[2])
+
+SNAP = ["Transform.position", "Transform.eulerAngles"]
+def snap_lines(h, root):
+    return ["get %s Transform.position" % root, "get %s Transform.eulerAngles" % root, "get %s EnemyHealth.Health" % h,
+            "get %s PlayMakerFSM.Fsm.ActiveStateName" % h, "get %s PlayMakerFSM[1].Fsm.ActiveStateName" % h] + \
+           ['call %s Animator.GetFloat "skinDamage%d"' % (h, i) for i in (1, 2, 3, 4)]
+def snap_of(blocks, r):
+    v = [S(r).value(b) if not b.error else "ERR " + str(b.error)[:60] for b in blocks]
+    return {"pos": v3(v[0]), "yaw": v3(v[1])[1] if v3(v[1]) else None, "health": v[2], "fsm": v[3:5], "blood": [re.findall(r"-?[\d.]+", x)[-1] if re.findall(r"-?[\d.]+", x) else x for x in v[5:]]}
+def snap(r, h, root):
+    return snap_of(r.g.run(*snap_lines(h, root), errors_ok=True), r)
+def babies(r):
+    n = lambda k: len([l for l in r.g.run("find %s all max=400" % k, errors_ok=True)[0].lines if re.match(r"\s*#", l) and "Actor" not in l])
+    return n("bossBabySpawner"), n("mutant_baby")
+
+def near(r, h, d=7, wait=0.0):
+    """He stands d metres from her, on the room's middle side, and looks at her."""
+    m = R35(r); at = v3(vals(r, "get %s Transform.position" % h)[0])
+    to = (m.MIDDLE[0] - at[0], m.MIDDLE[1] - at[2]); far = math.hypot(*to)
+    to = (to[0] / far, to[1] / far) if far > 1 else (0, 1)
+    x = min(max(at[0] + to[0] * d, m.MIDDLE[0] - m.WIDE), m.MIDDLE[0] + m.WIDE)
+    z = min(max(at[2] + to[1] * d, m.DEEP[0]), m.DEEP[1])
+    r.g.run("tp %.2f %.2f %.2f %.0f" % (x, m.SEAT[1] + 0.5, z, math.degrees(math.atan2(at[0] - x, at[2] - z)) % 360), *S(r).tilt(5))
+
+def seat(r):
+    m, l, g = R35(r), r.shared("lab"), r.g
+    r.cheats(GodMode=True, NoEnemies=True)
+    r.undo(*l.HOME)
+    other(r)
+    l.load(r)
+    g.run("tp %.2f %.2f %.2f 180" % m.SEAT, "wait 1")
+    r.until("the endgame's scene still there in her room", lambda: l.loaded(r), 10)
+    l.draw(r, "boss")
+    r.until("the boss in her room", lambda: bool(m.her(r)), 25)
+
+def other(r):
+    """An overworld Megan (girlMutant(Clone)0) takes SceneTracker.EndgameBoss for herself: away with her."""
+    for l in r.g.run("find girlMutant all max=60", errors_ok=True)[0].lines:
+        m = re.match(r"\s*(#-?\d+)\s+(girlMutant\(Clone\)\d+)\s", l)
+        if m:
+            print("an overworld Megan taken away:", l.strip()[:120]); r.g.run("destroy " + m.group(1), errors_ok=True)
+
+def cutscene(r):
+    g = r.g
+    other(r); h, root = base(r)
+    b = vals(r, "get static:TheForest.Utils.Scene SceneTracker.EndgameBoss")[0]; print("EndgameBoss", b, "hers", h)
+    if h.lstrip("#") not in str(b): print("EndgameBoss set to the seated one"); r.g.run("set static:TheForest.Utils.Scene SceneTracker.EndgameBoss %s" % h, errors_ok=True)
+    g.run("tp -398 -350 404 180", "wait 10")
+    if g.get(ME, "AnimControl.endGameCutScene") == "False": return r.stop("her cutscene did not begin")
+    r.until("the end of her cutscene", lambda: g.get(ME, "AnimControl.endGameCutScene") == "False", 110)
+    r.cheats(NoEnemies=False)
+    if vals(r, "get %s mutantAI.girlFullyTransformed" % base(r)[0])[0] != "True": return r.stop("she did not change")
+
+def watch(r, before=()):
+    """`before` lines, then WATCH, then the same lines: what they said both times."""
+    X(r).ends_with_step(r)
+    b = r.g.run(*before, toggle(r), *before, errors_ok=True, timeout=120)
+    n = len(before)
+    r.until("the replay", lambda: X(r).on(r), 60)
+    return b[:n], b[n + 1:]
+def go(r, on=True):
+    if (X(r).get(r, "_clock.Paused") != "True") != on: r.g.run(pausekey(r), "wait 0.2")
+def leave(r, after=()):
+    b = r.g.run(toggle(r), *after, errors_ok=True, timeout=60)
+    r.until("the end of the replay", lambda: not X(r).on(r), 10)
+    return b[1:]
+def flat(a, b): return round(math.dist(a, b), 2) if a and b else None
+
+def fights(r, h, root, seconds=25, tag="after"):
+    """She fights on: her way, states, his health with GodMode off, weapons at each reading."""
+    g, seen, lost, way, states, yaws = r.g, [], [], [], set(), []
+    mark = r.log.mark()
+    r.cheats(GodMode=False)
+    hp = lambda v: float(re.findall(r"-?[\d.]+", v)[0])
+    g.run("set player PlayerStats.Health 100")
+    last, end, hit = 100.0, time.time() + seconds, None
+    k = 0
+    while time.time() < end:
+        if k % 12 == 0: near(r, h, 9)
+        k += 1
+        s = snap(r, h, root); w = ons(weapons(r)); n = hp(vals(r, "get player PlayerStats.Health")[0])
+        if n < last - 3:
+            lost.append((round(last - n), s["fsm"], w or (seen[-1] if seen else None)))
+            g.run("set player PlayerStats.Health 100"); n = 100.0
+        last = n; seen.append(w); way.append(s["pos"]); yaws.append(s["yaw"]); states |= set(s["fsm"])
+        if len(lost) >= 3 and time.time() > end - seconds + 12: break
+    r.cheats(GodMode=True)
+    g.run("set player PlayerStats.Health 100")
+    moved = round(sum(math.dist(a, b) for a, b in zip(way, way[1:]) if a and b), 1)
+    kinds = re.findall(r"Game event: hit-by-enemy[^\r\n]*", r.said(mark))
+    print(tag, "states", sorted(states), "hits", lost, kinds, "weapons on in", sum(1 for w in seen if w), "of", len(seen), "readings")
+    r.read("%s: she fights on: metres walked, turned (degrees, widest), states seen, hits on him (health lost)" % tag, "walks, turns, states change, 1 hit or more",
+           [moved, round(max(yaws) - min(yaws)), len(states), [l[0] for l in lost]], lambda v: v[0] > 5 and v[1] > 20 and v[2] > 3 and len(v[3]) > 0)
+    return lost, seen
+
+def axe(r, h, tag):
+    """She can be hit: the axe, real blows by the game's own input."""
+    s, g = S(r), r.g
+    hp = lambda: int(re.findall(r"-?\d+", vals(r, "get %s EnemyHealth.Health" % h)[0])[0])
+    s.held(r, s.AXE)
+    a, got = hp(), None
+    for i in range(16):
+        near(r, h, (2.2, 3, 1.4, 4)[i % 4]); g.run("press Fire1 5", "wait 0.9")
+        b = hp()
+        if b < a - 1: got = (a, b); break
+        a = b
+    r.read("%s: a blow of his axe: her health before and after" % tag, "less", got if got else "no blow landed in 12", lambda v: len(v) == 2 and v[1] < v[0])
+
+def film(r):
+    m, g, x = R35(r), r.g, X(r)
+    seat(r); cutscene(r); print("music after her change", music(r, base(r)[0]))
+    e2e.segments(r.context(), "[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = -398 -347 432 180 0\nstart    = box -398 -347 432 4 4 4\nend      = box -398 -346 446 4 6 4\n" % (SID, SID))
+    out = {"at": {}, "ways": {}, "turns": {}}
+    g.run("tab close", "select " + SID, "restart " + SID, "wait 1.2", "tp -398 -350 418 180", "wait 0.5", timeout=120)
+    if not x.running(r): return r.stop("the clock did not start")
+    for n in ("a", "b", "c", "d"): m.at_her(n)(r, out)
+    g.run("wait 4")
+    if not x.running(r): return r.stop("the run was over early")
+    g.run("tp -398 -346 446 0", "wait 0.3")
+    r.until("the finish", lambda: x.first(r).card(g), 15)
+    r.until("the run on disk", lambda: len(x.files(r).runs(SID)) > 0, 20)
+    g.run("call %s %s.CloseResults" % (e2e.PLUGIN, g.mod("runresults")), "tab close", "tp -398 -350 418 180")
+    F["film"] = out
+    return out
+
+def one(r):
+    m, g, x, s = R35(r), r.g, X(r), S(r)
+    out = film(r)
+    h, root = base(r); F["h"], F["root"] = h, root
+    print("live", h, root, "colliders", len(colliders(r)))
+    names = {i: vals(r, "get %s PlayMakerFSM%s.Fsm.Name" % (h, i))[0] for i in ("", "[1]", "[2]")}; print("fsm", names)
+    # hurt: under half
+    g.run("call %s EnemyHealth.Hit 60" % h, "wait 1.2", "call %s EnemyHealth.Hit 60" % h, "wait 1.2", "call %s EnemyHealth.Hit 60" % h, "wait 1.5", errors_ok=True)
+    near(r, h, 6); r.shot("1-hurt-before")
+    F["music0"] = music(r, h); print("music", F["music0"])
+    b0 = babies(r); cc0 = vals(r, "get %s CharacterController.enabled" % root)[0]; pc0 = on_of(r, "^playerCollision"); w0 = weapons(r); r0 = rend(r)
+    mark = r.mark()
+    near(r, h, 9)
+    a, b = watch(r, snap_lines(h, root))
+    a, b = snap_of(a, r), snap_of(b, r)
+    print("before", a); print("first in replay", b)
+    go(r, True)
+    in1 = snap(r, h, root); rr = rend(r); w1 = weapons(r)
+    cc1 = vals(r, "get %s CharacterController.enabled" % root)[0]; pc1 = on_of(r, "^playerCollision"); oth1 = ons(on_of(r, "^(?!weapon)"))
+    mus1 = music(r, h)
+    g.run("wait 10"); in2 = snap(r, h, root); rr2 = rend(r); b1 = babies(r); still = x.on(r)
+    said = [l for l in r.said(mark).splitlines() if "live enemies" in l]
+    r.read("1: the log at WATCH", "hidden (the boss too)", said[-1].split("Replay actors:")[-1][:120] if said else None, lambda v: "hidden (the boss too)" in v)
+    r.read("2: read twice 10 s apart in the replay (still on: %s): metres from the first reading, renderers of hers on (of all), spawners and babies before and in it" % still, "0; 0 both times; no more",
+           [flat(b["pos"], in1["pos"]), flat(in1["pos"], in2["pos"]), rr, rr2, b0, b1], lambda v: v[0] < .05 and v[1] < .05 and v[2][0] == 0 and v[3][0] == 0 and v[2][1] >= 19 and v[5][0] <= v[4][0] and v[5][1] <= v[4][1])
+    r.read("2: her health and states held in it", "the same twice", [in1["health"], in2["health"], in1["fsm"], in2["fsm"]], lambda v: v[0] == v[1] and v[2] == v[3])
+    r.read("7: CharacterController before / in it; playerCollision ones on before / in it; any other of hers on in it", "True, False; some, none; none", [cc0, cc1, len(ons(pc0)), len(ons(pc1)), oth1], lambda v: v[0] == "True" and v[1] == "False" and v[3] == 0 and v[4] == [])
+    r.read("3: the boss music in it", "still the same event", mus1, plays)
+    s.hold(r)
+    copies = m.her(r, live=False); print("copies", copies)
+    r.read("1: copies of her in the replay", "1", len(copies), lambda v: v == 1)
+    s.beside(r, out, ["a", "b", "c", "d"], "one boss only, the copy, first person")
+    s.beside(r, out, ["a", "c"], "one boss only, third person", sight="ThirdPerson", tag="third")
+    g.run(*s.stand(r, out["at"]["b"]["t"])); s.view(r, "Free")
+    p = in1["pos"]; q = m.MIDDLE
+    cam = "%s._replayCam.Camera.transform" % s.runner(r)
+    r.shot("1-free")
+    r.look("one boss only from the free camera; she stood at %s" % (p,), "1-free")
+    s.view(r, "FirstPerson")
+    end_in = snap(r, h, root)
+    c = snap_of(leave(r, snap_lines(h, root)), r)
+    w2 = weapons(r); cc2 = vals(r, "get %s CharacterController.enabled" % root)[0]; pc2 = on_of(r, "^playerCollision")
+    mus2 = music(r, h); rr3 = rend(r)
+    print("last in replay", end_in); print("first after", c); print("weapons before", ons(w0), "in", ons(w1), "after", ons(w2)); print("music after", mus2)
+    near(r, h, 6); r.shot("3-after")
+    r.read("3: she stands where she stood: metres from the last reading before WATCH, and from her place in the replay", "under 0.5", [flat(b["pos"], c["pos"]), flat(a["pos"], c["pos"])], lambda v: max(v) < 0.5)
+    r.read("3: health before, in it, after; blood before, after", "the same (1 by recharge)", [a["health"], in1["health"], c["health"], a["blood"], c["blood"]], lambda v: abs(int(v[0]) - int(v[2])) <= 2 and v[3] == v[4])
+    r.read("3: renderers of hers on before, after", "the same", [r0, rr3], lambda v: v[0] == v[1])
+    r.read("3: the boss music before, after", "the same event, playing", [F["music0"], mus2], lambda v: plays(v[0]) and plays(v[1]) and v[0][0] == v[1][0])
+    r.read("7: CharacterController after; playerCollision ones on before, after; weapon ones on after that were off before WATCH", "True, the same, none", [cc2, ons(pc0), ons(pc2), sorted(set(ons(w2)) - set(ons(w0)))], lambda v: v[0] == "True" and v[3] == [])
+    r.look("3: hurt before WATCH and after the replay: the same blood on her", "1-hurt-before", "3-after")
+    fights(r, h, root, 40, "3")
+    axe(r, h, "3")
+    said = r.said(mark)
+    r.read("exceptions since WATCH; warnings of the replay", "none", [re.findall(r"[^\r\n]*Exception[^\r\n]*", said)[:3], [l[:140] for l in said.splitlines() if "[Warning" in l and "Replay" in l][:3]], lambda v: v == [[], []])
+
+def swing(r):
+    """4: WATCH in the middle of a swing, in the same visit to her room; an axe blow before any WATCH as a control."""
+    g, x, s = r.g, X(r), S(r)
+    if not F.get("inroom"): film(r)
+    F["inroom"] = True
+    h, root = base(r); F["h"], F["root"] = h, root
+    print("music at the start", music(r, h))
+    c = [q for q in colliders(r) if q[1].startswith("weapon") and "Stomper" not in q[1]]
+    rl = ["get %s %s.enabled" % (q[0], q[2]) for q in c]
+    val = lambda bl: sorted(c[i][1] for i, q in enumerate(bl) if S(r).value(q) == "True")
+    done, t00 = 0, time.time()
+    for i in range(24):
+        if time.time() - t00 > 200: break
+        near(r, h, 10); t0 = time.time(); st = ""
+        while time.time() - t0 < 12:
+            st = vals(r, "get %s PlayMakerFSM.Fsm.ActiveStateName" % h)[0]
+            if "Attack" in st and "choose" not in st: break
+        else: continue
+        d = 0.1 + 0.12 * (i % 6)
+        x.ends_with_step(r)
+        b = g.run("wait %.2f" % d, *rl, toggle(r), *rl, errors_ok=True, timeout=60)
+        r.until("the replay", lambda: x.on(r), 60)
+        n = len(rl); w0, w1 = val(b[1:1 + n]), val(b[2 + n:])
+        print("try", i, st, "%.2f" % d, "on just before", w0, "on right after WATCH", w1)
+        if not w1:
+            leave(r); g.run("wait 0.5"); continue
+        done += 1; go(r, True); g.run("wait 4"); p1 = snap(r, h, root); w3 = val(g.run(*rl)); mus = music(r, h)
+        bb = r.g.run(toggle(r), *rl, *snap_lines(h, root), errors_ok=True, timeout=60)
+        r.until("the end of the replay", lambda: not x.on(r), 10)
+        wa = val(bb[1:1 + n]); c2 = snap_of(bb[1 + n:], r)
+        late = False; te = time.time()
+        while time.time() - te < 4 and not late: late = not set(val(g.run(*rl))) & set(w1)
+        late = late and round(time.time() - te, 1)
+        r.read("4: weapon colliders on as WATCH began; 4 s into it; right after leaving; 3 s later at the latest", "one or more; any; the same; off once the swing is over", [w1, w3, wa, late], lambda v: v[0] and set(v[2]) <= set(v[0]) and v[3])
+        r.read("4: metres from where she stood in it (some frames after leaving), health in / after, music in it", "about 0, same, playing", [flat(p1["pos"], c2["pos"]), p1["health"], c2["health"], mus], lambda v: v[0] < .5 and abs(int(v[1]) - int(v[2])) <= 2 and plays(v[3]))
+        lost, seen = fights(r, h, root, 30, "4")
+        # by touch: his health, her state and every weapon in one go, twenty times
+        r.cheats(GodMode=False); touch = []
+        for k in range(20):
+            if k % 5 == 0: near(r, h, 3)
+            v = vals(r, "set player PlayerStats.Health 100", "wait 0.4", *(["get player PlayerStats.Health", "get %s PlayMakerFSM.Fsm.ActiveStateName" % h] + rl))
+            if float(re.findall(r"-?[\d.]+", v[2])[0]) < 97: touch.append(v[3])
+        r.cheats(GodMode=True); g.run("set player PlayerStats.Health 100")
+        r.read("4: he stands at her feet for about 10 s: her state at each hit on him", "only attacks or the moment after one", touch, lambda v: all(re.search("ttack|tomp|ounter|coolDown|setToPlayer|ump", q) for q in v))
+        r.read("4: music after", "playing", music(r, h), plays)
+        break
+    if not done: r.by_hand("no WATCH fell into the part of a swing with a weapon on")
+    r.read("4: the boss music at the end, after all these replays", "playing", music(r, h), plays)
+
+def alight(r):
+    """6"""
+    g, x, s = r.g, X(r), S(r)
+    if "h" not in F: return r.stop("step 1 first")
+    R35(r).awake(r); h, root = base(r); g.run("select " + SID); near(r, h, 7)
+    g.run("set %s EnemyHealth.douseMult 2" % h, "call %s EnemyHealth.Burn" % h, "wait 1.5", errors_ok=True)
+    near(r, h, 7); r.shot("6-burning")
+    a, b = watch(r, snap_lines(h, root)); a = snap_of(a, r); fire0 = vals(r, "get %s EnemyHealth.onFire" % h)[0]
+    go(r, True); g.run("wait 1"); s.view(r, "Free"); r.shot("6-in-replay"); rr = rend(r); g.run("wait 8")
+    c = snap_of(leave(r, snap_lines(h, root)), r); fire1 = vals(r, "get %s EnemyHealth.onFire" % h)[0]
+    near(r, h, 7); r.shot("6-after")
+    r.read("6: health and blood at WATCH, after; burning at WATCH, after; renderers on in it", "the same; burning, not burning; 0", [a["health"], c["health"], a["blood"], c["blood"], fire0, fire1, rr], lambda v: abs(int(v[0]) - int(v[1])) <= 2 and v[2] == v[3] and v[4] == "True" and v[5] == "False" and v[6][0] == 0)
+    r.look("6: alight, in the replay (free camera; no flames where she stands), after", "6-burning", "6-in-replay", "6-after")
+    fights(r, h, root, 20, "6")
+
+def fresh(r):
+    r.restart_game(); e2e.load_slot(r.context(), e2e.SLOT)
+    for k in ("col", "rend", "emit", "h", "root"): F.pop(k, None)
+
+def seated(r):
+    """5: WATCH at the seat, before the fight."""
+    g, x, s, m = r.g, X(r), S(r), R35(r)
+    if "film" not in F: film(r)
+    fresh(r); seat(r)
+    g.run("tab close", "select " + SID, "restart " + SID, "wait 1", "call %s %s.AbortRun" % (e2e.PLUGIN, g.mod("runtimer")), "wait 0.5", timeout=120); print("state", X(r).get(r, "Run.Recorder.State", "runtimer")); r.shot("5-seat-before")
+    h, root = base(r); r0 = rend(r); a0 = snap(r, h, root)
+    mark = r.mark(); watch(r); go(r, True); g.run("wait 2"); s.hold(r)
+    rr = rend(r); live, copies = m.her(r), m.her(r, live=False)
+    said = [l.split("Replay actors:")[-1][:110] for l in r.said(mark).splitlines() if "live enemies" in l]; print(said, live, copies)
+    g.run(*s.stand(r, F["film"]["at"]["b"]["t"])); one_ = r.shot("5-first"); s.view(r, "Free"); r.shot("5-free"); s.view(r, "FirstPerson")
+    leave(r); g.run("wait 1", "tp %.2f %.2f %.2f 180" % m.SEAT, "wait 1"); r.shot("5-seat-after")
+    r1 = rend(r); a1 = snap(r, h, root)
+    r.read("5: renderers of hers on before, after; metres moved; the log; copies", "the same, 0", [r0, rr, r1, flat(a0["pos"], a1["pos"]), said, len(copies)], lambda v: v[0] == v[2] and v[3] < .1)
+    r.look("5: seated before; the replay in first person and from the free camera (one Megan in the seat); seated after", "5-seat-before", "5-first", "5-free", "5-seat-after")
+    cutscene(r)
+    g.run("wait 1"); h, root = base(r); near(r, h, 8); r.shot("5-fight")
+    r.look("5: the fight after the cutscene", "5-fight")
+    r.read("5: the boss music in the fight", "playing", music(r, h), plays)
+    fights(r, h, root, 30, "5")
+
+def changing(r):
+    """8: WATCH while her change plays."""
+    g, x, s, m = r.g, X(r), S(r), R35(r)
+    if "film" not in F: return r.stop("step 1 first")
+    fresh(r); seat(r); g.run("tab close", "select " + SID, "restart " + SID, "wait 1", "tp -398 -350 404 180", "wait 12", "call %s %s.AbortRun" % (e2e.PLUGIN, g.mod("runtimer")), "wait 0.5", timeout=120)
+    if g.get(ME, "AnimControl.endGameCutScene") == "False": return r.stop("her cutscene did not begin")
+    r.shot("8-before"); mark = r.mark(); watch(r); go(r, True); g.run("wait 5"); r.shot("8-in"); leave(r); g.run("wait 1"); r.shot("8-left")
+    end = time.time() + 110
+    while time.time() < end and g.get(ME, "AnimControl.endGameCutScene") != "False": time.sleep(1)
+    over = g.get(ME, "AnimControl.endGameCutScene") == "False"; g.run("wait 1"); r.shot("8-end")
+    a = X(r).here(r); g.run("axis Vertical 1 0.5", "wait 0.7", "release all"); b = X(r).here(r)
+    h, root = base(r)
+    r.read("8: the scene over after leaving; metres he walks in half a second; she is changed; music", "True, over 0.5, True, playing", [over, round(X(r).flat(a, b), 1), vals(r, "get %s mutantAI.girlFullyTransformed" % h)[0], music(r, h)], lambda v: v[0] and v[1] > .5 and v[2] == "True" and plays(v[3]))
+    r.look("8: her change, the replay, left again, the end", "8-before", "8-in", "8-left", "8-end")
+
+STEPS = [("1", "WATCH in the fight (1, 2, 3, 7)", ["T-2835"], one, False), ("4", "WATCH in a swing", ["T-2835"], swing, False), ("6", "alight", ["T-2835"], alight, False),
+         ("5", "from the seat", ["T-2835"], seated, False), ("8", "while she changes", ["T-2835"], changing, False)]
