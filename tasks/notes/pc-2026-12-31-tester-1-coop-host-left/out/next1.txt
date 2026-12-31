@@ -1,0 +1,49 @@
+BOTH IN THE LOBBY, the second tool joined the run by itself
+--- host
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Run mode: category picked - Co-op try v1 (coop-try).
+[Info   :ForestOverlay] Run mode: new game start (bridge) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - the game's own HOST GAME screen.
+[Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.
+[Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+[Info   :ForestOverlay] Co-op run: the world loads, teammates' tools know the run.
+[Info   :ForestOverlay] Co-op run: the host's control after 82.5 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+[Info   :ForestOverlay] Run 'newgame-coop-try': timed by run mode (practice mode is off).
+[Info   :ForestOverlay] Run 'newgame-coop-try': armed after run start (start: event first-input).
+[Info   :ForestOverlay] Run mode: the clock starts on the first input and the run ends on the event end-button.
+[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+[Info   :ForestOverlay] Run mode: attempt 1 is a-7360ffce3fa44650 (not sent - sending attempts is off).
+[Info   :ForestOverlay] Run mode: attempt 1 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Run mode: a-7360ffce3fa44650 ended (reset) after 11 step(s), offline; last code QPP6KV.
+[Info   :ForestOverlay] Run mode: attempt 1 ended - reset - F7 on a new-game start; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Run mode: new game start (F7) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen.
+[Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+[Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+--- join
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Info   :ForestOverlay] Co-op run: joined 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) through the lobby - the attempt starts at control.
+[Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.
+[Info   :ForestOverlay] Co-op run: the world loads.
+[Error  : Unity Log] NullReferenceException
+[Warning:ForestOverlay] Unity: [Exception] NullReferenceException | at CoopTreeId.State_Pristine ()
+[Error  : Unity Log] NullReferenceException
+[Error  : Unity Log] NullReferenceException
+[Error  : Unity Log] NullReferenceException
+[Error  : Unity Log] NullReferenceException
+[Error  : Unity Log] NullReferenceException
+[Error  : Unity Log] NullReferenceException
+[Info   :ForestOverlay] Co-op run: a teammate's control after 48.6 s, 2 player(s) in the game; plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+[Info   :ForestOverlay] Run 'newgame-coop-try': timed by run mode (practice mode is off).
+[Info   :ForestOverlay] Run 'newgame-coop-try': armed after run start (start: event first-input).
+[Info   :ForestOverlay] Run mode: the clock starts on the first input and the run ends on the event end-button.
+[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.
+[Info   :ForestOverlay] Run mode: attempt 1 is a-16fd629e906b7ac3 (not sent - sending attempts is off).
+[Info   :ForestOverlay] Run mode: attempt 1 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Co-op run: the host left the game.
+[Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the game went back to the title screen (not saved).
+[Info   :ForestOverlay] Run mode: a-16fd629e906b7ac3 ended (title screen) after 26 step(s), offline; last code 3VTR9A.
+[Info   :ForestOverlay] Run mode: attempt 1 ended - back to the title screen (a reset); NOT VALID: The test bridge is on.
+[Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Info   :ForestOverlay] Co-op run: joined 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) through the lobby - the attempt starts at control.
