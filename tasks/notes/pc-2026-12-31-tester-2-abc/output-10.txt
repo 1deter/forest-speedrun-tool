@@ -1,0 +1,23 @@
+﻿round 10, enemies and deaths over loads: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+NOT READ 4ea  a death with the save in place, the save in the endgame | read stopped: no log line /Load \d+ finished/ within 150 s (slot 5 loading)
+
+round 10 at v0.24.530: 1 NOT READ
+open     T-1175: step 1 not played
+open     T-1177: step 1r not played
+open     T-1388: step 2 not played
+open     T-1277: step 2 not played
+open     T-2070: step 3 not played
+open     T-1408: 4ea NOT READ
+PROBLEM  step 4e: call #890036 SceneLoadTrigger.ForceUnload: #890036: destroyed
+PROBLEM  step 4e: call #890036 Transform.gameObject.SetActive false: #890036: destroyed
+PROBLEM  slot 0/Slot5 changed during the suite (619194 -> 1099541 bytes; __RESUME__, __RESUME__prev, difficultyprev, thumb.png) - put back from the backup
+PROBLEM  git status changed during the suite:
+ M tasks/inbox.jsonl
+?? b3.out
+
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\round10-20261231-005628\log.txt

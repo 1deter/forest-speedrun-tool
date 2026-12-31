@@ -1,0 +1,16 @@
+﻿round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+FAIL     09-2sa drawn round the outdoor boards before the swings: things beside the boards that went with them, and of all that went not back after RESTART | want 1 or more, none (I-1653 says a skull on a stake) | read [2, ['C1_PROPS: Head03_Head03', 'C1_PROPS: default', 'C1_PROPS: polySurface1']]
+look     09-2sb the outdoor boards: before, after twelve swings, after RESTART; the skull on its stake | picture 09-2sb-row-before, 09-2sb-row-cut, 09-2sb-row-back
+NOT READ 09-3ga 3g | read stopped: the forced crash (flew, staggered, high drag: True, False, False) is not a glider crash's landing, so a RESTART in it says nothing
+pass     h5a  5 pieces played by hand | read ended
+
+round 35 at v0.24.530: 1 pass, 1 FAIL, 1 look, 1 NOT READ
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\round35-20261231-005311\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-kowalevski-224aff\tests\e2e\reports\round35-20261231-005311\log.txt
