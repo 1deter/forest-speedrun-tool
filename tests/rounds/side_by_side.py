@@ -229,10 +229,7 @@ def off(r, spots):
 def faded(r, most=15):
     """A paused replay that has just jumped into a cave: until the light has faded to the cave's (T-2268)."""
     end = time.time() + most
-    while time.time() < end:
-        left = number(r.g.run("get static:ForestOverlay.Game.WorldPace _fadeLeft")[0])
-        if left is None or left <= 0:
-            break
+    while lib(r).get(r, "_lightBehind") == "True" and time.time() < end:
         time.sleep(0.5)
     r.g.run("wait 0.5")
 

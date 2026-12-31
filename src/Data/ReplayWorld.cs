@@ -229,12 +229,27 @@ namespace ForestOverlay.Data
         /// 16 of 255 where the run was at 6; 5 s on it was at 6 as well (live, 2026-12-30).
         public const float FadeFor = 6f;
         private const float LongAgo = -1000f;
+        private const float FadeSlack = 0.1f;   // frames: the replay's clock and the game's are read apart
 
-        /// Seconds of game time the light needs to be where the run had it at the time last asked for: none on
-        /// the surface, what the run itself had since it went in, at most the whole fade.
-        public float FadeLeft
+        private bool _dark;     // the world's cave state is on
+        private float _faded;   // seconds of game time it has had since, FadeFor at most
+
+        /// A replay begins: `faded` = in a cave whose light is there already.
+        public void LightBegins(bool faded)
         {
-            get { return _cave.InCave ? Math.Max(0f, Math.Min(FadeFor, _at - _since)) : 0f; }
+            _dark = faded;
+            _faded = faded ? FadeFor : 0f;
+        }
+
+        /// Every frame after At, with the frame's game time: the light is behind where the run had it, by what
+        /// the run itself had had since it went in. A replay that stands lets the game's time run on for it (T-2268).
+        public bool LightBehind(float gameTime)
+        {
+            bool was = _dark;
+            _dark = _cave.InCave;
+            if (!_dark || !was) _faded = 0f;   // the switch's own frame counts for nothing
+            else _faded = Math.Min(FadeFor, _faded + gameTime);
+            return _dark && Math.Min(FadeFor, _at - _since) - _faded > FadeSlack;
         }
 
         /// Events read by the last call to At (the tests check the cursor).
