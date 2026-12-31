@@ -216,6 +216,18 @@ class Pair(unittest.TestCase):
         self.assertEqual(self.go("check")[0], 2)
         self.assertIn("the 2 teammates are not in the host's world", "\n".join(self.said))
 
+    def test_a_stop_before_the_third_says_nothing_of_the_account(self):
+        self.more(3)
+        self.world["invites"] = False
+        said = self.go("try")[1]
+        self.assertIn("STOPPED at: the second game shows the invitation", said)
+        self.assertNotIn("one Steam account", said)
+
+    def test_copies_four_and_five_have_a_lock(self):
+        import loop
+        for n in (4, 5):
+            self.assertIn(G.lock_name(self.copy(n)), loop.GAME_LOCKS)
+
     def test_players_and_copies_must_fit(self):
         self.assertEqual(self.go("try", "--players", "3")[0], 2)
         self.assertEqual([g.on for g in self.games], [False] * 2)

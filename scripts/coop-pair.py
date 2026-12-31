@@ -377,10 +377,6 @@ def join_world(j, say, who="the second game"):
     until("%s is let in and its world loads" % who, 180, lambda: world(j), j.sleep, j.clock)
 
 
-def pair(h, j, difficulty, launch, say, screen):
-    group(h, [j], difficulty, launch, say, screen)
-
-
 def group(h, joins, difficulty, launch, say, screen):
     """The host and one to three teammates into one world, each brought to the lobby before the next one starts."""
     sides, names = [h] + joins, ("the second game", "the third game", "the fourth game")
@@ -648,7 +644,7 @@ def main(argv=None, launch=None, pids=G.game_pids, say=print, rules=firewall_rul
     except Stopped as e:
         say("STOPPED at: %s" % e)
         screen()
-        if len(sides) > 2:
+        if len(sides) > 2 and answers(sides[2]):   # a later teammate had come up
             say(ONE_ACCOUNT)
         what_is_known(sides, say)
         return 1
