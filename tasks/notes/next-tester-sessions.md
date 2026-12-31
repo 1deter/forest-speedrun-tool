@@ -1,6 +1,6 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R tester-2's T, U, P, V and the first half of W: 211 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W: 211 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|

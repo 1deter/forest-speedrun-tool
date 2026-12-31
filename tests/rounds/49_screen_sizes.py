@@ -299,7 +299,7 @@ LEFT = {"T-0880": "'Skip bigger than' and its slider (gone from WORLD since 2026
 
 STEPS = [
     ("1", "a new install's HUD at 1080p and 1440p", ["T-0739", "T-1652"], new_install, False),
-    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962"], gaps, False),
+    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962", "T-2207"], gaps, False),
     ("4", "checkpoint labels in the world at 1440p", ["T-1651"], labels, False),
     ("2", "the HUD on other shapes", ["T-1619"], shapes, False),
     ("2k", "the timer dragged at 1440x1080, a restart", ["T-1619"], drag, True),

@@ -478,7 +478,7 @@ LEFT = {"T-0922": "the times of Practice > ONLINE and TOP TIMES: by hand", "T-10
 
 STEPS = [
     ("1", "pages at 1440p and 2560x1664", ["T-0593"], sizes, False),
-    ("1f", "the menu's fixed words at 2560x1664", ["T-0880", "T-0881", "T-0900"], lines, False),
+    ("1f", "the menu's fixed words at 2560x1664", ["T-0880", "T-0881", "T-0900", "T-2207"], lines, False),
     ("2", "the notices", ["T-0761", "T-0815"], notices, False),
     ("3", "PAINT with a spot that has no dots", ["T-1052"], dotless, False),
     ("4", "the Practice page's times", ["T-0922"], page_times, False),

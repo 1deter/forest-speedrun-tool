@@ -394,7 +394,7 @@ def watch(r):
 
 LEFT = {"T-1603": "the recording's own share of a frame (T-1603.md 9)",
         "T-1358": "a passenger and a drawing ticked on the 100% list", "T-1050": "KEY REMAPS: ENTER takes the marked row",
-        "T-0866": "the line with the key rebound (round 3, step 5)", "T-0779": "a load with no run open",
+        "T-0866": "the line with the key rebound (round 3, step 5)",
         "T-1690": "the same marks on a practice spot, each once (T-1690-in-game.md 4)"}
 
 STEPS = [
