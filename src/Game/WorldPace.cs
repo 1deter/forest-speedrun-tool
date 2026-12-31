@@ -49,6 +49,7 @@ namespace ForestOverlay.Game
         private static float _wrote = 1f;
         private static float _fixedStep, _wroteStep;   // the game's own step, and what we wrote over it
         private static float _settleUntil;
+        private static float _fadeLeft;   // seconds of game time
         private static ManualLogSource _log;
 
         private static bool _bound;
@@ -71,6 +72,10 @@ namespace ForestOverlay.Game
         /// its own time for it, also in a replay that stands.
         public static void Settle() { _settleUntil = Time.realtimeSinceStartup + SettleFor; }
 
+        /// The cave state has just been switched: the light has `seconds` of game time to fade to where the run
+        /// had it (T-2268). Counted in game time, as the switch itself is a long frame. 0 = nothing to wait for.
+        public static void Fade(float seconds) { _fadeLeft = seconds; }
+
         /// Every frame of a replay. `busy`: a savestate action or one of its late
         /// jobs is still at work.
         public static void Hold(bool standing, float speed, bool busy, ManualLogSource log)
@@ -90,8 +95,9 @@ namespace ForestOverlay.Game
                 log.LogInfo("Replay world: the game's time follows the replay (was x" + _wrote.ToString("0.##") + ").");
             }
             _heldFrame = Time.frameCount;
+            if (_fadeLeft > 0f) _fadeLeft -= Time.deltaTime;
             bool menu = MenuClose.PauseMenuOpen();
-            bool settling = busy || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || GameLoading.Now || Time.realtimeSinceStartup < _settleUntil;
+            bool settling = busy || _fadeLeft > 0f || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || GameLoading.Now || Time.realtimeSinceStartup < _settleUntil;
             float want = ReplayPace.Scale(standing, speed, settling, menu, Time.timeScale);
             SetSound(ReplayPace.Sounds(standing, menu, want));
             _shineRate = standing ? 0f : speed;
@@ -113,6 +119,7 @@ namespace ForestOverlay.Game
             if (!_on) return;
             _on = false;
             _settleUntil = 0f;
+            _fadeLeft = 0f;
             // Whatever fails in it, time and sounds run again below: nothing would try a second time.
             try { if (Released != null) Released(); }
             catch (Exception e) { if (_log != null) _log.LogWarning("Replay world: putting it back failed: " + e.GetType().Name + ": " + e.Message); }

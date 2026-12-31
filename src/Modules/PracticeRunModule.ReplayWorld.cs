@@ -495,6 +495,8 @@ namespace ForestOverlay.Modules
             CaveState want = _world.At(CaveTrack(src), _clock.T, ReplayWorld.Began(src, _startCave));
             if (!want.Same(_appliedCave))
             {
+                // From one cave into another the light is a cave's already, unless it was still fading.
+                if (want.InCave != _appliedCave.InCave) WorldPace.Fade(_world.FadeLeft);
                 _appliedCave = want;
                 WorldPace.Settle();
                 Ctx.Log.LogInfo("Replay camera: cave switch at " + _clock.T.ToString("0.00") + " s to " + want.Describe() + " - " +

@@ -63,6 +63,7 @@ namespace ForestOverlay.Data
         private float _at;
         private CaveState _start, _cave;
         private bool _lab;
+        private float _since;   // the run's time the cave state came on, or long ago
 
         /// `canRestore`: the run's spot has a start state a replay can
         /// restore; `atTitle`: no world is loaded (T-0974).
@@ -224,6 +225,18 @@ namespace ForestOverlay.Data
         /// lab is needed.
         public bool LabNeeded { get { return _lab; } }
 
+        /// The game's light fades to a cave's in its own time. A replay paused 1.5 s after a jump into one stood at
+        /// 16 of 255 where the run was at 6; 5 s on it was at 6 as well (live, 2026-12-30).
+        public const float FadeFor = 6f;
+        private const float LongAgo = -1000f;
+
+        /// Seconds of game time the light needs to be where the run had it at the time last asked for: none on
+        /// the surface, what the run itself had since it went in, at most the whole fade.
+        public float FadeLeft
+        {
+            get { return _cave.InCave ? Math.Max(0f, Math.Min(FadeFor, _at - _since)) : 0f; }
+        }
+
         /// Events read by the last call to At (the tests check the cursor).
         public int Read { get; private set; }
 
@@ -239,6 +252,7 @@ namespace ForestOverlay.Data
                 _start = _cave = start;
                 _lab = false;
                 _next = 0;
+                _since = LongAgo;
             }
             _at = t;
             Read = 0;
@@ -248,6 +262,7 @@ namespace ForestOverlay.Data
                 RunEvent e = events[_next];
                 if (e.T > t) break;
                 Read++;
+                bool was = _cave.InCave;
                 if (e.Kind == EventNames.CaveExit) _cave = CaveState.Surface;
                 else if (e.Kind == EventNames.CaveEnter)
                 {
@@ -255,6 +270,7 @@ namespace ForestOverlay.Data
                     if (id != null || e.Detail == EventNames.CaveNoNumber) _cave = new CaveState(true, id ?? "");
                 }
                 else if (e.Kind == RunAudit.Endgame && e.Detail == BusEvents.EndgameEnteredText) _lab = true;
+                if (_cave.InCave && !was) _since = e.T;
             }
             return _cave;
         }

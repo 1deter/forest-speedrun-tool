@@ -33,6 +33,32 @@ namespace ForestOverlay.Tests
             E(40f, "cave-exit", "Cave 5 - Submerged Cave"),
         };
 
+        [Theory]
+        [InlineData(1f, 0f)]                       // on the surface
+        [InlineData(1.759f, 0f)]                    // he goes in as the run did: the light fades with it
+        [InlineData(4.759f, 3f)]                    // a jump to 3 s after the entry
+        [InlineData(30f, ReplayWorld.FadeFor)]     // long inside
+        [InlineData(41f, 0f)]                      // out again
+        public void A_jump_into_a_cave_gives_the_light_the_time_the_run_had(float t, float seconds)
+        {
+            var w = new ReplayWorld();
+            w.At(InAndOut, 41f, CaveState.Surface);
+            w.At(InAndOut, t, CaveState.Surface);
+            Assert.Equal(seconds, w.FadeLeft, 3);
+        }
+
+        [Fact]
+        public void A_run_that_began_in_a_cave_has_its_light_from_the_start()
+        {
+            var w = new ReplayWorld();
+            w.At(new List<RunEvent>(), 0.5f, new CaveState(true, "cave06"));
+            Assert.Equal(ReplayWorld.FadeFor, w.FadeLeft, 3);
+            // Back from the surface to before the exit: the entry is as long ago as ever.
+            w.At(InAndOut, 41f, new CaveState(true, "cave06"));
+            w.At(InAndOut, 1f, new CaveState(true, "cave06"));
+            Assert.Equal(ReplayWorld.FadeFor, w.FadeLeft, 3);
+        }
+
         private static CaveState At(IList<RunEvent> events, float t, CaveState start)
         {
             return new ReplayWorld().At(events, t, start);

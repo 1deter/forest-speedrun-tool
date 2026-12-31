@@ -3,6 +3,7 @@ rounds 27 to 40. A picture holds the game up for about a second, so the run's ow
 the replay is put to that time. What is known of the run is kept as <spot>.json in the round's folder."""
 import json
 import re
+import time
 
 import e2e
 
@@ -225,6 +226,17 @@ def off(r, spots):
     return out
 
 
+def faded(r, most=15):
+    """A paused replay that has just jumped into a cave: until the light has faded to the cave's (T-2268)."""
+    end = time.time() + most
+    while time.time() < end:
+        left = number(r.g.run("get static:ForestOverlay.Game.WorldPace _fadeLeft")[0])
+        if left is None or left <= 0:
+            break
+        time.sleep(0.5)
+    r.g.run("wait 0.5")
+
+
 def beside(r, out, names, what, sight="FirstPerson", crop=None, tag="replay"):
     """The replay at each named moment, its picture beside the run's, for the eye."""
     view(r, sight)
@@ -233,6 +245,7 @@ def beside(r, out, names, what, sight="FirstPerson", crop=None, tag="replay"):
         if name not in out["at"]:
             r.stop("the run has no moment " + name)
         r.g.run(*stand(r, out["at"][name]["t"]))
+        faded(r)
         shots += ["run-" + name, r.shot("%s-%s" % (tag, name))]
     r.look("%s (each pair: the run, then the replay in %s)" % (what, {"FirstPerson": "first person", "ThirdPerson": "third person", "Free": "FREE CAM"}[sight]),
            *shots, crop=crop)
