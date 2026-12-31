@@ -1,0 +1,1 @@
+r.cheats(NoEnemies=True); S_="e2e-deadS"; o=s.film(r,S_,[(17,("wait 0.1",),"end")],state={"hands":True}); show("film",o["place"],[l[:200] for l in o["said"] if "actors" in l]); show("bodies left after the state's restart",[v for v in roots().values() if "_Dummy(" in v or "RAGDOLL" in v])
