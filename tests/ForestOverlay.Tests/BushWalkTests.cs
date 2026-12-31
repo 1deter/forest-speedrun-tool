@@ -294,6 +294,7 @@ namespace ForestOverlay.Tests
         {
             Game g = new Game();
             g.Play(5f);
+            g.Pause(0.5f, 0f);
             g.T = 9f;
             g.Pause(1f, 0f);
             Assert.False(g.Walk.Waits);
