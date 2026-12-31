@@ -1,0 +1,234 @@
+=== s1
+title, before the page | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown False
+CONTROLS | game X,Y,smooth ['0.0721  (Single)', '0.0658  (Single)', '0  (Single)'] | registry {'MouseSensitivity': 0.0721, 'MouseSensitivityY': 0.0658, 'MouseSmoothing2': 0.0} | SeparateMouseXY = false | tick False joined False shown True
+click CM ['0.0721  (Single)', '0.0658  (Single)'] dpi NONE unit 1 DpiCfg 0 typing False
+label click ['0.0721  (Single)', '0.0658  (Single)'] dpi NONE unit 1 DpiCfg 0 typing False
+[]
+ESC: page open True ['[Info   :ForestOverlay] Bridge #104: get static:ForestOverlay.Game.OptionMenus MenuOpen -> ok, 1 line(s)']
+middle click ['0.0721  (Single)', '0.0658  (Single)'] dpi NONE unit 1 DpiCfg 0 typing False
+[]
+800 Enter ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 typing False
+['[Info   :ForestOverlay] OptionMenus: MOUSE DPI -> 800.']
+label, click away ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 typing False
+[]
+20 Enter ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 typing False
+["[Info   :ForestOverlay] OptionMenus: MOUSE DPI not set - '20' is no DPI (50 to 64000)."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\e2e\reports\round35-20261231-143153
+
+=== s2
+X SENSITIVITY x 100..200 y 481..492 cap height 11, brightest 255, share of lit pixels>200 0.37, mean of lit 168
+Y SENSITIVITY x 100..199 y 534..545 cap height 11, brightest 255, share of lit pixels>200 0.37, mean of lit 168
+SEPARATE X AND Y x 99..238 y 587..597 cap height 10, brightest 244, share of lit pixels>200 0.64, mean of lit 204
+SENSITIVITY UNIT x 99..224 y 640..650 cap height 10, brightest 244, share of lit pixels>200 0.62, mean of lit 202
+MOUSE DPI x 100..179 y 692..702 cap height 10, brightest 244, share of lit pixels>200 0.68, mean of lit 208
+MOUSE SMOOTHING x 100..247 y 748..759 cap height 11, brightest 254, share of lit pixels>200 0.34, mean of lit 165
+X [((0, 0, 0), 7501), ((243, 243, 243), 22), ((125, 125, 125), 18), ((244, 244, 244), 18)]
+SEP [((0, 0, 0), 7262), ((244, 244, 244), 410), ((11, 11, 11), 67), ((199, 199, 199), 47)]
+UNIT [((0, 0, 0), 7328), ((244, 244, 244), 376), ((11, 11, 11), 71), ((199, 199, 199), 54)]
+DPI [((0, 0, 0), 7624), ((244, 244, 244), 267), ((11, 11, 11), 54), ((199, 199, 199), 25)]
+SMOOTH [((0, 0, 0), 6959), ((74, 74, 74), 23), ((189, 189, 189), 22), ((218, 218, 218), 19)]
+get static:ForestOverlay.Modules.OptionMenusModule NameSize -> NameSize = 11  (Int32)
+get static:ForestOverlay.Modules.OptionMenusModule NameBold -> NameBold = True  (Boolean)
+get static:ForestOverlay.Modules.OptionMenusModule NameWhite -> NameWhite = RGBA(0.955, 0.955, 0.955, 1.000)  (Color)
+
+=== s3
+n11b5 SEP cap 10 ink/px-row 69.1 thin stroke(p25) 2.53 max 244 mean 204 width 139
+   UNIT cap 10 ink/px-row 63.9 thin stroke(p25) 2.52 max 244 mean 202 width 125
+   DPI cap 10 ink/px-row 43.4 thin stroke(p25) 2.52 max 244 mean 208 width 79
+n11p5 SEP cap 10 ink/px-row 40.7 thin stroke(p25) 1.35 max 244 mean 168 width 136
+   UNIT cap 10 ink/px-row 36.6 thin stroke(p25) 1.35 max 244 mean 167 width 122
+   DPI cap 10 ink/px-row 25.6 thin stroke(p25) 1.35 max 244 mean 168 width 79
+n12p5 SEP cap 11 ink/px-row 48.5 thin stroke(p25) 1.55 max 244 mean 177 width 156
+   UNIT cap 11 ink/px-row 43.5 thin stroke(p25) 1.54 max 244 mean 179 width 139
+   DPI cap 11 ink/px-row 30.5 thin stroke(p25) 1.55 max 244 mean 177 width 90
+n12p1 SEP cap 11 ink/px-row 48.5 thin stroke(p25) 1.55 max 244 mean 177 width 156
+   UNIT cap 11 ink/px-row 43.5 thin stroke(p25) 1.54 max 244 mean 179 width 139
+   DPI cap 11 ink/px-row 30.5 thin stroke(p25) 1.55 max 244 mean 177 width 90
+n12b5 SEP cap 12 ink/px-row 75.3 thin stroke(p25) 2.94 max 244 mean 214 width 161
+   UNIT cap 12 ink/px-row 69.7 thin stroke(p25) 2.91 max 244 mean 212 width 146
+   DPI cap 12 ink/px-row 47.4 thin stroke(p25) 2.91 max 244 mean 215 width 91
+n13p5 SEP cap 12 ink/px-row 50.2 thin stroke(p25) 1.63 max 244 mean 174 width 161
+   UNIT cap 12 ink/px-row 44.9 thin stroke(p25) 1.63 max 244 mean 169 width 147
+   DPI cap 12 ink/px-row 31.5 thin stroke(p25) 1.63 max 244 mean 167 width 93
+game X cap 11 ink/px-row 42.7 thin stroke(p25) 2.10 max 255 mean 168 width 100
+game SMOOTH cap 11 ink/px-row 68.4 thin stroke(p25) 2.10 max 254 mean 165 width 147
+get static:ForestOverlay.Modules.OptionMenusModule NameWhite -> NameWhite = RGBA(0.955, 0.955, 0.955, 1.000)  (Color)
+
+=== s4
+12 False 1.0 ['cannot write a UnityEngine.Color from text', 'RGBA(0.955, 0.955, 0.955, 1.000)  (Color)']
+  UNIT ([(4, 100), (106, 143)], 'y', 639, 649, 'max', 244)
+12 False 0.955 ['cannot write a UnityEngine.Color from text', 'RGBA(0.955, 0.955, 0.955, 1.000)  (Color)']
+  UNIT ([(4, 100), (106, 143)], 'y', 639, 649, 'max', 244)
+11 True 0.8 ['cannot write a UnityEngine.Color from text', 'RGBA(0.955, 0.955, 0.955, 1.000)  (Color)']
+  UNIT ([(4, 91), (96, 128)], 'y', 640, 649, 'max', 244)
+11 True 0.955 ['cannot write a UnityEngine.Color from text', 'RGBA(0.955, 0.955, 0.955, 1.000)  (Color)']
+  UNIT ([(4, 91), (96, 128)], 'y', 640, 649, 'max', 244)
+game X ([(5, 104)], 'y', 481, 491, 'max', 255)
+game Y ([(5, 103)], 'y', 534, 544, 'max', 255)
+game SMOOTHING ([(5, 151)], 'y', 748, 758, 'max', 254)
+ours DPI ([(5, 55), (60, 83)], 'y', 692, 701, 'max', 244)
+
+=== s5
+0.955 [] RGBA(0.955, 0.955, 0.955, 1.000)  (Color)
+   SEP cap 10 ink/px-row 69.1 thin stroke(p25) 2.53 max 244 mean 204 width 139
+0.88 [] RGBA(0.880, 0.880, 0.880, 1.000)  (Color)
+   SEP cap 10 ink/px-row 63.4 thin stroke(p25) 2.32 max 224 mean 190 width 139
+0.8 [] RGBA(0.800, 0.800, 0.800, 1.000)  (Color)
+   SEP cap 10 ink/px-row 57.8 thin stroke(p25) 2.11 max 204 mean 175 width 139
+
+=== s6
+start ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+into X's number and away ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+into Y's number and away ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+IN ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 2 DpiCfg 800 joined False
+GAME ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 0 DpiCfg 800 joined False
+CM ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+DPI 400 ['0.0721  (Single)', '0.0658  (Single)'] dpi 400 unit 1 DpiCfg 400 joined False
+DPI 800 ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+open after BACK False
+BACK ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+reopened ['0.0721  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+12.0 typed into X (may change X only) ['0.0476  (Single)', '0.0658  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+Y bar dragged (may change Y only) ['0.0476  (Single)', '0.5134  (Single)'] dpi 800 unit 1 DpiCfg 800 joined False
+LOG 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> IN. 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> GAME. 
+   [Info   :ForestOverlay] OptionMenus: SENSITIVITY UNIT -> CM. 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI -> 400. 
+   [Info   :ForestOverlay] OptionMenus: MOUSE DPI -> 800. 
+   [Info   :ForestOverlay] OptionMenus: 11 slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): Fov, Brightness World And Day, Brightness Caves And Night, Contrast, Sound Effects, VolumeMusic, VolumeMicrophone,  
+   [Info   :ForestOverlay] OptionMenus: 56 settings of the game's option menu are dropdowns; their value text, hidden while drawn: Popup List/PopupLABEL_SWITCH, Popup List/PopupLabel, Label (1), Label (2). 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 12.0 CM a full turn at 800 DPI, the game's 4.8 (typed) 
+   [Info   :ForestOverlay] OptionMenus: Mouse Y Sensitivity -> 51.3 (pressed on the overlay's track)
+
+=== s7
+untick at CM ['0.0476  (Single)', '0.0476  (Single)'] dpi 800 unit 1 DpiCfg 800 joined True
+tick again ['0.0476  (Single)', '0.0476  (Single)'] joined False
+open False (['0.0476  (Single)', '0.0476  (Single)'], {'MouseSensitivity': 0.047636, 'MouseSensitivityY': 0.047636, 'MouseSmoothing2': 0.0})
+
+=== s8
+restarted False
+cfg ['SeparateMouseXY = true', 'SensitivityUnit = 1', 'MouseDpi = 800']
+
+=== s9
+title, new start (['0.0476  (Single)', '0.0476  (Single)'], {'MouseSensitivity': 0.047636, 'MouseSensitivityY': 0.047636, 'MouseSmoothing2': 0.0}) dpi NONE unit 1 DpiCfg 800 joined False
+CONTROLS up (['0.0476  (Single)', '0.0476  (Single)'], {'MouseSensitivity': 0.047636, 'MouseSensitivityY': 0.047636, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+a True
+b True
+c True
+open False
+BACK (['0.0476  (Single)', '0.0476  (Single)'], {'MouseSensitivity': 0.047636, 'MouseSensitivityY': 0.047636, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+reopened (['0.0476  (Single)', '0.0476  (Single)'], {'MouseSensitivity': 0.047636, 'MouseSensitivityY': 0.047636, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+7.5 typed into X (['0.1308  (Single)', '0.0476  (Single)'], {'MouseSensitivity': 0.047636, 'MouseSensitivityY': 0.047636, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800 joined False
+LOG 
+   [Info   :ForestOverlay] OptionMenus: 11 slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): Fov, Brightness World And Day, Brightness Caves And Night, Contrast, Sound Effects, VolumeMusic, VolumeMicrophone,  
+   [Info   :ForestOverlay] OptionMenus: 56 settings of the game's option menu are dropdowns; their value text, hidden while drawn: Popup List/PopupLABEL_SWITCH, Popup List/PopupLabel, Label (1), Label (2). 
+   [Info   :ForestOverlay] OptionMenus: Fov's slider is pressed through the overlay's shorter track (first of the menu's sliders). 
+   [Info   :ForestOverlay] OptionMenus: Brightness World And Day default tick read at 0.60 across the bar (the table has 0.63). 
+   [Info   :ForestOverlay] OptionMenus: Brightness Caves And Night default tick read at 0.10 across the bar (the table has 0.00). 
+   [Info   :ForestOverlay] OptionMenus: Contrast default tick read at 0.42 across the bar (the table has 0.40). 
+   [Info   :ForestOverlay] OptionMenus: the CONTROLS page shows X and Y sensitivity apart, 3 pieces below moved down 3 row(s) for the overlay's rows (first of this start). 
+   [Info   :ForestOverlay] OptionMenus: 11 slider rows of the game's option menu are drawn in our slider style (the game's slider stays the input): Fov, Brightness World And Day, Brightness Caves And Night, Contrast, Sound Effects, VolumeMusic, VolumeMicrophone,  
+   [Info   :ForestOverlay] OptionMenus: 56 settings of the game's option menu are dropdowns; their value text, hidden while drawn: Popup List/PopupLABEL_SWITCH, Popup List/PopupLabel, Label (1), Label (2). 
+   [Info   :ForestOverlay] OptionMenus: Mouse X Sensitivity -> 7.5 CM a full turn at 800 DPI, the game's 13.1 (typed)
+
+=== s10
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+=== s11
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\scripts/play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 12", line 4, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\rounds\side_by_side.py", line 130, in film
+    x.clock(r).make_state(r, sid, place, narrow=True, **state)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\rounds\05_clock_start.py", line 129, in make_state
+    r.stop("the plane axe did not come to the hand (is it in the test save's bag?)")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the plane axe did not come to the hand (is it in the test save's bag?)
+
+
+=== s12
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\scripts/play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 13", line 1, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `restore e2e-t145-src load`: no savestate 'e2e-t145-src' (savestates lists them)
+
+
+=== s13
+in game True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\e2e\reports\round35-20261231-143153\now.png
+
+=== s14
+loaded in 0 s with my look
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\e2e\reports\round35-20261231-143153\loaded.png
+LOG
+
+=== s15
+loaded in 11 s with my look
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\e2e\reports\round35-20261231-143153\loaded.png
+LOG 
+   [Info   :ForestOverlay] Bridge #199: call #799342 TitleScreen.OnLoad -> ok, 1 line(s) 
+   [Info   :ForestOverlay] Load timing: game timer 'Cleanup': 0 ms 
+   [Info   :ForestOverlay] Load timing: game timer 'failsafe': 0 ms 
+   [Info   :ForestOverlay] Load timing: game timer 'LoadAsync Start': 0 ms 
+   [Info   :ForestOverlay] Load timing: game timer 'Query state': 0 ms 
+   [Info   :ForestOverlay] Load timing: hitch 1802 ms 
+   [Info   :ForestOverlay] Load timing: game timer 'Resume': 2.13 s 
+   [Info   :ForestOverlay] Load timing: hitch 240 ms 
+   [Info   :ForestOverlay] Load timing: scene 'TitleScene' unloaded 
+   [Info   :ForestOverlay] Load timing: game timer 'LoadSave Awake': 0 ms 
+   [Info   :ForestOverlay] Load timing: scene 'ForestMain_v08' loaded 
+   [Info   :ForestOverlay] Load timing: hitch 918 ms 
+   [Info   :ForestOverlay] Load timing: hitch 752 ms 
+   [Info   :ForestOverlay] Load timing: hitch 356 ms 
+   [Info   :ForestOverlay] Load timing: hitch 318 ms 
+   [Info   :ForestOverlay] Load timing: hitch 460 ms 
+   [Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive) 
+   [Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive) 
+   [Info   :ForestOverlay] Load timing: game timer 'Activation': 2.24 s 
+   [Info   :ForestOverlay] Load timing: activation steps: step 0 208 ms/1f, Astar on 368 ms/1f, lists 483 ms/2f, step 3 68 ms/1f, step 3 frame 9 ms/1f, 0.5 s wait 542 ms/1f, 0.6 s wait 566 ms/1f 
+   [Info   :ForestOverlay] Load 2 finished (from the title screen): Mono heap 409 MB (garbage included).
+
+=== s16
+quick 0 off 0.00 m ["Savestate restore 'e2e-t145-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t145-src' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems
+quick 1 off 0.00 m ["Savestate restore 'e2e-t145-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t145-src' in place: done in 161 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems
+quick 2 off 0.00 m ["Savestate restore 'e2e-t145-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t145-src' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems
+quick 3 off 0.00 m ["Savestate restore 'e2e-t145-src' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.2 ms.', "Savestate restore 'e2e-t145-src' in place: done in 162 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems
+restart 0 off 0.00 m clock running True ["Restart 'e2e-t145': restoring its start state in place.", "Savestate restore start state of 'e2e-t145' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore start state of 'e2e-t145' in place: done in 169 ms, identifiers 26
+restart 1 off 0.00 m clock running True ["Run 'e2e-t145': unfinished after 00:07.373 (restart, 0 split(s) reached) - kept for PB chance and playtime.", "Restart 'e2e-t145': restoring its start state in place.", "Savestate restore start state of 'e2e-t145' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArc
+watch/leave True ["Run 'e2e-t145': unfinished after 00:08.708 (aborted, 0 split(s) reached) - kept for PB chance and playtime.", "Replay camera: the run of 'e2e-t145' aborted for WATCH (kept as unfinished).", "Savestate restore start state of 'e2e-t145' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchi
+
+=== s18
+full load 7.1 s
+off 0.00 m ["Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line", 'Load 3 finished: Mono heap 479 MB (garbage included).']
+(['0.1308  (Single)', '0.0476  (Single)'], {'MouseSensitivity': 0.130764, 'MouseSensitivityY': 0.047636, 'MouseSmoothing2': 0.0}) dpi 800 unit 1 DpiCfg 800
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line
+pause menu, label, ESC ['0.1308  (Single)', '0.0476  (Single)'] ['0.1308  (Single)', '0.0476  (Single)'] dpi 800 unit 1 DpiCfg 800 open True notices []
+
+=== hands
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+    the hands are ready
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     h18a 18 pieces played by hand | read ended
+
+round 35 at v0.24.540: 1 pass
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-almeida-7a4e46\tests\e2e\reports\round35-20261231-143153\log.txt
+exit 1
