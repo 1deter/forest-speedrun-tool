@@ -1,0 +1,8 @@
+picture r2-lobby
+--- host
+    (RecastMeshObj lines of the closing world, many, left out)
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+    [Info   : Unity Log] started steam server
+    [Info   : Unity Log] LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+    [Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+--- join

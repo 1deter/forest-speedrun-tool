@@ -1,0 +1,13 @@
+from leave import *
+scr=lambda:h.get(C.SCREEN,"CoopSteamNGUI._currentScreen")
+real(h,"key",0.3,"41",0.08); C.until("HOST GAME",20,lambda:scr()=="LobbySetup"); print("after BACK to the title the host's F7 brings HOST GAME again")
+real(h,"click",0.3,132,1001); C.until("title",20,lambda:C.at_title(h)); time.sleep(1)
+h.do("call %s TitleScreen.OnCoOp"%C.TITLE,"wait 1","call %s TitleScreen.OnMpHost"%C.TITLE,"wait 1","call %s TitleScreen.OnNewNormalGame"%C.TITLE)
+C.until("HOST GAME by the title's own buttons",30,lambda:scr()=="LobbySetup"); time.sleep(1)
+a=marks("r6"); real(h,"key",0.3,"41",0.08); time.sleep(0.4); pic("r6-f7",(h,)); time.sleep(2); say(h,a[0]); print("screen still:",scr())
+n=R.create(C,h,"HOST GAME"); b=j.log_size()
+j.do("wait 1","call %s AutoJoinAfterMPInvite.SetInvitedToGameId %s"%(C.TITLE,n)); C.until("invitation",30,lambda:C.INVITED in j.log_since(b)); j.do("wait 1","call %s AutoJoinAfterMPInvite.OnClientNewGame"%C.TITLE)
+C.until("in the lobby",30,lambda:j.get("static:CoopLobby","IsInLobby")=="True"); time.sleep(1.5); C.begin(h,print)
+C.until("the host's world",60,lambda:C.world(h)); C.until("the second world",60,lambda:C.world(j)); skip(); time.sleep(6)
+for x in (h,j): print(x.name,x.get(LP,"Inventory.CurrentView"),x.get(LP,"FpCharacter.enabled"))
+pic("r6-world"); time.sleep(2); say(h,a[0]); say(j,a[1],RX.replace("|xception",""))
