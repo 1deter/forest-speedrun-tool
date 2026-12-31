@@ -6,6 +6,7 @@ import os
 import shutil
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -47,8 +48,10 @@ class KeepSaves(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertEqual(self.tree(self.saves), was)
         self.assertFalse((self.saves / "0/SinglePlayer/Slot3").exists())
-        moved = [p.read_text() for p in self.to.glob("came-up-since-*/0/SinglePlayer/Slot3/info")]
-        self.assertEqual(moved, ["new"], "a file that came up since is moved, not deleted")
+        later = [self.tree(p) for p in self.to.glob("before-back-*")]
+        self.assertEqual(later, [{"0/SinglePlayer/Slot3/info": "new", "0/SinglePlayer/Slot1/info": "played"}], "what the test made is not lost")
+        self.assertEqual(self.run_it("back", self.to)[0], 0)
+        self.assertEqual(len(list(self.to.glob("before-back-*"))), 1, "nothing changed, nothing set aside")
 
     def test_a_second_keep_into_the_same_folder_is_refused(self):
         """What `cp -rp` nested on 30 December."""
@@ -105,6 +108,46 @@ class KeepSaves(unittest.TestCase):
         self.assertEqual(code, 1)
         for words in ("NEWER INSIDE 0/SinglePlayer/Slot1/info", "older inside 0/SinglePlayer/Slot5/info", "ONLY INSIDE  0/SinglePlayer/Slot2/info", "NOT PROVED"):
             self.assertIn(words, said)
+
+    @unittest.skipUnless(hasattr(os, "symlink") and os.name != "nt", "links need rights on Windows")
+    def test_a_link_is_refused(self):
+        other = self.root / "elsewhere"
+        self.put(other / "info", "linked")
+        os.symlink(str(other), str(self.saves / "0/SinglePlayer/Slot2"))
+        for what in (("keep", self.to), ("nested",)):
+            code, said = self.run_it(*what)
+            self.assertEqual((code, "Slot2 is a link" in said), (1, True), said)
+        self.assertFalse(self.to.exists())
+
+    def test_what_cannot_be_read_is_no_copy(self):
+        self.put(self.saves / "TheForest/0/SinglePlayer/Slot1/info", "one")
+        real = os.scandir
+
+        def scandir(path="."):
+            if str(path).endswith(os.path.join("TheForest", "0")):
+                raise PermissionError(13, "no", str(path))
+            return real(path)
+        with unittest.mock.patch("os.scandir", scandir):
+            for what in (("keep", self.to), ("nested",)):
+                code, said = self.run_it(*what)
+                self.assertEqual((code, "BROKE OFF" in said, "ONLY A COPY" in said), (1, True, False), said)
+
+    def test_a_file_in_use_half_way(self):
+        was = self.tree(self.saves)
+        self.run_it("keep", self.to)
+        for n in (1, 5):
+            self.put(self.saves / ("0/SinglePlayer/Slot%d/info" % n), "played")
+        real, done = shutil.copy2, []
+
+        def copy2(a, b):
+            if str(b).startswith(str(self.saves)) and done.append(b) is None and len(done) == 2:
+                raise PermissionError(13, "in use", str(b))
+            return real(a, b)
+        with unittest.mock.patch.object(K.shutil, "copy2", copy2):
+            code, said = self.run_it("back", self.to)
+        self.assertEqual((code, "run `back` again" in said), (1, True), said)
+        self.assertEqual(self.run_it("back", self.to)[0], 0)
+        self.assertEqual(self.tree(self.saves), was)
 
     def test_a_kept_folder_counts_as_outside(self):
         self.put(self.saves / "TheForest/0/SinglePlayer/Slot1/info", "one")

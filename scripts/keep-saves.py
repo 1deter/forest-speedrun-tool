@@ -6,7 +6,8 @@
 
 `cp -rp <saves> <to>` puts the folder INSIDE <to> when <to> is already there. Written back, such a backup left the save folder
 in itself on 30 December 2026. `keep` takes only a new folder and leaves a nested copy out, `back` takes only what `keep` wrote
-and touches no nested copy, and nothing is deleted: files that came up since are moved into the kept folder.
+and touches no nested copy, and nothing is lost: what the test changed or added goes into the kept folder first. A link in the
+save folder, or a part of it that can't be read, is refused: nobody could say then what was kept.
 """
 import argparse
 import hashlib
@@ -29,10 +30,27 @@ def digest(path):
     return hashlib.sha1(path.read_bytes()).hexdigest()
 
 
+def linked(path):
+    """A symbolic link or a Windows junction."""
+    s = os.lstat(str(path))
+    return os.path.islink(str(path)) or bool(getattr(s, "st_file_attributes", 0) & 0x400)
+
+
+def walk(folder):
+    """os.walk that passes nothing over: what can't be read, and any link, is an error."""
+    def stop(e):
+        raise e
+    for top, dirs, names in os.walk(str(folder), onerror=stop):
+        for n in dirs + names:
+            if linked(Path(top) / n):
+                raise Refused("%s is a link: this script does not follow it, do it by hand" % (Path(top) / n))
+        yield top, dirs, names
+
+
 def files(folder, name):
     """{relative path: file} of a save folder, without a folder of its own name inside it."""
     found = {}
-    for top, dirs, names in os.walk(str(folder)):
+    for top, dirs, names in walk(folder):
         dirs[:] = [d for d in dirs if d.lower() != name.lower()]
         for n in names:
             p = Path(top) / n
@@ -42,7 +60,7 @@ def files(folder, name):
 
 def nests(folder, name):
     """Every folder of that name inside it."""
-    return sorted(Path(top) / d for top, dirs, _ in os.walk(str(folder)) for d in dirs if d.lower() == name.lower())
+    return sorted(Path(top) / d for top, dirs, _ in walk(folder) for d in dirs if d.lower() == name.lower())
 
 
 def keep(saves, to):
@@ -74,8 +92,8 @@ def read_kept(kept):
     kept = Path(kept).resolve()
     try:
         data = json.loads((kept / LIST).read_text(encoding="utf-8"))
-    except OSError:
-        raise Refused("%s was not written by `keep` (or that broke off): no %s" % (kept, LIST))
+    except (OSError, ValueError):
+        raise Refused("%s was not written by `keep` (or that broke off): no whole %s" % (kept, LIST))
     for rel, want in data["files"].items():
         p = kept / FILES / rel
         if not p.is_file() or digest(p) != want:
@@ -90,26 +108,37 @@ def back(saves, kept):
         raise Refused("kept from %s, not from %s" % (data["saves"], saves))
     want, now = data["files"], files(saves, saves.name)
     new = sorted(set(now) - set(want))
-    aside = kept / time.strftime("came-up-since-%Y%m%d-%H%M%S")
-    for rel in new:
+    changed = [rel for rel in sorted(want) if rel not in now or digest(now[rel]) != want[rel]]
+    stamp, n = time.strftime("before-back-%Y%m%d-%H%M%S"), 1
+    aside = kept / stamp
+    while aside.exists():
+        n += 1
+        aside = kept / ("%s-%d" % (stamp, n))
+    later = new + [rel for rel in changed if rel in now]
+    for rel in later:           # all of it is copied and compared before the first file of the save folder is written
         q = aside / rel
         q.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(now[rel]), str(q))
+        shutil.copy2(str(now[rel]), str(q))
+        if digest(q) != digest(now[rel]):
+            raise Refused("%s changed while it was copied (is a game open?); nothing was put back" % rel)
+    for rel in new:
+        now[rel].unlink()
         d = now[rel].parent
         while d != saves and not any(d.iterdir()):
             d.rmdir()
             d = d.parent
-    changed = [rel for rel in sorted(want) if rel not in now or digest(now[rel]) != want[rel]]
     for rel in changed:
         q = saves / rel
+        if q.is_dir():
+            q.rmdir()           # only an empty one goes, else an error
         q.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(str(kept / FILES / rel), str(q))
     now = files(saves, saves.name)
     if {rel: digest(p) for rel, p in now.items()} != want:
         raise Refused("put back, but the save folder is still not as it was kept: %s stays" % kept)
     out = ["put back: %d of %d files had changed; the save folder is as it was kept" % (len(changed), len(want))]
-    if new:
-        out.append("%d files that came up since are in %s" % (len(new), aside))
+    if later:
+        out.append("as they were before this, %d changed and %d new files: %s" % (len(later) - len(new), len(new), aside))
     return out + ["not touched: %s" % n for n in nests(saves, saves.name)]
 
 
@@ -128,7 +157,7 @@ def nested(saves, kept=()):
     for n in found:
         if any(o in n.parents for o in found):
             continue            # counted with the one that holds it
-        inner = {p.relative_to(n).as_posix(): p for p in n.rglob("*") if p.is_file()}
+        inner = {p.relative_to(n).as_posix(): p for p in (Path(top) / f for top, _, names in walk(n) for f in names)}
         same = elsewhere = 0
         bad = []
         for rel, p in sorted(inner.items()):
@@ -168,6 +197,8 @@ def main(argv=None, saves=None):
             lines = (keep if a.what == "keep" else back)(saves, a.folder)
     except Refused as e:
         lines, good = ["REFUSED: %s" % e], False
+    except OSError as e:
+        lines, good = ["BROKE OFF: %s. Close every game%s" % (e, ", then run `back` again: it finishes the rest" if a.what == "back" else "; nothing in the save folder was changed")], False
     print("\n".join(lines))
     return 0 if good else 1
 
