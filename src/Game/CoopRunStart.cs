@@ -106,7 +106,9 @@ namespace ForestOverlay.Game
             switch (_phase)
             {
                 case Phase.ToTitle:
-                    if (_newGame.TitleReady) Enter(Phase.Title);
+                    if (_newGame.TitleReady) { Enter(Phase.Title); return; }
+                    string exit = _newGame.TickExit(now);
+                    if (exit != null) Finish(exit);
                     else if (now - _phaseSince > ScreenTimeout) Finish("the title screen did not come");
                     return;
                 case Phase.Title:

@@ -351,23 +351,48 @@ namespace ForestOverlay.Game
         internal string SlotNone() { return SlotToNone(); }
         internal string Axe() { return GiveAxe(); }
 
-        /// The pause menu's own exit. Null when it was pressed.
+        // In a hosted or joined game OnExitMenu runs its shutdown as a coroutine on the menu's own panel. Unity
+        // refuses that while the menu is closed, after half of the exit is done, and a menu closed before Bolt
+        // has stopped ends it there (T-2806, the first seen in game). So the menu is opened first, as for a
+        // player's click, and pressed again if it closes before the title is there (OnEnable resets
+        // MenuMain.selected, IL). ExitSettle: a menu or window just closed is over for PauseMenuEntry
+        // first, which would close the new one with it.
+        private const float ExitSettle = 0.3f;
+        private const int ExitFrames = 10;   // the same in frames: a long one can be the whole of it
+        private Component _exitMenu;
+        private float _exitAt = -1f;   // when to press; -1: pressed at once, nothing to watch
+        private int _exitPresses, _exitFrame;
+
+        /// The pause menu's own exit. Null when it was pressed, or will be by TickExit (a co-op game).
         internal string ExitToTitle()
         {
-            Component menu = FindMenuMain() as Component;
-            if (menu == null) return "the pause menu's exit was not found";
-            try
-            {
-                // In a hosted or joined game OnExitMenu runs its shutdown as a coroutine on the menu's own
-                // panel, which Unity refuses while the menu is closed, after half of the exit is done
-                // (seen in game, T-2806): the menu has to be open first, as it is for a player's click.
-                if (MenuClose.Multiplayer() && !OpenForExit(menu)) return "the pause menu did not open, try again";
-                _onExitMenu.Invoke(menu, null);
-                return null;
-            }
+            _exitMenu = FindMenuMain() as Component;
+            _exitAt = -1f;
+            _exitPresses = 0;
+            if (_exitMenu == null) return "the pause menu's exit was not found";
+            if (!MenuClose.Multiplayer()) return PressExit();
+            _exitAt = Time.realtimeSinceStartup + ExitSettle;
+            _exitFrame = Time.frameCount + ExitFrames;
+            return null;
+        }
+
+        /// Each frame until the title is there. Null while all is well.
+        internal string TickExit(float now)
+        {
+            if (_exitAt < 0f || now < _exitAt || Time.frameCount < _exitFrame || _exitMenu == null) return null;   // null too once its scene is gone
+            if (_exitPresses > 0 && _exitMenu.gameObject.activeInHierarchy) return null;
+            _exitAt = now + ExitSettle;
+            _exitPresses++;
+            if (_exitPresses > 1) _log.LogInfo("Run start: the pause menu closed before the title came - its exit is pressed again.");
+            return OpenForExit(_exitMenu) ? PressExit() : "the pause menu did not open, try again";
+        }
+
+        private string PressExit()
+        {
+            try { _onExitMenu.Invoke(_exitMenu, null); return null; }
             catch (Exception ex)
             {
-                _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));
+                _log.LogWarning("Run start error: the pause menu's exit refused " + (ex.InnerException ?? ex));   // T-0543
                 return "the game could not start this run, try again or tell the author";
             }
         }
@@ -438,7 +463,9 @@ namespace ForestOverlay.Game
             switch (_phase)
             {
                 case Phase.ToTitle:
-                    if (PlayerRef.AtTitleScreen && TitleLoad.FindTitle(_titleType) != null) Enter(Phase.Title);
+                    if (TitleReady) { Enter(Phase.Title); return; }
+                    string exit = TickExit(now);
+                    if (exit != null) Finish(exit);
                     return;
                 case Phase.Title:
                     if (now - _phaseSince < TitleSettle) return;

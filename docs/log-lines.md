@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-370 prefixes from 2029 log calls.
+370 prefixes from 2030 log calls.
 
 ## `ActionRecorder`
 
@@ -3078,6 +3078,7 @@ Meaning: A run spot's start through the game's own load (Game/RunStartLoad, T-04
 Written by NewGameStart.cs, RunReset.cs, RunStartLoad.cs; info / warning.
 
 - info `Run start: the pause menu <..> for the exit from a co-op game<..>.`
+- info `Run start: the pause menu closed before the title came - its exit is pressed again.`
 - warning `<prefix>: <name> failed: <..>` *(declared)*
 - warning `<prefix>: <name> not found; its event subscriptions stay off until the next title trip.` *(declared)*
 - warning `<prefix>: EventRegistry.Clear not found; the old game's event subscriptions stay.` *(declared)*

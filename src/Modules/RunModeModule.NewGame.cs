@@ -384,6 +384,9 @@ namespace ForestOverlay.Modules
                 return "refused: a start is already running";
             }
 
+            // HOST ends on the game's own screen, with no cover over this window; and the exit from a
+            // co-op game needs the pause menu for itself (Game/NewGameStart.TickExit).
+            if (CoopRun.Is(cat) || MenuClose.Multiplayer()) Host.CloseAllToGame();
             string menu = MenuClose.IfOpen();
             if (menu.Length > 0) Ctx.Log.LogInfo("Run mode: " + menu + ".");
             if (_attemptOpen) EndAttempt("reset - " + how + " on a new-game start", "reset");

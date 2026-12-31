@@ -441,8 +441,9 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
   `coop newgame <difficulty> <spawn> mechanism 1`; the website judges it
   (`RunReport.NewGameHashOk`), the report file only carries it. *Restart:* the host's F7
   goes back to HOST GAME with a new team word. In a co-op game the pause
-  menu's exit only works while that menu is open, so the tool opens it first
-  (`NewGameStart.ExitToTitle`). A teammate cannot restart, from the lobby to
+  menu's exit only works while that menu is open, so the tool opens it first and
+  presses again if it closes before the title (`NewGameStart.TickExit`); the
+  overlay's own window closes at HOST. A teammate cannot restart, from the lobby to
   the end of the attempt ("The host starts the next run."), whatever category
   they have picked. The teammate's start waits for no load (the lobby reads
   as one); on the lobby screens any other start is refused ("leave the lobby
