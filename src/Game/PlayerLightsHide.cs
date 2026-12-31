@@ -15,12 +15,22 @@ namespace ForestOverlay.Game
     // scripts and coroutines that blink or relight them) to the end of the
     // frame. So the game never sees them off, and whenever the replay ends
     // they are as the game has them, not as they were when it began.
+    //
+    // A BURNING WEAPON'S FLAME LEAVES THE HAND (IL, game-notes *Lights and fire
+    // in the hand*: it unparents itself and follows the weapon), its light with
+    // it: neither this nor PlayerBodyHide found them under the body (I-1718).
+    // The weapon's own script keeps hold of the light, and the flame is what
+    // the light hangs on (inferred from the pictures, not read).
     // ------------------------------------------------------------------
     internal sealed class PlayerLightsHide : MonoBehaviour
     {
         private readonly List<Light> _found = new List<Light>();
         private readonly List<Light> _off = new List<Light>();
         private readonly WaitForEndOfFrame _drawn = new WaitForEndOfFrame();
+        private readonly List<Renderer> _flames = new List<Renderer>();
+        private readonly List<Renderer> _flamesOff = new List<Renderer>();
+        private readonly List<HeldFx.Burner> _burners = new List<HeldFx.Burner>();
+        private Animator _burnersOf;
         private Transform _keep;
         private int _asked = -1;
 
@@ -29,6 +39,7 @@ namespace ForestOverlay.Game
         internal void Hide(Transform keep)
         {
             _keep = keep;
+            if (_asked < Time.frameCount - 1) _burnersOf = null;   // a replay begins: its load may have made other weapons
             _asked = Time.frameCount;
         }
 
@@ -52,15 +63,38 @@ namespace ForestOverlay.Game
                 Animator body = AnimReader.PlayerAnimator();
                 if (body == null) return;
                 body.GetComponentsInChildren<Light>(false, _found);   // those of an object that is off shine on nothing
-                for (int i = 0; i < _found.Count; i++)
+                for (int i = 0; i < _found.Count; i++) Off(_found[i]);
+                if (_burnersOf != body)
                 {
-                    Light l = _found[i];
-                    if (!l.enabled || (_keep != null && l.transform.IsChildOf(_keep))) continue;
-                    l.enabled = false;
-                    _off.Add(l);
+                    HeldFx.BurnersOf(body.gameObject, _burners);
+                    _burnersOf = body;
                 }
+                for (int i = 0; i < _burners.Count; i++) LooseOff(_burners[i].Light, body.transform);
             }
             catch (Exception ex) { Lifecycle.Fail("PlayerLightsHide.LateUpdate", ex); Back(); }
+        }
+
+        private void Off(Light l)
+        {
+            if (!l.enabled || (_keep != null && l.transform.IsChildOf(_keep))) return;
+            l.enabled = false;
+            _off.Add(l);
+        }
+
+        // A fire's light that hangs on the body no more, and the flame it left with.
+        private void LooseOff(Light fire, Transform body)
+        {
+            if (fire == null || fire.transform.IsChildOf(body)) return;
+            if (fire.gameObject.activeInHierarchy) Off(fire);
+            Component flame = HeldFx.LooseFlame != null ? fire.GetComponentInParent(HeldFx.LooseFlame) : null;
+            if (flame == null) return;
+            flame.GetComponentsInChildren<Renderer>(false, _flames);
+            for (int i = 0; i < _flames.Count; i++)
+            {
+                if (!_flames[i].enabled) continue;
+                _flames[i].enabled = false;
+                _flamesOff.Add(_flames[i]);
+            }
         }
 
         private System.Collections.IEnumerator AfterDrawing()
@@ -76,6 +110,8 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; i < _off.Count; i++) if (_off[i] != null) _off[i].enabled = true;
             _off.Clear();
+            for (int i = 0; i < _flamesOff.Count; i++) if (_flamesOff[i] != null) _flamesOff[i].enabled = true;
+            _flamesOff.Clear();
         }
     }
 }
