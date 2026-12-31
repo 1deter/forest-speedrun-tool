@@ -229,12 +229,12 @@ def edit_rows(r):
     k.row("Start: SAVE HERE", lambda: [p.field(r, "_stripHasState"), p.field(r, "_startStatusLabel.text")], c.word("SAVE HERE"), wait=6)
     p.show(r, ROWS, p.EDIT)     # SAVE HERE closes the menu, by design: a capture is taken in the game, not in its menu
     if k.row("Compare to: its list opens", runs("_cmpDd.IsOpen"), row("Compare to")):
-        k.row("Compare to: AVERAGE", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + "._compareCfg.Value"), c.word("Average"))
+        k.row("Compare to: BEST SEGMENTS", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + "._compareCfg.Value"), c.word("Best segments"))     # AVERAGE is the picked one already
     auto = lambda: c.value(r, "edit.spot.autoRestart")
     k.row("Auto-restart", auto, row("Auto-restart"), back=lambda old: r.g.run("setting edit.spot.autoRestart " + old))
     k.row("On the site: it says why not", of("_shareStatus.text"), row("On the site"))
     if k.row("Clock opens", of("_edOpen"), row("Clock")):
-        k.row("Clock: EVENT", of("_selected.Start.Kind"), c.word("EVENT"))
+        k.row("Clock: ITEM", of("_selected.Start.Kind"), c.word("ITEM"))     # FIRST INPUT is of the kind Event as well
         k.row("Clock shuts", of("_edOpen"), row("Clock"))
     if k.row("a checkpoint opens", of("_edOpen"), row(SPLITS[0])):
         k.row("Hidden in runs", of("_selected.CheckpointHidden.Count"), row("Hidden in runs"))     # its list is empty until one is hidden
