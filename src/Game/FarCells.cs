@@ -32,9 +32,10 @@ namespace ForestOverlay.Game
     // replay lends its place the setting reads as off. It is never written:
     // there is nothing to give back, and one that a cave brings meanwhile
     // goes by the camera too. Read on the scheduler's thread as well.
-    // GreebleZone.MpSync is the same for 83 zones, of suitcases and flare
-    // cases (T-2847). Those that show as the replay begins keep their own
+    // GreebleZone.MpSync is the same for 83 zones, suitcases and flare cases
+    // among them (T-2847). Those that show as the replay begins keep their own
     // measure: one the watcher has opened is not to be put up anew by it.
+    // (It is where the body is moved away, for a run that goes into a cave.)
     //
     // THE END: the grid is asked at once, in the same frame. What the
     // replay woke far off is asked again bit by bit (Data/CellTrail).
@@ -71,6 +72,9 @@ namespace ForestOverlay.Game
         private MethodInfo _draw;
         private Type _zone;       // null: its switch is not read otherwise
         private Func<object, bool> _synced, _shows;
+        private Dictionary<object, bool> _woken;   // zones the replay that ended at _endedAt put up: no watcher's
+        private float _endedAt;
+        private const float Woken = 3f;            // seconds: by then the game has hidden them again
         private bool _cells, _lent;
         private Place _again;     // the trail's, kept while it asks one place
 
@@ -161,6 +165,23 @@ namespace ForestOverlay.Game
             return all;
         }
 
+        // Another run picked while one is watched begins in the same frame: what the first put up still stands.
+        private Dictionary<object, bool> WatchersOwn()
+        {
+            Dictionary<object, bool> all = Showing();
+            if (_woken != null && Time.unscaledTime - _endedAt < Woken)
+                foreach (object zone in _woken.Keys) all.Remove(zone);
+            _woken = null;
+            return all;
+        }
+
+        private void Remember(Dictionary<object, bool> own)
+        {
+            _woken = Showing();
+            if (own != null) foreach (object zone in own.Keys) _woken.Remove(zone);
+            _endedAt = Time.unscaledTime;
+        }
+
         // Asked on the scheduler's thread: none of Unity's own Equals there.
         private sealed class Same : IEqualityComparer<object>
         {
@@ -200,7 +221,7 @@ namespace ForestOverlay.Game
             _asked = null;
             _again = null;
             _drawn = _lent = _byLoc = false;
-            _stay = null;
+            _stay = _woken = null;
             _trail.Clear();
         }
 
@@ -211,7 +232,7 @@ namespace ForestOverlay.Game
         {
             bool begins = !_lent;
             _lent = true;
-            if (begins) _stay = Showing();   // before the scheduler's thread reads the switches otherwise
+            if (begins) _stay = WatchersOwn();   // before the scheduler's thread reads the switches otherwise
             _byLoc = true;
             if (_cells)
             {
@@ -228,6 +249,7 @@ namespace ForestOverlay.Game
         {
             if (!_lent) return;
             _lent = _byLoc = false;
+            Dictionary<object, bool> own = _stay;
             _stay = null;
             _asked = null;
             bool drew = _drawn;
@@ -235,6 +257,7 @@ namespace ForestOverlay.Game
             _trail.Begin(Time.time);
             if (GameLoading.Now || PlayerRef.AtTitleScreen) { _trail.Clear(); return; }
             if (drew) DrawNow();
+            Remember(own);   // before FarViews hides any
         }
 
         /// By where the body stands now: else the watcher sees one frame without their trees.
@@ -249,6 +272,7 @@ namespace ForestOverlay.Game
         public void Tick(Vector3 body)
         {
             if (_lent) return;
+            if (_woken != null && Time.unscaledTime - _endedAt >= Woken) _woken = null;
             if (_trail.Count == 0) { _asked = _again = null; return; }
             if (GameLoading.Now || PlayerRef.AtTitleScreen) { Drop(); return; }
             Vector3 spot;

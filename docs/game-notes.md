@@ -7681,7 +7681,7 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   on measures by `sceneTracker.GetClosestPlayerDistanceFromPos` in its
   `ThreadedRefresh` (IL and live, 2026-12-31: of 22 toggles within 400 m of a place
   on the plain the three named `Waterfall` had it, their rock bodies included);
-  so does a `GreebleZone` with `MpSync` on (IL, T-2010-read1.md; 83 of 1,838, suitcases and flare cases, live 2026-12-31); `CullingGridRenderer.OnEnable` takes the
+  so does a `GreebleZone` with `MpSync` on (IL, T-2010-read1.md; 83 of 1,838, suitcases and flare cases among them, live 2026-12-31); `CullingGridRenderer.OnEnable` takes the
   state of the cell it stands in at that moment, `OnDisable` switches it on.
   `PickUp.OwnershipCheck` destroys or hides a pickup the player owns as
   soon as its cell is asked. One that is kept hidden instead of destroyed is

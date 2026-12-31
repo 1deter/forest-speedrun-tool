@@ -270,6 +270,38 @@ namespace ForestOverlay.Tests
             LiesAsInPlainPlay(g);
         }
 
+        // I-1709: a jump of a few metres in a paused replay gave the game no time, and the bush stood upright until it played.
+        [Theory]
+        [InlineData(60f, 0.3f)]
+        [InlineData(15f, 0.3f)]
+        [InlineData(60f, 5f)]     // from inside the bush, to another time in it
+        public void AShortPausedJumpAsksForAMomentAndThenItLies(float fps, float from)
+        {
+            Game g = new Game { Fps = fps };
+            g.Play(from);
+            g.Pause(0.5f, 0f);
+            Assert.False(g.Walk.Waits);
+            g.T = 9f;
+            g.Pause(1f, 0f);
+            Assert.True(g.Walk.Waits);
+            g.Settle(BushWalk.MoveIn);
+            g.Pause(1f, 0f);
+            Assert.False(g.Walk.Waits);
+            LiesAsInPlainPlay(g);
+        }
+
+        [Fact]
+        public void AStepOrAPauseAsksForNothing()
+        {
+            Game g = new Game();
+            g.Play(1.5f);
+            g.Pause(1f, 0f);
+            Assert.False(g.Walk.Waits);
+            g.T += 0.1f;
+            g.Pause(1f, 0f);
+            Assert.False(g.Walk.Waits);
+        }
+
         // Where the run was, second by second: stands at `x`, or goes on from the last at that speed.
         private sealed class Path
         {

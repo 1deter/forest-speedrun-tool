@@ -10,6 +10,8 @@ namespace ForestOverlay.Data
     // bar the visitor (Game/BushVisitor) first leaves for good, then stands
     // unseen at the new place for a moment, and comes in the way the run
     // did; a bush that comes up round it a little later still gets that.
+    // All of it takes the game's time, which a paused replay has none of
+    // after a short jump (a far one is given some): Waits says so (T-2848).
     // ------------------------------------------------------------------
     public sealed class BushWalk
     {
@@ -36,6 +38,10 @@ namespace ForestOverlay.Data
         private int _ran;
         private bool _stood;
         private Vector3 _p;
+
+        /// The game's time stands, and it is not yet where the runner is: MoveIn of it would bring it there, if there is a bush.
+        public bool Waits { get; private set; }
+        public const float MoveIn = 0.5f;      // seconds: a step to leave, Settle, two frames and a step to meet the bush, at 15 fps too
 
         /// A bush that comes up round it now is to take the way the run came in, not the way it stands.
         public bool Held { get { return _at == At.In && _now < _holdTo; } }
@@ -72,7 +78,7 @@ namespace ForestOverlay.Data
         {
             _at = At.Out;
             _leftFixed = fixedNow;
-            _stood = false;
+            _stood = Waits = false;
         }
 
         /// What to do in this frame. `now` and `fixedNow` are the game's time and the time of its last physics step.
@@ -80,6 +86,7 @@ namespace ForestOverlay.Data
         {
             bool stands = now <= _now;
             _now = now;
+            Waits = stands && (_at != At.In || Jumps(t, p, true));
             if (stands && _at == At.In)
             {
                 // No bush and no listener sees a move now: what was moved shows once the time runs.
@@ -90,8 +97,7 @@ namespace ForestOverlay.Data
                 return Step.Keep;
             }
             bool halts = t == _t;
-            float far = _stood ? StepFar : JumpFar;
-            bool jump = _at != At.Out && (t < _t - 0.001f || t - _t > (_stood ? StepLong : JumpLong) || (p - _p).sqrMagnitude > far * far);
+            bool jump = _at != At.Out && Jumps(t, p, _stood);
             _t = t;
             _p = p;
             if (jump)
@@ -134,6 +140,12 @@ namespace ForestOverlay.Data
             _holdTo = now + HoldFor;
             _stood = false;
             return Step.GoOn;
+        }
+
+        private bool Jumps(float t, Vector3 p, bool stood)
+        {
+            float far = stood ? StepFar : JumpFar;
+            return t < _t - 0.001f || t - _t > (stood ? StepLong : JumpLong) || (p - _p).sqrMagnitude > far * far;
         }
 
         /// How the run came into a bush it stands in at `t`, by the game's measure: which way and how fast its own listener
@@ -184,9 +196,15 @@ namespace ForestOverlay.Data
         // The visitor stands upright, and a tall trigger too: only what is beyond their straight parts counts of the height.
         private static bool Within(Vector3 p, Vector3 middle, float reach, float tall)
         {
+            return Apart(p, middle, tall) < reach * reach;
+        }
+
+        /// How far the visitor at `p` is from a trigger's middle, squared.
+        public static float Apart(Vector3 p, Vector3 middle, float tall)
+        {
             Vector3 d = p - middle;
             d.y = Mathf.Max(0f, Mathf.Abs(d.y) - Straight - tall);
-            return d.sqrMagnitude < reach * reach;
+            return d.sqrMagnitude;
         }
 
         // The game's touchBendingPlayerListener along the run's way (IL, tasks/notes/T-2153-answers.md): its speed trails
