@@ -97,11 +97,12 @@ namespace ForestOverlay.Modules
         private static readonly GUIContent SeparateLabel = new GUIContent("SEPARATE X AND Y");
         // The overlay's row names beside the game's own. Two game tests at 1080: 12 bold stood a little
         // larger and bolder than the game's names, 11 plain a pixel lower (10 against 11) and clearly
-        // thinner; the game's full strokes read 243 to 244, not 255. So: 11, bold, that white. Fields,
+        // thinner. So: 11, bold, and a darker white (0.88, a tester's match by eye: the game's text is
+        // soft and reads 243 to 244 at most, the same white on our sharp text looks brighter). Fields,
         // not constants, so a tester can try other values live over the bridge.
         private static int NameSize = 11;
         private static bool NameBold = true;
-        private static Color NameWhite = new Color(0.955f, 0.955f, 0.955f, 1f);
+        private static Color NameWhite = new Color(0.88f, 0.88f, 0.88f, 1f);
 
         public override void Initialise(ModuleContext ctx)
         {
