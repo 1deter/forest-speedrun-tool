@@ -3214,8 +3214,14 @@ his to overturn.
     animal that burns kept its flames in the air, because the game's
     flame is an object of its own; each hidden animal's fire markers
     are now asked every frame for their live flame, which is hidden
-    the same way. Not covered: the flames on a body of the watcher's
-    world that died burning.
+    the same way.
+  - *The watcher's own dead* (T-2839, 2026-12-31; PC: a dead cannibal lay in
+    replays) are hidden the same way, animals and cut-off or blown-off pieces
+    too, whatever the run recorded: nothing of a body changes, so it can be
+    searched and cut afterwards. The flames of one that died burning too, and an
+    enemy just dying as the replay begins (in no list, no body yet), which is
+    not frozen. Not seen in game yet. `BodyWatch.Lying` knows the bodies, so not with
+    `RecordActors` off. A dummy that is a fixed part of a place stays.
   - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
     game): the same, with her scripts for the music, her health and her
     waking left on, since switching those would end the music for good and

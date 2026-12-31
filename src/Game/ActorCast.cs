@@ -620,6 +620,20 @@ namespace ForestOverlay.Game
             return false;
         }
 
+        /// Enemies the game has out that are neither held here nor failed: the dying, who leave the game's
+        /// lists seconds before their body comes. Not to be frozen in the middle of it (Game/ReplayAnimals).
+        public static void Unlisted(List<GameObject> into)
+        {
+            IList pool = _held ? PoolSpawned() : null;
+            for (int i = 0; pool != null && i < pool.Count; i++)
+            {
+                Transform t = pool[i] as Transform;
+                if (t == null || !t.gameObject.activeInHierarchy) continue;
+                GameObject go = t.gameObject;
+                if (Find(go) == null && !_failed.Contains(go) && !OfTheBoss(go)) into.Add(go);
+            }
+        }
+
         private static bool _poolBound;
         private static FieldInfo _poolsField, _poolsDict, _spawnedField;
         private static PropertyInfo _poolsProp;
@@ -759,7 +773,7 @@ namespace ForestOverlay.Game
         {
             for (int i = 0; h.Fires != null && i < h.Fires.Length; i++)
             {
-                if (!InTheAir(h.Flame[i]) || h.FlameLooks[i] == null) continue;
+                if (!Burns(h.Flame[i]) || h.FlameLooks[i] == null) continue;
                 Orphan o = new Orphan();
                 o.Flame = h.Flame[i];
                 o.Looks = h.FlameLooks[i];
@@ -769,10 +783,10 @@ namespace ForestOverlay.Game
             }
         }
 
-        // Not one that hangs on a dead body now, nor one put away.
-        private static bool InTheAir(GameObject flame)
+        // Also one that hangs on a dead body now: that is not drawn either (Game/ReplayAnimals).
+        private static bool Burns(GameObject flame)
         {
-            return flame != null && flame.activeInHierarchy && flame.transform.parent == null;
+            return flame != null && flame.activeInHierarchy;
         }
 
         private static void HoldOrphans()
@@ -780,7 +794,7 @@ namespace ForestOverlay.Game
             for (int i = _orphans.Count - 1; i >= 0; i--)
             {
                 Orphan o = _orphans[i];
-                if (!InTheAir(o.Flame)) { SwitchOn(o.Looks); _orphans.RemoveAt(i); continue; }
+                if (!Burns(o.Flame)) { SwitchOn(o.Looks); _orphans.RemoveAt(i); continue; }
                 for (int k = 0; k < o.Looks.Length; k++) if (o.Looks[k] != null && o.Looks[k].enabled) o.Looks[k].enabled = false;
             }
         }

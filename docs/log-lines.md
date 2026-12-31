@@ -2416,7 +2416,7 @@ Written by ActorCast.cs, ActorFire.cs, ActorReader.cs, PracticeRunModule.Actors.
 - info `Replay actors: live enemies <enemies>; live animals <animals>; panel breaks <panels>.`
 - warning `Replay actors: not shown, setting them up failed: <..>: <e.Message>`
 - warning `Replay actors: stopped, a frame failed: <..>: <e.Message>`
-- info `Replay actors: the replay ended - <ReplayEnemies.LastAnimalsBack> live animals are drawn again.`
+- info `Replay actors: the replay ended - <ReplayEnemies.LastAnimalsBack> live animals, bodies and flames are drawn again.`
 - info `Replay actors: the replay ended - <hidden> live enemies switched back on as they were.`
 - warning `Replay actors: a frame's reading failed: <..>: <e.Message>`
 - info `Replay actors: recording is off ([Runs] RecordActors = false in the config file).`

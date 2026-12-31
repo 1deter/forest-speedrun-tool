@@ -199,7 +199,7 @@ namespace ForestOverlay.Game
                     if (g == null || g.GetInstanceID() >= mark || g.name.StartsWith("ForestOverlay", StringComparison.Ordinal)) continue;
                     if (g.GetComponentInChildren<Rigidbody>(true) == null) continue;   // a splash, a sound
                     left--;
-                    if (pieces) BodyWatch.Met(g.transform);
+                    if (pieces) BodyWatch.MetPiece(g.transform);
                     else PropWatch.Follow(g.transform);
                 }
             }
