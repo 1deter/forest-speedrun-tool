@@ -1,0 +1,2 @@
+t0=time.time(); sid="e2e-t121-rope"; m=r.mark(); spot(sid,(-20.29,60.46,1233.5),188,"event cave-enter")
+g.run("select "+sid,"restart "+sid,"wait 2","axis Vertical 1 0.1","wait 1",timeout=200); rd("c1 outside before"); down(); g.run("axis Vertical -1 1.5","wait 6"); T1=el(); rd("c1 live in the cave"); show("clock",T1); globals()["T_rope"]=T1; g.run("wait 3"); finish(); clog(m,"rope run"); must(m,"rope run"); show(round(time.time()-t0))
