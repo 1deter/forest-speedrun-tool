@@ -185,7 +185,7 @@ def mouse(r):
     s.beside(r, out, ["nothing"] + [n for n in out["at"] if n.startswith("card-")], "over nothing an arrow, no card; then each item lit, its card and the arrow at the same place with the same words", crop=None)
     s.beside(r, out, [n for n in out["at"] if n.startswith("mat-")], "what lies on the mat, with its hints beside the arrow; at last the cog", crop=None)
     s.over(r, mark)
-    r.by_hand("in a run with a stash or tray opened in the bag, an item made and an upgraded weapon hovered: the replay shows the same cards")
+    r.by_hand("in a run with a stash or tray opened in the bag, an item made and an upgraded weapon hovered: the replay shows the same cards", "T-1194", "T-1281")
 
 
 # --- step 2: the book and the map -------------------------------------------------------------------------------
@@ -298,7 +298,7 @@ def pause(r):
     r.read("the log on the menu's pieces", "no 'were not found', nothing 'not in the game', no Unity error on a panel",
            ["replay on" if "Replay camera: on" in said else "no start line"] + [l[-120:] for l in said.splitlines() if "were not found" in l or "Can't remove UIPanel" in l or ("Replay cards" in l and "not in the game" in l)][:3],
            lambda v: v == ["replay on"])
-    r.by_hand("a run in which a slider and a < > row of OPTIONS are changed with the mouse: the replay shows the values change and the pointing hand on the same row")
+    r.by_hand("a run in which a slider and a < > row of OPTIONS are changed with the mouse: the replay shows the values change and the pointing hand on the same row", "T-1670")
 
 
 # --- step 4: what lies on the screen --------------------------------------------------------------------------------------
@@ -342,7 +342,7 @@ def screen(r):
     r.read("after it: the watcher's health, the red on the screen", "above 90, 0", [float(g.get("player", "PlayerStats.Health") or "nan"), float((g.get(*BLOOD.split(" ")) or "nan").split()[0])],
            lambda v: v[0] > 90 and v[1] <= 0.05)
     r.look("the watcher's own dial and screen before WATCH and after the replay", "own-before", r.shot("own-after"))
-    r.by_hand("a run with an own timed bomb going off near him: the replay's view shakes as the run's did")
+    r.by_hand("a run with an own timed bomb going off near him: the replay's view shakes as the run's did", "T-1185")
 
 
 def dive(r):

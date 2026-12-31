@@ -101,7 +101,7 @@ def first_person(r):
     s.beside(r, out, ("stands", "swing", "swing-late", "walk"), "hands, axe and arms the same, the swing as far on", crop=HANDS)
     s.beside(r, out, ("run", "jump", "blood", "robe", "feather", "lighter"), "arms, sleeves, blood, the feather on the axe, the lighter lit or not as in the run", crop=HANDS)
     s.over(r, mark)
-    r.by_hand("a run on the andromeda bridge spot with the lighter in the left hand, WATCH with an empty left hand: the lighter shows")
+    r.by_hand("a run on the andromeda bridge spot with the lighter in the left hand, WATCH with an empty left hand: the lighter shows", "T-0977")
 
 
 def third_person(r):
@@ -328,7 +328,7 @@ def lights(r):
            lambda v: v.endswith("is paused"))
     s.over(r, mark)
     r.look("after it: the watcher's own axe, burning on (or burnt out by now)", r.shot("own-fire-after"))
-    r.by_hand("an own burning torch, WATCH a run on a spot with no start state, sound on: only the runner's fire is heard; ESC: the own one crackles again, once")
+    r.by_hand("an own burning torch, WATCH a run on a spot with no start state, sound on: only the runner's fire is heard; ESC: the own one crackles again, once", "T-1296")
 
 
 # --- step 5 -----------------------------------------------------------------------------------------------------------
