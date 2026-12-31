@@ -1035,20 +1035,19 @@ namespace ForestOverlay.Modules
                     int band = -1;
                     for (int i = 0; i < lines.Count; i++)
                     {
-                        float lh = lines[i].Cost * py;
+                        float lh = lines[i].Cost * py, lead = lines[i].Kind == HundredLineKind.Group ? HundredLayout.TabGroupLead * u : 0f;
                         if (rows)
                         {
                             if (lines[i].Kind == HundredLineKind.Group)
                             {
                                 if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
                                 // the band's own top, under its gap: the place it sticks at is where it is drawn (no jump, T-0910)
-                                float gapAbove = HundredLayout.TabGroupLead * u;
-                                band = _rowsScroll.Band(cx, subW, ly + gapAbove - oy, lh - gapAbove, (b << 20) | (c << 12) | (i & 0xfff));
+                                band = _rowsScroll.Band(cx, subW, ly + lead - oy, lh - lead, (b << 20) | (c << 12) | (i & 0xfff));
                             }
                             else _rowsScroll.Row(ly - oy);
                         }
-                        if (!rows || (_rowsScroll.Shows(ly, lh) && !_rowsScroll.Covered(cx, ly, lh)))
-                            DrawLine(lines[i], blk, cx, ly, subW, m, u, HundredLayout.TabGroupLead * u);
+                        if (!rows || (_rowsScroll.Shows(ly, lh, lead) && !_rowsScroll.Covered(cx, ly, lh)))
+                            DrawLine(lines[i], blk, cx, ly, subW, m, u, lead);
                         ly += lh;
                     }
                     if (band >= 0) _rowsScroll.EndBand(band, ly - oy);
