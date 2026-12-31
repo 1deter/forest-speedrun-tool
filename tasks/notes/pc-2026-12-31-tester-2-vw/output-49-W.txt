@@ -1,0 +1,37 @@
+round 49, Screen sizes: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3a   practice-times: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (4 of 4 found) | want none | read []
+pass     3b   settings-keys: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (10 of 10 found) | want none | read []
+pass     3c   settings-keys: px between the words of its page row | want 28 each, 2 more or less: 26 between the words' boxes, each 2 wider than its letters | read [29, 29, 29, 29, 29]
+pass     3d   settings-deaths: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (10 of 10 found) | want none | read []
+pass     3e   settings-deaths: px between the words of its page row | want 28 each, 2 more or less: 26 between the words' boxes, each 2 wider than its letters | read [29, 29, 29, 29, 29]
+pass     3f   settings-deaths: a line over the first row, whose text starts at 259 | want none | read []
+pass     3g   views-world: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (7 of 7 found) | want none | read []
+pass     3h   views-world: px between the words of its page row | want 28 each, 2 more or less: 26 between the words' boxes, each 2 wider than its letters | read [29, 29]
+pass     3i   views-world: a line over the first row, whose text starts at 256 | want none | read []
+pass     3j   views-lines: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (7 of 7 found) | want none | read []
+pass     3k   views-lines: px between the words of its page row | want 28 each, 2 more or less: 26 between the words' boxes, each 2 wider than its letters | read [29, 29]
+pass     3l   lists-all: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (6 of 6 found) | want none | read []
+pass     3m   lists-all: px between the words of its page row | want 28 each, 2 more or less: 26 between the words' boxes, each 2 wider than its letters | read [29]
+FAIL     3n   updates-ok: which of its fixed words stand over 2 px off the mock, the page row's later ones by height alone (6 of 6 found) | want none | read ['Tool +1 across +20 down']
+look     3o   ESC BACK at the foot, enlarged: the cap's edge is one even line, no brighter corner | picture 3o-gaps-settings-keys
+
+round 49 at v0.24.536: 13 pass, 1 FAIL, 1 look
+open     T-0739: step 1 not played, this round never shows a true first start with no config, 1366x768, the run file alone
+open     T-1652: step 1 not played, this round never shows a true first start at 1440p
+open     T-0880: 3n FAIL, this round never shows 'Skip bigger than' and its slider (gone from WORLD since 2026-12-22), 2560x1664
+open     T-0881: 3n FAIL, this round never shows the same lines at 2560x1664
+open     T-0883: 3n FAIL, this round never shows the groups of PAINT and GAME (round 45)
+open     T-0900: 3n FAIL
+open     T-0962: 3n FAIL, this round never shows a first-start box's edges (round 44)
+open     T-1651: step 4 not played, this round never shows the replay marker's and a compared run's name
+open     T-1619: step 2 not played, step 2k not played (--alone), this round never shows single values and a profile from another shape
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\round49-20261231-084841\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\round49-20261231-084841\log.txt
+still to play, no other game open: python scripts/play-round.py 49 --alone (2k)
+exit 1
