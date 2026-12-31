@@ -95,11 +95,13 @@ namespace ForestOverlay.Modules
         private string _dpiText = DpiUnset;
         private int _dpiFor = -1;
         private static readonly GUIContent SeparateLabel = new GUIContent("SEPARATE X AND Y");
-        // The overlay's row names beside the game's own: the game's font as it is (the bold style on it
-        // is drawn thicker than the game's labels), a size under the game's (T-2841's game test: 12 bold
-        // stood out, 9 px of capital against the game's 8 at 1080).
-        private const int NameSize = 11;
-        private const bool NameBold = false;
+        // The overlay's row names beside the game's own. Two game tests at 1080: 12 bold stood a little
+        // larger and bolder than the game's names, 11 plain a pixel lower (10 against 11) and clearly
+        // thinner; the game's full strokes read 243 to 244, not 255. So: 11, bold, that white. Fields,
+        // not constants, so a tester can try other values live over the bridge.
+        private static int NameSize = 11;
+        private static bool NameBold = true;
+        private static Color NameWhite = new Color(0.955f, 0.955f, 0.955f, 1f);
 
         public override void Initialise(ModuleContext ctx)
         {
@@ -163,7 +165,7 @@ namespace ForestOverlay.Modules
             if (!OptionMenus.MenuOpen || OptionMenus.Count == 0 && !OptionMenus.PendingOpen)
             {
                 if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
-                if (!OptionMenus.MenuOpen) { _sensShown = false; _sensStill = 0; return; }   // the next open decides one row or two afresh
+                if (!OptionMenus.MenuOpen) { _sensShown = false; _sensStill = 0; _dpiOpen = false; return; }   // the next open decides one row or two afresh
             }
             if (OptionMenus.OverlayWindow) return;   // the overlay's own menu is over it
 
@@ -388,6 +390,15 @@ namespace ForestOverlay.Modules
                 float turn = !pair || !_sensShown || !OptionMenus.SensitivityMoved || !MouseSensitivity.AsDistance(_unit.Value, _dpi.Value) ? 0f
                     : i == sensX ? MouseSensitivity.YawSpeed : i == sensY ? MouseSensitivity.PitchSpeed : 0f;
                 int reads = MouseSensitivity.Reads(_unit.Value, _dpi.Value, turn);
+                // A number being typed was begun as what the row read then. Once the row reads something else
+                // (the page decided a few draws after it opened, I-1305), that text is given up: kept, it
+                // would be stored as a distance though it was the game's number, with nothing typed.
+                if (MouseSensitivity.TypedAsAnother(typingHere, _sText[i] != null, _sReads[i], reads))
+                {
+                    MenuRows.CancelTyping();
+                    typingHere = false;
+                    Ctx.Log.LogInfo("OptionMenus: " + spec.Key + " - the number being typed is given up, the row now reads another unit.");
+                }
                 if (_sFor[i] != v || _sReads[i] != reads || _sText[i] == null)
                 {
                     _sFor[i] = v;
@@ -471,13 +482,19 @@ namespace ForestOverlay.Modules
                 Rect d = new Rect(dpx.x / k, dpx.y / k, dpx.width / k, dpx.height / k);
                 Rect box = new Rect(d.xMax - Dropdown.Edge - DpiW, d.y, DpiW, d.height);
                 bool dHover = can && pointer && d.Contains(m);
-                if (repaint) MenuRows.Text(new Rect(d.x, d.y, d.width * 0.5f, d.height), DpiLabel, NameSize, TextAnchor.MiddleLeft, dHover ? MenuRows.Hover : MenuRows.White, NameBold);
+                if (repaint) MenuRows.Text(new Rect(d.x, d.y, d.width * 0.5f, d.height), DpiLabel, NameSize, TextAnchor.MiddleLeft, dHover ? MenuRows.Hover : NameWhite, NameBold);
                 if (_dpiFor != _dpi.Value) { _dpiFor = _dpi.Value; _dpiText = _dpiFor > 0 ? _dpiFor.ToString() : DpiUnset; }
                 string typing = MenuRows.TypingText(_dpiOwner), kept;
                 int typed;
                 // red only for text that is no number: 8 on the way to 800 is not wrong yet
                 bool bad = !string.IsNullOrEmpty(typing) && typing != _dpiText && !MouseSensitivity.IsNumber(typing);
-                bool open = press && d.Contains(m) && !box.Contains(m) && typing == null;   // the whole row starts the typing
+                // The whole row starts the typing. Not in the press's own event: TypedValue reads any press
+                // as a click elsewhere and would end at once what it had just begun (I-1705), so the
+                // press is remembered and the typing begins with the next event that is no press.
+                bool onRow = press && d.Contains(m) && !box.Contains(m) && typing == null;
+                if (onRow) _dpiOpen = true;
+                bool open = _dpiOpen && !MenuRows.Pressed;
+                if (open) _dpiOpen = false;
                 if (MenuRows.TypedValue(box, _dpiOwner, _dpiText, ValueSize, listOpen || OptionMenus.ShutOut, open, bad, out kept) && GameSliders.Changed(_dpiText, kept))
                 {
                     if (MouseSensitivity.TryDpi(kept, out typed))
@@ -485,17 +502,17 @@ namespace ForestOverlay.Modules
                         _dpi.Value = typed;
                         Ctx.Log.LogInfo("OptionMenus: MOUSE DPI -> " + typed + ".");
                     }
-                    else
+                    else if (MouseSensitivity.SaysWhyNot(kept))
                     {
                         Ctx.Notice.Show(NoticeKind.NotDone, "MOUSE DPI NOT SET", DpiRange);
                         Ctx.Log.LogInfo("OptionMenus: MOUSE DPI not set - '" + kept + "' is no DPI (" + DpiRange + ").");
                     }
                 }
-                if (open) { e.Use(); return; }
+                if (onRow) { e.Use(); return; }
             }
 
             // the unit's words: only a word takes the press, so only a word lights
-            if (repaint) MenuRows.Text(new Rect(r.x, r.y, r.width * 0.5f, r.height), UnitLabel, NameSize, TextAnchor.MiddleLeft, MenuRows.White, NameBold);
+            if (repaint) MenuRows.Text(new Rect(r.x, r.y, r.width * 0.5f, r.height), UnitLabel, NameSize, TextAnchor.MiddleLeft, NameWhite, NameBold);
             float gap = Mathf.Round(ValueSize * 1.2f), right = r.xMax - Dropdown.Edge;
             for (int w = UnitWords.Length - 1; w >= 0; w--)
             {
@@ -519,6 +536,7 @@ namespace ForestOverlay.Modules
             }
         }
 
+        private bool _dpiOpen;   // a press on the DPI row beside its number waits for the next event
         private static readonly string DpiRange = MouseSensitivity.MinDpi + " to " + MouseSensitivity.MaxDpi;
 
         private const float DpiW = 70f;
@@ -534,7 +552,7 @@ namespace ForestOverlay.Modules
             bool hover = can && _lit == FocusLight.Pointer && r.Contains(WinPx.Mouse);
             if (e.type == EventType.Repaint)
             {
-                MenuRows.Text(new Rect(r.x, r.y, r.width - 40f, r.height), SeparateLabel, NameSize, TextAnchor.MiddleLeft, hover ? MenuRows.Hover : MenuRows.White, NameBold);
+                MenuRows.Text(new Rect(r.x, r.y, r.width - 40f, r.height), SeparateLabel, NameSize, TextAnchor.MiddleLeft, hover ? MenuRows.Hover : NameWhite, NameBold);
                 MenuRows.Tick(r.xMax - Dropdown.Edge, r.y + r.height * 0.5f, !_sensJoined, hover);
                 return;
             }

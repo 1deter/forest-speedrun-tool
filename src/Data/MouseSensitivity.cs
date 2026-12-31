@@ -139,6 +139,20 @@ namespace ForestOverlay.Data
             return (dpi * 4 + Unit(unit)) * 16 + (int)speed;
         }
 
+        /// Whether a number being typed was begun as something the row no longer reads (`was` and
+        /// `now` from Reads): keeping it would store the old unit's digits as the new unit's.
+        public static bool TypedAsAnother(bool typing, bool hadText, int was, int now)
+        {
+            return typing && hadText && was != now;
+        }
+
+        /// Whether text kept from the DPI row that is no DPI earns the notice: only when something
+        /// was typed. Nothing typed (an empty field, a click in and out) says nothing.
+        public static bool SaysWhyNot(string kept)
+        {
+            return kept != null && kept.Trim().Length > 0;
+        }
+
         /// Whether typed text is a number at all (8 on the way to 800 is; "fast" is not).
         public static bool IsNumber(string typed)
         {

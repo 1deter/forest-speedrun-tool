@@ -221,5 +221,28 @@ namespace ForestOverlay.Tests
             Assert.Equal(0, MouseSensitivity.Reads(MouseSensitivity.Cm, 800, 0f));
             Assert.NotEqual(0, MouseSensitivity.Reads(MouseSensitivity.In, MouseSensitivity.MaxDpi, MouseSensitivity.PitchSpeed));
         }
+
+        [Fact]
+        public void ANumberBegunAsTheGamesIsNotKeptAsADistance()
+        {
+            // I-1305: the page shows the game's number for its first draws (0), then centimetres
+            int cm = MouseSensitivity.Reads(MouseSensitivity.Cm, 800, MouseSensitivity.YawSpeed);
+            Assert.True(MouseSensitivity.TypedAsAnother(true, true, 0, cm));
+            Assert.True(MouseSensitivity.TypedAsAnother(true, true, cm, MouseSensitivity.Reads(MouseSensitivity.In, 800, MouseSensitivity.YawSpeed)));
+            Assert.False(MouseSensitivity.TypedAsAnother(true, true, cm, cm));
+            Assert.False(MouseSensitivity.TypedAsAnother(false, true, 0, cm));   // nobody types: only the text is rebuilt
+            Assert.False(MouseSensitivity.TypedAsAnother(true, false, 0, cm));   // no text was ever built for the row
+        }
+
+        [Fact]
+        public void NothingTypedIntoTheDpiSaysNothing()
+        {
+            // I-1705: a click that ended the typing with '' showed MOUSE DPI NOT SET
+            Assert.False(MouseSensitivity.SaysWhyNot(""));
+            Assert.False(MouseSensitivity.SaysWhyNot(" "));
+            Assert.False(MouseSensitivity.SaysWhyNot(null));
+            Assert.True(MouseSensitivity.SaysWhyNot("20"));
+            Assert.True(MouseSensitivity.SaysWhyNot("abc"));
+        }
     }
 }
