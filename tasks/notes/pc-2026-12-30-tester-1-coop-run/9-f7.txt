@@ -1,0 +1,15 @@
+== teammate F7
+--- join
+    [Info   :ForestOverlay] Run mode: new game start (F7) refused - no category picked.
+== host F7, 8 s later
+--- host
+    [Info   :ForestOverlay] Run mode: new game start (F7) refused - Pick a spawn first.
+                host              join              
+scene           ForestMain_v08    ForestMain_v08    
+player          in the world      in the world      
+bolt running    True              True              
+server          True              False             
+client          False             True              
+in a lobby      True              True              
+other players   1                 1                 
+time scale      1                 1                 

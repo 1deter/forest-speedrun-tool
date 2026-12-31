@@ -1,0 +1,50 @@
+host: starting C:\ForestCopies\2
+join: starting C:\ForestCopies\3
+STOPPED at: the second game's tool joins the run: not in 30 s
+                host              join              
+scene           SteamStartSceneNGUISteamStartSceneNGUI
+player          none              none              
+bolt running    False             False             
+server          False             False             
+client          False             False             
+in a lobby      True              True              
+other players   ?                 ?                 
+time scale      1                 1                 
+host: picture C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-host.png
+host, the game's log:
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Info   : Unity Log] Steam Started
+    [Info   : Unity Log] CoopSteamManager Initialize
+    [Info   : Unity Log] # Init Steam account info, polling for user stats and achievements
+    [Info   : Unity Log] # Init steam account info done, loading data...
+    [Info   :ForestOverlay] Run mode: category picked - Co-op try v1 (coop-try).
+    [Info   : Unity Log] started steam server
+    [Info   : Unity Log] Server is connected to steam
+    [Info   : Unity Log] LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+    [Info   : Unity Log] CoopLobby.LeaveActive instance=
+    [Info   : Unity Log] LobbyEnter
+    [Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+join: picture C:\ForestCopies\3\BepInEx\config\ForestOverlay\bridge\coop-join.png
+join, the game's log:
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Info   : Unity Log] Steam Started
+    [Info   : Unity Log] CoopSteamManager Initialize
+    [Info   : Unity Log] # Init Steam account info, polling for user stats and achievements
+    [Info   : Unity Log] # Init steam account info done, loading data...
+    [Info   : Unity Log] Received MP invite for lobby name='The Forest Game (<name>)', guid='885bbc5b-a1f5-4e52-84ff-39a6e5f3a1e8'
+    [Info   : Unity Log] CoopLobby.LeaveActive instance=
+    [Info   : Unity Log] LobbyEnter
+    [Info   : Unity Log] CoopLobby.LeaveActive instance=
+    [Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+--- host
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Run mode: category picked - Co-op try v1 (coop-try).
+[Info   :ForestOverlay] Run mode: new game start (bridge) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - the game's own HOST GAME screen.
+[Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.
+[Info   :ForestOverlay] Co-op run: the lobby is open and carries the run for the teammates' tools.
+--- join
+[Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+[Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+[Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.
+exit 1
