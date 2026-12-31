@@ -3216,9 +3216,11 @@ his to overturn.
     world that died burning.
   - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
     game): the same, with her scripts for the music, her health and her
-    waking left on, since switching those would end the music for good,
-    wipe her blood and end her burning; her health is held and put back,
-    her weapon colliders are left to the game's own timers.
+    waking left on, since switching those would end the music for good and
+    wipe her blood; her health is held and put back, the colliders of her
+    hits are left to the game's own timers, her flames are unseen too. A
+    burn (4 to 10 s) runs out during the replay: afterwards she no longer
+    burns and has the health she had.
   - *Not covered:* the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).
   First game run (9fe335e2): unseen for the first 1.4 s, then every
