@@ -42,6 +42,6 @@ So `FarViews`' lent `PlayerLoc` reaches only the emitters' on / off switch. What
 
 ## The PC afterwards
 
-v0.24.533's released files, updater and config (122 files) byte-equal to the start; my slot 1 gone. The saves are as at the start but for two `Slot5.e2e-backup` folders that tester-2's running round had made and has since taken away (not touched by me). `TheForest\TheForest` is still the one from 30 December, equal to my start's copy, and no other was nested. My game closed, my locks free, `game-copy.py off` run, Steam process running, `runner.txt` lists the live site alone. No firewall question seen.
+v0.24.533's released files, updater and config (122 files) byte-equal to the start; my slot 1 gone. The saves are equal to the start, file for file (tester-2's running round makes and removes its own `Slot5.e2e-backup` in between; not touched by me). `TheForest\TheForest` is still the one from 30 December, equal to my start's copy, and no other was nested. My game closed, my locks free, `game-copy.py off` run, Steam process running, `runner.txt` lists the live site alone. No firewall question seen.
 The author's window size reads 2560x1664; `window-size.py keep` was refused, as tester-2's game was open, so there is nothing to put back.
 **`keep-saves.py nested` was NOT run:** tester-2's game was still open.
