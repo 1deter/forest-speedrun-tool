@@ -1,0 +1,45 @@
+round 56, Other sizes and looks: 4 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     3ka  W held, the colour White: its letter (red, green, blue) | want one, dark | read [(17, 17, 17)]
+pass     3kb  W held, the colour Yellow: its letter (red, green, blue) | want one, dark | read [(17, 17, 17)]
+pass     3kc  W held, the colour Green: its letter (red, green, blue) | want one, dark | read [(17, 17, 17)]
+pass     3kd  W held, the colour Red: its letter (red, green, blue) | want one, dark | read [(17, 17, 17)]
+pass     3ke  W held, the colour Blue: its letter (red, green, blue) | want one, dark | read [(17, 17, 17)]
+look     3kf  the keys at 1440p with W held, white, yellow, green, red, blue: the letter readable on each, every other key's edge as thick as the next one's | picture 3kf-held-white, 3kf-held-yellow, 3kf-held-green, 3kf-held-red, 3kf-held-blue
+pass     3ra  practice.goToSpot held: pixels of exactly (227, 195, 0) without the ring, with it | want over 100 more | read [337, 563]
+look     3rb  the ring round the key's name under the middle of the screen, yellow, part of it filled | picture 3rb-ring-yellow
+pass     3rc  run.abort held: pixels of exactly (230, 64, 64) without the ring, with it | want over 100 more | read [0, 228]
+look     3rd  the ring round the key's name under the middle of the screen, red, part of it filled | picture 3rd-ring-red
+pass     4ka  no spot timed, the show / hide key four times: the free timer | want Running, Stopped, Hidden, Running | read ['Running', 'Stopped', 'Hidden', 'Running']
+pass     4kb  a timed spot restarted while it ran: the free timer; the log | want Hidden, says so | read ['Hidden', True]
+pass     4kc  the key with the spot timed: the free timer; the splits before, after | want Hidden; the other way round | read ['Hidden', 'True', 'False']
+look     6ka  KEY REMAPS, the list of actions scrolled by four: the first row on the screen is the marked one, JUMP | picture 6ka-remaps-scrolled
+FAIL     6kb  ENTER on that list: the action it waits for a key for | want JUMP, the list still at row 4 | read ['none', '4']
+pass     6kc  two letters typed into the runner's name, then a real ESC: what stood there, the name, typing on, the menu | want two letters more; the old name; ended; open | read [2, True, True, 'True']
+
+round 56 at v0.24.536: 11 pass, 1 FAIL, 4 look
+open     T-0593: step 1 not played, step 1k not played (--alone), this round never shows 4K only where the PC can show a window that large
+open     T-0880: step 1f not played
+open     T-0881: step 1f not played
+open     T-0900: step 1f not played
+open     T-0761: step 2 not played
+open     T-0815: step 2 not played
+open     T-1052: step 3 not played
+open     T-0922: step 4 not played, this round never shows the times of Practice > ONLINE and TOP TIMES: by hand
+open     T-0779: step 5 not played
+open     T-0839: step 5 not played
+open     T-1073: step 4l not played
+open     T-1053: step 2t not played, this round never shows NEW LOOK beside a second notice: by hand
+closes   T-0993 if the pictures of 3kf are right
+closes   T-0905 if the pictures of 3rb, 3rd are right
+closes   T-0749
+open     T-1050: 6kb FAIL
+open     T-1386: 6kb FAIL
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round56-20261231-075710\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round56-20261231-075710\log.txt
+still to play, no other game open: python scripts/play-round.py 56 --alone (1k)

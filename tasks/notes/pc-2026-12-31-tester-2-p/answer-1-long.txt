@@ -1,0 +1,12 @@
+[Info   :ForestOverlay] Finish memory: heap 360.0 of 411.4 MB; end the recording 1.2 ms, header and performance 2.1 ms, save 6.6 ms, queue the upload 0.1 ms, results 3.0 ms, compare and log 0.2 ms, the rest 0.9 ms; heap 360.4 of 411.4 MB
+[Info   :ForestOverlay] Ghost's figure: set up after the finish, a part a frame: 9 frame(s), the longest 19.9 ms.
+[Info   :ForestOverlay] Finish frame: 30.7 ms (frame 52389: scripts 1.6, physics 21.2, drawing 8.1, waiting 0.0; ours 21.9: update 20.4, drawing 1.5 with the finish card 0.6); before it: 200 frame(s) in 1002.7 ms, 5.0 ms each (ours 0.3), the longest 9.3 ms (frame 52367: scripts 1.3, physics 0.0, drawing 7.8, waiting 0.2; ours 0.2: update 0.0, drawing 0.2); after it: 408 frame(s), the longest 26.8 ms (frame 52705: scripts 1.7, physics 20.7, drawing 4.4, waiting 0.0; ours 20.2: update 20.0, drawing 0.2 with the finish card 0.1); the card was prepared.
+[Info   :ForestOverlay] Finish memory, the 2 s after: all frames 2002.5 ms; heap 362.1 of 411.4 MB
+pass     h1a  e2e-r7-plain: timed bombs he owned before and after each throw (bomb 1: the key, try 1, bomb 2: the key, try 2) | want one less, twice | read [[5, 4], [5, 4]]
+pass     h1b  the longest frame from the finish to 4 s after it, ms (the memory cleaned up by the script a second before it) | want under 50 | read 31
+pass     h1c  the run's files right after its finish, no menu opened | want one, .run.fpk | read ['20261231_075033_186.945.run.fpk']
+pass     h1d  the log's memory lines: Finish memory, the 2 s after it, Run memory of the three minutes | want 1, 1, 1 | read [1, 1, 1]
+pass     h1e  the lines count KB: the run's KB/s, the finish's steps, the 2 s after | want none (the tracker is off) | read [False, False, False]
+pass     h1f  the run's record: sounds, kinds | want 5 or more, 3 or more, as round 29 asks | read [6077, 99]
+pass     h1g  the log's line on the sounds it watches: calls left to reflection | want it names none | read none
+
