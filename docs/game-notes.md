@@ -3738,7 +3738,9 @@ A greeble prefab can itself be an LOD placeholder (`Cave_SpikesSmall` ->
 
 **Why sticks move (bridge + IL, 2026-09-25, fix list 3).** Many zones sit
 on **pooled trees** (`Pooling/Pool_Trees/PineTreeMoss_High(Clone)00N/Greeb`),
-not in `GreebleZonesManager`'s arrays. Such a zone has no manager `GZData`:
+not in `GreebleZonesManager`'s arrays. (Nor are at least 45 scene zones of
+suitcases, mostly clothing and cave ones: their `Data.GZMid` reads 0, which is
+another zone's number, so `GZData.GZ` names a wrong zone; live, 2026-12-31.) Such a zone has no manager `GZData`:
 `OnEnable` makes its own (`_seed = -1`) once, and the first `GetRandomSeed`
 fixes `_seed` from the position the pool object stood at **then**
 (`(int)x + (int)y + (int)z + RandomSeed`). It is never reset, so the pool

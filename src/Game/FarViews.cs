@@ -30,6 +30,12 @@ namespace ForestOverlay.Game
     // and until then it would write marks of its own into a save, or show
     // with a new seed.
     //
+    // Not every zone is in the manager's list: up to some 270, clothing and cave
+    // suitcases among them, keep their marks to themselves (PC 2026-12-31;
+    // their number in the list reads 0, another zone's). They are no part of
+    // the manager's save, but the replay wakes and hides them all the same,
+    // so they are kept with the rest (T-2851), each asked by itself.
+    //
     // The sticks and rocks around trees hang on the pool, not on these
     // zones: Game/GreebleKeeper keeps them the same way.
     //
@@ -58,6 +64,7 @@ namespace ForestOverlay.Game
         {
             public Component Manager;
             public Array All;       // made anew with its scene: a cave switch
+            public Component[] Loose;   // no manager: the zones that keep their own marks, in the order of All
             public int First, Count;
         }
 
@@ -279,10 +286,18 @@ namespace ForestOverlay.Game
                 z.All = _all.GetValue(found[i]) as Array;
                 z.First = count;
                 z.Count = z.All != null ? z.All.Length : 0;
+                z.Loose = null;
                 if (z.Manager == null || z.All == null) continue;
                 _managers.Add(z);
                 count += z.Count;
             }
+            for (int m = 0; m < _managers.Count; m++)
+                for (int i = 0; i < _managers[m].Count; i++)
+                {
+                    object data = _managers[m].All.GetValue(i);
+                    if (data != null) _index[data] = _managers[m].First + i;
+                }
+            count += TakeLoose(count);
             ZoneLoan loan = new ZoneLoan(count);
             for (int m = 0; m < _managers.Count; m++)
                 for (int i = 0; i < _managers[m].Count; i++)
@@ -290,23 +305,60 @@ namespace ForestOverlay.Game
                     object data = _managers[m].All.GetValue(i);
                     if (data == null) continue;
                     int at = _managers[m].First + i;
-                    _index[data] = at;
-                    Component zone = _zoneOf(data) as Component;
+                    Component zone = ZoneOf(m, i, data);
                     bool shows = zone != null && _shows(zone);
                     loan.Take(at, shows, _seed(data), shows ? null : StatesOf(data), shows ? null : PlantsOf(zone));
                 }
             _loan = loan;
         }
 
+        // Those in no manager's list. The ones on pooled trees are Game/GreebleKeeper's. How many.
+        private int TakeLoose(int first)
+        {
+            UnityEngine.Object[] found = WakeNotes.All(_dataOf.DeclaringType);
+            List<object> marks = new List<object>();
+            List<Component> zones = new List<Component>();
+            for (int i = 0; i < found.Length; i++)
+            {
+                Component zone = found[i] as Component;
+                object data = null;
+                // Each by itself: one that fails must not keep the others, or the whole replay, from going on.
+                try { if (zone != null) data = _dataOf.GetValue(zone, null); }
+                catch (Exception e) { Say(e); }
+                if (data == null || _index.ContainsKey(data) || zone.transform.root.name == "Pooling") continue;
+                _index[data] = first + marks.Count;
+                marks.Add(data);
+                zones.Add(zone);
+            }
+            if (marks.Count == 0) return 0;
+            Zones z = new Zones();
+            z.All = marks.ToArray();
+            z.Loose = zones.ToArray();
+            z.First = first;
+            z.Count = marks.Count;
+            _managers.Add(z);
+            return z.Count;
+        }
+
         // --- one zone -------------------------------------------------------------------
 
-        private object DataAt(int at)
+        // Its data names it by its number in the list, which the ones outside it don't have.
+        private Component ZoneOf(int m, int i, object data)
         {
+            Component[] loose = _managers[m].Loose;
+            return loose != null ? loose[i] : _zoneOf(data) as Component;
+        }
+
+        private object DataAt(int at, out Component zone)
+        {
+            zone = null;
             for (int m = _managers.Count - 1; m >= 0; m--)
             {
                 if (at < _managers[m].First) continue;
                 Array all = Now(m);
-                return all != null ? all.GetValue(at - _managers[m].First) : null;
+                object data = all != null ? all.GetValue(at - _managers[m].First) : null;
+                if (data != null) zone = ZoneOf(m, at - _managers[m].First, data);
+                return data;
             }
             return null;
         }
@@ -316,6 +368,7 @@ namespace ForestOverlay.Game
         private Array Now(int m)
         {
             Zones z = _managers[m];
+            if (z.Loose != null) return z.All;
             if (z.Manager == null) return null;
             Array all = _all.GetValue(z.Manager) as Array;
             if (all == null || all.Length != z.Count) return null;
@@ -364,9 +417,9 @@ namespace ForestOverlay.Game
         // One that shows goes too; the game shows it again where the watcher is near.
         private void PutBack(int at, bool second)
         {
-            object data = DataAt(at);
+            Component zone;
+            object data = DataAt(at, out zone);
             if (data == null) return;
-            Component zone = _zoneOf(data) as Component;
             bool shows = zone != null && _shows(zone), wakes = zone != null && !shows && _next != null && _next(zone);
             if (second && !IsFar(zone, FarOff)) return;
             bool hide = (shows || wakes) && IsFar(zone, NotAsked);
