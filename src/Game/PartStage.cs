@@ -403,7 +403,7 @@ namespace ForestOverlay.Game
             int names = 0;
             // A building that never moved is where it stood, or not here: one of its kind elsewhere is not it.
             // Nor is one from the game's pool: its number there is given to another.
-            bool moves = !a.Kind.Shoved && !a.Kind.Built || a.Kind.Ridden || a.Thing < 0 || _scene.Sails(a.Thing);
+            bool moves = !a.Kind.Shoved && (!a.Kind.Built || a.Kind.Ridden || a.Thing < 0 || _scene.Sails(a.Thing));
             for (int i = 0; i < all.Count; i++)
             {
                 Component c = all[i];
@@ -1800,6 +1800,8 @@ namespace ForestOverlay.Game
             {
                 if (_checkAt >= _actors.Count) _checkAt = 0;
                 Actor a = _actors[_checkAt++];
+                // The pool has taken it back, or put it up elsewhere since.
+                if (a.Kind.Shoved && a.Owner != null && a.Track.Sort != PartTrack.Piece && !ShovedThings.Stands(a.Owner, a.Track.P)) { Unbind(a.Owner); continue; }
                 if (!a.Hidden) continue;
                 a.Pictures.Again();
                 for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null && a.Off[i].enabled) a.Off[i].enabled = false;

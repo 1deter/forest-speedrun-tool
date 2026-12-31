@@ -24,7 +24,7 @@ namespace ForestOverlay.Game
             public Component Owner;
             public Transform Root, Parent;
             public Vector3 Place, Put;        // Place, Turned: local, as found
-            public Quaternion Turned;
+            public Quaternion Turned, Lay;
             public Rigidbody Body;
             public bool Kinematic, Slept;
             public readonly List<Collider> Solid = new List<Collider>();
@@ -117,7 +117,7 @@ namespace ForestOverlay.Game
             h.Body.isKinematic = true;
             Quaternion turn = r * Quaternion.Inverse(owner.transform.rotation);
             h.Put = p + turn * (root.position - owner.transform.position);
-            root.rotation = turn * root.rotation;
+            root.rotation = h.Lay = turn * root.rotation;
             root.position = h.Put;
         }
 
@@ -127,9 +127,15 @@ namespace ForestOverlay.Game
             for (int i = _held.Count - 1; i >= 0; i--)
             {
                 Held h = _held[i];
-                if (h.Root != null && h.Root.gameObject.activeInHierarchy && Lies(h)) continue;
+                if (h.Root != null && h.Root.gameObject.activeInHierarchy && Lies(h))
+                {
+                    // Nudged by a script of the game's: held where it was put.
+                    if ((h.Root.position - h.Put).sqrMagnitude > 0.0001f) { h.Root.position = h.Put; h.Root.rotation = h.Lay; }
+                    continue;
+                }
                 Let(h);
                 _held.RemoveAt(i);
+                _guesses.Clear();   // the same one may stand for another when it comes again
                 // Gone for good (its scene went): there is nothing to look for again, its parts see that by themselves.
                 if (h.Owner != null) return h.Owner;
             }
@@ -144,8 +150,15 @@ namespace ForestOverlay.Game
             _guesses.Clear();
         }
 
-        // Where this put it: nobody has moved it since.
-        private static bool Lies(Held h) { return h.Root.parent == h.Parent && (h.Root.position - h.Put).sqrMagnitude < 0.0001f; }
+        // About where this put it: the pool has not put it up elsewhere since.
+        private static bool Lies(Held h) { return h.Root.parent == h.Parent && (h.Root.position - h.Put).sqrMagnitude < 0.25f; }
+
+        /// The thing of this script is up, and about where the run had it.
+        public static bool Stands(Component owner, Vector3 p)
+        {
+            Transform root = RootOf(owner);
+            return root == null || root.gameObject.activeInHierarchy && (owner.transform.position - p).sqrMagnitude < 1f;
+        }
 
         private static void Let(Held h)
         {
