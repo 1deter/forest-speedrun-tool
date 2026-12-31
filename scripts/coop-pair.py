@@ -24,8 +24,8 @@ the app's private registry copy, finds no Steam there and has no co-op (2026-12-
 Never the main install, and never a game that runs already: both must be test copies, closed, with the Dev build.
 Take both locks first (game-2, game-3) and `alone` if a timed check could run beside it.
 With three or four, `try` first looks whether the PC has the memory and disk for them, and each game gets a small window and
-30 frames a second. Not seen to work: Steam and the game's network tell players apart by the Steam account, and here every
-teammate has the same one, so try three before a fourth copy is made (tasks/notes/T-2817.md).
+30 frames a second. It needs a separate Steam account for each teammate: with the one account of this PC the host
+never counted more than two players (played twice, 2026-12-31, tasks/notes/T-2817.md).
 
 Exit code: 0 done (`try`: all players are in one world; `check`: all passed), 1 a step did not come or a game gave no answer, 2 not started.
 """
@@ -70,8 +70,8 @@ GB = 1024 ** 3
 MEMORY_A_GAME, MEMORY_LEFT, DISK_LEFT = 3 * GB, 4 * GB, 2 * GB
 SMALL = ("set static:UnityEngine.QualitySettings vSyncCount 0", "set static:UnityEngine.Application targetFrameRate 30",
          "call static:UnityEngine.Screen SetResolution 1280 720 false")
-ONE_ACCOUNT = ("the teammates here all have the one Steam account, and the game's network knows a player by it: a later teammate that "
-               "is refused, or that throws an earlier one out, most likely shows that limit and no fault of the tool")
+ONE_ACCOUNT = ("three or four players need a separate Steam account for each teammate: with one Steam account for all, the host never "
+               "counted more than two (2026-12-31, tasks/notes/T-2817.md), so this stop is most likely that limit and no fault of the tool")
 
 
 class Stopped(Exception):
