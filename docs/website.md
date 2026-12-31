@@ -998,7 +998,9 @@ section**, apart from the runners' spots.
 
 - **Which category judges a run** (T-2833, `Categories.Started`): the one
   its **start** named - the start call's, or for an attempt started offline
-  the log's own first lines - by id or by name. The report is outside the
+  the log's own first lines - by id, or by the name a published category
+  had then (else has now), so a rename changes no run's judge; a run stands
+  on the board of the category that judged it alone. The report is outside the
   hash chain, so what it says is only compared: a report that leaves its
   category out, or names another one, is judged by the start's rules and
   marked (a `warn` finding, so amber, with the reason on the page). Its
@@ -1675,8 +1677,8 @@ logged (startup says only on / off); reports name file names, not paths.
 - **Low - CPU per view.** The attempt view / page replayed and judged the
   whole log on every read. The judged result is cached per attempt
   (`Attempts.JudgedLog`, up to 64 MB of log text): logs are never
-  replaced, so it is rebuilt only when the allow-list changes, the
-  a category is saved whose lack left it unjudged, or the attempt is deleted.
+  replaced, so it is rebuilt only when the allow-list changes, a
+  category is saved while its start's was not found, or the attempt is deleted.
 - **Low - Discord spam.** Any registered runner could post up to the
   global 30 PB lines an hour: now at most 5 a runner an hour
   (`PbWebhook.PerRunnerPerHour`) on top.

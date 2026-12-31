@@ -2620,6 +2620,38 @@ public sealed class AttemptTests : IDisposable
             Assert.Equal("green", Run(16, "Caves", "", 0).verdict);
             Save(Cat("caves", "Caves", "hard"));
             Assert.Equal("red", System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(16)))!["verdict"]!.GetValue<string>());
+
+            // Two under one name: a hidden or draft one never judges, and a run stands on its judge's board alone.
+            string[] Board(string id) => CategoryBoard.Parse(a.CategoryBoardText(id, null, null, null)).Runs.Select(r => r.AttemptId).ToArray();
+            Save(Cat("strict", "Shared", "normal"));
+            var lax = Cat("lax", "Shared", "any");
+            lax.Status = "hidden";
+            Save(lax);
+            (v, why) = Run(17, "Shared", "lax", 1, "Hard");
+            Assert.Equal("red", v);
+            Assert.Contains(why, w => w.StartsWith("The report names another category ('lax')"));
+            lax.Status = "published";
+            Save(lax);
+            Assert.Equal("green", Run(18, "Shared", "lax", 2, "Hard").verdict);
+            Assert.Equal(new[] { AId(18) }, Board("lax"));
+            Assert.Empty(Board("strict"));
+
+            // A draft's name brings none of its rules to the public page.
+            var draft = Cat("secret", "Secret", "hard");
+            draft.Status = "draft";
+            Save(draft);
+            Run(19, "Secret", "", 0);
+            Assert.DoesNotContain("Secret starts", System.Text.Json.JsonSerializer.Serialize(a.View(AId(19))));
+            Assert.Null(System.Text.Json.JsonSerializer.SerializeToNode(a.View(AId(19)))!["rules"]);
+
+            // A rename changes no earlier run's judge, a restarted site's neither.
+            Save(Cat("ren", "Before", "normal"));
+            Assert.Equal("green", Run(20, "Before", "before", 0).verdict);
+            Assert.Equal("green", Run(21, "Before", "ren", 1).verdict);
+            Assert.Equal("red", Run(22, "Before", "", 0, "Hard").verdict);
+            now += 60_000;
+            Save(Cat("ren", "After", "normal"));
+            Assert.Equal(("green", "green", "red"), (Verdict(20), Verdict(21), Verdict(22)));
         }
         finally
         {

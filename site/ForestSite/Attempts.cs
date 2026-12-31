@@ -759,6 +759,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             var row = Row(x.Id);
             if (row?.LogMs == null) continue;
             var b = BriefOf(x.Id, row);
+            if (b.JudgedAs != cat.Id) continue;   // named by a name another category has, or had at the start (T-2833)
             bool ok = OfficialRefusal(row.Nonce, row.EndMs, row.FinalTimerMs) == null &&
                       b.Verdict switch { "green" => true, "amber" => row.ApprovedBy != null, _ => false };
             string verdict = ok ? (b.Verdict == "amber" ? "approved" : "green") : b.Verdict == "green" ? "amber" : b.Verdict;
@@ -1071,7 +1072,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// until the allow-list changes, a category is saved while its start's was
     /// not found (`CategorySettled`), or the attempt is deleted (Delete) - each
     /// page view no longer replays the whole log.
-    private sealed record Judged(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, long Weight,
+    private sealed record Judged(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, string JudgedAs, long Weight,
                                  string Plugin, string Started, string StartedAt, string Mode, int Flags, object Category, object Moves,
                                  List<string> Rundown, object Events, object EventGroups, string Verdict, string[] Why, object Findings,
                                  object Recording, string Report, object Loads, List<double[]> Path, bool ModApi, string Mods,
@@ -1093,7 +1094,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
     /// its verdict, the difficulty it was played at (PlaneSites' spelling;
     /// "" when the report has none) and the timer at each `split` line
     /// (the category board, T-0545).
-    private sealed record Brief(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, string Verdict,
+    private sealed record Brief(long LogMs, int AllowedVersion, bool CategorySettled, int CategorySaves, string JudgedAs, string Verdict,
                                 string Difficulty, long[] SplitsMs, SplitRow[] Splits);
     private long _judgedWeight;
     private int _allowedVersion;
@@ -1121,7 +1122,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var j = JudgedLog(id, row);
         lock (_judged)
             if (_verdicts.TryGetValue(id, out var v)) return v;
-        return new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.Verdict, "", Array.Empty<long>(), j.Splits);
+        return new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.JudgedAs, j.Verdict, "", Array.Empty<long>(), j.Splits);
     }
 
     /// The difficulty a report says the game was played at, as PlaneSites
@@ -1178,7 +1179,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
         var offRule = OffRule(replay, cat);
         var (verdict, all) = Overall(row.Verdict, why, report, allowed, cat, Texts(implausible), offRule, mark);
         var (_, list) = JudgeReport(report, allowed, null, cat, mark);
-        var j = new Judged(row.LogMs.Value, allowedVersion, settled, saves, text.Length,
+        var j = new Judged(row.LogMs.Value, allowedVersion, settled, saves, cat?.Id ?? "", text.Length,
             replay.Plugin, replay.Started, parsed.StartedAt, parsed.Started, replay.Flags.Count, Categories.View(cat), moves,
             RunAudit.Rundown(replay.Events, replay.Moves.Select(m => m.Kind).ToList()), events, eventGroups, verdict, all.ToArray(),
             list.Select(f => new { level = f.Level, text = f.Text, details = f.Details }).ToList(),
@@ -1190,7 +1191,7 @@ CREATE TABLE IF NOT EXISTS allowed_code (
             EndOf(cat));
         lock (_judged)
         {
-            _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.Verdict,
+            _verdicts[id] = new Brief(j.LogMs, j.AllowedVersion, j.CategorySettled, j.CategorySaves, j.JudgedAs, j.Verdict,
                                       PlayedDifficulty(parsed), replay.SplitLines.Select(s => s.TimerMs).ToArray(), j.Splits);
             if (_judged.Remove(id, out var old)) _judgedWeight -= old.Weight;
             if (j.Weight <= MaxCachedLog)
