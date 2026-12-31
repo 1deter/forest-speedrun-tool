@@ -1,6 +1,6 @@
 """Round 49 of the test plan (final-test-plan.md): the overlay on screens of other sizes and shapes, a new install's HUD,
 the menu's fixed lines against the mocks. Played by scripts/play-round.py."""
-import json
+import re
 import threading
 
 import e2e
@@ -14,10 +14,14 @@ LARGE = (2560, 1440)
 SHAPES = ((1920, 1080), (1440, 1080), (1024, 768))
 PIECES = ("runtimer", "runresults", "inputs")
 # page: its module and what the frame of every page has at the mock's place
-PAGES = {"practice-times": "practice", "settings-keys": "settings", "settings-deaths": "settings", "views-world": "debugview", "views-lines": "debugview", "lists-all": "collectibles"}
+PAGES = {"practice-times": "practice", "settings-keys": "settings", "settings-deaths": "settings", "views-world": "debugview", "views-lines": "debugview", "lists-all": "collectibles", "updates-err": "update"}
 FIXED = ("FOREST OVERLAY", "EDIT HUD", "ESC", "BACK")
 SUBS = {"settings-keys": ("KEYS", "KEY REMAPS", "DEATHS", "GAME", "PAINT", "GENERAL"), "settings-deaths": ("KEYS", "KEY REMAPS", "DEATHS", "GAME", "PAINT", "GENERAL"),
         "views-world": ("WORLD", "RUN LINES", "REPLAY"), "views-lines": ("WORLD", "RUN LINES", "REPLAY"), "lists-all": ("ALL", "MISSING")}
+# words held to the mock's height alone: the tabs left of UPDATES are others with the practice file (T-0881)
+HEIGHT = {"updates-err": ("UPDATES", "TOOL")}
+# what a page must say to be in its mock's state: a test copy never checks for updates, so its grey line is there (T-2207)
+SAYS = {"updates-err": ("NOT CHECKED",)}
 NO_LINE = ("settings-deaths", "views-world")
 
 
@@ -27,6 +31,17 @@ def lib(r):
 
 def pages(r):
     return r.shared("pages")
+
+
+def fixed(name):
+    return FIXED + SUBS.get(name, ()) + HEIGHT.get(name, ())
+
+
+def in_state(r, m, name, frame):
+    """Stops when the page is not in the state its mock draws."""
+    missing = m.says(frame, *SAYS.get(name, ()))
+    if missing:
+        r.stop("%s does not say %s: another state than its mock's, nothing to compare" % (name, ", ".join(missing)))
 
 
 def ready(r):
@@ -74,16 +89,16 @@ def gaps(r):
     ready(r)
     r.window(*m.BIG)
     r.undo("tab close")
-    opens = json.loads((m.MOCKS / "pages.json").read_text(encoding="utf-8"))
     for name in PAGES:
-        m.typed(r, opens[name]["open"])
+        m.opened(r, name)
         frame = m.take(r, "gaps-" + name)
+        in_state(r, m, name, frame)
         mock = m.M.read(m.MOCKS / (name + ".tsv"))
         same, _, _ = m.M.against(frame, mock)
-        words = FIXED + SUBS.get(name, ())
+        words = fixed(name)
         # The game's font draws a word 2 to 7 px narrower than the browser draws the mock's, which adds up along the page row: its
         # later words are held to the mock's height alone, their places by the gaps below.
-        later = SUBS.get(name, ())[1:]
+        later = SUBS.get(name, ())[1:] + HEIGHT.get(name, ())
         off = ["%s %+.0f across %+.0f down" % (s[0], s[1], s[2]) for s in same
                if m.M.words(s[0]) in words and (abs(s[2]) > 2 or abs(s[1]) > 2 and m.M.words(s[0]) not in later)]
         found = {m.M.words(s[0]) for s in same} & set(words)
@@ -212,6 +227,12 @@ def drag(r):
 # --- 1 a new install ---------------------------------------------------------------------------------------
 
 
+def others(m, frame):
+    """The texts of the frame that are neither the round's notice nor the title line."""
+    said = [(t[0].text, m.M.words(t[0].text)) for t in frame.texts()]
+    return [t for t, w in said if "ROUND 49 MEASURES" not in w and w not in ("FOREST OVERLAY", "PRACTICE") and not re.match(r"v?\d+\.\d+\.\d+", t.strip(), re.I)]
+
+
 def new_install(r):
     """The default look with a new install's HUD size, at 1080p and at 1440p. Made in the running game: a start with no
     config would know the live website and bring your runner back, so the round never does that."""
@@ -244,12 +265,19 @@ def new_install(r):
         tag = "new-play-%d" % size[0]
         r.g.run("notice 5 round 49 measures")   # a text it can read: with none on screen no frame is written
         frame = m.take(r, "new-measured-%d" % size[0], 1)
+        # is a HUD text too many read this way at all? One switched on must be found
+        h.shows(r, "ShowSpeed", True)
+        r.g.run("notice 5 round 49 measures", "wait 0.4")
+        more = others(m, m.take(r, "new-with-one-%d" % size[0], 1))
+        h.shows(r, "ShowSpeed", False)
         r.g.run("wait 6")
         r.shot(tag)
         texts = [m.M.words(t[0].text) for t in frame.texts()]
         if not any("ROUND 49 MEASURES" in t for t in texts):
             return r.stop("the notice the frame is known by was not read: %s" % texts[:3])
-        extra = [t[0].text for t in frame.texts() if "ROUND 49 MEASURES" not in m.M.words(t[0].text) and not (m.M.words(t[0].text) in ("FOREST OVERLAY", "PRACTICE") or t[0].text.strip().lower().startswith("v"))]
+        extra = others(m, frame)
+        if len(more) <= len(extra):
+            return r.stop("a HUD line switched on is not in the measured frame either, so nothing can be said about texts beside the title line")
         r.read("the default look in play at %dx%d: texts beside the title line" % size, "none", extra, lambda v: v == [])
         if size == m.BIG:
             m.with_mock(r, "hud-default", tag, frame, "the default look in play")
@@ -271,7 +299,7 @@ LEFT = {"T-0880": "'Skip bigger than' and its slider (gone from WORLD since 2026
 
 STEPS = [
     ("1", "a new install's HUD at 1080p and 1440p", ["T-0739", "T-1652"], new_install, False),
-    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962"], gaps, False),
+    ("3", "the menu's lines against the mocks", ["T-0880", "T-0881", "T-0883", "T-0900", "T-0962", "T-2207"], gaps, False),
     ("4", "checkpoint labels in the world at 1440p", ["T-1651"], labels, False),
     ("2", "the HUD on other shapes", ["T-1619"], shapes, False),
     ("2k", "the timer dragged at 1440x1080, a restart", ["T-1619"], drag, True),

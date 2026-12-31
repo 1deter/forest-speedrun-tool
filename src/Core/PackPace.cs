@@ -21,7 +21,7 @@ namespace ForestOverlay.Core
         private static double _saved;
         private static bool _free;
 
-        /// The world stands for a player about to move (the first-move wait, every frame of it): that is
+        /// The world stands for a player about to move (the first-move wait, every frame of it with no pause menu open): that is
         /// playing, or 3 ms of packing would sit under the first press.
         public static void SomeoneWaits() { _waitFrame = Time.frameCount; }
         private static int _waitFrame = -10;

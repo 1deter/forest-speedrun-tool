@@ -177,7 +177,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("make")
     m.add_argument("dest")
-    m.add_argument("--number", type=int, default=2, choices=(2, 3), help="2 or 3: its lock is game-<number>")
+    m.add_argument("--number", type=int, default=2, choices=(2, 3, 4, 5), help="2 to 5: its lock is game-<number>")
     m.add_argument("--slot", type=int, required=True, choices=range(2, 6),
                    help="the save slot its tests load; not one another game uses (1 is the install's)")
     u = sub.add_parser("use")

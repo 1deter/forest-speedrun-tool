@@ -879,6 +879,9 @@ namespace ForestOverlay.Game
 
             InUse = this;
             _camera = source;
+            Farthest = 0f;
+            Camera.onPreCull -= BeforeDraw;   // a load can take the camera with no End
+            Camera.onPreCull += BeforeDraw;
             Transform t = source.transform;
             _homeLocalPos = t.localPosition;
             _homeLocalRot = t.localRotation;
@@ -950,6 +953,7 @@ namespace ForestOverlay.Game
         public void End()
         {
             if (InUse == this) InUse = null;
+            Camera.onPreCull -= BeforeDraw;
             if (_camera != null) { DrawTarget.FreeCam = null; DrawTarget.StandIn = null; }
             Camera cam = _camera;
             _camera = null;
@@ -1035,6 +1039,29 @@ namespace ForestOverlay.Game
                 t.rotation = Quaternion.Euler(_pitch, _yaw, _roll);
             }
             catch (Exception ex) { Lifecycle.Fail("FreeCamBehaviour.LateUpdate", ex); }
+        }
+
+        /// The most the body carried the view off its place after this LateUpdate, in metres (put right before drawing).
+        public float Farthest { get; private set; }
+
+        // The game moves the body, and the camera on it, in LateUpdates of its own (ForceLocalPosZero,
+        // camFollowHead), which can come after the one above: a WATCH whose start had just moved the
+        // runner drew its first picture up to that far off, from behind the replay's figure (T-2325).
+        // So the place is written once more as a camera begins to cull, when it is not there.
+        private void BeforeDraw(Camera any)
+        {
+            try
+            {
+                if (_camera == null) return;
+                Transform t = _camera.transform;
+                Quaternion look = Quaternion.Euler(_pitch, _yaw, _roll);
+                Vector3 at = t.position;
+                if ((at - _pos).sqrMagnitude < 1e-6f && t.rotation == look) return;   // 1 mm: more than rounding
+                Farthest = Mathf.Max(Farthest, Vector3.Distance(at, _pos));
+                t.position = _pos;
+                t.rotation = look;
+            }
+            catch (Exception ex) { Lifecycle.Fail("FreeCamBehaviour.BeforeDraw", ex); }
         }
 
         private void OnDestroy()

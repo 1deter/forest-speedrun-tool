@@ -1,0 +1,9 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(AWAY,"wait 5"); c=picks(25,None,0,"Stick_High"); show([(z[1][-30:],z[2]) for z in c][:3]); h,n,p=c[0]
+def st1(tag): show(tag,"STICKS",len([1 for z in picks(100000,p,.4,"Stick_High")]))
+st1("before"); cap("e2e-t116-stick")
+for i in (1,2):
+    c=picks(100000,p,.4,"Stick_High"); pick1(c[0][0],p,bag(c[0][0])); st1("taken"); quick("e2e-t116-stick",1); st1("quick at once"); g.run("axis Vertical 1 0.2","wait 2"); st1("later")
+pl("stick-q"); c=picks(100000,p,.4,"Stick_High"); pick1(c[0][0],p,bag(c[0][0])); st1("taken, last")
+g.run(B,"wait 5"); bb("berry before"); cap("e2e-t116-bnear")
+for i in (1,2): show("took",g1("02")); bb("taken"); quick("e2e-t116-bnear",1); bb("quick at once"); g.run("wait 2"); bb("later")
+pl("bush-q"); show("took again",g1("02")); bb("last"); must(m,"T-2263.4 stick, berry"); show(round(time.time()-t0))

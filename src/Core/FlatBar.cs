@@ -34,6 +34,9 @@ namespace ForestOverlay.Core
             return _white;
         }
 
+        /// The bar's own white, for DrawTape.
+        internal static bool Owns(Texture t) { return _white != null && ReferenceEquals(t, _white); }
+
         private static void Fill(Rect r, Color c)
         {
             Color was = GUI.color;

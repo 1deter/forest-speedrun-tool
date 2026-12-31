@@ -23,6 +23,21 @@ namespace ForestOverlay.Game
         private float _x, _y;
         private bool _on;
 
+        /// It is drawn by Over instead, as something of ours lies over the camera's picture.
+        public bool Above;
+
+        public void Over()
+        {
+            if (!_on || _hand == null) return;
+            GUI.DrawTexture(Place(Screen.width, Screen.height), _hand);
+        }
+
+        private Rect Place(float w, float h)
+        {
+            float scale = Pixels / _hand.height;
+            return new Rect(Mathf.Round(w * 0.5f + _x * h - HotX * scale), Mathf.Round(h * 0.5f - _y * h - HotY * scale), _hand.width * scale, Pixels);
+        }
+
         /// Null when it stands ready, else why there is none.
         public string Set(object hud, Camera under)
         {
@@ -66,11 +81,11 @@ namespace ForestOverlay.Game
 
         private void Drawn(Camera of)
         {
-            if (!ReferenceEquals(of, _cam) || _hand == null) return;
-            float w = _cam.pixelWidth, h = _cam.pixelHeight, scale = Pixels / _hand.height;
+            if (!ReferenceEquals(of, _cam) || _hand == null || Above) return;
+            float w = _cam.pixelWidth, h = _cam.pixelHeight;
             GL.PushMatrix();
             GL.LoadPixelMatrix(0f, w, h, 0f);
-            Graphics.DrawTexture(new Rect(Mathf.Round(w * 0.5f + _x * h - HotX * scale), Mathf.Round(h * 0.5f - _y * h - HotY * scale), _hand.width * scale, Pixels), _hand);
+            Graphics.DrawTexture(Place(w, h), _hand);
             GL.PopMatrix();
         }
 

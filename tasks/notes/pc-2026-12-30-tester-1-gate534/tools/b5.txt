@@ -1,0 +1,5 @@
+t0=time.time(); q=quick("e2e-t120-before3",1)
+def seen5(tag): g.run(*s.before_it(CAP,2.2,30),"wait 1.2"); show(tag,"drawn:",there(CAP,"libertycap")); pl(tag)
+globals()["seen5"]=seen5
+full("e2e-t116-a"); g.run(*BY); takecap(); cc("taken"); cap("e2e-t120-nocap5"); g.run(*s.before_it(CAP,2.2,30)); seen5("state-made-it-is-gone")
+quick("e2e-t120-before3",1); seen5("earlier-state"); quick("e2e-t120-nocap5",1); seen5("later-state-it-stands"); a=caps(40); takecap(); show("it can be taken:",len(a),"->",len(caps(40))); quick("e2e-t120-nocap5",1); cc("later state again after that take"); show(round(time.time()-t0))

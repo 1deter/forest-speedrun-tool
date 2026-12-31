@@ -17,25 +17,26 @@ namespace ForestOverlay.Data
 
         /// What a category that cannot be run says where PLAY would be. Short, upper case.
         public const string NotYet = "NOT IN THE TOOL YET";
-        public const string CoopNotYet = "CO-OP NOT IN THE TOOL YET";
         public const string NeedsUpdate = "UPDATE THE TOOL TO RUN IT";
 
-        /// 0 = FULL GAME (the run ends at the end panel), 1 = MISCELLANEOUS (it ends on another event).
+        /// 0 = FULL GAME (the run ends at the end panel, on either ending or one of the two: 100%),
+        /// 1 = MISCELLANEOUS (it ends on another event).
         /// The site's file has no group yet (docs/mocks/T-0594.html lists Inbounds% as
         /// miscellaneous: that one needs a `group` line, an open follow-up).
         public static int GroupOf(RunCategory c)
         {
-            return c == null || c.EndEvent == RunCategory.DefaultEndEvent ? 0 : 1;
+            return c == null || c.EndEvent == RunCategory.DefaultEndEvent ||
+                   c.EndEvent == EndgameEvents.EndButtonCrash || c.EndEvent == EndgameEvents.EndButtonShutdown ? 0 : 1;
         }
 
         /// "" = Play can start it; else why not, short (shown where PLAY would be and on the list).
-        /// A run-spot category starts when it names its spot and the save's hash (T-0638);
-        /// co-op (T-0646) is a later slice of T-0594.
+        /// A run-spot category starts when it names its spot and the save's hash (T-0638),
+        /// a co-op one when it starts as a new game.
         public static string NotRunnable(RunCategory c)
         {
             if (c == null) return NotYet;
             if (c.Refused.Count > 0) return NeedsUpdate;
-            if (c.Multiplayer == "yes") return CoopNotYet;
+            if (c.Multiplayer == "yes" && !c.StartsAsNewGame) return NotYet;   // a co-op run starts in the game's own lobby (T-2806)
             if (!c.StartsAsNewGame && !SpotStart.HasRunSpot(c)) return NotYet;   // T-0638: a run spot with its save's hash starts
             return "";
         }
@@ -84,6 +85,8 @@ namespace ForestOverlay.Data
 
         private static string EndLine(RunCategory c)
         {
+            if (c.Multiplayer == "yes" && c.EndEvent == RunCategory.DefaultEndEvent)
+                return "Ends when your screen shows every player at the end panel (2/2).";
             if (c.EndEvent == RunCategory.DefaultEndEvent)
                 return "Ends when the E prompt disappears at the end panel, as the cutscene starts.";
             return "Ends on the game event " + c.EndEvent + ".";
@@ -92,7 +95,7 @@ namespace ForestOverlay.Data
         private static string SetupLine(RunCategory c)
         {
             List<string> p = new List<string>();
-            if (c.Difficulty != "any") p.Add("on " + char.ToUpperInvariant(c.Difficulty[0]) + c.Difficulty.Substring(1));
+            if (c.Difficulty != "any") p.Add("on " + c.DifficultyText);
             if (c.Creative == "yes") p.Add("in Creative");
             if (c.Creative == "no") p.Add("in survival");
             if (c.Multiplayer == "no") p.Add("single player");

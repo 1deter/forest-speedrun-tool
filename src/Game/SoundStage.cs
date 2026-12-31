@@ -10,12 +10,18 @@ namespace ForestOverlay.Game
     // ------------------------------------------------------------------
     // A run's sounds played again in its replay (T-1196): each event the
     // game played, at its place, when the replay's clock plays over its
-    // start. A jump on the bar is silent; a pause stops what runs on.
+    // start. A jump on the bar is silent. A pause holds what runs on with all
+    // other sounds (Game/WorldPace), so it goes on from its place; where
+    // that is off (co-op, the pause menu) it stops and starts anew (T-2808).
     //
     // A one-shot goes through the game's own one-shot call (Game/UiSound),
     // so its mix, its volume settings and its hearing distance apply. One
     // that runs on gets an emitter of ours, on for as long as it ran and
     // moved along its recorded way: switching it off stops the sound.
+    //
+    // A short one that a pause cut off plays its rest as the replay goes on.
+    // After a jump, or as the replay ends, that rest belongs to nothing any
+    // more: the last ones started are stopped then (T-2814).
     //
     // Pitch does not follow the replay's speed: at 0.1x the steps come ten
     // times slower and each sounds as it did.
@@ -24,6 +30,7 @@ namespace ForestOverlay.Game
     {
         private const int MaxStarts = 32;    // in one frame
         private const int MaxRunning = 32;
+        private const int MaxKept = 32;      // of the short ones, to be stopped
 
         private struct On
         {
@@ -33,6 +40,8 @@ namespace ForestOverlay.Game
 
         private readonly List<On> _on = new List<On>();
         private readonly List<int> _running = new List<int>();   // the sounds that run on, in time order
+        private readonly object[] _shots = new object[MaxKept];   // the game's events, the oldest written over
+        private int _shot;
         private SoundSet _set;
         private PropStage _props;
         private ManualLogSource _log;
@@ -57,6 +66,8 @@ namespace ForestOverlay.Game
             if (_set == null) return;
             float prev = _prev;
             _prev = t;
+            if (PropPlay.Stands(prev, t, played) && WorldPace.Silent) return;
+            if (PropPlay.Jumped(prev, t, played)) StopShots();
             bool runs = PropPlay.Runs(prev, t, played);
 
             if (runs)
@@ -67,7 +78,12 @@ namespace ForestOverlay.Game
                     RunSound s = _set.Sounds[i];
                     if (s.Runs || Elsewhere(s)) continue;
                     left--;
-                    if (UiSound.Play(_set.Names[s.Name], s.P, _notPlayed == 0 ? _log : null)) _played++;
+                    object shot;
+                    if (UiSound.Play(_set.Names[s.Name], s.P, _notPlayed == 0 ? _log : null, out shot))
+                    {
+                        _played++;
+                        if (shot != null) { _shots[_shot] = shot; _shot = (_shot + 1) % MaxKept; }
+                    }
                     else _notPlayed++;
                 }
             }
@@ -114,10 +130,32 @@ namespace ForestOverlay.Game
             return false;
         }
 
+        private void StopShots()
+        {
+            for (int i = 0; i < _shots.Length; i++)
+            {
+                if (_shots[i] == null) continue;
+                UiSound.Stop(_shots[i]);
+                _shots[i] = null;
+            }
+        }
+
+        /// The replay is about to end: nothing of the run is heard from here on.
+        public void Hush()
+        {
+            StopShots();
+            for (int i = 0; i < _on.Count; i++)
+            {
+                if (_on[i].Emitter == null) continue;
+                _on[i].Emitter.SetActive(false);
+                UnityEngine.Object.Destroy(_on[i].Emitter);
+            }
+            _on.Clear();
+        }
+
         public void Clear()
         {
-            for (int i = 0; i < _on.Count; i++) if (_on[i].Emitter != null) UnityEngine.Object.Destroy(_on[i].Emitter);
-            _on.Clear();
+            Hush();
             _running.Clear();
             if (_set != null && _log != null)
                 _log.LogInfo("Replay sounds: the replay ended - " + _played + " played" + (_notPlayed > 0 ? ", " + _notPlayed + " could not be played" : "") + ".");

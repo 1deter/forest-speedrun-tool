@@ -206,5 +206,30 @@ namespace ForestOverlay.Tests
             Assert.False(ReplayBarLayout.DialPlausible(1824f, 840f, 1824f, 1018f, 1920f, 1080f));    // no size
             Assert.False(ReplayBarLayout.DialPlausible(float.NaN, 840f, 1824f, 1018f, 1920f, 1080f));
         }
+
+        // --- the dial moves up (T-2652) ---
+
+        [Fact]
+        public void The_dial_goes_up_by_what_its_lower_edge_is_inside_the_bars_room()
+        {
+            // 1080 p: its lower edge 62 px above the bottom, the bar's room 112 px
+            Assert.Equal(50f, ReplayBarLayout.DialLift(1018f, 1080f, 112f));
+            Assert.Equal(25f, ReplayBarLayout.DialLift(1018f, 1080f, 86.2f));    // the bar fading: part of the way, whole pixels
+        }
+
+        [Fact]
+        public void A_dial_clear_already_or_no_room_to_clear_is_not_moved()
+        {
+            Assert.Equal(0f, ReplayBarLayout.DialLift(900f, 1080f, 112f));
+            Assert.Equal(0f, ReplayBarLayout.DialLift(1018f, 1080f, 0f));
+            Assert.Equal(0f, ReplayBarLayout.DialLift(1018f, 0f, 112f));
+            Assert.Equal(0f, ReplayBarLayout.DialLift(float.NaN, 1080f, 112f));
+        }
+
+        [Fact]
+        public void The_dial_never_goes_up_more_than_a_third_of_the_screen()
+        {
+            Assert.Equal(360f, ReplayBarLayout.DialLift(1018f, 1080f, 900f));
+        }
     }
 }

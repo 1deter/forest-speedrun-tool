@@ -1,0 +1,7 @@
+if x.on(r): x.leave(r); g.run("wait 1")
+full("e2e-t116-a"); g.run(*s.STASH)
+def lit(r_,out): R27.wrapped(r_); show("burning before the start",val("get %s Inventory.IsWeaponBurning"%ME))
+def far2(r_,out):
+    for nm,tp_ in (("soda","356 70 1040 0"),("water","330 33 1405 0")):
+        g.run("tp "+tp_,"wait 4"); moment(r_,out,nm); g.run("wait 6"); show(nm,"burning",val("get %s Inventory.IsWeaponBurning"%ME))
+filmT=s.film(r,"e2e-t116-littour",[(1,far2,None),(0,("wait 0.5",),"end")],armed=lit); globals()["filmT"]=filmT; show(filmT["at"])

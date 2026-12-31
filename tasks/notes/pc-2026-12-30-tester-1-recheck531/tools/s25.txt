@@ -1,0 +1,8 @@
+def census(tag):
+    n=int(re.search(r"= (\d+)",kept()).group(1))
+    b=g.run(*["get %s[%d].%s"%(T,i,f) for i in range(n) for f in ("Key","ByTimer","OwnFlag")],errors_ok=True)
+    v=[re.sub(r"\s+\(\w+\)$","",(x_.lines or ["ERR"])[0].split(" = ")[-1]) for x_ in b]; e=list(zip(v[::3],v[1::3],v[2::3]))
+    show(tag,n,"distinct places",len(set(e)),"photo entries",sum("226@130.6" in x_[0] for x_ in e)); [show("   item, by timer, own flag",k,c) for k,c in collections.Counter((x_[0].split("@")[0],x_[1],x_[2]) for x_ in e).most_common(12)]
+census("now"); time.sleep(8); show("8 s later",kept())
+show([ (q.lines or [str(q.error)])[0][-30:] for q in g.run("get %s[4].Key"%T,"get %s[4].Pickup._destroyTarget.activeSelf"%T,"get %s[4].Pickup.Used"%T,errors_ok=True)])
+show(timed("e2e-t113-b",3)); show(lines(m5,r"PickupKeeper: .*stay away")[-1:])

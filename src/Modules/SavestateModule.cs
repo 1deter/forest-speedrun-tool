@@ -288,7 +288,10 @@ namespace ForestOverlay.Modules
             TitleLoad.Install(ctx.Log, OverlayPlugin.PluginGuid);
             NatureGuideKeeper.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SlotInfoGuard.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            LakeBounds.Install(ctx.Log, OverlayPlugin.PluginGuid);
             SaveHold.Install(ctx.Log, OverlayPlugin.PluginGuid);
+            PointLists.Install(ctx.Log);
+            RackCopies.Install(ctx.Log);
             PathfindingWatch.Install(ctx.Log, OverlayPlugin.PluginGuid);
             // The keepers' scene searches, kept between restores, and the
             // re-created plane wreck's crash clearing skipped (T-0148).
@@ -338,6 +341,7 @@ namespace ForestOverlay.Modules
             TitleLoad.Uninstall();
             NatureGuideKeeper.Uninstall();
             SlotInfoGuard.Uninstall();
+            LakeBounds.Uninstall();
             SaveHold.Uninstall();
             PathfindingWatch.Uninstall();
             WreckClearing.Uninstall();
@@ -380,6 +384,8 @@ namespace ForestOverlay.Modules
             DrainWrites();
             _gameSave.Tick();
             if (_nature != null) _nature.Tick();
+            RackCopies.Tick();
+            TwinPickups.Tick(Ctx.Log);
 
             // A reset that closed the book: free a pitch lock it left
             // (Game/BookClose), once no restore is running.
@@ -734,6 +740,7 @@ namespace ForestOverlay.Modules
                 case 7:
                     p.Bushes = _nature.CaptureMark();
                     p.Spawned = CaptureSpawnMark();
+                    _crates.Captured(TakenSpans.OfInstanceId(SpawnMark.Threshold(p.Spawned, NatureKeeper.WorldKey())));
                     p.Dropped = PickupKeeper.CaptureDropped(Ctx.Player.Found ? Ctx.Player.Transform : null);
                     p.CutBushes = _nature.CaptureCuts();
                     p.Chopped = _nature.CaptureChopped();
@@ -1234,7 +1241,9 @@ namespace ForestOverlay.Modules
                 int pickups = 0;
                 if (r.Ok)
                 {
-                    try { pickups = _keeper.Restore(presentPickups); }
+                    try { if (file != null) _crates.LayLoot(PickupKeeper.RestoringMark); }
+                    catch (Exception ex) { Ctx.Log.LogWarning("Savestate: the loot of heads on stakes was not laid by: " + ex.Message); }
+                    try { pickups = _keeper.Restore(presentPickups, file != null ? new Vector3(file.X, file.Y, file.Z) : Vector3.zero); }
                     catch (Exception ex) { Ctx.Log.LogWarning("Savestate: pickup restore failed: " + ex.Message); }
                 }
                 // T-0418: after the pickups step (put-back copies shown again),
@@ -2508,6 +2517,8 @@ namespace ForestOverlay.Modules
                             (Time.realtimeSinceStartup - start).ToString("F1") + " s" +
                             (missing.Length > 0 ? " - gave up waiting for " + missing : " until the captured scenes were loaded") +
                             (rope.Length > 0 ? " | " + rope : "") + ".");
+            // A state saved while a Quick load let the buildings' lists grow (T-2648).
+            PointLists.Mend(true, "after the load");
             SearchPickups(true);
             RemoveTakenPickups(f, false);
             RemakeDropped(f);
@@ -2521,6 +2532,7 @@ namespace ForestOverlay.Modules
             // Trees half-chopped at capture are chopped again once their view is up.
             try
             {
+                _nature.LookAtTrees();
                 string chopped = _nature.ChopAgain(f != null ? f.Chopped : null);
                 if (chopped.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + chopped + ".");
             }
@@ -2851,6 +2863,7 @@ namespace ForestOverlay.Modules
 
         public string StartStatePath(Segment s)
         {
+            if (s != null && ReferenceEquals(s, _lentTo)) return LentPath;
             return Path.Combine(Path.Combine(_dir, "segments"), SavestateFile.SafeFileName(s.Id) + SavestateFile.Extension);
         }
 
@@ -2860,6 +2873,40 @@ namespace ForestOverlay.Modules
         {
             if (!HasStartState(s)) return null;
             return File.ReadAllText(StartStatePath(s), Encoding.UTF8);
+        }
+
+        // The start of an online run whose spot, or that version of it, is not here (T-2663): one file of
+        // its own, so the start kept here under the same id is never written over. `_lentTo` is the
+        // website's copy of the spot, an object no list holds.
+        private Segment _lentTo;
+        private string _lentHash = "";
+        private string LentPath { get { return Path.Combine(Path.Combine(_dir, "replay"), "start" + SavestateFile.Extension); } }
+
+        /// The start `s` names is the one lent last: `s` has it from now on.
+        public bool LentStartFits(Segment s)
+        {
+            if (s == null || s.StartState.Length == 0 || _lentHash != s.StartState || !File.Exists(LentPath)) return false;
+            _lentTo = s;
+            return true;
+        }
+
+        /// `text` (a .fosave from the website) as the start of `s` for a replay. Null, or why not.
+        public string LendStart(Segment s, string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "the website has none";
+            if (!SegmentBundle.StateIsTheRoutes(s, text)) return "it is not the one the run was made from";
+            _lentTo = null;
+            _lentHash = "";
+            try
+            {
+                string dir = Path.GetDirectoryName(LentPath);
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                SafeFile.WriteAllText(LentPath, text, Encoding.UTF8);
+            }
+            catch (Exception ex) { return "not written: " + ex.Message; }
+            _lentTo = s;
+            _lentHash = s.StartState;
+            return null;
         }
 
         /// Writes an imported start state as the segment's own. Returns
@@ -3260,7 +3307,7 @@ namespace ForestOverlay.Modules
             RestoreGarbage.Mark("start state hash");
 
             _startFile = f;
-            _startFileFor = s.Id;
+            _startFileFor = ReferenceEquals(s, _lentTo) ? "" : s.Id;   // a lent start is not that spot's own
             string what = "start state of '" + s.Name + "'";
             if (s.StartRestoreWithLoad || MustLoad(f, what))
             {

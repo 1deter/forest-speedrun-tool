@@ -1,0 +1,173 @@
+## k0
+body #-130056 #-130056  mutant_male_Dummy(Clone)  (636.8, 92.83, -691.15)  children 18 after 8.8 s
+animal #-127936 ['GameObject.name = "tortoiseGo(Clone)001"  (String)'] (684.03, 92.6, -686.99) new roots {'#-131600': '#-131600  tortoise_RAGDOLL(Clone)  (684.03, 92.6, -686.99)  children 2'}
+
+## k2
+cut ['CutDown(): done']
+NEW ROOTS {'#-132094': '#-132094  Arm(Clone)  (646.45, 92.98, -695.42)  children 4', '#-130574': '#-130574  Arm_Left_Dynamic  (646.56, 93.24, -695.43)  children 4  [inactive]'}
+MyCut ['GameObject.activeInHierarchy = False  (Boolean)', "Transform.root = #-130574 'Arm_Left_Dynamic' (Transform)  (Transform)", 'Transform.parent = null']
+mine {'#-129990': '#-129990  Club_Dynamic(Clone)  (638.32, 93.08, -689.68)  children 1', '#-130056': '#-130056  mutant_male_Dummy(Clone)  (646, 93, -694)  children 19', '#-131600': '#-131600  tortoise_RAGDOLL(Clone)  (646, 93, -691.2)  children 2', '#-132094': '#-132094  Arm(Clone)  (647, 92.98, -692.6)  children 4', '#-130574': '#-130574  Arm_Left_Dynamic  (647, 93, -692.6)  children 4  [inactive]'}
+T 12.1295
+LOG 
+  Replay actors: live enemies 21 hidden and frozen for the replay (the run recorded none); live animals 17 not drawn during the replay, nor 3 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 21 live animals, bodies and flames are drawn again.
+PLACES 
+  #-129990  Club_Dynamic(Clone)  (638.32, 93.08, -68 (638.32, 93.08, -689.68) -> (638.32, 93.08, -689.68) 
+  #-130056  mutant_male_Dummy(Clone)  (646, 93, -694 (646.0, 93.0, -694.0) -> (646.0, 93.0, -694.0) 
+  #-131600  tortoise_RAGDOLL(Clone)  (646, 93, -691. (646.0, 93.0, -691.2) -> (646.0, 93.0, -691.2) 
+  #-132094  Arm(Clone)  (647, 92.98, -692.6)  childr (647.0, 92.98, -692.6) -> (647.0, 92.98, -692.6) 
+  #-130574  Arm_Left_Dynamic  (647, 93, -692.6)  chi (647.0, 93.0, -692.6) -> (647.0, 93.0, -692.6)
+
+## k3
+T 12.1512
+LOG 
+  Replay actors: live enemies 21 hidden and frozen for the replay (the run recorded none); live animals 17 not drawn during the replay, nor 3 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again.
+PLACES 
+  #-129990  Club_Dynamic(Clone)  (638.32, 93.08, -68 (638.32, 93.08, -689.68) -> (638.32, 93.08, -689.68) 
+  #-130056  mutant_male_Dummy(Clone)  (646, 93, -694 (646.0, 93.0, -694.0) -> (646.0, 93.0, -694.0) 
+  #-131600  tortoise_RAGDOLL(Clone)  (646, 93, -691. (646.2, 93.0, -691.0) -> (646.2, 93.0, -691.0) 
+  #-132094  Arm(Clone)  (647, 92.98, -692.6)  childr (647.3, 92.98, -692.4) -> (647.3, 92.98, -692.4) 
+  #-130574  Arm_Left_Dynamic  (647, 93, -692.6)  chi (647.3, 93.0, -692.4) -> (647.3, 93.0, -692.4)
+
+## k4
+cut again ['CutDown(): done']
+new {'#-173428': '#-173428  Leg(Clone)  (648.01, 93.15, -692.29)  children 4', '#-130220': '#-130220  Leg_Left_Dynamic  (645.08, 93.62, -694.23)  children 4  [inactive]'}
+tortoise ['GameObject.activeInHierarchy = True  (Boolean)'] ['[Info   :ForestOverlay] Bridge #572: hold Take 1.5 -> ok, 1 line(s)', '[Info   :ForestOverlay] Inventory full: the game said "can\'t carry any more" of item 53 - from HudGui.DMD<HudGui::ToggleFullCapacityHud> <- PlayerInventory.DMD<TheForest.Items.Inventory.PlayerInventor', '[Info   :ForestOverlay] Bridge #573: wait 2.5 -> done in 2.50 s', '[Info   :Forest
+
+## k7
+[('#-128076', 'tortoiseGo(Clone)002', [656, 95, -737], 44)]
+killed ('#-128076', 'tortoiseGo(Clone)002', [656, 95, -737], 44) at (646.15, 92.7, -691.38) {'#-193054': '#-193054  tortoise_RAGDOLL(Clone)  (646.15, 92.7, -691.38)  children 2', '#-193414': '#-193414  soundDetectGo 1(Clone)  (641.79, 93.07, -681.4)  children 0'}
+
+ #-193396  tortoise_RAGDOLL(Clone)/char_tortoise_GEO  (646.13, 93.24, -691.32)  3.8 mSkinnedMeshRenderer.bounds.center = (650.93, 93.07, -678)  (Vector3)
+
+## k8
+cut Damage_ArmRight {'#-193462': '#-193462  Arm(Clone)  (643.79, 92.92, -694.25)  children 4', '#-130936': '#-130936  Arm_Right_Dynamic  (643.82, 93.19, -694.2)  children 4  [inactive]'}
+LOG 
+  Replay actors: live enemies 21 hidden and frozen for the replay (the run recorded none); live animals 15 not drawn during the replay, nor 4 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again.
+PLACES 
+  #-130056  mutant_male_Dummy(Clone)  (646, 93 (646.0, 93.0, -694.0) -> (646.0, 93.0, -694.0) 
+  #-173428  Leg(Clone)  (647.88, 93.15, -692.4 (647.86, 93.15, -692.43) -> (647.85, 93.15, -692.44) 
+  #-193054  tortoise_RAGDOLL(Clone)  (646.15,  (646.15, 92.7, -691.38) -> (646.15, 92.7, -691.38) 
+  #-193462  Arm(Clone)  (647.75, 93.29, -693.4 (647.74, 93.29, -693.47) -> (647.74, 93.29, -693.48)
+
+## l1
+tortoise after take ['#-131600: destroyed'] ['Inventory full: the game said "can\'t carry any more" of item 123 - from HudGui.DMD<HudGui::ToggleFullCapacityHud> <- PlayerInventory.DMD<TheForest.Items.Invento', 'Perf (30 s): 371.1 fps, worst 13 ms, 0 over 50 ms, GC x0 | overlay tick 0.04 ms avg, 8.14 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap', 'System: AMD Ryzen 7 7800X3D 8-Core Processor 
+replay on after the ESC key False
+replay on after RESTART False holding True
+PLACES 
+  #-130056  mutant_male_Dummy(Clone)  (646, 93 (646.0, 93.0, -694.0) -> (646.0, 93.0, -694.0) 
+  #-173428  Leg(Clone)  (647.85, 93.15, -692.4 (647.85, 93.15, -692.44) -> (647.85, 93.15, -692.44) 
+  #-193462  Arm(Clone)  (647.74, 93.29, -693.4 (647.74, 93.29, -693.48) -> (647.74, 93.28, -693.48)
+LOG 
+  Replay actors: live enemies 21 hidden and frozen for the replay (the run recorded none); live animals 17 not drawn during the replay, nor 3 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again. 
+  Replay actors: live enemies 21 hidden and frozen for the replay (the run recorded none); live animals 17 not drawn during the replay, nor 3 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 21 live animals, bodies and flames are drawn again. 
+  Replay camera: off - Esc, at 4.68 s; view put right before drawing by 0.00 m at most. 
+  Replay camera: off - moved to a spot, at 3.02 s; view put right before drawing by 0.00 m at most.
+
+## l2
+film (650.0, 95.05, -693.0) ['[Info   :ForestOverlay] Replay actors: the run recorded 4 actor(s) in 165 key(s) and 0 break(s).']
+bodies left after the state's restart []
+
+## m1
+a1 WATCH on 4.3 s after the light in the living list True at (651.28, 92.83, -684.8)
++2.1 T 2.2884 bodies [('#-295136', (652.89, 92.83, -681.75))]
++4.1 T 4.3176 bodies [('#-295136', (652.89, 92.83, -681.75))]
++7.0 T 7.1455 bodies [('#-295136', (652.89, 92.83, -681.75))]
++10.9 T 11.0193 bodies [('#-295136', (652.89, 92.83, -681.75))]
+left at +18.5 body [] 0.6 after leaving
+LOG 
+  Replay actors: 4 copy(ies) for 4 recorded actor(s) of 4 kind(s), 3 ms. 
+  Replay actors: live enemies 22 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 16 not drawn during the replay, nor 2 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again.
+a2 WATCH on 4.8 s after the light in the living list True at (641.96, 92.83, -691.92)
++2.0 T 2.5504 bodies [('#-331788', (638.96, 92.83, -690.23))]
++4.2 T 4.7717 bodies [('#-331788', (638.96, 92.83, -690.23))]
++6.9 T 7.3921 bodies [('#-331788', (638.96, 92.83, -690.23))]
++11.1 T 11.6425 bodies [('#-331788', (638.96, 92.83, -690.23))]
+left at +19.0 body [] 0.6 after leaving
+LOG 
+  Replay actors: 4 copy(ies) for 4 recorded actor(s) of 4 kind(s), 2 ms. 
+  Replay actors: live enemies 22 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 17 not drawn during the replay, nor 2 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 21 live animals, bodies and flames are drawn again.
+
+## m2
+a3 WATCH on 4.1 s after the light in the living list True at (650.15, 92.83, -686.33)
++2.1 T 2.336 bodies [('#-368410', (648.1, 92.83, -683.56))]
++4.1 T 4.3565 bodies [('#-368410', (648.1, 92.83, -683.56))]
++6.9 T 7.1798 bodies [('#-368410', (648.1, 92.83, -683.56))]
++11.0 T 11.4097 bodies [('#-368410', (648.1, 92.83, -683.56))]
++15.0 T 15.2427 bodies [('#-368410', (648.1, 92.83, -683.56))]
+left at +23.1 body [] 0.6 after leaving
+LOG 
+  Replay actors: 4 copy(ies) for 4 recorded actor(s) of 4 kind(s), 3 ms. 
+  Replay actors: live enemies 22 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 17 not drawn during the replay, nor 2 bodies and pieces of the dead; panel breaks none recorded. 
+  Replay actors: the replay ended - 21 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again.
+
+## m3
+near the shell ['#-232192  TurtleShell(Clone)  (652.01, 93.56, -678.05)  5.2 m', '1 object(s), nearest first'] ['0 object(s), nearest first']
+b1 WATCH on 3.1 s after the fall in the living list True at (653.7, 92.83, -690.68)
++1.8 T 2.5143 bodies []
+left at +9.7 body [('#-405428', (656.55, 92.83, -690.44))] 1.0 after leaving
+LOG 
+  Replay actors: live enemies 19 hidden and frozen for the replay (the run recorded none); live animals 20 not drawn during the replay, nor 4 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 19 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 26 live animals, bodies and flames are drawn again.
+
+## m4
+b2 WATCH on 3.1 s after the fall in the living list True at (648.15, 92.83, -689.36)
++2.2 T 2.7282 bodies [('#-426164', (648.81, 92.83, -687.01))]
++4.5 T 4.956 bodies [('#-426164', (648.81, 92.83, -687.01))]
++6.8 T 7.3788 bodies [('#-426164', (648.81, 92.83, -687.01))]
+left at +14.8 body [('#-426164', (648.81, 92.83, -687.01))] 1.0 after leaving
+LOG 
+  Replay actors: live enemies 19 hidden and frozen for the replay (the run recorded none); live animals 21 not drawn during the replay, nor 5 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 19 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 29 live animals, bodies and flames are drawn again.
+b3 WATCH on 3.1 s after the fall in the living list True at (697.95, 93.18, -713.59)
++2.0 T 2.4267 bodies []
++4.4 T 4.8596 bodies [('#-448148', (702.71, 93.65, -714.05))]
++6.8 T 7.2857 bodies [('#-448148', (702.71, 93.65, -714.05))]
+left at +14.6 body [('#-448148', (702.71, 93.65, -714.05))] 1.2 after leaving
+LOG 
+  Replay actors: live enemies 19 hidden and frozen for the replay (the run recorded none); live animals 19 not drawn during the replay, nor 6 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 19 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 26 live animals, bodies and flames are drawn again.
+
+## m5
+shot 0 3.7 after the fall T 1.9552 body [] old one there hy = True  (Boolean)
+shot 1 5.8 after the fall T 4.1133 body [('#-471962', (647.48, 92.83, -686.17))] old one there y = False  (Boolean)
+shot 2 8.4 after the fall T 6.8743 body [('#-471962', (647.48, 92.83, -686.17))] old one there y = False  (Boolean)
+shot 3 11.0 after the fall T 9.2382 body [('#-471962', (647.48, 92.83, -686.17))] old one there y = False  (Boolean)
+shot 4 14.1 after the fall T 12.3995 body [('#-471962', (647.48, 92.83, -686.17))] old one there y = False  (Boolean)
+q1 WATCH asked 1.9, on 2.1 s after the fall view Free at (647.82, 92.83, -690.47)
+left 16.4 s into it
+body after [('#-471962', (647.48, 92.83, -686.17))] LOG 
+  Replay actors: live enemies 18 hidden and frozen for the replay (the run recorded none); live animals 22 not drawn during the replay, nor 6 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 18 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 30 live animals, bodies and flames are drawn again.
+
+## m6
+shot 0 3.8 after the fall T 2.1595 body [] old one there hy = True  (Boolean)
+shot 1 6.0 after the fall T 4.3134 body [] old one there y = False  (Boolean)
+shot 2 8.2 after the fall T 6.4762 body [('#-493450', (650.69, 92.83, -687.07))] old one there y = False  (Boolean)
+shot 3 10.7 after the fall T 9.0424 body [('#-493450', (650.69, 92.83, -687.07))] old one there y = False  (Boolean)
+shot 4 13.9 after the fall T 12.2042 body [('#-493450', (650.69, 92.83, -687.07))] old one there y = False  (Boolean)
+q2 WATCH asked 1.8, on 2.1 s after the fall view Free at (647.69, 92.83, -690.11)
+left 16.2 s into it
+body after [('#-493450', (650.69, 92.83, -687.07))] LOG 
+  Replay actors: live enemies 18 hidden and frozen for the replay (the run recorded none); live animals 23 not drawn during the replay, nor 7 bodies and pieces of the dead (the run recorded no animals); panel breaks none recorded. 
+  Replay actors: the replay ended - 18 live enemies switched back on as they were. 
+  Replay actors: the replay ended - 31 live animals, bodies and flames are drawn again.
+

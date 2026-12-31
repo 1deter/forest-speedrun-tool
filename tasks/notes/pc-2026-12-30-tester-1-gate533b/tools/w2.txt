@@ -1,0 +1,17 @@
+t0=time.time(); m=r.mark(); SF="e2e-t116-fire"; TBU=filmF["at"]["burning"]["t"]+2
+def poll(q,tag,j,secs):
+    o=[]
+    while time.time()-j<secs: o.append(("%.1f"%(time.time()-j),)+tuple(st().values())[:3]); time.sleep(.2)
+    show(tag,[v for i,v in enumerate(o) if i==0 or v[1:]!=o[i-1][1:]]); return rd(q,tag+", from 0.1 s on",j+.1)
+if x.on(r): x.leave(r); g.run("wait 1")
+level("own world, live",1000)
+x.watch(r,"e2e-t116-lit"); s.view(r,"FirstPerson"); g.run("set %s._clock.T 1.5"%s.runner(r)); time.sleep(3); level("lit run plays, never held",1500); x.leave(r); g.run("wait 1")
+q=met(9500); globals()["m5"]=s.show(r,"e2e-t116-lit"); poll(q,"WATCH HELD AT ITS START",time.time(),6)
+sp("SPACE"); level("plays after the hold",1500); x.leave(r); g.run("wait 1")
+globals()["m5"]=s.show(r,SF); s.view(r,"FirstPerson"); time.sleep(4.5)
+for tag,T in (("fire, axe alight",TBU),("run's start",.5),("fire again",TBU)):
+    q=met(5400); time.sleep(.9); j=time.time(); g.run(*s.stand(r,T)); poll(q,"FAR JUMP while paused to "+tag,j,4)
+sp("SPACE after the jumps"); level("plays, axe alight",1500); sp("pause"); time.sleep(.5)
+s.view(r,"Free"); time.sleep(1); c0=g.run(s.camera(r))[0].lines[0].split(" = ")[1][:34]; q=met(12500); time.sleep(.9); f=time.time()
+subprocess.Popen([sys.executable,"scripts/sendinput.py","key","0.05","11","7"]); poll(q,"FREE CAMERA flies 7 s, still 4 s",f,11); show("camera from, to",c0,g.run(s.camera(r))[0].lines[0].split(" = ")[1][:34])
+sp("SPACE after flying"); level("plays after flying",1500); must(m,"step2"); show(round(time.time()-t0))

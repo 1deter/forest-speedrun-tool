@@ -1,0 +1,17 @@
+import importlib.util
+_q=importlib.util.spec_from_file_location("sinp","scripts/sendinput.py"); SI=importlib.util.module_from_spec(_q); _q.loader.exec_module(SI)
+def tap(c=0x39):
+    SI.bring_to_front(); SI.key(c,False); t=time.time(); time.sleep(.05); SI.key(c,True); return t
+def own(tag=""):
+    n0=len(open(W).read()); g.run("call static:WSnd Now %s event: own"%W,errors_ok=True); o={}
+    for l in open(W).read()[n0:].splitlines():
+        q=re.match(r"event:/(\S+) oneshot (\S+) len (-?\d+) (\S+) pz \S+ at (-?\d+) ms",l)
+        if q and "ambient/" not in q[1] and q[4]!="STOPPED": o.setdefault(q[1].split("/",1)[-1],[]).append("%s@%s"%(q[4][:4],q[5]))
+    return o
+def heard(f,t,lo=1e-4): return next((round(float(l.split()[0])-t,3) for l in open(f) if l.strip() and float(l.split()[0])>=t and float(l.split()[1])>=lo),None)
+globals().update(SI=SI,tap=tap,own=own,heard=heard)
+if not x.on(r): globals()["m5"]=s.show(r,"e2e-t116-fire"); s.view(r,"FirstPerson"); time.sleep(3)
+B=filmF["at"]["bomb"]["t"]; g.run(*s.stand(r,B-3.5),"wait 1.5"); tap(); a=time.time(); last=None
+while time.time()-a<13:
+    T=val("get %s._clock.T"%s.runner(r))[0]; o=own(); k=sorted(o)
+    if k!=last: show(T,o); last=k

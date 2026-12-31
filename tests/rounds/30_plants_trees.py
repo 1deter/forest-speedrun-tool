@@ -152,22 +152,36 @@ def cut(r):
 
 
 def take_all(r, out):
-    """Up to four pickups of the meadow taken as a held Take does, mushrooms and berries first."""
+    """Up to four pickups of the meadow taken as a runner does, mushrooms and berries first: he looks at one until the game's own
+    prompt is up, then holds Take. No GrabEnter is called: that brought up a second prompt, beside the one the hold went to."""
     s, g = side(r), r.g
     g.run("tp %.2f %.2f %.2f 270" % (MEADOW[0], MEADOW[1] + 1, MEADOW[2]), "wait 5")
+    sprouts = [h for h, _ in s.nearest(r, "PickUp", 60, "ushroom")]
     all_of_them = s.nearest(r, "PickUp", 60, "ushroom")[:2] + s.nearest(r, "PickUp", 60, "erries")[:1] + s.nearest(r, "PickUp", 60, "Stick")[:1] + s.nearest(r, "PickUp", 60, "marigold")[:1]
-    out["taken"] = []
+    out["taken"], out["mushroom"] = [], False
+
+    def prompted():
+        """The pickup whose key the game shows now, None without one."""
+        here = [h for h, _ in s.nearest(r, "PickUp", 6)]
+        up = g.run(*["get %s PickUp._myPickUp.activeInHierarchy" % h for h in here], errors_ok=True) if here else []
+        return next((h for h, b in zip(here, up) if not b.error and s.value(b) == "True"), None)
     for i, (handle, at) in enumerate(all_of_them[:4]):
-        g.run(*s.before_it(at, 1, 60), "wait 2")
-        near = lambda: [f for f in s.nearest(r, "PickUp", 6) if f[0] == handle]     # a berry bush has three at one place
-        if not near():
+        for back, pitch in ((1, 60), (1.6, 45), (0.6, 75)):
+            g.run(*s.before_it(at, back, pitch), "wait 1.5")
+            handle = prompted()
+            if handle:
+                break
+        else:
+            print("no prompt of the game's own at pickup %d" % i)
             continue
         s.moment(r, out, "take-%d-stands" % i)
-        g.run("call %s PickUp.GrabEnter" % near()[0][0], "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
-        if near():
+        g.run("hold Take 1.2", "wait 1.6", errors_ok=True)
+        if handle in [h for h, _ in s.nearest(r, "PickUp", 6)]:
+            print("pickup %d was not taken" % i)
             continue
         s.moment(r, out, "take-%d-gone" % i)
         out["taken"].append(i)
+        out["mushroom"] = out["mushroom"] or handle in sprouts
 
 
 def far_off(r):
@@ -180,8 +194,12 @@ def far_off(r):
     where = lib(r).here(r)
     r.read("the watcher stands this far from the taken things, metres", "over 100", round(lib(r).flat(where, MEADOW)), lambda v: v > 100)
     n = begun(r, mark)
-    r.read("the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object", "%d, 1 or more, 1 or more" % many, [n[0], n[3], n[4]] if n else None,
-           lambda v: v[0] >= many and v[1] >= 1 and v[2] >= 1)
+    # Of the kinds taken here only a mushroom has a scene object of its own to be known by from afar (T-1210); the twinberry's and the marigold's told nothing (30 December).
+    least = 1 if out.get("mushroom") else 0
+    r.read("the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object (a mushroom's only)", "%d, %d or more, %d or more" % (many, least, least),
+           [n[0], n[3], n[4]] if n else None, lambda v: v[0] >= many and v[1] >= least and v[2] >= least)
+    if not out.get("mushroom"):
+        r.by_hand("no mushroom was taken here: two mushrooms taken in a run, WATCH from 60 m or more: each stands until its take and is gone after (T-1210.md, T-1223)")
     names = [k for i in out["taken"] for k in ("take-%d-stands" % i, "take-%d-gone" % i)]
     s.beside(r, out, names, "each thing stands until it is taken and is gone after, seen from a watcher 180 m off")
     r.g.run(*s.stand(r, out["at"][names[0]]["t"]))
@@ -195,15 +213,30 @@ def far_off(r):
 
 
 def into(name, kind, word):
-    """Stands in the nearest plant of the kind for four seconds."""
+    """Walks from 8 m off into the nearest plant of the kind and stands in it for four seconds. Not put beside it: a bush reaches over 4 m, and
+    one a `tp` ends in is hit at the leap's speed, as by no player (tasks/notes/pc-2026-12-26-tester-1-run520b/run.md)."""
     def act(r, out):
-        s, g = side(r), r.g
+        s, x, g = side(r), lib(r), r.g
         found = s.nearest(r, kind, 60, word)
         out.setdefault("in", {})[name] = bool(found)
         if not found:
             return
         at = found[0][1]
-        g.run(*s.before_it(at, 2.5, 10), "wait 1.5", "axis Vertical 1 0.6", "wait 3")
+        try:
+            y = x.first(r).ground(g, at[0] + 8, at[2], at[1] + 2.4)
+        except e2e.Fail as e:
+            print(e)
+            y = at[1] + 0.8
+        # The leap stays in the runner's speed, as the bushes feel it, for some seconds.
+        g.run("tp %.2f %.2f %.2f 270" % (at[0] + 8, y + 0.2, at[2]), *s.tilt(10), "wait 5")
+        a = x.here(r)
+        g.run("axis Vertical 1 0.5", "wait 0.8")
+        b = x.here(r)
+        pace = x.flat(a, b) / 0.5 if a and b else 0
+        if pace > 0.5:
+            g.run("axis Vertical 1 %.2f" % min(6.0, max(0.1, (x.flat(b, at) - 1.3) / pace)), "wait 3")
+        here = x.here(r)
+        out.setdefault("off", {})[name] = x.flat(here, at) if here else None
         s.moment(r, out, name + "-in")
         g.run("wait 1")
     return act
@@ -215,6 +248,8 @@ def bend(r):
     names = [n + "-in" for n in ("bush", "fern") if out.get("in", {}).get(n)]
     if not names:
         return r.stop("no bush and no fern near the rounds' place")
+    off = out.get("off", {})
+    r.read("how far from the plant's middle he came to stand, walking: %s" % off, "under 2.5 m each", list(off.values()) if off and None not in off.values() else None, lambda v: max(v) < 2.5)
     mark = s.show(r, BEND)
     s.view(r, "FirstPerson")
     shots = []

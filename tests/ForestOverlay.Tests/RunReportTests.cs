@@ -28,6 +28,7 @@ namespace ForestOverlay.Tests
         [InlineData("any", "Peaceful", "", true, "Creative")]
         [InlineData("any", "", "", false, "")]
         [InlineData("", "Hard", "", false, "Hard")]
+        [InlineData("normal, hard", "Normal", "", false, "Normal")]   // either of two: what was played (T-2805)
         public void DifficultyOfARun(string category, string played, string newGame, bool creative, string shown)
         {
             RunReport r = Clean();

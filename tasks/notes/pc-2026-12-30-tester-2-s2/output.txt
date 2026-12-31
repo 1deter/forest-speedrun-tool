@@ -1,0 +1,115 @@
+== play-round.py 58 --alone, first try (the launch failed) ==
+round 58, The run file alone, each control clicked: 4 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game, loading slot 5 ...
+round: cannot start - game: game threw NullReferenceException: Object reference not set to an instance of an object.
+exit 2
+
+== play-round.py 58 --alone ==
+round 58, The run file alone, each control clicked: 4 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game, loading slot 5 ...
+pass     1ka  GENERAL: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 7, none, none, none | read [7, [], [], []]
+by hand  1kb  GENERAL, not clicked here: row.general.heldproblems: each control of these rows changes what it says, and back
+pass     1kc  DEATHS: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 2, none, none, none | read [2, [], [], []]
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+FAIL     4ka  GENERAL: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 17, none, none, none | read [16, [], ['features.Collectibles'], []]
+by hand  4kb  GENERAL, not clicked here: row.general.heldproblems: each control of these rows changes what it says, and back
+pass     4kc  DEATHS: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 3, none, none, none | read [3, [], [], []]
+by hand  4kd  DEATHS, not clicked here: deaths.ondeath.practice: each control of these rows changes what it says, and back
+pass     4ke  GAME: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 5, none, none, none | read [5, [], [], []]
+by hand  4kf  GAME, not clicked here: game.itemcaps.rows: each control of these rows changes what it says, and back
+pass     4kg  PAINT: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 1, none, none, none | read [1, [], [], []]
+by hand  4kh  PAINT, not clicked here: paint.colour, paint.keys: each control of these rows changes what it says, and back
+pass     5ka  RUN LINES: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 6, none, none, none | read [6, [], [], []]
+by hand  5kb  RUN LINES, not clicked here: views.compared.ahead, views.compared.checkpoints, views.compared.colour, views.thisrun.keepfail: each control of these rows changes what it says, and back
+pass     5kc  REPLAY: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 6, none, none, none | read [6, [], [], []]
+by hand  5kd  REPLAY, not clicked here: views.replay.values: each control of these rows changes what it says, and back
+pass     6ka  Edit HUD timer: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 9, none, none, none | read [9, [], [], []]
+by hand  6kb  Edit HUD timer, not clicked here: edit.timer.colours, edit.timer.liveDelta, edit.timer.order: each control of these rows changes what it says, and back
+pass     6kc  Edit HUD finish: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 13, none, none, none | read [13, [], [], []]
+pass     6kd  Edit HUD inputs: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 5, none, none, none | read [5, [], [], []]
+by hand  6ke  Edit HUD inputs, not clicked here: edit.inputs.colour, edit.inputs.keys: each control of these rows changes what it says, and back
+
+round 58 at v0.24.530: 10 pass, 1 FAIL, 9 by hand
+open     T-0759: 4ka FAIL, step 1 not played, this round never shows a death with each answer (round 4, steps 4 and 4p)
+open     T-0748: 4ka FAIL, step 1 not played
+open     T-0960: step 1 not played
+open     T-2196: step 2 not played, step 2r not played
+open     T-0739: step 3 not played
+open     T-1652: step 3 not played
+open     T-0781: 4ka FAIL
+open     T-0955: 4ka FAIL
+open     T-0957: this round never shows the Practice edit rows: by hand
+PROBLEM  git status changed during the suite:
+ M tests/rounds/controls.py
+
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: tests\e2e\reports\round58-20261230-201850\log.txt
+exit 1
+
+== play-round.py 58 --alone --only 4k, after the script's fix ==
+round 58, The run file alone, each control clicked: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+pass     4ka  GENERAL: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 17, none, none, none | read [17, [], [], []]
+by hand  4kb  GENERAL, not clicked here: row.general.heldproblems: each control of these rows changes what it says, and back
+pass     4kc  DEATHS: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 3, none, none, none | read [3, [], [], []]
+by hand  4kd  DEATHS, not clicked here: deaths.ondeath.practice: each control of these rows changes what it says, and back
+pass     4ke  GAME: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 5, none, none, none | read [5, [], [], []]
+by hand  4kf  GAME, not clicked here: game.itemcaps.rows: each control of these rows changes what it says, and back
+pass     4kg  PAINT: controls whose setting changed by a click; those that did not, those not found on the page, those not put back | want 1, none, none, none | read [1, [], [], []]
+by hand  4kh  PAINT, not clicked here: paint.colour, paint.keys: each control of these rows changes what it says, and back
+
+round 58 at v0.24.530: 4 pass, 4 by hand
+open     T-0759: step 1 not played, this round never shows a death with each answer (round 4, steps 4 and 4p)
+open     T-0748: step 1 not played
+open     T-0960: step 1 not played
+open     T-2196: step 2 not played, step 2r not played
+open     T-0739: step 3 not played
+open     T-1652: step 3 not played
+closes   T-0781 if 4kb, 4kd, 4kf, 4kh is done by hand
+closes   T-0955 if 4kb, 4kd, 4kf, 4kh, 5kb, 5kd is done by hand
+open     T-0957: this round never shows the Practice edit rows: by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: tests\e2e\reports\round58-20261230-202517\log.txt
+exit 1
+
+== play-round.py 58 --only 3 ==
+round 58, The run file alone, each control clicked: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (the run file alone) ...
+starting the game, loading slot 5 ...
+look     3a   a first start at 1920x1080, the title: the title line, one line on the key that opens the menu, nothing else of the overlay | picture 3a-first-1920-title
+look     3b   a first start at 1366x768, the title: the title line, one line on the key that opens the menu, nothing else of the overlay | picture 3b-first-1366-title
+look     3c   a first start at 2560x1440, the title: the title line, one line on the key that opens the menu, nothing else of the overlay | picture 3c-first-2560-title
+pass     3d   the HUD of a first start in play at 1920x1080: texts beside the title line | want none | read []
+look     3e   the HUD of a first start in play, then its mock: 0 of 0 shared texts in place, 2 only in the mock, 1 only on the page (first-1920.txt); since the mock: with the practice file the title says PRACTICE | picture 3e-first-1920, 3e-first-1920-mock
+pass     3f   the HUD of a first start in play at 1366x768: texts beside the title line | want none | read []
+look     3g   the HUD of a first start in play at 1366x768: the title line alone | picture 3g-first-1366
+pass     3h   the HUD of a first start in play at 2560x1440: texts beside the title line | want none | read []
+look     3i   the HUD of a first start in play at 2560x1440: the title line alone | picture 3i-first-2560
+pass     3j   the screen the HUD of a first start is made for (1080 high in this one's shape), its scale, at 1920x1080, 1366x768, 2560x1440 | want 1920x1080, 1; 1921x1080, 0.71; 1920x1080, 1.33 | read [[1920, 1080, 1.0], [1921, 1080, 0.71], [1920, 1080, 1.33]]
+
+round 58 at v0.24.530: 4 pass, 6 look
+open     T-0759: step 1 not played, this round never shows a death with each answer (round 4, steps 4 and 4p)
+open     T-0748: step 1 not played
+open     T-0960: step 1 not played
+open     T-2196: step 2 not played, step 2r not played
+closes   T-0739 if the pictures of 3a, 3b, 3c, 3e, 3g, 3i are right
+closes   T-1652 if the pictures of 3a, 3b, 3c, 3e, 3g, 3i are right
+closes   T-0781 if 4kb, 4kd, 4kf, 4kh is done by hand
+closes   T-0955 if 4kb, 4kd, 4kf, 4kh, 5kb, 5kd is done by hand
+open     T-0957: this round never shows the Practice edit rows: by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: tests\e2e\reports\round58-20261230-202733\sheet1.jpg
+all the rest: tests\e2e\reports\round58-20261230-202733\log.txt
+exit 1

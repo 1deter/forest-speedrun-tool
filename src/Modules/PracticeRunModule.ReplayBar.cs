@@ -135,6 +135,24 @@ namespace ForestOverlay.Modules
             get { return _camOn && Watched != null && Host != null && Host.UiVisible && !Host.AnyPanelOpen(); }
         }
 
+        // The dial stands clear of the bar's room for as long as the bar shows, sliding back down
+        // as it fades (T-2652). Each frame the replay camera plays, from Update.
+        private bool _dialLifts;
+        private void LiftDial()
+        {
+            if (_dialShow == null) { _dialLifts = false; return; }
+            float clear = BarShowing && Ctx.Replay != null ? Ctx.Replay.ClearBottom * Mathf.Clamp01(_barAlpha) : 0f;
+            try { _dialLifts = _dialShow.Lift(clear); }
+            catch (System.Exception e)
+            {
+                _dialLifts = false;
+                _dialShow.Unlift();
+                if (!_dialLiftFailed) Ctx.Log.LogWarning("Replay dial: not moved, " + e.GetType().Name + ": " + e.Message);
+                _dialLiftFailed = true;
+            }
+        }
+        private bool _dialLiftFailed;
+
         private bool ReplayHints { get { return KeyHints.Replays(Ctx.KeyHints); } }
 
         /// A new replay: the bar is up until it is first seen, then for its first seconds.
@@ -351,9 +369,10 @@ namespace ForestOverlay.Modules
             float rowY = barTop + trackH + Mathf.Round(10f * s) + lift;
             float clockY = L.TwoRows ? rowY + rowH + rowGap : rowY;
 
-            // The game's dial stays where it is: what of the bar is level with it ends before it (T-1609).
+            // The game's dial moves up out of the bar's way while it shows (T-2652, LiftDial). Only
+            // where it cannot be moved does what is level with it end before it (T-1609).
             Rect dial = new Rect();
-            bool hasDial = _dialShow != null && _dialShow.Box(out dial);
+            bool hasDial = !_dialLifts && _dialShow != null && _dialShow.Box(out dial);
             float dialGap = Mathf.Round(ReplayBarLayout.DialGap * s);
             float wordsRight = ReplayBarLayout.RightBefore(left, right, rowY, clockY + rowH, hasDial, dial.xMin, dial.yMin, dial.yMax, dialGap);
             if (wordsRight < right)

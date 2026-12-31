@@ -7,6 +7,7 @@ overlay member a round names stands in the source (a wrong name costs a tester a
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import re
 import sys
@@ -91,7 +92,7 @@ class YesMan(E.Game):
                 return ["x = LeafShelterBuilt #7  (GameObject)"]
             m = re.search(r"_bindings\[(\d+)\]\.Id$", path)
             if m:
-                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot")[int(m.group(1)) % 2]]
+                return ["x = %s  (T)" % ("paint.paint", "practice.goToSpot", "panel.main", "run.showTimer", "run.abort")[int(m.group(1)) % 5]]
             if path in ("realtimeSinceStartup", "frameCount"):
                 self.count += 90
                 return ["x = %d  (T)" % self.count]
@@ -163,6 +164,52 @@ class Pages(YesMan):
         return super().answer(cmd)
 
 
+class Lab(YesMan):
+    """Round 35's boss: the endgame's trigger and what it hangs on are off, and a ForceLoad while it is off sticks."""
+
+    def __init__(self, folder, deaf=False):
+        super().__init__(folder)
+        self.on, self.running, self.lab, self.deaf, self.clock, self.turn = {"": False, ".parent": False}, "None", False, deaf, 0.0, 0
+
+    def answer(self, cmd):
+        m = re.match(r"(get|call) #-50 Transform((?:\.parent)*)\.gameObject\.(activeSelf|activeInHierarchy|SetActive (?:true|false))$", cmd)
+        if m:
+            up, what = m.group(2), m.group(3)
+            if up not in self.on:
+                return ["error: no such parent"]
+            if what.startswith("SetActive"):
+                self.on[up] = what.endswith("true") and not self.deaf
+                return ["done"]
+            return ["x = %s  (Boolean)" % (all(self.on.values()) if what == "activeInHierarchy" else self.on[up])]
+        if cmd.startswith("type SceneLoadTrigger"):
+            return ["  #-50 EndgameEntrance/LoadEndgame (147.0, -405.5, 1289.9) 3.0 m [inactive]"]
+        if "_runningAction None" in cmd:
+            self.running = "None"
+        if "SceneLoadTrigger.ForceLoad" in cmd and self.running == "None":
+            self.running, self.lab = "Load", all(self.on.values())
+        if "SceneLoadTrigger.ForceUnload" in cmd:
+            self.lab = False
+        if "EndgameLoader Settled" in cmd:
+            return ["returned %s" % self.lab]
+        if cmd == "get player Transform.position":
+            return ["x = (-398.0, -350.0, 418.0)  (Vector3)"]
+        if cmd.startswith("type AreaMembers"):
+            return ["  #-60 Sections/BossRoom (-398.0, -350.0, 410.0) 3.0 m"]
+        if cmd.startswith("type Animator"):
+            return ["  #-70 girlMutant(Clone)/girl_base (-398.0, -350.0, 400.0) 7.0 m", "  #-71 ForestOverlay_Actor/girl_base (-398.0, -350.0, 400.0) 7.0 m"] if self.lab else ["0 object(s)"]
+        if cmd.startswith("type BreakWoodSimple"):
+            return ["0 object(s)"]
+        if cmd == "get #-70 Transform.eulerAngles":
+            self.turn = (self.turn + 90) % 360
+            return ["x = (0.0, %d.0, 0.0)  (Vector3)" % self.turn]
+        if cmd == "get #-70 Transform.position":
+            return ["x = (-398.0, -350.0, 400.0)  (Vector3)"]
+        if cmd.endswith("Recorder.Elapsed"):
+            self.clock += 0.05
+            return ["x = %.2f  (Single)" % self.clock]
+        return super().answer(cmd)
+
+
 class DryRound(P.Round):
     stops = None
 
@@ -217,7 +264,7 @@ class NoWindows:
 
 class Site:
     url, asked = "http://127.0.0.1:1", ["POST /api/runs 200"]
-    slow, spots, times, runs, down, data = 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
+    slow, start_wait, start_over, spots, times, runs, down, data = 0, 0, 0, {}, {}, {}, False, os.path.abspath(os.sep + "none")
 
     @staticmethod
     def http(method, path, body=None, admin=False):
@@ -225,7 +272,7 @@ class Site:
 
 
 class Dry(unittest.TestCase):
-    def play(self, number, mute=False, game=None):
+    def play(self, number, mute=False, game=None, only=lambda sid: True):
         """Every step of the round; the errors it ended in, the commands it sent, its lines."""
         now = [1000.0]
 
@@ -234,7 +281,7 @@ class Dry(unittest.TestCase):
         clock = types.SimpleNamespace(sleep=tick, time=lambda: (tick(0.05), now[0])[1], strftime=lambda *a: "x")
         errors, said, lines = [], [], []
         mod = P.find_round(number)
-        for sid, what, tasks, fn, alone in mod.STEPS:
+        for sid, what, tasks, fn, alone in [s for s in mod.STEPS if only(s[0])]:
             with tempfile.TemporaryDirectory() as root, contextlib.redirect_stdout(io.StringIO()):
                 root = Path(root)
                 config = root / "config" / "ForestOverlay"
@@ -245,11 +292,14 @@ class Dry(unittest.TestCase):
                 (config / "paint" / "e2e-r11-a.txt").write_text("x")
                 (root / "bridge").mkdir()
                 (root / "shots").mkdir()
+                (root / "BepInEx" / "plugins").mkdir(parents=True)
+                for name in ("ForestOverlay.dll", "ForestOverlay.Practice.dll"):
+                    (root / "BepInEx" / "plugins" / name).write_bytes(b"MZ")
                 log = root / "LogOutput.log"
                 log.write_text("log")
                 cfg = root / "config" / "x.cfg"
                 cfg.write_text("[HUD]\nShowRunTimer = true\n[General]\nFreshSlate = 1\n")
-                places = {"CONFIG": config, "BRIDGE": root / "bridge", "LOG": log, "CFG": cfg, "check_save_read": lambda *a: None, "slot_dirs": lambda: [root]}
+                places = {"GAME_ROOT": root, "CONFIG": config, "BRIDGE": root / "bridge", "LOG": log, "CFG": cfg, "check_save_read": lambda *a: None, "slot_dirs": lambda: [root]}
                 g = game(root) if game else YesMan(root, mute)
                 gamelog = mock.MagicMock()
                 gamelog.since.return_value = "Profile: Race, 40 patched methods\nProfile: Practice, 90 patched methods\n"
@@ -299,7 +349,7 @@ class Dry(unittest.TestCase):
         source = "\n".join(p.read_text(encoding="utf-8-sig") for p in (E.ROOT / "src").rglob("*.cs"))
         words = set(re.findall(r"\w+", source))
         ids = set(re.findall(r'(?:override string Id [^"]*|const string \w*Id = )"(\w+)"', source))
-        for number in [*range(7, 41), 41, *range(44, 51), 52, 54, 97, 98]:
+        for number in [*range(7, 43), *range(44, 51), 52, 54, 55, 56, 58, 96, 97, 98, 99]:
             with self.subTest(number):
                 errors, said, _ = self.play(number)
                 self.assertEqual(errors, [])
@@ -309,11 +359,97 @@ class Dry(unittest.TestCase):
                 firsts = {m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]\.(\w+)", c)}
                 self.assertEqual(sorted("%s.%s" % m for m in firsts if m[1] not in modules[m[0]]), [], "names another module has")
 
+    def test_the_run_file_alone_is_asked_for_nothing_it_lacks(self):
+        """A step played without the practice file: no bridge command and no module of that file. Rounds 1 to 6 need more of a game than this one has."""
+        src = E.ROOT / "src" / "Modules"
+        mine = re.search(r"string\[\] Mine =\s*\{(.*?)\};", (src / "PracticeBridgeModule.cs").read_text(encoding="utf-8-sig"), re.S).group(1)
+        words = set(re.findall(r'"(\w+)"', mine))
+        files = re.findall(r"src/Modules/([\w*]+\.cs)", (E.ROOT / "practice" / "Sources.props").read_text(encoding="utf-8-sig"))
+        ids = {i for f in files for p in src.glob(f) for i in re.findall(r'override string Id [^"\n]*"(\w+)"|string TabId = "(\w+)"', p.read_text(encoding="utf-8-sig")) for i in i if i}
+        self.assertTrue({"tp", "spots", "restart"} <= words and {"deathtools", "practicerun"} <= ids, (words, ids))
+        for number in [n for n in range(7, 100) if list(P.ROUNDS.glob("%02d_*.py" % n))]:
+            mod = P.find_round(number)
+            if mod.FILES != "run":
+                continue
+            with self.subTest(number):
+                _, said, _ = self.play(number, only=lambda sid: sid not in getattr(mod, "PRACTICE", ()))
+                self.assertEqual(sorted({c for c in said if c.split(" ")[0] in words}), [], "commands of the practice file")
+                self.assertEqual(sorted({m for c in said for m in re.findall(r"_modules\[([a-z]\w*)\]", c)} & ids), [], "modules of the practice file")
+
     def test_a_mute_game_never_passes(self):
-        for number in [*range(7, 41), 41, *range(44, 51), 54, 97, 98]:
+        for number in [*range(7, 43), *range(44, 51), 54, 55, 56, 58, 96, 97, 98, 99]:
             with self.subTest(number):
                 passed = [l["what"] for l in self.play(number, mute=True)[2] if l["status"] == P.PASS and l["what"] not in FROM_DISK]
                 self.assertEqual(passed, [])
+
+    def test_the_boss_is_reached(self):
+        """The trigger and its parent on, the stuck action cleared, then the load; and out of the lab before the trigger is off."""
+        errors, said, lines = self.play(35, game=Lab, only=lambda sid: sid == "7")
+        self.assertEqual(errors, [])
+        at = lambda word: next(i for i, c in enumerate(said) if word in c)
+        self.assertTrue(at("SetActive true") < at("_runningAction None") < at("ForceLoad") < at("SetCanLoad false") < at("tp -398.00"), said[:30])
+        self.assertIn("call #-60 Area.OnEnter null", said)
+        near = [l for l in lines if "her copy from where she was" in l["what"]]
+        self.assertEqual([l["status"] for l in near], [P.PASS], lines)
+        self.assertEqual([l["status"] for l in lines if "shows no copy of her" in l["what"]], [P.PASS])
+
+        errors, said, lines = self.play(35, game=lambda root: Lab(root, deaf=True), only=lambda sid: sid == "7")
+        self.assertFalse([c for c in said if "ForceLoad" in c], "a load is asked of a trigger that is off")
+        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
+
+    def test_a_death_beyond_the_vault_door(self):
+        """Round 10's 4e: he dies only once the game counts him in the endgame, the save being on land; nothing is saved there."""
+        class Land(Lab):
+            stuck, inside = False, "False"
+
+            def answer(self, cmd):
+                if cmd.startswith("tp 147.00 -405.00") and self.lab and not self.stuck:
+                    self.inside = "True"
+                return ["x = %s  (Boolean)" % self.inside] if cmd.endswith("IsInEndgame") else super().answer(cmd)
+
+        class Stuck(Land):
+            stuck = True
+        killed = lambda said: [i for i, c in enumerate(said) if "PlayerStats.Hit 1000" in c]
+        errors, said, lines = self.play(10, game=Land, only=lambda sid: sid == "4e")
+        self.assertEqual(errors, [])
+        self.assertEqual(len(killed(said)), 1)
+        self.assertTrue(next(i for i, c in enumerate(said) if "ForceLoad" in c) < killed(said)[0])
+        self.assertFalse([c for c in said if "JustSave" in c])
+        errors, said, lines = self.play(10, game=Stuck, only=lambda sid: sid == "4e")
+        self.assertEqual(killed(said), [], "he dies though he is on the save's side of the door")
+        self.assertEqual([l for l in lines if l["status"] == P.PASS], [])
+
+    def test_the_stand_in_for_the_releases(self):
+        """Round 42's server: the release as ReleaseJson reads it, the hash list, a line that breaks, a file not there yet."""
+        import hashlib
+        import http.client
+        import urllib.request
+        import urllib.error
+        m = P.find_round(42)
+        data = {m.RUN: b"MZ" + bytes(3000), m.PACK: b"MZ pack"}
+        s = m.Releases(data)
+        try:
+            get = lambda path: urllib.request.build_opener(urllib.request.ProxyHandler({})).open(s.base + path, timeout=10).read()
+            s.offer("0.99.1", "- New: x\n", seconds=0.2)
+            one = json.loads(get("/releases/latest").decode())
+            self.assertEqual((one["tag_name"], [a["name"] for a in one["assets"]]), ("v0.99.1", [m.RUN, m.PACK, m.SUMS]))
+            for a in one["assets"][:2]:
+                self.assertEqual(get(a["browser_download_url"][len(s.base):]), data[a["name"]])
+            sums = dict(line.split("  ")[::-1] for line in get("/releases/download/v0.99.1/" + m.SUMS).decode().splitlines())
+            self.assertEqual(sums, {n: hashlib.sha256(d).hexdigest() for n, d in data.items()})
+            for seconds in (0.0, 0.2):
+                s.offer("0.99.1", "", cut=True, seconds=seconds)
+                with self.assertRaises(http.client.IncompleteRead) as broken:
+                    get("/releases/download/v0.99.1/" + m.RUN)
+                self.assertGreater(len(broken.exception.partial), 1000)
+            s.offer("0.99.1", "", missing=True)
+            with self.assertRaises(urllib.error.HTTPError):
+                get("/releases/download/v0.99.1/" + m.RUN)
+            s.offer("0.99.1", "", dll=False)
+            self.assertEqual([a["name"] for a in json.loads(get("/releases?per_page=1").decode())[0]["assets"]], [m.SUMS])
+        finally:
+            s.server.shutdown()
+            s.server.server_close()
 
     def test_the_long_runs_own_numbers(self):
         """Round 7: a finish's log lines, the site's hitches and Spikes as they are really written."""
@@ -341,14 +477,20 @@ class Dry(unittest.TestCase):
             self.assertEqual(m.rows(mock.Mock(site=mock.Mock(data=root))), [1012.5])
         self.assertEqual([m.unmatched([960, 1000, 1045], rows) for rows in ([1000], [998, 1003, 1040], [])], [2, 0, 3])
         self.assertEqual([m.worst(got, 50) for got in ((0, []), (2, [12, 30]), (70, [12]), (70, [12, 80]), None)], [0.0, 30, None, 80, None])
-        r = mock.MagicMock(kept=40.0)
+        r = mock.MagicMock()
         r.site.http.return_value = 200, '"duration":'
-        for after, want in (((2, [12, 52]), 52), ((70, [12, 52]), None), ((70, [12, 60]), 60)):   # 55 is the most: a cut list is no pass
+        spiked = lambda n, *frames: (n, [ms for ms, _ in frames], "Spikes: %d frame(s) of 10 ms or more: " % n + ", ".join("%g ms (frame %d%s)" % (ms, i, ", memory clean-up" if it else "") for i, (ms, it) in enumerate(frames)))
+        own = ("Finish frame: 22.0 ms (frame %d: scripts 1.6)\n[Info] Upload: 1_e2e-r7-sent.foseg.fpk: begun in frame 900, the longest step %s ms (frame 903, read), 1 memory clean-up(s) in its steps.\n")
+        for after, said, want in ((spiked(2, (12, False), (130, True)), own % (700, "7.1"), [(12, True), (7.1, True), ([700, 900], True)]),    # the game's clean-up is not the send's
+                                  (spiked(2, (12, False), (52, False)), own % (900, "10.4"), [(52, False), (10.4, False), ([900, 900], False)]),
+                                  (spiked(70, (12, False), (130, True)), "", [(None, False)] * 3),     # a cut list is no pass
+                                  (spiked(1, (130, True)), own % (700, "0.0"), [(0.0, True), (0.0, True), ([700, 900], True)]),
+                                  (None, "", [(None, False)] * 3)):
             r.reset_mock()
-            with mock.patch.object(m, "long_run", lambda *a, after=after, **k: (None, {"said": "", "in_run": [], "after": after, "longest": 1.0})), \
+            with mock.patch.object(m, "long_run", lambda *a, after=after, said=said, **k: (None, {"said": said, "in_run": [], "after": after, "longest": 1.0})), \
                     mock.patch.object(m, "rows", lambda r: []), contextlib.redirect_stdout(io.StringIO()):
                 m.sent(r)
-            self.assertEqual([c[0][2] for c in r.read.call_args_list if "after the send" in c[0][0]], [want])
+            self.assertEqual([v for v, c in zip(judged(), r.read.call_args_list) if re.search("after the send|own longest step|finish's frame", c[0][0])], want)
         r = mock.MagicMock()
         r.shared.return_value = mock.Mock(SPIKES="call x Spikes", SPIKED=r'(?:returned "?|Spikes: )(\d+) frame')
         for line, want in (("Spikes: 2 frame(s) of 150 ms or more: 980 ms (frame 5), 1010 ms (frame 9: Load)", [980, 1010]), ("Spikes: 0 frame(s) of 10 ms or more", []),
@@ -388,6 +530,53 @@ class Dry(unittest.TestCase):
             self.assertEqual(m.under(frame(), frame(line("fill", 480, 240, 300, bottom - 240, (7.9, 7.9, 7.9))), "1920X1080"), want)
         self.assertEqual(m.under(frame(), frame(line("fill", 900, 240, 300, 200, (8, 8, 8))), "1920X1080"), ([], []))
         self.assertIsNone(m.under(frame(), frame(line("fill", 480, 240, 300, 200, (40, 40, 40))), "1920X1080"))
+
+    def test_trees_with_no_model(self):
+        """Round 96: a tree that stands unseen is told, a felled one, a far one or one the game keeps empty is not."""
+        m = P.find_round(96)
+        shown, unseen = ["True", "False", "1", "#-98314 'MappleBig_Mid(Clone)003'"], ["True", "False", "1", "null"]
+        self.assertEqual(m.bare({"a": shown, "b": unseen, "c": ["False", "False", "-1", "null"], "d": ["True", "False", "3", "null"], "e": ["True", "True", "1", "null"]}), ["b"])
+        self.assertEqual(m.bare({"a": ["True", "False", "0", "null (destroyed)"]}), ["a"])
+        self.assertIsNone(m.bare({}))
+        self.assertIsNone(m.bare({"a": ["True", None, "1", "null"]}))
+        self.assertEqual(m.bare({"a": shown, "b": [None] * 4}, ["a"]), [])   # another tree with no LOD_Trees is passed over
+        self.assertIsNone(m.bare({"a": shown}, ["a", "b"]))   # a felled one that was not read
+        self.assertEqual(m.bare({"a": ["True", "False", "-1", "null"], "b": ["True", "False", "-1", "null"]}, ["a"]), ["a"])
+
+    def test_trees_with_no_model_as_the_bridge_says_them(self):
+        """Round 96 reads `path = value  (Type)`: 60 trees in several calls, one of them unseen, whether it was felled or not."""
+        m, told = P.find_round(96), []
+        near = ["Felled_1"] + ["Other_%d" % i for i in range(2, 61)]
+
+        class Block:
+            error = None
+
+            def __init__(self, *lines):
+                self.lines = list(lines)
+
+        class Bridge:
+            unseen = None
+
+            def run(self, *commands, errors_ok=False):
+                if commands[0].startswith("type "):
+                    return [Block(*["  #-%d  Nature_Spawned/%s  (1, 2, 3)  40.0 m" % (i, n) for i, n in enumerate(near)])]
+                out = []
+                for c in commands:
+                    n, f = near[int(c.split()[1][2:])], c.split(".")[-1]
+                    out.append(Block("LOD_Trees.%s = %s" % (f, {"enabled": "True  (Boolean)", "DontSpawn": "False  (Boolean)", "currentLOD": "1  (Int32)"}.get(
+                        f, "null" if n == self.unseen else "#-9 'X_Mid(Clone)001'  (Transform)"))))
+                return out
+
+        class Round:
+            g = Bridge()
+
+            def read(self, what, limit, value, holds):
+                told.append(value)
+
+        r = Round()
+        for r.g.unseen in (None, "Felled_1", "Other_2", "Other_60"):
+            m.views(r, "now", {"Felled_1"})
+        self.assertEqual(told, [[], ["Felled_1"], ["Other_2"], ["Other_60"]])
 
     def test_dead_birds_once(self):
         """Round 97: a bird the things' recorder kept as well is no pass, nor is a stick it did not take."""
@@ -508,6 +697,26 @@ class Buildings(unittest.TestCase):
         self.assertIs(self.same(ground + pooled, ground + pooled + ours), False, "a copy beside the pool's own")
         self.assertIs(self.same(ground, ground + ours), False, "nothing stood there in the run")
 
+    def test_a_building_laid_anew(self):
+        """Round 99: a log rolled where it lies is no fault after a load, and nothing else is let off."""
+        L = P.load_file(P.ROUNDS / "99_point_lists.py", "round_99_test")
+        a = "FloorBuilt(Clone)"
+        half = 0.7071
+        def ask(was, now, loaded=True):
+            left, rolls, levels = L.otherwise(self.b, self.b.ALL.things(was), self.b.ALL.things(now), {a}, loaded)
+            return len(left), rolls, levels
+        log = thing(0, a)
+        self.assertEqual(ask(log, log), (0, 0, 0))
+        self.assertEqual(ask(log, thing(0, a, turn=(half, 0, 0, half))), (0, 1, 0), "rolled")
+        self.assertEqual(ask(log, thing(0, a, turn=(half, 0, 0, half)), loaded=False), (1, 0, 0), "nothing was laid anew")
+        self.assertEqual(ask(log, thing(0, a, turn=(0.3, 0.3, 0.3, 0.854))), (1, 0, 0), "lies across")
+        self.assertEqual(ask(log, thing(0.2, a)), (0, 1, 0))
+        self.assertEqual(ask(log, thing(0.5, a)), (1, 0, 0), "half a metre off")
+        self.assertEqual(ask(log, ""), (1, 0, 0), "gone")
+        self.assertEqual(ask(log, log + log), (1, 0, 0), "twice")
+        self.assertEqual(ask(log, thing(0, a, mesh="log_low")), (0, 0, 1), "its far look")
+        self.assertEqual(ask(log, log + thing(1, "RoofBuilt(Clone)")), (0, 0, 0), "a neighbour's")
+
     def test_a_glint(self):
         """A pickup's glint comes and goes; a building's own icon has to be there."""
         ground = thing(9, "Ground")
@@ -567,6 +776,44 @@ class Buildings(unittest.TestCase):
                 self.b.up_to((0, 0), "x", "near")(mock.Mock(shared=lambda name: mock.Mock(tilt=lambda pitch: ())), out)
                 self.b.told(self.r, out, ("near",), "a card")
             self.assertEqual(self.lines, [want], answers)
+
+
+class Racks(unittest.TestCase):
+    """Round 36 step 3 fills the rack it has just made, not an older one that stands nearer the plot (2026-12-31)."""
+
+    def play(self, new):
+        h = P.load_file(P.ROUNDS / "36_building_run.py", "rounds_36_racks")
+        at, old, r = (636.0, -711.0), ("#1", (636.0, 95.0, -713.95)), mock.Mock()
+        held, there = {"#1": "44"}, [old]
+        near = lambda r, part, x, z, within=5: sorted([f for f in there if part == "WeaponRackSlot" and abs(f[1][2] - z) <= within], key=lambda f: abs(f[1][2] - z))
+        told = {}
+
+        def run(*lines, **how):
+            for l in lines:
+                m = re.match(r"set (\S+) WeaponRackSlot._currentAddItem (\d+)", l)
+                if m:
+                    told.update(at=m.group(1), item=m.group(2))
+                elif l == "press Craft 3" and held.get(told.get("at"), "-1") == "-1":
+                    held[told["at"]] = told["item"]
+            return [mock.Mock(cmd=l, value=held.get(l.split()[1], "-1") if l.startswith("get ") else None) for l in lines]
+        r.g.run.side_effect = run
+        stood = []
+        b = mock.Mock(of=near, place=lambda r, i: i, seen=lambda *a, **k: lambda r, out: None)
+        b.ALL.probe.side_effect = lambda *a: stood.append(a) or "call " + str(a)
+        h.built, h.side = lambda r: b, lambda r: mock.Mock(value=lambda x: x.value, add=lambda *a: "")
+        h.up = lambda kind, at: lambda r, out: (there.extend(new), out.setdefault("wrong", {}).update({kind: ""}))
+        out = {}
+        h.fill("WeaponRack", at)(r, out)
+        return out["held"]["WeaponRack"], held, stood[-1]
+
+    def test_the_new_racks_own_slots(self):
+        got, held, stood = self.play([("#2", (635.5, 95.0, -716.24)), ("#3", (636.5, 95.0, -716.24))])
+        self.assertEqual(got, [["-1", "-1"], ["79", "-1"], ["79", "87"]])
+        self.assertEqual(held["#1"], "44", "the save's own rack is left alone")
+        self.assertAlmostEqual(stood[2], -718.44, places=2, msg="looked at from before the new rack")
+
+    def test_only_the_older_rack_there_is_not_read(self):
+        self.assertEqual(self.play([])[0], [None, None, None])
 
 
 class Frames(unittest.TestCase):

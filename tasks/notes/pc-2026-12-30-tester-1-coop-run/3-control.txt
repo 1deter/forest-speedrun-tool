@@ -1,0 +1,11 @@
+23:26:17 host ['PlaneCrash', 'False', '1', '142.3833']
+23:26:18 join ['PlaneCrash', 'False', '1', '123.3174']
+23:27:03 join ['WakingUp', 'False', '1', '168.2858']
+23:27:14 join log says control
+23:27:16 join ['World', 'True', '1', '181.2374']
+23:29:09 host ['PlaneCrash', 'False', '1', '314.0005']
+23:29:09 join ['World', 'True', '1', '294.6156']
+23:29:09 join log says control
+23:29:12 host ['WakingUp', 'False', '1', '317.5374']
+23:29:24 host ['World', 'True', '1', '328.9805']
+23:29:25 host log says control

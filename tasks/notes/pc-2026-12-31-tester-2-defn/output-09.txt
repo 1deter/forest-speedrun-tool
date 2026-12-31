@@ -1,0 +1,16 @@
+round 9, what a restart puts back: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     2ha  frames of 20 ms and more from 1.5 s to 9.5 s after a RESTART, four times | want 3 at the most each time | read [0, 0, 0, 0]
+
+round 9 at v0.24.534: 1 pass
+open     T-1385: step 1 not played, step 1i not played, step 2 not played
+open     T-1563: step 1 not played
+open     T-1090: step 2 not played
+open     T-1046: step 2 not played
+open     T-1063: step 3 not played
+open     T-2173: step 2s not played
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-mendeleev-ae4412\tests\e2e\reports\round09-20261231-051217\log.txt

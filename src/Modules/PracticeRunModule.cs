@@ -261,6 +261,7 @@ namespace ForestOverlay.Modules
                 ReplayEnemies.Back();
             }
             // Both go on after a replay, and nothing would end them now.
+            if (_ear != null) _ear.Return();
             if (_farCells != null) _farCells.Drop();
             if (_farViews != null) PutBack("far views", _farViews.Leave);
             _farUntil = 0f;
@@ -268,6 +269,7 @@ namespace ForestOverlay.Modules
             if (_bodyHeld) _bodyHeld = false;
             Ctx.Bridge.ReleaseBody();   // nothing when it is not held
             ReleaseWorld();
+            PutBack("run's sounds", HushRun);
             WorldPace.Release();
             EndReplayProps();   // a sound that runs on would play for good
             _hudNext.Clear();
@@ -278,8 +280,10 @@ namespace ForestOverlay.Modules
         {
             WatchCost.End();
             if (_camOn) EndReplayCamera("shutdown", ReplayEnd.Stay);
+            WorldPace.LetGo();
             _farViews.Uninstall();
             _farCells.Uninstall();
+            _ear.Uninstall();
             _stand.Uninstall();
             WakeNotes.Uninstall();
             NavGather.Uninstall();
@@ -338,6 +342,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             WatchCost.Tick();
+            WorldPace.Tick();
             if (!_camOn && !_watchPending) WatchCost.End();   // refused or cancelled
             BuildEventLine();
             FlushLineOptions();

@@ -180,8 +180,8 @@ class Boards(unittest.TestCase):
             threading.Thread(target=s.serve_forever, daemon=True).start()
             servers.append(s)
             return "http://127.0.0.1:%d" % s.server_address[1]
-        asked = []
-        url = serve(type("Front", (R.Before,), {"site": serve(Behind), "boards": BOARDS, "spots": {"s-1": "ForestOverlay segment 1"}, "online": {"s-1": "zz one"}, "asked": asked, "owner": types.SimpleNamespace(slow=0, down=False, times={}, runs={})}))
+        asked, owner = [], types.SimpleNamespace(slow=0, down=False, times={}, runs={}, start_wait=0, start_over=0)
+        url = serve(type("Front", (R.Before,), {"site": serve(Behind), "boards": BOARDS, "spots": {"s-1": "ForestOverlay segment 1"}, "online": {"s-1": "zz one"}, "asked": asked, "owner": owner}))
 
         def get(path):
             try:
@@ -194,6 +194,15 @@ class Boards(unittest.TestCase):
             self.assertEqual(get("/not"), (404, b"none"))
             self.assertIn(b"zz normal", get(BOARD_PATH)[1])
             self.assertEqual(get("/api/spots/s-1/foseg?state=ab"), (200, b"ForestOverlay segment 1"))
+            owner.start_over = 3     # a start in three pieces, whole; the spot itself at once
+            with mock.patch.object(R.time, "sleep") as slept:
+                self.assertEqual(get("/api/spots/s-1/foseg?state=ab"), (200, b"ForestOverlay segment 1"))
+                self.assertEqual(slept.call_count, 2)
+                owner.start_wait = 9
+                self.assertEqual(get("/api/spots/s-1/foseg"), (200, b"ForestOverlay segment 1"))
+                self.assertEqual(slept.call_count, 2)
+                get("/api/spots/s-1/foseg?state=ab")
+                slept.assert_any_call(9)
             self.assertEqual(get("/api/spots/s-2/foseg"), (404, b"none"))
             self.assertEqual(get("/api/spots.txt")[1].splitlines()[:2], [b"forest-spots 1", b"spot|s-1|1|12.5|Tester|zz one"])
         finally:

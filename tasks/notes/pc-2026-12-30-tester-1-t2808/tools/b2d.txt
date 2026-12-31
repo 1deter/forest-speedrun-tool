@@ -1,0 +1,12 @@
+t0=time.time()
+def bush():
+    c=[h for h,n,p in picks(100000,None,0,"Twinberries") if abs(p[0]-828.11)<.5 and abs(p[2]+706.56)<.5]
+    return re.search(r"#-?\d+",g.run("get %s Transform.parent"%c[0])[0].lines[0])[0] if c else None
+def ins(h,tag):
+    L=g.run("inspect "+h,errors_ok=True)[0]; show(tag,h,[l.strip()[:75] for l in (L.lines or [str(L.error)]) if "winberr" in l or "(Clone)" in l][:8])
+full("e2e-t116-a"); g.run(B,"wait 5"); h=bush(); ins(h,"start"); kids={x[1][-2:]:x[0] for x in picks(100,None,0,"Twinberries") if abs(x[2][0]-828.11)<.5}; m=r.mark()
+g.run(A_,"wait 6"); ins(h,"away"); quick("e2e-t116-a",1); ins(h,"quick load, afar"); g.run(B,"wait 4"); bb("round 1"); h2=bush(); ins(h2 or h,"round 1, bush there")
+if h2!=h: ins(h,"the first bush")
+for k,v in kids.items(): show(k,v,[(q.error or q.lines[0])[-60:] for q in g.run("get %s GameObject.activeSelf"%v,"get %s PickUp.Used"%v,"get %s PickUp._disableInsteadOfDestroy"%v,errors_ok=True)])
+show("TakenList",g.run("get static:ForestOverlay.Game.PickupKeeper TakenList",errors_ok=True)[0].lines[:6])
+show([l[:400] for l in r.said(m).splitlines() if re.search("PickupKeeper:|NatureKeeper:|far views:|pickup",l) and "Bridge" not in l][:14]); show(round(time.time()-t0))

@@ -1,0 +1,285 @@
+## r1a
+film {'t20': {'t': 20.8302, 'seen': 20.822850000000003, 'camera': (648.11, 97.02, -693.02), 'more': []}} ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 653 look(s), 133 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 5 us a frame, 1.12 ms at the most, over 8261 frames.', '[Info   :ForestOverlay] Replay cards: the run recorded 8 state(s) of 10 piece(s), 10 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 0 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 1 actor(s) in 28 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 135 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 22 loose stone(s) and stick(s).']
+male #-137300 (634.65, 96.05, -687.31)
+[('set #-137300 EnemyHealth.douseMult 2', 'EnemyHealth.douseMult: 1 -> 2'), ('call #-137300 EnemyHealth.Burn', 'Burn(): done'), ('wait 0.6', ''), ('shot t130-r1a-lit', 'screenshot -> C:\\Program Files (x86)\\Steam\\steamapps\\common\\'), ('wait 0.1', ''), ('call BepInEx_Manager OverlayPlugin._host._mod', 'Enter(Boolean stay): done')]
+batch took 2.1 s
+WATCH on 3.1 s after the light
+round35-20261231-081715\r1a-0.2.png
++0.2 s, 6.4 from the light T 1.8629 enemies [] fires ['#-138830  EnemyFireArms(Clone)  (636.18, 93.26, -691.77)  14.0 m ; False  (Boolean) ; 60  (Int32) ; (636.18, 93.26, -691.78)  (Vector3)', '#-138818  EnemyFireBody(Clone)  (635.33, 93.13, -691.27)  14.9 m ; False  (Boolean) ; 100  (Int32) ; (635.33, 93.13, -691.27)  (Vector3)', '#-138842  EnemyFireArms(Clone)  (634.56, 93.04, -689.89)  15.9 m ; False  (Boolean) ; 60  (Int32) ; (634.56, 93.04, -689.89)  (Vector3)', '#-172908  mutant_male(Clone)0231/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShould ; False  (Boolean) ; 60  (Int32) ; (707.81, 76.29, 140.1)  (Vector3)', '#-177900  mutant_male(Clone)0262/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShould ; False  (Boolean) ; 60  (Int32) ; (1073.82, 72.31, 407.71)  (Vector3)']
+round35-20261231-081715\r1a-1.5.png
++1.5 s, 9.1 from the light T 4.4828 enemies [] fires ['#-138830  EnemyFireArms(Clone)  (636.18, 93.26, -691.78)  14.0 m ; False  (Boolean) ; 60  (Int32) ; (636.18, 93.26, -691.78)  (Vector3)', '#-138818  EnemyFireBody(Clone)  (635.33, 93.13, -691.27)  14.9 m ; False  (Boolean) ; 100  (Int32) ; (635.33, 93.13, -691.27)  (Vector3)', '#-138842  EnemyFireArms(Clone)  (634.56, 93.04, -689.89)  15.9 m ; False  (Boolean) ; 60  (Int32) ; (634.56, 93.04, -689.89)  (Vector3)']
+round35-20261231-081715\r1a-3.png
++3.0 s, 11.7 from the light T 7.1059 enemies [] fires ['#-138830  EnemyFireArms(Clone)  (636.18, 93.26, -691.78)  14.0 m ; False  (Boolean) ; 60  (Int32) ; (636.18, 93.26, -691.78)  (Vector3)', '#-138818  EnemyFireBody(Clone)  (635.33, 93.13, -691.27)  14.9 m ; False  (Boolean) ; 100  (Int32) ; (635.33, 93.13, -691.27)  (Vector3)', '#-138842  EnemyFireArms(Clone)  (634.56, 93.04, -689.89)  15.9 m ; False  (Boolean) ; 60  (Int32) ; (634.56, 93.04, -689.89)  (Vector3)']
+round35-20261231-081715\r1a-5.png
++5.0 s, 14.3 from the light T 9.7248 enemies [] fires ['#-138830  EnemyFireArms(Clone)  (636.18, 93.26, -691.78)  14.0 m ; False  (Boolean) ; 0  (Int32) ; (636.18, 93.26, -691.78)  (Vector3)', '#-138818  EnemyFireBody(Clone)  (635.33, 93.13, -691.27)  14.9 m ; False  (Boolean) ; 0  (Int32) ; (635.33, 93.13, -691.27)  (Vector3)', '#-138842  EnemyFireArms(Clone)  (634.56, 93.04, -689.89)  15.9 m ; False  (Boolean) ; 0  (Int32) ; (634.56, 93.04, -689.89)  (Vector3)']
+round35-20261231-081715\r1a-7.png
++7.0 s, 16.9 from the light T 12.3588 enemies [] fires ['#-138830  EnemyFireArms(Clone)  (636.18, 93.26, -691.78)  14.0 m ; False  (Boolean) ; 0  (Int32) ; (636.18, 93.26, -691.78)  (Vector3)', '#-138818  EnemyFireBody(Clone)  (635.33, 93.13, -691.27)  14.9 m ; False  (Boolean) ; 0  (Int32) ; (635.33, 93.13, -691.27)  (Vector3)', '#-138842  EnemyFireArms(Clone)  (634.56, 93.04, -689.89)  15.9 m ; False  (Boolean) ; 0  (Int32) ; (634.56, 93.04, -689.89)  (Vector3)']
+round35-20261231-081715\r1a-9.png
++9.0 s, 19.6 from the light T 14.984 enemies [] fires ['#-138830  EnemyFireArms(Clone)  (636.18, 93.26, -691.78)  14.0 m ; False  (Boolean) ; 0  (Int32) ; (636.18, 93.26, -691.78)  (Vector3)', '#-138818  EnemyFireBody(Clone)  (635.33, 93.13, -691.27)  14.9 m ; False  (Boolean) ; 0  (Int32) ; (635.33, 93.13, -691.27)  (Vector3)', '#-138842  EnemyFireArms(Clone)  (634.56, 93.04, -689.89)  15.9 m ; False  (Boolean) ; 0  (Int32) ; (634.56, 93.04, -689.89)  (Vector3)']
+round35-20261231-081715\r1a-12.png
++12.0 s, 21.5 from the light T 17.0057 enemies [] fires []
+round35-20261231-081715\r1a-14.5.png
++14.5 s, 23.8 from the light T 19.2262 enemies [] fires []
+left 26.6 s after the light
+round35-20261231-081715\r1a-after0.png
+after, 28.2 s from the light enemies [] animals [('#-136930', [631.0, 95.4, -723.0])] fires []
+round35-20261231-081715\r1a-after1.png
+after, 33.3 s from the light enemies [] animals [('#-136930', [631.0, 95.4, -723.0])] fires []
+round35-20261231-081715\r1a-after2.png
+after, 38.3 s from the light enemies [] animals [('#-136930', [631.0, 95.4, -723.0])] fires []
+round35-20261231-081715\r1a-after3.png
+after, 43.6 s from the light enemies [] animals [('#-136930', [631.0, 95.4, -723.0])] fires []
+log ['[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 28 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 15 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 17 live animals are drawn again.']
+
+## r2a
+film {'t16': {'t': 16.6291, 'seen': 16.6219, 'camera': (648.1, 97.02, -693.05), 'more': []}} ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 536 look(s), 109 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 5 us a frame, 0.13 ms at the most, over 6466 frames.']
+round35-20261231-081715\r2a-before.png
+male #-137300 (635.47, 96.05, -690.61) animals [('#-136930', [631.0, 95.4, -723.0]), ('#-205468', [649.0, 92.0, -654.0])]
+round35-20261231-081715\r2a-0.3.png
++1.7 s T 2.0959 male ['Transform.position = (635.44, 92.83, -690.63)  (Vector3)']
+round35-20261231-081715\r2a-2.png
++3.5 s T 3.9175 male ['Transform.position = (635.44, 92.83, -690.63)  (Vector3)']
+round35-20261231-081715\r2a-4.5.png
++5.9 s T 6.3378 male ['Transform.position = (635.44, 92.83, -690.63)  (Vector3)']
+round35-20261231-081715\r2a-8.png
++9.6 s T 9.9723 male ['Transform.position = (635.44, 92.83, -690.63)  (Vector3)']
+left
+round35-20261231-081715\r2a-after0.png
+after 0 male ['Transform.position = (616.97, 93.2, -702.43)  (Vector3)'] me (650.0, 95.05, -693.0) enemies [('#-137300', (617.05, 93.2, -702.47))] animals [('#-136930', [631.3, 94.7, -720.3]), ('#-205468', [649.0, 92.0, -654.0])]
+round35-20261231-081715\r2a-after1.png
+after 1 male ['Transform.position = (617.05, 93.2, -702.47)  (Vector3)'] me (650.0, 95.05, -693.0) enemies [('#-137300', (617.05, 93.2, -702.47))] animals [('#-136930', [631.3, 94.7, -720.3]), ('#-205468', [649.0, 92.0, -654.0])]
+round35-20261231-081715\r2a-after2.png
+after 2 male ['Transform.position = (628.32, 92.93, -704.63)  (Vector3)'] me (650.0, 95.05, -693.0) enemies [('#-137300', (635.75, 92.9, -707.76))] animals [('#-136930', [631.3, 94.7, -720.3]), ('#-205468', [649.0, 92.0, -654.0])]
+round35-20261231-081715\r2a-after3.png
+after 3 male ['Transform.position = (640.21, 95.94, -714.08)  (Vector3)'] me (650.0, 95.05, -693.0) enemies [('#-137300', (640.21, 95.94, -714.08))] animals [('#-136930', [631.3, 94.7, -720.3]), ('#-205468', [649.0, 92.0, -654.0])]
+log ['[Info   :ForestOverlay] Replay actors: 2 copy(ies) for 2 recorded actor(s) of 2 kind(s), 3 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 28 hidden and frozen for the replay (the run recorded none); live animals 18 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 28 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals are drawn again.']
+
+## r1b
+male #-159342 (647.89, 96.05, -685.66)
+WATCH on 2.1
+round35-20261231-081715\r1b-0.2.png
++1.6 from the light 3.7 1.9384
+round35-20261231-081715\r1b-1.2.png
++3.2 from the light 5.3 3.5583
+round35-20261231-081715\r1b-2.2.png
++4.8 from the light 6.9 5.1745
+round35-20261231-081715\r1b-3.5.png
++6.4 from the light 8.5 6.7964
+
+   #-138578  mutantWorldPosition  (639.99, 92.83, -692.49)  10.3 m 
+   #-160620  mutantWorldPosition  (651.92, 92.83, -686.17)  7.4 m 
+   #-205658  instantMutantSpawner(Clone)  (642, 96.05, -689)  9.0 m 
+   #-225856  instantMutantSpawner(Clone)  (644, 96.05, -690)  6.8 m 
+   0 object(s), nearest first 
+   4 object(s), nearest first 
+   SMR #-230696  ForestOverlay_ArmsReplica/player_BASE/WarmSuit/char_warmSuit_body  (648.2, 95.05, -693)  1.8 m enabled= True  (Boolean) 
+   SMR #-230790  ForestOverlay_ArmsReplica/player_BASE/clothingParent/Clothing_FullBody  (648.2, 95.05, -693)  1.8 m enabled= False  (Boolean) 
+   SMR #-39592  player/player_BASE/WarmSuit/char_warmSuit_body  (650, 95.05, -693)  0.0 m enabled= False  (Boolean) 
+   SMR #-39684  player/player_BASE/clothingParent/Clothing_FullBody  (650, 95.05, -693)  0.0 m enabled= False  (Boolean)
+round35-20261231-081715\r1b-5.png
++10.7 from the light 12.8 11.0281
+round35-20261231-081715\r1b-14.5.png
++15.9 from the light 18.0 16.2745
+round35-20261231-081715\r1b-after.png
+
+   #-163792  mutant_male(Clone)01800  (619.63, 93.12, -702.88)  32.0 m 
+   #-163838  mutant_male(Clone)01800/mutant_male_BASE  (619.63, 93.12, -702.88)  32.0 m 
+   #-164646  mutant_male(Clone)01800/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (623.11, 97.1, -710.47)  32.1 m 
+   #-165002  mutant_male(Clone)01800/mutant_male_BASE/char_male_mutant_LOW  (619.63, 93.12, -702.88)  32.0 m 
+   #-165018  mutant_male(Clone)01800/mutant_male_BASE/char_male_mutant_mesh1  (619.63, 93.12, -702.88)  32.0 m 
+   #-165116  mutantWorldPosition  (619.61, 93.11, -702.82)  32.0 m 
+   #-165164  mutant_male(Clone)0190  (638.28, 86.83, -636.7)  58.1 m 
+   #-165210  mutant_male(Clone)0190/mutant_male_BASE  (638.28, 86.83, -636.7)  58.1 m 
+   #-166374  mutant_male(Clone)0190/mutant_male_BASE/char_male_mutant_LOW  (638.28, 86.83, -636.7)  58.1 m 
+   #-166390  mutant_male(Clone)0190/mutant_male_BASE/char_male_mutant_mesh1  (638.28, 86.83, -636.7)  58.1 m 
+   #-166488  mutantWorldPosition  (638.3, 86.86, -636.77)  58.0 m 
+   #-205658  instantMutantSpawner(Clone)  (642, 96.05, -689)  9.0 m 
+   #-225856  instantMutantSpawner(Clone)  (644, 96.05, -690)  6.8 m 
+   #-261604  mutantSpawner(Clone)  (642, 96.05, -689)  9.0 m 
+   #-261610  mutantSpawner(Clone)  (644, 96.05, -690)  6.8 m 
+   0 object(s), nearest first 
+   1 object(s), nearest first 
+   14 object(s), nearest first 
+   SMR #-165002  mutant_male(Clone)01800/mutant_male_BASE/char_male_mutant_LOW  (624.47, 96.17, -720.56)  37.6 m enabled= True  (Boolean) 
+   SMR #-165018  mutant_male(Clone)01800/mutant_male_BASE/char_male_mutant_mesh1  (624.47, 96.17, -720.56)  37.6 m enabled= False  (Boolean) 
+   SMR #-165072  mutant_male(Clone)01800/mutant_male_BASE/props1  (624.47, 96.17, -720.56)  37.6 m enabled= True  (Boolean) 
+   SMR #-39592  player/player_BASE/WarmSuit/char_warmSuit_body  (650, 95.05, -693)  0.0 m enabled= True  (Boolean) 
+   SMR #-39684  player/player_BASE/clothingParent/Clothing_FullBody  (650, 95.05, -693)  0.0 m enabled= False  (Boolean)
+log ['[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 29 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 16 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 19 live animals are drawn again.']
+since the start ['[Info   :ForestOverlay] Replay actors: the replay ended - 17 live animals are drawn again.', '[Info   :ForestOverlay] Replay actors: the run recorded 2 actor(s) in 127 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay actors: 2 copy(ies) for 2 recorded actor(s) of 2 kind(s), 3 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 28 hidden and frozen for the replay (the run recorded none); live animals 18 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 28 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals are drawn again.', '[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 29 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 16 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 19 live animals are drawn again.']
+
+## r1c
+male #-168334 (648.06, 96.05, -682.12) health 91
+[('set #-168334 EnemyHealth.douseMult 2', 'ok'), ('set #-168334 EnemyHealth.Health 12', 'ok'), ('call #-168334 EnemyHealth.Burn', 'ok'), ('wait 0.6', 'ok'), ('shot t130-r1c-lit', 'ok'), ('wait 0.1', 'ok'), ('call BepInEx_Manager OverlayPlugin._host', 'ok')]
+WATCH on 3.1
+round35-20261231-081715\r1c-0.2.png
++1.6 T 1.9699
+round35-20261231-081715\r1c-2.png
++3.9 T 4.1889
+round35-20261231-081715\r1c-5.png
++6.4 T 6.8115
+round35-20261231-081715\r1c-after.png
+after
+log ['[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 30 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 15 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 17 live animals are drawn again.']
+
+## bA
+['EnemyHealth.Health = 91  (Int32)']
+0.8 ['7  (Int32)', '(642.8, 90.9, -692.68)  (Vector3)', 'True  (Boolean)'] []
+2.3 ['7  (Int32)', '(641, 90.9, -690.25)  (Vector3)', 'True  (Boolean)'] []
+3.4 ['5  (Int32)', '(642.48, 90.9, -691.73)  (Vector3)', 'True  (Boolean)'] []
+4.8 ['0  (Int32)', '(644.43, 90.9, -692.46)  (Vector3)', 'True  (Boolean)'] []
+6.0 ['1  (Int32)', '(644.5, 90.9, -694.36)  (Vector3)', 'True  (Boolean)'] ['#-174938  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_LeftUpLeg_RAGDOLL/char_LeftLeg_RAGDOLL/char_LeftFoot_RAGDOLL/char_LeftToeBase_RAGD', '#-174928  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_LeftUpLeg_RAGDOLL/char_LeftLeg_RAGDOLL/char_LeftFoot_RAGDOLL  (646.21, 92.95, -693', '#-174438  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/leftArm_base_RAGDOLL/char_LeftArm_', '#-174428  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/leftArm_base_RAGDOLL/char_LeftArm_', '#-174918  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_LeftUpLeg_RAGDOLL/char_LeftLeg_RAGDOLL  (645.73, 92.71, -694.88)  5.2 m', '#-174418  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/leftArm_base_RAGDOLL/char_LeftArm_', '#-174410  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/leftArm_base_RAGDOLL  (645.2, 93.3', '#-174634  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/head_base_RAGDOLL  (644.75, 93.53, -695.34)  5.9 m', '#-174644  mutant_male(Clone)0240000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/head_base_RAGDOLL/char_Neck_RAGDOLL  (644.75, 93.53,', '#-174652  mutant_male(Clone)0240000/mutant_male_BA
+round35-20261231-081715\bA-body.png
+died 6.041661977767944 ['#-175100  mutantWorldPosition  (649.11, 92.83, -692.59)  2.4 m', '#-173776  mutant_male(Clone)0240000  (649.11, 92.83, -692.59)  2.4 m', '#-261610  mutantSpawner(Clone)  (644, 96.05, -690)  6.8 m', '#-294538  mutantSpawner(Clone)  (644, 96.05, -690)  6.8 m', '#-225856  instantMutantSpawner(Clone)  (644, 96.05, -690)  6.8 m', '#-173822  mutant_male(Clone)0240000/mutant_male_BASE  (644.84, 90.9, -696.03)  7.3 m', '#-175002  mutant_male(Clone)0240000/mutant_male_BASE/char_male_mutant_mesh1  (644.84, 90.9, -696.03)  7.3 m', '#-205658  instantMutantSpawner(Clone)  (642, 96.05, -689)  9.0 m', '#-294532  mutantSpawner(Clone)  (642, 96.05, -689)  9.0 m', '#-294544  mutantSpawner(Clone)  (642, 96.05, -689)  9.0 m', '#-261604  mutantSpawner(Clone)  (642, 96.05, -689)  9.0 m', '#-261762  instantMutantSpawner(Clone)  (642, 96.05, -689)  9.0 m', '#-172450  mutant_male(Clone)02310/mutant_male_BASE  (639.29, 95.9, -712.85)  22.6 m', '#-172404  mutant_male(Clone)02310  (639.29, 95.9, -712.85)  22.6 m', '#-173728  mutantWorldPosition  (639.29, 95.9, -712.85)  22.6 m', '(1 more - max=N, a radius or a narrower name)', '16 object(s), nearest first']
+
+## bCD
+before ['#-173258  mutant_male(Clone)02310/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (6', '#-295084  mutant_male_Dummy(Clone)  (649.11, 92.83, -692.59)  2.4 m', '#-296676  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (649.1, 93.43, -692.58)  1.9 m']
+round35-20261231-081715\bD-before.png
+round35-20261231-081715\bD-0.5.png
+0.5 3.4307 ['#-173258  mutant_male(Clone)02310/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (6', '#-295084  mutant_male_Dummy(Clone)  (649.11, 92.83, -692.59)  2.4 m', '#-296676  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (649.1, 93.43, -692.58)  1.9 m']
+round35-20261231-081715\bD-3.png
+3 6.0694 ['#-173258  mutant_male(Clone)02310/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (6', '#-295084  mutant_male_Dummy(Clone)  (649.11, 92.83, -692.59)  2.4 m', '#-296676  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (649.1, 93.43, -692.58)  1.9 m']
+round35-20261231-081715\bD-after.png
+after ['#-170514  mutant_male(Clone)02110/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (6', '#-173258  mutant_male(Clone)02310/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (6', '#-295084  mutant_male_Dummy(Clone)  (649.11, 92.83, -692.59)  2.4 m', '#-296676  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (649.1, 93.43, -692.58)  1.9 m'] ['[Info   :ForestOverlay] Replay actors: 2 copy(ies) for 2 recorded actor(s) of 2 kind(s), 2 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 30 hidden and frozen for the replay (the run recorded none); live animals 19 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 30 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 19 live animals are drawn again.']
+WATCH on 4.4
+round35-20261231-081715\bC-0.2.png
+0.2 2.1716 []
+round35-20261231-081715\bC-1.5.png
+1.5 4.1943 []
+round35-20261231-081715\bC-3.png
+3 6.2116 []
+round35-20261231-081715\bC-5.png
+5 8.2304 []
+round35-20261231-081715\bC-8.png
+8 10.4505 []
+round35-20261231-081715\bC-after.png
+after ['#-176002  mutant_male(Clone)02500/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (6', '#-85340  mutant_male(Clone)002000/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/spineCollide_RAGDOLL  (6'] ['[Info   :ForestOverlay] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 31 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 17 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 17 live animals are drawn again.']
+
+## bEF
+bE WATCH on 3.4
+round35-20261231-081715\bE-1.5.png
+1.5 3.5656
+round35-20261231-081715\bE-4.png
+4 5.986
+round35-20261231-081715\bE-6.5.png
+6.5 8.6106
+frozen/hidden ['[Info   :ForestOverlay] Replay actors: live enemies 31 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 17 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.']
+bF WATCH on 3.0
+round35-20261231-081715\bF-1.5.png
+1.5 3.5196
+round35-20261231-081715\bF-4.png
+4 5.7396
+round35-20261231-081715\bF-6.5.png
+6.5 8.3636
+frozen/hidden ['[Info   :ForestOverlay] Replay actors: live enemies 31 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 17 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 27 live enemies switched back on as they were.']
+
+## bG
+['#-406930  mutant_male_Dummy(Clone)  (646.39, 92.83, -685.53)  8.6 m']
+round35-20261231-081715\bG-before.png
+
+   #-407014  mutant_male_Dummy(Clone)/char_cutUpParts/char_leftLeg  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-407002  mutant_male_Dummy(Clone)/char_cutUpParts/char_leftArm  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-407038  mutant_male_Dummy(Clone)/char_cutUpParts/char_rightLeg  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-407026  mutant_male_Dummy(Clone)/char_cutUpParts/char_rightArm  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-406990  mutant_male_Dummy(Clone)/char_cutUpParts/char_head  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-406984  mutant_male_Dummy(Clone)/char_cutUpParts/char_chest  (642, 92.9, -693)  8.3 m on,visible=True,True
+round35-20261231-081715\bG-2.png
+5.0478 
+   #-407002  mutant_male_Dummy(Clone)/char_cutUpParts/char_leftArm  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-406990  mutant_male_Dummy(Clone)/char_cutUpParts/char_head  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-406984  mutant_male_Dummy(Clone)/char_cutUpParts/char_chest  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-407038  mutant_male_Dummy(Clone)/char_cutUpParts/char_rightLeg  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-407026  mutant_male_Dummy(Clone)/char_cutUpParts/char_rightArm  (642, 92.9, -693)  8.3 m on,visible=True,True 
+   #-407014  mutant_male_Dummy(Clone)/char_cutUpParts/char_leftLeg  (642, 92.9, -693)  8.3 m on,visible=True,True
+round35-20261231-081715\bG-after.png
+
+## bH
+['0 object(s), nearest first']
+[['TheForest.DebugConsole : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  method Void _spawnanimal(String type)'], "player has no component 'DebugConsole' (inspect lists them; GameObject = the object itself)"]
+before animals 2, moved [('#-205468', 0.9)]; enemies 2, moved [('#-173822', 11.3), ('#-92764', 13.5)]
+round35-20261231-081715\bH-before.png
+['Transform.position = (617.65, 94.05, -680.6)  (Vector3)']
+round35-20261231-081715\bH-0.3.png
+0.3 2.1094 male ['Transform.position = (617.63, 94.05, -680.56)  (Vector3)'] drawn enemies [] animals 2, moved [('#-205468', 0.4)]; enemies 2, moved [('#-173822', 0.0), ('#-92764', 0.0)]
+round35-20261231-081715\bH-3.png
+3 8.371 male ['Transform.position = (617.63, 94.05, -680.56)  (Vector3)'] drawn enemies [] animals 2, moved [('#-205468', 0.3)]; enemies 2, moved [('#-173822', 0.0), ('#-92764', 0.0)]
+round35-20261231-081715\bH-6.png
+6 14.425 male ['Transform.position = (617.63, 94.05, -680.56)  (Vector3)'] drawn enemies [] animals 2, moved [('#-205468', 0.3)]; enemies 2, moved [('#-173822', 0.0), ('#-92764', 0.0)]
+0.0 s after ['Transform.position = (617.63, 94.05, -680.56)  (Vector3)']
+0.3 s after ['Transform.position = (617.63, 94.05, -680.56)  (Vector3)']
+0.6 s after ['Transform.position = (617.6, 94.05, -680.57)  (Vector3)']
+1.1 s after ['Transform.position = (617.34, 94.05, -680.98)  (Vector3)']
+1.5 s after ['Transform.position = (617.49, 94.05, -681.26)  (Vector3)']
+1.9 s after ['Transform.position = (617.58, 94.05, -681.34)  (Vector3)']
+round35-20261231-081715\bH-after.png
+drawn ['#-407014  mutant_male_Dummy(Clone)/char_cutUpParts/char_leftLeg  (642, 92.9, -693)  8.3 m on,visible=True,True', '#-407026  mutant_male_Dummy(Clone)/char_cutUpParts/char_rightArm  (642, 92.9, -693)  8.3 m on,visible=True,True', '#-407038  mutant_male_Dummy(Clone)/char_cutUpParts/char_rightLeg  (642, 92.9, -693)  8.3 m on,visible=True,True']
+animals 2, moved [('#-205468', 1.0)]; enemies 2, moved [('#-173822', 0.0), ('#-92764', 9.0)]
+animals gone []
+['[Info   :ForestOverlay] Replay actors: 2 copy(ies) for 2 recorded actor(s) of 2 kind(s), 2 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 32 hidden and frozen for the replay (the run recorded none); live animals 19 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 32 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 20 live animals are drawn again.']
+
+## c2
+{'c1': 10.9147, 'c2': 13.8846, 'c3': 17.2407, 'c4': 20.4054} ['[Info   :ForestOverlay] Replay actors: the run recorded 8 actor(s) in 3070 key(s) and 0 break(s).']
+
+## c3
+round35-20261231-081715\f-jump0-c1.png
+c1 T 10.9147 [('#-479010  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 60  (Int32) ']), ('#-478986  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clon', [' 100  (Int32) ']), ('#-478998  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 60  (Int32) '])]
+round35-20261231-081715\f-jump1-c2.png
+c2 T 13.8846 [('#-478998  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 60  (Int32) ']), ('#-479010  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 60  (Int32) ']), ('#-478986  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clon', [' 100  (Int32) '])]
+round35-20261231-081715\f-jump2-c3.png
+c3 T 17.2407 [('#-479010  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 59  (Int32) ']), ('#-478986  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clon', [' 99  (Int32) ']), ('#-478998  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 59  (Int32) '])]
+round35-20261231-081715\f-jump3-c4.png
+c4 T 20.4054 [('#-478998  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 12  (Int32) ']), ('#-478986  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clon', [' 19  (Int32) ']), ('#-479010  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 12  (Int32) '])]
+round35-20261231-081715\f-jump4-c1.png
+c1 T 10.9147 [('#-479010  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 60  (Int32) ']), ('#-478986  ForestOverlay_Actor_mutant_male/EnemyFireBody(Clon', [' 100  (Int32) ']), ('#-478998  ForestOverlay_Actor_mutant_male/EnemyFireArms(Clon', [' 60  (Int32) '])]
+round35-20261231-081715\f-played-c1.png
+round35-20261231-081715\f-played-c2.png
+round35-20261231-081715\f-played-c3.png
+round35-20261231-081715\f-played-c4.png
+log ['[Info   :ForestOverlay] Replay actors: 8 copy(ies) for 8 recorded actor(s) of 3 kind(s), 52 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 33 hidden, frozen once the restore has placed them for the replay; live animals 16 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 33 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 17 live animals are drawn again.']
+
+## g2
+{'g1': 16.3816, 'g2': 19.5597, 'g3': 22.7313, 'g4': 25.9013}
+
+## g3
+round35-20261231-081715\g-jump-g1.png
+round35-20261231-081715\g-jump-g2.png
+round35-20261231-081715\g-jump-g3.png
+round35-20261231-081715\g-jump-g4.png
+round35-20261231-081715\g-played-g1.png
+round35-20261231-081715\g-played-g2.png
+round35-20261231-081715\g-played-g3.png
+round35-20261231-081715\g-played-g4.png
+round35-20261231-081715\g-drag0.png
+round35-20261231-081715\g-drag1.png
+round35-20261231-081715\g-drag2.png
+log ['[Info   :ForestOverlay] Replay actors: 17 copy(ies) for 20 recorded actor(s) of 7 kind(s), 97 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 35 hidden, frozen once the restore has placed them for the replay; live animals 16 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 35 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals are drawn again.']
+
+## h1
+lit 9
+{'h1': 21.0124, 'h2': 24.0068, 'h3': 27.1804}
+
+## h2
+round35-20261231-081715\h-jump-h1.png
+round35-20261231-081715\h-jump-h2.png
+round35-20261231-081715\h-jump-h3.png
+round35-20261231-081715\h-drag-h1.png
+round35-20261231-081715\h-drag-h2.png
+round35-20261231-081715\h-drag-h3.png
+round35-20261231-081715\h-played-h2.png
+log ['[Info   :ForestOverlay] Replay actors: 15 copy(ies) for 15 recorded actor(s) of 6 kind(s), 90 ms.', '[Info   :ForestOverlay] Replay actors: live enemies 36 hidden, frozen once the restore has placed them for the replay; live animals 17 not drawn during the replay; panel breaks none recorded.', '[Info   :ForestOverlay] Replay actors: the replay ended - 35 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 17 live animals are drawn again.']
+
+## L
+quick 0 off 0.00 m ["Savestate restore 'e2e-t130-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 1 list(s) cut after the load in place, 2 extra entries gone (WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t130-src' in place: done in 201 ms, identifiers 264 -> 264, deleted 0 not in the save, removed 1 item(s) made since the capture (Tooth x1), removed 3 thing(s) thrown since the c", "Load timing: scene 'MainSceneGreebles' loaded (additive)"]
+quick 1 off 0.00 m ["Savestate restore 'e2e-t130-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 1 list(s) cut after the load in place, 2 extra entries gone (WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t130-src' in place: done in 205 ms, identifiers 264 -> 264, deleted 0 not in the save, removed 0 item(s) made since the capture, removed 6 thing(s) thrown since the capture (eff", "Load timing: scene 'MainSceneGreebles' loaded (additive)"]
+quick 2 off 0.00 m ["Savestate restore 'e2e-t130-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 1 list(s) cut after the load in place, 2 extra entries gone (WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore 'e2e-t130-src' in place: done in 203 ms, identifiers 264 -> 264, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), removed 4 thing(s) thrown since the", "Load timing: scene 'MainSceneGreebles' loaded (additive)"]
+quick 3 off 0.00 m ["Savestate restore 'e2e-t130-src' in place: starting.", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", 'Point lists: 1 list(s) cut after the load in place, 2 extra entries gone (WallDefensiveGateArchitect 4 -> 2), 0.3 ms.', "Savestate restore 'e2e-t130-src' in place: done in 199 ms, identifiers 264 -> 264, deleted 0 not in the save, removed 0 item(s) made since the capture, removed 3 thing(s) thrown since the capture (eff", "Load timing: scene 'MainSceneGreebles' loaded (additive)"]
+round35-20261231-081715\L-quick.png
+full load 10.2 s off 0.00 m ['Load timing: hitch 398 ms', "Load timing: scene 'ForestMain_v08' unloaded", "Load timing: scene 'MainSceneGreebles' unloaded", "Load timing: scene 'MainSceneWorldStorySpots' unloaded", "Load timing: game timer 'LoadSave Awake': 0 ms", "Load timing: scene 'ForestMain_v08' loaded", 'Unity: [Error] GameObjects can not be made active when they are being destroyed.', "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line", 'Load timing: hitch 1256 ms', 'Load timing: hitch 810 ms', 'Load timing: hitch 337 ms', 'Load timing: hitch 206 ms', 'Load timing: hitch 489 ms', "Load timing: scene 'MainSceneGreebles' loaded (additive)"]
+round35-20261231-081715\L-full.png
+
+## M
+round35-20261231-081715\M-restart0.png
+restart 0 off 0.00 m clock running True ["Restart 'e2e-fireA': restoring its start state in place.", "Savestate restore start state of 'e2e-fireA' in place: done in 199 ms, identifiers 264 -> 266, deleted 0 not in the save, removed 5 item(s) made since the capture (Club x4, Feather", 'Bridge #3390: restart e2e-fireA -> done in 0.60 s', 'Bridge #3396: shot e2e-r35-M-restart0 -> done in 1.00 s', 'Bridge #3399: wait 1.5 -> done in 1.50 s']
+round35-20261231-081715\M-restart1.png
+restart 1 off 0.00 m clock running True ["Restart 'e2e-fireA': restoring its start state in place.", "Savestate restore start state of 'e2e-fireA' in place: done in 196 ms, identifiers 266 -> 266, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, p", 'Bridge #3406: restart e2e-fireA -> done in 0.54 s', 'Bridge #3412: shot e2e-r35-M-restart1 -> done in 1.00 s', 'Bridge #3415: wait 1.5 -> done in 1.50 s']
+

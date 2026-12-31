@@ -52,7 +52,7 @@ class StandIn:
         self.values = {"static:Cheats GodMode": "False", "static:Cheats NoEnemies": "False", "static:Cheats InfiniteEnergy": "False",
                        "static:UnityEngine.Screen width": "1920", "static:UnityEngine.Screen height": "1080",
                        "static:UnityEngine.Screen fullScreen": "False", "upload _enabled.Value": "True", "upload _asked.Value": "True",
-                       "mainwindow PanelOpen": "False", "practicerun _autoRestart.Value": "False",
+                       "mainwindow PanelOpen": "False", "inputs ElementOn": "True", "practicerun _autoRestart.Value": "False",
                        "practicerun _holdWorldCfg.Value": "True", "practice _page": "Local", "practice _view": "Times",
                        "practice _edOpen": "-2147483648", "health": "100", "zoneeditor _active": "False",
                        "practicerun _camOn": "False", "deaths _choiceCfg.Value": "RestartSpot"}
@@ -839,7 +839,7 @@ class RunGame(MenuGame):
             self.said = "The run is over. The next run starts with a new game." if not self.attempt else "Run aborted."
             self.attempt, self.state = False, "Idle"
         elif where == "LoadSlotWithoutMenu":
-            self.loads = 4
+            self.loads = 12   # asked so often while the two pictures of it are taken
             return ["LoadSlotWithoutMenu() returned null"]
         elif where == "Add" and "_recFiles" in m:
             self.files.append(w[3])
@@ -1311,6 +1311,23 @@ class Played(unittest.TestCase):
     def test_what_a_round_never_shows_keeps_its_task_open(self):
         steps, kept = [("1", "x", ["T-1", "T-2"], None, False)], {"1": [{"id": "1a", "status": P.PASS}]}
         self.assertEqual(P.verdicts(steps, kept, {"T-2": "the title"}), ["closes   T-1", "open     T-2: this round never shows the title"])
+
+    def test_a_hand_line_holds_up_only_its_own_tasks(self):
+        steps = [("1", "x", ["T-1", "T-2"], None, False)]
+        line = {"id": "1a", "status": P.BY_HAND, "only": ["T-2"]}
+        self.assertEqual(P.verdicts(steps, {"1": [line]}), ["closes   T-1", "closes   T-2 if 1a is done by hand"])
+        line["only"] = []
+        self.assertEqual(P.verdicts(steps, {"1": [line]}), ["closes   T-1 if 1a is done by hand", "closes   T-2 if 1a is done by hand"])
+
+    def test_a_hand_line_names_tasks_of_its_own_round(self):
+        """A task named wrongly would let the real one close without its hand line (only calls written in one line are read)."""
+        import re
+        for path in sorted(P.ROUNDS.glob("[0-9][0-9]_*.py")):
+            known = {t for step in P.find_round(int(path.name[:2])).STEPS for t in step[2]}
+            for line in path.read_text(encoding="utf-8").splitlines():
+                m = re.search(r'by_hand\(.*?((?:, "T-\d{4}")+)\)$', line)
+                if m:
+                    self.assertLessEqual(set(re.findall(r"T-\d{4}", m.group(1))), known, path.name)
 
     def test_a_second_round_of_the_same_name_waits_or_is_refused(self):
         other = {"holder": "tester-2", "pid": os.getpid() + 1}

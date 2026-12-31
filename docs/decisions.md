@@ -2017,6 +2017,13 @@ never used a mod loader), so the install becomes one command. Task T-0529.
   (author, 2026-12-13, T-0646 question 4): no second account is arranged
   before the build; the two-player behaviour (the label drawn, a
   client's count, Esc) is first seen when testers try it.
+- **Co-op official runs are built before 1.0, co-op replays stay after it**
+  (author, 2026-12-30, project chat: "sure, that's fine. coop is still an
+  important part of running the game"). T-2806 (tool), T-2807 (site). My
+  readings while building, the author can change them: the tool stops on
+  the game's own HOST GAME screen; the opening is not skipped or sped up;
+  the pinned plane spawn and the axe at control (T-1061, agreed for single
+  player) apply to the whole team; only the host restarts.
 - **Co-op replays wait until after 1.0** (author, 2026-12-23, project
   chat: "let's save it for after 1.0 then"): what a teammate without the
   tool could show, what to record and the two-game test are in
@@ -2952,9 +2959,10 @@ which a write to that static field does not use.
 **The playback as built (T-1075, project thread, 2026-12-22; nothing of
 it seen in game yet).** The thread's choices, the author asleep; each is
 his to overturn.
-- *Only inside WATCH, only for a run that recorded actors.* A live run's
+- *Only inside WATCH.* A live run's
   ghost gets no enemies: copies cost 0.34 ms each to pose, and a live run
-  must not hitch. An old run replays exactly as before.
+  must not hitch. An old run has no copies; the watcher's own are hidden
+  there too since T-2838.
 - *Copies are shared.* A kind gets as many copies as it had on stage at
   once (at most 17), all made when the replay starts (7-18 ms each, a
   hitch there and none while it plays). An actor takes a free copy when it
@@ -2998,6 +3006,8 @@ his to overturn.
     One that dies burning: T-2271 below. One flag an actor, not one a marker: the game lights
     them together. The sound is left to the sound recorder. Cost: a few
     field reads an actor a reading, markers found once when it is taken.
+    After a jump while paused they are made once the body has its pose, along the way it came, and the watcher's own burning
+    cannibals' flames are hidden with them (T-2838).
   - **Flames on one that died burning** (T-2271, 2026-12-24; game-notes
     *Flames at a death*). At the swap the game hangs the same flame
     objects on bones of the dead body. The actor recorder remembers the
@@ -3070,9 +3080,9 @@ his to overturn.
 - *No fade.* The ghost's opacity setting does not apply to enemies (the
   game's own opaque materials).
 - *Live enemies.* **Hidden and frozen where they stand while a replay
-  shows a run's recorded enemies, and switched back on as they were at
-  its end (T-1152; always, no setting).** A run that recorded no enemy
-  leaves them alone. **A state restored during a replay ends the replay
+  plays, and switched back on as they were at its end (T-1152; always,
+  no setting), also when the run recorded none (T-2838).** **A state
+  restored during a replay ends the replay
   (2026-12-22, I-0375 / I-0352):** a quick load, a checkpoint or a
   savestate loaded under it ends it as the restore begins, the way a
   restart does (`ReplayEnemies.Restoring`), and the runner stays where
@@ -3157,14 +3167,13 @@ his to overturn.
   during the replay is let go at once, flags as they were; a part the
   game switches on during the freeze goes off too and on again at the
   end. Choices of this thread (the author asleep):
-  - *When:* every WATCH whose run recorded an enemy (a cannibal, a baby,
-    the boss), by the replay key and from a TIMES row alike, with or
-    without a saved start. No setting: nothing is lost by it.
-  - *A run that recorded no enemy* (an old run, one with `RecordActors`
-    off, one with only animals or panel breaks) leaves the live enemies
-    alone, as every replay did before: there is nothing to put in their
-    place, and an old replay should not start behaving differently.
-    Hiding them there too is a one-line change if the author wants it.
+  - *When:* every WATCH, by the replay key and from a TIMES row alike,
+    with or without a saved start. No setting: nothing is lost by it.
+  - *A run that recorded no enemy* first left the live ones alone.
+    Since T-2838 (2026-12-31, builders' call after the author's word on
+    the animals below: hide what would interfere) they are hidden there
+    too: they were not in the run, they came at the held player, and the
+    flames of a burning one stood in the air for 7 s (PC).
   - *A restore during the replay* (a quick load, a restart) switches
     them back on first, then the replay stops its own enemies and breaks
     and leaves the restored world alone (if that restore fails, panels
@@ -3172,7 +3181,7 @@ his to overturn.
   - *The watcher's own animals* (T-2331, 2026-12-24; the author 03:20
     UTC: hiding what would interfere with the replay "makes complete
     sense"; PC I-1206: live birds were drawn in a replay, one hung
-    before the paused camera). Where the run recorded animals, the
+    before the paused camera). The
     watcher's live land animals, fish, sharks, birds and geese are not
     drawn. Hide only, and by another way than the enemies': each of
     their renderers gets a material that draws nothing as a camera
@@ -3185,8 +3194,8 @@ his to overturn.
     between frames everything is as the game left it, the game's own
     model switching goes on, and there is nothing to put back at ESC,
     RESTART, a Quick load or the title beyond taking the hooks off. Not
-    frozen: they move, sound and can be bumped into. A run with no
-    recorded animal leaves them drawn, as before.
+    frozen: they move, sound and can be bumped into. Since T-2838 also for a
+    run that recorded no animal.
     Seen in game on v0.24.508: the animals keep moving. One flaw there:
     the game's "Sunshine Cascade Camera 0" calls onPreCull and never
     onPostRender, and when it was the camera they were hidden for,
@@ -3205,10 +3214,22 @@ his to overturn.
     animal that burns kept its flames in the air, because the game's
     flame is an object of its own; each hidden animal's fire markers
     are now asked every frame for their live flame, which is hidden
-    the same way. Not covered: the flames on a body of the watcher's
-    world that died burning.
-  - *Not covered:* the live endgame boss (not in the lists, not probed),
-    the enemies' FMOD sounds while hidden (not listened to yet), a hit
+    the same way.
+  - *The watcher's own dead* (T-2839, 2026-12-31; PC: a dead cannibal lay in
+    replays) are hidden the same way, animals and cut-off or blown-off pieces
+    too, whatever the run recorded: nothing of a body changes, so it can be
+    searched and cut afterwards. The flames of one that died burning too, and an
+    enemy just dying as the replay begins (in no list, no body yet), which is
+    not frozen. Not seen in game yet. `BodyWatch.Lying` knows the bodies, so not with
+    `RecordActors` off. A dummy that is a fixed part of a place stays.
+  - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
+    game): the same, with her scripts for the music, her health and her
+    waking left on, since switching those would end the music for good and
+    wipe her blood; her health is held and put back, the nine
+    colliders of her hits (`weapon...`) are left to the game's own timers, her flames
+    are unseen too (two lights at her fire markers are not: 4 to 5 s of glow). A burn (4 to 5 s) goes on: after a longer replay she no longer
+    burns and has the health she had.
+  - *Not covered:* the enemies' FMOD sounds while hidden (not listened to yet), a hit
     by the player on a hidden one (its colliders are off).
   First game run (9fe335e2): unseen for the first 1.4 s, then every
   freeze failed and all 11 came back - `Fsm.RestartOnEnable` is a public
@@ -3442,6 +3463,10 @@ the mock does not say was chosen while building, all open to change:
   what the runner wore (T-1184, below); the viewer's face and clothes in an older run.
 - **The camera behind the ghost** (until T-1188 where third person opened) stands 7 m
   behind, not 4.5: the body is 4.7 high and only its upper half fitted.
+- **After a finish** the copy is set up for the new comparison 1.5 s later, a part a
+  frame (T-2205): in the finish's own frame it cost some 16 to 29 ms (measured with the
+  ghost on and off, T-1234), and nobody sees the ghost before the next run. A restart or a
+  WATCH before that does the rest at once.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
 
@@ -3551,6 +3576,7 @@ only near the runner. **Build choices of the thread, open to change:**
 - **The pictures at a building's keys are the runner's** (T-2255, thread's pick): the
   watcher's own, at the buildings the replay stands in for, are off in every view, or
   the one over food the runner ate stayed. Third person and FREE CAM show none there.
+  At a plant or thing the run took, the watcher's own goes with it (T-2261).
 - **What the HUD shows at a building** (T-1520, the author's finding of
   2026-12-23, `Game/UiWatch`, `Game/UiStage`): the count over a blueprint, a
   trap's, and every icon of the HUD's own are kept piece by piece as drawn,
@@ -3773,7 +3799,22 @@ questions; the author answered them on cards on 2026-12-21:
   author asked for both; "as recorded" being the default is the
   coordinator's reading, not the author's words.
 - **An online run whose spot is not on this PC:** WATCH fetches the spot's
-  start state from the site, then loads and plays.
+  start state from the site, then loads and plays. Built in T-2663 for a spot
+  that is not here and for a run made on another version than the one here. The
+  start goes to a file of its own (`savestates/replay/start.fosave`), so
+  neither your spots nor their starts change. Nothing from the site for 5 s
+  (the coordinator, 2026-12-30: a 20 s wait was taken for a hang), or no such
+  start there: the replay plays as before, says so, and the site is asked for
+  that start again after 5 minutes at the earliest. While data keeps coming the
+  fetch may take longer, `Fetching the spot's start...` on the page. From the title screen the watcher ends
+  where the start puts them, nothing armed (thread's call).
+- **A watched run shows its own splits** (author's question 2026-12-30, the
+  coordinator's go; T-2662): the timer lists the splits of the spot version the
+  run was made on, also when the watcher has no copy of the spot or another
+  version of it. Your own times stand beside them only when they are of that
+  version. It is the website's copy, read with the ONLINE page: never added to
+  your spots, never armed. Official runs stay as they are (*Answers
+  2026-12-02*: against the watcher's own splits).
 - **How the world follows the ghost:** the hidden player rides along with
   the ghost, so the game streams caves and areas and plays the surrounding
   sounds itself (QA notes 5 and 6, 2026-12-21). This was the coordinator's
@@ -3833,7 +3874,9 @@ finish counts as a new best.
 - **Exceptions** (thread): at the start until the restore's enemies are placed
   and its despawns through (as for the first move, T-1179), and for 1.5 s after a cave or lab
   switch the game runs at 1 or more even in a paused replay, since it places
-  enemies and streams areas on its own time. The pause menu keeps its own 0
+  enemies and streams areas on its own time. The same after a far jump on the bar in a pause, and once
+  a free camera that flew over 30 m comes to rest in one. Nothing is heard meanwhile (T-2808): the sounds are muted there, not paused, so what
+  starts then does not come all at once later. The pause menu keeps its own 0
   and 1, and the sounds are on under it so its buttons click. In co-op the
   time scale is not touched, as the game's own pause doesn't.
 - **Clock, weather and wind as recorded** (T-1212; thread's choices). A run
@@ -3867,6 +3910,8 @@ finish counts as a new best.
   trunk's way is recorded, since the game works it out from physics. Logs and
   sticks lying around belong to the thrown and dropped things (T-1195).
   Left out for now: the leaves and splinters of a cut, berries, mushrooms.
+  A bush's berries share item and place, so the taken one's own name is kept and no
+  other is hidden for it (T-2262); runs from before may hide the wrong one.
 - **Doors, lifts, what breaks, fires, traps, rides, cutscene props** (T-1211,
   T-1213, T-1214, T-1215; thread's choices) go through one recorder and one
   table (`Game/PartTable`), not one per feature: the game's own call that
@@ -4019,6 +4064,7 @@ finish counts as a new best.
   was a long frame and took pickups the watcher owns away 1,780 m off (PC, 2026-12-24).
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
   so asking them again changes nothing of the save.
+  Surf, ponds and tree wind go by the body too: they get the camera's place (T-2815, `Game/SoundEar`, with `ReplayWorld`; ponds and birds need `ReplayFarViews` too).
   The plant zones' seeds and taken plants are in the watcher's save: they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
   hides it) and all given back in the frame it ends, before a restore too: one
@@ -4618,10 +4664,11 @@ The thread's own calls where the mock left it open, his to change:
   `unbind` it first.
 - A line on a key does nothing over a menu, and waits as the bar does: not
   while a replay shows, in a run only over the pause menu.
-- **The game's console** (stage 3): of its 185 commands, 15 are never
+- **The game's console** (stage 3): of its 185 commands, 16 are never
   offered (`Data/ConsoleCommands.Never`: they run code, send something out,
-  load a level under the player, fill the memory, or belong to the console's
-  window). Of the rest a command is offered when its code shows that it can
+  load a level under the player, fill the memory, belong to the console's
+  window, or do nothing that lasts: `terrainpixelerror`, whose value the
+  game's `PlayerPreferences.Update` writes over each frame, T-2204). Of the rest a command is offered when its code shows that it can
   run without the console being awake (no coroutine, no field its start
   fills, nothing left to its window); the log names each one left out and why. That reading cannot
   see everything: trying each offered one on the PC settles the rest
@@ -4687,7 +4734,11 @@ he has played with it:
   long line. "On hover" cannot be a mouse move: the mouse looks or turns the
   view, and is never unlocked in play.
 - **Nothing is left on screen while they are away** (no thin progress line:
-  the timer has the time, check 23b). How to bring them back is the key row
+  the timer has the time, check 23b). It did not until T-2660: a replay's timer
+  was drawn without its clock, which the bar was to carry (ui-pass.md, third
+  round, 2026-12-16), and the author saw a timer that "doesn't seem to be working"
+  (2026-12-30). The clock is back under the splits, the watched run's time in
+  the live timer's look, bar up or away, so the panel never changes height. How to bring them back is the key row
   seen at the start and the tick's hint.
 - **Views > REPLAY > Auto-hide bar**, a tick, on by default; off keeps them
   up, as before. `[Runs] ReplayBarAutoHide`.
@@ -4700,13 +4751,18 @@ he has played with it:
 - **Telling the runner's from the watcher's** (the inventory decision of
   2026-12-22 named the replay bar for it): with the bar away the replay's
   title at the top, which stays, does that.
-- **The game's dial stays where the game draws it, and the bar ends before
-  it** (T-1609; seen in T-1601's check: the dial stood over the right end of
-  the timeline). The dial is measured on the screen (`Game/DialShow.Box`), and
-  each row of the bar that is level with it, the timeline first, ends 14 px
-  (1080 p) before its left edge, the same through the whole replay, also while
-  the runner's dial is off in a book or a menu. SHOW HUD off, or a dial that
-  cannot be measured: the full width as before.
+- **The timeline is the full width, and the game's dial moves up while the
+  bar shows** (the author, 2026-12-30, T-2652: "since when did the replay bar
+  not fit the screen width?", and to moving the dial up instead: "sure, it just
+  looks awkward otherwise"). This replaces T-1609, where the bar ended before
+  the dial (the dial had stood over the right end of the timeline in T-1601's
+  check). The dial is measured on the screen (`Game/DialShow.Box`) and stands
+  clear above the room the bar and its key row take (`DialShow.Lift`); as the
+  bar fades it slides back, and it is in its exact own place when the bar is
+  away, a window is over the replay, and however the replay ends. Outside a
+  replay nothing is touched. Only where the dial cannot be moved does T-1609's
+  rule still hold: each row of the bar level with it ends 14 px (1080 p) before
+  it. SHOW HUD off, or a dial that cannot be measured: nothing is moved.
 - **A mark's label and count stay clear of the keys** (T-1617, the thread's
   pick): the label stands over the key row where the row reaches it, and the
   input overlay is lifted 24 px (1080 p) more for it (38 with the key hints off); the timeline stands 2 px
@@ -4760,10 +4816,15 @@ thread's pick, for him to change after a look:
 - **The game's own menu, piece by piece**: the list with what is lit up, the
   options pages with the runner's settings, slides and fades, over the blurred
   world, with a cursor on the runner's way. First person only, as the bag.
-- **Option rows look as the game has them**, arrows and bars, not as the
-  overlay's own dropdowns and sliders, which are not the game's to copy. What
-  they say is what the runner read: WINDOWED at Window mode, and the numbers
-  the overlay puts at contrast and brightness.
+- **Option rows look as the runner had them** (T-2256; the author, 2026-12-30:
+  the mouse rows "seem to be recorded as the game's own UI rather than the
+  tool's"): the overlay's dropdowns, sliders, numbers and open lists, drawn
+  again from what it drew in the run. The game's own controls under them are
+  not recorded any more. The overlay's title line above them is the watcher's
+  own, and the little cubes of an open tint list are missing. New runs only.
+- **The book's tabs rise under the cursor** as in the run (T-2256; the author,
+  2026-12-30): every part of the book that moves or changes its material while
+  it is open is recorded, not a list of names. New runs only.
 - **Nothing of ours is drawn into the world while it is up** (T-1671): run
   lines, markers, outlines, hitboxes, paint and zones lay over the menu.
 - **The cursor is the pointing hand** the player has there: the picture the
@@ -4905,7 +4966,51 @@ means settled between the author and the admin.
 - **A detected move is a hint, never a rejection** (author, admin): a rough
   sieve; the moderators watch the run as always, and the detection is
   adjusted as they find false or missing hints. *Settled*, and as built.
-- **Not answered:** which moves are banned in which category (the admin: too
-  many to go through; they stay undecided until a moderator ticks them),
+- **Every category is configured completely before the moderators see it, and
+  they only skim it before publishing** (author with the admin, passed on
+  2026-12-30). *Settled.* T-2805: whatever a category's own rules on
+  speedrun.com say is filled in, moves included; what they do not say stays
+  undecided and is marked, never guessed; publishing stays a moderator's.
+- **Not answered:** which moves are banned where the written rules name none
+  (the admin: too many to go through; marked "to decide"), what Any% Bombs is
+  (its rules ban the explosives glitch its name is about),
   whether the on-screen code is needed in every category, and fixes that only
   shorten loads or remove stutter in general.
+
+## Answers 2026-12-30 (project chat, on the live admin page)
+
+- **Creative is a difficulty, not a setting beside it** (author, 2026-12-30:
+  "difficulty and creative are the same option, creative is a difficulty
+  option"). T-2810: one Difficulty control on /admin's category form and the
+  same words in a category's public rules. The stored `difficulty` and
+  `creative` values and the judging stay (the plugin reads them); a free
+  multi-select of modes is still T-0607's.
+- **The rules a runner reads are generated from the category's settings**
+  (author, 2026-12-30: "i don't see the point of a bunch of extra text boxes
+  that will just get messy"). T-2811: the two text boxes are gone from
+  /admin; the form shows the generated rules. Imported lines no setting
+  covers are kept: three recurring ones are ticks, the rest a short list.
+- **Event names are internal, a moderator never reads one** (author,
+  2026-12-30). T-2811: *Run ends when* is a list of what happens in the game.
+- **"Difficulty picked first" is not a moderator's setting** (author,
+  2026-12-30: no point beside the difficulty). T-2811: off the form; the
+  saved value stays (Bathrobe% and Shark% offer Creative first).
+- **The overlay feature locks are redundant and off the form** (author's
+  question, 2026-12-30; answered from the code: official runs start with
+  the run tool alone, which holds none of the 16 features). T-2811.
+- **Manhunt stays a draft; making it an official run is after 1.0** (author,
+  2026-12-30: "more of a gimmick qol feature for later that we can deal
+  with after 1.0"). Its three forced features (logs in the inventory, item
+  caps, fast building) are practice tools the run tool cannot apply.
+
+## Decided 2026-12-31 (the second bug hunt)
+
+- **The category given at a run's start decides which rules judge it**
+  (coordinator, on the bug hunt's recommendation, 2026-12-31; I-1674,
+  T-2833). A report that leaves its category out or names another one is
+  judged by the start's rules and marked amber for the moderators, not
+  refused: the mark says why. The builder's own addition: the same goes for
+  a version of the category that was replaced over a day before the start, else naming an old, laxer
+  version would be the same way round. No official run exists yet, so no
+  verdict anyone relied on changes. docs/website.md *Which category judges
+  a run*.

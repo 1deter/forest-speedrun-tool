@@ -1,0 +1,15 @@
+t0=time.time()
+def poll(tag,most=20):
+    t=time.time(); last=None
+    while time.time()-t<most:
+        q=g.run("get static:ForestOverlay.Game.WorldPace _soundPaused","get %s._clock.Paused"%s.runner(r),"get static:UnityEngine.Time timeScale","get static:UnityEngine.Time realtimeSinceStartup","get static:ForestOverlay.Game.WorldPace _settleUntil","get %s._savestates.Settling"%s.runner(r),"get %s._savestates.Busy"%s.runner(r),"get static:ForestOverlay.Game.EnemyKeeper Restoring","get static:ForestOverlay.Game.EnemyKeeper Clearing","get static:ForestOverlay.Game.GameLoading Now",errors_ok=True)
+        v=[(b.lines[0].split(" = ")[1].split("  ")[0] if b.lines and " = " in b.lines[0] else "?") for b in q]; k=(v[0],v[1],v[2])+tuple(v[5:])
+        if k!=last: show(tag,"%.1f s"%(time.time()-t),"soundPaused %s clockPaused %s scale %s settling %s busy %s enemyRestoring %s clearing %s loading %s"%k,"real",v[3],"until",v[4]); last=k
+        if v[0]=="True" and v[1]=="True": break
+        time.sleep(.25)
+    else: show(tag,"never stood in %d s"%most)
+globals()["poll"]=poll
+s.over(r,m5); g.run("wait 1")
+globals()["m5"]=s.show(r,"e2e-t116-snd"); poll("WATCH from afar, held",25); s.over(r,m5); g.run("wait 1")
+globals()["m5"]=s.show(r,"e2e-t116-snd"); poll("WATCH again",15)
+show(round(time.time()-t0))

@@ -189,6 +189,7 @@ namespace ForestOverlay.Modules
                 {
                     bool menu = eyes && _hud.Has(UiTrack.Pause);
                     if (menu && _pauseShow.At(t)) DrawTarget.CoveredFrame = Time.frameCount;
+                    SetReplayRows(src, t, menu && _pauseShow.At(t));
                     _pauseShow.Show(t, menu);
                     _hud.Show(t, eyes, _replayCam.Camera, own ? 0f : LinesAlphaNow(), _pauseShow.At(t));
                 }
@@ -319,6 +320,15 @@ namespace ForestOverlay.Modules
             if (_bagFor == null) return;
             _bagFor = null;
             _bag.Clear();
+        }
+
+        private bool _endHushed;
+
+        private void HushRun()
+        {
+            _sounds.Hush();
+            if (_props != null) _props.Hush();
+            if (_arms != null && _arms.Fx != null) _arms.Fx.Quiet();
         }
 
         private void EndReplaySounds()

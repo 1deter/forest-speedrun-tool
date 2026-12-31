@@ -1,0 +1,25 @@
+import re
+S=r.shared("side_by_side"); SH=r.shared("showcase"); g=r.g
+def quick(n,w=2): m=r.mark(); g.run("restore "+n,"wait %g"%w,timeout=200); return m
+def cap(n): g.run("capture "+n,"wait 1.5")
+def full(n):
+    m=r.mark(); g.run("restore %s load"%n,timeout=200); r.until("full load",lambda:re.search(r"Load \d+ finished",r.said(m)),60); g.run("wait 3","tab close"); return m
+def lines(m,p=r"in place: done|PickupKeeper:|Exception|\[Error|Replay world|Rack copies"): return [l[:330] for l in r.said(m).splitlines() if re.search(p,l) and "Bridge #" not in l]
+def qs(n,k):
+    for i in range(k):
+        for l in lines(quick(n)): show(i+1,l)
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")})
+L_=(mod.e2e.GAME_ROOT/"BepInEx/LogOutput.log").read_text("utf-8","replace")
+show("start+first load:",[l[:200] for l in L_.splitlines() if re.search(r"\[(Error|Warning)|Exception|not found",l) and "Bridge" not in l])
+def small(n):
+    im=pic(n).convert("RGB"); im.resize((960,540)).save("C:/ForestCopies/t114/out/%s.jpg"%n,quality=82)
+def timed(n,k=5):
+    o=[]
+    for i in range(k):
+        m=r.mark(); g.run("restore "+n,timeout=200); g.run("wait 1.5"); t=r.said(m); o.append((re.findall(r"done in (\d+) ms",t),re.findall(r"restore \S+ -> done in ([\d.]+) s",t)))
+    return o
+globals().update(small=small,timed=timed)
+g.run("set static:Cheats GodMode true","set static:Cheats NoEnemies true")
+m0=r.mark(); cap("e2e-t114-a"); show("quick",timed("e2e-t114-a"))
+t=time.time(); full("e2e-t114-a"); show("full s",round(time.time()-t,1)); cap("e2e-t114-b"); show("quick after full, old state",timed("e2e-t114-a",3)); show("quick after full, new state",timed("e2e-t114-b",6))
+show(lines(m0,r"\[(Error|Warning)|Exception|not found|in place: done")[-12:])

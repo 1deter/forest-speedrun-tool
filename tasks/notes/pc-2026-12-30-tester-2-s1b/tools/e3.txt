@@ -1,0 +1,9 @@
+RR.spawn(r,"male",7); RR.spawn(r,"male",9); g.run("wait 2.5",*CK.angry(g),errors_ok=True); g.run("wait 1")
+wx=openrow(NEAR); show("before",short()); clk(*wx); r.until("on",lambda:x.on(r),20); time.sleep(.6); show("in the replay",short())
+A=time.time(); b("call %s %s.Failed"%(P.e2e.PLUGIN,g.mod("practicerun"))); time.sleep(.8)
+for k in range(6):
+    show(round(time.time()-A,1),short())
+    if k==0: g.run(*CK.angry(g),errors_ok=True)
+    if k%2==0: pic("f%d"%(k//2),w=640)
+    time.sleep(.7)
+sheet(["f0","f1","f2"],"s",3,560); show(state(),"walk",x.free(r))

@@ -73,6 +73,9 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | At a building: a blueprint's count and what is missing, a trap's, the keys to place, turn, add, remove, repair, holders (logs, sticks, a cage), racks, gardens, stews, fires, the ring of a repair, the pictures at a shelter's keys, a trap's skull, and the HUD's other icons in the middle of the screen | in first person, new runs only, not seen in game yet | n/a | n/a | *Bombs* (T-1520) |
 | The survival book: open, page | in first person with the runner's cursor; opening and closing it in the hand, on the runner's page, in first and third person, not seen in game yet; from outside no book while it is read | closed, page kept | closed, page kept | *Bombs* (T-1193) |
 | Found entries, ticks and numbers in the book | in first person, not seen in game yet | yes | yes | the bars and the map's cells are the watcher's (**nobody**) |
+| The book's tabs rising under the cursor, links and plans lit up | in first person, new runs, seen in game; the outline round a plan in its own colour not yet (T-2259) | n/a | n/a | *Bombs* (T-2256, T-2258) |
+| The keys on the book's crafting page | in first person, new runs, with the watcher's own binding, not seen in game yet | n/a | n/a | *Bombs* (T-2260) |
+| The options pages with the overlay's own rows | in first person, new runs, seen in game; the cubes of an open tint list are not in it (**nobody**) | n/a | n/a | *Bombs* (T-2256) |
 | Inventory: open, the mat, the item under the cursor | the game's own inventory with the runner's items, hovers, mat and cursor, and the card at the hovered item, in first person; models, card, hints and cursor match in game; the card's exact height and the cog's turn fixed after it, not seen yet | closed | closed | *Bombs* (T-1291, T-1281) |
 | Notes, pictures, tapes looked at | yes, not seen in game yet | ? | ? | which picture or drawing, the film from its start (T-1218); after a jump on the bar the film stands still |
 | The game's icons over places: a building's white house, a blueprint's hammer, a flag | the runner's, in first person, new runs only, not seen in game yet; the watcher's own are held back meanwhile | yes | yes | *Bombs* (T-1551) |
@@ -104,7 +107,8 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Far trees, bushes, rocks, small plants beside the runner | yes (seen in game 2026-12-24) | - | - | as up close, wherever the watcher stands (T-1226; that they are there and drawn at any distance: T-2010); loose stones and sticks on open ground: as the run had them, within 40 m of the runner (T-2612, new runs, not yet seen in game) |
 | Bushes bending round the runner | yes, not seen in game yet | - | - | the game's own bend, old runs too (T-2153); paused, only once it plays |
 | Bushes, saplings, plants cut | mostly | yes | yes | gone when cut (T-1210), a green bush's cut pieces fly (T-1220); a fern's and sapling's did not until T-1228, not yet seen in game; leaf bursts and splinters missing (I-0423) |
-| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game) |
+| Pickups taken (stick, food, story items, axes) | mostly | yes | yes | gone when taken, their far view too (T-1210, T-1223: tester-2 saw the far view stay, the fix is not yet seen in game); mushrooms, berries and mud too (T-1220, not yet seen in game); the round picture at a plant goes with it (T-2261, seen in game 2026-12-30); of a bush's berries the one taken goes, not another (T-2262, new runs, not yet seen in game) |
+| Heads on stakes broken | no (I-1682) | yes, with their loot (T-2173, not yet seen in game) | whole, by the code (not in the save) | |
 | Suitcases, crates, boxes opened or broken | yes | a crate: yes (T-2631, not yet seen in game); else ? | a crate: whole, by the code (not in the save); else ? | lid, what falls out, the pieces' flight (T-1211, not yet seen in game) |
 | Cave panels | yes | yes | yes | |
 | Stalagmites, other breakables | yes | yes | yes | with the pieces' flight (T-1211, not yet seen in game) |
@@ -115,7 +119,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Fires: camp fire, bush, tree, effigy | partly | yes | ? | camp fires and effigies lit, burnt, gone (T-1213, not yet seen in game); the flame's size by its fuel, burning bodies missing (I-0427); burning bushes, saplings and trees with their flames, darkening, smoke and burnt pieces in new runs (T-2292, not yet seen in game) |
 | Traps set and sprung | mostly | ? | ? | sprung as recorded, a spike trap built in the run also as it is set (T-1213, T-1580, not yet seen in game); trip wires (T-1220, the same); a trap set again stands sprung until then (I-0427) |
 | Food on a fire: raw, cooked, burnt, how long it still takes | partly | yes | yes | the picture as any part of a building's; T-2296 (Game/FoodKeeper) puts its age back, not yet seen in game; pots of stew are left as they are |
-| Garden, drying rack, water collector, storage shelves | partly | ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap (T-1220, the same); weapon racks (guns seen in game) and garden beds since T-1583, a bow and the food and drying racks since T-1584 (all seen in game), armour since T-1587 (not yet seen in game), new runs only; one that stood before the run is not drawn when the watcher stood about 25 m or more away (T-1226's gap by the look of it, not proved); on a raft that rides on, what hangs on its rack stays where the rack last stood still |
+| Garden, drying rack, water collector, storage shelves | partly | racks: yes (T-2802, seen in game 2026-12-30); else ? | yes | log, stick, rock and food holders (T-1213, not yet seen in game); rabbit cage too; water, sap (T-1220, the same); weapon racks (guns seen in game) and garden beds since T-1583, a bow and the food and drying racks since T-1584 (all seen in game), armour since T-1587 (not yet seen in game), new runs only; one that stood before the run is not drawn when the watcher stood about 25 m or more away (T-1226's gap by the look of it, not proved); on a raft that rides on, what hangs on its rack stays where the rack last stood still |
 | Log sled, raft, houseboat, glider, zipline | mostly | partly | partly | a raft built in the run that floated on by itself and still stands is seen too early and twice; they go with the runner, crane too (T-1214, not yet seen in game); the zipline's handle, the crane's ropes, the rock thrower (T-1220, the same); its flying rocks, logs on a zipline or on a sled that has moved missing (I-0429); a quick load puts raft and sled back (T-1214, not yet seen in game), a full load has the save's place |
 | Ropes | ? | yes | yes | *World* |
 | Time of day, sun and moon | yes | yes | yes | as recorded, jumps on the bar too (T-1212, seen in game); past nightfall the moon, the night's brightness and sounds too (T-1221, not yet seen in game) |
@@ -136,7 +140,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 ## Sounds
 
 A replay plays the sounds the watcher's world makes by itself (wind, sea,
-birds), and every other sound the run recorded (T-1196: built, not heard in
+birds; round the replay's camera, T-2815), and every other sound the run recorded (T-1196: built, not heard in
 game yet). Runs recorded before it are silent. A load starts the world's sounds fresh and has nothing to bring back
 except one that was running (a cutscene's is kept in step).
 
@@ -150,10 +154,11 @@ cannibals and animals. Measured 2026-12-22: 220 a minute in normal play
 |---|---|
 | How a sound was set (a step's depth in water, its speed, blood): played with the defaults | *Bombs* (T-1196) |
 | Birds, wind, water: the watcher's own, not the run's | on purpose |
+| What the runner's own body makes in the water (`on_ocean`, `underwater_ocean`): neither recorded nor made round the camera | **nobody** (I-1295) |
 | The loops of what the watcher holds (a burning torch) are paused meanwhile (T-1296, not heard in game yet) | on purpose |
 | Music and stingers | **nobody** |
 | Hidden live enemies are still heard | *Enemies* (I-0374) |
-| The watcher's own live animals are not drawn where the run recorded animals (T-2331: the first way made the game stop them and came out of v0.24.506; rebuilt so the game still counts them as seen, not seen in game yet), but are still heard and can be bumped into | *Enemies* |
+| The watcher's own live animals are not drawn (T-2331: the first way made the game stop them and came out of v0.24.506; rebuilt so the game still counts them as seen, not seen in game yet), but are still heard and can be bumped into. The dead ones, cannibals too, are not drawn either (T-2839, not seen in game yet) | *Enemies* |
 | The blast of a worm or barrel in a run that also threw a bomb | *Bombs* (T-1195) |
 
 ## The check at the end

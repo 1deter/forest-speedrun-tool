@@ -1,0 +1,88 @@
+round 56, Other sizes and looks: 2 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+pass     1fa  the menu's scale at 2560x1664 against 1080p | want above 1 | read 1.541
+pass     1fb  practice-times at 2560x1664: its fixed words that don't stand where 1080p has them, 1.54 times as large | want none | read []
+pass     1fc  practice-times at 2560x1664: lines over the first row, at 1080p and here | want as many | read [0, 0]
+pass     1fd  settings-keys at 2560x1664: its fixed words that don't stand where 1080p has them, 1.54 times as large | want none | read []
+pass     1fe  settings-keys at 2560x1664: lines over the first row, at 1080p and here | want as many | read [0, 0]
+pass     1ff  settings-deaths at 2560x1664: its fixed words that don't stand where 1080p has them, 1.54 times as large | want none | read []
+pass     1fg  settings-deaths at 2560x1664: lines over the first row, at 1080p and here | want as many | read [0, 0]
+pass     1fh  views-world at 2560x1664: its fixed words that don't stand where 1080p has them, 1.54 times as large | want none | read []
+pass     1fi  views-world at 2560x1664: lines over the first row, at 1080p and here | want as many | read [0, 0]
+pass     1fj  views-lines at 2560x1664: its fixed words that don't stand where 1080p has them, 1.54 times as large | want none | read []
+pass     1fk  views-lines at 2560x1664: lines over the first row, at 1080p and here | want as many | read [0, 0]
+pass     1fl  lists-all at 2560x1664: its fixed words that don't stand where 1080p has them, 1.54 times as large | want none | read []
+pass     1fm  lists-all at 2560x1664: lines over the first row, at 1080p and here | want as many | read [0, 0]
+FAIL     1fn  updates-ok at 2560x1664: its fixed words that don't stand where 1080p has them, 1.54 times as large | want none | read ['UPDATES at 1467, 143 and not 1708, 138', 'TOOL at 150, 526 and not 149, 457']
+pass     1fo  updates-ok at 2560x1664: lines over the first row, at 1080p and here | want as many | read [0, 0]
+pass     2a   notice happened: which of its first words are missing | want none | read []
+pass     2b   notice happened: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     2c   notice happened: how high its strips are, px | want 44 each, as the mock | read [(588, 44)]
+pass     2d   notice happened: px its middle is off the screen's | want 1 at most | read [0.0]
+pass     2e   notice happened: px left free behind the last letter of each | want 20 each, 5 more or less | read [21]
+look     2f   notice happened: white capitals, then grey, no edge | picture 2f-notice-happened
+pass     2g   notice not: which of its first words are missing | want none | read []
+pass     2h   notice not: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     2i   notice not: how high its strips are, px | want 44 each, as the mock | read [(428, 44)]
+pass     2j   notice not: px its middle is off the screen's | want 1 at most | read [0.0]
+pass     2k   notice not: px left free behind the last letter of each | want 20 each, 5 more or less | read [21]
+look     2l   notice not: a red edge, white capitals, then grey | picture 2l-notice-not
+pass     2m   notice waits: which of its first words are missing | want none | read []
+pass     2n   notice waits: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     2o   notice waits: how high its strips are, px | want 44 each, as the mock | read [(425, 44)]
+pass     2p   notice waits: px its middle is off the screen's | want 1 at most | read [0.5]
+pass     2q   notice waits: px left free behind the last letter of each | want 20 each, 5 more or less | read [21]
+look     2r   notice waits: a yellow edge, a key's cap and its word | picture 2r-notice-waits
+pass     2s   notice pinned: which of its first words are missing | want none | read []
+pass     2t   notice pinned: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     2u   notice pinned: how high its strips are, px | want 44 each, as the mock | read [(360, 44)]
+pass     2v   notice pinned: px its middle is off the screen's | want 1 at most | read [0.0]
+pass     2w   notice pinned: px left free behind the last letter of each | want 20 each, 5 more or less | read [21]
+look     2x   notice pinned: a yellow edge, WAITING FOR THE FIRST MOVE in white capitals, no grey part | picture 2x-notice-pinned
+pass     2y   notice long: which of its first words are missing | want none | read []
+pass     2z   notice long: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     2-27 notice long: how high its strips are, px | want over 44, no wider than 1200 | read [(1150, 110)]
+pass     2-28 notice long: px its middle is off the screen's | want 1 at most | read [0.0]
+look     2-29 notice long: CAPTURED over a long warning: the grey part in several lines, whole | picture 2-29-notice-long
+pass     2-30 notice failed: which of its first words are missing | want none | read []
+pass     2-31 notice failed: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     2-32 notice failed: how high its strips are, px | want over 44, no wider than 1200 | read [(1150, 132)]
+pass     2-33 notice failed: px its middle is off the screen's | want 1 at most | read [0.0]
+look     2-34 notice failed: START STATE NOT RESTORED with a long reason, whole | picture 2-34-notice-failed
+pass     2-35 notice three: which of its first words are missing | want none | read []
+pass     2-36 notice three: texts cut, over each other, struck through, key hints under 11 px | want none | read []
+pass     2-37 notice three: how high its strips are, px | want 44 each, as the mock | read [(321, 44), (502, 44), (522, 44)]
+pass     2-38 notice three: px its middle is off the screen's | want 1 at most | read [0.5, 0.0, 0.0]
+pass     2-39 notice three: px left free behind the last letter of each | want 20 each, 5 more or less | read [21, 21, 21]
+pass     2-40 three notices: px between them | want 6 each | read [6, 6]
+pass     2-41 the first one sent again with another text: the notices | want three, COMPARE TO once | read ['COMPARE TO', 'CATEGORIES UPDATED', '2 PROBLEM REPORTS WAITING']
+pass     2-42 a fourth one: the notices | want three, the yellow one still there, a plain one gone | read ['CATEGORIES UPDATED', '2 PROBLEM REPORTS WAITING', 'RUN NOT STARTED']
+look     2-43 notice three: three at once, the newest lowest, each centred | picture 2-43-notice-three
+
+round 56 at v0.24.536: 50 pass, 1 FAIL, 7 look
+open     T-0593: step 1 not played, step 1k not played (--alone), this round never shows 4K only where the PC can show a window that large
+open     T-0880: 1fn FAIL
+open     T-0881: 1fn FAIL
+open     T-0900: 1fn FAIL
+closes   T-0761 if the pictures of 2f, 2l, 2r, 2x, 2-29, 2-34, 2-43 are right
+closes   T-0815 if the pictures of 2f, 2l, 2r, 2x, 2-29, 2-34, 2-43 are right
+open     T-1052: step 3 not played, step 3k not played (--alone)
+open     T-0922: step 4 not played, this round never shows the times of Practice > ONLINE and TOP TIMES: by hand
+closes   T-0779 if the pictures of 5a are right
+closes   T-0839 if the pictures of 5a are right
+closes   T-1073 if the pictures of 4lf are right
+open     T-1053: step 2t not played, this round never shows NEW LOOK beside a second notice: by hand
+open     T-0993: step 3k not played (--alone)
+open     T-0905: step 3r not played (--alone)
+open     T-0749: step 4k not played (--alone)
+open     T-1050: step 6k not played (--alone)
+open     T-1386: step 6k not played (--alone)
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\round56-20261231-084415\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-shaw-50e7e6\tests\e2e\reports\round56-20261231-084415\log.txt
+still to play, no other game open: python scripts/play-round.py 56 --alone (3k, 3r, 4k, 6k, 1k)
+exit 1

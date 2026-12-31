@@ -62,6 +62,9 @@ class Measure(unittest.TestCase):
         label = row("label", 10, 10, 50)
         self.assertEqual(M.struck(frame(label, row("", 40, 21, 200, 1, kind="fill"))), ["label"])
         self.assertEqual(M.struck(frame(label, row("", 10, 33, 200, 1, kind="fill"), row("", 0, 0, 200, 40, kind="fill"))), [])
+        rule, box = row("", 40, 0, 1, 200, kind="fill"), row("", 0, 0, 200, 200, kind="fill")
+        self.assertEqual((M.struck(frame(rule, box, label)), M.struck(frame(box, rule, label))), ([], ["label"]), "a line under a box is hidden, one on it is not")
+        self.assertEqual(M.struck(frame(rule, row("", 0, 0, 200, 200, kind="fill", alpha=0.5), label)), ["label"], "a shade hides nothing")
         self.assertEqual(M.small(frame(label, row("tiny", 10, 40, 50, size=10.5))), ["tiny (10.5 px)"])
         keys = frame(row("tiny", 10, 40, 50, size=10.5), row("ESC", 10, 80, 20, size=10.5), row("Shift + F7", 10, 120, 40, size=9))
         self.assertEqual((M.small(keys, True), M.small(keys, False)), (["ESC (10.5 px)", "Shift + F7 (9.0 px)"], ["tiny (10.5 px)"]))
@@ -113,6 +116,37 @@ class SliderTracks(unittest.TestCase):
                               row("", 304 * k, 300 * k, 130 * k, max(k, 1), kind="fill"),     # a line alone: an underline, a page's hairline
                               row("", 420 * k, 200 * k, 60 * k, 2 * k, kind="fill"), h=h, w=h * 16 // 9)
                     self.assertEqual([[round(v) for v in t[:3]] for t in self.round.tracks(f)], [[round(304 * k), round(500 * k), round(width * k)]], (h, width, at))
+
+
+class Rows(unittest.TestCase):
+    """Where tests/rounds/controls.py clicks in a row of several controls."""
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location("controls", str(MOCKS.parent / "controls.py"))
+        cls.c = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.c)
+
+    def test_words_of_a_row(self):
+        f = frame(row("Order", 100, 100, 60), row("UP", 400, 101, 20), row("DOWN", 440, 101, 40), row("DOWN", 440, 200, 40), row("PAINT", 10, 10, 50), row("Paint", 100, 150, 50), row("F7", 460, 152, 20))
+        self.assertEqual(self.c.word("DOWN", "Order")(f), (460, 113))
+        self.assertIsNone(self.c.word("DOWN")(f), "it stands twice")
+        self.assertIsNone(self.c.word("LEFT", "Order")(f))
+        line = lambda x, y: row("", x, y, 400, 1, kind="fill")
+        two = frame(row("Name", 100, 100, 60), row("mine", 420, 101, 40), row("Clock", 600, 100, 60), row("INPUT", 900, 101, 40), line(90, 140), line(590, 140), line(90, 180))
+        self.assertEqual(self.c.beside("Name")(two), (440, 113), "a first row has no line of its own; the other column's text is not its value")
+        self.assertEqual(self.c.beside("Clock")(two), (920, 113))
+        self.assertIsNone(self.c.beside("Erase")(two))
+        self.assertIsNone(self.c.beside("Order")(f), "no line, so its end is not known")
+
+    def test_boxes_of_a_row(self):
+        box = lambda x, y, side, kind="fill": row("", x, y, side, side, kind=kind)
+        paint = [row("Colour", 100, 100, 60)] + [box(300 + 30 * i, 100, 24) for i in range(8)]
+        self.assertEqual(self.c.swatch("Colour", 8, 2)(frame(*paint)), (372, 112))
+        self.assertIsNone(self.c.swatch("Colour", 8, 2)(frame(*paint[:-1])))
+        under = [row("Ahead", 100, 100, 60)] + [box(100 + 30 * i, 130, 18) for i in range(9)]
+        self.assertEqual(self.c.swatch("Ahead", 5, 3, under=True)(frame(*under)), (199, 139))
+        tick = frame(row("Next seconds only", 100, 100, 90), row("5", 460, 100, 10), box(500, 103, 18, "frame"))
+        self.assertEqual(self.c.tick_of("Next seconds only")(tick), (509, 112))
 
 
 if __name__ == "__main__":

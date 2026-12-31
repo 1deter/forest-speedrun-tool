@@ -132,6 +132,8 @@ namespace ForestOverlay.Data
         public DateTime RecordedUtc;
         public float Duration;
         public bool Completed;
+        /// Finished, but its file could not be written: it is here only until the spot is read again.
+        public bool NotSaved;
 
         /// Read from a file only (I-1260): its header said it closes with an end line (AttemptFormat.EndsKey),
         /// and that line was read. A file that says so and has none was cut short: it is not a run.
@@ -177,6 +179,11 @@ namespace ForestOverlay.Data
         public bool HasPlane;
         public Vector3 Plane;
         public float PlaneYaw;
+
+        /// Whether the game had the runner in a cave as the clock started, and which ("" = no number):
+        /// a start state can be from before it (T-2267). BeganKnown false for older runs, and in the lab.
+        public bool BeganKnown, BeganInCave;
+        public string BeganCave = "";
         public readonly KeyList<RunSample> Samples = new KeyList<RunSample>();
 
         /// Names of the state channels, index-aligned with every
@@ -262,6 +269,9 @@ namespace ForestOverlay.Data
 
         /// The game's cards over the inventory (T-1281; see UiTrack). Null as Bag.
         public UiTrack Ui;
+
+        /// What the overlay drew over the game's options pages (T-2256; see DrawTrack). Null as Bag.
+        public DrawTrack Drawn;
 
         /// The game's icons over buildings and blueprints that the runner saw (T-1551; see SignSet).
         /// Null for runs from before; empty for one that saw none.
@@ -631,6 +641,14 @@ namespace ForestOverlay.Data
             return Current.Ui;
         }
 
+        /// What the overlay drew over the running run's options pages, made at the first use; null when no run is going.
+        public DrawTrack Drawn()
+        {
+            if (State != RunState.Running || Current == null) return null;
+            if (Current.Drawn == null) Current.Drawn = new DrawTrack();
+            return Current.Drawn;
+        }
+
         /// The running run's menus, made at the first use; null when no run is going.
         public MenuTrack Menus()
         {
@@ -903,6 +921,17 @@ namespace ForestOverlay.Data
             Current.Items.Add(c);
         }
 
+        /// The side of the ground the run began on (Attempt.BeganKnown); not when first told late.
+        public void BeganIn(bool inCave, string cave)
+        {
+            if (State != RunState.Running || Current == null || Elapsed - Current.Samples[0].T > BeganWithin) return;
+            Current.BeganKnown = true;
+            Current.BeganInCave = inCave;
+            Current.BeganCave = inCave ? cave ?? "" : "";
+        }
+
+        private const float BeganWithin = 1f;     // s: later it says nothing of the start (a load, the lab); a resumed run counts from there
+
         /// Something the runner did, now (see RunEvent). Only while
         /// running; false when not recorded (not running, or full).
         public bool RecordEvent(string kind, string detail, Vector3 position)
@@ -986,6 +1015,15 @@ namespace ForestOverlay.Data
             s.P = _anchor;
             s.Speed = 0f;
             Current.Samples.Add(s);
+        }
+
+        /// The run ended at `seconds`, before now (co-op's n/n, T-2806): the
+        /// clock goes back there. Never forward. True when it moved.
+        public bool EndAt(float seconds)
+        {
+            if (State != RunState.Running || !(seconds > 0f) || seconds >= Elapsed) return false;
+            _elapsed = seconds;
+            return true;
         }
 
         /// Ends the attempt and returns it, or null if none was running.

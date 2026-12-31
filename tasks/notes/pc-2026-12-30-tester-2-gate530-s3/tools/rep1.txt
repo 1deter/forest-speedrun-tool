@@ -1,0 +1,10 @@
+import lib as L, json, re, importlib
+SID="e2e-g530-book"; mark=r.mark(); at=json.load(open(L.S+"/book.json"))["at"]
+x.watch(r,SID); mod.cam(r,"set _clock.Paused true","wait 0.4")
+for n,v in at.items():
+    if "z" not in v: continue
+    mod.cam(r,"set _clock.T %.3f"%((v["t"]+v["z"])/2),"set _camSnap true","wait 0.5"); L.pic("rep-"+n)
+ks=[n for n in at if "z" in at[n]]
+for n in ("i2-furniture","f4-away","i2-furniture","z-shut","f1-plan"):   # jumps back and forth, 3 frames after each
+    if n in at: mod.cam(r,"set _clock.T %.3f"%at[n]["t"],"wait 0.15"); L.pic("jump%d-%s"%(ks.index(n),n))
+show("\n".join(q[:300] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay (book|camera: o)|[Bb]ook",q)))

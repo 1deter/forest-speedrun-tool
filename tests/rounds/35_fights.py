@@ -1,6 +1,7 @@
 """Round 35 of the test plan (final-test-plan.md): fights in a replay. Played by scripts/play-round.py. Enemies are called
 by the game's own spawner; every picture of the run holds the game up for about a second, which is the freeze of T-1278.
 T-2251.md 1 to 4 and T-2252.md 1 to 4 and 6 have passed; the red over the bag is round 28's."""
+import math
 import re
 
 import e2e
@@ -9,7 +10,7 @@ NAME = "fights"
 FILES = "both"
 
 ME = "static:TheForest.Utils.LocalPlayer"
-FIGHT, LONG, DEER = ("e2e-r35-" + n for n in ("fight", "long", "deer"))
+FIGHT, LONG, DEER, BOSS = ("e2e-r35-" + n for n in ("fight", "long", "deer", "boss"))
 KINDS = ("male", "female", "pale", "armsy", "vags")
 OFF = 0.25          # metres: T-1278
 
@@ -62,25 +63,49 @@ def called(r, out):
     angry(r)
 
 
+def way_of(r, h):
+    """Where the live one is, ten frames long: [(the run's clock, place)]. The bridge takes one command a frame, in Update after the
+    timer; the record is made at a frame's END (RunRecorder.ActorsNow). So the place read in a frame is the one of the end of
+    the frame before, and its clock is the one read in that frame: just before the place, not halfway to a reading after it."""
+    s = side(r)
+    b = r.g.run(*([s.elapsed(r), "get %s Transform.position" % h, "wait 0.05"] * 10), errors_ok=True)
+    way = []
+    for i in range(10):
+        t = s.number(b[3 * i])
+        m = s.PLACE.search("\n".join(b[3 * i + 1].lines))
+        if t is not None and m:
+            way.append((t, tuple(float(v) for v in m.groups())))
+    return way
+
+
+def copies_off(r, ways, copies):
+    """In the replay: ({name: the most metres from `way` to the nearest copy}, {name: metres it moved}, frames with no copy)."""
+    s, worst, moved, empty = side(r), {}, {}, 0
+    for name, way in ways.items():
+        off = []
+        for t, at in way:
+            r.g.run(*s.stand(r, t))
+            near = [e2e.dist((p[0], 0, p[2]), (at[0], 0, at[2])) for _, p in copies()]
+            if near:
+                off.append(min(near))
+            else:
+                empty += 1
+        if off:
+            worst[name] = round(max(off), 2)
+            moved[name] = round(e2e.dist(way[0][1], way[-1][1]), 1)
+    return worst, moved, empty
+
+
 def followed(name):
     """A picture, which holds the game up, and right after it where the nearest one is, ten frames long."""
     def act(r, out):
-        s, g = side(r), r.g
+        s = side(r)
         angry(r)
         s.moment(r, out, name)
         near = bodies(r)
         if not near:
             return
-        h = near[0][0]
-        one = [s.elapsed(r), "get %s Transform.position" % h, s.elapsed(r), "wait 0.05"]
-        b = g.run(*(one * 10), errors_ok=True)
-        way = []
-        for i in range(10):
-            a, z = s.number(b[4 * i]), s.number(b[4 * i + 2])
-            m = s.PLACE.search("\n".join(b[4 * i + 1].lines))
-            if None not in (a, z) and m:
-                way.append(((a + z) / 2, tuple(float(v) for v in m.groups())))
-        out.setdefault("ways", {})[name] = way
+        out.setdefault("ways", {})[name] = way_of(r, near[0][0])
     return act
 
 
@@ -108,19 +133,7 @@ def fight(r):
     r.read("the replay's line: copies made, kinds, any not shown", "1 or more, 1 or more, none", [int(m.group(1)), int(m.group(3)), "Not shown" in m.group(4)] if m else None, lambda v: v[0] >= 1 and v[1] >= 1 and v[2] is False)
     s.beside(r, out, names[:3], "the same enemies at the same places in the same moves, the right hair, clothes and parts on each; the clean ones clean", crop=None)
     s.beside(r, out, names[3:], "from the hit on the one that was hit is bloody, the others clean", crop=None)
-    worst, moved, empty = {}, {}, 0
-    for name, way in out.get("ways", {}).items():
-        off = []
-        for t, at in way:
-            g.run(*s.stand(r, t))
-            near = [e2e.dist((p[0], 0, p[2]), (at[0], 0, at[2])) for _, p in bodies(r, live=False)]
-            if near:
-                off.append(min(near))
-            else:
-                empty += 1
-        if off:
-            worst[name] = round(max(off), 2)
-            moved[name] = round(e2e.dist(way[0][1], way[-1][1]), 1)
+    worst, moved, empty = copies_off(r, out.get("ways", {}), lambda: bodies(r, live=False))
     print("the followed one moved, metres:", moved)
     r.read("frames after a freeze in which the replay shows no copy at all", "0", empty if any(out.get("ways", {}).values()) else None, lambda v: v == 0)
     if moved and max(moved.values()) < 1:
@@ -131,7 +144,113 @@ def fight(r):
     missing = [k for k, v in out["came"].items() if v <= 0]
     if missing:
         r.by_hand("these did not come when called: %s. Each once in a fight, WATCH: the right parts, clean or bloody as in the run" % ", ".join(missing))
-    r.by_hand("the boss's fight (the endgame), WATCH: she and the panels she breaks at their moments, whole again after ESC; at a freeze in which she turned her copy does not run ahead")
+
+
+# --- step 7: the boss --------------------------------------------------------------------------------------
+
+
+SEAT = (-398, -348, 432)          # her room; its start and end box as in the fights of 22 December (pc-2026-12-22x-tester2)
+HER_TURN = 45                     # degrees over a picture's freeze that count as a turn
+MIDDLE, WIDE, DEEP = (-398, 416), 8, (400, 432)      # where he may stand in the fight: x about MIDDLE, z between; the end box begins at 444
+
+
+def her(r, live=True):
+    """[(handle, place)] of the boss's own animator, or of her copy's."""
+    s, found = side(r), []
+    for l in r.g.run("type Animator all max=900", errors_ok=True)[0].lines:
+        h, at = re.match(r"\s*(#-?\d+)", l), s.PLACE.search(l)
+        if h and at and "[inactive]" not in l and ("girlMutant(" if live else "girl") in l and ("ForestOverlay_Actor" in l) != live:
+            found.append((h.group(1), tuple(float(v) for v in at.groups())))
+    return found
+
+
+def panels(r):
+    return sorted(at for _, at in side(r).nearest(r, "BreakWoodSimple", 60))
+
+
+def yaw(r, h):
+    m = side(r).PLACE.search("\n".join(r.g.run("get %s Transform.eulerAngles" % h, errors_ok=True)[0].lines))
+    return float(m.group(2)) if m else None
+
+
+def at_her(name):
+    """He looks at her from 7 m, a picture (the freeze), then her way."""
+    def act(r, out):
+        s, g = side(r), r.g
+        found = her(r)
+        if not found:
+            return
+        h, at = found[0]
+        to = (MIDDLE[0] - at[0], MIDDLE[1] - at[2])      # on her side of the room's middle, so that no charge drives him out of it
+        far = math.hypot(*to)
+        to = (to[0] / far, to[1] / far) if far > 1 else (0, 1)
+        x = min(max(at[0] + to[0] * 7, MIDDLE[0] - WIDE), MIDDLE[0] + WIDE)
+        z = min(max(at[2] + to[1] * 7, DEEP[0]), DEEP[1])
+        g.run("tp %.2f %.2f %.2f %.0f" % (x, SEAT[1] + 0.5, z, math.degrees(math.atan2(at[0] - x, at[2] - z)) % 360), *s.tilt(5))
+        a = yaw(r, h)
+        s.moment(r, out, name)
+        b = yaw(r, h)
+        if None not in (a, b):
+            out["turns"][name] = round(abs((b - a + 180) % 360 - 180))
+        out["ways"][name] = way_of(r, h)
+        g.run("wait 1.5")
+    return act
+
+
+def boss(r):
+    s, x, g = side(r), lib(r), r.g
+    awake(r)
+    l = r.shared("lab")
+    r.undo(*l.HOME)
+    l.load(r)
+    g.run("tp %.2f %.2f %.2f 180" % SEAT, "wait 1")
+    r.until("the endgame's scene still there in her room", lambda: l.loaded(r), 10)
+    l.draw(r, "boss")
+    r.until("the boss in her room", lambda: bool(her(r)), 25)
+    if abs(x.here(r)[1] - SEAT[1]) > 5:
+        return r.stop("he does not stand in her room but at %s" % (x.here(r),))
+    r.shot("boss-seat")
+    g.run("tp -398 -350 404 180", "wait 10")
+    if g.get(ME, "AnimControl.endGameCutScene") == "False":
+        return r.stop("her cutscene did not begin")
+    r.until("the end of her cutscene", lambda: g.get(ME, "AnimControl.endGameCutScene") == "False", 110)
+    e2e.segments(r.context(), "[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = -398 -347 432 180 0\nstart    = box -398 -347 432 4 4 4\nend      = box -398 -346 446 4 6 4\n" % (BOSS, BOSS))
+    had, there, mark = len(x.files(r).runs(BOSS)), panels(r), r.mark()
+    out = {"at": {}, "ways": {}, "turns": {}}
+    g.run("tab close", "select " + BOSS, "restart " + BOSS, "wait 1.2", "tp -398 -350 418 180", "wait 0.5", timeout=120)
+    if not x.running(r):
+        return r.stop("the clock did not start as he left the start box in her room")
+    names = ["boss-%d" % i for i in range(1, 9)]
+    for n in names:
+        at_her(n)(r, out)
+        if not x.running(r):
+            return r.stop("the run was over at %s, before the fight was" % n)
+    left = panels(r)
+    g.run("tp -398 -346 446 0", "wait 0.3")
+    r.until("the finish in her room", lambda: x.first(r).card(g), 15)
+    r.until("the run on disk", lambda: len(x.files(r).runs(BOSS)) > had, 20)
+    g.run("call %s %s.CloseResults" % (e2e.PLUGIN, g.mod("runresults")), "tab close")
+    print("panels in her room before and after the fight:", len(there), len(left), "she turned over each freeze, degrees:", out["turns"])
+    names = [n for n in names if n in out["ways"]]
+    if not names:
+        return r.stop("she was not found in the fight")
+    out["said"] = [l for l in r.said(mark).splitlines() if "the run recorded" in l]
+    r.read("the run's record: actors", "1 or more", s.recorded(out, "actors")[:1], lambda v: v != [] and v[0] >= 1)
+    mark = s.show(r, BOSS)
+    r.read("the lab is loaded in the replay; the log: anybody not shown", "loaded, nobody", [l.loaded(r), "Not shown" in r.said(mark)] if "Replay actors:" in r.said(mark) else None, lambda v: v == [True, False])
+    s.beside(r, out, names, "the boss at the same place in the same pose as in the run", crop=None)
+    worst, moved, empty = copies_off(r, {n: out["ways"][n] for n in names}, lambda: her(r, live=False))
+    r.read("frames after a freeze in which the replay shows no copy of her", "0", empty if any(out["ways"].values()) else None, lambda v: v == 0)
+    r.read("in the frames after each freeze: her copy from where she was, metres (she moved %s)" % ", ".join(str(v) for v in moved.values()), "%.2f at the most" % OFF,
+           list(worst.values()) or None, lambda v: max(v) <= OFF)
+    s.over(r, mark)
+    turned = [n for n in names if out["turns"].get(n, 0) >= HER_TURN and moved.get(n, 0) >= 0.5]
+    if not turned:
+        r.by_hand("she turned %d degrees and moved on in no freeze, so the line on her copy says little for T-1278, which stays open: play the step again" % HER_TURN)
+    if len(left) == len(there):
+        print("no panel broke in her room (%d within 60 m). Panels in a replay passed on 22 December with the player's axe and a bomb (pc-2026-12-22-tester-1q and -1t); T-1074 and T-1075 close on that and on her; say so in the evidence" % len(there))
+    else:
+        r.by_hand("%d panels broke in her room. The spot has no start state, so WATCH begins with them gone; that they are whole till their moment passed on 22 December (pc-2026-12-22-tester-1q and -1t)" % (len(there) - len(left)))
 
 
 # --- step 3: 80 seconds ------------------------------------------------------------------------------------
@@ -294,6 +413,6 @@ STEPS = [
     ("4", "an animal, killed", ["T-1151", "T-1191"], animals, False),
     ("5", "the watcher's own cannibals under it, one dying", ["T-1152", "T-1413"], own, False),
     ("6", "cannibals beside him in noclip", ["T-2251", "T-2252"], unhurt, False),
+    ("7", "the boss beside her replay", ["T-1074", "T-1075", "T-1278"], boss, False),
 ]
-LEFT = {"T-1278": "the boss and her panels: by hand", "T-1075": "the boss and her panels: by hand", "T-1074": "the boss and her panels: by hand",
-        "T-1191": "skinned at its moment: by hand if the Take did not skin it"}
+LEFT = {"T-1191": "skinned at its moment: by hand if the Take did not skin it"}

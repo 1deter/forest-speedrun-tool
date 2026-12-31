@@ -15,7 +15,7 @@ namespace ForestOverlay.Data
         }
 
         /// True once nothing has come in for the whole wait. `progress`:
-        /// 0..1; one that never moves (unknown length) is a plain timeout.
+        /// 0..1, or the bytes so far; one that never moves (unknown length) is a plain timeout.
         public bool Expired(float now, float progress)
         {
             if (progress != _last)   // down too: a redirect starts the count again

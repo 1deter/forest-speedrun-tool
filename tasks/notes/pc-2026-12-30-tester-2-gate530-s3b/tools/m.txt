@@ -1,0 +1,18 @@
+R_="player Rigidbody"
+def bnd(h): 
+    q=g.run("get %s MeshFilter.sharedMesh.bounds.center"%h,"get %s MeshFilter.sharedMesh.bounds.size"%h,errors_ok=True); return tuple(val(z) for z in q)
+def wet(): return val(g.run("get player Buoyancy.InWater",errors_ok=True)[0])
+def lk_(n): 
+    k=[k for k in LK if n in k][0]; h=LK[k][0]; z=g.run("get %s Transform.position"%h)[0]; return h,[float(v) for v in re.findall(r"-?[\d.]+",val(z))[:3]]
+def back(p,name,dx=30,dy=8,pitch=15):
+    g.run("set player Rigidbody.isKinematic true","tp %.1f %.1f %.1f 270"%(p[0]+dx,p[1]+dy,p[2]),*S.tilt(pitch),"wait 1"); L.pic(name)
+    v=None
+    return v
+def vis(h): return val(g.run("get %s Renderer.isVisible"%h)[0])
+globals().update(bnd=bnd,wet=wet,lk_=lk_,back=back,vis=vis)
+for n in ("Lake 13/","Lake 4/"):
+    h,p=lk_(n); show(n,h,p,"before",bnd(h)); back(p,"L-"+n[5:-1]+"-0"); show(" seen",vis(h))
+    m=r.mark(); g.run("set player Rigidbody.isKinematic false","tp %.1f %.1f %.1f 270"%(p[0],p[1]-1.2,p[2]),"wait 2"); show(" in: wet",wet(),bnd(h),g.run("get player Transform.position")[0].lines[0][-40:]); L.pic("L-"+n[5:-1]+"-in")
+    g.run("axis Vertical 1 3","wait 3.2"); show(" swam: wet",wet(),bnd(h),g.run("get player Transform.position")[0].lines[0][-40:])
+    back(p,"L-"+n[5:-1]+"-1"); show(" out: wet",wet(),"seen",vis(h),bnd(h),[q[-330:] for q in r.said(m).splitlines() if "Lake bounds" in q])
+g.run("set player Rigidbody.isKinematic false")

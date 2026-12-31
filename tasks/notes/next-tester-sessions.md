@@ -1,77 +1,271 @@
-# The next tester-2 sessions, in the order of what they close
+# The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-28: 281 of the plan's 531 tasks are open. "Closes" = if every line is right; nobody has played these as listed, so the times are guesses. About half an hour of game each: stop after any round and hand over. Each line is a command after `python scripts/play-round.py`, with `--by tester-2`; a command with `--alone` needs the PC alone.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R and tester-2's T, U, P, V and the first half of W: 211 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
-| Session | What | Closes by the script | More with its mouse or hand lines |
-|---|---|---|---|
-| Being played (28 December) | The suite's rest, two sentences at the title, round 22 last | 4 | T-1443 |
-| 1 | Replays: the runner's body, bag, menus, sounds | 9 | 8 |
-| 2 | Round 7's finish again, when the timer thread asks for it | 1 | - |
-| 3 | By hand and by ear: replays | - | 20, and 3 by ear (T-1196 T-1296 T-2292) |
+| Sessions | What | Closes |
+|---|---|---|
+| W | what is left of it, PC alone. No one needs to be there | 3 |
+| X, Y, Z | Edit HUD and features switched off; the menu's pages; Practice's lists. No one needs to be there | 14 |
+| G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
+| J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
 
-## Being played by tester-2 on 28 December
+They are 34 of the 211. The rest is under *The other 177*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
-`52 --only 1 1p 5` (T-0471 T-1416); `47 --only i`, `47 --alone --only 3p`, `48 --only t` (T-1404 T-1401); last `22 --alone` (T-1443). What its notes leave open comes before session 1.
+The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
-Open though their steps were right, for what their last lines name: T-0782 T-0954 T-0960 T-0985.
+## The small sessions: W, X, Y, Z, then G to Q
 
-T-1404 and T-1401 stay open for one sentence each. At the title the game's item list and key names were there in every start so far, so it never showed. By the code it can still come: with the page opened before the game has made its lists. Rounds 47 and 48 now take the list and the names away at the title for that line and give them back. `47 --only i`, `48 --only t`, a few minutes, on a Dev build with T-2201's change to the bridge (`@` for a plain object): all right closes both (T-1404's CANCEL in a game is in `47 --alone --only 3p`).
+In this order; each a fresh tester, each command run by itself, then its pictures looked at, the evidence written, the notes pushed. G to L may run beside another tester, the others need the PC alone. Never two at once. The slot list must say ANONYMOUS before a load. A step that stops: its line says where; play it once more from a fresh start, then note it and go on, nothing else by hand.
 
-## Session 1: replays never played by script
+| Session | Commands | Closes |
+|---|---|---|
+| W | `56 --alone --only 6k`, `2 --only 3l 5`, `3 --only 5`, `7 --alone --only 1` | T-1050 T-0779 T-0866, T-2206 (outside the plan) |
+| X | `46 --only 1 1d`, `48 --only 1 2 3`, `6 --only 2` | T-1253 T-0757 |
+| Y | `53`, `18 --only 7 9`, `45 --only 5 6`, `47 --only 1`, `49 --only 3`, `56 --only 1f`, `48 --alone --only 3k` (a build with T-2207; two testers if one gets full: the first four, the last three) | T-0763 T-0807 T-0956 T-0773 T-0883 T-0863, T-2207 (outside the plan) |
+| Z | `15 --only 1 5`, `17 --only 1b 2`, `3 --only 4`, `15 --alone --only 1m` | T-0826 T-0985 T-0988 T-0984 T-0543 T-0814 |
+| G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
+| H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 |
+| I | `28 --only 4w`, then `28 --alone` | T-1219 (with H) |
+| J | `27 --only 1 2` | T-1080 T-1184 |
+| K | `27 --only 2n 3g 5` | T-0982, T-0979 T-1221 (with J) |
+| L | `29 --only 1 1f` (starts the game anew in between; in one command) | T-1192 T-1366 |
+| Q | the three lines for the ear, below | T-1296 T-1196 T-2292 |
 
-Rounds 27 and 29 were never played, 28 only with `--alone`. Many pairs of pictures to look at.
+A script says `open ... step N not played` for a task whose steps lie in two sessions: the tester who sees the last of them closes it and names the earlier notes for the rest. Two commands of a round are two starts of the game.
 
-1. `28`, then `28 --alone`. T-1193 T-1225 T-1523 T-2290. With its hand lines: T-1219 T-1224 T-1282 T-1291 T-1671 T-2253.
-2. `27`. T-0979 T-0982 T-1221. With its hand line (the bridge spot, the lighter): T-1080 T-1184.
-3. `29`. T-1192 T-1366.
+R was played on 31 December (`pc-2026-12-31-tester-1-gate536`): T-1584 T-1587 T-0957 closed, T-2203 seen.
+- `44 --alone --only 4k` is done. Whoever plays it again: `round-44-held-reports.md` first.
 
-## Session 2: round 7's finish
+T, U, P, V and `56 --only 1f 2`, `49 --only 3` of W were played on 31 December (`pc-2026-12-31-tester-2-t`, `-u`, `-p`, `-vw`): T-0880 T-0900 T-0993 T-0749 T-0905 T-1386 T-1052 T-1234 T-0839 T-1073 T-0761 T-0815 T-0881 closed, T-2205 too.
 
-`7 --alone --only 1 2`, about 9 minutes, on a build with what the timer thread changed; not before it says so. T-1234: the longest frame after the finish under 50 ms, with the send at most 15 ms more. It was 46, 55, 45, 44 and 60 ms in five plays; the overlay's own steps add up to 13 ms by the log, and what the rest is, is not known. The limit stays.
+W, what is left:
+- `56 --alone --only 6k`: + is clicked by the real mouse, then a real ENTER takes the marked row. With `2 --only 5`'s picture (an attempt open: RESTART RUN has no ENTER cap) T-1050 closes, and with `3 --only 5` T-0866.
+- `2`'s `3l`, new: T-0779's last look, the title line, the code and the timer over the loading screen (the game's logo and LOADING) with a run open, INPUTS gone. A save loaded by hand is the only load an attempt stays open over; a death with Reload save ends the attempt at the death (T-0554), so it can't show it. The other half was seen in `-vw`.
+- `7 --alone --only 1`: the end of the log line `Ghost's figure: set up after the finish` names the longest part (T-2206, I-1698). Over 12 ms = write the name down.
 
-New in step 2, not played yet: the script freezes the run three times for 200 ms (`System.Threading.Thread.Sleep`) and asks for at least those three among the run's frames, and for a row on the site for each frame of 100 ms and more. Asking for one long frame proved too little: a clean-up of the memory (0.1 s, one in one to three minutes) can bring that by chance, and the pictures' freezes are not sure either (three of six reached 100 ms). No clean-up or picture seen in this round so far lasted 200 ms (the longest 138).
+X: rounds 46 to 48 were right on 28 December (`rounds-tester-2-2026-12-28.md`); these steps bring together what one task needs from several rounds. T-1253: `47` step 1 of that day is its other half. T-0757: the live delta's colour and the numbers in a run are round 6's.
 
-Of round 7's tasks these are left besides:
+Y: T-0773 is every page of Settings and Edit HUD: `53`, `45`, `47` here, `48` from X's notes. T-0763: WORLD is `53`'s step 5, the other two `18`'s. T-0883: the groups of PAINT and GAME are `45`'s step 5, the page rows `49`'s. T-0863: `45`'s item list and `3k`. `49` and `1f` hold UPDATES against the mock of NOT CHECKED now (T-2207): the Tool row stands within 2 px of it at 1080p; at 2560x1664 CHECK FOR UPDATES goes under the version, one line, and Tool with it.
 
-| Task | What it still needs |
+Z: T-0985 is the line under a title, `BY ...` too: look at the long online spot in `17`'s 1b. T-0988's one width is read in the same step. T-0814: the hint's box is `1m`'s picture, near black with a thin grey edge. T-0984: `17`'s step 2 changes the spot on the website and the list takes it by itself.
+
+G to L, never played in this form. Their hand lines now name the task that waits for them (T-1194 T-1281 T-1291 T-1670 T-1185 T-1344 T-0977: session 9), so the tasks above close by the script. What to look for beside its own words:
+- G, H: T-2290 wants the meat in the watcher's own bag as before the replay. T-2253 the red under the open bag (frost and grey are only made without the bag; it stays open for the door-lock picture, session 9); T-1224 the crouch eye beside the dial.
+- I: `28 --alone` moves the real mouse over the bag. One look more, no task waits for it (T-2250.md 6): your own menu opened while the runner has the bag, then the book open; say if their cards or cursor lie over it.
+- J: T-1080 is the swing as far on in the replay as in the run; T-1184 clothes, armour, blood, mud and the wash.
+- K: `3g` is also a part of T-1626, which stays open. L: T-1366 is the ring of a hold read from the file after a new start.
+
+M and O were played on 31 December (`pc-2026-12-31-tester-2-opm`), P twice (`-p` the last): T-1443 T-2648 T-2670 T-1234 closed.
+
+Q: no script hears. T-1296: 27 step 4's hand line (the watcher's own burning torch is silent in a replay, crackles once again after ESC). T-1196: 29 step 3's (steps, a swing, the book, each once at its moment; silent in the pause). T-2292: 34 step 1's crackle, run against replay. Beside it 31 step 1's "nothing is heard that was not in the run" (part of T-1226), and T-1360, closed but never listened to: after a replay the game's own sounds are back, none of the replay's goes on; wrong = a new task. A tester can read the sound's level and count its rises, as the gates of T-2814 did, but not tell one sound from another; so a person's ear, when denis has the time for ten minutes.
+
+For later hand lines: `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000` in the background, one start, then pieces of python in the running game (`play-hands.py do < piece.py`); `step("9_...", "2")` plays a round's own step (the round's file name without `.py`). A piece must not end near x 638 on the flat place: that is the finish box. It pictures the slot list and loads nothing until `play-hands.py ok`: the list must say ANONYMOUS, the path alone is not enough. If the start stops because the game reads an account's saves, close Steam (never while the other tester's game runs) and start again. Killing a cannibal: wait near him first, `EnemyHealth.Health 1`, `EnemyHealth.Hit 5`, 6 s, then `type DamageCorpse 80`.
+
+`9 --only 2s`, the head on a stake, is T-2173's check and is not to be played before that mend; the place counts as a cave, so its pictures are black, the list decides. Not beside `9 --only 3` in one start.
+
+T-2251 and T-2252 (round 35 step 6) failed or were not read four times by script, as no cannibal hit him in noclip: if one is near anyway, let it hit him by hand.
+
+T-0971 (round 26's `2n`) needs little more: a run with its inputs taken out was seen in session 1 with INPUTS grey, its reason and no tile (T-0820's evidence); the tester who plays `2n` closes it.
+
+## The other 177
+
+Sorted on 30 December. Every open task of the plan is in one session, once. A script goes first, so that the PC never waits for a list.
+
+| What | Tasks |
 |---|---|
-| T-1424 | An ear: WATCH of the long run sounds as the run did. |
-| T-0953 | A run by hand with a cave entry and a death restart, its summary beside the log's Load timing lines; no script does it. |
-| T-1710 | The run file alone (T-1710.md list 1, E and F) and the log inside a problem report's zip; no script does it. |
+| Sessions W to Z, G to L and Q above | 34 |
+| Session S: scripts that exist (T-2196 is closed, T-0866 is W's, X to Z took 14) | 19 |
+| New scripts: rounds 26 and 33, and round 56's T-0593 | 4 |
+| Sessions 6 to 12: a tester's hand | 117 |
+| Only denis, a gamepad, a second player, a real account, a long run, the moderators | 15 |
+| Joins of releases, close with the rest | 16 |
+| Nothing for a tester to do | 6 |
 
-T-1237 and T-1238 are confirmed since 28 December (steps 1, 2b, 3 and 4 on 0a36a9b65), so step 4 is not owed.
+## Session S: scripts that exist
+
+Their steps were right in parts on older builds, or one task needs two rounds' lines. Commands after `python scripts/play-round.py`, `--by <tester>` too. In any order; stop anywhere. A task closes when every line and picture of its commands is right.
+
+| Commands | About | Closes |
+|---|---|---|
+| `5 --only 3 3s 4 4l` | attackers before the world stops; the lighter lit through the wait | T-1271 T-1418 |
+| `9 --only 1 1i` | bushes and items over an older and a newer spot | T-1385 T-1563 |
+| `10 --only 1` | two RESTARTs close together | T-1175 |
+| `14 --only 2`, then `14 --alone --only 2e` | a cave door's walk ended by RESTART, by ESC | T-2230 |
+| `19 --only 1h 3`, `47 --only 1`, then `19 --alone --only 1` | the in-world modes beside their mocks, their key rows | T-0783 T-0810 T-0902 T-0923 |
+| `26 --only 5` | the replay bar at other sizes | T-1617 |
+| `32 --only 1`, `40 --only 3 3w` | plants by the runner; the run in a cave | T-2010 |
+| `37 --only 1` | every blueprint, run against replay (long) | T-1586 |
+| `38 --only 1t 2b 2l` | broken buildings | T-1624 T-1891 |
+| `44`, then with `49 --only 3` from Y | box corners | T-0962 |
+| `41 --only 3b` | the ghost tint's cubes, by eye | T-0735 |
+| `45 --only 6` | the QA tab, by eye; T-2193.md 9 has nothing to look at any more | T-2193 |
+| `python scripts/e2e.py launch restores` | the suite's bush; it has passed since 23 December, a tester's own evidence is missing | T-0555 |
+
+## New scripts
+
+A first play: a step that stops with a line about itself is the script's fault, note it and go on.
+
+| Commands | What it plays | Closes |
+|---|---|---|
+| `56 --only 1 4 2t`, `56 --alone --only 1k` | pages at other sizes; T-0593 closes only if 4K (`1k`) was played. `4` and `2t` go before session 7's lines for T-0922 and T-1053. The rest of round 56 is played | T-0593 |
+| `26 --only 4s 2n` | a replay at 0.1 to 2 times the speed and left from its end; a run saved without inputs. `2n` starts the game itself: close it first | T-0971 T-1216 |
+| `33 --only 3` | an effigy under a replay of 110 s, then left until it burns out, 12 min in all | T-2151 |
+
+## Sessions 6 to 12: a tester's hand
+
+The round and step in the first column print the full words as BY HAND lines; a task's own steps are in `tasks/notes/T-n*.md` and its evidence. Order: 9 to 11 hold the most that nothing else shows.
+
+### Session 6: Runs, saves and loads (16)
+
+| Where | By hand | Closes |
+|---|---|---|
+| a run file game, a run | On death = Reload save, a death that ends at the title: no swing as he is back, the pointer free | T-1016 |
+| a run | the typed line with a spot's name in quotes; `help`, `bind`, `alias` with the run file alone; a bound practice line after the run file was used | T-1441 T-1442 |
+| Cave 6, a run | a real log boost: named in the log (`Move seen: lift ... log boost`) and on the run's page | T-0244 T-0268 |
+| a run without the bridge | its `marks.txt`: every named event; a wall of several pieces and a floor of 100 logs with their boxes | T-0644 T-2328 |
+| an older run, practice file | a run from before hits had a kind still opens | T-2329 |
+| a run with a passenger found and a drawing taken | both ticked on the 100% list as they happen | T-1358 |
+| a spot by a camp | RESTART, wait 10 s, first key: nothing moved before it, no sleeper stands | T-1179 |
+| a spot on a rope | RESTART: he hangs there at once, not at the old place | T-1355 |
+| a new spot | TIMED ticked, a zone placed in the editor, an ITEM split that fires in a run | T-1340 |
+| Runs, a board with runs | the menu's frames: no line outside its box | T-1068 |
+| a cave, a run | a cave entry and a death restart: the summary's loads against the log's `Load timing` lines | T-0953 |
+| spots | two of its seven steps (bug-hunt-in-game.md, bcb11fab and fc712b53): a downloaded run spot whose start arrives later, from the local site; two spots around Megan's transformation | T-1384 |
+| a hang glider, any spot | flown steeply into the ground so that he staggers, RESTART within 0.65 s: walks normally at once and 1 s later. Three ways to force the crash by script failed | none: I-1656 (T-1063 itself is closed) |
+| a save in the endgame | a load left half way; a placed HUD value dropped with F2 | T-1422 |
+
+### Session 7: Practice, Views and the typed line, by the mouse (24)
+
+| Where | By hand | Closes |
+|---|---|---|
+| Practice | a click on the right end of DELETE confirms; Compare to stays shut | T-0848 |
+| Views > WORLD | noclip flown by the keys, Go to typed, Fullbright by its slider | T-0451 |
+| Views > RUN LINES | the pointer on Live line: a plain tip | T-1002 |
+| Views > WORLD, near a creepy | aim and hide, one shape stays hidden as it moves; the box list typed and clicked | T-1066 T-1072 |
+| Settings > KEYS | a key of ZONE EDITOR, REPLAY, FLY and PAINT rebound and used | T-0776 |
+| the zone editor, the freecam | ESC ends it and no pause menu opens; the freecam by its key at the title, then the title's buttons clicked | T-0817 T-1293 |
+| the search menu | a setting picked with Enter, `/` again; ESC on a category's page and in the speedrun.com box; its paint stroke, other runners' names, once with the run file | T-1026 T-2190 T-2192 |
+| Practice > ONLINE, TOP TIMES | after `56`: a time reads the same in both, at 1 and 3 decimals | T-0922 |
+| the title | after `56`: NEW LOOK (a config of an older version) with a second notice beside it, both whole | T-1053 |
+| Practice > ONLINE | DELETE ONLINE of an own spot, its box used by the mouse | T-1101 |
+| Practice > ONLINE | the network off; SAVE HERE, Name, DOWNLOAD and DELETE by the mouse | T-2195 T-2197 |
+| Updates | opened from its notice; the switch with a real download | T-2198 |
+| Settings | a list that opens upward while typing, the reply box, F2 and F7 with a list open, the caret's blink | T-0782 T-0512 T-0774 T-1005 |
+| lists | the wheel over the changelog, the spots, an own long 100% list: whole rows | T-0775 |
+| a notice with a key | PAINT FULL and a cap: opens KEYS on the lit row | T-0784 |
+| Overlay features > Game off | hits and hard landings are not drawn; a comparison's markers | T-1252 |
+
+### Session 8: The HUD and the game's Options, by the mouse (10)
+
+| Where | By hand | Closes |
+|---|---|---|
+| Options > DISPLAY | borderless: Alt+Tab, minimise, Alt+Enter, a restart | T-0587 |
+| Options, sliders | a press that goes on as a drag; a typed number; the arrow keys are known (T-1039) | T-0789 T-1294 |
+| Options > BACK | ESC and BACK, then Edit HUD: nothing live behind it | T-0894 |
+| Edit HUD | RENAME and RESET on the first click; the Inputs block resized beside an x; Enter adds an item | T-1138 T-0847 T-0912 |
+| another screen shape | single values and a profile made on another shape keep their side | T-1619 |
+| above 1080p | a replay marker's and a compared run's name | T-1651 |
+| a save nearly 100% | the tab, the held list, a tracked item in the timer | T-0752 |
+
+### Session 9: Replays: what he holds, sees and hears (24)
+
+| Where | By hand | Closes |
+|---|---|---|
+| 25, 4 | a replay that enters a cave and breaks a panel there | T-1172 |
+| 25, 5 | noclip into deep sea: health as it was | T-1181 |
+| 25, 2 | a real pouch, a save, a load, WATCH, ESC | T-1354 |
+| 25, 4c | a bomb run's explosions in its replay | T-1368 |
+| 27, 1 | run 527 at the andromeda bridge spot | T-0977 |
+| 27, 4 | the runner's lighter in water; an own lighter lit, an own timed bomb, a dark cave | T-1183 T-1187 |
+| 27, 2 | the watcher's axe upgraded, the runner's bare | T-1189 |
+| 27, 3 | a rope, a raft, a run of an old version | T-1626 |
+| 28, 4 | the camera's shake after an explosion | T-1185 |
+| 28, 1 | a stash or tray opened in the bag, an item made, an upgraded weapon's card (bag, mat and cards are G's and I's: name their notes) | T-1194 T-1281 T-1291 |
+| any spot | one run of over 20 s with bombs, a prompt held over 6 s and the bag: `.run.fpk` there, WATCH shows them all (T-1281.md 8; bombs and bag were seen on 28 December, T-1292's evidence, the long prompt never) | T-1282 |
+| by a hut | 3 m from it with its door-lock picture in view, the bag opened and closed: in the replay the picture is there at once after it (T-2253.md 5) | T-2253 |
+| 28, 5 | the bow drawn, the camcorder up | T-1344 |
+| 28, 3 | a value changed with the mouse in the pause menu | T-1670 |
+| 29, 2 | a multi-thrower with bombs, a flare gun, a slingshot | T-1190 T-1195 |
+| 29, 4 | a kill, food, a building: plain names on the bar and the site's list | T-2310 |
+| a WATCH, practice file | T-1690-in-game.md 4 and T-1603.md 9: keys, quick slots and the game's bottom-left lines as in the run | T-1690 T-1603 |
+| 29, 5 | a run over dusk, rain at a cave's mouth; the camcorder's film, two drawings, a map piece | T-1212 T-1218 |
+
+### Session 10: Replays: plants, fires, enemies, water (17)
+
+| Where | By hand | Closes |
+|---|---|---|
+| 30, 1 | trip wire, water, sap, crane, zipline, rock thrower, lab lamps, slide show; a fern's and sapling's pieces fly | T-1210 T-1220 T-1228 |
+| 30, 2 | two mushrooms taken, watched from afar | T-1223 |
+| 30, 3 and 4 | the rabbit trap beside the way; the pickup that starts a run is gone in the replay | T-2153 T-1369 |
+| 31, 1 | a rock under him, a tree felled far off, a dragged playhead, FREE CAM 100 m off, the sounds | T-1226 |
+| 33, 1 | a raft broken with its fire | T-1630 |
+| 33, 2 | the pot, a cooked and a burnt start, a rack's done food, a piece on a dead fire | T-2296 |
+| 34, 2 | a deer burning; one lit twice; its flames' times to 0.3 s | T-2270 T-2311 |
+| 35, 6 | a cannibal's own hit: the watcher's skin clean after ESC, the red edge as in the run | T-2251 T-2252 |
+| 39, 1 and 2 | fish, a shark, birds and geese beside the run; motion blur on | T-1255 T-1258 T-2331 |
+| water | a real shark's kill ends the run's time | T-1598 |
+
+### Session 11: Replays: buildings, caves, doors (14)
+
+| Where | By hand | Closes |
+|---|---|---|
+| 36, 5 | an older run's white house | T-1551 |
+| 36, 3 | a stew with two things in its pot | T-1552 |
+| 36, 1s and 2 | a gate with two leaves, one from before the run, a stick put into a blueprint, a real victim in a trap | T-1580 T-1582 T-1585 |
+| 37 | a building on water | T-1588 |
+| 38, 1 | fires, traps and damage; a cross hit with a real axe, a raft hit and steered | T-1213 T-1589 |
+| 38, 2 and 3 | a foundation, dock and floating raft repaired; the raft steered | T-2152 T-1214 |
+| 38, 4 | step 5 of T-2254.md, the cards' size | T-2254 |
+| 40, 1 | a keycard door, an endgame device | T-1211 |
+| 40, 2 | a real cutscene | T-1215 |
+| 40, 3 | a first death in the run | T-2297 |
+
+### Session 12: The game's start and other programs (12)
+
+| Where | By hand | Closes |
+|---|---|---|
+| a copy with ModAPI | it starts, F1 opens, a finished run is flagged, a second install, an update with ModAPI in | T-0246 T-0295 T-0308 T-1280 T-1387 |
+| Steam | Steam closed, then the tool switched: one game, no console window; the box beside its mock; RESTART TO INSTALL right after a close (passed at each release's smoke: write it there) | T-0606 T-0990 T-1750 |
+| the run file alone | T-1710.md list 1 E and F, the log in a problem report's zip; a second start and the load row at another text size | T-1710 T-2210 |
+| long | a fight of over ten minutes kept to its end in WATCH; the long run by ear | T-1233 T-1424 |
+
+## Only denis, or what a tester does not have (15)
+
+| Needs | What | Tasks |
+|---|---|---|
+| denis's eyes or word | COMPARE by eye; the mock's thin rule between the last split and the clock (the timer has none); bare split names with every column off: keep?; the replay bar as it is now; SEND's colour (shows only with a real key) | T-0037 T-0742 T-1273 T-1601 T-1613 |
+| a gamepad | the menus, the game's Options, their lit row, the box behind the typed line | T-0700 T-0996 T-1970 T-2199 |
+| a second player | the first-move wait in co-op | T-1363 |
+| a real speedrun.com account | signing in, GENERAL with a linked account, one real send | T-0750 T-0954 T-1010 |
+| the next long run | a bundle over 4 MB reaches the site: no script makes one cheaply, look at the next real one | T-0399 |
+| the moderators | the cave entry's freeze | T-1712 |
+
+## Nothing for a tester to do
+
+- T-0909: the fault needs a list that grows between two frames; its unit test holds it.
+- T-0732: nothing to see in the game: unused code; one piece is left (I-0570).
+- T-1890: only a comparison with an old build is left, which can't be made any more.
+- T-2295: a real open fault: failed twice, a bush jumped back into stands upright.
+- T-0227: the test of the whole tool: closes last.
+- T-0712: the redesign's frame: closes with its parts.
+- The 16 joins of releases, each closes with the rest: T-1349 T-1481 T-1521 T-1571 T-1594 T-1600 T-1607 T-1616 T-1771 T-1772 T-2092 T-2094 T-2095 T-2096 T-2099 T-2101.
+
+Gone, set to wontfix on 30 December, not seen passing (the coordinator's call, not denis's word): T-0824 (WORLD's PREVIEW went with the new filter, T-1066, a5a3cb9dc), T-0597 and T-0726 (the next-death line went with the new Deaths page, T-0759, 7d255ce28).
+
+## Single ones worth knowing
+
+- T-1223 (round 30 step 2): on v0.24.530 a berry and a marigold were right from 179 m, but the task is about mushrooms and the meadow had none. Two mushrooms by hand; the script no longer fails for their lack. The marigold's icon that stays is I-1622.
+- T-1552: a stew with two things in its pot, in a run and its replay, by hand.
+- T-1424 an ear on the long run's WATCH; T-0953 a run by hand with a cave entry and a death restart; T-1710 the run file alone (T-1710.md list 1, E and F) and the log in a problem report's zip.
+- T-0782 T-0954 T-0960 T-0985: open though their steps were right, for what their last lines name.
+- Round 51 (the website) was played on 27 December on a local copy, 14 of its 17 tasks closed, T-0096 dropped as replaced by the redesign (ad2a21103; the coordinator's call, not denis's word). T-1353 closed on 28 December. Left: T-0037 (the COMPARE page, for denis's eyes).
+
+## Round 7's finish
 
 How the script measures a finish:
-- A clean-up of the memory after the finish. The game cleans up once in one to three minutes, for 0.1 s, whenever what the run asks for (76 MB in the three minutes with the tracker on) has filled the heap; saving asked for 411 KB of it (27 December; the send and the finish card were not summed). In a window of some seconds it is mostly chance, and it stood in the way of the question. The script now cleans up a second before the finish. The limits stay 50 and 15 ms; a clean-up that still comes then was asked for by the finish and fails the line. A finish that asks for much memory without filling the heap is not caught by that: step 4's `Finish memory` lines say how much, and no limit judges it.
+- A clean-up of the memory after the finish. The game cleans up once in one to three minutes, for 0.1 s, whenever what the run asks for (76 MB in the three minutes with the tracker on) has filled the heap; saving asked for 411 KB of it (27 December; the send and the finish card were not summed). In a window of some seconds it is mostly chance, and it stood in the way of the question. The script now cleans up a second before the finish. The limit stays 50 ms; in steps 1 and 4 a clean-up that still comes then was asked for by the finish and fails the line, in step 2, whose window is half a minute, it is printed and not judged (T-2670). A finish that asks for much memory without filling the heap is not caught by that: step 4's `Finish memory` lines say how much, and no limit judges it.
 - He was put into the end by the bridge, so the frame of that jump was in the finish's number. He walks in now; when he can't, the output says so.
 - The bombs: he was being hit. He is put 30 m off for each try. The game's own call ends in the same throw as the key, and the recording hears that throw, so such a bomb counts for what a bomb does afterwards (the run, its replay, its file), not for a line about the key itself; the line says which it was (the coordinator, 28 December). No line of rounds 7 and 29 is about the key.
-
-## Session 3: a hand and an ear
-
-Rounds 24, 25 and 26 were played on 25 December, their read lines and pictures right; 20 tasks wait only for these lines. The full words are the scripts' own BY HAND lines. A round takes its spots and runs away when it ends; whether `--keep-open` leaves them has not been tried, so try that first, else record own ones.
-
-| Round, step | By hand | Closes |
-|---|---|---|
-| 24, 1m | title: WATCH by a click, ESC, by ENTER, ESC, EXIT TO MENU: the mouse is free | T-0974 T-0978 |
-| 24, 2 | WATCH by the mouse and ESC at once, four times | T-1143 |
-| 24, 2c | RESTART into the cave, WATCH within a second; WATCH from the surface, F2 over the paused game | T-1302 |
-| 24, 4 | a finish card up, then WATCH and ESC; a free recording; an ONLINE top time | T-1284 |
-| 24, 5 | Views off: V, fly, SPACE, ESC; WATCH an ONLINE top time | T-1251 |
-| 25, 1 | Logs in the inventory on, 20 stored, WATCH, ESC | T-1351 |
-| 25, 3 | GO on another spot while a replay loads; the same with a keycard | T-1357 T-1420 |
-| 25, 4 | near live cannibals, a replay made to fail | T-1360 |
-| 25, 5 | beside a berry bush: Use and Jump in a replay, then after ESC | T-1100 T-1102 |
-| 26, 1 | a blueprint placed, WATCH, ESC: its GATHER line | T-0819 T-0973 T-1130 |
-| 26, 2 | a run from before v0.24 without inputs | T-0820 |
-| 26, 3 | V, R, F7, SPACE at the end | T-1180 T-1188 |
-| 26, 6 | the ghost tint changed in a run | T-2030 T-2250 |
-
-By ear, sound on, in the same session: 27 step 4's line (T-1296), 29 step 3's (T-1196), 34 step 1's crackle (T-2292), 31 step 1's "nothing is heard that was not in the run" (part of T-1226). T-1187 wants 27's lighter, bomb and cave lines as well.
-
-## Not in these, and closing much
-
-- Round 51 (the website) was played on 27 December on a local copy, 14 of its 17 tasks closed, T-0096 dropped as replaced by the redesign (ad2a21103; the coordinator's call, not denis's word). Left: T-1353 (COMPARE with two real YouTube videos, also in a hidden tab: after a pause the picture is the frame the number says), T-0037 (the same page, for denis's eyes).
-- Rounds 42 and 43 (12 tasks) have no script.
 
 # The 33 tasks not worth a game test
 

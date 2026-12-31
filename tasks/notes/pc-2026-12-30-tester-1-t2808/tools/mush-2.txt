@@ -1,0 +1,6 @@
+t0=time.time()
+seen("e2e-t116-mu",film6,"after a Full load",before=lambda: full("e2e-t116-a"))
+def visit():
+    full("e2e-t116-a"); g.run("tp -435.4 124.8 1444.7 0","wait 5","axis Vertical 1 0.2","wait 1.5"); p,w,n=film6["things"]["mushroom"]; show("at the mushroom, own",there(p,w)); g.run("tp 277.6 68 1108.7 0","wait 4")
+seen("e2e-t116-mu",film6,"visited, left by tp",before=visit,shots=True)
+seen("e2e-t116-mu",film6,"again, no load"); p,w,n=film6["things"]["mushroom"]; show("own after",there(p,w)); show(round(time.time()-t0))

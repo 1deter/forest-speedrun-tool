@@ -1,0 +1,34 @@
+join: closed
+join: the plugin's settings are as they were before the start (what they replaced: com.deter.forestoverlay.cfg.coop-pair-replaced)
+practice file in copy 3: True
+settings fit: yes
+join: starting C:\ForestCopies\3
+picture s10-lobby-practice
+--- join
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Warning:ForestOverlay] Run mode: no site address set (Settings) - categories not checked.
+host: the game starts
+host Run mode: attempt 6 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+picture s10-control
+real host ('key', 0.2, '11', 0.3) sendinput: key, 2 events in 0.80 s
+picture s10-run
+                host              join              
+scene           ForestMain_v08    ForestMain_v08    
+player          in the world      in the world      
+bolt running    True              True              
+server          True              False             
+client          False             True              
+in a lobby      True              True              
+other players   1                 1                 
+time scale      1                 1                 
+host ['World', 'screen', None, 'title', False]
+join ['World', 'screen', None, 'title', False]
+--- host
+    [Info   :ForestOverlay] Co-op run: the world loads, teammates' tools know the run.
+    [Info   :ForestOverlay] Co-op run: the host's control after 67.2 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+    [Info   :ForestOverlay] Run mode: the clock starts on the first input and the run ends on the event end-button.
+    [Warning:ForestOverlay] Run mode: attempt 6 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 6 is a-37c688b9c1c4ad59 (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 6 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+--- join
+    [Info   :ForestOverlay] Co-op run: the host started an official run (coop-try v1) - no attempt here: the practice file is loaded.

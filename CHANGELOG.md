@@ -9,6 +9,89 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.538 - 2026-12-31
+
+- Fixed: Replays: the bodies of your own dead cannibals and animals, and pieces cut off them, are no longer in the picture.
+- Fixed: Notices: a short notice no longer has empty space behind its text.
+- Fixed: Updates: the grey line under the version and the Tool row stand where they belong.
+
+## v0.24.537 - 2026-12-31
+
+- Changed: Replays: your own living enemies and animals are hidden in every replay, also when the run recorded none, and carry on afterwards.
+- Changed: Command line: terrainpixelerror is no longer offered, because it does nothing that lasts.
+- Fixed: Replays: the flames of your own burning cannibals no longer show in a replay, and after a jump a burning cannibal's flames are where its body is.
+- Fixed: Practice: the first finish on a spot no longer hitches from setting up the ghost.
+- Fixed: Runs: HOST LEFT waits until a teammate has control, also when their own tool made no attempt.
+
+## v0.24.536 - 2026-12-31
+
+- New: Runs: a teammate in a co-op run is told when the host has left (HOST LEFT).
+- Fixed: Runs: RUN NOT STARTED is said once more as a teammate gets control.
+- Fixed: Practice: a head on a stake broken since a state was made is back after a RESTART, and its loot is gone from the ground.
+- Fixed: Replays: watching a replay of the boss fight no longer shows your own living boss beside the recorded one. She stands still meanwhile and carries on afterwards.
+- Fixed: Edit HUD > Inputs: the hints of ADD KEY and DEFAULT KEYS no longer cover SURE? or the reason a key can't be shown.
+
+## v0.24.535 - 2026-12-31
+
+- New: Runs: official co-op runs. HOST on a co-op category opens the game's own HOST GAME screen, and your teammates' tools join the run by themselves. Every player has their own clock, and the run ends when everybody is at the end panel. Tried with two players so far.
+- New: Website: a co-op team is one row, timed by its slowest player.
+- New: Replays: a replay far from where you stand has the sound of water and of wind in the trees.
+- Changed: The first load after a game start no longer stops a background thread of the title screen, as a precaution against a rare crash.
+- Fixed: Replays: the last short blips of sound around a paused replay, as the free camera stops and on the way out.
+- Fixed: Runs: the comparison key waits until an official run is over, and 100% stands under FULL GAME.
+- Fixed: Runs: a run's log that was sent twice keeps its verdict, and a long log gets more time to be sent.
+- Fixed: Practice: a finish that couldn't be saved no longer costs the old best its replay, and the checkpoint key no longer restarts over a loading screen.
+- Fixed: Times just under a whole minute no longer read 00:60.000.
+- Fixed: Website: a run is judged by the category it was started in, and a category isn't saved over somebody else's newer version.
+
+## v0.24.534 - 2026-12-31
+
+- Fixed: Practice: a mushroom or berry you had taken before saving a state no longer comes back when you quick load it. Right after a full load it can still stand there for a moment.
+- Fixed: Replays: a cave a runner got into without using its entrance was shown lit in the replay (new runs).
+- Fixed: Replays: a run that starts inside a cave is dark in its replay from the first second (new runs).
+- Fixed: Replays: the short sounds that slip through around a paused replay (a free camera flight, RESTART, ESC) are shorter and fainter. Known: a sound of about 0.1 s can still be heard.
+
+## v0.24.533 - 2026-12-30
+
+- Fixed: Practice: loading a state no longer removes berries, plants or mushrooms nobody took. After a Quick load of an older state they could be gone until the next Full load.
+- Fixed: Practice: a mushroom or stick you took no longer stands there twice after a restart or in a replay. Known: a mushroom you took before saving a state can still be back after the first Quick load of that state.
+- Fixed: Replays: in a paused replay the glint on pickups stands still and nothing is heard, also just after WATCH or a jump on the bar. A burning torch or a bomb's fuse goes on after the pause instead of starting over. Known: a very short sound can slip through after a long free camera flight.
+- Changed: Runs: a category's rules in the game are the same lines the website shows.
+
+## v0.24.532 - 2026-12-30
+
+- Fixed: Replays: when a berry was taken, the replay hides that berry and leaves the others on the bush. New runs only. Known: a plant that stands twice in your own world (after a teleport away from it) can leave one standing in the replay, and a berry can be missing from its bush after a replay there. A Full load puts both right.
+- New: Runs: a category can be played on Normal or Hard, as 100% is. Both are offered to start on.
+- Fixed: Runs: a banned move that the category's own rules already name is no longer listed twice.
+
+## v0.24.531 - 2026-12-30
+
+- Fixed: Practice: after a Full load, a pickup you already own was counted as taken over and over. That made Quick loads slower and slower, up to several seconds, and filled run files. They now stay as quick as before.
+- Fixed: Practice: things on weapon racks, explosives holders, food racks and rock throwers are there once after a Quick load, a restart or a replay. Each load used to add another copy that couldn't be taken.
+- Fixed: Replays: the round picture at a taken plant or berry goes away with it, in old runs too. Known: berries you left on a bush can be missing in a replay when another one on that bush was taken.
+- New: Replays: the keys on the book's crafting page are shown. New runs only.
+- Fixed: Replays: the outline round a building plan in the book has the game's own colour. New runs only.
+
+## v0.24.530 - 2026-12-30
+
+- Fixed: Lakes no longer go missing in a replay, or after a restart out of the water.
+- Fixed: Practice: a half-cut tree goes down when you Quick load a state in which it is felled, and stumps no longer pile up inside each other.
+- New: A replay of an online run lists that run's own splits, also for a spot you don't have or have in another version.
+- New: WATCH loads the start of an online spot you haven't downloaded.
+- Changed: A finished run is sent a second after the finish, so sending adds nothing to the finish's own frame. A game closed before that sends it at its next start.
+- Changed: Recording with the survival book open costs less.
+- Fixed: Replays: a link under the cursor in the book has the game's own faint colour, not white. New runs only. Known: the outline round a building plan is light blue in a replay, and the keys on the crafting page are missing.
+
+## v0.24.529 - 2026-12-30
+
+- Fixed: Practice: saved states no longer double in size with every replay where a defensive gate stands. That made a replay take 20 seconds and more to start. A state you saved while it was swollen stays slow until you save it anew.
+- Fixed: Practice: trees felled by a bomb stand again after a load, and are there at a replay's start. Known: a half-cut tree stays standing after a Quick load of a state in which it is felled.
+- Fixed: The timer shows the running time while you watch a replay.
+- Fixed: Replays: the first picture no longer shows the runner's body from behind.
+- New: Replays: the book's tabs rise under the runner's cursor, and the options pages show the overlay's own rows. New runs only. Known: a link in the book lights up white all over, in the game only its outline does.
+- Changed: Replays: the timeline spans the full width again. The game's stat dial moves up while the replay bar shows.
+- Changed: Practice: old runs are packed in a pause before the first move too.
+
 ## v0.24.528 - 2026-12-30
 
 - Fixed: Replays: the whole flock of geese is there. Up to 16 birds and geese are recorded at once, before it was 8. New runs only.

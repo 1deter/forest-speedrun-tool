@@ -1,0 +1,3 @@
+[Info   :ForestOverlay] Run start: 'Co-op try' waits for the load under way.
+[Warning:ForestOverlay] Run start: 'Co-op try' did not start - the load before it did not finish within 180 s.
+[Warning:ForestOverlay] Run mode: the new game did not start - no attempt: the load before it did not finish within 180 s

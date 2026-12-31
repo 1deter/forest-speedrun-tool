@@ -1,0 +1,16 @@
+A=(620.8,94.3,-712.2); B=(613.9,98.3,-722.6); T=(("A",A),("B",B))
+globals().update(A=A,B=B,T=T)
+def cap(n): g.run("capture "+n,"wait 1.5")
+def hits(p,n):
+    for i in range(n):
+        w=[q for q in near("TreeHealth",40) if flat(q[1],p)<1.5]
+        if not w: return i
+        g.run("call %s TreeHealth.Hit"%w[0][0],"wait 0.4",errors_ok=True)
+    return n
+globals().update(cap=cap,hits=hits)
+g.run(*S.before_it(A,9,0),"wait 2"); probe("W",*T); cap("e2e-g530-w"); L.pic("w")
+show("hits A",hits(A,1)); ch=[q for q in near("TreeCutChunk") if flat(q[1],A)<1.5]; show("chunks",len(ch))
+if len(ch)>1: g.run("call %s TreeCutChunk.Hit 4"%ch[0][0],"call %s TreeCutChunk.Hit 3"%ch[1][0],"wait 0.6",errors_ok=True)
+probe("N",*T); cap("e2e-g530-n"); L.pic("n")
+show("fell A",hits(A,8)); g.run(*S.before_it(B,9,0),"wait 1"); show("fell B",hits(B,8)); g.run("wait 9",*S.before_it(A,9,0),"wait 1")
+probe("F",*T); show("trunks",len(near("TreeFall",60)) if 0 else ""); cap("e2e-g530-f"); L.pic("f")

@@ -1,0 +1,10 @@
+t0=time.time()
+def movers(tag):
+    a=g.run("call static:ForestOverlay.Game.StandProbe Movers","wait 5","call static:ForestOverlay.Game.StandProbe Movers",errors_ok=True); show(tag,"first:"," ".join(a[0].lines or [str(a[0].error)])[:420]); show(tag,"5 s later:"," ".join(a[2].lines or [str(a[2].error)])[:2600])
+def diff(tag,wait=5):
+    from PIL import ImageChops,Image
+    a=pic(tag+"-a").convert("RGB"); time.sleep(wait); b_=pic(tag+"-b").convert("RGB"); d=ImageChops.difference(a,b_); x=np.asarray(d).max(axis=2); ys,xs=np.where(x>12)
+    show(tag,"pixels that differ by >12: %d of %d (%.3f%%), max %d, box %s"%(len(xs),x.size,100*len(xs)/x.size,x.max(),(xs.min(),ys.min(),xs.max(),ys.max()) if len(xs) else None))
+    w,h=a.size; out=Image.new("RGB",(960*2,540)); out.paste(a.resize((960,540)),(0,0)); out.paste(d.point(lambda v:min(255,v*5)).resize((960,540)),(960,0)); out.save("C:/ForestCopies/t116/out/diff-%s.jpg"%tag,quality=80)
+globals().update(movers=movers,diff=diff)
+s.view(r,"FirstPerson"); g.run(*s.stand(r,7.0)); g.run("wait 2"); show(st()); movers("mushroom"); diff("mushroom"); show(round(time.time()-t0))

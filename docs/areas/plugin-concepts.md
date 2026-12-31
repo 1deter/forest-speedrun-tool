@@ -528,7 +528,7 @@ concept before changing its feature. Where the code lives:
   refuses, and if the start then fails to restore or Esc cancels it, that run
   stays aborted; the replay key still refuses while a run is going. While a
   WATCHed attempt of another spot plays, the timer panel shows that spot from
-  your own attempts of it, your spot and run untouched (T-1284); an online run still being fetched as the overlay closes or a run begins is
+  your own attempts of it, your spot and run untouched (T-1284), its clock the watched run's time (T-2660); an online run of a spot that is not here, or is here in another version, shows the website's version it was made on (T-2662, `Data/OnlineRunFile.SpotOf`): its split names and times, your own times beside them only when yours are of that version; and it starts from that version's start state, fetched at WATCH (T-2663, `SavestateModule.LendStart`); an online run still being fetched as the overlay closes or a run begins is
   kept, not played (T-1361); after a Full
   load start your spot is shown again when you are put back. WATCH of a spot with a start state restores it first, as RESTART
   does, then the camera comes on; Esc before it is on cancels the WATCH (no
@@ -537,7 +537,10 @@ concept before changing its feature. Where the code lives:
   by switching the cave state from the run's recorded `cave-enter` /
   `cave-exit` events (not by the hidden player riding along, which does not
   trigger the cave doors), and an endgame entry loads the lab; the timer
-  reads no events meanwhile. A replay switches at the event's time (the Take
+  reads no events meanwhile. A cave the runner got into without its door (no
+  event) is marked too, 2 s late and as "unnamed cave" (`Data/CaveSide`, T-2265).
+  A run whose clock starts in a cave says so in its `began` line, which counts over the start state (T-2267,
+  not yet seen in game). A replay switches at the event's time (the Take
   press; the game's own switch is ~2.5 s later). When it ends the runner is
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). The
@@ -596,14 +599,16 @@ concept before changing its feature. Where the code lives:
   cursor locked (the free view looks) until RIGHT CLICK frees it for the
   bar (seek, the words, an action mark names itself, a split row in the
   timer jumps to its stretch's start, `IRunTimerListener.SeekWatch`). The timer drops its
-  title, VS line and big clock (the comparison heads the name column, the
+  title and VS line (the comparison heads the name column, the
   column headings always on), ACTIONS lists the actions under their split
   (four at most); the input overlay lights the keys whose game action the
   run held and draws only those the run pressed.
   While a replay plays the game's own actions do nothing (`Game/ReplayButtons`,
   T-1102); Esc and the pause menu are left to the game. The game's time runs
   at the replay's speed and stands while it is paused, at its end or dragged,
-  its sounds too (`Game/WorldPace`, T-1216).
+  its sounds and the shine on pickups too (`Game/WorldPace`, T-1216, T-2808).
+  Water, wind and birds are not recorded: the watcher's world makes them, round
+  the replay's camera (`Game/SoundEar`, T-2815).
   Timing is untouched. While the HUD editor is open the HUD draws
   wherever the runner is (EDIT HUD opens from the title's menu too, and
   it edits what it shows). T-0779 (author, 2026-12-16, the closing review

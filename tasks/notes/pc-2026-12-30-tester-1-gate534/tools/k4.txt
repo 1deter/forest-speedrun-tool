@@ -1,0 +1,5 @@
+t0=time.time(); F_="static:TheForest.Utils.LocalPlayer ActiveAreaInfo._isInCaves"
+rd("in the cave, by the game"); show([b.error for b in g.run("set %s false"%F_,"wait 4",errors_ok=True)]); rd("only the flag off")
+g.run("set %s true"%F_,"wait 4"); rd("only the flag on again"); g.run("call player GameObject.SendMessage NotInACave","wait 4"); rd("whole state off"); g.run("set %s true"%F_,"wait 4"); rd("then only the flag on")
+g.run("call player GameObject.SendMessage InACave","tp 650 96 -693 0","wait 3"); rd("outside again")
+show([b.lines[:12] or b.error for b in g.run("find Cave4Rope max=5","find ropeTriggerTop max=30","find activateClimbTop max=5",errors_ok=True)]); show([b.lines[:30] or b.error for b in g.run("type activateClimbTop 100000 max=40",errors_ok=True)]); show(round(time.time()-t0))

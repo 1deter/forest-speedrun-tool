@@ -1,6 +1,9 @@
 """Round 44 of the test plan (final-test-plan.md): the two boxes of a first start, and Settings > GENERAL with nothing
 sent, with an account on the round's own site, with a token the site refuses, with held problem reports. The run file's
-GENERAL is round 1's step 5g. No token is ever read or printed. Played by scripts/play-round.py."""
+GENERAL is round 1's step 5g. No token is ever read or printed. Played by scripts/play-round.py.
+
+4k deletes and sends what is held, so it stops while older reports are held on that copy: it is a tester's to set them aside,
+tasks/notes/round-44-held-reports.md."""
 import e2e
 import round_site
 
@@ -197,6 +200,49 @@ def held(r):
     r.g.run("tab close")
 
 
+def answered(r):
+    """T-0748, T-0955: DELETE (asked twice) and SEND of the held reports' row by the real mouse."""
+    m, c = pages(r), r.shared("controls")
+    start(r, READY, {("Site", "HeldProblemsOffered"): "false"})
+    r.window(*m.BIG)
+    r.undo("problems restore")
+    state = lambda: [int(get(r, "problems", "_held.Count") or 0), get(r, "problems", "OfferOpen"), get(r, "problems", "_offered.Value")]
+
+    r.g.run("call %s %s.ReadHeld" % (e2e.PLUGIN, r.g.mod("problems")))
+    if state()[0]:
+        return r.stop("%d reports are held already and this step deletes what is held: set them aside first, tasks/notes/round-44-held-reports.md" % state()[0])
+
+    def offer(text):
+        """Its row on GENERAL, one report made and held: where a word of it stands."""
+        r.g.run("tab close", "problems off", "set %s %s._offered.Value false" % (e2e.PLUGIN, r.g.mod("problems")))
+        r.g.run("problemtest " + text, "wait 12", timeout=60)
+        r.until("a held report", lambda: r.g.run("call %s %s.ReadHeld" % (e2e.PLUGIN, r.g.mod("problems"))) and state()[0] > 0, 30)
+        r.g.run("problems on", "wait 1")
+        m.typed(r, "open settings general")
+        label, frame = get(r, "problems", "_offerText.text"), m.take(r, "held-" + text.split()[-1])
+
+        def at(word):
+            return c.word(word, label)(frame) or r.stop("%s is not in the held reports' row" % word)
+        return at
+
+    def press(where, wait):
+        if not where:
+            return
+        r.real("click", 0.2, round(where[0]), round(where[1]), "left", 0.06)
+        r.g.run("wait %g" % wait)
+    delete = offer("round 44 first")("DELETE")
+    held_now = state()[0]
+    press(delete, 0.4)
+    r.read("one click on DELETE of the held reports: reports held, the row there, answered", "as many (%d), True, False" % held_now, state(), lambda v: v == [held_now, "True", "False"])
+    r.g.run("wait 3.5")      # SURE? goes after 3 s
+    press(delete, 0.2)
+    press(delete, 0.8)
+    r.read("DELETE, then the same place at once: reports held, the row there, answered", "0, False, True", state(), lambda v: v == [0, "False", "True"])
+    press(offer("round 44 second")("SEND"), 0.8)
+    r.read("SEND: the row there, answered", "False, True", state()[1:], lambda v: v == ["False", "True"])
+    r.g.run("tab close")
+
+
 LEFT = {"T-0954": "GENERAL with the run file alone, and with a linked speedrun.com account",
         "T-0782": "a new zone offers a box only; a list that opened upward and gets shorter while typing",
         "T-0960": "the run file's GENERAL", "T-0748": "KEYS and KEY REMAPS (rounds 53, 45), each control clicked", "T-0984": "the online lists refreshing by themselves"}
@@ -207,4 +253,5 @@ STEPS = [
     ("3", "GENERAL with an account", ["T-0865", "T-1343", "T-1400"], account, False),
     ("3b", "GENERAL with a refused token", ["T-0865", "T-1343", "T-1400"], refused, False),
     ("4", "held problem reports", ["T-0782"], held, False),
+    ("4k", "the held reports' row by the mouse", ["T-0748", "T-0955"], answered, True),
 ]

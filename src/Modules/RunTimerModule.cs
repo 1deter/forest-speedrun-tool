@@ -454,6 +454,7 @@ namespace ForestOverlay.Modules
             }
         }
 
+        public Func<float> EndTime { get; set; }
         public Action<string> Aborted { get; set; }
 
         /// Timing ticked off (T-0786): the spot becomes plain, as PlaceAtSpot makes it with Timing
@@ -1009,6 +1010,11 @@ namespace ForestOverlay.Modules
         private void FinishRun()
         {
             FinishStep(null);
+            if (EndTime != null)
+            {
+                float now = Run.Elapsed, at = EndTime();
+                if (Run.Recorder.EndAt(at)) Ctx.Log.LogInfo("Run '" + (Segment != null ? Segment.Id : "?") + "': ended at " + Format(at) + ", the clock was at " + Format(now) + ".");
+            }
             if (_beforeFinish != null && Run.Recorder.State == RunRecorder.RunState.Running)
             {
                 try { _beforeFinish(); }
@@ -1046,6 +1052,7 @@ namespace ForestOverlay.Modules
             _livePack = null;
             bool saved = live != null && ReferenceEquals(live.Run, done) && live.Begun && Store.Save(live, out parts);
             if (!saved) saved = Store.Save(done, out text) || text == null;   // no text: there was nothing to save
+            done.NotSaved = !saved;
             FinishStep("save");
             if (_upload != null && Segment != null && (text != null || parts != null))
                 _upload.Enqueue(Segment, text, parts, done.RunnerId, done.RunnerName);
@@ -1210,9 +1217,7 @@ namespace ForestOverlay.Modules
 
         public static string Format(float seconds)
         {
-            int m = (int)(seconds / 60f);
-            float s = seconds - m * 60f;
-            return m.ToString("00") + ":" + s.ToString("00.000");
+            return ClockText.Clock(seconds);
         }
 
         // --- the HUD's Run / Delta / LRT / Next / Last values ------------------------

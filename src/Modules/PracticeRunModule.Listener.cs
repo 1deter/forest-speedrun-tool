@@ -41,6 +41,7 @@ namespace ForestOverlay.Modules
         private Attempt _camFailedFor;   // said once a run
         Attempt IRunTimerListener.WatchedRun { get { return WatchedRun; } }
         Segment IRunTimerListener.WatchedSpot { get { return _camOn && _watchTake ? _watchSpot : null; } }
+        bool IRunTimerListener.WatchedSpotFromSite { get { return _camOn && _watchTake && WatchSpotFromSite; } }
         float IRunTimerListener.WatchClock { get { return _clock.T; } }
 
         void IRunTimerListener.SeekWatch(float t)
@@ -186,6 +187,7 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.RunFinished(Attempt done, bool isPb)
         {
+            FigureLater();
             ClearRunPreview();
             DropUnkeptRecordings();
             if (_autoRestart.Value && _timer.Segment != null)
@@ -245,6 +247,7 @@ namespace ForestOverlay.Modules
         public override void DrawScreen()
         {
             if (!ViewsOn && !_camOn) return;   // run lines are Views' (T-0786); a replay has its bar without it (T-1251)
+            DrawReplayRows();
             FitLabels();
             DrawReplayLabels();
             DrawLineMarkDots();

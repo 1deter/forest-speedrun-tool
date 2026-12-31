@@ -1,0 +1,22 @@
+host spawn picked: ['SetSpawn(String marker) returned False']
+real host ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+BOTH IN THE LOBBY, the second tool joined the run by itself
+host: the game starts
+host Co-op run: the host's control after 56.4 s, site planecrashP
+teammate has control: False view PlaneCrash
+real host ('key', 0.2, '41', 0.08) sendinput: key, 2 events in 0.58 s
+picture s4-4
+5 s, view PlaneCrash, line: None
+picture s4-9
+10 s, view PlaneCrash, line: None
+host spawn picked: ['SetSpawn(String marker) returned True']
+teammate Co-op run: a teammate's control after 66.1 s, 2 player(s) in the game; plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+Co-op run: the host left the game. 15.8 s after the skip
+picture s4-notice
+--- join
+    [Info   :ForestOverlay] Co-op run: the world loads.
+    [Info   :ForestOverlay] Co-op run: a teammate's control after 66.1 s, 2 player(s) in the game; plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+    [Warning:ForestOverlay] Run mode: attempt 4 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 4 is a-113a59a26634b149 (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 4 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Co-op run: the host left the game.

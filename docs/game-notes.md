@@ -899,6 +899,16 @@ screen's name / player count / friends-only inputs; ~6 s to `_currentScreen
   The readers of `PlanePosition` are `PlaneCrashController
   .SetupCrashedPlane_MP` and `TriggerCutScene.FinalizePlanePosition`: a
   client places the wreck where the host's state says (not seen live).
+- *IL (2026-12-30, T-2806; more in tasks/notes/T-2806.md).* The lobby stays
+  joined after the game starts, until the exit to the menu or the end
+  cutscene; BACK from the host's lobby destroys it and shows HOST GAME again
+  without a scene load. A client in a new game runs the same plane opening
+  (its stand-up waits a random 1.5 to 2.5 s, the host's a fixed 1.3 s); with a
+  saved character (`GameSetup.Init` = `Continue` on that client) there is no
+  plane. A client's `GameSetup.Difficulty` is the host's once the server info
+  arrives; `GameSetup.Game` is never sent, so a client of a Creative game
+  reads Standard. `SceneTracker.allPlayerEntities` holds the other players
+  only; `EndDeactivate` is view 12.
 - *Live, one sample.* A hosted Normal new game with `overrideCrashSite`
   true and `setCrashSite` 5 set on `planecrash_ANIM_crash/HullTop/Hull`
   during the load (the object answered roughly 10 s after `OnHostStartGame`;
@@ -1048,6 +1058,18 @@ records the on/off of every page object (children of each distinct
 `Pages`, then each `IndexPage`, in hierarchy order under
 `LocalPlayer.GameObject`) as the savestate's `book` header and restores it
 the way a click does. Not yet confirmed in game.
+
+A link and a plan light up under the cursor by a **property block**, not by
+their material (live 2026-12-30): FURNITURE's outline material has alpha 1, its
+block's `_Color` alpha 0.2 (`SelectPageNumber.MyMatPropertyBlock`); the WOOD
+BENCH's (`CreateGui`) has 0.672 against a `_hoveredColor` of 0.098, and its
+block holds `_OutlineColor` too. Their
+renderer is off while the cursor is away. A copy of the book has no blocks.
+
+Key icons on a page stand under `Camera_Book/IconHolderBook` (layer 8), with
+`_follow._inBook`; `HudGui.BookCam` (perspective, 60 degrees, depth 96) draws
+them, `ActionIconCams` is off then. Of 46 pages only CRAFTING has any: Tab and
+two mouse pictures (live 2026-12-30).
 
 ### The to-do list after an in-place load (IL + bridge, v0.24.188)
 
@@ -1784,8 +1806,8 @@ drawing, `PhotoCache9`) is one key. Since v0.24.54 a Full load
 live pickups by the same key, pairs each captured key with the nearest
 live one of its item (within 2.5 m, then any distance) and removes the
 unpaired: placed ones by `Destroy` in scenes loaded at capture, clones
-within 50 m of the captured spot through the game's `PickUp.ClearOut(false)`
-(back to the pool) unless the capture had any item on that spot (a
+within 50 m of the captured spot (a pool's berries, plants and mushrooms 8 m,
+T-2264) through the game's `PickUp.ClearOut(false)` (back to the pool) unless the capture had any item on that spot (a
 greeble re-rolled). `PickUp.Collect()` is the game's pick-up (the bridge
 takes a pile with it). A Quick load puts pickups taken after the capture
 back (`PickupKeeper.Restore`) and leaves ones taken before it gone
@@ -1931,7 +1953,9 @@ game) puts them right at once; it leaves `velRef`, which the game's own
 player by about speed x 0.06 s (0.15 m walking, 0.8 m running, falls too);
 not on a rope or under root motion (IL: there it is set, not eased), nor while
 the component is off (a ride, a cutscene). A run holds where the body was drawn
-since T-1626 (`bl`, `Data/BodyLagTrack`). The recorded position is the capsule's middle (4.7 high), the
+since T-1626 (`bl`, `Data/BodyLagTrack`). A flown camera hangs on that body too: what moves the body
+after our LateUpdate carries the view along for that picture (T-2325, from the code, not yet seen in
+game), so `FreeCamBehaviour` writes its place again as a camera begins to cull. The recorded position is the capsule's middle (4.7 high), the
 feet 2.35 under it. The view camera draws the full body without its head,
 but the model has one (live, 2026-12-22, T-0979): `player_BASE/
 clothingParent/char_head1_geo` is enabled on layer 27, which the camera's
@@ -2196,6 +2220,18 @@ placeholder gave a seated Megan and a normal cutscene and fight (bridge).
 The overworld Megan is a different path (`spawnMutants.spawnGirl` ->
 `activateGirlMutantInWorld`).
 
+**What switching her scripts off and on does (IL, 2026-12-31; tasks/notes/T-2835.md, not
+seen live).** `creepyAnimEvents` off ends the boss music for good; the script moves
+nothing by itself, and its short timers switch hit colliders off (and her head and leg
+ones on). `EnemyHealth` off ends burning and poison, on wipes her blood and gives up to
+1 health. `mutantDayCycle` on asks for a wake-up 5 s later. `mutantSearchFunctions` off
+makes her unaware of the player. `creepyAnimatorControl.Update` pushes her along
+itself when the Animator is off and `doMove` is on. `setAiParams` and `mutantAI`'s repeating
+calls set values only. Only `mutantAI.Start` writes `EndgameBoss`; nothing clears it.
+**Live, in the fight (2026-12-31):** `girlMutant(Clone)` (scale 1.25) moves and turns, `girl_base` stays at its
+zero; every renderer and 53 of 54 colliders are under `girl_base`, her `CharacterController` is on the root.
+Her hits: six `enemyWeaponMelee` and three `fatCreepyCharger` colliders, all named `weapon...`; solid: `playerCollision...`.
+
 **Cutscene sounds under a fast-forward (IL + log, v0.24.36,
 `Game/CutsceneAudio`).** FMOD plays in real time whatever `timeScale` is,
 so every sound the skipped part starts begins at its own start.
@@ -2359,6 +2395,13 @@ cannibals only; pale, painted, leader and a moving female are not checked.
   game. Whether `CIE_Props` streams with its cave is inferred from its
   name. Other breakables loaded at that spot:
   `BreakCrate` (171), `BreakStoneSimple` (81, broken by `Explosion`).
+- **A head on a stake** (`CutEffigy`, e.g. `C1_PROPS/C1_Entrance_Room/HeadOnStick_Camera`;
+  IL, 2026-12-31, tasks/notes/T-2173.md; the object itself seen in game). One `Hit` or an
+  `Explosion` calls the private `CutDown`: at once the sound, the child `Loot` on and at the
+  scene's root with its pickups still under it, the rest destroyed. Nothing is saved or
+  counted. `spawnTimeout` beside it acts only on those cannibals put up out of the pool
+  `misc` (`mutantPropManager.spawnRandomArt`, 1000 s); whether those carry `CutEffigy` is
+  not known.
 
 - **The boss and her babies (step 7, relayed by the coordinator
   2026-12-22; the tester's own notes are on its branch).** She is one
@@ -3041,6 +3084,16 @@ in real time (*Cutscene sounds under a fast-forward*).
 reaches `Time.maximumDeltaTime` (0.3333), so frames get capped steps. It
 saved 0.4 s of 2.5. x10 stays.
 
+**In a co-op game the exit needs the menu open** (live + IL, 2026-12-30,
+T-2806, tasks/notes/pc-2026-12-30-tester-1-coop-run/run.md). With Bolt
+running `MenuMain.OnExitMenu` starts `WaitForBoltShutdown` as a coroutine on
+`Panel - Main`, which Unity refuses while that object is inactive ("Coroutine
+couldn't be started"): the game goes on, half left (`exitingToMenu` and
+`selected` set, `UniqueIdentifier.AllIdentifiers` and `WorkScheduler`
+cleared). `selected` is reset by `OnEnable`. On the co-op lobby screens
+(`SteamStartSceneNGUI`) `Scene.FinishGameLoad` is false with no
+`LevelLoadingOperation`, as at the title.
+
 **The plane is reached the same way from in game** (bridge, 2026-12-09,
 T-0595). `MenuMain.OnExitMenu` (the pause menu's exit, on
 `HudGui/PauseMenu/Panel - Main`, reached through `Scene.HudGui.PauseMenu`)
@@ -3173,6 +3226,11 @@ and are outside it.
 `ChannelGroup.setMute(bool)` mutes everything; the game never mutes it
 (Assembly-CSharp only fades buses: `PlayerPreferences.Update`
 `setFaderLevel`), so a mute is not fought.
+
+**The shine on pickups runs on real time** (IL and live, tester-1, 2026-12-30, T-2808):
+`SheenTimeManager.Update`, one object in the world and the only writer, sets the global shader
+float `_SheenTime` = `Time.unscaledTime / 20`. Also on real time in the world, by the IL, not seen
+moving: `UnscaledTimeParticle`, `MaterialTween`, `AutoMoveAndRotate` with `ignoreTimescale`, the fade of `WallChunkLods`.
 
 **The control frame** (IL). It is the end of
 `TriggerCutScene.startPlayerInPlane`, which `CleanUp` starts. The routine
@@ -3652,7 +3710,10 @@ marks a missing or inactive instance `Destroyed` and hands the object to
 returning (regrowth), and a teleport into a cave reset the zones.
 `PickUp.OnSpawned` resets `Used` but not `_disableInsteadOfDestroy`.
 So an object we once hid at a taking and the pool gave out again still has it
-on; `PickupKeeper` passed such a one over until T-2634.
+on; `PickupKeeper` passed such a one over until T-2634. Live (v0.24.531,
+2026-12-30): a pooled mushroom hidden at its taking stays given out
+(`IsSpawned` true, `_despawned` empty) while the player is away, and the game
+puts up another at the place (T-2263).
 
 **The ground sticks and small rocks are random per spawn (IL + bridge,
 2026-10-01).** Most loose sticks (`Stick_Greeble_0N`) and small rocks
@@ -3753,12 +3814,20 @@ tasks/notes/pc-2026-12-22-il/health-dial.md.
   refills the lungs, each frame; `StomachStarvation` found on or off resets
   the hunger's timers. So never switch the game's own.
 - `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
-- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; not
-  proved live): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
+- **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; seen
+  working in the author's picture of v0.24.528, 2026-12-30: the bar ended before the dial): the corners of the ring sprites (`HealthBar`, `StaminaBar`,
   `EnergyBar`, `ColdArmorBar`, `ArmorBar`, `Stomach`, `Hydration`; `UIWidget.worldCorners`,
   used live on the option menus' sprites) through `GuiCamC`. From a tester's
   picture at 1400 x 787 (2026-12-23): about x 1200 to 1330, y 612 to 742. A
   box not at the lower right is not built on.
+- **Moving it** (T-2652, `Game/DialShow.Lift`; not proved live): the object
+  all the ring sprites hang in is found by walking up from them, and its
+  `localPosition.y` is set each frame. Not known: its name, whether the game
+  anchors it (the code takes a place the game sets meanwhile as the new own
+  place; placed again three frames running, the dial is left alone until the
+  next HUD and the bar ends before it), and whether the crouch eye, which hangs under the prompts' camera,
+  sits on the dial. It is left alone when the dial's camera, `HudGui.Grid` or
+  the HUD itself hang in the same object.
 - The dial is off while `HudGui.GuiCamC` is (`CheckHudState`, only when called:
   pause menu, book, sleep, cutscenes, death) or `ToggleableHud` (SHOW HUD).
 
@@ -3845,6 +3914,9 @@ notes: tasks/notes/pc-2026-12-22-il/ (`world-2` to `world-6`).
   pc-2026-12-23e-tester2 on claude/project-thread-hea888); `DryingRack` (on `DryingRackLiteBuilt(Clone)/Trigger`)
   gets `Cook` objects by IL (the rest live 2026-12-23,
   tasks/notes/pc-2026-12-23-tester-1ca; read on empty racks).
+  `_currentAddItem` of `WeaponRackSlot` and of `MultiThrowerItemHolder` is the item's place in
+  the item list (`ItemDatabase.ItemIndexById`), not its id; the plane axe (80) hung on no
+  weapon rack, the crafted axe (87) did (live 2026-12-30, pc-2026-12-30-tester-2-n531).
 - **Breaks, one call each:** `SuitCase.Open_Perform`, `BreakCrate.ExplosionReal`
   (`Broken`), `BreakStoneSimple.DoExplode` (children `Cut1..5`),
   `BreakWood` / `CutStalactite` / `CutPlant.CutDown` (`MyCut`),
@@ -3902,12 +3974,18 @@ push along the player's forward (`nudgeTree`).
 lists every `LOD_Trees` that is disabled with `CurrentView == null` as
 `CutDownTreeIds` (negative id = its `LOD_Base` destroyed); `OnDeserialized`
 only enables the manager, whose next `Update` **cuts** each listed tree
-(destroys the view, a `StumpPrefab` only for scale >= 1, fires
+(destroys `CurrentLodTransform`'s object, a `StumpPrefab` only for scale >= 1, fires
 `OnTreeCutDown`, disables `LOD_Trees`) and logs `Turning off N trees`
 (Unity's log only). Nothing ever stands a tree up, so an in-place LoadNow
 left every tree cut since the capture down; the list itself does come
 back (bridge: 37 -> 36 entries). A half-chopped tree is not on the list:
-a Full load stands it up. Loose logs are **not** saved: a Full load had
+a Full load stands it up. That `Update` (IL and live, tester-1, 2026-12-30,
+T-2801) switches the manager off, then goes once over the list. It does not
+look at whether `LOD_Trees` is on, at `CurrentView` or for a stump: it destroys
+`CurrentLodTransform`'s object only, so a half-cut model (`CurrentView` alone)
+goes on standing after a load in place, and it hangs one more stump under a tree
+felled already (1, 2, 3 after each). The stump's condition is the tree's
+`localScale.x`: a thin pine (0.45) that stood whole had none after either load. Loose logs are **not** saved: a Full load had
 none of the ten lying at capture.
 
 **Regrowth** is the game's own (`ShelterTrigger.CheckRegrowTrees`, the
@@ -3920,6 +3998,67 @@ and fell normally again (bridge). `Game/NatureKeeper` (v0.24.61) runs
 that for every disabled tree not on the restored list after a Quick load,
 destroying its chopped model or falling trunk (a postfix on `DoFallTree`
 remembers the trunk) first.
+
+**A building's list of points** (counted live and IL by tester-2's reading,
+2026-12-30, T-2648): the `*Architect` of a building keeps its corners in
+`_multiPointsPositions`. As the game saves it notes the length in
+`_multiPointsPositionsCount`; after a load it cuts the list back to that, but
+not where `_initialized` is already true. A load in place, where the building
+still stands, gives the list back twice as long as the state holds it: a
+`WallDefensiveGateArchitect` had 2 points after the save's own load, 4 after
+each of ten RESTARTs (the same state each time), then 8, 16, 32 ... 256 after
+leaving six WATCHes, each of which saves and loads the watcher's own game.
+Without a gate the state kept its size. Coaster, dock, foundation and stairs
+(both kinds) have the same pair of fields and skip the cut the same way; floor,
+roof and raft too, with a second pair, `_holes` / `_holesCount` (IL; their
+growth was not counted). `Game/PointLists` cuts them all.
+
+**What a load in place does to racks** (IL and live by tester-2, 2026-12-30,
+T-2802): `WeaponRackSlot.OnDeserialized` is a coroutine, some frames
+long (no game time): with `_storedItemId` above 0 it hangs a new copy under the
+slot and writes it over `_storedItemGO`; it takes nothing away, and with an empty
+slot it does nothing. So each load in place added a copy (1, 2, 3, 4) that Take
+does not reach, and one hung after the state stayed. An unused slot has no
+children. The explosives holder is six such slots. `MultiItemRack` calls `UpdateRenderers()` (all slots) at once: a slot
+with a child gets no other, an empty one loses its first; a slot that held another
+thing keeps its old look. `MultiThrowerItemHolder` puts a copy under each
+`_renderSlots` entry up to the first empty `_items`, counts `_nextItemIndex` up
+from where it was (it is not in the save), and puts one into each loaded basket (`rockAmmo` of its
+`_anim`); it takes nothing away either; an empty place has no
+children, one never used is switched on, one a rock was taken from is off until a copy is
+put there. It runs at once, inside the load (IL). The caves' door weights
+(`TriggerDoorWeight`: 16 rocks, 1 skull) are `WeaponRackSlot`s too; a load in place hung nothing
+new on these (live, all filled, tester-1, 2026-12-30); one emptied or filled after the state was not looked at. `_upsideDownBaseOffset` of a
+`WeaponRackSlot` is the slot's own transform on the plain rack; an upside-down one
+was not read. `Garden`, `DryingRack` and
+`CookStew` make nothing at a load; `GardenDirtPile` queues its `Growth` once more.
+
+**A lake that is not drawn after a jump** (IL and live, tester-2, 2026-12-30,
+T-2649): while the player's `Buoyancy.InWater` is true, `IsOcean` false and
+`WaterCollider` set, `WaterViz.Update` writes the bounds of the
+`MeshFilter.sharedMesh` of the collider's parent (the lake): the centre 2 m
+ahead of `WaterViz` (it is on the main camera), the size kept. It goes by the
+body and never puts them back. After a teleport out of a lake one more Update
+can run with `InWater` still true and the body far off: the bounds stay there
+and Unity culls the whole lake, seen from above or below (2 of 4 tries). The
+centre set back round the eye by hand, in a paused replay, brought it back.
+Not checked: what the bounds are before anyone swims, other lakes, the plain
+player after a teleport. In the paused replay `WaterEngine.currentWater` was
+that lake and `currentUnderWater` true; what sets them was not read.
+`Game/LakeBounds` puts them back (practice file).
+
+**A tree with no model** (live and IL, tester-1, 2026-12-30, T-2647): a tree on
+at `currentLOD` 1 with `isSpawned` off and `CurrentLodTransform` null is not to
+be seen, and stays so: `SetLOD` writes the step whether or not the pool gave a
+model, `isSpawned` only if it did, and a refresh does nothing while the step is
+the same. `OnDisable` gives the model to the pool and sets the step to -1.
+Seen on two or three of three felled trees that were stood up again, after a new
+start, a load that felled them by the save's list and a load from before. In the
+same world (felled by a bomb) never. As that list fells a tree, the manager's
+`Update` destroys the model, makes the stump, then switches `LOD_Trees` off. So
+the pool probably keeps a destroyed model and hands it on: not read live.
+A negative id destroys the tree's `LOD_Base`; an explosion within 3.5 m (flat)
+of a stump takes stump and `LOD_Trees` away, whatever its strength.
 
 **Bushes and saplings.** `GreenBush_*` (`LOD_Bush`; view `BushDamage`,
 `Health` 5, its `MyCut` is flying debris only), ferns (`LOD_Bush`, view
@@ -6092,7 +6231,8 @@ leak per load:
 Fix (`Game/LeakedThreads`, v0.23.3, switch `Fixes.StopLeakedThreadsOnLoad`,
 on): a postfix on `WorkScheduler.OnDestroy` sets `mutex` once more (the
 loop wakes, skips its work as state is not 1, and exits); a postfix on
-`FocusLostAudio.OnEnable` destroys the older copies' GameObjects, as the
+`FocusLostAudio.OnEnable` (from the second load of a game start on, T-2212)
+destroys the older copies' GameObjects, as the
 game does at the title. Logs `Threads: woke the destroyed WorkScheduler's
 thread ...` and `Threads: removed 1 older FocusLostAudio copy ...`; the
 census label says `leaked threads stopped: scheduler n (k still running),
@@ -7273,7 +7413,8 @@ From mono.dll's machine code (Unity's Mono 2.0 fork):
 Rates on one machine (tools/GcHammer, first Continue load of a fresh launch):
 run file ~1-2.5 % (3 of ~125, T-0533 included), 0 of 33 later loads;
 vanilla 0 of ~160; run file with every [Fixes] / [Performance] switch off 0
-of 143. Not raised by 31 FocusLostAudio thread ends inside the load or by
+of 143. Not raised by 31 FocusLostAudio thread ends inside the load (589 ends: rules
+them out at 1-2.5 %, not at the 1 in 700 seen since, T-0787) or by
 29 extra `Resources.UnloadUnusedAssets` walks a load. Crash 1 also logged a
 corrupt A* graph (a null RecastGraph node in
 `AstarSerializer.AnyDestroyedNodesInGraphs`, then `TileHandler` with a null
@@ -7420,7 +7561,9 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
 - **Weather** (`TheForest.World.WeatherSystem`, `Scene.WeatherSystem`,
   2026-10-01): rolls rain and clouds on its own; an overcast sky
   (`CloudOvercastCurrentValue` 1, `State` Raining) lit the ground ~1.6x
-  darker from above than a clear one (0.1). `AllOff()` stops the rain;
+  darker from above than a clear one (0.1). Even heavy rain is thin streaks, hardly seen
+  by a bright day; they show at `TimeOfDay` 80 against the sky (2026-12-24); `TurnOn` brings
+  no clouds (T-2651, from the code). `AllOff()` stops the rain;
   in `Idle` the overcast does not ease back - set `CloudOvercastCurrentValue`
   itself. `Game/AerialCapture` sets it clear and disables the component
   for a capture (v0.24.179).
@@ -7529,7 +7672,9 @@ graph) 3 s before. Which run-file change raises the rate is open (T-0612).
   diagonal) of that place, read once; `CullingGridRenderer.OnEnable` takes the
   state of the cell it stands in at that moment, `OnDisable` switches it on.
   `PickUp.OwnershipCheck` destroys or hides a pickup the player owns as
-  soon as its cell is asked. A `GreebleZone` that shows writes 255 (taken) for
+  soon as its cell is asked. One that is kept hidden instead of destroyed is
+  very likely cleared out again at every such look (photo cache 226 after a Full load: 728 times
+  in 22 s, live 2026-12-30; that this look is the caller is from the IL, not traced live). A `GreebleZone` that shows writes 255 (taken) for
   every plant not there as a save is written.
 - **The sinkhole is a hole in the terrain** (2026-10-01): the heights go
   to 0 (the terrain's lowest) over a ~10k-sample pit centred near (161,

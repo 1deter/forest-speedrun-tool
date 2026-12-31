@@ -13,14 +13,16 @@ refuses otherwise, so it never types into another window.
   python scripts/sendinput.py typed <delay_s> <scancode hex> <hold_s>   (held with a keyboard's own repeats, for text)
   python scripts/sendinput.py click <delay_s> <x> <y> [left|right] [hold_s]
   python scripts/sendinput.py hover <delay_s> <x> <y>
+  python scripts/sendinput.py glide <delay_s> <x> <y> [seconds]   (from where the cursor is, slowly, no button)
   python scripts/sendinput.py drag  <delay_s> <x> <y> <to x> <to y> [seconds]   (left button held, in small steps)
 
-click / hover / drag: x, y are pixels of the game's own frame (the bridge's `shot`
+click / hover / glide / drag: x, y are pixels of the game's own frame (the bridge's `shot`
 image, origin top-left), mapped through the window's client area, so the
 overlay's IMGUI buttons can be pressed for real (2026-11-30).
 
 Run it in the background, then sample over the bridge while it sends."""
 import ctypes
+import math
 import sys
 import time
 from ctypes import wintypes
@@ -154,8 +156,17 @@ def point_at(x, y):
     return True
 
 
+def client_point():
+    """The cursor in the game window's own pixels, kept inside it."""
+    hwnd, rc, pt = _game_window(), wintypes.RECT(), wintypes.POINT(0, 0)
+    user32.GetClientRect(hwnd, ctypes.byref(rc))
+    user32.GetCursorPos(ctypes.byref(pt))
+    user32.ScreenToClient(hwnd, ctypes.byref(pt))
+    return max(0, min(rc.right - 1, pt.x)), max(0, min(rc.bottom - 1, pt.y))
+
+
 def main(argv):
-    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key", "typed", "click", "hover", "drag"):
+    if len(argv) < 2 or argv[0] not in ("move", "wheel", "key", "typed", "click", "hover", "glide", "drag"):
         print(__doc__)
         return 2
     mode, a = argv[0], argv[1:]
@@ -185,6 +196,15 @@ def main(argv):
             sent += mouse(0, 0, 0, down)
             time.sleep(float(a[4]) if len(a) > 4 else 0.05)
             sent += mouse(0, 0, 0, up)
+    elif mode == "glide":
+        x, y, n = int(a[1]), int(a[2]), max(1, int((float(a[3]) if len(a) > 3 else 1.0) * 60))
+        was = client_point()
+        for i in range(1, n + 1):
+            k = (1 - math.cos(math.pi * i / n)) / 2
+            if not game_focused() or not point_at(round(was[0] + (x - was[0]) * k), round(was[1] + (y - was[1]) * k)):
+                return 1
+            time.sleep(1 / 60.0)
+        sent = n
     elif mode == "drag":
         x, y, to_x, to_y = (int(v) for v in a[1:5])
         if not point_at(x, y):

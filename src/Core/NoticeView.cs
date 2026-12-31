@@ -219,7 +219,7 @@ namespace ForestOverlay.Core
             if (e.Why.Length > 0)
             {
                 float natural = Mathf.Ceil(_why.CalcSize(it.Why).x) + 1f;
-                it.WhyW = Mathf.Max(Mathf.Min(natural, whyRoom), Mathf.Round(160f * _s));
+                it.WhyW = NoticeRules.WhyWidth(natural, whyRoom, Mathf.Round(160f * _s));
                 it.WhyH = Mathf.Ceil(_why.CalcHeight(it.Why, it.WhyW));
             }
             float content = it.WhatW + (it.WhyW > 0f ? gap + it.WhyW : 0f) + tail;

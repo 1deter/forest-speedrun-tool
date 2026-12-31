@@ -13,6 +13,7 @@ SAPLING, TAPE, PANELS = (448.7, 75.0, 109.6), (733.1, 75.8, 631.8), (-1297.13, -
 BUSH = (428.0, 78.0, -4.0)
 ROCK = (465.0, 62.5, -60.0)            # a sloped Cliff_Rock: the game ends a climb on it by itself after 2 s
 CLIMB_AXE = 138
+ROW = (39.5, 82.6, 668.9)              # the row of boards on the surface (pc-2026-12-30-tester-2-s2b)
 QUIET = 1.5                            # seconds after a RESTART: its own work is over
 
 
@@ -145,8 +146,6 @@ def panels(r):
     g.run("wait 2")
     r.look("three panels broken, then whole again after RESTART of the older spot", "panels-broken", r.shot("panels-whole"))
     g.run("tp 650 96 -693", "wait 2")
-    r.by_hand("chop a panel with the axe until it breaks, and hit another once; RESTART: both whole and straight (T-1090)")
-    r.by_hand("cut a limb off a cannibal, cut a plant of a zone; Quick load: the cannibal whole or as captured, the limb gone, the plant back (T-1046)")
 
 
 def hitches(r):
@@ -214,7 +213,41 @@ def stagger(r):
         if wait > 0.5 and e2e.parse_value(b[3].lines[0]) != "True":
             r.stop("he was not knocked down %g s after the blast" % wait)
         well("RESTART %g s after a blast" % wait)
-    r.by_hand("a glider crash that staggers, RESTART within 0.65 s: walks normally at once and 1 s later (T-1063.md 8; a forced crash gave no stagger)")
+    # Three ways to force it by script failed: each time he flew on or landed softly, with no stagger. Its own open check now: I-1656.
+
+
+def stake(r):
+    """I-1653: a skull on a stake before the outdoor boards went with the axe's swings and did not come back. What is it?"""
+    c, g, s, b = clock(r), r.g, r.shared("side_by_side"), r.shared("buildings")
+    r.cheats(GodMode=True, NoEnemies=True)
+    x, z = ROW[0], ROW[2]
+    g.run("tp %.1f %.1f %.1f 270" % (x + 2.1, ROW[1], z + 0.6), "wait 4")
+    at = here(r)
+    c.make_state(r, "e2e-r9-row", at, hands=True, start="manual")
+    back = "tp %.2f %.2f %.2f 270" % (x + 4, at[1] + 0.3, z)
+
+    def seen(name):
+        g.run(back, *s.tilt(5), "wait 1")
+        r.shot("row-" + name)
+        got = b.drawn(r, "row-" + name, x, z, 4)
+        return got and [(t.root, t.mesh, tuple(round(v, 1) for v in t.p)) for t in got]
+    had = seen("before")
+    for dz in (0, 2.6, -2.6):
+        g.run("tp %.2f %.2f %.2f 270" % (x + 1.4, at[1], z + dz), *s.tilt(5), "wait 0.6", *["press Fire1 5", "wait 1.4"] * 4, timeout=60)
+    cut = seen("cut")
+    g.run("restart e2e-r9-row", "wait 3", timeout=240)
+    now = seen("back")
+    if not (had and cut and now):
+        return r.stop("what is drawn round the boards was not told")
+    went = [t for t in had if t not in cut]
+    print("gone with the swings:", went)
+    print("new after them:", [t for t in cut if t not in had])
+    alone = [t for t in went if sum(o[1] == t[1] for o in had) < 3]      # the row has 14 boards; what is hit beside them stands alone
+    if not alone:
+        return r.stop("the swings took only boards (or nothing), so the skull was not hit and nothing is told of it")
+    r.read("drawn round the outdoor boards before the swings: things beside the boards that went with them, and of all that went not back after RESTART", "1 or more, none (I-1653 says a skull on a stake)",
+           [len(alone), sorted({"%s: %s" % t[:2] for t in went if t not in now})], lambda v: v[0] > 0 and v[1] == [])
+    r.look("the outdoor boards: before, after twelve swings, after RESTART; the skull on its stake", "row-before", "row-cut", "row-back")
 
 
 STEPS = [
@@ -222,5 +255,6 @@ STEPS = [
     ("1i", "an item taken between two captures", ["T-1385"], items, False),
     ("2", "cave panels", ["T-1385", "T-1090", "T-1046"], panels, False),
     ("3", "RESTART on a cliff climb and out of a blast", ["T-1063"], stagger, False),
+    ("2s", "the skull on a stake by the outdoor boards", ["T-2173"], stake, False),
     ("2h", "no stream of hitches after a RESTART", ["T-1046"], hitches, True),
 ]

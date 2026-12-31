@@ -10,16 +10,17 @@ namespace ForestOverlay.Modules
     // ------------------------------------------------------------------
     // WATCH shows the run's enemies and what they broke (T-1075;
     // decisions.md *Replays: enemies, animals, the boss and breakables*).
-    // Only for a run that recorded them (Data/ActorTrack, T-1074), and only
-    // inside WATCH: nothing here runs beside a live run.
+    // Only inside WATCH: nothing here runs beside a live run.
     //
-    //   the enemies   copies without AI (Game/ActorCast), made when the
+    //   the enemies   copies without AI (Game/ActorCast) of the ones the run
+    //                 recorded (Data/ActorTrack, T-1074), made when the
     //                 replay starts
-    //   live enemies  hidden and frozen where they stand while the replay
-    //                 shows a run's recorded enemies, and switched back on
-    //                 as they were at its end (Game/ReplayEnemies, T-1152):
-    //                 the replay key and WATCH on a TIMES row alike. A run
-    //                 that recorded no enemy leaves them alone, as before
+    //   live enemies  hidden and frozen where they stand in every replay,
+    //                 also of a run that recorded none: they were not in the
+    //                 run (T-2838). Switched back on as they were at its end
+    //                 (Game/ReplayEnemies, T-1152)
+    //   live animals  not drawn in every replay, nor are dead bodies and
+    //                 their pieces (Game/ReplayAnimals, T-2331, T-2839)
     //   panel breaks  the game's own break at the recorded time, and the
     //                 panels put back on a seek back and at the end
     //                 (Game/PanelKeeper). Only while the savestates are
@@ -43,7 +44,7 @@ namespace ForestOverlay.Modules
         private void InitReplayActors(ModuleContext ctx)
         {
             _replayActorsCfg = ctx.Config.Bind("Runs", "ReplayActors", true,
-                "Replays: WATCH shows the enemies a run recorded (copies with no AI) and replays the panels they broke; the live enemies are hidden and frozen meanwhile and carry on after it. Runs record them only with RecordActors on.");
+                "Replays: WATCH shows the enemies a run recorded (copies with no AI) and replays the panels they broke; the live enemies are hidden and frozen meanwhile, whatever the run recorded, and carry on after it. Runs record them only with RecordActors on.");
         }
 
         /// WATCH started, or it switched to another run.
@@ -51,7 +52,7 @@ namespace ForestOverlay.Modules
         {
             EndReplayActors();
             if (_replayActorsCfg == null || !_replayActorsCfg.Value) return;
-            if (src == null || src.Actors == null || src.Actors.Empty) return;
+            if (src == null) return;
             if (MenuClose.Multiplayer()) return;   // the enemies and the panels are the others' too, as the sky (T-1363)
             _actorsFor = src;
             try { SetUpReplayActors(src); }
@@ -69,11 +70,11 @@ namespace ForestOverlay.Modules
             _breaksMade = false;
             _panelsBefore = null;
             _cast.Set(src, Ctx.Log);
-            // Hidden only for a run that recorded enemies: its copies take their place. A run with
-            // panel breaks or animals alone plays among the live enemies, as every replay did before.
-            string enemies = !ActorPlay.HasEnemies(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayEnemies.Hide();
+            // The watcher's own were not in the run, whether it recorded any or not.
+            List<ActorTrack> recorded = src.Actors != null ? src.Actors.Actors : null;
+            string enemies = ReplayEnemies.Hide() + (ActorPlay.HasEnemies(recorded) ? "" : " (the run recorded none)");
 
-            int breaks = src.Actors.Breaks.Count;
+            int breaks = src.Actors != null ? src.Actors.Breaks.Count : 0;
             string panels = "none recorded";
             if (breaks > 0)
             {
@@ -85,8 +86,7 @@ namespace ForestOverlay.Modules
                     panels = breaks + " recorded";
                 }
             }
-            // The same for the watcher's own animals, where the run recorded its animals (T-2331).
-            string animals = !ActorPlay.HasAnimals(src.Actors.Actors) ? "not touched (the run recorded none)" : ReplayAnimals.Hide(Ctx.Log);
+            string animals = ReplayAnimals.Hide(Ctx.Log) + (ActorPlay.HasAnimals(recorded) ? "" : " (the run recorded no animals)");
             Ctx.Log.LogInfo("Replay actors: live enemies " + enemies + "; live animals " + animals + "; panel breaks " + panels + ".");
         }
 
@@ -175,7 +175,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Replay actors: the replay ended - " + hidden + " live enemies switched back on as they were.");
             if (ReplayEnemies.LastAnimalsBack >= 0)
             {
-                Ctx.Log.LogInfo("Replay actors: the replay ended - " + ReplayEnemies.LastAnimalsBack + " live animals are drawn again.");
+                Ctx.Log.LogInfo("Replay actors: the replay ended - " + ReplayEnemies.LastAnimalsBack + " live animals, bodies and flames are drawn again.");
                 ReplayEnemies.LastAnimalsBack = -1;
             }
             if (ActorFlames.Failures > 0)

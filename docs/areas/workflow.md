@@ -371,7 +371,7 @@ worktree sees the same one) and hold `{holder, since, pid}`:
 - `game` - `e2e.py [--by NAME] [--wait S]` takes it for its run (with its
   pid) and frees it after; a lock its `--by` already holds is used, not
   freed. forest-tester and skill `bridge-test` take it by hand.
-- `game-2`, `game-3` - the same for a test copy of the game (docs/bridge.md
+- `game-2` to `game-5` - the same for a test copy of the game (docs/bridge.md
   *Two games at once*). `lock take game` and `e2e.py` take the one of the
   game their checkout drives.
 - `alone` - a check that measures time: no other game may run. `lock take
@@ -536,11 +536,17 @@ python scripts/promote.py 0.24.N [--check|--notes] [--since 0.24.M]  # the autho
 python scripts/thread-check.py [--merge|--upkeep]  # project mode (cloud.md *Before a thread says done*): what a thread owes before its pull request is ready; the merge thread's gates and upkeep read
 python scripts/audit.py [--file]                # the weekly cleanup's finder: dead paths / code / files (skill weekly-cleanup)
 python scripts/play-round.py 5 [--alone] [--list]   # a round of the 1.0 test plan by one command: a line per thing seen, the pictures on a sheet (T-2201; docs/bridge.md *The rounds*)
+python scripts/coop-pair.py try | alone | check | read | close   # two test copies in one co-op game on one Steam account (T-2166; docs/bridge.md *Two copies in one co-op game*)
+python scripts/play-hands.py --by tester-2          # the same frame for what no script plays: pieces of python in the running game (its head says how)
+python scripts/replay-showcase.py [--list | --from PART | --only PART ... | stop | skip]   # every replay feature shown by itself to someone watching (docs/bridge.md *The rounds*)
 python scripts/page_measure.py <game.tsv> [<mock.tsv>]   # what a ruler can tell of a menu page (docs/bridge.md *A page measured*); node scripts/mock-pages.js <fonts> renders the mocks for it
 python scripts/runner-file.py list | remove http://127.0.0.1:<port>  # the only way at %APPDATA%\ForestOverlay\runner.txt: addresses and "token set / empty", never a token (T-2200)
+python scripts/keep-saves.py keep | back <folder> | nested  # the game's save folder around a hand-made test; is TheForest\TheForest only a copy? (docs/bridge.md)
+python scripts/window-size.py keep | back | show  # the author's saved window size around starts of the game by hand; e2e.py keeps it itself (docs/bridge.md, I-1285)
 python scripts/read-report.py <zip> [--full]  # a tester's report zip in ~50 lines: header, errors, slow ticks, perf, last actions
 python scripts/log-catalogue.py                 # after changing a log line: rewrites docs/log-lines.md (every prefix + meaning; --check in lint.py)
 python scripts/symbolize-crash.py <crash.dmp>   # names the functions in a Unity crash dump (player PDB)
+python scripts/crash-facts.py <crash folder> ...  # each dump in a few lines: a true stack walk, mono.dll functions and their texts, the log's end
 python scripts/sample-stacks.py 60 --after "<log text>"   # where the live game's main thread is; --snapshot N walks every thread
 python scripts/profile-timeline.py record out.json 60   # a timeline of the live game: main-thread stack every 10 ms (Unity PDB names), CPU per thread, log lines; `report out.json [--from text] [--to text]` reads it (T-0534; game folder from FOREST_ROOT)
 python scripts/agent-cost.py                    # what each subagent costs
@@ -548,7 +554,7 @@ python scripts/parity-side.py status|vanilla|tool|sampler install|remove  # T-05
 python scripts/parity-drive.py P1|P2|P3|P4|P5|P6|P8 --side vanilla|tool -n N [--preset <.fosave> | --select <run spot>] [--fixture <.fosave> --slot N] [--anchor <s> --min-heavies N] --out <dir>  # T-0533: n parity samples unattended (--anchor: a sample's second 0 on the level's clock, not at FinishGameLoad - T-0614; Continue-load paths: 1.6), a fresh launch each, real input only (title menu with a hover; tool = F7 on a run spot - --preset installs one over a preset .fosave and removes it after, selected through the bridge at each title), P4 / P5 die by the sampler's one named action (tool: Reload save on death from the slot, [Deaths] OnDeath = ReloadSave, QuickLoadSkipMenu true / false; vanilla P5 dies twice to the title), P6 holds --idle s, P8 walks into Cave 5 and out from a fixture (--fixture: the tool's run spot, or written into vanilla's --slot __RESUME__ - needs SlotN.deter-backup); follows the sampler's state.txt, moves each JSONL to <dir>/<side>/
 python scripts/parity-compare.py --vanilla <dir> [--tool <dir>] [--path P1]  # T-0533 offline: vanilla A/A classification per system (deterministic / varying), then T vs V (exact diffs; permutation p < 0.01 = different, 90% bootstrap CI inside +-10% of the vanilla mean = equivalent, 'n too small' when the sizes cannot reach p < 0.01; a count-map key absent from a sample = 0)
 python scripts/build-mcp.py [--check|--force]  # rebuild the forest MCP server while sessions run it (moves the held DLL aside); session-start flags a stale one (2026-12-09: a 9-day-old server kept `game launch` waiting 5 min on a Release build)
-python scripts/sendinput.py move|wheel|key|click|hover ...  # real OS mouse / key input into the game (brings it to the front; tests never ask the author to press keys) (reaches Unity GetKey / GetAxisRaw, the bridge's press / axis do not; T-0302); click / hover x y = pixels of the bridge's full-size `shot` (the overlay's IMGUI buttons, 2026-11-30)
+python scripts/sendinput.py move|wheel|key|click|hover|glide ...  # real OS mouse / key input into the game (brings it to the front; tests never ask the author to press keys) (reaches Unity GetKey / GetAxisRaw, the bridge's press / axis do not; T-0302); click / hover x y = pixels of the bridge's full-size `shot` (the overlay's IMGUI buttons, 2026-11-30)
 ```
 
 The task file's tests: `scripts/tests/test_tasks.py`; the lints' hooks and

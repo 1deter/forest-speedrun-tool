@@ -28,6 +28,9 @@ namespace ForestOverlay.Data
         public const string StartupOff = "Startup check is off";
         public const string NoConnection = "No connection";
         public const string StillPublishing = "Still being published, trying again shortly";
+        // The grey reason under the version line, from the mock (T-0712-updates.html `.why`: 10 px over it;
+        // one line of it puts the Tool row 32 px lower, updates-err against updates-ok). In units (T-2207).
+        public static readonly float ReasonTop = MenuFrame.Units(10f), ReasonBelow = MenuFrame.Units(4f);
         public const string NoNotes = "No changelog";
 
         /// `newer`: a release newer than the installed one is known (for

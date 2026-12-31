@@ -12,7 +12,8 @@ is raw: return addresses are real, older values can be stale; read it top
 down from the fault. --threads adds every other thread: its id, rip and the
 module frames from its rsp up (no stale values; the main thread shows what
 the game was doing when the render thread faulted, T-0190). Needs
-`pip install minidump`. Dev-time only (gotcha 58).
+`pip install minidump`. Dev-time only (gotcha 58). crash-facts.py walks the
+stack properly (no stale values) and says what it can about mono.dll.
 """
 import bisect, os, struct, subprocess, sys, urllib.request
 

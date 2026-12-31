@@ -1,0 +1,2 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a")
+film8=s.film(r,"e2e-t116-b3",[(1.5,b3,None),(0,("wait 0.5",),"end")],state={"hands":True}); globals()["film8"]=film8; show(film8["at"]); must(m,"film b3"); show(round(time.time()-t0))

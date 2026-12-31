@@ -218,7 +218,7 @@ namespace ForestOverlay.Modules
                 return _camOn;
             }
             Vector3 first = src.Samples[0].P;
-            CaveState want = ReplayWorld.StartOf(spot != null ? spot.Cave : "", CaveTrack(src), PlayerTeleport.UnderGround(first));
+            CaveState want = ReplayWorld.Began(src, ReplayWorld.StartOf(spot != null ? spot.Cave : "", CaveTrack(src), PlayerTeleport.UnderGround(first)));
             // Also when it goes into a cave later on: the runner's own state is kept and given back with their place.
             bool move = ReplayWorld.MoveFor(want, _practice.CaveSide()) || ReplayWorld.ChangesCave(CaveTrack(src));
             if (move)
@@ -439,7 +439,7 @@ namespace ForestOverlay.Modules
             }
             if (_fromTitle)
             {
-                _titleSpot = spot;
+                _titleSpot = WatchSpotFromSite ? null : spot;   // the website's copy is no spot to arm (T-2662)
                 _titleCave = _practice.CaveNow();
             }
             if (error != null)
@@ -492,7 +492,7 @@ namespace ForestOverlay.Modules
             // Not while the playhead is dragged: each switch is a long frame, so one when it is let go.
             if (!_worldFollows || _barScrub) return;
 
-            CaveState want = _world.At(CaveTrack(src), _clock.T, _startCave);
+            CaveState want = _world.At(CaveTrack(src), _clock.T, ReplayWorld.Began(src, _startCave));
             if (!want.Same(_appliedCave))
             {
                 _appliedCave = want;
@@ -668,7 +668,7 @@ namespace ForestOverlay.Modules
             _titleSpot = null;
             if (s == null || !s.HasSpawn)
             {
-                Ctx.Log.LogInfo("Replay camera: left where the start state puts you - no spawn point.");
+                Ctx.Log.LogInfo("Replay camera: left where the start state puts you - " + (s == null ? "the spot is not here" : "no spawn point") + ".");
                 return;
             }
             if (!_practice.CaveNow().Same(_titleCave)) _practice.SwitchCave(_titleCave);
@@ -789,6 +789,7 @@ namespace ForestOverlay.Modules
         /// world, and the runner stays where the load puts them (I-0375, I-0352).
         private void OnRestoreDuringReplay()
         {
+            _ear.Return();
             PutBack("far cells", _farCells.Return);
             PutBack("far views", _farViews.Return);   // before the restore touches the world
             if (GivingBack) return;   // the replay's own (T-2511)

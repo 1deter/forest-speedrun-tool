@@ -1,0 +1,1 @@
+t0=time.time(); m=r.mark(); leave("RESTART","pause","A6 RESTART from a pause, nothing burning",3.0); leave("RESTART","pause","A7 RESTART from a pause, nothing burning",3.0); must(m,"r5"); show(round(time.time()-t0))

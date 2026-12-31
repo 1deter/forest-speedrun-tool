@@ -1,0 +1,28 @@
+real host ('key', 0.3, '41', 0.08) sendinput: key, 2 events in 0.58 s
+character copied to the new lobby's guid
+['SetUserId(String userId): done', 'GetUserPath() returned "~/AppData/LocalLow/SKS/TheForest/0/"', 'ShouldUseCloud() returned False'] [None, None, None]
+['SetUserId(String userId): done', 'GetUserPath() returned "~/AppData/LocalLow/SKS/TheForest/0/"', 'ShouldUseCloud() returned False'] [None, None, None]
+in the lobby
+host: the game starts
+picture s11-c0
+21.9 s
+picture s11-c1
+24.9 s
+picture s11-c2
+28.0 s
+line: [Warning:ForestOverlay] Co-op run: 'Co-op try' did not start - joined with a saved character, a run needs a new one.
+folder ['GetUserPath() returned "~/AppData/LocalLow/SKS/TheForest/0/"']
+host: Run mode: attempt 9 started
+real host ('key', 0.2, '11', 0.3) sendinput: key, 2 events in 0.80 s
+picture s11-run
+--- join
+    [Info   :ForestOverlay] Run mode: new game start (joined the host's lobby) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: joined 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) through the lobby - the attempt starts at control.
+    [Info   :ForestOverlay] Co-op run: the world loads.
+    [Warning:ForestOverlay] Co-op run: 'Co-op try' did not start - joined with a saved character, a run needs a new one.
+--- host
+    [Info   :ForestOverlay] Co-op run: the world loads, teammates' tools know the run.
+    [Info   :ForestOverlay] Co-op run: the host's control after 53.1 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, 2 player(s) in the game; slot 0 -> none (a save asks for a slot); plane axe given (item 80, as a save's load gives it; the game's collected line hidden).
+    [Warning:ForestOverlay] Run mode: attempt 9 flagged - the test bridge is on.
+    [Info   :ForestOverlay] Run mode: attempt 9 is a-399bf8f698f3593f (not sent - sending attempts is off).
+    [Info   :ForestOverlay] Run mode: attempt 9 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648), Normal, multiplayer) - practice locked; NOT VALID: The test bridge is on.

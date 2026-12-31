@@ -1,0 +1,3 @@
+t0=time.time(); full("e2e-t116-a"); g.run(B,"wait 5"); bb("B2 start")
+for i in (1,2,3): g.run(A_,"wait 6"); quick("e2e-t116-a",1); g.run(B,"wait 4"); bb("B2 round %d"%i)
+show(round(time.time()-t0))

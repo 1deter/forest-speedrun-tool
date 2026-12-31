@@ -13,10 +13,8 @@ namespace ForestOverlay.Data
     //
     // The same look as PracticeRunModule.Format ("mm:ss.mmm") and its
     // signed delta ("+1.23", two decimals), with the current culture's
-    // decimal separator. The milliseconds are rounded from the double
-    // value, so a clock can differ from the float formatter's digit by 1 ms
-    // at an exact rounding boundary - a display of a running clock, never
-    // a saved time (Format still makes those).
+    // decimal separator; Format goes through here too (T-2832). The whole
+    // time is rounded to milliseconds before the minutes are split off.
     //
     // One buffer per thread (T-0946): the game calls it from the main
     // thread only, so it keeps one buffer there as before; the tests call
@@ -50,10 +48,9 @@ namespace ForestOverlay.Data
         private static int WriteClock(char[] buf, int at, float seconds)
         {
             if (float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0f || seconds > 3.0e6f) return -1;
-            int m = (int)(seconds / 60f);
-            float s = seconds - m * 60f;
-            long ms = (long)Math.Round(s * 1000.0, MidpointRounding.AwayFromZero);
-            long whole = ms / 1000, frac = ms % 1000;
+            // Rounded before the minutes are split off: 59.9999 s is 01:00.000, never 00:60.000.
+            long ms = (long)Math.Round(seconds * 1000.0, MidpointRounding.AwayFromZero);
+            long m = ms / 60000, whole = ms / 1000 % 60, frac = ms % 1000;
 
             at = Int(buf, at, m, 2);
             buf[at++] = ':';

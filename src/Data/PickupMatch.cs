@@ -111,6 +111,38 @@ namespace ForestOverlay.Data
             return r;
         }
 
+        public const string PoolRoot = "Pooling";
+        /// How far from the place of a capture its list tells about pooled things (m).
+        public const float CloneReach = 50f;
+        // Bushes, plants and mushrooms are flat pictures with nothing to take from 10 m on (game-notes
+        // *LOD ranges*, small bushes and pickups; less at a low frame rate): beyond this, one that is not
+        // in the list may just have been too far off.
+        private const float PlantReach = 8f;
+
+        /// The same for one thing by its full path; 0 for one that is no pool's.
+        public static float PoolReach(string path)
+        {
+            if (!path.StartsWith(PoolRoot + "/", StringComparison.Ordinal)) return 0f;
+            return path.StartsWith(PoolRoot + "/Pool_Greebles/", StringComparison.Ordinal) ? CloneReach : PlantReach;
+        }
+
+        /// Whether a capture's list says that a pool's pickup was gone at it: near enough to be in it, and it
+        /// is not, nor a step beside its place.
+        public static bool SaysGone(ICollection<string> captured, string key, string path, Vector3 capturedAt)
+        {
+            Entry e;
+            float reach = PoolReach(path);
+            return captured != null && reach > 0f && TryParse(key, out e) && (e.Position - capturedAt).sqrMagnitude <= reach * reach &&
+                   !captured.Contains(key) && !ListedBeside(captured, key);
+        }
+
+        /// Whether two of a pool's objects are made from one prefab: "Stick(Clone)002" and "Stick(Clone)011".
+        public static bool SamePrefab(string a, string b)
+        {
+            int at = a.IndexOf("(Clone)", StringComparison.Ordinal);
+            return at > 0 && b.IndexOf("(Clone)", StringComparison.Ordinal) == at && string.CompareOrdinal(a, 0, b, 0, at) == 0;
+        }
+
         /// Which live pickups to remove: those no captured one accounts for
         /// (`Match`) AND that `removable` marks. The match pool is every live
         /// pickup, the removal only some: a new sapling stick must not pair

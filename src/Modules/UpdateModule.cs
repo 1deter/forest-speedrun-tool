@@ -739,10 +739,11 @@ namespace ForestOverlay.Modules
             if (_reasonText.text.Length > 0)
             {
                 if (_reasonForW != colW) { _reasonForW = colW; _reasonH = WinPx.CalcHeight(MenuRows.Wrap(ReasonSize), _reasonText, colW); }
+                y += UpdateView.ReasonTop;
                 // the by-hand install steps must be read to finish: dim, not grey
                 Tinted(new Rect(x, y, colW, _reasonH), _reasonText, ReasonSize,
                        _stateShown == UpdateChecker.Status.Staged ? MenuRows.Dim : MenuRows.Grey);
-                y += _reasonH + 2f;
+                y += _reasonH + UpdateView.ReasonBelow;
             }
             y += 14f;
 

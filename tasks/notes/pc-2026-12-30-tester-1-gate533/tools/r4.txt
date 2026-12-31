@@ -1,0 +1,6 @@
+t0=time.time(); m=r.mark(); g.run("restart e2e-t116-mu","wait 0.5",timeout=200); g.run("axis Vertical 1 0.2","wait 3"); cr("RESTART")
+c=caps(40); h=c[0][0]
+for i,hold in enumerate((0.08,0.15,0.25)):
+    a=s.many(r,276); g.run(*s.before_it(CAP,1,60),"wait 1"); real("12",hold); time.sleep(1.2); show("E for %.2f s: count %s -> %s, standing %d"%(hold,a,s.many(r,276),len(caps(40))))
+    if not caps(40): break
+show([l[-220:] for l in r.said(m).splitlines() if "MushroomLiberty" in l and "Bridge #" not in l]); must(m,"short E")

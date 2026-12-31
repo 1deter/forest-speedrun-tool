@@ -16,7 +16,8 @@ namespace GcHammer
     //   walks=0     back-to-back Resources.UnloadUnusedAssets after the hold
     //   cycles=0    title trips per launch (0 = quit after the first load: a
     //               fresh launch per load; the outer driver relaunches)
-    //   mutate=0, audiocopies=0, loadwalks=0   the amplifiers tried (below)
+    //   mutate=0, audiocopies=0, loadwalks=0   the amplifiers tried (below);
+    //               audiocopies does nothing since T-2212 (the first load removes none)
     //   nothreadedlog=0, nostallwatch=0   switch off the run file's always-on
     //               code off the main thread (T-0766; below), before the
     //               first Continue: arms for the always-on half of the A/B

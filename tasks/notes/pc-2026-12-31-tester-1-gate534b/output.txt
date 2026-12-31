@@ -1,0 +1,593 @@
+=== s2
+start+first load: ['[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode', '[Info   :ForestOverlay] Replay things: watching ThrowProjectile, FireRangedWeapon, FakeDrop, PutDown, Explosion, goBurntRagdoll, dieExplode, CutDown, InventoryItemView.OnItemDropped, Molotov.Start, Fl', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+ready
+[['1  (System.Single)', '  m_value = 1'], ['Volume = 1  (Single)'], ['MusicVolume = 0.0945  (Single)'], ['MicrophoneVolume = 5  (Single)'], ['static members of ForestOverlay.Game.WorldPace', '  LapseFrames = 5', '  SettleFor = 1.5', '  _on = False', '  _heldFrame = 0', '  _wrote = 1', '  _fixedStep = 0', '  _wroteStep = 0', '  _settleUntil = 0', '  _log = null', '  _bound = False', '  _sound = On', '  Shine = {ShineHold}', '  _shineRate = 1']]
+
+=== p0
+p0 ok
+
+=== a3r
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-239898 item 276 count 7 -> 7
+taken CAPS 0 []
+before3 (want 1) at once CAPS 1 ['lone)002/mushroomTrigger']
+before3 (want 1) 2 s CAPS 1 ['lone)002/mushroomTrigger']
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-before3' in place: done in 177 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 1 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.0 s in the air, 1 m/s) | view put back (yaw 0, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 2 removed (spawned since), 2 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 91 ms (enemies 20, sliding doors 17, nature 20, guide + to-do list 15), 2 scene search(es), 7 kept | the load's steps, ms: before the restore 36, the save's ids read 15, streaming unload 194, LoadNow 140, the loader's frames 38, streaming back + hands 7", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+nocap3 (want 0) at once CAPS 0 []
+nocap3 (want 0) 2 s CAPS 0 []
+   LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', "[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 73) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 9 ms, 0 scene search(es), 9 kept | the load's steps, ms: before the restore 8, the save's ids read 13, streaming unload 225, LoadNow 130, the loader's frames 34, streaming back + hands 6", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+later state, 11 s on (want 0) CAPS 0 []
+before3 (want 1) at once CAPS 1 ['lone)003/mushroomTrigger']
+before3 (want 1) 2 s CAPS 1 ['lone)003/mushroomTrigger']
+   LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', "[Info   :ForestOverlay] Savestate restore 'e2e-t120-before3' in place: done in 170 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 1 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.0 s in the air, 1 m/s) | view put back (yaw 0, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 2 removed (spawned since), 2 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 8 ms, 0 scene search(es), 9 kept | the load's steps, ms: the save's ids read 13, streaming unload 230, LoadNow 135, the loader's frames 35, streaming back + hands 6", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+nocap3 (want 0) at once CAPS 0 []
+nocap3 (want 0) 2 s CAPS 0 []
+   LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', "[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 73) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 1 brought back, 3 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 10 ms, 0 scene search(es), 10 kept | the load's steps, ms: the save's ids read 13, streaming unload 230, LoadNow 131, the loader's frames 37", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.3 repeat LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.3 repeat WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 2
+90
+
+=== a5
+after a Full load of the earlier (want 1) CAPS 1 ['lone)001/mushroomTrigger']
+before3 (want 1) at once CAPS 1 ['lone)001/mushroomTrigger']
+before3 (want 1) 2 s CAPS 1 ['lone)001/mushroomTrigger']
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-before3' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back "]
+nocap3 (want 0) at once CAPS 1 ['lone)001/mushroomTrigger']
+nocap3 (want 0) 2 s CAPS 0 []
+nocap3 (want 0) 11 s CAPS 0 []
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 170 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (", '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).']
+nocap3 (want 0) at once CAPS 0 []
+nocap3 (want 0) 2 s CAPS 0 []
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+before3 (want 1) at once CAPS 1 ['lone)003/mushroomTrigger']
+before3 (want 1) 2 s CAPS 1 ['lone)003/mushroomTrigger']
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-before3' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 1 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+nocap3 (want 0) at once CAPS 1 ['lone)003/mushroomTrigger']
+nocap3 (want 0) 2 s CAPS 0 []
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 165 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (", '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).']
+before3 (want 1) at once CAPS 1 ['lone)004/mushroomTrigger']
+before3 (want 1) 2 s CAPS 1 ['lone)004/mushroomTrigger']
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-before3' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 1 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)004) at the same place.']
+can be taken: 1
+  real E on #-391878 item 276 count 7 -> 7
+taken (want 0) CAPS 0 []
+nocap3 (want 0) at once CAPS 0 []
+nocap3 (want 0) 2 s CAPS 0 []
+   LOG ["[Info   :ForestOverlay] Savestate restore 'e2e-t120-nocap3' in place: done in 173 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.3 after a Full load LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.', '[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 that appeared late the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1).', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)004) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.3 after a Full load WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)004', count 7 -> 7 (max 10)."] 2
+102
+
+=== a1
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-523296 item 276 count 7 -> 7
+taken CAPS 0 []
+Full load CAPS 0 []
+to the Full load LOG ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.']
+Quick 1 at once CAPS 0 []
+Quick 1 2 s CAPS 0 []
+Quick 1 11 s CAPS 0 []
+Quick 1 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+Quick 2 at once CAPS 0 []
+Quick 2 2 s CAPS 0 []
+Quick 2 11 s CAPS 0 []
+Quick 2 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 a LINES ['[Info   :ForestOverlay] Savestate after the load: pickups - removed 1 the scene load since the capture brought back (taken before the capture: MushroomLibertyCap x1). Not at capture but kept: 57 with an identifier, 1 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 a WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 2
+101
+
+=== a1b
+Quick 3 at once CAPS 0 []
+Quick 3 2 s CAPS 0 []
+Quick 3 11 s CAPS 0 []
+Quick 3 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+Quick 4 at once CAPS 0 []
+Quick 4 2 s CAPS 0 []
+Quick 4 11 s CAPS 0 []
+Quick 4 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+Quick 5 at once CAPS 0 []
+Quick 5 2 s CAPS 0 []
+Quick 5 11 s CAPS 0 []
+Quick 5 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)006/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 b LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)005/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)006/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.1 b WARN/ERR [] 0
+60
+
+=== a2
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-784056 item 276 count 7 -> 7
+taken CAPS 0 []
+same session, Quick 1 at once CAPS 0 []
+same session, Quick 1 2 s CAPS 0 []
+same session, Quick 1 11 s CAPS 0 []
+Quick 1 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+same session, Quick 2 at once CAPS 0 []
+same session, Quick 2 2 s CAPS 0 []
+Quick 2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+same session, Quick 3 at once CAPS 0 []
+same session, Quick 3 2 s CAPS 0 []
+same session, Quick 3 11 s CAPS 0 []
+Quick 3 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.2 LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)003/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)004/mushroomTrigger, put up anew by the game after a restore, is away again, gone at the capture.']
+T-2266.2 WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 2
+91
+
+=== q1
+run CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-917572 item 276 count 7 -> 7
+run, taken CAPS 0 []
+{'mushroom-0': {'t': 7.6698}, 'mushroom-1': {'t': 22.5778}, 'end': {'t': 24.2128}}
+film mu LINES none
+film mu WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Site board 'e2e-t116-mu|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 4
+70
+
+=== b1
+full, by it CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1066352 item 276 count 7 -> 7
+taken CAPS 0 []
+RESTART at once CAPS 1 ['lone)002/mushroomTrigger']
+2 s after the first move CAPS 1 ['lone)002/mushroomTrigger']
+4 s CAPS 1 ['lone)002/mushroomTrigger']
+RESTART LOG ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+T-2263.1 LINES ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 1 the scene load since the capture brought back (taken before the capture: Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture.", '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+T-2263.1 WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10)."] 3
+62
+
+=== b4
+before CAPS 1 ['lone)001/mushroomTrigger']
+  real E on #-1215836 item 276 count 7 -> 7
+taken 1 CAPS 0 []
+Quick 1 (want 1) at once CAPS 1 ['lone)002/mushroomTrigger']
+Quick 1 (want 1) 2 s CAPS 1 ['lone)002/mushroomTrigger']
+Quick 1 LOG ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.']
+  real E on #-1228324 item 276 count 7 -> 7
+taken 2 CAPS 0 []
+Quick 2 (want 1) at once CAPS 1 ['lone)003/mushroomTrigger']
+Quick 2 (want 1) 2 s CAPS 1 ['lone)003/mushroomTrigger']
+Quick 2 LOG ['[Info   :ForestOverlay] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+T-2263.4 mushroom LINES ['[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)001 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)002) at the same place.', '[Info   :ForestOverlay] TwinPickups: M_libertycapclustertall(Clone)002 put back by a restore is hidden, the game put up its own (M_libertycapclustertall(Clone)003) at the same place.']
+T-2263.4 mushroom WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001', count 7 -> 7 (max 10).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-435.4, 124.4, 1444.6) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)002', count 7 -> 7 (max 10)."] 3
+74
+
+=== q5
+[('s/Stick_High(Clone)001/Trigger', (277.97, 65.35, 1109.77)), ('s/Stick_High(Clone)004/Trigger', (270.89, 65.14, 1118.71)), ('s/Stick_High(Clone)002/Trigger', (281.23, 66.44, 1127.62))]
+before STICKS 1
+  real E on #-1375666 item 57 count 14 -> 15
+taken STICKS 0
+quick at once STICKS 1
+later STICKS 1
+  real E on #-1375666 item 57 count 14 -> 15
+taken STICKS 0
+quick at once STICKS 1
+later STICKS 1
+  real E on #-1375666 item 57 count 14 -> 15
+taken, last STICKS 0
+berry before BERRIES 3 ['01', '02', '03']
+took True
+taken BERRIES 2 ['01', '02']
+quick at once BERRIES 3 ['01', '02', '03']
+later BERRIES 3 ['01', '02', '03']
+took True
+taken BERRIES 2 ['01', '03']
+quick at once BERRIES 3 ['01', '02', '03']
+later BERRIES 3 ['01', '02', '03']
+took again True
+last BERRIES 2 ['01', '02']
+T-2263.4 stick, berry LINES none
+T-2263.4 stick, berry WARN/ERR ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_03', count 30 -> 30 (max 30).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_02', count 30 -> 30 (max 30).", "[Warning:ForestOverlay] Pickup gone, inventory unchanged: twinberry (112) at (828.1, 97.7, -706.6) 'Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_03', count 30 -> 30 (max 30)."] 5
+98
+
+=== u0
+game 17348 C:\Program Files (x86)\Steam\steamapps\common\The Forest\TheForest.exe
+LEVEL live, now 1.5 s, max 0.0230 mean 0.0194, 0% silent; sound from 0.00 to 1.49 s of it
+u0 ok 17348 True
+
+=== em3
+em ok
+
+=== lv
+leave ok
+
+=== u2
+burning ['True']
+{'burning': {'t': 14.0391}, 'bomb': {'t': 27.9498}, 'end': {'t': 38.8011}} {'bomb': 'the key, try 1'} {'bomb': [5, 4]}
+film fire LINES none
+film fire WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-fire|9844e2d9': Cannot connect to destination host.", "[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!"] 2
+59
+
+=== u3
+lit live ['True']
+burning before the start ['True']
+burning in the run ['True']
+{'early': {'t': 1.8217}, 'late': {'t': 11.9558}, 'end': {'t': 13.7904}}
+film lit LINES none
+film lit WARN/ERR ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line", "[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive! - 1 more time since the last line", "[Warning:ForestOverlay] Site board 'e2e-t116-lit|9844e2d9': Cannot connect to destination host."] 3
+64
+
+=== z8
+lit live ['True']
+burning before the start ['True']
+soda burning ['True']
+water burning ['False']
+{'soda': {'t': 6.2474}, 'water': {'t': 17.8008}, 'end': {'t': 25.8487}}
+
+=== fl0
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '9.3533', 'onSounds': '0'}
+LEVEL plays, plane 1.5 s, max 0.5520 mean 0.1056, 0% silent; sound from 0.00 to 1.50 s of it
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '11.4292', 'onSounds': '0'}
+FLIGHT 1, 6 s, then still [('0.0', 'Paused'), ('6.7', 'Muted'), ('7.8', 'Paused')]
+LEVEL FLIGHT 1, 6 s, then still 10.8 s, max 0.0074 mean 0.0001, 98% silent; sound from 6.43 to 6.52 s of it
+   flew 72 m
+FLIGHT 2, 6 s, then still [('0.0', 'Paused'), ('6.4', 'Muted'), ('8.1', 'Paused')]
+LEVEL FLIGHT 2, 6 s, then still 10.7 s, max 0.0000 mean 0.0000, 100% silent
+   flew 72 m
+FLIGHT 3, 6 s, then still [('0.0', 'Paused'), ('6.5', 'Muted'), ('7.7', 'Paused')]
+LEVEL FLIGHT 3, 6 s, then still 10.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 72 m
+FLIGHT 4, 6 s, then still [('0.0', 'Paused'), ('6.5', 'Muted'), ('8.1', 'Paused')]
+LEVEL FLIGHT 4, 6 s, then still 10.7 s, max 0.0000 mean 0.0000, 100% silent
+   flew 72 m
+
+=== fl1
+FLIGHT 5, 6 s, then still [('0.0', 'Paused'), ('6.4', 'Muted'), ('8.0', 'Paused')]
+LEVEL FLIGHT 5, 6 s, then still 10.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 72 m
+FLIGHT 6, 6 s, then still [('0.0', 'Paused'), ('6.4', 'Muted'), ('7.6', 'Paused')]
+LEVEL FLIGHT 6, 6 s, then still 10.7 s, max 0.0000 mean 0.0000, 100% silent
+   flew 72 m
+FLIGHT 7, 6 s, then still [('0.0', 'Paused'), ('6.5', 'Muted'), ('7.7', 'Paused')]
+LEVEL FLIGHT 7, 6 s, then still 10.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 72 m
+FLIGHT 8, 6 s, then still [('0.0', 'Paused'), ('6.4', 'Muted'), ('8.0', 'Paused')]
+LEVEL FLIGHT 8, 6 s, then still 10.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 72 m
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '12.4617', 'onSounds': '1'}
+LEVEL plays after 1.2 s, max 0.1748 mean 0.0371, 22% silent; sound from 0.00 to 0.93 s of it
+flights LINES none
+flights WARN/ERR [] 0
+
+=== fl2
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '9.3191', 'onSounds': '0'}
+LEVEL plays, plane 1.5 s, max 0.4343 mean 0.1089, 0% silent; sound from 0.00 to 1.49 s of it
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '11.3792', 'onSounds': '0'}
+FLIGHT 9, 7.5 s, then still [('0.0', 'Paused'), ('8.0', 'Muted'), ('9.2', 'Paused')]
+LEVEL FLIGHT 9, 7.5 s, then still 11.8 s, max 0.0123 mean 0.0001, 99% silent; sound from 7.89 to 7.99 s of it
+   flew 90 m
+FLIGHT 10, 7.5 s, then still [('0.0', 'Paused'), ('8.1', 'Muted'), ('9.3', 'Paused')]
+LEVEL FLIGHT 10, 7.5 s, then still 11.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 90 m
+FLIGHT 11, 7.5 s, then still [('0.0', 'Paused'), ('7.7', 'Muted'), ('9.3', 'Paused')]
+LEVEL FLIGHT 11, 7.5 s, then still 11.7 s, max 0.0000 mean 0.0000, 100% silent
+   flew 90 m
+FLIGHT 12, 7.5 s, then still [('0.0', 'Paused'), ('8.0', 'Muted'), ('9.2', 'Paused')]
+LEVEL FLIGHT 12, 7.5 s, then still 11.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 90 m
+
+=== fl3
+FLIGHT 13, 7.5 s, then still [('0.0', 'Paused'), ('8.0', 'Muted'), ('9.2', 'Paused')]
+LEVEL FLIGHT 13, 7.5 s, then still 11.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 90 m
+FLIGHT 14, 7.5 s, then still [('0.0', 'Paused'), ('8.1', 'Muted'), ('9.3', 'Paused')]
+LEVEL FLIGHT 14, 7.5 s, then still 11.7 s, max 0.0000 mean 0.0000, 100% silent
+   flew 90 m
+FLIGHT 15, 7.5 s, then still [('0.0', 'Paused'), ('8.0', 'Muted'), ('9.2', 'Paused')]
+LEVEL FLIGHT 15, 7.5 s, then still 11.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 90 m
+FLIGHT 16, 7.5 s, then still [('0.0', 'Paused'), ('8.1', 'Muted'), ('9.2', 'Paused')]
+LEVEL FLIGHT 16, 7.5 s, then still 11.8 s, max 0.0000 mean 0.0000, 100% silent
+   flew 90 m
+SPACE: SPACE {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '12.4484', 'onSounds': '1'}
+LEVEL plays after 1.2 s, max 0.1748 mean 0.0369, 28% silent; sound from 0.00 to 0.85 s of it
+flights 2 LINES none
+flights 2 WARN/ERR [] 0
+
+=== fl4
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '9.3445', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '11.1668', 'onSounds': '0'}
+FLIGHT 17, 7.5 s, then still [('0.0', 'Paused'), ('8.0', 'Muted'), ('9.2', 'Paused')]
+LEVEL FLIGHT 17, 7.5 s, then still 11.8 s, max 0.0073 mean 0.0001, 99% silent; sound from 7.90 to 7.99 s of it
+   flew 90 m
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '9.2882', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '11.0272', 'onSounds': '0'}
+FLIGHT 18, 7.5 s, then still [('0.0', 'Paused'), ('8.0', 'Muted'), ('9.4', 'Paused')]
+LEVEL FLIGHT 18, 7.5 s, then still 11.7 s, max 0.0042 mean 0.0000, 99% silent; sound from 7.91 to 8.00 s of it
+   flew 90 m
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '9.242', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '11.0406', 'onSounds': '0'}
+FLIGHT 19, 7.5 s, then still [('0.0', 'Paused'), ('8.0', 'Muted'), ('9.2', 'Paused')]
+LEVEL FLIGHT 19, 7.5 s, then still 11.7 s, max 0.0043 mean 0.0000, 98% silent; sound from 7.87 to 7.98 s of it
+   flew 90 m
+left
+
+=== r1
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.0667', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.3038', 'onSounds': '0'}
+  EM before 1 near, playing: ['#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- A1 RESTART from a pause, nothing burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.3038', 'onSounds': '0'}
+    0.58 s ('On', 'replay off', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.234 0.036 0.041 0.024 0.018 0.018 0.015 0.015 0.014 0.020 0.021 0.025 0.019 0.020 0.018 0.018 0.010 0.010 0.011 0.015 0.015 0.015
+  sound by 0.02 s, first 1.6 s: 0.56:0.213 0.58:0.234 0.60:0.234 0.62:0.234 0.64:0.234 0.66:0.234 0.68:0.202 0.70:0.202 0.72:0.045 0.74:0.020 0.76:0.021 0.78:0.021 0.80:0.021 0.82:0.025 0.84:0.025 0.86:0.025 0.88:0.025 0.90:0.026 0.92:0.026 0.94:0.027 0.96:0.027 0.98:0.036 1.00:0.036 1.02:0.041 1.04:0.041 1.06:0.041 1.08:0.041 1.10:0.041 1.12:0.025 1.14:0.025 1.16:0.024 1.18:0.022 1.20:0.023 1.22:0.023 1.24:0.023 1.26:0.023 1.28:0.023 1.30:0.019 1.32:0.019 1.34:0.019 1.36:0.024 1.38:0.024 1.40:0.024 1.42:0.024 1.44:0.024 1.46:0.022 1.48:0.018 1.50:0.018 1.52:0.018 1.54:0.018 1.56:0.015 1.58:0.015
+  after: {'on': False, 'sound': ['On']}
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.0431', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1837', 'onSounds': '0'}
+  EM before 1 near, playing: ['#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- A2 RESTART from a pause, nothing burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1837', 'onSounds': '0'}
+    0.63 s ('On', 'replay off', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.073 0.015 0.015 0.007 0.004 0.004 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.004 0.005 0.006
+  sound by 0.02 s, first 1.6 s: 0.58:0.012 0.60:0.073 0.62:0.073 0.64:0.073 0.66:0.073 0.68:0.073 0.70:0.073 0.72:0.014 0.74:0.014 0.76:0.011 0.78:0.011 0.80:0.011 0.82:0.011 0.84:0.011 0.86:0.011 0.88:0.011 0.90:0.011 0.92:0.015 0.94:0.015 0.96:0.015 0.98:0.015 1.00:0.015 1.02:0.011 1.04:0.007 1.06:0.007 1.08:0.007 1.10:0.007 1.12:0.007 1.14:0.007 1.16:0.007 1.18:0.007 1.20:0.007 1.22:0.007 1.24:0.007 1.26:0.007 1.28:0.007 1.30:0.005 1.32:0.005 1.34:0.005 1.36:0.005 1.38:0.004 1.40:0.004 1.42:0.004 1.44:0.004 1.46:0.004 1.48:0.004 1.50:0.004 1.52:0.004 1.54:0.004 1.56:0.004 1.58:0.004
+  after: {'on': False, 'sound': ['On']}
+r1 LINES none
+r1 WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-fire|9844e2d9': Cannot connect to destination host."] 1
+75
+
+=== r2
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.0426', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1745', 'onSounds': '0'}
+  EM before 1 near, playing: ['#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- A3 RESTART from a pause, nothing burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1745', 'onSounds': '0'}
+    0.43 s ('On', 'replay off', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.009 0.009 0.004 0.003 0.003 0.003 0.003 0.004 0.003 0.004 0.003 0.004 0.005 0.005 0.005 0.005 0.004 0.004 0.005 0.005 0.005 0.004 0.004
+  sound by 0.02 s, first 1.6 s: 0.42:0.002 0.44:0.009 0.46:0.009 0.48:0.009 0.50:0.009 0.52:0.009 0.54:0.009 0.56:0.004 0.58:0.004 0.60:0.005 0.62:0.005 0.64:0.005 0.66:0.005 0.68:0.005 0.70:0.004 0.72:0.004 0.74:0.004 0.76:0.004 0.78:0.003 0.80:0.004 0.82:0.004 0.84:0.004 0.86:0.004 0.88:0.004 0.90:0.004 0.92:0.004 0.94:0.003 0.96:0.003 0.98:0.003 1.00:0.003 1.02:0.003 1.04:0.003 1.06:0.003 1.08:0.003 1.10:0.003 1.12:0.003 1.14:0.003 1.16:0.003 1.18:0.003 1.20:0.003 1.22:0.003 1.24:0.003 1.26:0.003 1.28:0.003 1.30:0.003 1.32:0.003 1.34:0.003 1.36:0.003 1.38:0.003 1.40:0.003 1.42:0.003 1.44:0.003 1.46:0.003 1.48:0.003 1.50:0.003 1.52:0.003 1.54:0.003 1.56:0.003 1.58:0.003
+  after: {'on': False, 'sound': ['On']}
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '15.5464', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '16.72', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-2110792 "event:/combat/weapon_fire"  (String) PLAYING', '#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- A4 RESTART, axe lit in the run {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '16.72', 'onSounds': '1'}
+    0.43 s ('On', 'replay off', 'gone', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.009 0.009 0.006 0.005 0.005 0.005 0.006 0.005 0.006 0.005 0.004 0.004 0.004 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003
+  sound by 0.02 s, first 1.6 s: 0.42:0.009 0.44:0.009 0.46:0.009 0.48:0.009 0.50:0.009 0.52:0.004 0.54:0.004 0.56:0.005 0.58:0.005 0.60:0.005 0.62:0.005 0.64:0.005 0.66:0.005 0.68:0.004 0.70:0.004 0.72:0.006 0.74:0.006 0.76:0.006 0.78:0.006 0.80:0.006 0.82:0.004 0.84:0.004 0.86:0.004 0.88:0.004 0.90:0.004 0.92:0.004 0.94:0.004 0.96:0.004 0.98:0.004 1.00:0.004 1.02:0.004 1.04:0.004 1.06:0.004 1.08:0.004 1.10:0.004 1.12:0.004 1.14:0.004 1.16:0.004 1.18:0.004 1.20:0.005 1.22:0.005 1.24:0.005 1.26:0.005 1.28:0.005 1.30:0.005 1.32:0.005 1.34:0.005 1.36:0.004 1.38:0.004 1.40:0.004 1.42:0.004 1.44:0.004 1.46:0.004 1.48:0.004 1.50:0.004 1.52:0.004 1.54:0.004 1.56:0.004 1.58:0.004
+  after: {'on': False, 'sound': ['On']}
+r2 LINES none
+r2 WARN/ERR [] 0
+70
+
+=== r3
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '3.9868', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.181', 'onSounds': '0'}
+  EM before 2 near, playing: ['#-2135784 "event:/combat/weapon_fire"  (String) PLAYING', '#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- A5 RESTART, axe alight from the run's start {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.181', 'onSounds': '0'}
+    0.64 s ('On', 'replay off', 'gone', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.019 0.005 0.005 0.005 0.005 0.006 0.006 0.005 0.004 0.004 0.004 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003 0.003
+  sound by 0.02 s, first 1.6 s: 0.58:0.019 0.60:0.019 0.62:0.019 0.64:0.019 0.66:0.019 0.68:0.010 0.70:0.003 0.72:0.003 0.74:0.003 0.76:0.003 0.78:0.003 0.80:0.003 0.82:0.003 0.84:0.003 0.86:0.003 0.88:0.004 0.90:0.004 0.92:0.004 0.94:0.004 0.96:0.005 0.98:0.005 1.00:0.005 1.02:0.005 1.04:0.005 1.06:0.004 1.08:0.004 1.10:0.004 1.12:0.004 1.14:0.004 1.16:0.004 1.18:0.004 1.20:0.005 1.22:0.005 1.24:0.005 1.26:0.005 1.28:0.005 1.30:0.005 1.32:0.005 1.34:0.005 1.36:0.005 1.38:0.005 1.40:0.005 1.42:0.005 1.44:0.005 1.46:0.004 1.48:0.004 1.50:0.004 1.52:0.005 1.54:0.005 1.56:0.005 1.58:0.005
+  after: {'on': False, 'sound': ['On']}
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.0514', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1847', 'onSounds': '0'}
+  EM before 1 near, playing: ['#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- E1 ESC, nothing burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1847', 'onSounds': '0'}
+    0.61 s ('On', 'replay off', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.073 0.006 0.006 0.005 0.005 0.005 0.005 0.005 0.005 0.004 0.004 0.004 0.004 0.005 0.006 0.007 0.007 0.004 0.005 0.005 0.004 0.004
+  sound by 0.02 s, first 1.6 s: 0.58:0.005 0.60:0.073 0.62:0.073 0.64:0.073 0.66:0.073 0.68:0.073 0.70:0.004 0.72:0.004 0.74:0.004 0.76:0.004 0.78:0.004 0.80:0.004 0.82:0.004 0.84:0.005 0.86:0.005 0.88:0.005 0.90:0.005 0.92:0.005 0.94:0.005 0.96:0.005 0.98:0.006 1.00:0.006 1.02:0.006 1.04:0.006 1.06:0.006 1.08:0.004 1.10:0.004 1.12:0.004 1.14:0.004 1.16:0.005 1.18:0.005 1.20:0.005 1.22:0.005 1.24:0.005 1.26:0.005 1.28:0.005 1.30:0.005 1.32:0.005 1.34:0.005 1.36:0.005 1.38:0.005 1.40:0.005 1.42:0.005 1.44:0.005 1.46:0.005 1.48:0.005 1.50:0.005 1.52:0.005 1.54:0.005 1.56:0.005 1.58:0.005
+  after: {'on': False, 'sound': ['On']}
+r3 LINES none
+r3 WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-lit|9844e2d9': Cannot connect to destination host."] 1
+71
+
+=== r4
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '15.5895', 'onSounds': '1'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '16.7271', 'onSounds': '1'}
+  EM before 2 near, playing: ['#-2189786 "event:/combat/weapon_fire"  (String) PLAYING', '#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- E2 ESC, axe lit in the run {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '16.7271', 'onSounds': '1'}
+    0.53 s ('Paused', 'replay on', 'PLAYING', 'SUSTAINING')
+    0.68 s ('On', 'replay off', 'gone', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.000 0.014 0.014 0.007 0.013 0.013 0.014 0.017 0.020 0.022 0.022 0.019 0.031 0.029 0.019 0.023 0.018 0.016 0.011 0.013 0.020 0.019 0.021
+  sound by 0.02 s, first 1.6 s: 0.70:0.014 0.72:0.014 0.74:0.014 0.76:0.014 0.78:0.013 0.80:0.004 0.82:0.004 0.84:0.004 0.86:0.004 0.88:0.004 0.90:0.004 0.92:0.004 0.94:0.004 0.96:0.005 0.98:0.005 1.00:0.005 1.02:0.006 1.04:0.006 1.06:0.006 1.08:0.006 1.10:0.006 1.12:0.007 1.14:0.007 1.16:0.007 1.18:0.007 1.20:0.007 1.22:0.006 1.24:0.007 1.26:0.007 1.28:0.008 1.30:0.010 1.32:0.010 1.34:0.010 1.36:0.010 1.38:0.010 1.40:0.010 1.42:0.010 1.44:0.010 1.46:0.010 1.48:0.013 1.50:0.013 1.52:0.013 1.54:0.013 1.56:0.013 1.58:0.013
+  after: {'on': False, 'sound': ['On']}
+r4 LINES none
+r4 WARN/ERR [] 0
+39
+
+=== live
+-- L1 RESTART live, no replay restart answered after 0.67 s
+  before, max/0.25 s: 0.008 0.007 0.007 0.006
+  max per 0.25 s from RESTART on: 0.005 0.005 0.005 0.005 0.004 0.005 0.005 0.005 0.005 0.005 0.005 0.005 0.005 0.006 0.005 0.005 0.005 0.005 0.005 0.005
+  by 0.02 s, over 0.03: 
+-- L2 RESTART live, no replay restart answered after 0.42 s
+  before, max/0.25 s: 0.005 0.005 0.004 0.005
+  max per 0.25 s from RESTART on: 0.005 0.005 0.004 0.004 0.004 0.004 0.004 0.005 0.005 0.004 0.004 0.004 0.004 0.005 0.005 0.004 0.004 0.004 0.004 0.005
+  by 0.02 s, over 0.03: 
+-- L3 RESTART live, no replay restart answered after 0.55 s
+  before, max/0.25 s: 0.006 0.007 0.009 0.013
+  max per 0.25 s from RESTART on: 0.019 0.019 0.022 0.027 0.020 0.014 0.018 0.014 0.014 0.015 0.017 0.022 0.025 0.025 0.025 0.024 0.025 0.025 0.025 0.025
+  by 0.02 s, over 0.03: 
+live LINES none
+live WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-fire|9844e2d9': Cannot connect to destination host."] 1
+53
+
+=== r5
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.0121', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1788', 'onSounds': '0'}
+  EM before 1 near, playing: ['#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- A6 RESTART from a pause, nothing burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1788', 'onSounds': '0'}
+    0.43 s ('On', 'replay off', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.073 0.073 0.010 0.013 0.018 0.033 0.019 0.011 0.019 0.012 0.016 0.012 0.013 0.013 0.012 0.021 0.019 0.019 0.017 0.018 0.022 0.022 0.015
+  sound by 0.02 s, first 1.6 s: 0.44:0.040 0.46:0.073 0.48:0.073 0.50:0.073 0.52:0.073 0.54:0.073 0.56:0.005 0.58:0.005 0.60:0.006 0.62:0.006 0.64:0.008 0.66:0.008 0.68:0.008 0.70:0.008 0.72:0.008 0.74:0.007 0.76:0.007 0.78:0.007 0.80:0.007 0.82:0.007 0.84:0.008 0.86:0.008 0.88:0.008 0.90:0.008 0.92:0.010 0.94:0.010 0.96:0.010 0.98:0.010 1.00:0.010 1.02:0.010 1.04:0.009 1.06:0.011 1.08:0.011 1.10:0.011 1.12:0.011 1.14:0.011 1.16:0.011 1.18:0.011 1.20:0.013 1.22:0.013 1.24:0.013 1.26:0.013 1.28:0.018 1.30:0.018 1.32:0.018 1.34:0.018 1.36:0.018 1.38:0.018 1.40:0.018 1.42:0.018 1.44:0.018 1.46:0.014 1.48:0.014 1.50:0.014 1.52:0.014 1.54:0.018 1.56:0.033 1.58:0.033
+  after: {'on': False, 'sound': ['On']}
+SPACE: play {'sound': 'On', 'scale': '1', 'paused': 'False', 'T': '4.049', 'onSounds': '0'}
+SPACE: pause {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1763', 'onSounds': '0'}
+  EM before 1 near, playing: ['#-1858350 "event:/ambient/wind/wind_moan_structures"  (String) SUSTAINING']
+-- A7 RESTART from a pause, nothing burning {'sound': 'Paused', 'scale': '0', 'paused': 'True', 'T': '5.1763', 'onSounds': '0'}
+    0.43 s ('On', 'replay off', 'SUSTAINING')
+  max per 0.25 s from the way out on: 0.000 0.132 0.132 0.025 0.024 0.024 0.026 0.032 0.029 0.025 0.034 0.031 0.030 0.026 0.026 0.025 0.029 0.027 0.027 0.025 0.025 0.027 0.027 0.025
+  sound by 0.02 s, first 1.6 s: 0.40:0.015 0.42:0.073 0.44:0.132 0.46:0.132 0.48:0.132 0.50:0.132 0.52:0.132 0.54:0.132 0.56:0.012 0.58:0.012 0.60:0.016 0.62:0.016 0.64:0.016 0.66:0.016 0.68:0.016 0.70:0.020 0.72:0.020 0.74:0.020 0.76:0.020 0.78:0.021 0.80:0.021 0.82:0.024 0.84:0.025 0.86:0.025 0.88:0.025 0.90:0.025 0.92:0.025 0.94:0.022 0.96:0.022 0.98:0.022 1.00:0.021 1.02:0.021 1.04:0.021 1.06:0.021 1.08:0.018 1.10:0.018 1.12:0.018 1.14:0.018 1.16:0.018 1.18:0.018 1.20:0.024 1.22:0.024 1.24:0.024 1.26:0.024 1.28:0.024 1.30:0.019 1.32:0.019 1.34:0.021 1.36:0.022 1.38:0.022 1.40:0.022 1.42:0.023 1.44:0.023 1.46:0.023 1.48:0.023 1.50:0.023 1.52:0.022 1.54:0.022 1.56:0.022 1.58:0.022
+  after: {'on': False, 'sound': ['On']}
+r5 LINES none
+r5 WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t116-fire|9844e2d9': Cannot connect to destination host."] 1
+74
+
+=== k0
+start IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.15, -693)  (Vector3) | brightness 158.3
+
+=== k7
+('#7498622', '-20.76', '59.07', '1230.49')
+at the rope's top IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-20.76, 59.57, 1230.49)  (Vector3) | brightness 195.9
+on the rope by Take: False
+after Take IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-20.76, 59.57, 1230.49)  (Vector3) | brightness 195.8
+down 4 s False
+rope, 4 s down IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-22.33, 60.67, 1211.54)  (Vector3) | brightness 175.8
+20
+
+=== c0
+c0 ok
+
+=== c1
+spot e2e-t121-rope at (-20.29, 60.46, 1233.5) in caves ['False']
+c1 outside before IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-20.31, 60.47, 1233.48)  (Vector3) | brightness 116.5
+enter [None, None] on rope True 
+  in caves after 1 s down: True clock 4.7292
+c1 live in the cave IsInCaves True  (Boolean) | cave Cave04  (CaveNames) | body (-20.84, 45.02, 1229.91)  (Vector3) | brightness 29.2
+clock 11.1473
+finish card True
+rope run LOG none
+rope run LINES none
+rope run WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t121-rope|dec204e7': Cannot connect to destination host."] 1
+47
+
+=== c2
+spot e2e-t121-door at (598.94, 69.11, 940.89) in caves ['False']
+walk began True
+c2 live in, before the start IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 6.1
+clock after F12 1.4148 status "running (manual start)"
+clock 9.5317
+c2 live 8 s IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 28.2
+walk out began True
+clock, out 25.1811
+c2 live out IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (602.95, 68.28, 939.41)  (Vector3) | brightness 93.7
+finish card True
+door run LOG none
+door run LINES none
+door run WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t121-door|e087c507': Cannot connect to destination host."] 1
+71
+
+=== c3
+c3rope own world before IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 147.8
+WATCH took 4.17 s
+clock over time [('002423_298', '1.9448', 'True', 'False'), ('002424_504', '3.1547', 'True', 'False'), ('002425_718', '4.3633', 'True', 'False'), ('002426_927', '5.5701', 'True', 'False'), ('002428_136', '6.7768', 'True', 'False'), ('002429_345', '7.9849', 'True', 'False'), ('002430_555', '9.1927', 'True', 'False')]
+c3rope replay about 8 s IsInCaves True  (Boolean) | cave Cave04  (CaveNames) | body (-20.29, 60.46, 1233.5)  (Vector3) | brightness 35.7
+  T ['8.0096']
+c3rope after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 142.0
+walked ['(631.91, 95.05, -693)']
+c3rope LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 0.00 s to in cave04 - current cave none -> cave04, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.']
+c3rope LINES none
+c3rope WARN/ERR [] 0
+41
+
+=== c4
+c4door own world before IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (631.91, 95.05, -693)  (Vector3) | brightness 155.6
+WATCH took 3.89 s
+clock over time [('002504_978', '1.9608', 'True', 'False'), ('002506_177', '3.1679', 'True', 'False'), ('002507_404', '4.3774', 'True', 'False'), ('002508_616', '5.5871', 'True', 'False'), ('002509_825', '6.8004', 'True', 'False'), ('002511_032', '8.0073', 'True', 'False'), ('002512_256', '9.2117', 'True', 'False')]
+c4door replay about 8 s IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (598.94, 69.11, 940.89)  (Vector3) | brightness 29.5
+  T ['8.0097']
+c4door replay about 24 s IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (598.94, 69.11, 940.89)  (Vector3) | brightness 87.3
+  T ['24.194']
+c4door after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (631.91, 95.05, -693)  (Vector3) | brightness 143.8
+walked ['(631.91, 95.05, -693)']
+c4door LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 0.00 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.', '[Info   :ForestOverlay] Replay camera: cave switch at 21.18 s to surface - current cave cave05 -> none, surface state set, 23 cave mouth(s) blacked out as walking out does.']
+c4door LINES none
+c4door WARN/ERR [] 0
+45
+
+=== c5
+state in the cave (611.27, 67.92, 938.24) ['True']
+c5 live 7 s IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (613.47, 68.07, 937.79)  (Vector3) | brightness 25.8
+clock 7.8149
+finish card True
+incave run LOG none
+incave run LINES none
+incave run WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t121-incave|9593ed98': Cannot connect to destination host."] 1
+52
+
+=== c6
+c6incave own world before IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 88.4
+WATCH took 4.20 s
+clock over time [('002717_392', '1.6285', 'True', 'False'), ('002718_608', '2.8355', 'True', 'False'), ('002719_697', '4.043', 'True', 'False'), ('002720_924', '5.2508', 'True', 'False'), ('002722_139', '6.461', 'True', 'False'), ('002723_351', '7.6688', 'True', 'False'), ('002724_564', '8.8787', 'True', 'False')]
+c6incave replay about 6 s IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 25.7
+  T ['6.0122']
+c6incave after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 83.8
+walked ['(631.91, 95.05, -693)']
+c6incave LOG none
+c6incave LINES none
+c6incave WARN/ERR [] 0
+41
+
+=== c7
+c7surface own world before IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (631.91, 95.05, -693)  (Vector3) | brightness 60.1
+WATCH took 4.35 s
+clock over time [('002758_469', '1.689', 'False', 'False'), ('002759_705', '2.8996', 'False', 'False'), ('002800_913', '4.1074', 'False', 'False'), ('002802_004', '5.3163', 'False', 'False'), ('002803_213', '6.5293', 'False', 'False'), ('002804_427', '7.7395', 'False', 'False'), ('002805_639', '8.9505', 'False', 'False')]
+c7surface replay about 6 s IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-435.49, 126.73, 1444.74)  (Vector3) | brightness 49.3
+  T ['6.0137']
+c7surface after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (631.91, 95.05, -693)  (Vector3) | brightness 56.4
+walked ['(631.91, 95.05, -693)']
+c7surface LOG none
+c7surface LINES ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-t116-mu': pickups - removed 2 the scene load since the capture brought back (taken before the capture: PassengerManifest x1, Axe Plane x1). Not at capture but kept: 57 with an identifier, 0 clone(s), 0 in scenes not loaded at capture."]
+c7surface WARN/ERR [] 0
+41
+
+=== k5
+live, through the door IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 24.9
+live, in the cave by the door IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 24.3
+walk out began True
+live, out by the door IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (602.95, 68.28, 939.41)  (Vector3) | brightness 90.0
+{'land': {'t': 2.2263}, 'door-in': {'t': 23.56}, 'door-out': {'t': 36.9951}, 'end': {'t': 39.2373}}
+film door LOG none
+film door LINES none
+film door WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t120-door|9844e2d9': Cannot connect to destination host."] 1
+62
+
+=== k6
+door replay door-in IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 27.6
+door replay door-out IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 95.8
+door after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 164.8
+door LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 19.56 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.', '[Info   :ForestOverlay] Replay camera: cave switch at 36.00 s to surface - current cave cave05 -> none, surface state set, 23 cave mouth(s) blacked out as walking out does.']
+door LINES none
+door WARN/ERR [] 0
+33
+
+=== k8
+enter [['enterClimbRopeTop(Transform trn): done'], []] on rope True 
+  down 0 (-20.84, 50.74, 1229.91) True Cave04 True 
+rope live, in the cave IsInCaves True  (Boolean) | cave Cave04  (CaveNames) | body (-20.84, 45.02, 1229.91)  (Vector3) | brightness 33.1
+  up 0 (-20.84, 48.39, 1229.91) True Cave04 True 
+  up 1 (-20.84, 52.18, 1229.91) True Cave04 True 
+  up 2 (-20.83, 55.83, 1229.95) False NotInCaves True 
+  up 3 (-20.83, 60.7, 1231.98) False NotInCaves True 
+  up 4 (-19.65, 59.9, 1239.06) False NotInCaves False
+rope live, out again IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (-19.65, 59.89, 1239.06)  (Vector3) | brightness 150.2
+on rope False
+{'land': {'t': 2.4265}, 'rope-in': {'t': 19.4545}, 'rope-out': {'t': 35.3948}, 'end': {'t': 37.6354}}
+film rope LOG none
+film rope LINES none
+film rope WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t120-rope2|9844e2d9': Cannot connect to destination host."] 1
+61
+
+=== k9
+rope replay rope-in IsInCaves True  (Boolean) | cave Cave04  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 31.4
+rope replay rope-out IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (650, 95.05, -693)  (Vector3) | brightness 158.6
+rope after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 155.1
+rope LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 15.45 s to in cave04 - current cave none -> cave04, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.', '[Info   :ForestOverlay] Replay camera: cave switch at 34.39 s to surface - current cave cave04 -> none, surface state set, 23 cave mouth(s) blacked out as walking out does.']
+rope LINES none
+rope WARN/ERR [] 0
+33
+
+=== k10
+walk began True
+start run, live in the cave IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (611.27, 67.92, 938.24)  (Vector3) | brightness 25.6
+clock 12.675
+finish card True
+start on cave-enter LOG none
+start run LINES none
+start run WARN/ERR ["[Warning:ForestOverlay] Site board 'e2e-t120-start|039ed0c7': Cannot connect to destination host."] 1
+42
+
+=== k11
+start run, replay at about 0.3 s IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (603.1, 68.31, 939.51)  (Vector3) | brightness 75.6
+start run, replay at about 2.5 s IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (603.09, 68.3, 939.51)  (Vector3) | brightness 46.9
+start run, replay at about 12.7 s IsInCaves True  (Boolean) | cave Cave05  (CaveNames) | body (603.09, 68.31, 939.51)  (Vector3) | brightness 32.9
+start run after ESC IsInCaves False  (Boolean) | cave NotInCaves  (CaveNames) | body (638, 95.05, -693)  (Vector3) | brightness 138.8
+start run LOG ['[Info   :ForestOverlay] Replay camera: cave switch at 11.18 s to in cave05 - current cave none -> cave05, cave state set (in a cave), 23 cave mouth(s) opened as walking in does.']
+start run WATCH LINES none
+start run WATCH WARN/ERR [] 0
+32
+
+=== marks in the runs' files (em.sh)
+door 120: began|surface, cave-enter 10.777, cave-exit 26.287, both Cave 5; rope 120: began|surface, rope-grab 6.668, cave-enter 8.876, cave-exit 25.835, both Cave 4, rope-leave 28.722; start on cave-enter: began|surface, cave-enter 8.027 Cave 5
+121-rope: began|cave|cave04, rope-leave 15.173; 121-door: began|cave|cave05, cave-exit 13.756; 121-incave: began|cave|cave05

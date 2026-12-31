@@ -107,6 +107,17 @@ namespace ForestOverlay.Data
         public const int FillShown = 1, SideArrow = 2, MiddleArrow = 4;
         /// Only the picture, no key (the skull at a trap).
         public const int NoKey = 8;
+        /// On a page of the open book (T-2260): its place is Book()'s, on the screen, not in the world.
+        public const int InBook = 16;
+
+        // As the cursor's: a place's centimetre is 0.05 % of a screen height.
+        private const float BookScale = 20f;
+
+        /// The place of a key in the book: screen heights from the middle, `z` from the book's camera.
+        public static Vector3 Book(float x, float y, float z) { return new Vector3(x * BookScale, y * BookScale, z * BookScale); }
+
+        /// And back.
+        public static Vector3 OnBook(Vector3 p) { return new Vector3(p.x / BookScale, p.y / BookScale, p.z / BookScale); }
 
         private const float WayStep = 0.03f;
 

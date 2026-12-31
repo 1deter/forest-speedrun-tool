@@ -369,17 +369,20 @@ namespace ForestOverlay.Game
             if (on != _burning)
             {
                 _burning = on;
+                _anew = false;
                 ActorFlames.Set(_fire, on, Holder != null ? Holder.transform : null);
                 if (on) _fade = ActorFlames.Fade(_fire);
             }
             if (!on) return;
-            ActorFlames.Follow(_fire);
             // The run's flames made no new particles for the last moments before they were out.
             float quiet = left < _fade ? _fade - left : 0f;
             bool making = quiet <= 0f;
             if (jumped || (made && since > 0.05f))
             {
-                ActorFlames.State(_fire, since - quiet, quiet);
+                // Once the bones are posed: particles made before stay where the marker was.
+                _anew = true;
+                _burnt = since - quiet;
+                _quiet = quiet;
                 _making = making;
             }
             else if (made) _making = true;
@@ -392,11 +395,19 @@ namespace ForestOverlay.Game
 
         private bool _making;
         private float _fade;
+        private bool _anew;            // its flames are to be worked out for this moment
+        private float _burnt, _quiet;
+
+        /// Its flames are to be made afresh in this frame: it must have its pose first.
+        public bool FlamesDue { get { return _burning && _anew; } }
 
         /// Once the copy's bones are posed this frame: its flames go to their markers.
-        public void FollowFlames()
+        public void FollowFlames(ActorTrack of, float t)
         {
-            if (_burning && _fire != null) ActorFlames.Follow(_fire);
+            if (!_burning || _fire == null) return;
+            ActorFlames.Follow(_fire);
+            if (_anew) ActorFlames.State(_fire, _burnt, _quiet, of, t);
+            _anew = false;
         }
 
         public void Destroy()

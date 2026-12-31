@@ -1,0 +1,6 @@
+def look(sid,F,ins,outs,tag):
+    t0=time.time(); m=s.show(r,sid); s.view(r,"FirstPerson"); A=F["at"]
+    for k in ins: g.run(*s.stand(r,A[k]["t"]-4),"call %s._clock.TogglePause"%s.runner(r),"wait 4","call %s._clock.TogglePause"%s.runner(r),"wait 0.3"); rd(tag+" replay "+k)
+    for k in outs: g.run(*s.stand(r,A[k]["t"]-1),"call %s._clock.TogglePause"%s.runner(r),"wait 1","call %s._clock.TogglePause"%s.runner(r),"wait 0.3"); rd(tag+" replay "+k)
+    s.over(r,m); g.run("wait 2"); rd(tag+" after ESC"); clog(m,tag); must(m,tag); show(round(time.time()-t0))
+globals()["look"]=look; look("e2e-t120-door",filmD,("door-in",),("door-out",),"door")

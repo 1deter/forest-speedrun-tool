@@ -23,13 +23,14 @@ namespace ForestOverlay.Data
     public static class ConsoleCommands
     {
         /// Never offered: they run code or a file, send something out, leave the game under the
-        /// player's feet, fill the memory, or belong to the console's own window.
+        /// player's feet, fill the memory, belong to the console's own window, or do nothing that lasts.
         public static readonly string[] Never =
         {
             "_eval", "_loadDebugConsoleMod", "_resetInputAxes",
             "_reporterrorsnow", "_reportwarningsnow", "_reportlogsnow", "_joinSteamLobby", "_netSpawnPlayer",
             "_loadlevel", "_addmemory", "_runMacro",
             "_help", "_clear", "_toggleOverlay", "_togglePlayerStats",
+            "_terrainPixelError",   // PlayerPreferences.Update writes the option's own value over it each frame (T-2204)
         };
 
         /// Run in game on a console that is not awake (2026-12-22): offered whatever their code looks like.
@@ -293,7 +294,6 @@ namespace ForestOverlay.Data
             "_motionblurSamples|?A number!",
             "_setShadowLevel|#0-5!",
             "_setDrawDistance|#0-5!",
-            "_terrainPixelError|?A number!",
             "_toggleVSync",
             "_toggleFPSDisplay",
             "_toggleOcclusionCulling",

@@ -1,0 +1,18 @@
+t0=time.time(); MP,MW,MN=film6["things"]["mushroom"]
+def cnt(tag):
+    q=g.run("find M_libertycapclustertall 60",errors_ok=True)[0]; o=[]
+    for l in (q.lines or []):
+        z=PL.search(l)
+        if z is None: 
+            o.append(l[:110]); continue
+        p=tuple(float(z[i]) for i in (3,4,5))
+        if sum((a-b)**2 for a,b in zip(p,MP))**.5<1.2: o.append(l.strip()[:150])
+    show(tag,"PickUps",there(MP,MW),"| objects",o or q.error)
+globals().update(cnt=cnt,MP=MP,MW=MW)
+full("e2e-t116-a"); g.run("tp -435.4 124.8 1444.7 0","wait 5","axis Vertical 1 0.2","wait 1"); cnt("stood by")
+for back,pitch in ((1,60),(1.4,45),(0.6,75)):
+    g.run(*s.before_it(MP,back,pitch),"wait 0.8"); real("12",1.2); time.sleep(.6)
+    if not there(MP,MW,30): break
+cnt("taken"); g.run("tp 277.6 68 1108.7 0","wait 10"); cnt("away")
+quick("e2e-t116-a"); cnt("quick load, afar"); g.run("tp -435.4 124.8 1444.7 0","wait 5","axis Vertical 1 0.2","wait 1"); cnt("back"); small("m4-back")
+show(round(time.time()-t0))

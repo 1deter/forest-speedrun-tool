@@ -1,0 +1,28 @@
+import cost,cost2,json,e2e,importlib; importlib.reload(cost2)
+o=r.shared("41_game_options"); SID="e2e-gate-cost"; res={}
+def act(r,out):
+    ix=cost2.begin(r,s,cost2.REC); show(ix); pad=None
+    def w(n,mv=None,k=4): res[n]=[cost.win(r,s,ix,mv) for _ in range(k)]
+    w("still",None,2)
+    g.run("call %s Create.OpenBook"%mod.ME,"wait 2.5"); l=mod.links(r); pad=mod.pace(r)
+    ix0=[q for q in l if q[1]=="Index"]
+    if ix0: g.run("call %s SelectPageNumber.OnClick"%ix0[0][0],"wait 1.5"); l=mod.links(r)
+    T=[q for q in l if q[2] and q[2][1]>860][:5]
+    out["at"]["book"]={"t":mod.clock(r)}
+    def mv():
+        for q in T: mod.glide(r,q[2],seconds=0.8,pad=pad); g.run("wait 0.2")
+    w("book",mv,4); out["at"]["bookend"]={"t":mod.clock(r)}
+    g.run("call %s Create.CloseTheBook false"%mod.ME,"wait 1.5"); r.alone=True
+    try:
+        g.run("press Esc","wait 1.2"); o.click(r,o.PAUSE_MENU+"Panel - Main/Button - Options",1.5); r.until("options",lambda:o.is_open(r),10)
+        for p in ("display","gameplay"):
+            o.turn(r,p); g.run("wait 1"); out["at"][p]={"t":mod.clock(r)}
+            w(p,lambda:[r.real("glide",0,x0,y0,0.6) for x0,y0 in ((640,400),(1500,500),(700,700),(1500,300))],3); out["at"][p+"end"]={"t":mod.clock(r)}
+        o.click(r,o.root(r)+o.PAGES+"Icons/Button - Back"); g.run("call static:ForestOverlay.Game.MenuClose IfOpen","wait 1")
+    finally: r.alone=False
+    cost.off(r)
+out=mod.film(r,SID,act,state={"hands":True})
+for n,v in res.items(): show(n,*[json.dumps(q) for q in v])
+import os
+show("size",[(p.name,p.stat().st_size) for p in x.files(r).runs(SID)])
+json.dump(out["at"],open(L.S+"/cost-at.json","w")); show(json.dumps(out["at"]))

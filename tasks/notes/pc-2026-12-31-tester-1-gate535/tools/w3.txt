@@ -1,0 +1,8 @@
+t0=time.time(); m=r.mark(); A=filmC["at"]
+def towater():
+    if not x.on(r): globals()["m5"]=s.show(r,"e2e-t122-tour"); s.view(r,"FirstPerson"); time.sleep(3.5)
+    g.run(*s.stand(r,A["water0"]["t"]+.5),"wait 1"); play(); time.sleep(4)
+globals()["towater"]=towater
+towater(); level("before the pause, water",1200); sp("SPACE, pause"); q=met(4000); rd(q,"PAUSED by the water, from 0.3 s after SPACE, 4 s"); show("   ",st()); amb("paused"); j=time.time(); q=met(3000); time.sleep(.9); sp("SPACE, on"); rd(q,"SPACE again, 3 s from 0.9 s before it"); level("plays on",1200)
+x.leave(r) if 0 else subprocess.Popen([sys.executable,"scripts/sendinput.py","key","0.05","01","0.06"]).wait(); r.until("replay over",lambda:not x.on(r),20); amb("after ESC at once"); time.sleep(2); amb("after ESC 2 s"); read("after ESC, own world",1500); pic("after-esc"); show("   body",val("get player Transform.position"))
+must(m,"pause and ESC"); show(round(time.time()-t0))

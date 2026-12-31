@@ -22,6 +22,7 @@ namespace ForestOverlay.Core
         /// An icon centred at (cx, cy) window units, `side` window units square.
         public static void Draw(IconKind kind, float cx, float cy, float side, Color c)
         {
+            if (DrawTape.On) DrawTape.Icon(kind, cx, cy, side, c);
             float k = WinPx.K;
             int n = IconImage.PixelSide(side, k, 6);
             float x0 = Mathf.Floor(cx * k - n * 0.5f + 0.5f), y0 = Mathf.Floor(cy * k - n * 0.5f + 0.5f);

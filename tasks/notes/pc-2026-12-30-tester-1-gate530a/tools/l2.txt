@@ -1,0 +1,7 @@
+def moment(nm):
+    def act(r_,out):
+        out["at"][nm]={"t":mod.clock(r_)}; L.pic("lake-live-"+nm); g.run("wait 0.6"); show(nm,out["at"][nm]["t"]," ".join(g.run("get camera Transform.position")[0].lines)[-40:])
+    return act
+W_=lambda X,yaw,p: mod.keys("tp %.1f 62 %.1f %d"%(X,pz,yaw),*S.tilt(p),"wait 1.8")
+OUT=mod.film(r,"e2e-t108-lake",W_(735,270,20),moment("above"),W_(712,270,5),moment("half"),mod.keys(*S.tilt(60),"axis Vertical 1 2","wait 2.1",*S.tilt(-10),"wait 0.6"),moment("below"),mod.keys("release all"),state={"hands":True})
+globals()["OUT"]=OUT; show(OUT["ends"])

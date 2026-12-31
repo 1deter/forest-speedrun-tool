@@ -1,0 +1,5 @@
+import cost,cost2,re
+cost2.KEYS=("NatureKeeper.DropSecondStumps",); ix=cost2.begin(r,s,"overlay::DropSecondStumps"); show(ix); w=[]
+for i in range(5):
+    m=r.mark(); v=cost.win(r,s,ix,lambda:g.run("restart e2e-g530-cost","wait 1",timeout=60)); w.append((v,re.findall(r"(\d+) second stump",r.said(m))))
+show("DropSecondStumps mean, worst ms, calls | stumps",w); cost.off(r)

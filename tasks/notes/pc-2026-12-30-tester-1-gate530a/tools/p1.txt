@@ -1,0 +1,14 @@
+import sys
+r.shared("run_report").sending(r)
+sid="e2e-t108-close"; f=x.first(r); y=x.calm(r)
+e2e.segments(r.context(), x.clock(r).ends(f.spot(sid,f.X,y+0.1,f.Z,end=f.END)))
+g.run("release all","tab close","select "+sid,"restart "+sid,timeout=200); r.until("wait",lambda:f.holding(g),30)
+g.run("axis Vertical 1 0.3","wait 2"); m=r.mark(); t0=time.time()
+try: g.run("release all","tp %.2f %.2f %.2f 270"%(f.END,f.Y,f.Z),"wait 0.4","call static:UnityEngine.Application Quit",errors_ok=True,timeout=8)
+except BaseException as e: show(type(e).__name__,str(e)[:120])
+import subprocess
+for i in range(30):
+    if "steamapps" not in subprocess.run(["powershell","-NoProfile","-Command","(Get-Process TheForest -EA SilentlyContinue).Path"],capture_output=True,text=True).stdout: break
+    time.sleep(.3)
+show("closed after",round(time.time()-t0,1)); t=LOGF.read_text("utf-8","replace"); show("\n".join(l[:240] for l in t[-9000:].splitlines() if re.search("Upload|Finish frame|Run |finish",l)))
+show([(str(p.relative_to(e2e.CONFIG)),p.stat().st_size) for p in e2e.CONFIG.rglob("*") if "pending" in str(p)]); show(len(r.site.asked),[str(a)[:90] for a in r.site.asked[-6:]])

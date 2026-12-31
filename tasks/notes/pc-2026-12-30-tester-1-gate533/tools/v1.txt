@@ -1,0 +1,12 @@
+t0=time.time(); m=r.mark(); globals()["m5"]=s.show(r,"e2e-t116-tour"); s.view(r,"FirstPerson"); T0=filmC["at"]["soda"]["t"]; g.run(*s.stand(r,T0),"wait 3")
+def d5(tag,wait=5):
+    a=pic(tag+"-a").convert("RGB"); time.sleep(wait); b_=pic(tag+"-b").convert("RGB"); w,h=a.size; bx=(int(.2*w),int(.15*h),int(.8*w),int(.75*h)); A,B2=a.crop(bx),b_.crop(bx); d=ImageChops.difference(A,B2); X=np.asarray(d).max(axis=2)
+    show("DIFF",tag,"%d of %d pixels differ by over 12, max %d (the middle of the picture)"%((X>12).sum(),X.size,X.max())); o=Image.new("RGB",(1200,250))
+    for i,im in enumerate((A,B2,d.point(lambda v:min(255,v*5)))): o.paste(im.resize((400,250)),(i*400,0))
+    o.save("C:/ForestCopies/t118/out/d-%s.jpg"%tag,quality=82)
+globals()["d5"]=d5
+show("held",st()); show("shine stands",[shine(),(time.sleep(1),shine())[1]]); d5("held"); show("after 5 s",shine())
+sp("play"); a=shine(); time.sleep(1); b1=shine(); time.sleep(1); show("playing, 1 s apart",a,b1,shine()); d5("play",1); sp("pause"); p0=shine(); time.sleep(5); p1=shine(); show("paused 5 s",p0,p1)
+sp("play again"); show("just after SPACE",shine(),"(0.05 = 1 s)"); time.sleep(1); show("1 s on",shine()); sp("pause")
+g.run("set %s._clock.SpeedIndex 0"%s.runner(r)); sp("play at 0.1"); q=[(time.time(),float(shine()))]; time.sleep(3); q.append((time.time(),float(shine()))); show("at 0.1: %.4f in %.1f s, real time would be %.4f"%(q[1][1]-q[0][1],q[1][0]-q[0][0],(q[1][0]-q[0][0])/20)); g.run("set %s._clock.SpeedIndex 3"%s.runner(r))
+must(m,"shine"); show(round(time.time()-t0))

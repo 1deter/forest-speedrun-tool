@@ -1,0 +1,2 @@
+coop-pair: not started: no active incoming firewall rule names the game in C:\ForestCopies\3, so Windows may put its question over the screen, where it takes the keys from every game until denis answers it. Ask denis first; --may-ask starts all the same
+exit 2

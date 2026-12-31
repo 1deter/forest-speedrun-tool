@@ -1,0 +1,3 @@
+t0=time.time(); m=s.show(r,"e2e-t120-start"); s.view(r,"FirstPerson"); T1=filmS["at"]["in"]["t"]
+for t in (0.3,2.5,T1): g.run(*s.stand(r,max(0,t-1.5) if t>2 else 0),"call %s._clock.TogglePause"%s.runner(r),"wait %g"%(1.5 if t>2 else t),"call %s._clock.TogglePause"%s.runner(r),"wait 0.3"); rd("start run, replay at about %.1f s"%t)
+s.over(r,m); g.run("wait 2"); rd("start run after ESC"); clog(m,"start run"); must(m,"start run WATCH"); show(round(time.time()-t0))

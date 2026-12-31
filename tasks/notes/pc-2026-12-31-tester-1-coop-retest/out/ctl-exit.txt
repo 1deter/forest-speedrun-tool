@@ -1,0 +1,23 @@
+[([], "no field or property 'NewGameSpawn' on ForestOverlay.Modules.RunModeModule"), (['OverlayPlugin._host._modules[runmode]._ngPicksCfg.Value = ""  (String)'], None)]
+picture ctl-menu
+host's view Pause
+1920 1080
+real host ('click', 0.3, 300, 695) sendinput: click, 2 events in 0.16 s
+picture ctl-clicked
+after 46 s: host at title True, teammate at title False
+picture ctl-after
+--- host
+    [Error  : Unity Log] NullReferenceException
+    [Warning:ForestOverlay] Unity: [Exception] NullReferenceException | at disableCoopAnimalsController.disableAnimals ()
+    [Info   :ForestOverlay] Run 'newgame-coop-try': disarmed - left the level, the level unloaded (not saved).
+    [Info   :ForestOverlay] Run mode: a-410448073b10c52a ended (another game loaded) after 42 step(s), offline; last code 3X8ACF.
+    [Info   :ForestOverlay] Run mode: attempt 2 ended - a game was loaded outside the run; NOT VALID: The test bridge is on.
+    [Info   :ForestOverlay] Run mode: off (a game was loaded outside the run's spot - Restart on a run spot starts the next run) - practice features unlocked.
+--- join
+    [Error  : Unity Log] P2PSessionConnectFail: error=4, remoteId=<number>
+    [Error  : Unity Log] P2PSessionConnectFail: ServerId=<number>
+    [Info   : Unity Log] m_eP2PSessionError: 4
+    [Error  : Unity Log] P2PSessionConnectFail: OwnerSteamId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: error=4, remoteId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: ServerId=<number>
+    [Warning:ForestOverlay] Unity: [Error] P2PSessionConnectFail: OwnerSteamId=<number>

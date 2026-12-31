@@ -105,6 +105,7 @@ namespace ForestOverlay.Game
         // after each component's data is written (source) - the serialize's
         // timing by part.
         private EventInfo _progress;
+        private static readonly StateGrowth Growth = new StateGrowth();
         private readonly SerializeTiming _timing = new SerializeTiming();
         private Action<string, float> _onProgress;
         private MethodInfo _loadNow;            // static void LoadNow(object, bool, bool, Action<LevelLoader>)
@@ -667,6 +668,8 @@ namespace ForestOverlay.Game
             if (!light)
             {
                 work.Start();
+                // A slot's save may hold lists grown too long; not in a checkpoint's capture, in mid-run.
+                PointLists.Mend(false, "before the capture");
                 Call(_unloadUnused);
                 work.Stop();
                 yield return null;
@@ -773,6 +776,9 @@ namespace ForestOverlay.Game
                             (lean ? ", lean: no memory clean-up, no asset sweep" : light ? ", light: no memory clean-up" : "") + "), " + Kb(DataChars(r)) +
                             ", streaming " + (unloaded ? "force-unloaded" : "unload FAILED (kept)") +
                             ", " + IdentifierCount + " identifiers";
+                long before;
+                if (Growth.Far(DataChars(r), out before))
+                    _log.LogWarning("Savestate growth: this state is " + Kb(DataChars(r)) + ", the last one was " + Kb((int)before) + ". Right after a load of another save or spot that can be so; without one, something in the save is growing.");
             }
             done(r);
         }
@@ -954,6 +960,7 @@ namespace ForestOverlay.Game
                     else carriedNow = null;
                 }
                 CarriedLogs.Arm(false);
+                RackCopies.Before();
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");
@@ -982,6 +989,15 @@ namespace ForestOverlay.Game
             sw.Stop();
             Application.logMessageReceived -= OnUnityLog;
             RestoreGarbage.Mark("the loader's frames");
+            // A building that stands is not cut back by the game (T-2648).
+            if (_loadDone)
+            {
+                PointLists.Mend(true, "after the load in place");
+                WatchCost.Lap("building lists cut");
+                RackCopies.After();
+                WatchCost.Lap("racks cleared");
+            }
+            else RackCopies.Forget();
 
             if (unloaded)
             {
@@ -1111,6 +1127,7 @@ namespace ForestOverlay.Game
             try
             {
                 _loadSavedLevel.Invoke(null, new object[] { data });
+                TreeViews.Forget();   // the look a Quick load just before had planned; this load plans its own
                 return null;
             }
             catch (Exception ex)

@@ -24,6 +24,9 @@ namespace ForestOverlay.Game
     // (Destroy lands at the frame's end). Some are handed to a pool by
     // PickUp.TryPool alone, before ClearOut is asked, and clothing has an
     // ending of its own, ClothingPickup.DoDestroy: the same note there.
+    // One that is hidden, not destroyed, may be cleared out again and again by the
+    // game's own look at what the player owns (PickUp.OwnershipCheck): `Used` is
+    // set since the first time, and it is no change (T-2803).
     // Dropped sticks and stones the game clears away by itself, a minute old and
     // far from the runner, go by destroyAfter.destroyMe: noted the same way.
     // Not seen: a kind that goes inside its own Update (Game/PartTable has
@@ -91,6 +94,7 @@ namespace ForestOverlay.Game
 
         private static string _missing = "";
         private static Harmony _harmony;
+        private static PropertyInfo _used;
         private static FieldInfo _itemId, _destroyTarget, _lodTree, _treeId, _damage;
         private static Type _treeHealth, _treeIdType, _chunk, _pickUp;
         private static readonly Dictionary<Type, FieldInfo> TargetFields = new Dictionary<Type, FieldInfo>();
@@ -108,6 +112,8 @@ namespace ForestOverlay.Game
                 {
                     _itemId = pickUp.GetField("_itemId", Inst);
                     _destroyTarget = pickUp.GetField("_destroyTarget", Inst);
+                    _used = pickUp.GetProperty("Used", Inst);
+                    if (_used == null) _missing += " PickUp.Used";
                 }
                 _harmony = new Harmony(harmonyId + ".worldwatch");
                 hooks += Patch("PickUp.ClearOut", _itemId != null ? clearOut : null, "ClearOutPrefix", null);
@@ -240,8 +246,15 @@ namespace ForestOverlay.Game
         private static void ClearOutPrefix(object __instance)
         {
             if (!Recording || LeavingNow.Count >= MaxPending) return;
-            try { Note(__instance, _destroyTarget, ((int)_itemId.GetValue(__instance)).ToString(CultureInfo.InvariantCulture)); }
+            try { if (!GoneBefore(__instance)) Note(__instance, _destroyTarget, ((int)_itemId.GetValue(__instance)).ToString(CultureInfo.InvariantCulture)); }
             catch (Exception) { }
+        }
+
+        // Hidden by an earlier ClearOut (T-2803).
+        private static bool GoneBefore(object pickup)
+        {
+            GameObject target = _destroyTarget != null ? _destroyTarget.GetValue(pickup) as GameObject : null;
+            return target != null && !target.activeInHierarchy && _used != null && (bool)_used.GetValue(pickup, null);
         }
 
         // The game's own timer looks at a dropped stick or stone: with the runner some way off it goes (T-2606).
@@ -285,7 +298,7 @@ namespace ForestOverlay.Game
                 l.Frame = Time.frameCount;
                 l.C.Kind = WorldMark.Pickup;
                 l.C.Name = name;
-                l.C.State = WorldMark.Gone;
+                l.C.State = WorldMark.GoneAs(target.name, target.transform.parent != null);
                 l.C.P = target.transform.position;
                 l.C.At = Time.unscaledTime;
                 LeavingNow.Add(l);

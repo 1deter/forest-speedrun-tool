@@ -23,6 +23,9 @@ namespace ForestOverlay.Data
         /// The fade in at the start and out at the end, seconds.
         public const float FadeIn = 0.2f, FadeOut = 0.6f;
 
+        /// A teammate of an official co-op run whose host left (T-2834).
+        public const string HostLeft = "HOST LEFT", HostLeftDo = "exit to the main menu to join the next run";
+
         public static float BaseSeconds(NoticeKind kind)
         {
             return kind == NoticeKind.Waits ? WaitsSeconds : kind == NoticeKind.NotDone ? NotDoneSeconds : HappenedSeconds;
@@ -47,6 +50,12 @@ namespace ForestOverlay.Data
                 inWord = w;
             }
             return n;
+        }
+
+        /// The grey part's width: its text's own, cut to the room there is, but never squeezed under `least` (it wraps then).
+        public static float WhyWidth(float natural, float room, float least)
+        {
+            return Math.Min(natural, Math.Max(room, least));
         }
 
         /// 0..1: the notice's opacity `t` seconds after it showed, of `d` seconds.
@@ -114,6 +123,7 @@ namespace ForestOverlay.Data
         /// A finished run whose file could not be written (a full disk): its time is gone when the game closes.
         public const string RunNotSaved = "RUN NOT SAVED";
         public const string RunNotSavedWhy = "its file could not be written, check the disk space";
+        public const string HostStartsNext = "the host starts the next run";
         public const string AnotherStart = "another start is running";
         /// F7 with no spot picked (T-0822).
         public const string NotRestarted = "NOT RESTARTED";

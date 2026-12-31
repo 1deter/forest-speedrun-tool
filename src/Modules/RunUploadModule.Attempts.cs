@@ -319,8 +319,11 @@ namespace ForestOverlay.Modules
             }
 
             long code = 0; string answer = null, error = null;
+            byte[] log = Encoding.UTF8.GetBytes(text);
+            // By size, as a run's upload: a long run's log on a slow line must not time out on every try
+            // (it is the oldest in the queue, so every later attempt would wait behind it).
             yield return Ctx.Runner.StartCoroutine(WebRequest.Send("POST", SiteProtocol.AttemptLogUrl(baseUrl, id, held),
-                Encoding.UTF8.GetBytes(text), "text/plain; charset=utf-8", _token.Value, RequestTimeout,
+                log, "text/plain; charset=utf-8", _token.Value, BundleTimeout(log.Length),
                 delegate(long c, string b, string e) { code = c; answer = b; error = e; }));
 
             switch (SiteProtocol.ClassifyLog(code))

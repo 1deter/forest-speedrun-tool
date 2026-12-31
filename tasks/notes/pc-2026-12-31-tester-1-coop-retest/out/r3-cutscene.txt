@@ -1,0 +1,29 @@
+real host ('key', 0.2, '11', 0.3) sendinput: key, 2 events in 0.80 s
+real join ('key', 0.2, '11', 0.3) sendinput: key, 2 events in 0.80 s
+host at the panel, view EndCrash
+join at the panel, view EndCrash
+Co-op run: every player at the end panel (2/2) at 0:28.276.
+
+Game event: end-crash frame 793048
+
+picture r3cut-scene
+views ['EndCrash', 'EndCrash']
+real host ('key', 0.2, '41', 0.08) sendinput: key, 2 events in 0.58 s
+HOST GAME 8 s after F7
+picture r3cut-hostgame
+--- host
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 0:28.276.
+    [Info   :ForestOverlay] Run mode: a-71d4a9c452c076a6 ended (finished) after 29 step(s), offline; last code TPTFCC.
+    [Info   :ForestOverlay] Run mode: attempt 11 ended - finished 'Co-op try' in 28.28 s; NOT VALID: A game cheat is on: GodMode; The test bridge is on.
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 00:28.276 (best) - 0 split time(s) saved, runner <removed>; load-removed 00:28.276 (no loads).
+    [Info   :ForestOverlay] Game event: end-crash frame 793048
+    [Info   :ForestOverlay] Run mode: new game start (F7) - Co-op try v1, Normal, Main Village South (planecrashPos1), start state eebaf58e101493c93a333747c7ae97335b32f497b1d59b665cdf99901dcf1648.
+    [Info   :ForestOverlay] Co-op run: 'Co-op try' (co-op new game Normal, plane spawn planecrashPos1, eebaf58e1014) - to the title through the pause menu's exit, then the game's own HOST GAME screen; cheats off first: GodMode.
+    [Info   :ForestOverlay] Run start: the pause menu opened for the exit from a co-op game.
+--- join
+    [Info   :ForestOverlay] Co-op run: every player at the end panel (2/2) at 0:27.095.
+    [Info   :ForestOverlay] Run mode: a-ec79d20c2a0a8a22 ended (finished) after 30 step(s), offline; last code XKPNA7.
+    [Info   :ForestOverlay] Run mode: attempt 9 ended - finished 'Co-op try' in 27.10 s; NOT VALID: A game cheat is on: GodMode; The test bridge is on.
+    [Info   :ForestOverlay] Results panel: 27.095 - First finished run - a new personal best. Run mode attempt 9 (a-ec79d20c2a0a8a22).
+    [Info   :ForestOverlay] Run 'newgame-coop-try': finished in 00:27.095 (best) - 0 split time(s) saved, runner <removed>; load-removed 00:27.095 (no loads).
+teammate at title: False

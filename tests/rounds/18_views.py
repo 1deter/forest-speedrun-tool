@@ -376,7 +376,7 @@ def drag(r):
         r.look("%s: the PREVIEW as the drag begins, and further right with the button still down: it follows" % label, name + "-pressed", name + "-held", crop=(0.55, 0.1, 1, 0.95) if n == LINES else (0.2, 0.1, 0.65, 0.95))
 
 
-LEFT = {"T-0763": "WORLD beside its mock (round 53)", "T-0824": "the trigger samples: WORLD has no PREVIEW since the filter moved out (author, 2026-12-22), close it as gone"}
+LEFT = {"T-0763": "WORLD beside its mock (round 53)"}
 
 STEPS = [
     ("1", "Go to", ["T-0451"], go_to, False),
@@ -387,6 +387,6 @@ STEPS = [
     ("6", "the black boxes", ["T-1072"], black_boxes, False),
     ("7", "RUN LINES beside its mock", ["T-0763", "T-0901"], run_lines, False),
     ("8", "Live line in the preview", ["T-1002"], live_line, False),
-    ("9", "REPLAY beside its mock, WATCH in Practice", ["T-0763", "T-0981", "T-0824"], replay_page, False),
+    ("9", "REPLAY beside its mock, WATCH in Practice", ["T-0763", "T-0981"], replay_page, False),
     ("10", "real drags", ["T-1001"], drag, True),
 ]

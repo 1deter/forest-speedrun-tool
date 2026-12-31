@@ -1,0 +1,7 @@
+def once2(i,nms=("half","below")):
+    m=r.mark(); s_=swim(); g.run("restart e2e-t108-lake","wait 0.3",timeout=200); x.watch(r,"e2e-t108-lake"); s=S.runner(r)
+    for nm in nms:
+        g.run("set %s._clock.T %.2f"%(s,OUT["at"][nm]["t"]+0.1),"set %s._camSnap true"%s,"set %s._clock.Paused true"%s,"wait 0.35"); L.pic("sw-%d-%s"%(i,nm))
+    x.leave(r); show(i,"swam",s_,[l[23:200] for l in r.said(m).splitlines() if "Lake bounds" in l or "xception" in l or "[Error" in l])
+for i in (1,2,3): once2(i)
+globals()["once2"]=once2

@@ -1,0 +1,6 @@
+t0=time.time(); m=r.mark(); full("e2e-t116-a"); g.run(B,"wait 5"); bb("start")
+for i in (1,2,3):
+    g.run(A_,"wait 6"); m5=s.show(r,"e2e-t116-b3"); time.sleep(1); 
+    if i==1: pl("w-start")
+    real("01",0.06); time.sleep(1.5); show("replay on after real ESC",x.on(r)); s.over(r,m5); g.run("wait 1",B,"wait 4"); bb("T-2264.2 round %d"%i)
+pl("bush-w"); must(m,"T-2264.2"); show(round(time.time()-t0))

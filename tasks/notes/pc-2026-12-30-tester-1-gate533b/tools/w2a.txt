@@ -1,0 +1,16 @@
+t0=time.time(); m=r.mark()
+if x.on(r): x.leave(r); g.run("wait 1")
+g.run("restart e2e-t116-tour","wait 2",timeout=200); level("own world, live",1500)
+q=met(9000); time.sleep(.2); a=time.time(); globals()["m5"]=s.show(r,"e2e-t116-tour"); h=time.time(); o=[]
+while time.time()-h<6: o.append(("%.1f"%(time.time()-h),)+tuple(st().values())[:3]); time.sleep(.25)
+show("WATCH held at its start; every change:",[v for i,v in enumerate(o) if i==0 or v[1:]!=o[i-1][1:]])
+if q[0].poll() is None or True: rd(q,"HELD AT START, from the hold on",h+0.1)
+level("held, right after",1500); s.view(r,"FirstPerson")
+sp("SPACE 1 (start -> plays)"); level("plays",2500); st0=sounds("playing",8); sp("SPACE (pause)"); time.sleep(.3); level("plain pause",1500)
+A,B2=filmC["at"]["soda"]["t"],filmC["at"]["water"]["t"]
+for tag,T in (("soda",A+1),("water",B2+1),("soda again",A+1)):
+    q=met(5200); time.sleep(.9); j=time.time(); g.run(*s.stand(r,T)); o=[]
+    while time.time()-j<4: o.append(("%.1f"%(time.time()-j),)+tuple(st().values())[:2]); time.sleep(.2)
+    show("jump to",tag,[v for i,v in enumerate(o) if i==0 or v[1:]!=o[i-1][1:]]); rd(q,"FAR JUMP while paused to "+tag,j-.5)
+g.run(*s.stand(r,B2+1),"wait 3"); sp("SPACE after jumps"); q=level("plays by the water",3000); sp("pause")
+must(m,"step2 start, jumps"); show(round(time.time()-t0))

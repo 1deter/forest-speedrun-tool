@@ -1,0 +1,5 @@
+def cave(tag): show(tag,[ (q.lines or [q.error])[0].split(" = ")[-1][:40] for q in g.run("get static:TheForest.Utils.LocalPlayer IsInCaves","get static:TheForest.Utils.LocalPlayer IsInEndgame","get static:UnityEngine.RenderSettings ambientIntensity","get static:UnityEngine.RenderSettings ambientLight",errors_ok=True)])
+globals()["cave"]=cave
+cave("in the replay, own"); s.over(r,m5); g.run("wait 1","tp 277.6 68 1108.7 0","wait 5"); cave("outside"); t1=time.time()
+p=filmC["things"]["cave"][0]; g.run("tp 53.52 -18 225.49 0","wait 1.5",*s.before_it(p,1.4,40)); T1=time.time()-1.5; globals()["T1"]=T1
+for n in (5,15,30): time.sleep(max(0,T1+n-time.time())); im=pic("j3-%d"%n).convert("RGB"); a=np.asarray(im)[200:800,300:1400]; show(n,"s: mean brightness %.1f"%a.mean()); cave("  %d s"%n)

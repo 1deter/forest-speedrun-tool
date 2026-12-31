@@ -1,0 +1,144 @@
+== piece 1
+pass     09-2a the panels after older, newer, older, newer, older | want 36, 33, 36, 33, 36 | read [36, 33, 36, 33, 36]
+look     09-2b three panels broken, then whole again after RESTART of the older spot | picture 09-2b-panels-broken, 09-2b-panels-whole
+by hand  09-2c chop a panel with the axe until it breaks, and hit another once; RESTART: both whole and straight (T-1090)
+by hand  09-2d cut a limb off a cannibal, cut a plant of a zone; Quick load: the cannibal whole or as captured, the limb gone, the plant back (T-1046)
+== piece 2
+hand 80 at (-1297.13, -180.77, 1225.08)
+36
+#1006178 (-1296.42, -179.21, 1224.63) 0
+#1005916 (-1296.42, -179.21, 1224.28) 0
+#1005674 (-1298.8, -180.63, 1225.97) 0
+#1005686 (-1298.8, -180.72, 1226.43) 0
+#1006324 (-1295.03, -181.12, 1223.82) 0
+#1005812 (-1299.29, -181.64, 1223.65) 0
+#1006346 (-1299.22, -182.32, 1223.9) 0
+#1005872 (-1296.42, -179.21, 1227.4) 0
+#1006260 (-1294.44, -179.9, 1224.44) 0
+#1005964 (-1294.41, -181.75, 1225.53) 0
+#1006428 (-1294.62, -181.27, 1223.53) 0
+#1006448 (-1295.05, -180.19, 1227.43) 0
+type BreakWoodSimple 6 max=8 -> #1006178  CIE_Props/CIE_LowerRoom/Plank2 (32)  (-1296.42, -179.21, 1224.63)  1.8 m | #1005916  CIE_Props/CIE_LowerRoom/Plank2 (33)  (-1296.42, -179.21, 1224.28)  1.9 m | #1005674  CIE_Props/CIE_LowerRoom/Plank2 (29)  (-1298.8, -180.63, 1225.97)  1.9 m | #1005686  CIE_Props/CIE_LowerRoom/Plank2 (28)  (-1298.8, -180.72, 1226.43)  2.1 m | #1006324  CIE_Props/CIE_LowerRoom/Plank2 (14)  (-1295.03, -181.12, 1223.82)  2.5 m | #1005812  CIE_Props/CIE_LowerRoom/Plank2  (-1299.29, -181.64, 1223.65)  2.7 m | #1006346  CIE_Props/CIE_LowerRoom/Plank2 (4)  (-1299.22, -182.32, 1223.9)  2.9 m | #1005872  CIE_Props/CIE_LowerRoom/Plank2 (34)  (-1296.42, -179.21, 1227.4)  2.9 m | (26 more - max=N, a radius or a narrower name) | 34 object(s), nearest first
+get #1006178 Renderer.bounds -> Renderer.bounds = Center: (-1296.2, -181.3, 1224.5), Extents: (0.3, 2.6, 0.2)  (Bounds)
+get #1006178 Transform.eulerAngles -> Transform.eulerAngles = (4.83, 274.72, 177.82)  (Vector3)
+tests\e2e\reports\round35-20261230-222407\panels-start.png
+== piece 3
+tests\e2e\reports\round35-20261230-222407\chop-0.png
+before 36
+swing 1 30
+tests\e2e\reports\round35-20261230-222407\chop-1.png
+swing 2 30
+swing 3 30
+tests\e2e\reports\round35-20261230-222407\chop-2.png
+surface row 14 [('#427558', (39.2, 81.93, 672.85), '50'), ('#407828', (39.19, 81.98, 672.18), '50'), ('#426440', (39.27, 82.01, 671.53), '50'), ('#353818', (39.33, 82.0, 670.86), '50'), ('#373062', (39.43, 82.0, 670.19), '50'), ('#371762', (39.46, 81.98, 669.53), '50'), ('#342160', (39.47, 82.01, 668.9), '50'), ('#369310', (39.67, 82.03, 668.58), '50')]
+tests\e2e\reports\round35-20261230-222407\row.png
+== piece 4
+cave after RESTART 36
+tests\e2e\reports\round35-20261230-222407\chop-restart.png
+(42.16, 81.79, 669.48)
+14 [((39.67, 82.03, 668.58), '50'), ((39.46, 81.98, 669.53), '50'), ((39.47, 82.01, 668.9), '50'), ((39.43, 82.0, 670.19), '50'), ((39.78, 82.07, 667.92), '50'), ((39.97, 82.02, 667.29), '50'), ((39.33, 82.0, 670.86), '50'), ((40.15, 81.99, 666.65), '50'), ((39.27, 82.01, 671.53), '50'), ((40.36, 82.01, 666.0), '50'), ((39.19, 81.98, 672.18), '50'), ((40.51, 82.01, 665.36), '50'), ((39.2, 81.93, 672.85), '50'), ((40.62, 82.03, 664.73), '50')]
+tests\e2e\reports\round35-20261230-222407\row-0.png
+one hit [(671.53, '40'), (670.86, '50'), (672.18, '40'), (670.19, '40'), (672.85, '40'), (669.53, '40'), (668.9, '40'), (668.58, '40'), (667.92, '40'), (667.29, '40'), (666.65, '50'), (666.0, '50'), (665.36, '50'), (664.73, '50')]
+1 14 [(668.58, '40'), (668.9, '40'), (667.92, '40'), (669.53, '30'), (667.29, '40'), (670.19, '40'), (666.65, '40'), (670.86, '50'), (666.0, '40'), (671.53, '40'), (665.36, '40'), (672.18, '40'), (664.73, '40'), (672.85, '40')]
+2 14 [(668.58, '40'), (668.9, '40'), (669.53, '20'), (667.92, '40'), (670.19, '30'), (667.29, '40'), (670.86, '40'), (666.65, '30'), (671.53, '40'), (666.0, '30'), (672.18, '40'), (665.36, '30'), (672.85, '40'), (664.73, '30')]
+3 14 [(668.58, '40'), (668.9, '40'), (669.53, '10'), (667.92, '40'), (670.19, '20'), (667.29, '30'), (670.86, '30'), (666.65, '20'), (671.53, '40'), (666.0, '20'), (672.18, '40'), (665.36, '20'), (672.85, '40'), (664.73, '20')]
+4 14 [(668.58, '40'), (668.9, '40'), (669.53, '10'), (667.92, '40'), (670.19, '10'), (667.29, '20'), (670.86, '20'), (666.65, '10'), (671.53, '30'), (666.0, '10'), (672.18, '30'), (665.36, '10'), (672.85, '40'), (664.73, '10')]
+5 8 [(668.58, '40'), (668.9, '40'), (667.92, '40'), (667.29, '10'), (670.86, '10'), (671.53, '30'), (672.18, '30'), (672.85, '40')]
+tests\e2e\reports\round35-20261230-222407\row-1.png
+== piece 5
+whole 14 ['50']
+same places True turned after hits 7 turned after RESTART 0
+tests\e2e\reports\round35-20261230-222407\row-2.png
+== piece 6
+tests\e2e\reports\round35-20261230-222407\row-3.png
+find ffigy 8 max=15 -> 0 object(s), nearest first
+type CutEffigy 10 max=10 -> 0 object(s), nearest first
+find ead 7 max=25 -> #-41858  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_Neck/char_Neck1/char_Head  (43.58, 83.76, 669.47)  1.8 m | #-41862  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_Neck/char_Neck1/char_Head/char_Head1  (43.52, 83.93, 669.47)  2.0 m | #-40840  player/player_BASE/clothingParent/char_head1_geo  (43.46, 79.62, 669.5)  2.3 m | #-40848  player/player_BASE/clothingParent/char_head1_geoShadowOnly  (43.46, 79.62, 669.5)  2.3 m | 4 object(s), nearest first
+== piece 7
+type CutPlant 25 max=6 -> 0 object(s), nearest first
+type CutBush2 25 max=8 -> #-1798586  Pooling/Pool_Bushes/Fern1_High(Clone)001  (418.12, 70.48, 7.49)  17.1 m | 1 object(s), nearest first
+type BushDamage 20 max=6 -> #-99552  Pooling/Pool_Bushes/GreenBush_High(Clone)004  (426.3, 76.09, -6.78)  4.0 m | 1 object(s), nearest first
+type GreebleZone 60 max=6 -> #-1784824  Pooling/Pool_Trees/PineTree_High(Clone)001/Greeb  (425.99, 81.06, -1.51)  4.1 m | #-1785488  Pooling/Pool_Trees/PineTreeThin_High(Clone)001/Greeb  (423.59, 86.26, -7.72)  9.7 m | #-1785620  Pooling/Pool_Trees/PineTreeThin_High(Clone)002/Greeb  (426.91, 86.68, -11.37)  11.1 m | #-1792210  Pooling/Pool_Trees/PineTreeThin_High(Clone)003/Greeb  (418.22, 81.67, 0.95)  11.4 m | #1030260  Greebles/Greeble_ferns  (443.19, 91.59, 7.75)  23.3 m | #1030790  Greebles/Greeble_ferns  (420.7, 91.59, -40.69)  39.6 m | (2 more - max=N, a radius or a narrower name) | 8 object(s), nearest first
+type EnemyHealth 60 max=8 -> 0 object(s), nearest first
+tests\e2e\reports\round35-20261230-222407\male-0.png
+== piece 8
+tries 1 [('#-83910', (636.05, 92.83, -693.6))]
+tests\e2e\reports\round35-20261230-222407\live.png
+after capture [('#-83910', (631.55, 92.83, -689.82)), ('#-85282', (632.86, 92.83, -678.12))]
+type EnemyHealth 60 max=8 -> #-83910  mutant_male(Clone)0010/mutant_male_BASE  (631.55, 92.83, -689.82)  18.9 m | #-85282  mutant_male(Clone)0020/mutant_male_BASE  (632.38, 92.83, -677.44)  23.6 m | 2 object(s), nearest first
+type DamageCorpse 60 max=10 -> 0 object(s), nearest first
+type CutPlant 40 max=6 -> 0 object(s), nearest first
+type CutBush2 40 max=8 -> 0 object(s), nearest first
+type BushDamage 40 max=6 -> #-99552  Pooling/Pool_Bushes/GreenBush_High(Clone)004  (426.3, 76.09, -6.78)  22.3 m | 1 object(s), nearest first
+get #1030260 GreebleZone.instances -> ERR #1030260: destroyed
+tests\e2e\reports\round35-20261230-222407\zone.png
+== piece 9
+alive after a RESTART [('#-88026', (636.39, 92.83, -684.76)), ('#-86654', (631.65, 92.83, -689.8))] ['91', '91']
+alive 2 corpse parts 0
+type DamageCorpse 60 max=12 -> 0 object(s), nearest first
+== piece 10
+type EnemyHealth 60 max=8 -> #-86654  mutant_male(Clone)0030/mutant_male_BASE  (631.58, 92.83, -689.78)  18.8 m | #-88026  mutant_male(Clone)0040/mutant_male_BASE  (624.63, 92.79, -669.34)  34.8 m | 2 object(s), nearest first
+get #-88026 EnemyHealth.Health -> EnemyHealth.Health = 91  (Int32)
+get #-86654 EnemyHealth.Health -> EnemyHealth.Health = 91  (Int32)
+call #-86654 EnemyHealth.HitReal 500 -> HitReal(Int32 damage): done
+wait 3 -> 
+type EnemyHealth 60 max=8 -> #-86654  mutant_male(Clone)0030/mutant_male_BASE  (632.64, 92.83, -688.57)  18.1 m | #-88026  mutant_male(Clone)0040/mutant_male_BASE  (615.13, 90.69, -657.91)  49.7 m | 2 object(s), nearest first
+find Dummy 60 max=8 -> 0 object(s), nearest first
+type DamageCorpse 80 all max=14 -> 0 object(s), nearest first
+tests\e2e\reports\round35-20261230-222407\hitreal.png
+== piece 11
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-taussig-e0e295\scripts\play-hands.py", line 147, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 11", line 1, in <module>
+IndexError: list index out of range
+
+== piece 12
+back [('#-90770', (636.34, 92.83, -684.81)), ('#-89398', (631.65, 92.83, -689.8))]
+call #-90770 EnemyHealth.Die -> Die(): done
+wait 5 -> 
+alive 2 parts 0
+
+== piece 13
+back [('#-90770', (636.34, 92.83, -684.8)), ('#-93514', (636.33, 92.83, -684.78)), ('#-92142', (631.82, 92.83, -689.77))] NoEnemies False
+get #-90770 EnemyHealth.enabled -> EnemyHealth.enabled = True  (Boolean)
+get #-90770 EnemyHealth.hitBlock -> EnemyHealth.hitBlock = False  (Boolean)
+get #-90770 EnemyHealth.deadBlock -> EnemyHealth.deadBlock = True  (Boolean)
+set #-90770 EnemyHealth.Health 1 -> EnemyHealth.Health: 91 -> 1
+call #-90770 EnemyHealth.Hit 5 -> Hit(Int32 damage): done
+wait 1 -> 
+tests\e2e\reports\round35-20261230-222407\hit-near.png
+get #-90770 EnemyHealth.Health -> EnemyHealth.Health = 2  (Int32)
+wait 5 -> 
+alive [('#-93514', (638.51, 92.83, -681.99))] parts 5
+#-1819154  mutant_male_Dummy(Clone)/char_Hips/char_LeftUpLeg/Damage_LegLeft  (636.51, 92.85, -686.3)  3.0 m
+#-1819248  mutant_male_Dummy(Clone)/char_Hips/char_RightUpLeg/Damage_LegRight  (635.63, 92.87, -686.32)  3.7 m
+#-1819576  mutant_male_Dummy(Clone)/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/Damage_ArmLeft  (636.36, 93.14, -687.87)  4.2 m
+#-1819702  mutant_male_Dummy(Clone)/char_Hips/char_Spine/char_Spine1/char_Spine2/char_Neck/Damage_Head  (635.78, 93.1, -688.2)  4.8 m
+#-1819938  mutant_male_Dummy(Clone)/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/Damage_ArmRight  (635.22, 93.02, -687.71)  4.8 m
+tests\e2e\reports\round35-20261230-222407\corpse.png
+cut #-1819154  mutant_male_Dummy(Clone)/char_Hips/char_LeftUpLeg/Damage_LegLeft  (636.51, 92.85, -686.3)  3.0 m
+call #-1819154 DamageCorpse.CutDown -> CutDown(): done
+wait 1.5 -> 
+tests\e2e\reports\round35-20261230-222407\limb-cut.png
+type PickUp 6 max=10 -> #-171572  Pooling/Pool_PickUps/Rock_High(Clone)002/Trigger  (636.9, 92.91, -681.45)  5.5 m | 1 object(s), nearest first
+type DamageCorpse 80 max=2 -> #-1819576  mutant_male_Dummy(Clone)/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/Damage_ArmLeft  (636.36, 93.14, -687.87)  3.3 m | #-1819248  mutant_male_Dummy(Clone)/char_Hips/char_RightUpLeg/Damage_LegRight  (635.63, 92.87, -686.32)  3.6 m | (2 more - max=N, a radius or a narrower name) | 4 object(s), nearest first
+after RESTART: alive [('#-83910', (631.55, 92.83, -689.82)), ('#-85282', (626.36, 92.83, -683.7))]
+type DamageCorpse 80 max=5 -> 0 object(s), nearest first
+find Dummy 80 max=5 -> 0 object(s), nearest first
+tests\e2e\reports\round35-20261230-222407\limb-restart.png
+type PickUp 6 max=10 -> #-171572  Pooling/Pool_PickUps/Rock_High(Clone)002/Trigger  (636.9, 92.91, -681.45)  5.5 m | 1 object(s), nearest first
+== piece 14
+(420.93, 78.32, -37.98)
+[('#1104610', (420.7, 91.59, -40.69)), ('#1105272', (430.95, 66.99, -63.54)), ('#1104922', (447.96, 61.53, -39.21))]
+get #1104610 GreebleZone.instances.Length -> GreebleZone.instances.Length = 50  (Int32)
+get #1104610 GreebleZone.InstancesToSpawn -> ERR no field or property 'InstancesToSpawn' on GreebleZone
+get #1104610 GreebleZone.instances[0] -> GreebleZone.instances[0] = null
+get #1105272 GreebleZone.instances.Length -> GreebleZone.instances.Length = 15  (Int32)
+get #1105272 GreebleZone.InstancesToSpawn -> ERR no field or property 'InstancesToSpawn' on GreebleZone
+get #1105272 GreebleZone.instances[0] -> GreebleZone.instances[0] = null
+type CutPlant 40 max=6 -> 0 object(s), nearest first
+type CutBush2 40 max=6 -> 0 object(s), nearest first
+type BushDamage 40 max=4 -> 0 object(s), nearest first
+find ern 30 max=8 -> #1104610  Greebles/Greeble_ferns  (420.7, 91.59, -40.69)  13.6 m | 1 object(s), nearest first
+tests\e2e\reports\round35-20261230-222407\zone.png

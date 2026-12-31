@@ -1,0 +1,88 @@
+=== pair_outside.py alone
+host: starting C:\ForestCopies\2
+pressed Play in C:\ForestCopies\2
+host: lobby <number> is open
+host: the game starts
+                host              
+scene           ForestMain_v08    
+player          in the world      
+bolt running    True              
+server          True              
+client          False             
+in a lobby      True              
+lobby members   1                 
+other players   0                 
+time scale      1                 
+CO-OP WITH ONE PLAYER IS ON
+
+=== coop-pair.py alone, started from the app shell (no Steam)
+host: starting C:\ForestCopies\2
+pressed Play (pid 16096, args none)
+STOPPED at: the HOST GAME screen: not in 60 s
+                host              
+scene           SteamStartSceneNGUI
+player          none              
+bolt running    False             
+server          False             
+client          False             
+in a lobby      False             
+lobby members   ?                 
+other players   ?                 
+time scale      1                 
+host: picture C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-host.png
+host, the game's log:
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' loaded
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' unloaded
+    [Error  : Unity Log] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+    [Error  : Unity Log] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+    [Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+    [Info   :ForestOverlay] Load timing: hitch 11772 ms - during: scene 'SteamDedicatedBootstrapScene' loaded, scene 'SteamDedicatedBootstrapScene' unloaded, scene 'TitleScene' loaded
+    [Info   :ForestOverlay] Load timing: scene 'SteamStartSceneNGUI' loaded
+
+=== pair_outside.py try (stopped at the invitation prompt)
+host: starting C:\ForestCopies\2
+pressed Play in C:\ForestCopies\2
+host: lobby <number> is open
+join: starting C:\ForestCopies\3
+pressed Play in C:\ForestCopies\3
+STOPPED at: the second game enters the lobby (Steam refuses, or it still starts: see its picture): not in 120 s
+                host              join              
+scene           SteamStartSceneNGUITitleScene        
+player          none              none              
+bolt running    False             False             
+server          False             False             
+client          False             False             
+in a lobby      True              False             
+lobby members   1                 ?                 
+other players   ?                 ?                 
+time scale      1                 1                 
+host: picture C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\coop-host.png
+host, the game's log:
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' loaded
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' unloaded
+    [Info   : Unity Log] Steam Started
+    [Info   : Unity Log] CoopSteamManager Initialize
+    [Info   : Unity Log] # Init Steam account info, polling for user stats and achievements
+    [Info   :ForestOverlay] Load timing: hitch 11317 ms - during: scene 'SteamDedicatedBootstrapScene' loaded, scene 'SteamDedicatedBootstrapScene' unloaded, scene 'TitleScene' loaded
+    [Info   : Unity Log] # Init steam account info done, loading data...
+    [Info   :ForestOverlay] Load timing: scene 'SteamStartSceneNGUI' loaded
+    [Info   : Unity Log] started steam server
+    [Info   : Unity Log] Server is connected to steam
+    [Info   : Unity Log] LobbyCreated param.m_eResult=k_EResultOK, lobbyId=<number>
+    [Info   : Unity Log] CoopLobby.LeaveActive instance=
+    [Info   : Unity Log] LobbyEnter
+join: picture C:\ForestCopies\3\BepInEx\config\ForestOverlay\bridge\coop-join.png
+join, the game's log:
+    [Info   :ForestOverlay] Run mode: game code is the known Steam build (Assembly-CSharp 3fcb3958d5c6, loaded image).
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' loaded
+    [Info   :ForestOverlay] Load timing: scene 'SteamDedicatedBootstrapScene' unloaded
+    [Info   : Unity Log] Steam Started
+    [Info   : Unity Log] CoopSteamManager Initialize
+    [Info   : Unity Log] # Init Steam account info, polling for user stats and achievements
+    [Info   :ForestOverlay] Load timing: hitch 12116 ms - during: scene 'SteamDedicatedBootstrapScene' loaded, scene 'SteamDedicatedBootstrapScene' unloaded, scene 'TitleScene' loaded
+    [Info   :ForestOverlay] Problems: 3 held report(s) dropped, Steam could not be reached.
+    [Info   : Unity Log] # Init steam account info done, loading data...
+    [Info   : Unity Log] Received MP invite for lobby name='The Forest Game (<name>)', guid=<hidden>
+exit 1

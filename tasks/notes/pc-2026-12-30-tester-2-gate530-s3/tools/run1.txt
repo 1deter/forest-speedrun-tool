@@ -1,0 +1,6 @@
+import sys, lib as L, brec, json, importlib, re
+importlib.reload(brec); PP="static:PlayerPreferences"
+SID="e2e-g530-book"; mark=r.mark()
+out=mod.film(r,SID,brec.act(mod,globals()["pgs"]),state={"hands":True})
+json.dump(out,open(L.S+"/book.json","w")); show(json.dumps(out)[:2500])
+show("\n".join(q[:300] for q in r.said(mark).splitlines() if re.search("Error|Exception|Replay book",q)))

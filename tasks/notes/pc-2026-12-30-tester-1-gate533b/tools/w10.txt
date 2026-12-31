@@ -1,0 +1,3 @@
+level("menu open, before the click",1000); q=met(3000); time.sleep(1.2); subprocess.run([sys.executable,"scripts/sendinput.py","click","0.1","218","548"]); rd(q,"click on OPTIONS"); pic("menu2").convert("RGB").resize((960,540)).save("C:/ForestCopies/t119/out/menu2.jpg")
+real("01",0.08); time.sleep(1); real("01",0.08); time.sleep(1.5); pic("menu3").convert("RGB").resize((960,540)).save("C:/ForestCopies/t119/out/menu3.jpg")
+show("scale, waiting for the first move",val("get static:UnityEngine.Time timeScale")); g.run("axis Vertical 1 0.3","wait 1"); show("scale after the first step",val("get static:UnityEngine.Time timeScale"),val(WP+"_sound"))

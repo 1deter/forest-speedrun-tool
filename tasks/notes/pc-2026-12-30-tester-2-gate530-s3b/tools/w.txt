@@ -1,0 +1,7 @@
+import lk; k=lk.K(r,S,None)
+for h in K3:
+    p=re.findall(r"-?[\d.]+",val(g.run("get %s Transform.position"%h)[0]))[:3]; t=k.h(V(g.run("get %s ActionIcon._follow._target"%h)[0]).split("=",1)[1])
+    show(h,"scale x",V(g.run("get %s Transform.lossyScale.x"%h)[0]),"view BookCam",V(g.run("call %s.BookCam.WorldToViewportPoint %s"%(HG,",".join(p)),errors_ok=True)[0])[-60:],"| ActionIconCams",V(g.run("call %s.ActionIconCams.WorldToViewportPoint %s"%(HG,",".join(p)),errors_ok=True)[0])[-60:])
+    show("   target",t,"/".join(z[1] for z in reversed(k.up(t))),"layer",V(g.run("get %s GameObject.layer"%t)[0]),V(g.run("get %s Transform.position"%t)[0]))
+g.run("set %s.BookCam.enabled false"%HG,"wait 0.5"); L.pic("bk-cam-off"); g.run("set %s.BookCam.enabled true"%HG,"wait 0.4"); L.pic("bk-cam-on")
+b("call %s.bookUICam.SetActive false"%HG,"wait 0.5"); L.pic("bk-ui-off"); b("call %s.bookUICam.SetActive true"%HG,"wait 0.4","get %s.BookCam.enabled"%HG); L.pic("bk-ui-on")

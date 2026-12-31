@@ -1,0 +1,364 @@
+"""Session 2 of T-2172 (v0.24.535's gate). One-off, not a round of the test plan."""
+import re, subprocess, sys, time, threading, os
+import e2e
+NAME = "v0.24.535 gate, session 2"
+FILES = "run"
+START = "title"
+PRACTICE = ("5L", "6", "5", "4")
+_NEW = "difficulty = normal\nversion = 0\nstart = newgame\ncreative = any\nstatus = published\nclock = control\n"
+SITE = {"zz-two": "name = ZZ Two\n" + _NEW + "end = event crafted-bomb-timed",
+        "zz-hundred": "name = 100%\n" + _NEW + "end = event end-button\nrequires = 100-percent",
+        "zz-any": "name = Any%\n" + _NEW + "end = event end-button",
+        "zz-door": "name = ZZ Door\n" + _NEW + "end = event cave-enter"}
+LONG = ("The Very Long Runner Name Of Somebody", "Alphabet + Bravissimo + Charliehorse + Deltaforce")
+T = "C:/ForestCopies/t125/"
+
+
+def board(difficulty, view):
+    now, rows = int(time.time() * 1000), []
+    if view != "mine":
+        for i, n in enumerate(LONG + ("Echo", "Foxtrot", "Golf")):
+            t = 3725678 + i * 61234
+            cut = ";".join(str(int(t * f)) for f in (.1, .25, .4, .55, .7, .85, 1))
+            rows.append("run|%d|a-%016x|r-%016x|%d|%d|%d|green|%s|%s" % (i + 1, 0x100 + i, 0x4000 + i, t, now - (i + 1) * 86400000, i + 1, cut, n))
+    return "forest-category-board 1\nboard|zz-any|%s|%s|%d|-\n%s\n" % (difficulty or "-", view, len(rows), "\n".join(rows))
+
+
+BOARDS = {"zz-any": board}
+SIZES = (("1610", 1680, 1050), ("1610s", 1280, 800), ("43", 1280, 960), ("43s", 1024, 768))
+WP = "get static:ForestOverlay.Game.WorldPace "
+
+
+def two(r):
+    return r.shared("02_clean_run")
+
+
+def lines(r, mark, rx, most=60):
+    out = [l[:420] for l in r.said(mark).splitlines() if re.search(rx, l) and "Bridge #" not in l]
+    print("LINES %s\n   " % rx + "\n   ".join(out[:most]))
+    return out
+
+
+def bad(r, mark, tag):
+    b = lines(r, mark, r"\[Error|\[Warning|Exception|not found in this game")
+    r._line("look", "%s: %d warning or error line(s): %s" % (tag, len(b), " || ".join(x[:170] for x in b[:6])))
+    return b
+
+
+def runs_tab(r):
+    m = r.shared("01_run_menus")
+    m.undo_all(r)
+    r.read("log: 'Co-op run: not found in this game' lines so far", "0", r.log.since(0).count("Co-op run: not found"), lambda v: v == 0)
+    m.SITE = SITE
+
+    def opened(cid):
+        m.open_runs(r)
+        m.page(r, cid)
+        r.until("the long name's row", lambda: m.tab(r, "_mCount") == "5", 30)
+    m.open_runs(r)
+    m.rows(r)
+    r.g.run("wait 1")
+    r.look("Runs tab: 100% and Any% under FULL GAME, ZZ Two and ZZ Door under MISCELLANEOUS", r.shot("list"))
+    for n, (name, w, h) in enumerate(SIZES):
+        r.window(w, h, False)
+        opened("zz-any")
+        at = n % 2
+        m.click_run(r, at)
+        if n < 2:
+            one, two_ = m.path(r, "_mRun[%d]" % at).split(" "), "false"
+            m.call(r, "ToggleCompare", "@%s::%s" % tuple(one), two_)
+        r.g.run("wait 1")
+        r.read("%dx%d: the comparison is a board run" % (w, h), "Board", m.tab(r, "_timer.ReferenceKind"), lambda v: v == "Board")
+        r.look("%dx%d: COMPARE with a board run picked, SPLIT 1..6 and TOTAL whole, the long name ends in ..." % (w, h), r.shot("cmp" + name))
+
+
+def long_run(r):
+    t2, s = two(r), r.shared("side_by_side")
+    r.shared("run_report").sending(r)
+    mark = r.mark()
+    t2.start(r)
+    a = t2.mode(r, "_attemptId")
+    r.shot("control")
+    r.undo("set static:ForestOverlay.Game.FrameTimer SpikeMs " + r.g.get("static:ForestOverlay.Game.FrameTimer", "SpikeMs"))
+    r.g.run("set static:ForestOverlay.Game.FrameTimer SpikeMs 10", s.SPIKES)
+    r.read("the attempt open, the clock running at control", "True", str(t2.running(r)), lambda v: v == "True")
+    x0 = r.g.get("player", "Transform.position")
+    r.g.run("axis Vertical 1 1.5", "wait 2")
+    r.read("he can move at control: place before, after", "different", [x0, r.g.get("player", "Transform.position")], lambda v: v[0] != v[1])
+    while t2.elapsed(r) < 188:
+        r.g.run("wait 10", timeout=40)
+    r.g.run(s.SPIKES)
+    r.shot("three-minutes")
+    end0 = t2.elapsed(r)
+    t2.craft(r, t2.BOMB)
+    r.until("the run's end", lambda: r.g.get(e2e.PLUGIN, r.g.mod("runresults") + "._resultsOpen") == "True", 20)
+    final = float(r.g.get(e2e.PLUGIN, r.g.mod("runresults") + "._result.Final"))
+    r.g.run("wait 1.5")
+    r.look("the finish screen", r.shot("finish"))
+    r.read("its final time beside the clock before the craft (%.2f)" % end0, "0 to 6 s later", final - end0, lambda v: 0 <= v < 6)
+    got = r.shared("run_report").on_site(r, a)
+    print("SITE ANSWER keys", {k: (v if not isinstance(v, (list, dict)) else len(v)) for k, v in got.items() if "name" not in k.lower() and "runner" not in k.lower()})
+    e2e.to_title(r.context())
+    r.g.run("wait 8")
+    r.shot("title")
+    asked = [q for q in r.site.asked if "/attempts" in q]
+    print("ASKED", asked)
+    r.read("the attempt's log on the local site: puts of it", "one, 2xx", [q for q in asked if a in q and q.startswith(("PUT", "POST")) and "checkpoint" not in q], lambda v: len([q for q in v if "log" in q]) == 1 or len(v) == 1)
+    cp = lines(r, mark, r"Attempts: checkpoint|checkpoint .*not taken")
+    r.read("checkpoints in the log: sent, not taken", "2 or 3, 0", [sum(" sent." in l for l in cp), sum("not taken" in l for l in cp)], lambda v: v[0] in (2, 3) and v[1] == 0)
+    lines(r, mark, r"Spikes:")
+    lines(r, mark, r"Run '|Run mode:|Run start|New game start|Attempts:|Upload:|Co-op")
+    bad(r, mark, "the official run")
+
+
+def cost(r):
+    """Frames of 10 ms and more in 6 s windows: over the checkpoints at 61 and 121 s, and beside them."""
+    t2, s = two(r), r.shared("side_by_side")
+    r.shared("run_report").sending(r)
+    r.undo("set static:ForestOverlay.Game.FrameTimer SpikeMs " + r.g.get("static:ForestOverlay.Game.FrameTimer", "SpikeMs"))
+    t2.start(r)
+    r.g.run("set static:ForestOverlay.Game.FrameTimer SpikeMs 10", "axis Vertical 1 1.5")
+    got, m = [], r.mark()
+    for at, what in ((40, "beside"), (58, "CHECKPOINT"), (75, "beside"), (90, "beside"), (105, "beside"), (118, "CHECKPOINT"), (130, "beside")):
+        r.g.run("wait %.2f" % (at - t2.elapsed(r)), timeout=60)
+        b = r.g.run(s.SPIKES, "get %s %s.Run.Recorder.Elapsed" % (e2e.PLUGIN, r.g.mod("runtimer")), "wait 6", s.SPIKES, timeout=60)
+        got.append("%s %s: %s" % (what, e2e.parse_value(b[1].lines[0]), " ".join(b[3].lines)[:260]))
+        print("WINDOW", got[-1])
+    lines(r, m, "Attempts: checkpoint")
+    r._line("look", "frames of 10 ms and more in 6 s: " + " || ".join(got))
+    t2.free(r)
+    e2e.to_title(r.context())
+
+
+def lone(r, seconds=1500):
+    L = e2e.shared_locks()
+    L.take_alone("tester-1", wait=seconds, say=lambda t: print(t))
+    r.alone = True
+    return L
+
+
+def key(r):
+    t2, t, l = two(r), r.shared("20_typed_line"), r.shared("line")
+    mark = r.mark()
+    k = t.free_key(r, pressed=True)
+    code = t.SCAN[k.upper()]
+    said = l.do(r, "bind next comparison " + k) or ""
+    if "NEXT COMPARISON" not in said.upper():
+        said = l.do(r, "rebind next comparison " + k)
+    r.read("'Splits: next comparison' bound to " + k, "names the key", said, lambda v: k.upper() in v.upper())
+    t2.start(r)
+    kind = lambda: r.g.get(e2e.PLUGIN, r.g.mod("runtimer") + ".ReferenceKind")
+    before = kind()
+    r.g.run("wait 6")
+    L = lone(r)
+    try:
+        r.real("key", 0.3, code, 0.08)
+        r.shot("cmp-in-run")
+        r.g.run("wait 0.5")
+        r.read("the key pressed with an attempt open: open, comparison before and after", "True, unchanged", [str(t2.is_open(r)), before, kind()], lambda v: v[0] == "True" and v[1] == v[2])
+        r.look("the notice COMPARISON NOT CHANGED, VS as it was", "cmp-in-run")
+        r.g.run("wait 4")
+        if t2.mode(r, "_attemptOpen") == "True":
+            t2.free(r)
+        r.g.run("wait 3")
+        r.real("key", 0.3, code, 0.08)
+        r.g.run("wait 0.5")
+        r.read("the attempt over, the key again: open, before, after", "False, another", [str(t2.is_open(r)), before, kind()], lambda v: v[0] == "False" and v[1] != v[2])
+        r.look("the comparison's change on screen", r.shot("cmp-after"))
+    finally:
+        r.alone = False
+        L.release_lock("alone", "tester-1")
+    e2e.to_title(r.context())
+    bad(r, mark, "the key's run")
+
+
+def slots(r):
+    """The slot list, looked at by the tester before anything is loaded."""
+    g = r.g
+    g.run("wait 6")
+    for k in ("ingle", "Continue (load)"):
+        h = [re.search(r"#-?\d+", l)[0] for l in g.run("type UIButton 9999 max=60")[0].lines if k in l]
+        g.run("call %s GameObject.SendMessage OnClick" % h[0], "wait 1.5", errors_ok=True)
+    r.shot("slots")
+    from PIL import Image
+    Image.open(r.folder / "slots.png").convert("RGB").resize((1280, 720)).save(T + "slots.jpg")
+    end = time.time() + 600
+    while not os.path.exists(T + "OK"):
+        if time.time() > end:
+            raise e2e.Abort("the slot list was not looked at")
+        time.sleep(.5)
+
+
+def ensure(r):
+    if not e2e.in_game(r.g):
+        if e2e.G and "Load 1 finished" not in r.log.since(0):
+            slots(r)
+        e2e.load_slot(r.context(), e2e.SLOT)
+
+
+SPOT = "e2e-t172-a"
+
+
+def loads(r):
+    g, s = r.g, r.shared("side_by_side")
+    x = s.lib(r)
+    slots(r)
+    m0 = r.mark()
+    e2e.load_slot(r.context(), e2e.SLOT)
+    g.run("wait 6")
+    th = lines(r, m0, r"Threads:")
+    r.read("T-2212, the first load", "stays as the game keeps it, no removed", " | ".join(l.split("Threads: ")[-1] for l in th), lambda v: "FocusLostAudio copy stays" in v and "removed" not in v)
+    bad(r, m0, "start and first load")
+    r.cheats(GodMode=True, NoEnemies=True)
+    m = r.mark()
+    s.film(r, SPOT, [(3, ("axis Vertical 1 1", "wait 1"), "walk")], state={"hands": True})
+    g.run("capture e2e-t172-q", "wait 1.5")
+    for i in range(3):
+        g.run("restore e2e-t172-q", "wait 2", timeout=200)
+    q = lines(r, m, r"in place: done|-> done in")
+    ms = [float(v) for l in q for v in re.findall(r"in place: done in (\d+) ms", l)]
+    r.read("Quick loads in place, ms", "under 260", ms, lambda v: len(v) >= 3 and max(v[-3:]) < 260)
+    m1 = r.mark()
+    g.run("restore e2e-t172-q load", timeout=200)
+    r.until("the full load", lambda: re.search(r"Load \d+ finished", r.said(m1)), 90)
+    g.run("wait 5")
+    th = lines(r, m1, r"Threads:|Load \d+ finished")
+    r.read("T-2212, a Full load after it", "removed 2 older FocusLostAudio copies", " | ".join(l.split("Threads: ")[-1] for l in th if "Threads:" in l), lambda v: "removed 2 older FocusLostAudio copies" in v)
+    x.watch(r, SPOT)
+    g.run("wait 3")
+    r.look("WATCH plays", r.shot("watch"))
+    on = x.on(r)
+    x.leave(r)
+    g.run("wait 1")
+    r.read("WATCH on, then left", "True, False", [on, x.on(r)], lambda v: v == [True, False])
+    r.look("the own world after ESC", r.shot("after-watch"))
+    bad(r, m, "states, loads, WATCH")
+
+
+def newgame(r):
+    g, s, t2 = r.g, r.shared("side_by_side"), two(r)
+    x, sid = s.lib(r), "e2e-t172-new"
+    ensure(r)
+    e2e.segments(r.context(), "\n[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = 0 100 0 0 0\nrun      = zz-two\nnewgame  = Normal planecrashPos3\nstart    = event first-input\nend      = event crafted-bomb-timed\n" % (sid, sid))
+    m = r.mark()
+    timer = r.g.mod("runtimer") + ".Run.Recorder.State"
+    ready = lambda: e2e.in_game(g) and g.get("static:TheForest.Utils.LocalPlayer", "Inventory.CurrentView") == "World" and g.get("static:TheForest.Utils.LocalPlayer", "FpCharacter.enabled") == "True"
+    g.run("tab close", "select " + sid, "restart " + sid, timeout=300)
+    r.until("control in the new game", ready, 240)
+    g.run("wait 2", "axis Vertical 1 1", "wait 1.5")
+    r.until("the clock", lambda: g.get(e2e.PLUGIN, timer) == "Running", 10)
+    g.run("wait 8")
+    t2.craft(r, t2.BOMB)
+    r.until("the finish", lambda: len(x.files(r).runs(sid)) > 0, 25)
+    g.run("wait 2", "call %s %s.CloseResults" % (e2e.PLUGIN, g.mod("runresults")), "tab close")
+    pid = [l for l in subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Process TheForest | ? {$_.Path -like '*steamapps*'} | % {$_.Id}"], capture_output=True, text=True).stdout.split()][0]
+    x.watch(r, sid)
+    g.run("wait 5")
+    s.hold(r)
+    g.run("wait 1")
+    get = lambda: [e2e.parse_value(b.lines[0]) if b.lines and not b.error else "?" for b in g.run(WP + "_sound", WP + "Gate.Muted", WP + "Gate.Paused", "get %s._camOn" % s.runner(r), errors_ok=True)]
+    r.read("the replay stands: sound, muted, paused, replay on", "Paused, True, True, True", get(), lambda v: [str(q) for q in v] == ["Paused", "True", "True", "True"])
+    r.shot("paused-replay")
+    out = T + "out/new.txt"
+    meter = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:/ForestCopies/t124/h/meter.ps1", pid, "60000", out])
+    time.sleep(2)
+    m2 = r.mark()
+    t0, seen, ctl, gone = time.time(), [], None, False
+    g.run("restart " + sid, timeout=300)     # the bridge answers at control
+    ctl = time.time() - t0
+    r.shot("new-control")
+    while time.time() - t0 < ctl + 14:
+        v = [str(q) for q in get()]
+        if not seen or seen[-1][1] != v:
+            seen.append((round(time.time() - t0, 1), v))
+        time.sleep(.2)
+    r.read("control in the new game", "True", str(ready()), lambda v: v == "True")
+    r.shot("new-later")
+    meter.wait()
+    L = [[float(q) for q in l.split()] for l in open(out).read().splitlines() if re.match(r"\d", l)]
+    print("NEWGAME states", seen, "control", ctl)
+    secs = {}
+    for a, b in L:
+        secs[int(a - t0)] = max(secs.get(int(a - t0), 0), b)
+    print("NEWGAME level per second from the restart", " ".join("%d:%.3f" % q for q in sorted(secs.items())))
+    lines(r, m2, r"New game start|Run start|mute|control|Replay sounds")
+    r.read("level between the restart (+1 s) and 1 s before control (at %s s)" % (ctl and round(ctl, 1)), "0", max([b for a, b in L if 1 < a - t0 < ctl - 1]) if ctl else None, lambda v: v < 1e-3)
+    r.read("level in the 10 s after control", "above 0.001", max([b for a, b in L if ctl + 1 < a - t0 < ctl + 11]) if ctl else None, lambda v: v > 1e-3)
+    r.read("after it: sound, muted, paused, replay on", "On, False, False, False", get(), lambda v: [str(q) for q in v] == ["On", "False", "False", "False"])
+    r.look("the new game at control", "new-control")
+    bad(r, m, "the new game out of a paused replay")
+    e2e.to_title(r.context())
+
+
+def meter_live(r):
+    """The same new game started from the world, no replay: what its first second sounds like."""
+    g, sid = r.g, "e2e-t172-new"
+    ensure(r)
+    e2e.segments(r.context(), "\n[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = 0 100 0 0 0\nrun      = zz-two\nnewgame  = Normal planecrashPos3\nstart    = event first-input\nend      = event crafted-bomb-timed\n" % (sid, sid))
+    pid = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Process TheForest | ? {$_.Path -like '*steamapps*'} | % {$_.Id}"], capture_output=True, text=True).stdout.split()[0]
+    g.run("tab close", "select " + sid)
+    out = T + "out/live.txt"
+    q = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "C:/ForestCopies/t124/h/meter.ps1", pid, "34000", out])
+    time.sleep(2)
+    t0 = time.time()
+    g.run("restart " + sid, timeout=300)
+    ctl = time.time() - t0
+    q.wait()
+    secs = {}
+    for l in open(out).read().splitlines():
+        if re.match(r"\d", l):
+            a, b = map(float, l.split())
+            secs[int(a - t0)] = max(secs.get(int(a - t0), 0), b)
+    s = " ".join("%d:%.3f" % v for v in sorted(secs.items()))
+    r._line("look", "live new game, control at %.1f s, level per second: %s" % (ctl, s))
+    e2e.to_title(r.context())
+
+
+def checkpoint(r):
+    g, t6, d4 = r.g, r.shared("06_timer"), r.shared("04_saves_deaths")
+    ensure(r)
+    t6.make(r)
+    r.set("practicerun", "_cpCapture.Value", "true")
+    t6.ride(r, t6.AGAIN)
+    t6.place(r, t6.AGAIN)
+    t6.west(r, 639)
+    run = g.mod("practicerun")
+    r.until("the state at the checkpoint", lambda: list((e2e.CONFIG / "savestates").rglob(t6.AGAIN + "*")), 20)
+    time.sleep(2)
+    r.set("deaths", "_choiceCfg.Value", "ReloadSave")
+    r.set("deathtools", "_godModeCfg.Value", "false")
+    r.cheats(GodMode=False, NoEnemies=True)
+    g.run("release all")
+    m = r.mark()
+    g.run("tp 672 98 -693", "wait 2.5", *d4.shared(r).HEAL)
+    print("HEALTH", g.get("player", "PlayerStats.Health"), g.get("static:Cheats", "GodMode"))
+    g.run("set static:Cheats GodMode false", d4.KILL, "wait 0.2")
+    print("HEALTH after", g.get("player", "PlayerStats.Health", ))
+    loading = lambda: two(r).loading(r)
+    r.until("the loading screen", loading, 30)
+    a = g.run("call %s %s.RestartFromCheckpointKey" % (e2e.PLUGIN, run), "get static:ForestOverlay.Game.GameLoading Now", "get %s %s._cpStatus.text" % (e2e.PLUGIN, run), errors_ok=True)
+    print("PRESSED IN THE LOAD", [(b.cmd, b.error, b.lines) for b in a])
+    r.shot("cp-loading")
+    r.read("the key's action in the loading screen: still loading, its answer", "True, Still busy.", [e2e.parse_value(b.lines[0]) if b.lines else b.error for b in a[1:]], lambda v: str(v[0]) == "True" and "Still busy." in str(v[1]))
+    r.until("the end of the load", lambda: e2e.in_game(g) and not loading(), 120)
+    g.run("wait 4")
+    n = lines(r, m, r"restart from checkpoint|Death \(|Quick-load|Load \d+ finished|Threads:")
+    r.read("log: restart from checkpoint 1 refused", "1", sum("refused, the game's loading screen is still up" in l for l in n), lambda v: v >= 1)
+    r.look("after the load: in the world, no loading screen left", r.shot("cp-after"))
+    t6.place(r, t6.AGAIN)
+    t6.west(r, 639)
+    g.run("release all", "wait 2")
+    g.run("call %s %s.RestartFromCheckpointKey" % (e2e.PLUGIN, run), "wait 1")
+    r.until("the restart from the checkpoint", lambda: g.get(e2e.PLUGIN, run + "._cpRestoring") == "False", 60)
+    r.read("the key's action after the load: resumed after split; its line", "0 or more; empty", [g.get(e2e.PLUGIN, run + "._timer.Run.ResumedFrom"), g.get(e2e.PLUGIN, run + "._cpStatus.text").strip('"')], lambda v: int(v[0]) >= 0 and v[1] == "")
+    bad(r, m, "the checkpoint restart")
+
+
+STEPS = [("5L", "the new game, live", ["T-2816"], meter_live, False),
+         ("3", "the Runs tab", ["T-2831"], runs_tab, False),
+         ("1", "an official run of three minutes", ["T-2830"], long_run, False),
+         ("1c", "the frames at a checkpoint", ["T-2830"], cost, False),
+         ("2", "the comparison key", ["T-2832"], key, False),
+         ("6", "start and loads", ["T-2212"], loads, False),
+         ("5", "a new game out of a paused replay", ["T-2816"], newgame, False),
+         ("4", "the checkpoint key on a loading screen", ["T-2832"], checkpoint, False)]

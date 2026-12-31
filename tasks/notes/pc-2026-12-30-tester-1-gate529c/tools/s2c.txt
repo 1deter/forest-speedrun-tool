@@ -1,0 +1,9 @@
+import lib as L
+def close(tag):
+    for nm,p in (("A",A),("B",B)):
+        g.run(*S.before_it(p,5,5),"wait 1.2"); L.pic("c-%s-%s"%(tag,nm))
+        show(tag,nm,[(q[0],) for q in near("TreeHealth","",12) if e2e.dist((q[1][0],0,q[1][2]),(p[0],0,p[2]))<1.5],"stumps",[re.sub(r"\s+"," ",l)[:110] for l in g.run("type ExplodeTreeStump 12 max=20")[0].lines if S.PLACE.search(l) and e2e.dist((float(S.PLACE.search(l).group(1)),0,float(S.PLACE.search(l).group(3))),(p[0],0,p[2]))<1.5])
+mk=r.mark()
+g.run("restore e2e-t106-notch","wait 3"); close(PRE+"1notch")
+g.run("restore e2e-t106-down","wait 3"); close(PRE+"2down")
+show("\n".join(q[:700] for q in r.said(mk).splitlines() if re.search("trees|tree|TreeViews",q) and "Bridge" not in q))

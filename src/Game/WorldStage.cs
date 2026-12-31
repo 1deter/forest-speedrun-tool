@@ -20,6 +20,10 @@ namespace ForestOverlay.Game
     // script or collider on it. So the replay may jump anywhere on the bar,
     // and whatever ends it, putting the renderers back is all there is.
     //
+    // THE PICTURE AT IT (a flower's leaf, a berry's mouth; SheenBillboard) is switched on by the
+    // game in every frame, by the distance (IL), so its renderer off does not last: it loses its
+    // mesh, as Game/SceneStage does it at buildings (T-2261).
+    //
     // THE GAME'S OWN SWITCHING: a tree or bush is a scene object whose view
     // (LOD_Base.CurrentLodTransform) changes with the distance. The hidden
     // ones are looked at again a few at a time: a new view is hidden, the
@@ -54,6 +58,8 @@ namespace ForestOverlay.Game
             public Vector3 At;                    // where a lone pickup was found
             public Transform View;                // what of it is hidden now
             public readonly List<Renderer> Off = new List<Renderer>();
+            public readonly List<MeshFilter> Pictures = new List<MeshFilter>();   // at it, on or off now
+            public readonly List<Mesh> Were = new List<Mesh>();                   // the mesh taken off each; null = it had none yet
             public bool Hide;
             public TreeModel Model;
             public bool ModelTried;
@@ -103,7 +109,7 @@ namespace ForestOverlay.Game
         private bool _saidModel;
 
         private static bool _bound;
-        private static Type _pickUp, _clothing, _lodBase, _treeIdType, _treeHealth, _chunk, _stump, _bushDamage, _cutBush;
+        private static Type _pickUp, _clothing, _lodBase, _treeIdType, _treeHealth, _chunk, _stump, _bushDamage, _cutBush, _board;
         private static FieldInfo _itemId, _view, _high, _treeId, _trunk, _upper, _keepSize;
         private static readonly FieldInfo[] FakeFields = new FieldInfo[4];
 
@@ -122,6 +128,7 @@ namespace ForestOverlay.Game
             _stump = GameBridge.FindGameType("ExplodeTreeStump");
             _bushDamage = GameBridge.FindGameType("BushDamage");
             _cutBush = GameBridge.FindGameType("CutBush2");
+            _board = GameBridge.FindGameType("SheenBillboard");
             if (_pickUp != null) _itemId = _pickUp.GetField("_itemId", Any);
             if (_lodBase != null)
             {
@@ -382,7 +389,7 @@ namespace ForestOverlay.Game
             {
                 List<Component> l;
                 found = PlacedAt(t);
-                if (found == null && _pickups.TryGetValue(t.Name, out l)) found = Nearest(l, t.P, PickupReach);
+                if (found == null && _pickups.TryGetValue(t.Name, out l)) found = Nearest(l, t);
                 if (found == null && around) found = PickupAround(t);
             }
             else if (t.Kind == WorldMark.Bush)
@@ -397,16 +404,20 @@ namespace ForestOverlay.Game
             return true;
         }
 
-        private Component Nearest(List<Component> l, Vector3 p, float reach)
+        // Never another berry of the same bush: the one taken may be gone in the watcher's world (T-2262).
+        private Component Nearest(List<Component> l, WorldThing t)
         {
             Component best = null;
-            float at = reach * reach;
+            float at = PickupReach * PickupReach;
+            bool named = WorldMark.NamesPart(t.First);
             for (int i = 0; i < l.Count; i++)
             {
                 Component c = l[i];
                 if (c == null || !c.gameObject.activeInHierarchy || !Target(c).activeInHierarchy || _claimed.Contains(c.GetInstanceID())) continue;
-                float d = (Place(c) - p).sqrMagnitude;
+                float d = (Place(c) - t.P).sqrMagnitude;
                 if (d > at) continue;
+                Transform part = named ? Target(c).transform : null;
+                if (named && WorldMark.OtherPart(t.First, WorldMark.GoneAs(part.name, part.parent != null))) continue;
                 at = d;
                 best = c;
             }
@@ -444,7 +455,7 @@ namespace ForestOverlay.Game
                 if (c == null && _clothing != null) c = _hits[i].GetComponentInParent(_clothing);
                 if (c != null && PickupName(c) == t.Name) _around.Add(c);
             }
-            return Nearest(_around, t.P, PickupReach);
+            return Nearest(_around, t);
         }
 
         /// The scene object of a recorded bush or tree (Game/BurnStage); null when it is not here.
@@ -559,7 +570,7 @@ namespace ForestOverlay.Game
         private void Hide(Actor a)
         {
             Transform v = ViewOf(a);
-            if (v == a.View) return;
+            if (v == a.View) { NoPictures(a); return; }
             Reveal(a);
             if (v == null) return;
             // The pool may have handed on the view of another hidden thing not looked at
@@ -576,12 +587,37 @@ namespace ForestOverlay.Game
                 a.Off.Add(_read[i]);
             }
             _read.Clear();
+            if (_board == null) return;
+            Component[] boards = v.GetComponentsInChildren(_board, true);
+            for (int i = 0; i < boards.Length; i++)
+            {
+                MeshFilter f = boards[i].GetComponent<MeshFilter>();
+                if (f == null) continue;
+                a.Pictures.Add(f);
+                a.Were.Add(null);
+            }
+            NoPictures(a);
+        }
+
+        // Again at each look: one that was never on gets its mesh as it first comes on.
+        private static void NoPictures(Actor a)
+        {
+            for (int i = 0; i < a.Pictures.Count; i++)
+            {
+                Mesh m = a.Pictures[i] != null ? a.Pictures[i].sharedMesh : null;
+                if (m == null) continue;
+                a.Were[i] = m;
+                a.Pictures[i].sharedMesh = null;
+            }
         }
 
         private static void Reveal(Actor a)
         {
             for (int i = 0; i < a.Off.Count; i++) if (a.Off[i] != null) Light(a.Off[i]);
             a.Off.Clear();
+            for (int i = 0; i < a.Pictures.Count; i++) if (a.Pictures[i] != null && a.Were[i] != null && a.Pictures[i].sharedMesh == null) a.Pictures[i].sharedMesh = a.Were[i];
+            a.Pictures.Clear();
+            a.Were.Clear();
             a.View = null;
         }
 

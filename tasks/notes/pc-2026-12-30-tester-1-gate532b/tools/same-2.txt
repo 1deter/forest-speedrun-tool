@@ -1,0 +1,2 @@
+full("e2e-t115-a")
+film8=s.film(r,"e2e-t115-b3",[(1.5,b3,None),(0,("wait 0.5",),"end")],state={"hands":True}); globals()["film8"]=film8

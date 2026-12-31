@@ -158,6 +158,49 @@ namespace ForestOverlay.Tests
             Assert.False(PickupMatch.ListedBeside(list, "junk"));
         }
 
+        // T-2264: a berry has no "(Clone)" in its own name and was taken for one placed by hand.
+        [Theory]
+        [InlineData("Pooling/Pool_Bushes/TwinBerryBush_High(Clone)005/Twinberries_03", 8f)]
+        [InlineData("Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001", 8f)]
+        [InlineData("Pooling/Pool_Greebles/Coins(Clone)", 50f)]
+        [InlineData("C6_Props/Desk/Keycard", 0f)]
+        [InlineData("Pooling2/Keycard", 0f)]
+        [InlineData("Stick(Clone)", 0f)]
+        public void HowFarACapturesListTells(string path, float reach)
+        {
+            Assert.Equal(reach, PickupMatch.PoolReach(path));
+        }
+
+        // T-2266: taken before the state was made, so a load must not leave the game's new one there.
+        [Theory]
+        [InlineData("276@10.0,5.0,0.0", 4f, true)]
+        [InlineData("276@10.0,5.0,0.0", 40f, false)]      // too far off for the list to tell
+        [InlineData("276@20.0,5.0,0.0", 4f, false)]       // listed
+        [InlineData("276@20.5,5.0,0.0", 4f, true)]        // one of its kind still lies beside it
+        [InlineData("276@20.0,5.1,0.0", 4f, false)]       // a step beside a listed one
+        [InlineData("junk", 4f, false)]
+        public void WhatACapturesListSaysIsGone(string key, float off, bool gone)
+        {
+            string[] list = { "276@20.0,5.0,0.0" };
+            PickupMatch.Entry e;
+            PickupMatch.TryParse(key, out e);
+            Vector3 at = e.Position + new Vector3(off, 0f, 0f);
+            Assert.Equal(gone, PickupMatch.SaysGone(list, key, "Pooling/Pool_PickUps/M_cap(Clone)001", at));
+            Assert.False(PickupMatch.SaysGone(list, key, "C6_Props/Keycard", at));
+            Assert.False(PickupMatch.SaysGone(null, key, "Pooling/Pool_PickUps/M_cap(Clone)001", at));
+        }
+
+        [Theory]
+        [InlineData("M_libertycapclustertall(Clone)001", "M_libertycapclustertall(Clone)012", true)]
+        [InlineData("Stick_Greeble_01(Clone)001", "Stick_Greeble_02(Clone)001", false)]
+        [InlineData("Stick(Clone)", "StickLong(Clone)", false)]
+        [InlineData("Keycard", "Keycard", false)]      // no pool's
+        [InlineData("(Clone)", "(Clone)", false)]
+        public void OnePrefabsObjects(string a, string b, bool same)
+        {
+            Assert.Equal(same, PickupMatch.SamePrefab(a, b));
+        }
+
         [Fact]
         public void TheNearestOfItsKindInTheCapture()
         {

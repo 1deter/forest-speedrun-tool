@@ -1,0 +1,10 @@
+t0=time.time(); AWAY="tp 277.6 68 1108.7 0"; BY=("tp -435.4 124.8 1444.7 0","wait 5","axis Vertical 1 0.2","wait 0.5")
+def pst(tag):
+    k=[l for l in g.run("get %s SpawnPool.prefabPools"%sp)[0].lines if "libertycapclustertall" in l]; key=re.search(r'"(.*?)"',k[0])[1] if k else None
+    L=[g.run('get %s SpawnPool._prefabPools[%d].prefab'%(sp,i),errors_ok=True)[0] for i in range(15)]
+    i=[n for n,b in enumerate(L) if b.lines and "libertycapclustertall" in b.lines[0]]
+    for n in i: show(tag,[re.findall(r"#-?\d+ '[^']*'|= List.*",x) for x in ["\n".join(b.lines) for b in g.run("get %s SpawnPool._prefabPools[%d]._spawned"%(sp,n),"get %s SpawnPool._prefabPools[%d]._despawned"%(sp,n),errors_ok=True)]])
+    if not i: show(tag,"no such pool",key)
+globals().update(pst=pst,AWAY=AWAY,BY=BY)
+full("e2e-t116-a"); sp=re.search(r"#-?\d+",g.run("find Pool_PickUps 99999")[0].lines[0])[0]; globals()["sp"]=sp
+g.run(*BY); cnt("M1/M2 by it"); pst("  pool"); g.run(AWAY,"wait 8"); pst("  away"); g.run(*BY); cnt("M1 back"); g.run(AWAY,"wait 8"); quick("e2e-t116-a"); g.run(*BY); cnt("M2 back"); show(round(time.time()-t0))

@@ -30,6 +30,11 @@ namespace ForestOverlay.Game
     //   CheckRegrowTrees: DontSpawn off, enabled, RefreshLODs, the LOD
     //   grid told, stumps under it despawned and destroyed), after its
     //   chopped model or falling trunk is removed.
+    //   One that comes back with no model is asked for again (TreeViews).
+    //   One that is on the restored list and is down already: the game fells
+    //   it anew without looking (it destroys only `CurrentLodTransform` and
+    //   hangs one more stump under it), so its half-cut model or falling
+    //   trunk is removed here, and the stump that came on top after (T-2801).
     // - Bushes / saplings: while armed (savestates in use this session, as
     //   PickupKeeper), a prefix on the cut keeps a copy of the scene object
     //   under an inactive holder - inactive so it does not wake - and a
@@ -130,6 +135,10 @@ namespace ForestOverlay.Game
         // Saplings ApplyCuts dropped sticks for since the last TakeDropped.
         private static int _dropped;
         private static bool _fakeWarned;
+        // Felled trees on the loaded list and the stumps each had before the game's own pass over the list (T-2801).
+        private static readonly List<Transform> Felled = new List<Transform>();
+        private static readonly List<int> FelledStumps = new List<int>();
+        private static Behaviour _feller;
 
         private static Type _manager;
         private Type _lodBase, _lodTrees, _lodStump, _treeId, _grid;
@@ -172,6 +181,7 @@ namespace ForestOverlay.Game
             _lodTransform = lodBase.GetField("CurrentLodTransform", Inst);
             _lodDestroyed = lodBase.GetField("lodWasDestroyed", Inst);
             _currentLod = lodBase.GetField("currentLOD", Inst);
+            TreeViews.Install(lodBase, _log);
             _refresh = lodBase.GetMethod("RefreshLODs", Inst, null, Type.EmptyTypes, null);
             _despawn = lodBase.GetMethod("DespawnCurrent", Inst, null, Type.EmptyTypes, null);
             _currentView = _lodTrees.GetProperty("CurrentView", Inst);
@@ -768,9 +778,18 @@ namespace ForestOverlay.Game
             if (ids != null) for (int i = 0; i < ids.Length; i++) if (ids[i] >= 0) cut.Add(ids[i]);
 
             UnityEngine.Object grid = _regrowth != null && _grid != null ? SceneCache.One(_grid) : null;
-            int regrown = 0, midChop = 0;
+            int regrown = 0, midChop = 0, bare = 0, unseen = 0;
             UnityEngine.Object[] all = SceneCache.Trees(_treeId);
             Behaviour[] lods = TreeLods(all);
+            // The trees this load fells come down in a later frame, so the pool is looked at again then.
+            TreeViews.LookLater(lods);
+            int wrecks = TreeViews.DropDead();
+            Felled.Clear();
+            FelledStumps.Clear();
+            _feller = manager as Behaviour;
+            // The manager switches itself off as it goes over its list: on = the stumps are still to come.
+            bool toCome = _feller != null && _feller.enabled;
+            int cleared = 0;
             for (int i = 0; i < all.Length; i++)
             {
                 Component idc = all[i] as Component;
@@ -778,7 +797,13 @@ namespace ForestOverlay.Game
                 Behaviour lod = lods[i];
                 if (lod == null || lod.enabled) continue;
                 int treeId = (int)_id.GetValue(idc);
-                if (cut.Contains(treeId)) continue;
+                if (cut.Contains(treeId))
+                {
+                    if (ClearFelled(lod)) cleared++;
+                    int stumps = lod.transform.childCount;
+                    if (stumps > 0) { Felled.Add(lod.transform); FelledStumps.Add(toCome ? stumps : 1); }
+                    continue;
+                }
 
                 // Its chopped model (half-chopped) or falling trunk, then the
                 // game's own regrowth.
@@ -802,32 +827,29 @@ namespace ForestOverlay.Game
                 Transform t = lod.transform;
                 List<Transform> children = new List<Transform>();
                 for (int c = 0; c < t.childCount; c++) children.Add(t.GetChild(c));
-                for (int c = 0; c < children.Count; c++)
-                {
-                    Component stump = _lodStump != null ? children[c].GetComponent(_lodStump) : null;
-                    if (stump != null)
-                    {
-                        if (_despawn != null) _despawn.Invoke(stump, null);
-                        _currentView.SetValue(stump, null, null);
-                    }
-                    UnityEngine.Object.Destroy(children[c].gameObject);
-                }
+                for (int c = 0; c < children.Count; c++) DropStump(children[c]);
 
                 _dontSpawn.SetValue(lod, false);
                 lod.enabled = true;
                 _refresh.Invoke(lod, null);
+                bool shown;
+                bare += TreeViews.StoodUp(lod, out shown);
+                if (!shown) unseen++;
                 if (grid != null) _regrowth.Invoke(grid, new object[] { t.position });
                 regrown++;
             }
 
-            // Trunks of trees still cut (on the list) stay; forget the dead.
+            // Forget the dead trunks.
             List<int> dead = null;
             foreach (KeyValuePair<int, GameObject> kv in Trunks)
                 if (kv.Value == null) (dead ?? (dead = new List<int>())).Add(kv.Key);
             if (dead != null) for (int i = 0; i < dead.Count; i++) Trunks.Remove(dead[i]);
 
             string note = regrown == 0 ? "" :
-                "trees: " + regrown + " regrown (not cut at capture" + (midChop > 0 ? "; " + midChop + " half-chopped or falling" : "") + ")";
+                "trees: " + regrown + " regrown (not cut at capture" + (midChop > 0 ? "; " + midChop + " half-chopped or falling" : "") + ")" +
+                (bare > 0 ? ", " + bare + " had no model at first" + (unseen > 0 ? ", " + unseen + " still none" : "") : "");
+            if (cleared > 0) note += (note.Length > 0 ? ", " : "trees: ") + cleared + " half-cut or falling one(s) taken away (felled at capture)";
+            if (wrecks > 0) note += (note.Length > 0 ? ", " : "trees: ") + wrecks + " destroyed model(s) taken out of their pool";
             if (recs.Count > 0)
             {
                 foreach (KeyValuePair<int, ChoppedTree> kv in recs)
@@ -837,6 +859,57 @@ namespace ForestOverlay.Game
                 note += (note.Length > 0 ? ", " : "trees: ") + recs.Count + " half-chopped as captured (" + Pending.Count + " waiting for their view)";
             }
             return note;
+        }
+
+        // A tree that is felled in the loaded state: what still stands or falls of it. The game's own pass leaves both.
+        private bool ClearFelled(Behaviour lod)
+        {
+            Component view = _currentView.GetValue(lod, null) as Component;
+            GameObject trunk;
+            Trunks.TryGetValue(lod.GetInstanceID(), out trunk);
+            Trunks.Remove(lod.GetInstanceID());
+            if (view == null && trunk == null) return false;
+            if (view != null) UnityEngine.Object.Destroy(view.gameObject);
+            if (trunk != null) UnityEngine.Object.Destroy(trunk);
+            _currentView.SetValue(lod, null, null);
+            return true;
+        }
+
+        private void DropStump(Transform child)
+        {
+            Component stump = _lodStump != null ? child.GetComponent(_lodStump) : null;
+            if (stump != null)
+            {
+                if (_despawn != null) _despawn.Invoke(stump, null);
+                _currentView.SetValue(stump, null, null);
+            }
+            UnityEngine.Object.Destroy(child.gameObject);
+        }
+
+        // Once the game has gone over the loaded list: the stumps it hung under trees that had theirs go again. The old
+        // ones stay, so nothing blinks. In one frame, as the game made them.
+        private void DropSecondStumps()
+        {
+            if (Felled.Count == 0) return;
+            if (_feller != null && _feller.enabled) return;
+            int dropped = 0;
+            try
+            {
+                for (int i = 0; _feller != null && i < Felled.Count; i++)
+                {
+                    Transform t = Felled[i];
+                    if (t == null) continue;
+                    for (int c = t.childCount - 1; c >= FelledStumps[i]; c--) { DropStump(t.GetChild(c)); dropped++; }
+                }
+            }
+            catch (Exception ex)
+            {
+                while (ex is TargetInvocationException && ex.InnerException != null) ex = ex.InnerException;
+                _log.LogWarning("NatureKeeper: taking second stumps away failed: " + ex.Message);
+            }
+            Felled.Clear();
+            FelledStumps.Clear();
+            if (dropped > 0) _log.LogInfo("NatureKeeper: " + dropped + " second stump(s) taken away from trees felled before.");
         }
 
         private static Dictionary<int, ChoppedTree> ParseChopped(List<string> records)
@@ -927,11 +1000,19 @@ namespace ForestOverlay.Game
             return "trees: " + recs.Count + " half-chopped as captured (" + Pending.Count + " waiting for their view)";
         }
 
+        /// After a Full load: the trees its list felled may have left others with no model (Game/TreeViews).
+        public void LookAtTrees()
+        {
+            if (_treeId != null && _lodTrees != null) TreeViews.LookLater(TreeLods(SceneCache.Trees(_treeId)));
+        }
+
         /// Each frame from the module: the trees still waiting for a view,
         /// looked at twice a second; dropped on a new world.
         public void Tick()
         {
             LookAtBacks();
+            TreeViews.Tick();
+            DropSecondStumps();
             if (Pending.Count == 0) return;
             float now = Time.realtimeSinceStartup;
             if (now < _nextChop) return;
@@ -1011,6 +1092,10 @@ namespace ForestOverlay.Game
         {
             _lodsFor = null;
             _lods = null;
+            TreeViews.Forget();
+            Felled.Clear();
+            FelledStumps.Clear();
+            _feller = null;
             PutBacks.Clear();
             LitList.Clear();
             LitIds.Clear();

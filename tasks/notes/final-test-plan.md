@@ -228,7 +228,7 @@ A surface save with a camp near.
 3. **Eight loads**
    See: each "ready to record" line over 20 ms names a memory clean-up. Closes T-2070.
 4. **DEATHS: Restart the current spot; Reload IN PLACE; then die in the endgame with a surface save**
-   See: the plan names the spot without "load of its start state"; the reason is on screen; one RELOADED WITH A LOAD. Closes T-0597 T-0726 T-1408. The endgame part needs a save made there: by hand (step 4e of the script says what).
+   See: the plan names the spot without "load of its start state"; the reason is on screen; one RELOADED WITH A LOAD. Closes T-1408 (T-0597 and T-0726 went with the old Deaths tab, T-0759). The endgame part needs a save made there: by hand (step 4e of the script says what).
 
 ### Round 11. Runs, paint and pins on a busy or full disk
 
@@ -318,7 +318,7 @@ F2 > Views in play, a spot with a recorded run.
 2. **Collider filter: hide one, isolate one by aiming, a moving one; black boxes off in a cave and at the labs**
    See: only the named shape goes, all come back. Closes T-1066 T-1072.
 3. **Empty bands and trigger samples in the preview**
-   See: a grey reason, samples drawn. Closes T-0823 T-0824.
+   See: a grey reason, samples drawn. Closes T-0823 (T-0824 went with the new filter, T-1066).
 4. **RUN LINES beside its mock: drag Width, Opacity, Next seconds; Live line on and off**
    See: the preview follows while dragging, hints speak of what you see. Closes T-0901 T-1001 T-1002.
 5. **REPLAY page**

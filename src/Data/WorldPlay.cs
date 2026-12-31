@@ -9,6 +9,8 @@ namespace ForestOverlay.Data
         public string Kind;
         public string Name;
         public Vector3 P;
+        /// Its first state; a taken pickup's says which part of a bigger thing it was (WorldMark.GoneAs).
+        public string First;
         /// Its latest change at the playhead, an index into the marks; -1 =
         /// not changed yet: as the watcher's world has it.
         public int Now = -1;
@@ -52,6 +54,7 @@ namespace ForestOverlay.Data
                     n.Kind = m.Kind;
                     n.Name = m.Name;
                     n.P = m.P;
+                    n.First = m.Value;
                     Things.Add(n);
                     last.Add(-1);
                 }

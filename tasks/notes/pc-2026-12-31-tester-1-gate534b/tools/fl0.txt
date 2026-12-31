@@ -1,0 +1,12 @@
+SL="e2e-t116-littour"; S1,W1=filmT["at"]["soda"]["t"]+2,filmT["at"]["water"]["t"]+2
+def poll(q,tag,j,secs):
+    o=[]
+    while time.time()-j<secs: o.append(("%.1f"%(time.time()-j),st()["sound"])); time.sleep(.1)
+    show(tag,[v for i,v in enumerate(o) if i==0 or v[1]!=o[i-1][1]]); return rd(q,tag,j+.1)
+globals().update(poll=poll,S1=S1,W1=W1)
+if x.on(r): x.leave(r); g.run("wait 1")
+globals()["m5"]=s.show(r,SL); s.view(r,"FirstPerson"); time.sleep(3.5); g.run(*s.stand(r,S1),"wait 3"); sp("play"); level("plays, plane",1500); sp("pause"); s.view(r,"Free"); time.sleep(1.8)
+def fly(i,k):
+    c0=cxyz(); q=met(11500); time.sleep(.9); f=time.time(); subprocess.Popen([sys.executable,"scripts/sendinput.py","key","0.05",k,"6"]); poll(q,"FLIGHT %d, 6 s, then still"%i,f,10.2); c1=cxyz(); show("   flew %.0f m"%(sum((a-b)**2 for a,b in zip(c0,c1))**.5))
+globals()["fly"]=fly
+for i,k in enumerate(("11","1F","11","1F")): fly(i+1,k)

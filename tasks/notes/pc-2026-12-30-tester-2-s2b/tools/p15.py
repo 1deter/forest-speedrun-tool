@@ -1,0 +1,5 @@
+r.cheats(GodMode=True,NoEnemies=True)
+g.run("tp 421 80 -38","wait 4"); show(n9.here(r))
+Z=s.nearest(r,"GreebleZone",40,"Greebles/"); show(Z[:4])
+for h,p in Z[:2]: b("get %s GreebleZone.instances.Length"%h,"get %s GreebleZone.InstancesToSpawn"%h,"get %s GreebleZone.instances[0]"%h)
+b("type CutPlant 40 max=6","type CutBush2 40 max=6","type BushDamage 40 max=4","find ern 30 max=8"); pic("zone")

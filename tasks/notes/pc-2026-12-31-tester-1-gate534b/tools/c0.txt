@@ -1,0 +1,19 @@
+import shutil
+def spot(sid,at,yaw,start,name=None):
+    g.run("release all","tab close","tp %.2f %.2f %.2f %d"%(at+(yaw,)),"wait 5"); p=D14.here(r); src=mod.e2e.CONFIG/"savestates"/(sid+"-src.fosave"); mod.e2e.remove([src])
+    g.run("capture %s-src"%sid,"wait 1.5",timeout=240); to=mod.e2e.CONFIG/"savestates"/"segments"/(sid+".fosave"); to.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(src,to)
+    mod.e2e.segments(r.context(),"[segment]\nid       = %s\nname     = %s\ncategory = e2e\nspawn    = %.2f %.2f %.2f %d 0\nstart    = %s\nend      = box 638 95 -693 3 60 6\n"%(sid,sid,p[0],p[1]+.1,p[2],yaw,start)); show("spot",sid,"at",p,"in caves",val(IC))
+EL="get %s %s.Run.Recorder.Elapsed"%(mod.e2e.PLUGIN,g.mod("runtimer"))
+def el(): return s.number(g.run(EL,errors_ok=True)[0])
+def finish():
+    f=x.first(r); g.run("release all","tp %.2f %.2f %.2f 270"%(f.END,f.Y,f.Z),"wait 3"); show("finish card",bool(f.card(g))); g.run("wait 2","call %s %s.CloseResults"%(mod.e2e.PLUGIN,g.mod("runresults")),"tab close")
+def val1(l):
+    b=g.run(l,errors_ok=True)[0]; return b.lines[0].split("= ")[-1].split("  ")[0] if b.lines and "= " in b.lines[0] else str(b.error or b.lines)
+def down():
+    D=re.search(r"#-?\d+",g.run("get static:TheForest.Utils.LocalPlayer SpecialActions")[0].lines[0])[0]; top=[re.match(r"#-?\d+",l)[0] for l in g.run("find ropeTriggerTop 30")[0].lines if "Cave4Rope" in l][0]
+    show("enter",[b.error for b in g.run("call %s PlayerClimbRopeAction.enterClimbRopeTop %s"%(D,top),"wait 5",errors_ok=True)],"on rope",onr())
+    for i in range(14):
+        g.run("axis Vertical -1 1","wait 1.1"); ic=val1(IC); 
+        if ic.startswith("True") or not onr().startswith("True"): break
+    show("  in caves after %d s down:"%(i+1),ic,"clock",el())
+globals().update({k:v for k,v in locals().items() if k not in ("src","env","out")}); show("c0 ok")

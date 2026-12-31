@@ -18,9 +18,17 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
     walls as walking in / out does. Cave panels broken since come back
     from one intact copy each (`Game/PanelKeeper`, v0.24.123: a swing
     ran `CutDown` twice and the second, piece-less copy was rebuilt).
+    The buildings' lists of points are cut back to their saved length
+    (`Game/PointLists`, T-2648): a defensive gate's came back doubled.
+    A thing on a weapon rack, a rock thrower's holder or a food or armour rack
+    is there once and as captured (`Game/RackCopies`, T-2802, seen in game 2026-12-30).
+    A lake the player is taken out of gets its own bounds back, else it may
+    not be drawn (`Game/LakeBounds`, T-2649).
     Restart closes the game's pause menu / inventory first
     (`Game/MenuClose`, v0.24.123: their timeScale 0 stalled the restore). Spears and limbs left since the capture are removed;
-    trees chopped since regrow (a tree half-chopped at capture is left
+    trees chopped since regrow, one that gets no model is asked for again
+    (`Game/TreeViews`, T-2647), what stands or falls of one felled at capture
+    goes and its stump stays one (T-2801) (a tree half-chopped at capture is left
     so, or chopped again as captured: `chopped` header, T-0067), bushes /
     saplings cut since come back,
     and their new logs / sticks go (`Game/NatureKeeper`, v0.24.61-62); boss
@@ -80,7 +88,9 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   after a Full load), a later break's debris removed. A scene's crates (the
   same script, not in the save) broken since come back from a copy each, as
   the panels do (`Game/CrateKeeper`, T-2631; not yet seen in game), in the
-  same loaded world; a Full load should have them whole. **Enemies**:
+  same loaded world; a Full load should have them whole. The scenes' heads on
+  stakes (`CutEffigy`) go the same way, and the loot a break let go is laid by
+  for a capture made after it (T-2173; not yet seen in game). **Enemies**:
   capture writes `families` / `enemies`; after a Quick load on the
   surface and after a Full load, `EnemyKeeper.Rebuild` runs the game's
   `startSetupFamilies`, builds each captured family and places every
@@ -481,7 +491,10 @@ unreadable one, removes nothing; a file of another world removes every
 runtime-made root item. A pickup that has the
 flag on already is kept as well, and one taken since the capture is found a step
 (0.1 m) beside its listed place too, in the same world only (T-2634, not yet
-seen in game). A Full load clears the dropped copies with the scene; since T-0422 it makes the captured copies again at their poses after the hold, despawn timers resumed a frame later. A root
+seen in game). A pool's one that was hidden stays so where the game has put up its
+own at the same place meanwhile (`Game/TwinPickups`, T-2263, seen in game
+2026-12-30). One gone at the capture that the game puts up anew as the state loads
+is taken again, within 10 s and near the capture's place (T-2266, seen in game but for an earlier state, then a later one); its place is watched, since the load likely unloads what stood and the game puts it up only after the restore's step. A Full load clears the dropped copies with the scene; since T-0422 it makes the captured copies again at their poses after the hold, despawn timers resumed a frame later. A root
 with `CoopAnimal` (a live rabbit, lizard or bird) is never removed
 (T-0415): the creatures pool leaves animals at the root, and a rabbit's
 inactive `Rabbit Alive` pickup aims at it (game-notes *Live animals sit
@@ -491,8 +504,9 @@ A Quick load of a file of another world (a title / Full load since the
 capture, or an older file with no `bushes` line; `LitFires.SameWorld`)
 also removes the placed pickups that scene load re-created though they
 were taken before the capture, as a Full load does (T-0066,
-`PickupKeeper.RemoveTakenAfterLoad` placed-only: pooled clones such as
-greeble rocks and zone sticks are skipped), before the "not at capture"
+`PickupKeeper.RemoveTakenAfterLoad`; of a pool's things only those near the
+capture's place: greebles within 50 m, berries, plants and mushrooms within 8 m,
+T-2264, not yet seen in game), before the "not at capture"
 listing. A Full load also skips the player's layer rocks (`Pool_PickUps/Rock_*(Clone)`, T-0532: random per spawn, logged as "clone(s)" kept). Layer rocks also stay out of the matching, and the capture cannot tell its layer rocks from other rocks, so a placed Rock / Small Rock taken before the capture can match a spare captured rock entry and stay in the world after a Full load (accepted, T-0532 review 3).
 Our capture / Quick load force-unloads streaming, and the reload
 of `MainSceneWorldStorySpots` re-creates its taken pickups (tapes); once

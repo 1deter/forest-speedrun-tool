@@ -1,0 +1,9 @@
+host: the game starts
+host Co-op run: the host's control after 75.0 s, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made
+join Co-op run: a teammate's control after 37.7 s, 2 player(s) in the game; plane axe given (item 80, as a save's load g
+host Run mode: attempt 6 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101
+join Run mode: attempt 6 started (Co-op try from a new game (Normal, plane spawn planecrashPos1, start state eebaf58e101
+host ['team = d60b4799a6974c60 2']
+join ['team = d60b4799a6974c60 2']
+picture g6-control
+39 s

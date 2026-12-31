@@ -411,8 +411,52 @@ not loaded` (`Data/RunReport`; the site does not judge it yet).
     (`RunModeModule.EndAttempt`), not the time after the report file was
     written. /admin's category form has *Clock starts* and *Run ends on*.
   - Not yet (follow-up tasks): the runner's own splits (the split
-    editor), marks, co-op's n/n end, and the end events of Bathrobe%,
+    editor), marks, and the end events of Bathrobe%,
     Shark% and 100% checked live.
+- **A co-op category's run** (T-2806; seen with two players 2026-12-30:
+  start, own clocks, end and report; its restart from inside the co-op game not yet). *The host* presses HOST (or F7) on the category's page:
+  the pause menu's exit to the title when in game, then the title's own way
+  to the game's HOST GAME screen at the category's difficulty
+  (`Game/CoopRunStart`), where the tool stops - name, players, private,
+  CREATE LOBBY and START GAME are the host's clicks. The plane spawn is
+  pinned as in single player. No skip, fast-forward, cover or mute: the
+  players share the game's clock, so the opening is the game's own; the
+  plane axe is given at control as in every run start. *A teammate* joins
+  the lobby as usual and presses nothing: the host's tool writes one line
+  into the Steam lobby's data (`Data/CoopInvite`: category, version,
+  difficulty, spawn, a random team word) and theirs reads it once a second
+  (`RunModeModule.Coop.cs`), so their attempt opens when they get control.
+  Nothing goes over the game's own network. A teammate with the practice
+  file loaded, or without the category, gets a notice and no attempt:
+  at START GAME and, as the loading screen outlasts it, once more when they have
+  control (T-2836).
+  One who joins with CONTINUE (a saved character) gets the notice too: a run
+  needs a new one. *Clock:* each player's own first input. When control comes
+  differs between players (the game waits a fixed 1.3 s for the host, a random
+  1.5 to 2.5 s for a teammate), but no clock runs before its player's input,
+  so that wait is in nobody's time. *End:* the clock's value of the
+  frame this player's screen shows every player at the end panel
+  (`Data/EndReady`, read as the game counts it), dropped when someone
+  leaves with Esc, used when the cutscene starts about a second later.
+  Log events `all-ready` (`2/2`) and `all-ready-off`; report line
+  `team = <word> <players>` (the most seen); the start's hash covers
+  `coop newgame <difficulty> <spawn> mechanism 1`; the website judges it
+  (`RunReport.NewGameHashOk`), the report file only carries it. *Restart:* the host's F7
+  goes back to HOST GAME with a new team word. In a co-op game the pause
+  menu's exit only works while that menu is open, so the tool opens it first and
+  presses again if it closes before the title (`NewGameStart.TickExit`); the
+  overlay's own window closes at HOST. A teammate cannot restart, from the lobby to
+  the end of the attempt ("The host starts the next run."), whatever category
+  they have picked. When the host leaves, the game keeps a teammate in the old
+  world (HOST NOT RESPONDING); the tool only tells them HOST LEFT and to exit to
+  the main menu (T-2834, from the lobby's own "destroyed" mark; a host whose game
+  or connection dies leaves no such mark). The teammate's start waits for no load (the lobby reads
+  as one); on the lobby screens any other start is refused ("leave the lobby
+  first"). Leaving the lobby ends the start
+  without a notice. With three or four players nothing differs: each
+  tool joins, times and stops by itself; if a player leaves at the end panel the
+  others are complete in that frame (3/3). A co-op death never ends an attempt (the game's own
+  respawn).
 - **A new-game category in the run file** (T-0539; author 2026-12-09:
   standard categories start as the game's own new game). A category with
   `start = newgame` (`RunCategory.Start`) needs no run spot: on the
@@ -758,11 +802,16 @@ Decided with the author (2026-10-02):
 - **speedrun.com sync**: daily + "Check speedrun.com now". New ones are
   drafts; a category nobody edited follows speedrun.com by itself; an
   edited one shows "speedrun.com changed this" (before / now) with Accept
-  (name + rules taken, settings kept) or Keep ours; one removed there is
+  (name + rules taken, changed settings kept) or Keep ours; one removed there is
   marked (Accept hides it). A draft comes set up (T-2620): the new-game
   start, the players speedrun.com allows (up to 4 on Bathrobe% and Shark%:
   either), a subcategory's own rule text when it says more than the
-  difficulty. A moderator looks it over and publishes it (decisions.md
+  difficulty, 100%'s "Normal or Hardmode" (`difficulty = normal, hard`; a
+  plugin from before T-2805 reads it as any), and the moves its rules settle
+  (below). A draft somebody has saved gets the same, except each setting a
+  person changed in any version and its name and rules (T-2809,
+  `SetUpEdited`); the players follow speedrun.com by themselves in a draft
+  unless a person set them (Accept is for the name and rules only); a published or hidden one is never touched. A moderator looks it over and publishes it (decisions.md
   *The moderators' feedback, interim*).
 - **One role**: any admin edits categories, every save in the activity
   log (author: "i'll leave it up to you"; 5-10 active runners - admin /
@@ -770,8 +819,13 @@ Decided with the author (2026-10-02):
 - **The moves the tool detects are answers, not text** (T-2619; decisions.md
   *The moderators' feedback, interim*): per category *undecided*, *allowed* or
   *banned* (`RunCategory.Moves` / `MovePolicy`; a `move <kind> = banned |
-  allowed` line, none while undecided; every draft starts undecided, only a
-  moderator answers). Banned gives the rule in words (`MoveRules`, "No bomb
+  allowed` line, none while undecided). A rule that bans a move by its name
+  answers it on a draft, unless a person answered it (T-2805, `RuleBanning`: "No
+  explosives glitch" = bomb boosts, "No clipping through walls" = clipping);
+  nothing is ever answered *allowed* by the site, and Any% Bombs stays
+  undecided, as its name contradicts its rule (`Categories.Clash`). /admin
+  shows an undecided move as "To decide" with a yellow edge and counts them on
+  the list, where Any% Bombs also reads "rules contradict name". Banned gives the rule in words (`MoveRules`, "No bomb
   boosts") on the board, the run's page and in the game's rules, and the
   detected move is pointed out on the run's page; allowed is not pointed out.
   /admin's *Copy from* fills in the checks, overlay features, caps and moves
@@ -796,15 +850,16 @@ How it works:
   `category_versions` (every save); `GET /api/categories.txt` (published,
   the plugin's), `GET /api/categories/<id>/<version>`; admin `GET
   /api/admin/categories`, `PUT .../<id>` (one block; the site sets the
-  version), `POST .../<id>/accept|dismiss`, `POST .../sync`, `DELETE
+  version; `?from=<version read>`, 0 = new, refuses a save over a newer one), `POST .../<id>/accept|dismiss`, `POST .../sync`, `DELETE
   .../<id>` (T-0250: the category and every version; 409 while any
   attempt names it by id or name; a speedrun.com one is remembered in
   `category_sync` as `deleted:<src>` so the sync does not re-add it). The
   sync runs a minute after start, then daily (`FOREST_SRC_SYNC=off` in
   tests). /admin's *Categories* tab edits them (*Delete category* in the
   open form, a second click within 4 s).
-- **Judging** (`Attempts.Overall`, `Categories.Judge`): the report's
-  `category = <id> v<n>` picks the version; the game must match
+- **Judging** (`Attempts.Overall`, `Categories.Judge`): the category is
+  the one the attempt was started as, the report only says its version
+  (docs/website.md *Which category judges a run*); the game must match
   (difficulty / Creative / multiplayer: red); features used are listed
   (allowed, or red if that version locks them); a category the site does
   not have is amber; **anti-splice off** = the receipt's amber (offline,
