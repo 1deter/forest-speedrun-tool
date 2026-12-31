@@ -267,7 +267,7 @@ in the run file so official runs carry it). For the whole run: the cap (3,000,00
 keys, about five hours of six fighting cannibals, T-1233) only guards the memory. Older readers and the site skip the `x*`
 and `w` lines. WATCH plays them back (T-1075, built 2026-12-22, not yet
 seen in game): copies without AI (`Game/ActorReplica`, `Game/ActorCast`),
-the live enemies hidden and frozen for a replay that has recorded enemies
+the live enemies hidden and frozen for every replay
 and switched back on after it (`Game/ReplayEnemies`, T-1152), panel
 breaks made with the game's own call and put back
 (`Modules/PracticeRunModule.Actors`, `Game/PanelKeeper`). Animals near the runner are recorded and shown too (T-1151: the nine

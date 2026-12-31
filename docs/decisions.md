@@ -2959,9 +2959,10 @@ which a write to that static field does not use.
 **The playback as built (T-1075, project thread, 2026-12-22; nothing of
 it seen in game yet).** The thread's choices, the author asleep; each is
 his to overturn.
-- *Only inside WATCH, only for a run that recorded actors.* A live run's
+- *Only inside WATCH.* A live run's
   ghost gets no enemies: copies cost 0.34 ms each to pose, and a live run
-  must not hitch. An old run replays exactly as before.
+  must not hitch. An old run has no copies; the watcher's own are hidden
+  there too since T-2838.
 - *Copies are shared.* A kind gets as many copies as it had on stage at
   once (at most 17), all made when the replay starts (7-18 ms each, a
   hitch there and none while it plays). An actor takes a free copy when it
@@ -3080,7 +3081,8 @@ his to overturn.
   game's own opaque materials).
 - *Live enemies.* **Hidden and frozen where they stand while a replay
   plays, and switched back on as they were at its end (T-1152; always,
-  no setting), also when the run recorded none (T-2838). **A state restored during a replay ends the replay
+  no setting), also when the run recorded none (T-2838).** **A state
+  restored during a replay ends the replay
   (2026-12-22, I-0375 / I-0352):** a quick load, a checkpoint or a
   savestate loaded under it ends it as the restore begins, the way a
   restart does (`ReplayEnemies.Restoring`), and the runner stays where
