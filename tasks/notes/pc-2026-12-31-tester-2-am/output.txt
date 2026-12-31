@@ -1,0 +1,102 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:57460"  (String)
+site token empty
+before #-132028 (448.7, 74.9, 111.2) ['0', '0', 'False']
+walked (455.1, 77.22, 109.65) -> (449.48, 77.3, 109.65)
+after #-132028 (448.7, 74.9, 111.2) ['0.9402', '0.7419', 'True']
+[]
+look     h1a  walked in (each pair: the run, then the replay in first person) | picture h1a-run-walked, h1a-replay-walked, h1a-run-later, h1a-replay-later
+=== piece 2
+waterfalls [('#314408', (405.83, 66.64, 170.93), 75), ('#373776', (487.04, 74.98, 206.6), 104), ('#346190', (754.44, 77.28, 358.69), 395), ('#419942', (756.27, 76.92, 386.93), 414)] body ['#332368']
+live at the plain ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+{'start': 1.9318, '180-m': 8.789, '830-m': 15.8434, '830-m-east': 20.7301, 'end': 23.076}
+back at the start ([(75, '3', 'True'), (104, '3', 'True'), (395, '3', 'True'), (414, '3', 'True')], 'boulder drawn False') (638.0, 95.05, -693.0)
+[]
+=== piece 3
+watcher (650.0, 95.05, -693.0) ([(75, '3', 'True'), (104, '3', 'True'), (395, '3', 'True'), (414, '3', 'True')], 'boulder drawn False')
+replay at the run's start ([(75, '3', 'True'), (104, '3', 'True'), (395, '3', 'True'), (414, '3', 'True')], 'boulder drawn False')
+  s2 1.1 s ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+  picture s2-2 at 4.0 s
+  picture s2-5 at 6.9 s
+  s2: 3 reads
+paused {'T': '15.8434', 'behind': 'False', 'scale': '0', 'paused': 'True'}
+before playing {'T': '11.3434', 'behind': 'False', 'scale': '0', 'paused': 'True'} ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+  s2play 1.2 s ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+  s2play: 3 reads
+after {'T': '15.5868', 'behind': 'False', 'scale': '0', 'paused': 'True'} ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+in the replay, before ESC ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+ESC
+  s3 1.2 s ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn False')
+  s3 2.8 s ([(75, '3', 'True'), (104, '3', 'True'), (395, '3', 'True'), (414, '3', 'True')], 'boulder drawn False')
+  s3: 4 reads
+after ESC ([(75, '3', 'True'), (104, '3', 'True'), (395, '3', 'True'), (414, '3', 'True')], 'boulder drawn False') (650.0, 95.05, -693.0)
+[]
+=== piece 4
+flicker check: 70 reads from 11.852 to 16.2486 drawn {'True'} levels {'0'}
+=== piece 5
+Quick load replay paused at the plain {'T': '15.8434', 'behind': 'False', 'scale': '0', 'paused': 'True'} ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+Quick load 2.4 s  replay on: False from the spot 0.0 m ['False', '1']
+   after ([(75, '3', 'True'), (104, '3', 'True'), (395, '3', 'True'), (414, '3', 'True')], 'boulder drawn False')
+   can walk m 3.1
+   log []
+Full load replay paused at the plain {'T': '15.8434', 'behind': 'False', 'scale': '0', 'paused': 'True'} ([(75, '0', 'True'), (104, '0', 'True'), (395, '2', 'True'), (414, '3', 'True')], 'boulder drawn True')
+Full load 8.2 s  replay on: False from the spot 0.0 m ['False', '1']
+found again [('#852430', (405.83, 66.64, 170.93), 75), ('#911798', (487.04, 74.98, 206.6), 104), ('#884212', (754.44, 77.28, 358.69), 395), ('#957964', (756.27, 76.92, 386.93), 414)]
+   after ([(75, '3', 'True'), (104, '3', 'True'), (395, '3', 'True'), (414, '3', 'True')], 'boulder drawn ERR #332368: destroyed')
+   can walk m 3.1
+   log []
+=== piece 6
+waterfalls within 100 m of the watcher [('#957964', (756.27, 76.92, 386.93)), ('#884212', (754.44, 77.28, 358.69))]
+live (722.8, 58.25, 401.9) (['0', '0'], ['True', 'True'])
+replay at the plain (['3', '2'], ['False', 'False'])
+  after ESC 0.18 s ('0', 'True') (722.8, 58.25, 401.9)
+5 s after (['0', '0'], ['True', 'True']) (722.8, 58.25, 401.9) moved 0.0
+can walk m 1.5
+[]
+=== piece 7
+LOD_SimpleToggle listed 559 559 object(s), nearest first
+   MpCheckAllPlayers on: 0 not read: 0  []
+LOD_SimpleToggleGO listed 0 0 object(s), nearest first
+   MpCheckAllPlayers on: 0 not read: 0  []
+LOD_GroupToggleMultiPoint listed 85 85 object(s), nearest first
+   _mpCheckAllPlayers on: 0 not read: 0  []
+GreebleZone listed 1838 1838 object(s), nearest first
+   MpSync on: 83 not read: 0  ['Greebles/Greeble_SuitcaseReal  (728.11, 80.08, 607.38)  207.9 m', 'Greebles/Greeble_FlareCase  (746.86, 82.67, 622.22)  224.1 m', 'Greebles/Greeble_SuitcaseReal  (642.67, 88.94, 153.1)  262.3 m', 'Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves  (664.37, -192.42, 308.73)  273.5 m', 'Greebles/Greeble_SuitcaseReal  (1048.4, 57.11, 521.65)  346.5 m']
+=== piece 8
+{'land': 1.9317, 'inside': 18.9563, 'inside-later': 22.3054, 'end': 24.6433}
+=== piece 9
+ESC live before {'day': '35.9535', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} (650.0, 95.05, -693.0)
+  RGB [167.3, 167.7, 125.7]
+  1.5 s after the jump: light behind True paused True end ['ToggleReplayCamera(): done']
+  +1.9 s RGB [183.9, 186.8, 149.0] {'day': '37.3959', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} replay on False
+  +4.5 s RGB [166.9, 167.9, 128.4] {'day': '37.7369', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} replay on False
+  +9.6 s RGB [164.1, 164.8, 124.6] {'day': '38.394', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} replay on False
+  back at (650.0, 95.05, -693.0) walks 3.1
+  log ['Replay camera: cave switch at 22.31 s to in cave05 - current cave none -> cave05, cave state set (in a cave), '] []
+Quick load live before {'day': '35.9601', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} (650.0, 95.05, -693.0)
+  RGB [168.6, 168.9, 126.8]
+  1.5 s after the jump: light behind True paused True end []
+  +2.0 s RGB [186.4, 188.1, 146.5] {'day': '35.8656', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} replay on False
+  +4.4 s RGB [170.8, 171.0, 128.7] {'day': '36.1544', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} replay on False
+  +9.5 s RGB [168.1, 168.2, 126.2] {'day': '36.8358', 'scale': '1', 'cave': 'False', 'fog': '0.02', 'ambient': '1'} replay on False
+  back at (650.0, 95.05, -693.0) walks 3.1
+  log ['Replay camera: cave switch at 22.31 s to in cave05 - current cave none -> cave05, cave state set (in a cave), '] []
+=== piece 10
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\reverent-shannon-42d2de\scripts\play-hands.py", line 83, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 10", line 27, in <module>
+  File "piece 10", line 22, in <lambda>
+AttributeError: 'NoneType' object has no attribute 'split'
+
+=== piece 11
+ESC 1.5 s after a cave jump | before WATCH 46.3633 | paused replay 7.6 s later 31.0016 | before ESC 33.5994 | next frame 46.9445 | 5 s on 47.6171 rate/s 0.134
+ESC on the surface, for comparison | before WATCH 47.6972 | paused replay 7.6 s later 31.0016 | before ESC 31.09 | next frame 48.2787 | 5 s on 48.9332 rate/s 0.13
+log lines 5654
+far views: ['[Info   :ForestOverlay] Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 296 ms (frame 13345, the camera goes on, scripts 8, physics 142, drawi', '[Info   :ForestOverlay] Replay far views: 0 of 1688 plant zone(s) put back as they were, and the sticks around 0 tree(s).', '[Info   :ForestOverlay] Replay far views: all places of the replay asked again.', '[Info   :ForestOverlay] Replay far views: 0 of 1688 plant zone(s) put back as they were, and the sticks around 0 tree(s).', '[Info   :ForestOverlay] Replay far views: all places of the replay asked again.', '[Info   :ForestOverlay] Replay far views: 0 of 1688 plant zone(s) put back as they were, and the sticks around 0 tree(s).']
+not found: []
+  x1 [Warning:  HarmonyX] AccessToolsNProperty: Could not find property for type UnityEngineNApplication and name isBatchMode
+  x2 [Warning:ForestOverlay] Unity: [Error] [SteamworksNNET] SteamAPI_Init() failedN Refer to Valve's documentation or the comment above this line for more informationN
+  x1 [Warning:ForestOverlay] FirstPersonCharacter not found yet N will keep retryingN
+  x1 [Warning:ForestOverlay] Unity: [Error] [SteamworksNNET] SteamAPI_Init() failedN Refer to Valve's documentation or the comment above this line for more informationN N N mo
+  x1 [Warning:ForestOverlay] Unity: [Exception] ArgumentOutOfRangeException: Argument is out of rangeN / Parameter name: index | at SystemNCollectionsNGenericNList`N[UnityEngi
