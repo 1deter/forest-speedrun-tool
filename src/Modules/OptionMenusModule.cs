@@ -31,6 +31,13 @@ namespace ForestOverlay.Modules
     //     off, ours is a grey hairline, a thumb and the typed
     //     number (no unit) over the game's bar; a small default mark on the
     //     two brightness rows and Contrast (GameSliders.ShowDefaultMark).
+    //   - one MOUSE SENSITIVITY row for the game's X and Y (T-2841; author,
+    //     2026-12-31, docs/mocks/mouse-sensitivity.html): Y follows X and a
+    //     SEPARATE X AND Y tick row stands in Y's place; ticked (or X and Y
+    //     differing when the page comes up) the two rows show and the tick
+    //     row stands under them, the rows below moved down
+    //     (Game/OptionMenus.Sensitivity). The tick row is the pointer's only:
+    //     the keys and a pad step past it.
     // A pick sets the game's own value, exactly as an arrow would. Sets
     // nothing the arrows could not: Core, both files.
     // ------------------------------------------------------------------
@@ -71,9 +78,19 @@ namespace ForestOverlay.Modules
         public static bool OwnsTitle { get { return OptionRows.MenuOwnsTitle(OptionMenus.MenuOpen, OptionMenus.OverlayWindow); } }
         private static readonly Color ListBack = new Color(0.031f, 0.031f, 0.031f, 1f);
 
+        // One mouse sensitivity (T-2841): the tick, and whether the page shows one row now. Decided when the
+        // CONTROLS page comes up (values that differ always show apart) and by the tick; while joined, Y follows X.
+        private BepInEx.Configuration.ConfigEntry<bool> _separateXY;
+        private bool _sensJoined, _sensShown;
+        private static readonly GUIContent SeparateLabel = new GUIContent("SEPARATE X AND Y");
+        private const int NameSize = 12;
+
         public override void Initialise(ModuleContext ctx)
         {
             base.Initialise(ctx);
+            _separateXY = ctx.Config.Bind("Controls", "SeparateMouseXY", false,
+                "The game's CONTROLS page shows X and Y mouse sensitivity as two rows (ticked there as SEPARATE X AND Y). " +
+                "Off: one MOUSE SENSITIVITY row sets both. Two values that differ are always shown apart.");
             _dd.Look(ValueSize, 30f);
             OptionMenus.ListIsOpen = ListIsOpen;
             OptionMenus.NumberTyping = SliderTyping;
@@ -123,7 +140,7 @@ namespace ForestOverlay.Modules
             if (!OptionMenus.MenuOpen || OptionMenus.Count == 0 && !OptionMenus.PendingOpen)
             {
                 if (_dd.IsOpen) { Dropdown.CloseAll(); _row = -1; }
-                if (!OptionMenus.MenuOpen) return;
+                if (!OptionMenus.MenuOpen) { _sensShown = false; _sensStill = 0; return; }   // the next open decides one row or two afresh
             }
             if (OptionMenus.OverlayWindow) return;   // the overlay's own menu is over it
 
@@ -240,6 +257,7 @@ namespace ForestOverlay.Modules
                 else DrawValue(i, r, boxW, hover, OptionRows.HasCaret(count));
             }
             DrawSliders(k, e, listOpen);
+            DrawSensitivityTick(k, e, listOpen);
             if (!listOpen || _row < 0) return;
             Rect op;
             if (!OptionMenus.RowOf(_row, out op)) return;
@@ -290,9 +308,13 @@ namespace ForestOverlay.Modules
             // its page went, a list came over it, or the button came up where IMGUI did not see it
             if (_drag >= 0 && (shut || listOpen || !OptionMenus.SliderShown(_drag) || (repaint && !Input.GetMouseButton(0)))) _drag = -1;
             if (repaint || e.isMouse) ReadRows(k);   // a typed number's key events need no places
+            int sensX, sensY;
+            bool pair = OptionMenus.SensitivityPair(out sensX, out sensY) && OptionMenus.SliderShown(sensX) && OptionMenus.SliderShown(sensY);
+            if (repaint) LayOutSensitivity(pair, sensX, sensY);
             for (int i = 0; i < n; i++)
             {
                 if (!OptionMenus.SliderShown(i)) continue;
+                if (pair && _sensShown && _sensJoined && i == sensY) continue;   // Y follows X; its place is the tick row's
                 bool typingHere = MenuRows.TypingText(_sOwner[i]) != null;
                 if (shut && !repaint && !typingHere) continue;   // the press flies the freecam (I-0576)
                 bool dragging = _drag == i;
@@ -348,6 +370,77 @@ namespace ForestOverlay.Modules
                         OptionMenus.SetSlider(i, nv, "typed");
                 }
                 if (ours && !repaint) PressSlider(i, e, onGrip && !listOpen && !shut, GameSliders.At(m.x, b.x, trackR));
+            }
+        }
+
+        // One row or two (T-2841), each repaint while the page shows.
+        private void LayOutSensitivity(bool pair, int x, int y)
+        {
+            if (!pair) { _sensShown = false; _sensStill = 0; return; }
+            float vx = OptionMenus.SliderValue(x), vy = OptionMenus.SliderValue(y);
+            if (!_sensShown)
+            {
+                // the game fills its sliders at the end of the menu's first frame: nothing is decided, hidden or
+                // written until both values have stood still for a few draws, else a Y that differs would be
+                // read as equal and then follow X when the real values arrive
+                _sensStill = MouseSensitivity.Still(_sensStill, _sensX, vx, _sensY, vy);
+                _sensX = vx; _sensY = vy;
+                if (_sensStill < MouseSensitivity.StillDraws) return;
+                // the page came up: values that differ are never hidden behind one row
+                _sensShown = true;
+                _sensJoined = !MouseSensitivity.Separate(_separateXY.Value, vx, vy);
+                _sensX = vx;
+            }
+            OptionMenus.LayOutSensitivity(_sensJoined);
+            if (!_sensJoined && !OptionMenus.SensitivityMoved && !MouseSensitivity.Differ(vx, vy))
+            {
+                // the rows below could not be moved, so the tick row has no place apart: one row stays (the
+                // game side has logged why), else the tick would be gone with no way back
+                _sensJoined = true;
+                if (_separateXY.Value) _separateXY.Value = false;
+                OptionMenus.LayOutSensitivity(true);
+            }
+            // Y follows a change of X, whoever made it (a drag, a typed number, the keys); looking at the page
+            // writes nothing, so a Y a hair off X (inside MouseSensitivity.Same) keeps its value
+            if (_sensJoined && MouseSensitivity.Follows(_sensX, vx)) OptionMenus.FollowSlider(y, vx);
+            _sensX = vx;
+        }
+
+        private float _sensX, _sensY;   // the values at the last draw
+        private int _sensStill;         // draws in a row both stood still, while the page waits to be decided
+
+        // The SEPARATE X AND Y row: in Y's place while joined, under Y while apart. Label left, tick right.
+        private void DrawSensitivityTick(float k, Event e, bool listOpen)
+        {
+            int x, y;
+            Rect px;
+            if (!_sensShown || !OptionMenus.SensitivityPair(out x, out y) || !OptionMenus.SensitivityTickRow(out px)) return;
+            Rect r = new Rect(px.x / k, px.y / k, px.width / k, px.height / k);
+            bool can = !listOpen && !OptionMenus.ShutOut;
+            bool hover = can && _lit == FocusLight.Pointer && r.Contains(WinPx.Mouse);
+            if (e.type == EventType.Repaint)
+            {
+                MenuRows.Text(new Rect(r.x, r.y, r.width - 40f, r.height), SeparateLabel, NameSize, TextAnchor.MiddleLeft, hover ? MenuRows.Hover : MenuRows.White, true);
+                MenuRows.Tick(r.xMax - Dropdown.Edge, r.y + r.height * 0.5f, !_sensJoined, hover);
+                return;
+            }
+            if (e.type != EventType.MouseDown || e.button != 0 || !can || !r.Contains(WinPx.Mouse)) return;
+            e.Use();
+            if (_sensJoined)
+            {
+                _sensJoined = false;
+                _separateXY.Value = true;
+                Ctx.Log.LogInfo("OptionMenus: SEPARATE X AND Y ticked - X and Y sensitivity are two rows.");
+            }
+            else
+            {
+                float vx = OptionMenus.SliderValue(x), was = OptionMenus.SliderValue(y);
+                GameSliders.Spec spec = OptionMenus.SliderSpec(x);
+                OptionMenus.FollowSlider(y, vx);   // while Y's row still shows: stored at once
+                _sensJoined = true;
+                _sensX = vx;
+                _separateXY.Value = false;
+                Ctx.Log.LogInfo("OptionMenus: SEPARATE X AND Y unticked - one MOUSE SENSITIVITY row, Y set to X's " + GameSliders.Text(spec, vx) + " (it was " + GameSliders.Text(spec, was) + ").");
             }
         }
 

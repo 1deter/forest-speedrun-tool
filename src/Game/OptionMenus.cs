@@ -60,7 +60,7 @@ namespace ForestOverlay.Game
     // NOT CONFIRMED (a bridge check, not built on): the gamepad's A for
     // open / pick - Up / Down / Enter / Esc work from the keyboard.
     // ------------------------------------------------------------------
-    public static class OptionMenus
+    public static partial class OptionMenus
     {
         private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -542,6 +542,7 @@ namespace ForestOverlay.Game
         // The sliders' colliders and tracks as the game made them (Uninstall, the menu closing, the module gone).
         private static void RestoreSliders()
         {
+            RestoreSensitivity();
             for (int i = 0; i < Sliders.Count; i++)
             {
                 SliderRow s = Sliders[i];
