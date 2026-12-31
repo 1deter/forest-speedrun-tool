@@ -69,6 +69,19 @@ def typed(r, line):
     r.g.run("wait 0.5")
 
 
+VIEWS_PAGES = {"views-world": 0, "views-lines": 1, "views-replay": 2}     # Data/ViewsPages
+
+
+def opened(r, name):
+    """A page of pages.json by its typed line; `open views` alone comes back to the page that was open last."""
+    typed(r, json.loads((MOCKS / "pages.json").read_text(encoding="utf-8"))[name]["open"])
+    if name in VIEWS_PAGES:
+        at = "%s %s._page" % (e2e.PLUGIN, r.g.mod("debugview"))
+        r.g.run("set %s %d" % (at, VIEWS_PAGES[name]), "wait 0.6")
+        if r.g.get(*at.split(" ")) != str(VIEWS_PAGES[name]):
+            r.stop("the page %s of Views did not open" % name)
+
+
 def says(frame, *words):
     """Those of the words that no text of the frame is, capitals aside."""
     shown = [M.words(x[0].text) for x in frame.texts()]
