@@ -2074,7 +2074,10 @@ the live player wears, unless the run holds the runner's own look (T-1184).
     cloth), then `weaponFireParticleController` unparents its particles and
     follows the weapon: a copy of the hand has none. The loose object (`Fire`, at
     the scene's root) has a `Light` child of its own besides `_firelight`, which stays on the
-    weapon; only its `weaponFollowTr` / `weaponFireGo` lead back to the body (live, 2026-12-31, axe). The fire's light: particle
+    weapon; only its `weaponFollowTr` / `weaponFireGo` lead back to the body (live, 2026-12-31, axe).
+    The mark for where a held bomb would land is `HudGui.RangedWeaponHitGroundTarget` (a `Cylinder` and a `Quad`; beside it
+    `RangedWeaponHitTarget`, `RangedWeaponTrajectory`): aimed with the camera that draws, a replay's too; `SetActive false` on it
+    is undone at once, its renderers stay off (live, same day). The fire's light: particle
     size 1.2 (x 0.75 swinging) x 3/7 (cloth, x 0.8 swinging) or 6/7 (item). It does not
     shrink with the fuel.
   - Molotov, flare: `LightableItemController.fire` / `LightableFlareController.fire`
