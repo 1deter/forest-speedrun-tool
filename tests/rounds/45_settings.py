@@ -293,11 +293,13 @@ def qa_tab(r):
     m = pages(r)
     r.window(*m.BIG)
     r.undo(CLOSE, "tab close")
+    r.g.run("tab close", "tab Practice", "wait 0.8")
+    m.take(r, "qa-beside")
     r.g.run("tab close", "tab QA", "wait 0.8")
     if int(get(r, "qa", "_lists.Count") or 0) < 2:
         return r.stop("fewer than two test lists: the QA tab draws no list to open")
-    r.look("the QA tab: its texts and the boxes end at the same right edge as another tab's rows (a filled Name is a tester's: then no picture into the repo)%s"
-           % m.judge(r, "qa", m.take(r, "qa"), "the QA tab"), "qa")
+    r.look("the QA tab: its texts and the boxes end at the same right edge as the Practice tab's rows (a filled Name is a tester's: then no picture into the repo)%s"
+           % m.judge(r, "qa", m.take(r, "qa"), "the QA tab"), "qa-beside", "qa")
     open_list(r, "qa", "_listDd")
     r.read("the QA tab's list: open, rows shown", "True, more than 1", [get(r, "qa", "_listDd.IsOpen"), int(get(r, "qa", "_listDd._pick.ShownRows") or 0)], lambda v: v[0] == "True" and v[1] > 1)
     m.take(r, "qa-list")

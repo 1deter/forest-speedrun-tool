@@ -787,6 +787,18 @@ class Buildings(unittest.TestCase):
             self.b.never_missing(self.r, film, "fix", "it")
             return self.lines[0]
         gone = thing(0) + thing(9, "Ground")
+        told([whole] * 5, [whole] * 5)
+        ran, asked = [], []
+
+        def play(*lines, **how):
+            ran.append(lines)
+            for l in lines:
+                if " Drawn " in l:
+                    Path(l.rsplit(" ", 1)[1].strip('"')).write_text(whole, encoding="utf-8")
+            return [mock.Mock(cmd=l, error=None, lines=["x = 2.0"]) for l in lines]
+        self.r.g.run = play
+        self.b.through(self.r, {}, "then", (0, 0), 9, ["call #1 X.Repair"], 7, then=lambda now: asked.append(len(now)) or (["go"] if len(asked) == 2 else None))
+        self.assertEqual((len(asked), [l for l in ran if l == ("go",)]), (2, [("go",)]), "asked until it answers, its lines once")
         self.assertIs(told([whole] * 5, [whole] * 5), True)
         self.assertIs(told([whole] * 5, [whole, whole, gone, whole, whole]), False)
         self.assertIs(told([whole, whole, gone, whole, whole], [whole, whole, gone, whole, whole]), True, "as in the run")
