@@ -239,7 +239,7 @@ def rules(r):
         r.g.run("wait 0.4")
         r.read("Runs at %dx%d, the list: how wide its level lines are, px" % (w, h), "1", widths("rules-list-%d" % w)[1], lambda v: v == [1.0])
         page(r, "zz-any")
-        click_run(r, 1)
+        click_run(r, 0)   # a run of the tool: its splits and TOTAL have lines too
         r.g.run("wait 0.4")
         r.read("a category's page: how wide its upright lines are, its level ones, px", "1, 1", widths("rules-page-%d" % w), lambda v: v == [[1.0], [1.0]])
         r.look("Runs at %dx%d, the list and a page: the line between the board and the picked run as thin as the level ones" % (w, h), "rules-list-%d" % w, "rules-page-%d" % w)
