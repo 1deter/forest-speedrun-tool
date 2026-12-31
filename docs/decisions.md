@@ -3457,6 +3457,10 @@ the mock does not say was chosen while building, all open to change:
   what the runner wore (T-1184, below); the viewer's face and clothes in an older run.
 - **The camera behind the ghost** (until T-1188 where third person opened) stands 7 m
   behind, not 4.5: the body is 4.7 high and only its upper half fitted.
+- **After a finish** the copy is set up for the new comparison 1.5 s later, a part a
+  frame (T-2205): in the finish's own frame it cost some 16 to 29 ms (measured with the
+  ghost on and off, T-1234), and nobody sees the ghost before the next run. A restart or a
+  WATCH before that does the rest at once.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
 

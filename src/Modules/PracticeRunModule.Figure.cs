@@ -1,3 +1,4 @@
+using System.Globalization;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
 using ForestOverlay.Game;
@@ -21,6 +22,12 @@ namespace ForestOverlay.Modules
     // runner is placed at a spot (Go to, a restart, a load - each a hitch
     // already), WarmFigure when it becomes wanted between runs; it then
     // outlives restarts and is built again only after a scene load took it.
+    //
+    // AFTER A FINISH (T-2205): the run just finished is often the next
+    // comparison, and setting the copy up for it (every thing it held) took
+    // some 16 to 29 ms of the finish's own frame. Nobody sees the figure
+    // before the next run, so it waits (Data/LaterParts), then goes a part a
+    // frame. A new arming or a WATCH does what is left at once, as before.
     // ------------------------------------------------------------------
     public sealed partial class PracticeRunModule
     {
@@ -36,6 +43,13 @@ namespace ForestOverlay.Modules
         private float[] _poseFloats = new float[0];
         private int _armsHeldIdx = -2;
         private static readonly int[] NoHeld = new int[0];
+
+        private const int LastPart = 4;                // the parts after the held things (ArmsPart)
+        private readonly LaterParts _armsParts = new LaterParts();
+        private readonly System.Collections.Generic.List<int> _armsIds = new System.Collections.Generic.List<int>();
+        private readonly int[] _oneId = new int[1];
+        private float _figureLongest;
+        private int _figureFrames;
 
         // --- the copy ----------------------------------------------------------------
 
@@ -66,11 +80,24 @@ namespace ForestOverlay.Modules
             // finished downloading): copying its held items then is a hitch.
             bool live = !_camOn && _timer.Run.Recorder.State == RunRecorder.RunState.Running;
             if (!ReferenceEquals(_armsFor, src) || (_armsBare && !live)) SetUpArms(src, live);
+            else if (_armsParts.Left)
+            {
+                if (live) SetUpArms(src, true);   // begun after a finish and not done: the rest is a hitch too
+                else while (_armsParts.Left) ArmsPart(src);
+            }
             return true;
         }
 
         private void SetUpArms(Attempt src, bool bare)
         {
+            BeginArms(src, bare);
+            while (_armsParts.Left) ArmsPart(src);   // one hitch now, not mid-replay
+        }
+
+        /// The copy without the last run's things; what this run needs is left in _armsParts.
+        private void BeginArms(Attempt src, bool bare)
+        {
+            _armsParts.Drop();
             _armsFor = src;
             _armsBare = bare;
             _armsHeldIdx = -2;
@@ -91,13 +118,29 @@ namespace ForestOverlay.Modules
             _poseFloats = new float[an.Floats.Length];
             _arms.UseBook(_replayBookCfg.Value ? src.Menus : null);
             if (bare) return;
-            System.Collections.Generic.List<int> ids = new System.Collections.Generic.List<int>();
-            an.AllHeldIds(ids);
-            _arms.Prepare(ids);   // one hitch now, not mid-replay
-            _arms.UseFx(an.Fx);
-            _arms.UseLook(an.Look);
-            _arms.UseUpgrades(an.Upgrades);
-            _arms.UseView(an.View);
+            _armsIds.Clear();
+            an.AllHeldIds(_armsIds);
+            _armsParts.Begin(_armsIds.Count + LastPart);
+        }
+
+        /// One part of the set-up: each held thing, then what goes on them (all copied by then).
+        private void ArmsPart(Attempt src)
+        {
+            int part = _armsParts.Take();
+            if (part < _armsIds.Count)
+            {
+                _oneId[0] = _armsIds[part];
+                _arms.Prepare(_oneId);
+                return;
+            }
+            AnimTrack an = src.Anim;
+            switch (part - _armsIds.Count)
+            {
+                case 0: _arms.UseFx(an.Fx); break;
+                case 1: _arms.UseLook(an.Look); break;
+                case 2: _arms.UseUpgrades(an.Upgrades); break;
+                default: _arms.UseView(an.View); break;
+            }
         }
 
         private void DestroyArms()
@@ -105,6 +148,7 @@ namespace ForestOverlay.Modules
             if (_arms != null) { _arms.Show(false); _arms.Destroy(); }
             _arms = null;
             _armsFor = null;
+            _armsParts.Drop();
             _armsFailed = false;
         }
 
@@ -137,6 +181,7 @@ namespace ForestOverlay.Modules
         private void WarmFigureForRun()
         {
             if (_camOn) return;
+            _armsParts.Now();                // what a finish left waiting is done before this run
             if (_arms == null) _armsFailed = false;
             if (FigureWanted) BuildArms();   // set up for its comparison by the same frame's WarmFigure
         }
@@ -148,7 +193,35 @@ namespace ForestOverlay.Modules
             if (_timer.Run.Recorder.State == RunRecorder.RunState.Running) return;
             if (GameLoading.Now) return;   // the save is still putting the player's clothes and items on
             if (!FigureWanted) { if (_arms != null) DestroyArms(); }
+            else if (_armsParts.Waits) WarmFigureLater(_timer.ReferenceAttempt);
             else if (BuildArms()) EnsureArms(_timer.ReferenceAttempt);
+        }
+
+        /// A finish: the figure is not set up in this frame (see the top).
+        private void FigureLater()
+        {
+            _armsParts.Wait(Time.unscaledTime);
+            _figureLongest = 0f;
+            _figureFrames = 0;
+        }
+
+        private void WarmFigureLater(Attempt src)
+        {
+            if (src == null || !_armsParts.Due(Time.unscaledTime)) return;
+            if (_arms != null && _arms.Alive && !_armsParts.Left && !_armsBare && ReferenceEquals(_armsFor, src))
+            {
+                _armsParts.Now();
+                if (_figureFrames > 0)
+                    Ctx.Log.LogInfo("Ghost's figure: set up after the finish, a part a frame: " + _figureFrames + " frame(s), the longest " +
+                                    _figureLongest.ToString("0.0", CultureInfo.InvariantCulture) + " ms.");
+                return;
+            }
+            float t = Time.realtimeSinceStartup;
+            if (_arms == null || !_arms.Alive) { if (!BuildArms()) _armsParts.Now(); }
+            else if (_armsParts.Left && ReferenceEquals(_armsFor, src)) ArmsPart(src);
+            else BeginArms(src, false);
+            _figureFrames++;
+            _figureLongest = Mathf.Max(_figureLongest, (Time.realtimeSinceStartup - t) * 1000f);
         }
 
         // --- shown -------------------------------------------------------------------------

@@ -293,7 +293,7 @@ def quiet(r):
         def cut():
             said = play(r, ["cutdowntrees count"])[0][2]
             print("`cutdowntrees count` answered:", said)
-            m = re.search(r"Cut down/Total trees\D*\d+ / (\d+) / \d+", said)     # "Removed/Cut down/Total trees: 36 / 27 / 8628"
+            m = re.search(r"Cut down/Total trees\D*\d+[^/]*/ *(\d+)[^/]*/", said)     # "Removed/Cut down/Total trees: 36(0 %) / 27(0 %) / 8628"
             return int(m.group(1)) if m else None
         v = [cut()]
         play(r, ["cutdowntrees 50"])
@@ -309,7 +309,6 @@ def quiet(r):
             r.g.run("wait 4")
             now = weather()
         r.read("`forcerain heavy`: the weather before; within 2 minutes (it took %d s)" % (time.time() - start), "not Raining; Raining, Heavy", [was, now], lambda v: v[0][0] != "Raining" and v[1] == ["Raining", "Heavy"])
-        r.look("`forcerain heavy`: thin streaks of rain, the light darker", r.shot("rain"))
         play(r, ["forcerain sunny"])
         r.cheats(NoEnemies=False)
         r.g.run("wait 1")

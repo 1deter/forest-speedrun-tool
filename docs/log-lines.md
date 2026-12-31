@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-370 prefixes from 2044 log calls.
+371 prefixes from 2045 log calls.
 
 ## `ActionRecorder`
 
@@ -1061,6 +1061,13 @@ Meaning: The dumper could not list an assembly's types (dev).
 Written by GameDumper.cs; warning.
 
 - warning `GetTypes failed: <ex.Message>`
+
+## `Ghost`
+
+Meaning: After a finish the ghost's figure was set up for the new comparison, outside the finish's own frame (T-2205): in how many frames, and the longest of them.
+Written by PracticeRunModule.Figure.cs; info.
+
+- info `Ghost's figure: set up after the finish, a part a frame: <_figureFrames> frame(s), the longest <..> ms.`
 
 ## `GotoCave failed`
 
