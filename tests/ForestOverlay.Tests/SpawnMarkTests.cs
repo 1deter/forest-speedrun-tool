@@ -38,6 +38,15 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void TheWorldALineWasWrittenIn()
+        {
+            Assert.Equal("18ff7ac5-2026110", SpawnMark.WorldOf(SpawnMark.Format("18ff7ac5-2026110", -5)));
+            Assert.Equal("", SpawnMark.WorldOf(""));
+            Assert.Equal("", SpawnMark.WorldOf(null));
+            Assert.Equal("", SpawnMark.WorldOf("no mark"));
+        }
+
+        [Fact]
         public void SameWorldNeedsARealNegativeMark()
         {
             Assert.False(SpawnMark.IsSameWorld(SpawnMark.Unknown));
