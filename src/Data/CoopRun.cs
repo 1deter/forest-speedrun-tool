@@ -143,7 +143,11 @@ namespace ForestOverlay.Data
     {
         public enum Says { Nothing, HostLeft, LobbyGone }
 
-        private bool _left, _gone;
+        private bool _left, _gone, _played;
+
+        /// The player has had control in this game: nothing is said before, under a
+        /// loading screen or in the plane, and a menu opened later holds nothing back.
+        public bool Played(bool control) { return _played |= control; }
 
         /// One look, in play. `left`: the host's exit is marked in the lobby;
         /// `lobby`: the lobby's data can still be read.
@@ -156,6 +160,6 @@ namespace ForestOverlay.Data
             return Says.LobbyGone;
         }
 
-        public void Reset() { _left = _gone = false; }
+        public void Reset() { _left = _gone = _played = false; }
     }
 }

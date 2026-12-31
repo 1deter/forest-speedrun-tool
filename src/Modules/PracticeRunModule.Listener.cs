@@ -187,6 +187,7 @@ namespace ForestOverlay.Modules
 
         void IRunTimerListener.RunFinished(Attempt done, bool isPb)
         {
+            FigureLater();
             ClearRunPreview();
             DropUnkeptRecordings();
             if (_autoRestart.Value && _timer.Segment != null)

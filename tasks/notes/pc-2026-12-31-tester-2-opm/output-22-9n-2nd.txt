@@ -1,0 +1,23 @@
+round 22, The typed line: the game's own commands: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+FAIL     9na  `terrainpixelerror 200`, then `5`: the ground's own value before, after each | want another one, 200, 5 | read [37.8, 37.8, 37.8]
+FAIL     9nb  `cutdowntrees 50`: trees cut by the game's own count, before and after | want 50 more | read [36, 36]
+pass     9nc  `forcerain heavy`: the weather before; within 2 minutes (it took 37 s) | want not Raining; Raining, Heavy | read [['Idle', 'None'], ['Raining', 'Heavy']]
+look     9nd  `forcerain heavy`: thin streaks of rain, the light darker | picture 9nd-rain
+pass     9ne  `spawnmutant armsy`: enemies more within 40 m; then `killclosestenemy`: answered done | want 1 or more, yes | read [1, True]
+pass     9nf  his health at first, after 15 s, and 15 s after `poison` | want the first two alike, the last less | read [100.0, 100.0, 89.0]
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+
+round 22 at v0.24.534: 3 pass, 2 FAIL, 1 look
+open     T-1443: 9na FAIL, 9nb FAIL, step 14 not played (--alone), step 8 not played, step 10 not played, step 10k not played (--alone), step 11 not played, step 13t not played (--alone), step 13 not played, step 15 not played, step 9 not played (--alone), step 9p not played (--alone), this round never shows 9 and 9p passed on 30 December but for what 9n reads: 9n whole closes it. 9p shows one command of each kind; the rest of a kind, and those with nothing to see (coop, profiler, logs), are taken by their answer in step 9 alone
+PROBLEM  git status changed during the suite:
+ M tasks/inbox.jsonl
+
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round22-20261231-060455\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\interesting-ritchie-aaa23e\tests\e2e\reports\round22-20261231-060455\log.txt
+still to play, no other game open: python scripts/play-round.py 22 --alone (14, 10k, 13t, 9, 9p)

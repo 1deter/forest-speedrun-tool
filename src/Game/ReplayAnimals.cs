@@ -5,8 +5,8 @@ using UnityEngine;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // The watcher's own live animals are not drawn during a replay of a
-    // run that recorded its animals (T-2331; the author, 2026-12-24:
+    // The watcher's own live animals are not drawn during a replay
+    // (T-2331, for every run since T-2838; the author, 2026-12-24:
     // hiding what would interfere with the replay "makes complete sense").
     // PC 2026-12-24 (I-1206): live birds stayed drawn in a replay, 869 of
     // 869 readings, and one hung in front of the paused camera.

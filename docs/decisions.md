@@ -2959,9 +2959,10 @@ which a write to that static field does not use.
 **The playback as built (T-1075, project thread, 2026-12-22; nothing of
 it seen in game yet).** The thread's choices, the author asleep; each is
 his to overturn.
-- *Only inside WATCH, only for a run that recorded actors.* A live run's
+- *Only inside WATCH.* A live run's
   ghost gets no enemies: copies cost 0.34 ms each to pose, and a live run
-  must not hitch. An old run replays exactly as before.
+  must not hitch. An old run has no copies; the watcher's own are hidden
+  there too since T-2838.
 - *Copies are shared.* A kind gets as many copies as it had on stage at
   once (at most 17), all made when the replay starts (7-18 ms each, a
   hitch there and none while it plays). An actor takes a free copy when it
@@ -3005,6 +3006,8 @@ his to overturn.
     One that dies burning: T-2271 below. One flag an actor, not one a marker: the game lights
     them together. The sound is left to the sound recorder. Cost: a few
     field reads an actor a reading, markers found once when it is taken.
+    After a jump while paused they are made once the body has its pose, along the way it came, and the watcher's own burning
+    cannibals' flames are hidden with them (T-2838).
   - **Flames on one that died burning** (T-2271, 2026-12-24; game-notes
     *Flames at a death*). At the swap the game hangs the same flame
     objects on bones of the dead body. The actor recorder remembers the
@@ -3077,9 +3080,9 @@ his to overturn.
 - *No fade.* The ghost's opacity setting does not apply to enemies (the
   game's own opaque materials).
 - *Live enemies.* **Hidden and frozen where they stand while a replay
-  shows a run's recorded enemies, and switched back on as they were at
-  its end (T-1152; always, no setting).** A run that recorded no enemy
-  leaves them alone. **A state restored during a replay ends the replay
+  plays, and switched back on as they were at its end (T-1152; always,
+  no setting), also when the run recorded none (T-2838).** **A state
+  restored during a replay ends the replay
   (2026-12-22, I-0375 / I-0352):** a quick load, a checkpoint or a
   savestate loaded under it ends it as the restore begins, the way a
   restart does (`ReplayEnemies.Restoring`), and the runner stays where
@@ -3164,14 +3167,13 @@ his to overturn.
   during the replay is let go at once, flags as they were; a part the
   game switches on during the freeze goes off too and on again at the
   end. Choices of this thread (the author asleep):
-  - *When:* every WATCH whose run recorded an enemy (a cannibal, a baby,
-    the boss), by the replay key and from a TIMES row alike, with or
-    without a saved start. No setting: nothing is lost by it.
-  - *A run that recorded no enemy* (an old run, one with `RecordActors`
-    off, one with only animals or panel breaks) leaves the live enemies
-    alone, as every replay did before: there is nothing to put in their
-    place, and an old replay should not start behaving differently.
-    Hiding them there too is a one-line change if the author wants it.
+  - *When:* every WATCH, by the replay key and from a TIMES row alike,
+    with or without a saved start. No setting: nothing is lost by it.
+  - *A run that recorded no enemy* first left the live ones alone.
+    Since T-2838 (2026-12-31, builders' call after the author's word on
+    the animals below: hide what would interfere) they are hidden there
+    too: they were not in the run, they came at the held player, and the
+    flames of a burning one stood in the air for 7 s (PC).
   - *A restore during the replay* (a quick load, a restart) switches
     them back on first, then the replay stops its own enemies and breaks
     and leaves the restored world alone (if that restore fails, panels
@@ -3179,7 +3181,7 @@ his to overturn.
   - *The watcher's own animals* (T-2331, 2026-12-24; the author 03:20
     UTC: hiding what would interfere with the replay "makes complete
     sense"; PC I-1206: live birds were drawn in a replay, one hung
-    before the paused camera). Where the run recorded animals, the
+    before the paused camera). The
     watcher's live land animals, fish, sharks, birds and geese are not
     drawn. Hide only, and by another way than the enemies': each of
     their renderers gets a material that draws nothing as a camera
@@ -3192,8 +3194,8 @@ his to overturn.
     between frames everything is as the game left it, the game's own
     model switching goes on, and there is nothing to put back at ESC,
     RESTART, a Quick load or the title beyond taking the hooks off. Not
-    frozen: they move, sound and can be bumped into. A run with no
-    recorded animal leaves them drawn, as before.
+    frozen: they move, sound and can be bumped into. Since T-2838 also for a
+    run that recorded no animal.
     Seen in game on v0.24.508: the animals keep moving. One flaw there:
     the game's "Sunshine Cascade Camera 0" calls onPreCull and never
     onPostRender, and when it was the camera they were hidden for,
@@ -3455,6 +3457,10 @@ the mock does not say was chosen while building, all open to change:
   what the runner wore (T-1184, below); the viewer's face and clothes in an older run.
 - **The camera behind the ghost** (until T-1188 where third person opened) stands 7 m
   behind, not 4.5: the body is 4.7 high and only its upper half fitted.
+- **After a finish** the copy is set up for the new comparison 1.5 s later, a part a
+  frame (T-2205): in the finish's own frame it cost some 16 to 29 ms (measured with the
+  ghost on and off, T-1234), and nobody sees the ghost before the next run. A restart or a
+  WATCH before that does the rest at once.
 - **The copy is built** when the runner is placed at a spot or between runs,
   never during one. If there is none, the old wire figure is drawn.
 
@@ -4652,10 +4658,11 @@ The thread's own calls where the mock left it open, his to change:
   `unbind` it first.
 - A line on a key does nothing over a menu, and waits as the bar does: not
   while a replay shows, in a run only over the pause menu.
-- **The game's console** (stage 3): of its 185 commands, 15 are never
+- **The game's console** (stage 3): of its 185 commands, 16 are never
   offered (`Data/ConsoleCommands.Never`: they run code, send something out,
-  load a level under the player, fill the memory, or belong to the console's
-  window). Of the rest a command is offered when its code shows that it can
+  load a level under the player, fill the memory, belong to the console's
+  window, or do nothing that lasts: `terrainpixelerror`, whose value the
+  game's `PlayerPreferences.Update` writes over each frame, T-2204). Of the rest a command is offered when its code shows that it can
   run without the console being awake (no coroutine, no field its start
   fills, nothing left to its window); the log names each one left out and why. That reading cannot
   see everything: trying each offered one on the PC settles the rest

@@ -1,0 +1,11 @@
+in the wait clock 0 _figureShown=False _figureNear=True _armsHeldIdx=-2 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+s3 0 clock 1.0464 _figureShown=True _figureNear=False _armsHeldIdx=0 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round35-20261231-074906\s3-long-0.png
+s3 1 clock 4.3809 _figureShown=True _figureNear=False _armsHeldIdx=0 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round35-20261231-074906\s3-long-1.png
+s3 2 clock 7.9151 _figureShown=True _figureNear=False _armsHeldIdx=0 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round35-20261231-074906\s3-long-2.png
+s3 3 clock 11.4537 _figureShown=True _figureNear=False _armsHeldIdx=0 _armsBare=False _armsParts.Left=False _armsParts.Waits=False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round35-20261231-074906\s3-long-3.png
+
+

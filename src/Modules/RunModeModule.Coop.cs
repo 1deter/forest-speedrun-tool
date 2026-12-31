@@ -84,8 +84,7 @@ namespace ForestOverlay.Modules
         {
             if (_lobbyTeam.Length == 0 || Time.unscaledTime < _nextHostLook) return;
             _nextHostLook = Time.unscaledTime + LobbyLookEvery;
-            // Not under a loading screen or in the plane: it would be over before they can act.
-            if (_spotStarting || !Ctx.Player.Found || !CoopGame.IsClient || PlayerRef.AtTitleScreen) return;
+            if (_spotStarting || !CoopGame.IsClient || PlayerRef.AtTitleScreen || !_hostWatch.Played(HasControl)) return;
             bool left = CoopGame.HostLeft;
             switch (_hostWatch.Look(left, left || !string.IsNullOrEmpty(CoopGame.ReadInvite())))
             {

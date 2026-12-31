@@ -1,43 +1,45 @@
 # The next tester sessions, in the order of what they close
 
-Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and N: 228 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
+Counted from the round scripts and the task file on 2026-12-31, after tester-2's sessions A to F and M to P and tester-1's R: 224 of the plan's 531 tasks are open (274 on 30 December before session 1). One tester a session, a fresh one each time, and at most about ten minutes of game in each: a tester's session fills up after that when it looks at much. "Closes" = if every line is right; most of it was never played as listed, so the times are guesses. Commands go after `python scripts/play-round.py`, with `--by <tester>`; one with `--alone` needs the PC alone. Dev build of the head named by the coordinator.
 
 | Sessions | What | Closes |
 |---|---|---|
-| R | what D, E, F and N left: two mended scripts, one mended hint | 3, and T-2203, outside the plan's 531 |
+| T, U, V | round 56 in three parts: the menu's lines, notices, real keys, loads. No one needs to be there | 14 |
 | G to I | round 28: the runner's body, bag, menus (session 3) | 7 |
 | J to L, Q | rounds 27 and 29, and the lines for the ear (session 4) | 10 |
-| M, O, P | three short scripts, all alone (session 5) | 2, and T-2648 and T-2670, outside the plan's 531 |
+| P | the first finish once more, alone (session 5; M and O are done), on a build with T-2205 | 1 |
 
-They are 22 of the 228. The rest is under *The other 206*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
+They are 32 of the 224. The rest is under *The other 192*. G to L are filmed beside the run: denis wants to be told just before (the coordinator does it).
 
 The tester who saw a thing writes its evidence and closes it (`tasks.py evidence T-n "Dev build of <sha>: ..." --by forest-tester`, then `set T-n --status confirmed`): nobody else may, so do it before the handover.
 
-## The small sessions: R, then G to Q
+## The small sessions: T, U, V, then G to Q
 
 In this order; each a fresh tester, each command run by itself, then its pictures looked at, the evidence written, the notes pushed. G to L may run beside another tester, the others need the PC alone. Never two at once. The slot list must say ANONYMOUS before a load. A step that stops: its line says where; play it once more from a fresh start, then note it and go on, nothing else by hand.
 
 | Session | Commands | Closes |
 |---|---|---|
-| R | `36 --only 3`, `16 --alone --only 2k`, `48 --alone --only 1k` | T-1584 T-1587, T-0957, T-2203 |
+| T | `56 --only 1f 2 3` | T-0880 T-0881 T-0900 T-0761 T-0815 |
+| U | `56 --alone --only 3k 3r 4k 6k` | T-0993 T-0905 T-0749 T-1050 T-1386, T-1052 (with T) |
+| V | `56 --only 5 4l` | T-0779 T-0839 T-1073 |
 | G | `28 --only 1 2` | T-1193 T-1523 T-2290 |
 | H | `28 --only 2m 3 4` | T-1225 T-1671 T-1224 |
 | I | `28 --only 4w`, then `28 --alone` | T-1219 (with H) |
 | J | `27 --only 1 2` | T-1080 T-1184 |
 | K | `27 --only 2n 3g 5` | T-0982, T-0979 T-1221 (with J) |
 | L | `29 --only 1 1f` (starts the game anew in between; in one command) | T-1192 T-1366 |
-| M | `22 --alone --only 9n` | T-1443 |
-| O | `99 --alone` | T-2648 |
-| P | `7 --alone --only 1`; a fresh tester: `7 --alone --only 2 3` (in one command) | T-1234 T-2670 |
+| P | `7 --alone --only 1` on a build with T-2205, the ghost on as it is, nothing else working on the PC, then steps 2 to 4 of `T-1234-finish.md`, *Settled* | T-1234, T-2205 (outside the plan) |
 | Q | the three lines for the ear, below | T-1296 T-1196 T-2292 |
 
 A script says `open ... step N not played` for a task whose steps lie in two sessions: the tester who sees the last of them closes it and names the earlier notes for the rest. Two commands of a round are two starts of the game.
 
-R, after D, E, F and N of 31 December (`pc-2026-12-31-tester-2-defn`), which closed T-0748 T-0759 T-0781 T-0955 T-2196 T-1046:
-- `36 --only 3`: the script now fills the weapon rack and the mannequin it has just made, not an older one, and stands before them. Food holder, drying rack and garden were right already: look at the rack's bow and axe and the mannequin's armour, run beside replay. Right = T-1584 and T-1587 close.
-- `16 --alone --only 2k`: SAVE HERE closes the menu by design, the script opens EDIT again after it. No row after that one was ever clicked by it: "not found on the page" is the script's fault until a look says otherwise. Right = T-0957 closes, with `58 --alone` of 31 December.
-- `48 --alone --only 1k`: on a build with T-2203 only. The hints of ADD KEY and DEFAULT KEYS stand over the words; two lines read that nothing lies over SURE? and over the reason F5 is refused. Look at the hint too: whole, inside the window.
+R was played on 31 December (`pc-2026-12-31-tester-1-gate536`): T-1584 T-1587 T-0957 closed, T-2203 seen.
 - `44 --alone --only 4k` is done. Whoever plays it again: `round-44-held-reports.md` first.
+
+T, U, V: round 56, never played before; its scripts were tried without a game only. A step that stops with a line about itself is the script's fault: note it, go on with the next step, no second try by hand. About ten minutes each is a guess: the round starts the game once, V twice more in between. T and V may run beside another tester, U needs the PC alone (real keys). The rest of these tasks was played on 25 to 27 December (rounds 14, 46, 48, 49: `rounds-tester-2-2026-12-25d.md`, `-26b.md`, `-27d.md`, `pc-2026-12-25b-tester2`): name the notes that fit in the evidence; a task whose rest is found nowhere stays open. Round 49's 4 to 11 px sideways in the menu's words are known and no fault of these tasks (`-26b.md`). Step 1 and `1k` (T-0593, a 4K window), 2t and 4 (they leave a line for the hand) are left out on purpose.
+- T: `1f` makes the window 2560x1664; if the screen can't show it, it is NOT READ, not a fault. `2`: six notices, look for words cut off, for one that is not in the middle, for the yellow and the red edge. `3`: PAINT names the spot that has no dots.
+- U: the screen is his for four minutes, nobody touches mouse or keys. `3k`: W's letter readable on all five colours, every other key's edge as thick as the next one's. `3r`: a ring part full, yellow, then red. `6k`: the marked row is the first one on the screen.
+- V: `5` first: during a load nothing of the overlay but its version. `4l` last: the panel's rows without a box behind them; it changes the HUD's profile and puts the overlay's folder back by itself, look that it says so.
 
 G to L, never played in this form. Their hand lines now name the task that waits for them (T-1194 T-1281 T-1291 T-1670 T-1185 T-1344 T-0977: session 9), so the tasks above close by the script. What to look for beside its own words:
 - G, H: T-2290 wants the meat in the watcher's own bag as before the replay. T-2253 the red under the open bag (frost and grey are only made without the bag; it stays open for the door-lock picture, session 9); T-1224 the crouch eye beside the dial.
@@ -45,13 +47,7 @@ G to L, never played in this form. Their hand lines now name the task that waits
 - J: T-1080 is the swing as far on in the replay as in the run; T-1184 clothes, armour, blood, mud and the wash.
 - K: `3g` is also a part of T-1626, which stays open. L: T-1366 is the ring of a hold read from the file after a new start.
 
-M: before it a copy of the game's registry key to a file (never import it). On v0.24.530 steps 9 and 9p were right but for four commands no picture showed; 9n reads those as numbers: rain (the clouds grow some 40 s first), the ground's own detail value, the game's count of cut trees, his health after `poison`. Whole = T-1443 closes, its evidence saying that the rest was judged by the answer only (the coordinator, 30 December). The four are the game's own commands: ours is that they run and that one which does nothing is not offered (T-1443.md 9). So one that 9n shows doing nothing goes on `ConsoleCommands.Never`, as a task of its own; its number then stays out of T-1443.
-
-O: whole (gate, slot, kept, kinds). Steps 1 to 4 were right in v0.24.529's gate; the FAIL lines on v0.24.530 counted racks of the save, mended.
-
-P: all of it was right in parts on several versions; only a tester's own evidence for a pass is missing.
-- T-1234: step 1's finish under 50 ms (23.3 on v0.24.528), `.run.fpk` there at once, the local site takes it (step 2), WATCH plays it (step 3). Step 3's line about the run of 12 s is not T-1234's. Step 4 is not owed: 48 of 50 ms with the allocation tracker on; a later play a little over is no proof of a fault, compare "ours" first (39.5 there, 24.5 without the tracker).
-- T-2670: step 2 right (8 of 8, 30 ms, on f88a84e95). Its other line, a game closed within a second of the finish sends the run once at the next start (T-2670.md 2), was right on f88a84e95 too: name that note in the evidence, no second play. The finish frame did not get shorter by it (29.9 against 28.8 ms): don't promise that.
+M, O and P were played on 31 December (`pc-2026-12-31-tester-2-opm`): T-1443, T-2648 and T-2670 are closed. Of P, T-1234 is open for the first finish of a start alone: 58 and 45 ms, limit 50. The cause was the ghost's figure, proved with the ghost off (`pc-2026-12-31-tester-2-ghost`); T-2205 moves it out of the finish: `T-1234-finish.md`.
 
 Q: no script hears. T-1296: 27 step 4's hand line (the watcher's own burning torch is silent in a replay, crackles once again after ESC). T-1196: 29 step 3's (steps, a swing, the book, each once at its moment; silent in the pause). T-2292: 34 step 1's crackle, run against replay. Beside it 31 step 1's "nothing is heard that was not in the run" (part of T-1226), and T-1360, closed but never listened to: after a replay the game's own sounds are back, none of the replay's goes on; wrong = a new task. A tester can read the sound's level and count its rises, as the gates of T-2814 did, but not tell one sound from another; so a person's ear, when denis has the time for ten minutes.
 
@@ -63,15 +59,15 @@ T-2251 and T-2252 (round 35 step 6) failed or were not read four times by script
 
 T-0971 (round 26's `2n`) needs little more: a run with its inputs taken out was seen in session 1 with INPUTS grey, its reason and no tile (T-0820's evidence); the tester who plays `2n` closes it.
 
-## The other 206
+## The other 192
 
 Sorted on 30 December. Every open task of the plan is in one session, once. A script goes first, so that the PC never waits for a list.
 
 | What | Tasks |
 |---|---|
-| Sessions R and G to Q above | 22 |
+| Sessions T to V, G to L, P and Q above | 32 |
 | Session S: scripts that exist (T-2196 is closed) | 34 |
-| New scripts: rounds 56, 26 and 33 (round 58's: closed but for session R's T-0957) | 18 |
+| New scripts: rounds 26 and 33, and round 56's T-0593 | 4 |
 | Sessions 6 to 12: a tester's hand | 117 |
 | Only denis, a gamepad, a second player, a real account, a long run, the moderators | 15 |
 | Joins of releases, close with the rest | 16 |
@@ -110,7 +106,7 @@ A first play: a step that stops with a line about itself is the script's fault, 
 
 | Commands | What it plays | Closes |
 |---|---|---|
-| `56`, then `56 --alone` | other sizes (2560x1664, 1440p, 4K where the screen has it) and looks: notices, colours, times, timer looks; alone: held keys, the hold ring, the timer's key, typing in KEY REMAPS. T-0593 closes only if its 4K step (`1k`) was played | T-0593 T-0880 T-0881 T-0900 T-0761 T-0815 T-1052 T-0779 T-0839 T-1073 T-0993 T-0905 T-0749 T-1050 T-1386 |
+| `56 --only 1 4 2t`, `56 --alone --only 1k` | pages at other sizes; T-0593 closes only if 4K (`1k`) was played. `4` and `2t` go before session 7's lines for T-0922 and T-1053. The rest of round 56 is sessions T, U, V | T-0593 |
 | `26 --only 4s 2n` | a replay at 0.1 to 2 times the speed and left from its end; a run saved without inputs. `2n` starts the game itself: close it first | T-0971 T-1216 |
 | `33 --only 3` | an effigy under a replay of 110 s, then left until it burns out, 12 min in all | T-2151 |
 

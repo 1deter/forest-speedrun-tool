@@ -281,6 +281,7 @@ namespace ForestOverlay.Modules
         private void ResumeFrom(CheckpointState st)
         {
             _timer.ArmRun("checkpoint restore");   // a fresh attempt on this segment and route
+            WarmFigure();   // it runs from the next line on: no frame between for what a finish left waiting (T-2205)
 
             // The timer takes the captured clock, splits, baseline and sequence
             // (Data/RunTimer.Resume).

@@ -1,0 +1,19 @@
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+pass     h1a  e2e-r7-plain: timed bombs he owned before and after each throw (bomb 1: the key, try 1, bomb 2: the key, try 2) | want one less, twice | read [[5, 4], [5, 4]]
+pass     h1b  the longest frame from the finish to 4 s after it, ms (the memory cleaned up by the script a second before it) | want under 50 | read 31
+pass     h1c  the run's files right after its finish, no menu opened | want one, .run.fpk | read ['20261231_075033_186.945.run.fpk']
+pass     h1d  the log's memory lines: Finish memory, the 2 s after it, Run memory of the three minutes | want 1, 1, 1 | read [1, 1, 1]
+pass     h1e  the lines count KB: the run's KB/s, the finish's steps, the 2 s after | want none (the tracker is off) | read [False, False, False]
+pass     h1f  the run's record: sounds, kinds | want 5 or more, 3 or more, as round 29 asks | read [6077, 99]
+pass     h1g  the log's line on the sounds it watches: calls left to reflection | want it names none | read none
+pass     h5a  5 pieces played by hand | read ended
+
+round 35 at v0.24.536: 8 pass
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-heyrovsky-bbc597\tests\e2e\reports\round35-20261231-074906\log.txt

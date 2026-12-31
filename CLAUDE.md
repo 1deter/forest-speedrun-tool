@@ -169,9 +169,9 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2026-12-31 (merge thread, batch 80; v0.24.536 pre-release, .442-.536 wait for the
-  promote):** released T-2173, T-2203, T-2834 to T-2836. Open: round 36's 300 ms (T-1551),
-  T-2608.md 2, I-1611, I-1284, I-0383, I-1296 to I-1298. Not played: T-2806.md 10;
+- **2026-12-31 (merge thread, batch 81; v0.24.537 pre-release, .442-.537 wait for the
+  promote):** released T-2204, T-2205, T-2837, T-2838. Open: round 36's 300 ms (T-1551),
+  T-2608.md 2, I-1611, I-1284, I-0383, I-1296 to I-1298. Not played: T-2177.md 4;
   T-2609.md 7 (I-1278); T-2262.md 4 and 7, T-2164.md, T-2167.md session 2, T-2170.md and
   T-2172.md session 3, T-2160.md and T-2156.md session 4; T-2131.md, T-2129.md, T-2127.md,
   T-2125.md, T-2122.md, T-2120.md sessions 2 and 3; T-2510.md 1, 3 to 6, 8, 13 to 15; a
