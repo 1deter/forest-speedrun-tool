@@ -1,0 +1,1 @@
+r.shot("38-11-now"); show(g.run("get player PlayerStats.Health","get static:TheForest.Utils.LocalPlayer FpCharacter.Locked","get static:TheForest.Utils.LocalPlayer AnimControl.enabled",errors_ok=True)); g.run("tp 650 96 -693 270","wait 2"); r.shot("38-11-after"); show(g.run("get player Transform.position")[0].lines)

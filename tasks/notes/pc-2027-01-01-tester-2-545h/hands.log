@@ -17,3 +17,29 @@ pass     38-2e the dock repaired, 26 times from just before it: the most meshes 
 look     38-2f the dock: the same logs, none missing after the repair (each pair: the run, then the replay in first person) | picture 38-2f-run-dock-whole, 38-2f-replay-dock-whole, 38-2f-run-dock-hurt, 38-2f-replay-dock-hurt, 38-2f-run-dock-repaired, 38-2f-replay-dock-repaired
 pass     38-2g warnings of the replay in the log | want a start line and no warning | read ['on']
 by hand  38-2h not put up or not repaired by a call: cabin. Once by hand in a run (T-1588.md 36), WATCH: every log there before, during and after
+pass     38-3a a raft's own parts on the water: built, rowed 49 m, hit: meshes, flames and lights that differ from the run at floats, rowed, raft-hit, raft-mended (log.txt names them) | want 0 each | read [0, 0, 0, 0]
+look     38-3b one raft, under the runner while they row; hit it leans, no heap (each pair: the run, then the replay in first person) | picture 38-3b-run-floats, 38-3b-replay-floats, 38-3b-run-rows, 38-3b-replay-rows, 38-3b-run-rowed, 38-3b-replay-rowed, 38-3b-run-raft-hit, 38-3b-replay-raft-hit, 38-3b-run-raft-mended, 38-3b-replay-raft-mended
+pass     38-3c warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  38-3d its health does not tell of a hit and a repair here ([300.0, 299.0, 299.0]): a raft that floats hit and repaired in a run (T-1588.md 36), WATCH: none of its logs is gone
+pass     38-4a in the run the count over the blueprint: on at blueprint-near-1080 | want True each | read [True]
+look     38-4b 1920x1080: the count over the blueprint, what the log holder shows and the keys: the run's size and place (each pair: the run, then the replay in first person) | picture 38-4b-run-blueprint-5m-1080, 38-4b-cards-blueprint-5m-1080, 38-4b-run-blueprint-near-1080, 38-4b-cards-blueprint-near-1080, 38-4b-run-holder-near-1080, 38-4b-cards-holder-near-1080
+by hand  38-4c 1920x1080: the holder's own card was not on by the script's reading: seen in the picture above it is right, else once at a holder with logs in a run
+pass     38-4d warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     38-4e in the run the count over the blueprint: on at blueprint-near-1440 | want True each | read [True]
+look     38-4f 2560x1440: the count over the blueprint, what the log holder shows and the keys: the run's size and place (each pair: the run, then the replay in first person) | picture 38-4f-run-blueprint-5m-1440, 38-4f-cards-blueprint-5m-1440, 38-4f-run-blueprint-near-1440, 38-4f-cards-blueprint-near-1440, 38-4f-run-holder-near-1440, 38-4f-cards-holder-near-1440
+by hand  38-4g 2560x1440: the holder's own card was not on by the script's reading: seen in the picture above it is right, else once at a holder with logs in a run
+pass     38-4h warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     38-4i the log: 'not found' of the cards' two names | want 0 | read 0
+by hand  38-5a nothing changed in the run from wall to wall-hit: fourteen strokes
+look     38-5b the hit logs lean as in the run, no heap (each pair: the run, then the replay in first person) | picture 38-5b-run-wall, 38-5b-replay-wall, 38-5b-run-wall-hit, 38-5b-replay-wall-hit
+pass     38-5c warnings of the replay in the log | want a start line and no warning | read ['on']
+FAIL     38-8a a dock hit three times, looked at 1, 3 and 8 s later: meshes, flames and lights that differ from the run at dock2-whole, dock2-1s, dock2-3s, dock2-8s (log.txt names them) | want 0 each | read [0, 2, 2, 2]
+pass     38-8b warnings of the replay in the log | want a start line and no warning | read ['on']
+look     38-9a the log holder's card, run and replay, 1080 lines (each pair: the run, then the replay in first person) | picture 38-9a-run-holder9-1080, 38-9a-cards-holder9-1080
+pass     38-9b warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     38-12a 12 pieces played by hand | read ended
+
+round 35 at v0.24.545: 17 pass, 2 FAIL, 8 look, 6 by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\reports\round35-20270101-031723\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\reports\round35-20270101-031723\sheet2.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\reports\round35-20270101-031723\sheet3.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\reports\round35-20270101-031723\sheet4.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\reports\round35-20270101-031723\log.txt
