@@ -3731,7 +3731,8 @@ a lake's water and the camera's shake and lean, when they change.
 author): in first person a replay zooms as the run did. The watcher's own setting
 stays and the runner's zoom goes on top of it (twice as large there is twice as
 large here); only an open book is shown at the run's own degrees, since the game has one view for
-it and the recorded cursor fits its page nowhere else.
+it and the recorded cursor fits its page nowhere else. The way there and back goes straight from
+the watcher's own, as far as the runner's had gone (T-2276).
 
 **What is stuck on the runner's weapons** (T-1189, the same words of the author's): a
 new run records each feather, tooth, coin and so on with its place, as it comes on, and the

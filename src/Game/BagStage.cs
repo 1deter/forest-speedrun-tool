@@ -413,6 +413,9 @@ namespace ForestOverlay.Game
         }
 
         /// The inventory at t; `shown` false = another view than first person.
+        /// It fills the picture now.
+        public bool Up { get { return _root != null && _root.activeSelf; } }
+
         public void Show(float t, bool shown)
         {
             if (_set == null || _root == null) return;

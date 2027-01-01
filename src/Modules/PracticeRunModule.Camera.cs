@@ -468,7 +468,7 @@ namespace ForestOverlay.Modules
             if (screen.View <= 0f || _runView <= 0f) { _viewFrame = 0; return 0f; }
             float book = src.Menus != null && src.Menus.ValueAt(MenuTrack.View, _clock.T) == "Book" ? 1f : 0f;
             _bookShare = first || cut ? book : Mathf.MoveTowards(_bookShare, book, went * 4f);
-            return ScreenFxTrack.ViewFor(_screenFx.OwnView(_replayCam.Camera), _runView, screen.View, _bookShare);
+            return ScreenFxTrack.ViewFor(_screenFx.OwnView(_replayCam.Camera), _runView, screen.View, src.Screen.AboutBook(_clock.T, _runView, src.Menus), _bookShare);
         }
 
         private DeathModule _deaths;
