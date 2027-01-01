@@ -1,0 +1,416 @@
+=== piece p1a
+window ['1920', '1080', 'False'] maxdelta [9.0, 0.0167, 1.0]
+took 102
+[]
+{'land': 1.93, 'inside': 18.77, 'inside-later': 22.33, 'out-again': 32.9, 'end': 35.75}
+pass     h1a  the replay's camera from the run's at land, inside, inside-later, out-again, end, metres | want 0.08 at the most | read [0.0, 0.0, 0.0, 0.0, 0.01]
+look     h1b  the surface, Cave 5, the surface again: each with its own light, trees and walls (each pair: the run, then the replay in first person) | picture h1b-run-land, h1b-replay-land, h1b-run-inside, h1b-replay-inside, h1b-run-inside-later, h1b-replay-inside-later, h1b-run-out-again, h1b-replay-out-again
+pass     h1c  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h1d  after it: is the watcher in a cave | want False, as before WATCH | read False
+
+=== piece p1b
+max before WATCH [9.0, 0.0167, 1.0]
+a-surface RGB [50.3, 62.9, 54.3] {'T': '8', 'behind': 'False', 'scale': '0', 'time': '173.3717', 'silent': 'True'}
+scale changes (s after the jump, scale): [(0.2, 0.0)] last reading (1.49, 0.0) readings 32 silent {'True'}
+switches [] []
+st {'T': '8', 'behind': 'False', 'scale': '0', 'time': '173.3717', 'silent': 'True'}
+scale changes (s after the jump, scale): [(0.58, 1.0), (2.18, 10.0), (2.58, 0.0)] last reading (3.07, 0.0) readings 56 silent {'True'}
+{'T': '21.91', 'behind': 'False', 'scale': '0', 'time': '179.3399', 'silent': 'True'}
+a1 RGB [4.9, 8.1, 8.9] {'T': '21.91', 'behind': 'False', 'scale': '0', 'time': '179.3399', 'silent': 'True'}
+a2 RGB [5.0, 8.1, 8.9] {'T': '21.91', 'behind': 'False', 'scale': '0', 'time': '179.3399', 'silent': 'True'}
+3 s apart [0.08, 0.18, 0.19] after 1 [9.0, 0.0167, 0.0]
+run inside [4.7, 8.1, 8.8]
+scale changes (s after the jump, scale): [(0.2, 1.0), (1.83, 0.0)] last reading (2.33, 0.0) readings 48 silent {'True'}
+b-surface RGB [56.8, 69.7, 59.9] {'T': '8', 'behind': 'False', 'scale': '0', 'time': '181.1377', 'silent': 'True'}
+to the surface before [8.33, 7.71, 6.57]
+took 48 []
+
+=== piece p1c
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 139, in <module>
+NameError: name 'SI' is not defined
+
+
+=== piece p1d
+scale changes (s after the jump, scale): [(0.55, 1.0), (1.75, 0.0)] last reading (2.24, 0.0) readings 40 silent {'True'}
+j2 RGB [9.9, 17.8, 18.1] {'T': '13.91', 'behind': 'False', 'scale': '0', 'time': '183.5517', 'silent': 'True'}
+jumped [9.9, 17.8, 18.1]
+p2 RGB [8.4, 15.6, 16.0] {'T': '14.2314', 'behind': 'False', 'scale': '0', 'time': '190.2795', 'silent': 'True'}
+p2b RGB [8.3, 15.6, 16.0] {'T': '14.2314', 'behind': 'False', 'scale': '0', 'time': '190.2795', 'silent': 'True'}
+scale changes (s after the jump, scale): [(0.53, 1.0), (1.74, 0.0)] last reading (2.01, 0.0) readings 40 silent {'True'}
+j2x RGB [8.7, 15.9, 16.3] {'T': '14.231', 'behind': 'False', 'scale': '0', 'time': '194.4912', 'silent': 'True'}
+jump [8.7, 15.9, 16.3] played [8.4, 15.6, 16.0] diff [0.45, 0.63, 0.62]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 140, in <module>
+  File "piece 4", line 128, in key
+NameError: name 'u' is not defined
+
+
+=== piece p1c
+MENU reached x10 True after: [max,fixed,scale] [[9.0, 0.0167, 0.0], [9.0, 0.0167, 0.0], [9.0, 0.0167, 0.0], [9.0, 0.0167, 0.0], [9.0, 0.0167, 0.0], [9.0, 0.0167, 0.0]] replay on True T 21.91 paused True menu True
+m-open RGB [10.1, 12.6, 8.6] {'T': '21.91', 'behind': 'True', 'scale': '0', 'time': '207.8411', 'silent': 'False'}
+closed: menu False [9.0, 0.0167, 0.0]
+{'T': '21.91', 'behind': 'False', 'scale': '0', 'time': '209.4532', 'silent': 'True'}
+m-closed RGB [4.9, 8.2, 8.9] {'T': '21.91', 'behind': 'False', 'scale': '0', 'time': '209.4532', 'silent': 'True'}
+SPACE reached x10 True after: [max,fixed,scale] [[9.0, 0.0167, 1.0], [9.0, 0.0167, 1.0], [9.0, 0.0167, 1.0], [9.0, 0.0167, 1.0], [9.0, 0.0167, 1.0], [9.0, 0.0167, 1.0]] replay on True T 27.719 paused False menu False
+plays {'T': '28.9341', 'behind': 'False', 'scale': '1', 'time': '220.6098', 'silent': 'False'} {'T': '30.7476', 'behind': 'False', 'scale': '1', 'time': '222.4238', 'silent': 'False'} game/real 0.98
+sp RGB [76.2, 87.7, 74.0] {'T': '30.9509', 'behind': 'False', 'scale': '1', 'time': '222.6262', 'silent': 'False'}
+paused again True
+scale changes (s after the jump, scale): [(0.56, 1.0), (1.76, 10.0), (2.17, 0.0)] last reading (2.65, 0.0) readings 48 silent {'True'}
+STARTS in the jump: Report() returned "start() seen 28 times in 3 s (562 a minute), 0 unreadable; reading one 0.0167 ms mean, 0.202 worst FMOD_StudioEventEmitter.StartEvent: 3 call(s) FMOD_AnimationE...(852 chars)"
+STARTS in 1 s after SPACE: Report() returned "start() seen 0 times in 2 s (0 a minute), 0 unreadable; reading one 0.0000 ms mean, 0.000 worst FMOD_StudioEventEmitter.StartEvent: 0 call(s) FMOD_AnimationEven...(244 chars)"
+{'T': '23.5893', 'behind': 'False', 'scale': '1', 'time': '231.8123', 'silent': 'False'}
+took 45
+
+=== piece p1e
+ESC at scale 10.0 after [max,fixed,scale] [9.0, 0.0167, 1.0] replay on False menu False
+3 s later [9.0, 0.0167, 1.0] in cave False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\after-esc.png
+[] 23
+
+=== piece p1f
+scale changes (s after the jump, scale): [(0.56, 1.0), (2.17, 10.0), (2.63, 0.0)] last reading (3.12, 0.0) readings 56 silent {'True'}
+['Paths = Dictionary<String,Seen> (8)  (Dictionary<String,Seen>)   ["snapshot:/cave"] {Seen}   ["snapshot:/cave_reverb"] {Seen}   ["event:/music/cave"] {Seen}   ["event:/ambient/wind/wind_rattle_statues"] {Seen}   ["event:/ambient/caves/cave_drips_fast"] {Seen}   ["event:/ambient/caves/cave_wind_loop"] {Seen}   ["event:/ambient/wind/wind_trees"] {Seen}   ["event:/physics/wood/wood_drag"] {Seen}', 'static members of ForestOverlay.Game.SoundProbe   MaxPaths = 300   _harmony = {Harmony}   _getDescription = RESULT getDescription(FMOD.Studio.EventDescription ByRef)   _getPath = RESULT getPath(System.String ByRef)   _isOneshot = RESULT isOneshot(Boolean ByRef)   _get3D = RESULT get3DAttributes(ATTRIBUTES_3D ByRef)   Paths = Dictionary<String,Seen> (8)   WayNames = String[3]   Ways = Int32[3]   WayFound = Boolean[3]   _starts = 30   _failed = 0   _since = 429.8672   _spentMs = 0.2699   _worstMs = 0.0274   _error = null']
+scale changes (s after the jump, scale): [(0.55, 1.0), (2.16, 10.0), (2.56, 0.0)] last reading (3.05, 0.0) readings 56 silent {'True'}
+J1 jump [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+J1 SPACE after a jump [0.0, 0.0, 0.001, 0.014, 0.014, 0.005, 0.007, 0.008, 0.008, 0.01, 0.01, 0.019, 0.022, 0.013]
+P SPACE after playing there [0.0, 0.0, 0.026, 0.026, 0.025, 0.025, 0.025, 0.025, 0.02, 0.018, 0.021, 0.028, 0.028, 0.02]
+J2 jump [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+J2 SPACE after a jump [0.0, 0.0, 0.001, 0.01, 0.017, 0.031, 0.031, 0.008, 0.03, 0.011, 0.011, 0.021, 0.021, 0.023]
+['[Warning:ForestOverlay] Replay camera: stats not kept - player: no health to keep.', '[Warning:ForestOverlay] Unity: [Exception] ArgumentOutOfRangeException: Argument is out of range. / Parameter name: index | at System.Collections.Generic.List`1[UnityEngine.GameObject].get_Item (Int32 index)'] 64
+
+=== piece w1
+before rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode before 1 OFF
+picked BORDERLESS WINDOWED
+BORDERLESS rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v0.png
+1 Alt+Enter rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v1.png
+row ON
+2 Alt+Enter again rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v2.png
+row BORDERLESS WINDOWED
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v3-open-b.png
+3 open page, Alt+Enter rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+row, page left open ON
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v3-open-f.png
+3 again rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+row, page left open BORDERLESS WINDOWED
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v3-open-b2.png
+put back rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode OFF
+["] Display mode: added 'BORDERLESS WINDOWED' to the game's display row ('ON' / 'OFF').", "] Display mode: borderless windowed picked in the game's Options (was windowed).", '] Display mode: borderless windowed applied (2560x1664, window over its monitor).', '] Bridge #2809: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off until it is a window again.', '] Bridge #2817: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Display mode: the game is a window again - borderless windowed back on.', '] Display mode: borderless windowed applied (2560x1664, window over its monitor).', '] Bridge #2986: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off until it is a window again.', '] Bridge #3299: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Display mode: the game is a window again - borderless windowed back on.', '] Display mode: borderless windowed applied (2560x1664, window over its monitor).', '] Bridge #3311: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', "] Display mode: windowed picked in the game's Options - borderless off.", '] Bridge #3501: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)'] []
+112
+
+=== piece w2
+before rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode before 1 OFF
+picked BORDERLESS WINDOWED
+4 Alt+Enter rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+picked BORDERLESS WINDOWED
+4 BORDERLESS picked rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v4.png
+5 Alt+Enter rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+picked OFF
+5 WINDOWED picked rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+5 Alt+Enter rect (0, 0, 1920, 1080) caption False min False front True Screen ['1920', '1080', 'True'] borderless False
+5 Alt+Enter again rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v5.png
+row OFF
+put back rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode OFF
+['] Bridge #3682: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', "] Display mode: borderless windowed picked in the game's Options (was windowed).", '] Display mode: borderless windowed applied (2560x1664, window over its monitor).', '] Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off until it is a window again.', '] Bridge #4124: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', "] Display mode: borderless windowed picked in the game's Options (was fullscreen).", '] Display mode: borderless windowed applied (2560x1664, window over its monitor).', '] Bridge #4428: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off until it is a window again.', '] Bridge #4436: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #4740: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #4748: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #4756: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5088: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)'] []
+124
+
+=== piece w3
+before rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode before 1 OFF
+picked BORDERLESS WINDOWED
+6 Alt+Enter rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+6 away 0.5 s rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'True'] borderless False
+6 away 1.0 s rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'True'] borderless False
+6 away 1.5 s rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'True'] borderless False
+6 away 2.0 s rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'True'] borderless False
+6 away 2.5 s rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'True'] borderless False
+6 away 3.0 s rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'True'] borderless False
+6 Alt+Tab back rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+6 in front rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v6.png
+row ON
+6 then Alt+Enter rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v6b.png
+row BORDERLESS WINDOWED
+7 Alt+Tab away rect (0, 0, 2560, 1664) caption False min False front False Screen ['2560', '1664', 'False'] borderless True
+7 minimised rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'False'] borderless True
+7 back rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\v7.png
+row BORDERLESS WINDOWED
+put back rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode OFF
+['] Bridge #5719: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5727: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5735: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5743: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5751: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5759: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5767: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #5775: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Display mode: the game is a window again - borderless windowed back on.', '] Display mode: borderless windowed applied (2560x1664, window over its monitor).', '] Bridge #5944: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #6113: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #6121: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #6129: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', "] Display mode: windowed picked in the game's Options - borderless off.", '] Bridge #6461: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)'] []
+122
+
+=== piece q0
+five in list [] names e2e-r6-five Hanging cave to the sinkhole over the long rope and back up by the ladder ['AGAIN', 'CAPS', 'CARD', 'CAVE', 'CAVE_DOOR', 'CLOCK', 'FILES', 'FIVE', 'FREE_KEYS', 'IN_CAVE', 'LEFT', 'LIVE', 'MANY', 'NAME', 'NAMES', 'ONE', 'OPTIONS', 'STALL', 'STEPS', 'TIMER']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 11", line 142, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\rounds\06_timer.py", line 61, in ride
+    place(r, sid)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\rounds\06_timer.py", line 45, in place
+    r.g.run("release all", "tab close", "select " + sid, "restart " + sid, "wait 0.5", timeout=200)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `select e2e-r6-five`: no practice entry 'e2e-r6-five' (spots lists them)
+
+
+=== piece q0
+five in list ['e2e-r6-five'] names e2e-r6-five Hanging cave to the sinkhole over the long rope and back up by the ladder ['AGAIN', 'CAPS', 'CARD', 'CAVE', 'CAVE_DOOR', 'CLOCK', 'FILES', 'FIVE', 'FREE_KEYS', 'IN_CAVE', 'LEFT', 'LIVE', 'MANY', 'NAME', 'NAMES', 'ONE', 'OPTIONS', 'STALL', 'STEPS', 'TIMER']
+list 45
+q0a 'Hanging cave to the ' found 0 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\q0p.png
+q0w ['FOREST OVERLAY', 'V0.24.551', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.403', 'e2e-r40-walk', '0:37.683', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', '0:02.869', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'CLEAR TIMES', 'e2e-r6-five', 'TIMES', 'EDIT', 'ALL', 'KEPT', 'SPLIT', 'BEST', 'LAST', 'DELTA', 'Drop', '0:00.272', '0:00.272', 'Yacht', '0:01.337', '0:01.337', 'Cave 2 entrance', '0:01.839', '0:01.839', 'Keycard door', '0:02.337', '0:02.337', 'Lab hall', '0:02.837', '0:02.837', 'End', '0:02.869', '0:02.869', 'ATTEMPT', 'TIME', 'DELTA', 'TODAY', '1', '18:19', '0:02.869', '1 attempt, 1 finished', 'ESC', 'BACK', 'F7', 'RESTART']
+errs [] 44
+
+=== piece q1
+a1 'Aa filler 05' found 1 [(110, 490, 96, 22)]
+a2 'Find' found 1 [(97, 255, 39, 22)]
+typed ('fil', 'True')
+not run: No spot “Hanging cave to the sinkhole over the long rope and back up by the ladder”
+right after ('fil', 'True')
+A other picked page Online on s-0000000bb005 sel none first 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 13", line 150, in <module>
+  File "piece 13", line 142, in see
+  File "piece 13", line 7, in find
+  File "piece 13", line 5, in fr
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\rounds\pages.py", line 39, in take
+    r.shot(name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 141, in shot
+    self.shot_after(name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 155, in shot_after
+    self.stop("the picture %s was not written" % name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the picture A other pickedx was not written
+
+
+=== piece q2
+d1 'Find' found 0 []
+d1- 'Find or create' found 0 []
+d1= 'fil' found 1 [(97, 255, 16, 22)]
+typed ('filxxx', 'True')
+LOCAL page Local on s-0000000bb005 sel e2e-r6-one first 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\d1t.png
+nothing said
+d2o 'LOCAL' found 1 [(97, 208, 69, 25)]
+open by itself True
+d2o2 'LOCAL' found 1 [(97, 208, 69, 25)]
+8 edit page Local on s-0000000bb005 sel e2e-r6-five first 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 153, in <module>
+  File "piece 14", line 142, in see
+  File "piece 14", line 7, in find
+  File "piece 14", line 5, in fr
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\rounds\pages.py", line 39, in take
+    r.shot(name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 141, in shot
+    self.shot_after(name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 155, in shot_after
+    self.stop("the picture %s was not written" % name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the picture 8 editx was not written
+
+
+=== piece q3
+h0 cleared ('', 'False')
+h1 'Find' found 1 [(97, 255, 39, 22)]
+h2 'Hanging cave to the ' found 1 [(110, 309, 314, 18)]
+h3-b 'DOWNLOAD' found 1 [(1691, 1010, 126, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\h3.png
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 15", line 154, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: copy: not within 30 s
+
+
+=== piece q1
+a1 'Aa filler 05' found 1 [(609, 201, 174, 40)]
+a2 'Find' found 0 []
+a2- 'Find or create' found 0 []
+a2= 'hang' found 1 [(97, 255, 45, 22)]
+typed ('hangfil', 'True')
+not run: No spot “Hanging cave to the sinkhole over the long rope and back up by the ladder”
+right after ('hangfil', 'True')
+A_other_picked page Online on s-0000000bb005 sel s-0000000bb005 first 0
+A_other_pickedx 'Hanging cave to the ' found 0 []
+A_other_picked Find now ('hangfil', 'True') row in view []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\A_other_picked.png
+b1 'Find' found 0 []
+b1- 'Find or create' found 0 []
+b1= 'hangfil' found 1 [(97, 255, 61, 22)]
+typed ('hangfilfil', 'True')
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\b1t.png
+not run: No spot “Hanging cave to the sinkhole over the long rope and back up by the ladder”
+B_same_picked page Online on s-0000000bb005 sel s-0000000bb005 first 0
+B_same_pickedx 'Hanging cave to the ' found 0 []
+B_same_picked Find now ('hangfilfil', 'True') row in view []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\B_same_picked.png
+c1 'Find' found 0 []
+c1- 'Find or create' found 0 []
+c1= 'hangfilfil' found 1 [(97, 255, 77, 22)]
+letters taken ('hangfilfilfil', 'True')
+c1m 'ONLINE' found 1 [(195, 208, 82, 25)]
+after ESC ('hang', 'False') menu open True
+c2 'Find' found 0 []
+c2- 'Find or create' found 0 []
+c2= 'hang' found 1 [(97, 255, 45, 22)]
+c3 'Aa filler 07' found 0 []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 16", line 160, in <module>
+TypeError: 'NoneType' object is not subscriptable
+
+
+=== piece q2
+d0 'Find' found 0 []
+d0- 'Find or create' found 0 []
+d0= 'hangfil' found 1 [(97, 255, 61, 22)]
+d0 cleared ('', 'False')
+d1 'Find' found 0 []
+d1- 'Find or create' found 1 [(97, 255, 123, 22)]
+typed ('xxx', 'True')
+LOCAL page Local on s-0000000bb005 sel e2e-r6-one first 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\d1t.png
+nothing said
+d2o 'LOCAL' found 1 [(97, 208, 69, 25)]
+open by itself True
+d2o2 'LOCAL' found 1 [(97, 208, 69, 25)]
+8_edit page Local on s-0000000bb005 sel e2e-r6-five first 0
+8_editx 'e2e-r6-five' found 3 [(110, 408, 95, 22), (609, 201, 171, 40), (1009, 343, 112, 24)]
+8_edit Find now ('', 'False') row in view [(110, 408, 95, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\8_edit.png
+d3w ['FOREST OVERLAY', 'V0.24.551', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r40-walk', '0:37.683', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', '0:02.869', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'DELETE', 'DUPLICATE', 'e2e-r6-five', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r6-five', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Drop', 'ZONE', '×', 'Yacht', 'ZONE', '×', 'Cave 2 entrance', 'ZONE', '×', 'Keycard door', 'ZONE', '×', 'Lab hall', 'ZONE', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Drop: no state yet', 'RESTART', 'Yacht: no state yet', 'RESTART', 'Cave 2 entrance: no state yet', 'RESTART']
+not run: No spot “Hanging cave to the sinkhole over the long rope and back up by the ladder”
+ONLINE on the downloaded one page Online on s-0000000bb005 sel s-0000000bb005 first 0
+e1 'Find' found 0 []
+e1- 'Find or create' found 0 []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 161, in <module>
+  File "piece 17", line 145, in field
+TypeError: 'NoneType' object is not subscriptable
+
+
+=== piece q3
+h0 cleared ('', 'False')
+h1 'Find' found 1 [(97, 255, 39, 22)]
+h2 'Hanging cave to the ' found 1 [(110, 309, 314, 18)]
+h page Online on s-00000000ad01 sel s-0000000bb005 first 0
+h3-b 'DOWNLOAD' found 1 [(1691, 1010, 126, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\h3.png
+h4 'Find' found 0 []
+h4- 'Find or create' found 0 []
+h4= 'hang' found 1 [(97, 255, 45, 22)]
+h4 cleared ('', 'False')
+h page Online on s-00000000ad01 sel s-00000000ad01 first 0
+
+=== piece q1
+a1 'Aa filler 05' found 1 [(110, 490, 96, 22)]
+a2 'Find' found 1 [(97, 255, 39, 22)]
+typed ('fil', 'True')
+nothing said
+right after ('', 'False')
+A_other_picked page Online on s-00000000ad01 sel s-00000000ad01 first 27
+A_other_pickedx 'Hanging cave to the ' found 2 [(110, 820, 296, 18), (609, 204, 707, 35)]
+A_other_picked Find now ('', 'False') row in view [(110, 820, 296, 18)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\A_other_picked.png
+b1 'Find' found 1 [(97, 255, 39, 22)]
+typed ('fil', 'True')
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\b1t.png
+nothing said
+B_same_picked page Online on s-00000000ad01 sel s-00000000ad01 first 27
+B_same_pickedx 'Hanging cave to the ' found 2 [(110, 820, 296, 18), (609, 204, 707, 35)]
+B_same_picked Find now ('', 'False') row in view [(110, 820, 296, 18)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\B_same_picked.png
+c1 'Find' found 1 [(97, 255, 39, 22)]
+letters taken ('fil', 'True')
+c1m 'ONLINE' found 1 [(195, 208, 82, 25)]
+after ESC ('', 'False') menu open True
+c2 'Find' found 1 [(97, 255, 39, 22)]
+c3 'Aa filler 07' found 0 []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 19", line 160, in <module>
+TypeError: 'NoneType' object is not subscriptable
+
+
+=== piece q5
+e0 'fil' found 1 [(97, 255, 16, 22)]
+nothing said
+ONLINE on the downloaded one page Online on s-00000000ad01 sel s-00000000ad01 first 27
+e1 'Find' found 1 [(97, 255, 39, 22)]
+typed ('fil', 'True')
+nothing said
+9_own page Local on s-00000000ad01 sel e2e-r6-five first 0
+9_ownx 'e2e-r6-five' found 3 [(110, 408, 95, 22), (609, 201, 171, 40), (1009, 343, 112, 24)]
+9_own Find now ('', 'False') row in view [(110, 408, 95, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\9_own.png
+e2w ['FOREST OVERLAY', 'V0.24.551', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r40-walk', '0:37.683', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', '0:02.869', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'DELETE', 'DUPLICATE', 'e2e-r6-five', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r6-five', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Drop', 'ZONE', '×', 'Yacht', 'ZONE', '×', 'Cave 2 entrance', 'ZONE', '×', 'Keycard door', 'ZONE', '×', 'Lab hall', 'ZONE', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Drop: no state yet', 'RESTART', 'Yacht: no state yet', 'RESTART', 'Cave 2 entrance: no state yet', 'RESTART']
+nothing said
+9_back page Online on s-00000000ad01 sel s-00000000ad01 first 27
+9_backx 'Hanging cave to the ' found 2 [(110, 820, 296, 18), (609, 204, 707, 35)]
+9_back Find now ('', 'False') row in view [(110, 820, 296, 18)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\9_back.png
+errs [] 61
+
+=== piece q4
+k0 cleared ('', 'False')
+k1 'Aa filler 06' found 0 []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 21", line 155, in <module>
+TypeError: 'NoneType' object is not subscriptable
+
+
+=== piece q4
+k0 cleared ('', 'False')
+k1 'Aa filler 30' found 1 [(110, 417, 96, 22)]
+30 picked page Online on s-0000000bb030 sel s-00000000ad01 first 27
+k2 'Find' found 1 [(97, 255, 39, 22)]
+k3 'Aa filler 33' found 1 [(110, 708, 94, 22)]
+one click while typing ('fil', 'False')
+k4 page Online on s-0000000bb030 sel s-00000000ad01 first 22
+second click ('fil', 'False')
+k5 page Online on s-0000000bb033 sel s-00000000ad01 first 22
+k6 'Find' found 0 []
+k6- 'Find or create' found 0 []
+k6= 'fil' found 1 [(97, 255, 16, 22)]
+k6 cleared ('', 'False')
+
+=== piece ql
+restart real s with 0.5 waited 1.47 metres from the spot 0.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\ql.png
+["] Practice: selected 'e2e-mg-quick' (0 unsaved).", "] Restart 'e2e-mg-quick': restoring its start state in place.", "] Savestate restore start state of 'e2e-mg-quick' in place: starting.", "] Load timing: scene 'MainSceneGreebles' unloaded", "] Load timing: scene 'MainSceneWorldStorySpots' unloaded", '] Deaths: no damage (noclip, a replay, a load or a held start), health 100.', '] Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.2 ms.', "] Savestate restore start state of 'e2e-mg-quick': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 1 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.", "] Savestate restore start state of 'e2e-mg-quick' in place: done in 193 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' ", '] Loaded 0 attempt(s) for e2e-mg-quick, files read in 0 ms']
+errs [] 24
+
