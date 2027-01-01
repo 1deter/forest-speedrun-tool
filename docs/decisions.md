@@ -4294,8 +4294,14 @@ finish counts as a new best.
   world was loaded, where the bodies come on 1.8 s after the placement and
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
+- **Captured cannibals stand on their places from the first frame (T-2280,
+  built 2027-01-01, not seen in game).** They stood at their camp for 0.7 to
+  0.9 s after a load with no wait. The place is written again in LateUpdate
+  for the first second, so whatever else moves them in the frame is never
+  drawn (`Game/PlacesHeld`). The spawn's own routine is left running: it
+  can't be stopped alone, only all of the spawner's at once.
 - **No noise wakes captured sleepers while they are placed (T-2279, built
-  2027-01-01, seen in game):** in 1 of 22 RESTARTs a family stood
+  2027-01-01, seen in game the same day):** in 1 of 22 RESTARTs a family stood
   awake, its sleeping FSM in the states a noise leads to; in 3 of 5 where a
   captured cannibal did not spawn and the rest stood about for 1.5 s first.
   For 1.2 s after the placement, and before a wait until the world stands (3 s
@@ -4304,7 +4310,7 @@ finish counts as a new best.
   A hit and the game's own waking are left alone; after that a noise wakes
   them as always.
 - **Awake captured cannibals face as they did (T-2278, built 2027-01-01,
-  seen in game):** only the `_BASE` object turns, the root never
+  seen in game the same day):** only the `_BASE` object turns, the root never
   does, and the capture read the root. Its turn is kept in a `turns` line and
   held for 1.2 s of game time after the placement, and where a wait for the
   first move is coming until it has stopped the world (5 s at most); then
