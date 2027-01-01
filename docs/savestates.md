@@ -110,7 +110,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   turns, a `turns` line holds it, `Game/BodyTurns` keeps it (and `Game/SleepersKept` the sleepers asleep, T-2279) for the first 1.2 s or until a wait stands,
   seen in game 2027-01-01; for the first second `Game/PlacesHeld` keeps each on its
   place against the spawn's own routine, T-2280, seen in game 2027-01-01, and until a wait
-  stands, T-2281; a sleeper is kept turned as captured for as long as something turns it,
+  stands, T-2281; a sleeper is kept turned as captured for as long as something turns it (20 s at most),
   `Game/SleepersTurned`, not yet seen in game); a cave capture's
   cave families are kept and moved back (`RestoreCave`); in one of the ceiling only
   a cannibal captured over 1 m above the ground counts as hanging and is not turned
