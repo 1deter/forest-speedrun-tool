@@ -1,0 +1,151 @@
+=== piece 01
+['] Replay things: watching ThrowProjectile, FireRangedWeapon, FakeDrop, fireProjectile, PutDown, Explosion, goBurntRagdoll, dieExplode, CutDown, InventoryItemView.OnItemDropped, Molotov.Start, FlareWeapon.Awake, logChecker.enableSpawnedfromTree, BuildingHealth.Collapse, BuildingHealthChunk.CollapseReal, FoundationHealth.Collapse, MultiThrowerProjectile.InitProjectile.', '] Replay fires: watching what burns (4 hook(s)).', '] Replay things: ready for a run in 6.5 ms.']
+errors at the start ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."]
+warnings ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-curie-21230c\tests\e2e\reports\round35-20270101-144832
+
+=== piece a1
+moments {'lit': 9.63, 'g0': 12.64, 'g1': 15.4, 'g2': 18.04, 'g3': 21.3, 'g4': 24.14, 'g5': 29.99} lit [(2, ['True', 'True'])]
+read {'a': [], 'b': []}
+file []
+errs [] []
+64 C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-curie-21230c\tests\e2e\reports\round35-20270101-144832
+
+=== piece a2
+{'lit': [(2, ['True', 'True'])]}
+['#-141232  Pooling/Pool_Particles/Fire(Clone)001  (633.38, 92.94, -683.71)  21.9 m', '#-150358  Pooling/Pool_Particles/Fire(Clone)002  (634.52, 94.55, -681.25)  22.3 m', '2 object(s), nearest first']
+["'FireParticle' is FireParticle (also: FireParticle)", '#-141232  Pooling/Pool_Particles/Fire(Clone)001  (633.38, 92.94, -683.71)  21.9 m', '#-150358  Pooling/Pool_Particles/Fire(Clone)002  (634.52, 94.55, -681.25)  22.3 m', '2 object(s), nearest first']
+['#-141258  Pooling/Pool_Particles/Fire(Clone)001/SmokeEffect  (633.38, 92.94, -683.71)  21.9 m', '#-141232  Pooling/Pool_Particles/Fire(Clone)001  (633.38, 92.94, -683.71)  21.9 m', '#-141244  Pooling/Pool_Particles/Fire(Clone)001/FireEmbers  (633.41, 93.06, -683.56)  21.9 m', '#-150358  Pooling/Pool_Particles/Fire(Clone)002  (634.52, 94.55, -681.25)  22.3 m', '#-150384  Pooling/Pool_Particles/Fire(Clone)002/SmokeEffect  (634.52, 94.55, -681.25)  22.3 m', '#-150370  Pooling/Pool_Particles/Fire(Clone)002/FireEmbers  (634.54, 94.67, -681.1)  22.3 m']
+16
+
+=== piece b1
+moments {'lit': 9.4, 'g0': 12.26, 'g1': 13.91, 'g2': 15.54, 'g3': 17.18, 'out': 25.84} lit [(2, ['True', 'True'])]
+read [count,time,paused,speed,life max,life min,duration,loop] {'a': (18.8039, [])}
+errs [] []
+61
+
+=== piece b2
+g0 at 12.2643 fires 1 [['4  (Int32)', '0.9  (Single)', 'False  (Boolean)']]
+g1 at 13.9051 fires 1 [['20  (Int32)', '4.1833  (Single)', 'False  (Boolean)']]
+g2 at 15.542 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+g3 at 17.1791 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+x5 at 12.31 fires 1 [['5  (Int32)', '1  (Single)', 'False  (Boolean)']]
+x17 at 13.51 fires 1 [['17  (Int32)', '3.4  (Single)', 'False  (Boolean)']]
+x48 at 16.61 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+in0 at 13.51 fires 1 [['17  (Int32)', '3.4  (Single)', 'False  (Boolean)']]
+in1 at 16.61 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+in2 at 12.81 fires 1 [['10  (Int32)', '2  (Single)', 'False  (Boolean)']]
+errs [] 46
+
+=== piece b3
+
+  ('11.815', [], []) 
+  ('12.627', ['#-180616'], [['10  (Int32)', '2.0475  (Single)']]) 
+  ('13.634', ['#-180616'], [['20  (Int32)', '4.0642  (Single)']]) 
+  ('14.643', ['#-180616'], [['20  (Int32)', '6.0851  (Single)']]) 
+  ('15.858', ['#-180616'], [['20  (Int32)', '8.5138  (Single)']]) 
+  ('16.869', ['#-180616'], [['17  (Int32)', '10  (Single)']]) 
+  ('17.875', ['#-180616'], [['7  (Int32)', '10  (Single)']]) 
+  ('18.889', ['#-180616'], [['0  (Int32)', '10  (Single)']]) 
+  ('20.108', [], []) 
+  ('20.915', [], []) 
+  ('21.926', [], []) 
+  ('22.937', [], []) 
+  ('23.743', [], []) 
+  ('24.753', [], []) 
+  ('25.565', [], []) 
+  ('26.578', [], []) 
+  ('27.589', [], []) 
+  ('27.77', [], []) 
+  ('27.77', [], []) 
+  ('27.77', [], []) 
+  ('27.77', [], []) 
+  ('27.77', [], [])
+held at 27.77 fires 0 []
+held2 at 27.77 fires 0 []
+errs [] 33
+
+=== piece c1
+step 1 15.0238 ['20  (Int32)', '5.3819  (Single)', 'False  (Boolean)', '2  (Single)', '4  (Single)', '4  (Single)', '10  (Single)', 'False  (Boolean)']
+step 1 16.9396 ['20  (Int32)', '8.8144  (Single)', 'False  (Boolean)', '2  (Single)', '4  (Single)', '4  (Single)', '10  (Single)', 'False  (Boolean)']
+(13.0425, [], [])
+(13.7057, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(14.3631, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(15.0238, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(16.2826, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(16.9396, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(18.2027, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(19.0581, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(19.7132, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(20.3682, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(21.2276, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+(21.8857, ['#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m'], ['#-203822  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203860  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203830  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)', '#-203852  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)', '#-203800  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-150426  Pooling/Pool_Particles/Fire(Clone)003/SmokeEffect  (645.04, 92.83, -690.42)  8.6', '#-150400  Pooling/Pool_Particles/Fire(Clone)003  (645.04, 92.83, -690.42)  8.6 m', '#-150412  Pooling/Pool_Particles/Fire(Clone)003/FireEmbers  (645.07, 92.95, -690.27)  8.6 ', '#-203762  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)', '#-203792  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)', '#-203770  Molotov(Clone)/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)'])
+errs [] []
+61
+
+=== piece b4
+held at 11.21 fires 0 []
+held2 at 11.21 fires 0 []
+late168 at 16.869 fires 0 []
+late178 at 17.875 fires 0 []
+late185 at 18.5 fires 0 []
+endplayed at 11.21 fires 0 []
+errs [] 36
+
+=== piece b4
+held at 13.839 fires 1 [['20  (Int32)', '4.0836  (Single)', 'False  (Boolean)']]
+held2 at 13.839 fires 1 [['20  (Int32)', '4.0836  (Single)', 'False  (Boolean)']]
+late168 at 16.869 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+late178 at 17.875 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+late185 at 18.5 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+endplayed at 19.0417 fires 0 []
+errs [] 44
+
+=== piece d1
+moments {'d0': 11.15, 'd1': 12.79, 'd2': 15.24, 'd3': 19.11, 'd4': 26.97} lit [(2, ['True', 'True'])]
+
+  (14.4159, [('#-141232', ['20  (Int32)', '8.4645  (Single)'])]) 
+  (16.8705, [('#-141232', ['1  (Int32)', '10  (Single)'])])
+errs [] []
+61
+
+=== piece d2
+d1 at 12.7915 fires 1 [['21  (Int32)', '4.4  (Single)', 'False  (Boolean)']]
+d3 at 19.1131 fires 1 [['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+d3played at 19.2194 fires 1 [['0  (Int32)', '10  (Single)', 'False  (Boolean)']]
+errs [] 35
+plants [('#-99382', (650.41, 92.74, -699.23)), ('#-99404', (658.1, 92.7, -697.66)), ('#-99446', (616.12, 92.88, -699.65)), ('#-73392', (653.74, 94.22, -720.04))]
+type FireDamage 30 max=6 -> #-99382  Pooling/Pool_Bushes/GreenBush_High(Clone)001  (650.41, 92.74, -699.23)  14.1 m | #-99404  Pooling/Pool_Bushes/GreenBush_High(Clone)002  (658.1, 92.7, -697.66)  20.8 m | #-99446  Pooling/Pool_Bushes/GreenBush_High(Clone)003  (616.12, 92.88, -699.65)  23.0 m | 3 object(s), nearest first
+
+=== piece e1
+moments {'e0': 11.35, 'e1': 12.99, 'e2': 15.85, 'e3': 20.12, 'e4': 27.98} lit [(2, ['True', 'True'])]
+
+  (14.624, [('#-150400', ['20  (Int32)', '8.6613  (Single)']), ('#-141232', ['20  (Int32)', '4.5006  (Single)']), ('#-150358', ['20  (Int32)', '9.4674  (Single)'])]) 
+  (17.4765, [('#-150400', ['0  (Int32)', '10  (Single)']), ('#-141232', ['17  (Int32)', '10  (Single)']), ('#-150358', ['0  (Int32)', '10  (Single)'])])
+errs [] []
+62
+
+=== piece e2
+e0 at 11.352 fires 2 [['6  (Int32)', '1.3  (Single)', 'False  (Boolean)'], ['6  (Int32)', '1.3  (Single)', 'False  (Boolean)']]
+e1 at 12.994 fires 3 [['20  (Int32)', '4.5833  (Single)', 'False  (Boolean)'], ['0  (Int32)', '0  (Single)', 'False  (Boolean)'], ['20  (Int32)', '4.5833  (Single)', 'False  (Boolean)']]
+e2 at 15.8511 fires 3 [['20  (Int32)', '5  (Single)', 'False  (Boolean)'], ['20  (Int32)', '5  (Single)', 'False  (Boolean)'], ['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+ex5 at 11.197 fires 2 [['4  (Int32)', '0.9833  (Single)', 'False  (Boolean)'], ['5  (Int32)', '1  (Single)', 'False  (Boolean)']]
+ex17 at 12.397 fires 2 [['16  (Int32)', '3.3833  (Single)', 'False  (Boolean)'], ['17  (Int32)', '3.4  (Single)', 'False  (Boolean)']]
+ex48 at 15.497 fires 3 [['20  (Int32)', '5  (Single)', 'False  (Boolean)'], ['20  (Int32)', '5  (Single)', 'False  (Boolean)'], ['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+ein0 at 12.397 fires 2 [['16  (Int32)', '3.3833  (Single)', 'False  (Boolean)'], ['17  (Int32)', '3.4  (Single)', 'False  (Boolean)']]
+ein1 at 15.497 fires 3 [['20  (Int32)', '5  (Single)', 'False  (Boolean)'], ['20  (Int32)', '5  (Single)', 'False  (Boolean)'], ['20  (Int32)', '5  (Single)', 'False  (Boolean)']]
+ein2 at 11.697 fires 2 [['9  (Int32)', '1.9833  (Single)', 'False  (Boolean)'], ['10  (Int32)', '2  (Single)', 'False  (Boolean)']]
+errs [] 46
+
+=== piece e3
+eheld at 12.428 fires 2 [['17  (Int32)', '3.474  (Single)', 'False  (Boolean)'], ['17  (Int32)', '3.4841  (Single)', 'False  (Boolean)']]
+eheld2 at 12.428 fires 2 [['17  (Int32)', '3.474  (Single)', 'False  (Boolean)'], ['17  (Int32)', '3.4841  (Single)', 'False  (Boolean)']]
+
+  ('12.629', [['20  (Int32)', '4.6598  (Single)'], ['20  (Int32)', '5.078  (Single)']]) 
+  ('13.639', [['20  (Int32)', '6.6867  (Single)'], ['12  (Int32)', '2.5324  (Single)'], ['20  (Int32)', '7.5047  (Single)']]) 
+  ('14.651', [['20  (Int32)', '8.7051  (Single)'], ['20  (Int32)', '4.56  (Single)'], ['20  (Int32)', '9.9405  (Single)']]) 
+  ('15.871', [['14  (Int32)', '10  (Single)'], ['20  (Int32)', '6.9911  (Single)'], ['10  (Int32)', '10  (Single)']]) 
+  ('16.886', [['2  (Int32)', '10  (Single)'], ['20  (Int32)', '9.4317  (Single)'], ['0  (Int32)', '10  (Single)']])
+['0 object(s), nearest first']
+errs [] 25
+
