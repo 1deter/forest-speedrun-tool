@@ -86,6 +86,7 @@ namespace ForestOverlay.Game
         private FieldInfo _babies;          // mutantController.activeBabies
         private FieldInfo _worldCannibals;  // mutantController.activeWorldCannibals (the surface families')
         private FieldInfo _updatingCaves;   // mutantController.updatingCaves (updateCaveSpawns runs)
+        private FieldInfo _caveAt;          // mutantController.count (which of allCaveSpawns it is at)
         private FieldInfo _spawnGo;         // mutantController.spawnGo
         private FieldInfo _horde;           // mutantController.hordeModeActive
         private FieldInfo _setupBreak;      // mutantController.setupBreak (1 s after each setup)
@@ -155,6 +156,8 @@ namespace ForestOverlay.Game
                 _babies = _ctrlType.GetField("activeBabies", inst);
                 _worldCannibals = _ctrlType.GetField("activeWorldCannibals", inst);
                 _updatingCaves = _ctrlType.GetField("updatingCaves", inst);
+                _caveAt = _ctrlType.GetField("count", inst);
+                if (_caveAt != null && _caveAt.FieldType != typeof(int)) _caveAt = null;
                 _spawnGo = _ctrlType.GetField("spawnGo", inst);
                 _horde = _ctrlType.GetField("hordeModeActive", inst);
                 _setupBreak = _ctrlType.GetField("setupBreak", inst);
@@ -730,6 +733,12 @@ namespace ForestOverlay.Game
                 if (sm == null)
                 {
                     if (want.Count == 0) continue;
+                    float from = Time.realtimeSinceStartup;
+                    while (CavesComingOn(ctrl) && Time.realtimeSinceStartup - from < 1.5f)
+                    {
+                        yield return null;
+                        if (stale != null && stale()) yield break;
+                    }
                     try { sm = BuildCaveSpawner(ctrl, f); }
                     catch (Exception ex) { _log.LogWarning("EnemyKeeper: a cave family's spawner could not be made again: " + (ex.InnerException ?? ex).Message); }
                     if (sm == null) continue;
@@ -821,6 +830,20 @@ namespace ForestOverlay.Game
             Component setup = go.GetComponent(_typeSetup);
             UnityEngine.Object own = setup != null ? _spawner.GetValue(setup) as UnityEngine.Object : null;
             return own == null || own == sm;
+        }
+
+        // updateCaveSpawns has one before it that is off: the next physics step switches it on. At one that is on it stands
+        // still, and updatingCaves stays true (IL).
+        private bool CavesComingOn(MonoBehaviour ctrl)
+        {
+            if (!SwitchingCavesOn()) return false;
+            if (_caveAt == null) return true;
+            IList list = CaveSpawners(ctrl);
+            int at = (int)_caveAt.GetValue(ctrl);
+            if (list == null || at < 0 || at >= list.Count) return false;
+            GameObject go = list[at] as GameObject;
+            MonoBehaviour sm = go != null ? go.GetComponent(_spawnType) as MonoBehaviour : null;
+            return sm != null && !sm.enabled;
         }
 
         /// The game may still be switching the cave spawners on, one a physics step (after InACave). Its
@@ -1506,12 +1529,14 @@ namespace ForestOverlay.Game
 
         /// A captured cave family whose spawner is gone: the game destroys it with its last member (IL), and only a load of
         /// the world brings it back. So another cave spawner is copied to its place and given its settings. It is not
-        /// spawned here: SpawnTheGone does that a frame later, once its own Start ran. Null when there is none to copy, or
-        /// while the game goes through its list of them.
+        /// spawned here: SpawnTheGone does that a frame later, once its own Start ran. Null when there is none to copy.
+        /// Not while the game goes on through its list (CavesComingOn): it takes the nearest first by number, and one more
+        /// that is on, put in before it or ahead of it, would stop it there. Standing already, as it mostly does after a
+        /// restore's InACave, it loses nothing: the one that died was on too.
         private MonoBehaviour BuildCaveSpawner(MonoBehaviour ctrl, FamilyRecord f)
         {
             IList list = CaveSpawners(ctrl);
-            if (list == null || _alreadySpawned == null || SwitchingCavesOn()) return null;
+            if (list == null || _alreadySpawned == null || CavesComingOn(ctrl)) return null;
             MonoBehaviour from = null;
             float nearest = 0f;
             for (int i = 0; i < list.Count; i++)

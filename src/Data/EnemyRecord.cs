@@ -280,9 +280,9 @@ namespace ForestOverlay.Data
         }
 
         /// Which of the live spawners at this captured family's place is its own, or -1. `live`: as they are now, null =
-        /// not to be had. `others`: the captured families still without one. A spawner of wholly other kinds that one of
-        /// those fits is left to it (T-2284): the game destroys a spawner with its last member, and the one beside it was
-        /// taken for it. With nobody else to claim it, it will do: its members stand in.
+        /// not to be had. `others`: the captured families still without one. A spawner of wholly other kinds is left to
+        /// those of them it fits, when there are not enough such for them without it (T-2284): the game destroys a spawner
+        /// with its last member, and the one beside it was taken for it. With one to spare it will do: its members stand in.
         public int Pick(IList<FamilyRecord> live, IList<FamilyRecord> others)
         {
             int best = -1, bestSame = -1;
@@ -293,10 +293,7 @@ namespace ForestOverlay.Data
                 if (l == null) continue;
                 float away = (l.Position - Position).sqrMagnitude;
                 if (away > AtPlace) continue;
-                bool its = false;
-                for (int k = 0; k < others.Count && !its; k++)
-                    its = !ReferenceEquals(others[k], this) && (l.Position - others[k].Position).sqrMagnitude <= AtPlace && others[k].SharesAKind(l);
-                if (its && !SharesAKind(l)) continue;
+                if (!SharesAKind(l) && Needed(i, live, others)) continue;
                 int same = 0;
                 for (int k = 0; k < l.Settings.Count; k++) if (Setting(l.Settings[k].Key) == l.Settings[k].Value) same++;
                 if (best >= 0 && !Closer(same, away, bestSame, bestAway)) continue;
@@ -305,6 +302,26 @@ namespace ForestOverlay.Data
                 bestAway = away;
             }
             return best;
+        }
+
+        private bool Fits(FamilyRecord live)
+        {
+            return live != null && (live.Position - Position).sqrMagnitude <= AtPlace && SharesAKind(live);
+        }
+
+        // The families the i-th spawner fits are more than the other spawners that would do for them.
+        private static bool Needed(int i, IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            int families = 0, spawners = 0;
+            for (int k = 0; k < others.Count; k++) if (others[k].Fits(live[i])) families++;
+            for (int j = 0; j < live.Count; j++)
+            {
+                if (j == i) continue;
+                bool fits = false;
+                for (int k = 0; k < others.Count && !fits; k++) fits = others[k].Fits(live[i]) && others[k].Fits(live[j]);
+                if (fits) spawners++;
+            }
+            return families > spawners;
         }
 
         private const float AtPlace = 4f;   // m, squared

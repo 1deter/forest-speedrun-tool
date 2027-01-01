@@ -223,6 +223,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void WithOneToSpareAnotherKindStandsIn()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(1.9f, Pale);
+            FamilyRecord[] live = { Fam(1.9f, Pale), Fam(0f, Pale) };   // the game drew another kind for the skinny one's
+            Assert.Equal(1, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(0, pale.Pick(new[] { live[0], null }, new FamilyRecord[0]));
+            FamilyRecord[] two = { pale, Fam(1f, Pale) };
+            Assert.Equal(-1, skinny.Pick(live, two));                   // two families, two spawners: none to spare
+        }
+
+        [Fact]
         public void ASpawnerOfOtherKindsWillDoWhenNobodyElseClaimsIt()
         {
             FamilyRecord skinny = Fam(0f, Skinny);
