@@ -1,0 +1,220 @@
+=== piece 1
+film ['fire', 'late']
+before [] pots 1 [[96.0, 93.5, 0.0, 'age', 2.6, 'Cooking', 'children', '4']]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s1-pot-on.png
+on [] [[102.4, 93.5, 0.0, 'age', 8.9, 'Cooking', 'children', '6']]
+at once [] []
++0.5 [] own 0
++1 [] own 0
++2 [] own 0
++5 [] own 0
+['FoodKeeper: 1 pot(s) thrown down by the load at their fire, taken away.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s1-after.png
+['0 object(s), nearest first']
+
+=== piece 2
+on [] []
+replay on True 8.2 s after WATCH [] own 0
++2 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s2-in-2s.png
++11 [] clock 13.1689
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s2-in-10s.png
+after ESC [] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s2-after.png
+[]
+
+=== piece 2
+on [] [[153.5, 146.8, 0.0, 'age', 6.7, 'Cooking', 'children', '6']]
+replay on True 7.3 s after WATCH was pressed [] own 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s2-in-2s.png
++11 [] clock 0.913
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s2-in-10s.png
+after ESC [] [[167.9, 163.1, 7.5, 'age', 12.2, 'Cooking', 'children', '6']]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s2-after.png
+['FoodKeeper: 1 pot(s) thrown down by the load at their fire, taken away.', "FoodKeeper: 'the watcher's own game': pots: 1 as long on the fire as at the capture."]
+RESTART +2 [] own 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s1-after.png
+['FoodKeeper: 1 pot(s) thrown down by the load at their fire, taken away.'] []
+
+=== piece 3
+last thing [[225.3, 217.8, 0.0, 'age', 7.5, 'Cooking', 'children', '6']]
+before WATCH [[234.8, 217.8, 0.0, 'age', 17.0, 'Cooking', 'children', '6']] after ESC [[245.8, 243.4, 16.0, 'age', 18.3, 'Cooking', 'children', '6']] own time gone round the replay 11.0
+done None s after the last thing, less the replay: None [] lying []
+['FoodKeeper: 1 pot(s) thrown down by the load at their fire, taken away.', "FoodKeeper: 'the watcher's own game': pots: 1 as long on the fire as at the capture."]
+
+=== piece 3a
+fire [('#-230364', (640.0, 92.84, -704.1)), ('#-125182', (640.0, 92.84, -704.1))] stew [] Cook [('#-230552', (640.0, 94.09, -704.1))] here (640.0, 95.06, -705.51) replay False [] 319.4973
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s3-now.png
+
+=== piece 3a
+[[331.8, 243.4, 16.0, 'age', 104.3, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']] []
+get #-230364 GameObject.activeInHierarchy -> GameObject.activeInHierarchy = True  (Boolean)
+get #-230364 Transform.root.name -> Transform.root.name = "FireBuilt(Clone)"  (String)
+get #-230364 Transform.childCount -> Transform.childCount = 10  (Int32)
+get #-230364 Fire2.Lit -> Fire2.Lit = True  (Boolean)
+get #-125182 GameObject.activeInHierarchy -> GameObject.activeInHierarchy = True  (Boolean)
+get #-125182 Transform.root.name -> Transform.root.name = "FireBuilt(Clone)"  (String)
+get #-125182 Transform.childCount -> Transform.childCount = 10  (Int32)
+get #-125182 Fire2.Lit -> Fire2.Lit = True  (Boolean)
+
+=== piece 3
+fires 1 lit True
+last thing [[370.1, 362.8, 0.0, 'age', 7.3, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+before WATCH [[379.2, 362.8, 0.0, 'age', 16.4, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']] after ESC [[390.2, 387.9, 14.9, 'age', 17.3, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']] own time gone round the replay 11.0
+done 32.9 s after the last thing, less the replay: 21.9 [[403.0, 387.9, 14.9, 'age', 30.1, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']] lying []
+['FoodKeeper: 1 pot(s) thrown down by the load at their fire, taken away.', "FoodKeeper: 'the watcher's own game': pots: 1 as long on the fire as at the capture."]
+
+=== piece 3b
+fires 1 lit True
+times {'pot': 456.6118, 'one': 478.2788, 'two': 494.3716, 'cap': 503.1926} ['food = 640.001,94.086,-704.102|0,27,0|0|r|10.066|3|Cooking_WaterPot|30|600']
+before WATCH [[505.4, 504.0, 49.4, 'age', 50.7, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']] after ESC [[516.2, 513.8, 16.7, 'age', 19.0, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+done [[527.6, 513.8, 16.7, 'age', 30.5, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']] s in the state 16.7 + after the load 13.8 ['FoodKeeper: 1 pot(s) thrown down by the load at their fire, taken away.', "FoodKeeper: 'the watcher's own game': pots: 1 as long on the fire as at the capture."]
+
+=== piece 3b2
+RESTART first [[535.0, 534.3, 0.0, 'age', 0.7, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']]
+RESTART +1 [[536.8, 534.3, 0.0, 'age', 2.5, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']]
+RESTART done, s after the load (2.9, [[537.2, 534.3, 0.0, 'age', 2.9, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']])
+RESTART way ['in place: done in 173 ms'] lying [] ["FoodKeeper: start state of 'e2e-t2860-young': pots: 0 as long on the fire as at the capture, 1 further on already and left."]
+FULL first [[553.0, 552.3, 10.1, 'age', 10.7, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+FULL +1 [[554.6, 552.3, 10.1, 'age', 12.3, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+FULL done, s after the load (20.1, [[572.4, 552.3, 10.1, 'age', 30.2, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']])
+FULL way [] lying [] ["Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 2 more times since the last line", 'FoodKeeper: after the load: pots: 1 as long on the fire as at the capture.']
+
+=== piece 3b3
+RESTART from a world without the pot first [[603.1, 602.4, 10.1, 'age', 10.7, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+RESTART from a world without the pot +1 [[604.7, 602.4, 10.1, 'age', 12.3, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+RESTART from a world without the pot way ['in place: done in 193 ms'] lying [] ["FoodKeeper: start state of 'e2e-t2860-young': pots: 1 as long on the fire as at the capture."]
+before the next [[615.7, 602.4, 10.1, 'age', 23.4, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+RESTART while it cooks first [[619.5, 619.1, 10.1, 'age', 10.5, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+RESTART while it cooks +1 [[621.1, 619.1, 10.1, 'age', 12.1, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+RESTART while it cooks done, s after the load (21.0, [[640.1, 619.1, 10.1, 'age', 31.1, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']])
+RESTART while it cooks way ['in place: done in 192 ms'] lying [] ["FoodKeeper: start state of 'e2e-t2860-young': pots: 1 as long on the fire as at the capture."]
+
+=== piece 4
+fires 1 lit True
+['food = 640.001,94.086,-704.102|0,298,0|0|r|9.258|3|Cooking_WaterPot|30|600'] [[689.0, 687.2, 14.9, 'age', 16.6, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+1st first [[692.8, 692.4, 9.3, 'age', 9.7, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+1st +1 [[694.4, 692.4, 9.3, 'age', 11.3, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+1st done, s after the load (21.0, [[713.4, 692.4, 9.3, 'age', 30.3, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']])
+1st way ['in place: done in 194 ms'] lying [] ["FoodKeeper: start state of 'e2e-t2860-ten': pots: 1 as long on the fire as at the capture."]
+2nd, it was done first [[722.4, 721.7, 0.0, 'age', 0.7, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']]
+2nd, it was done +1 [[724.0, 721.7, 0.0, 'age', 2.3, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']]
+2nd, it was done way ['in place: done in 194 ms'] lying [] ["FoodKeeper: start state of 'e2e-t2860-ten': pots: 0 as long on the fire as at the capture, 1 further on already and left."]
+[[730.1, 721.7, 0.0, 'age', 8.4, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']]
+
+=== piece 3c
+fires 1 lit True
+before the capture [[832.9, 765.6, 0.0, 'age', 67.3, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']]
+['food = 640.001,94.086,-704.102|0,43,0|0|c|62.86|2|Cooking_WaterPot|30|600']
+RESTART now, start, done, status, each change in the first 48 frames [['838.676', '838.6697', '62.86', 'Cooked']]
+RESTART +5 [[844.6, 838.7, 62.9, 'age', 68.8, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']] lying [] ["FoodKeeper: start state of 'e2e-t2860-cooked': pots: 1 as long on the fire as at the capture."]
+FULL now, start, done, status, each change in the first 48 frames [['857.6121', '857.6068', '62.86', 'Cooked']]
+FULL +5 [[865.0, 857.6, 62.9, 'age', 70.2, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']] lying [] ["Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", 'FoodKeeper: after the load: pots: 1 as long on the fire as at the capture.']
+RESTART from a world without the pot now, start, done, status, each change in the first 48 frames [['879.6601', '879.654', '62.86', 'Cooked']]
+RESTART from a world without the pot +5 [[885.9, 879.7, 62.9, 'age', 69.1, 'Cooked', 'children', '6', 'Cooking_WaterPot(Clone)']] lying [] ["FoodKeeper: start state of 'e2e-t2860-cooked': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s3c.png
+
+=== piece 7
+fires 1 lit True
+dropped []
+at the capture [] [[950.8, 945.8, 0.0, 'age', 5.0, 'Cooking', 'children', '5', 'Cooking_WaterPot(Clone)']]
+RESTART first [[957.0, 956.4, 3.1, 'age', 3.7, 'Cooking', 'children', '5', 'Cooking_WaterPot(Clone)']]
+RESTART +1 [[958.6, 956.4, 3.1, 'age', 5.3, 'Cooking', 'children', '5', 'Cooking_WaterPot(Clone)']]
+RESTART way ['in place: done in 202 ms'] lying [] ["FoodKeeper: start state of 'e2e-t2860-two': pots: 1 as long on the fire as at the capture."]
+after []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s7.png
+
+=== piece 7a
+2 ['#-501792 GardenBuilt(Clone)/PlantPos1/DirtPile_aloe(Clone)001/AloeVeraHigh/Trigger (653.74, 94.23, -720.05) 20', '1 object(s), nearest first'] Pot []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s7-hand.png
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> Inventory.RightHand._itemId = 142  (Int32)
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> ERR Inventory.RightHand is null
+lying []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s7-drop.png
+2 Pot []
+
+=== piece 7b
+find Pot_1_PickUP -> #1955936  PickUps/Pot_1_PickUP  (736.33, 76.24, 629.16)  1336.1 m | #1866636  PickUps/Pot_1_PickUP  (263.02, 77.77, 646.11)  1401.2 m | #1853950  PickUps/Pot_1_PickUP  (319.46, 64.51, 945.72)  1680.2 m | #1845744  PickUps/Pot_1_PickUP  (800.41, 42.88, 1073.45)  1784.8 m | #1877594  PickUps/Pot_1_PickUP  (-24.92, 55.67, 1061.29)  1886.2 m | 5 object(s), nearest first
+type Rigidbody 6 all max=10 -> #-450604  player  (640, 95.05, -703.36)  0.0 m | #-489592  player/player_BASE/jointsOffsetVR/char_Hips/playerHitDetect  (639.99, 94.96, -703.36)  0.1 m | #-467968  player/player_BASE/soundDetectGo  (640, 95.36, -703.36)  0.3 m | #-489778  player/enemyBlocker/enemyBlockerTrigger  (640, 94.67, -703.44)  0.4 m | #-489462  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/sledHingeJoint  (640, 95.33, -702.64)  0.8 m | #-561072  FireBuilt(Clone)/Cooking_WaterPot(Clone)/eat stew trigger  (640, 94.34, -704.1)  1.0 m | #-468090  player/player_BASE/LookObject/MainCamNew/hitTriggerRange/hitTrigger  (639.99, 95.58, -702.17)  1.3 m | #-561038  FireBuilt(Clone)/Cooking_WaterPot(Clone)/stew trigger  (640, 93.81, -704.1)  1.5 m  [inactive] | #-468356  player/player_BASE/LookObject/OVROffset/[CameraRig_CTAA_VIVE]/Hand_Left/_player_handWithLighter/LighterHeld (1)/lightTrigger  (638.45, 94.8, -703.41)  1.6 m  [inactive] | #-468274  player/player_BASE/LookObject/OVROffset/[CameraRig_CTAA_VIVE]/Hand_Left/Attach_ControllerTip  (638.44, 94.67, -703.43)  1.6 m  [inactive] | (9 more - max=N, a radius or a narrower name) | 19 object(s), nearest first
+type Transform 1 all max=3 -> #-450992  player/ControllerObjects/SpecialItems/Achievements  (640, 95.05, -703.36)  0.0 m | #-451000  player/ControllerObjects/SpecialItems/Clothing  (640, 95.05, -703.36)  0.0 m | #-451008  player/ControllerObjects/SpecialActions  (640, 95.05, -703.36)  0.0 m | (163 more - max=N, a radius or a narrower name) | 166 object(s), nearest first
+get static:TheForest.Utils.LocalPlayer Transform.position -> Transform.position = (640, 95.05, -703.36)  (Vector3)
+get Pot_1_PickUP_Dynamic(Clone) Transform.position -> ERR no GameObject named 'Pot_1_PickUP_Dynamic(Clone)' (use a #handle for anything ambiguous)
+get Pot_1_PickUP_Dynamic Transform.position -> ERR no GameObject named 'Pot_1_PickUP_Dynamic' (use a #handle for anything ambiguous)
+call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 142 false -> AmountOf(Int32 itemId, Boolean allowFallback) returned 1
+
+=== piece 7c
+call static:TheForest.Utils.LocalPlayer Inventory.FakeDrop 142 -> ERR no overload of FakeDrop takes these 1 argument(s); candidates: FakeDrop(Int32 itemId, GameObject preSpawned) | FakeDrop(InventoryItemView itemView, Boolean sendOnDropEvent, GameObject preSpawned)
+call static:TheForest.Utils.LocalPlayer Inventory.FakeDrop 142 null -> FakeDrop(Int32 itemId, GameObject preSpawned) returned True
+lying ['#-565306 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.67, 93.31, -701.82) 2.4 m']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s7-drop.png
+3 ['#-565306 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.67, 93.31, -701.82) 2.4 m', '#-501792 GardenBuilt(Clone)/PlantPos1/DirtPile_aloe(Clone)001/AloeVeraHigh/Trigger (653.74, 94.24, -720.05) 21', '2 object(s), nearest first']
+find Pot_1_PickUP_Dynamic -> #-565268  Pot_1_PickUP_Dynamic(Clone)  (640.97, 92.91, -701.63)  2.9 m | 1 object(s), nearest first
+
+=== piece 7
+fires 1 lit True
+dropped ['#-569338 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.77, 92.94, -705.86) 2.4 m']
+at the capture ['#-569338 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.77, 92.94, -705.86) 16.6 m'] [[1056.6, 1052.0, 0.0, 'age', 4.6, 'Cooking', 'children', '5', 'Cooking_WaterPot(Clone)']]
+RESTART first [[1062.5, 1062.1, 2.9, 'age', 3.3, 'Cooking', 'children', '5', 'Cooking_WaterPot(Clone)']]
+RESTART +1 [[1064.3, 1062.1, 2.9, 'age', 5.1, 'Cooking', 'children', '5', 'Cooking_WaterPot(Clone)']]
+RESTART way ['in place: done in 195 ms'] lying [] ["FoodKeeper: start state of 'e2e-t2860-two': pots: 1 as long on the fire as at the capture."]
+after ['#-569338 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.77, 92.94, -705.86) 16.6 m']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\s7.png
+fires 1 lit True
+6: before []
+6: RESTART [] own 0
+6: on again [[1115.3, 1109.0, 0.0, 'age', 6.3, 'Cooking', 'children', '6', 'Cooking_WaterPot(Clone)']]
+6: in the replay []
+6: after ESC [] 1
+
+=== piece 7d
+first
+   (0.22, ('#-606432  Pot_1_PickUP_Dynamic(Clone)  (640.21, 93.12, -705.63)  16.1 m', '#-606470 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.77, 92.94, -705.86) 16.6 m'))
+second
+   (0.22, ('#-606432  Pot_1_PickUP_Dynamic(Clone)  (640.21, 93.12, -705.63)  16.1 m', '#-606470 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.77, 92.94, -705.86) 16.6 m'))
+
+=== piece 8
+fires 1 lit True
+meat at the capture [(19.1, 'Cooking')]
+9: RESTART [(20.0, 'Cooking')]
+9: 15 s on [(35.6, 'Cooked')]
+8: e2e-t2860-young [195, 201, 197, 199, 198, 197] middle 198
+8: e2e-t2860-fire [200, 199, 196, 196, 198, 195] middle 198
+
+=== piece b1
+bush, run fps 251.5 [('Pooling/Pool_Bushes/Gr', {'Force': '0.482', 'Player_ID': '-450608', 'Player1_ID': '-450610', 'doubletouched': 'True', 'timer': '0.8754', 'Force1': '0.5115', 'timer1': '0.8673', 'touchBending1': '1', 'touched': 'True'})]
+bush, run, left 7 s ago fps 253.9 [('Pooling/Pool_Bushes/Gr', {'Force': '0.482', 'Player_ID': '-450608', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0059', 'Force1': '0.5115', 'timer1': '5.0045', 'touchBending1': '0', 'touched': 'False'})]
+[(650.41, 92.74, -699.23)] {'bush-in': 14.62, 'bush-later': 20.72, 'bush-out': 25.08, 'bush-left': 34.86}
+
+=== piece b2
+paused at 21.26 the run's 20.72
+played, paused fps 239.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4831', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8528', 'Force1': '0.4831', 'timer1': '0.8528', 'touchBending1': '1', 'touched': 'True'})]
+paused at 35.29
+left behind fps 232.8 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4831', 'Player_ID': '-601410', 'Player1_ID': '-601410', 'doubletouched': 'False', 'timer': '5.0076', 'Force1': '0.4831', 'timer1': '5.0033', 'touchBending1': '0', 'touched': 'False'})]
+jumped fps 236.9 [('Pooling/Pool_Bushes/Gr', {'Force': '0.482', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8427', 'Force1': '0.482', 'timer1': '0.8427', 'touchBending1': '1', 'touched': 'True'})]
+[]
+
+=== piece b3
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex -> OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex = 3  (Int32)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Speed -> OverlayPlugin._host._modules[practicerun]._clock.Speed = 1  (Single)
+{0: 0.1, 1: 0.25, 2: 0.5, 3: 1.0, 4: 2.0, 5: None, 6: None, 7: None}
+speed 0.5 paused at 20.99
+x0.5 fps 242.7 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+speed 2.0 paused at 21.78
+x2 fps 243.2 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+1 s after ESC fps 252.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+7 s after ESC fps 254.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+here (664.4, 95.05, -699.2) ['[Warning:ForestOverlay] Replay camera: a frame failed: IndexOutOfRangeException: Array index is out of range.', '[Info   :ForestOverlay] Bridge #4519: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Speed -> error: Speed threw IndexOutOfRangeException: Array index is out of range.', "[Warning:ForestOverlay] Replay world: the replay stopped answering - the game's time runs again."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\b-esc.png
+
+=== piece b3
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex -> OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex = 3  (Int32)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Speed -> OverlayPlugin._host._modules[practicerun]._clock.Speed = 1  (Single)
+speed 0.5 paused at 20.99
+x0.5 fps 236.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4829', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8565', 'Force1': '0.4829', 'timer1': '0.8565', 'touchBending1': '1', 'touched': 'True'})]
+speed 2.0 paused at 22.18
+x2 fps 245.6 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4836', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8706', 'Force1': '0.4836', 'timer1': '0.8706', 'touchBending1': '1', 'touched': 'True'})]
+1 s after ESC fps 251.5 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4836', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '4.7605', 'Force1': '0.4836', 'timer1': '4.7698', 'touchBending1': '0', 'touched': 'True'})]
+7 s after ESC fps 252.9 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4836', 'Player_ID': '-601410', 'Player1_ID': '-601410', 'doubletouched': 'False', 'timer': '5.0055', 'Force1': '0.4836', 'timer1': '5.0055', 'touchBending1': '0', 'touched': 'False'})]
+here (664.4, 95.05, -699.2) []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\b-esc.png
+
