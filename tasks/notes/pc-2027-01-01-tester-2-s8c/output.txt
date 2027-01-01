@@ -1,0 +1,100 @@
+=== piece 20
+[] {'bush-in': 15.03, 'bush-later': 22.1} s 57
+
+=== piece 21
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-goodall-d446d5\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 15", line 96, in <module>
+IndexError: list index out of range
+
+
+=== piece 22
+[651.73, 96.8, -699.22] {'bush': 1.4403124660989903}
+bushes [('#-654694', (650.41, 92.74, -699.23)), ('#-654926', (658.1, 92.7, -697.66))] bend [('#-654694', (650.41, 92.74, -699.23)), ('#-654926', (658.1, 92.7, -697.66))]
+
+=== piece 20
+enemies 0
+[(650.41, 92.74, -699.23)] {'bush-in': 14.82, 'bush-later': 22.09} s 54
+
+=== piece 21
+own before 1
+in it, T 18.2526 ['False (Boole', '0.684 (Singl', '2.923 (Singl']
+replay on after the Quick load False
+['Replay far views: 0 of 1918 plant zone(s) put back as they were, and the sticks around 0 tree(s).', "Replay sky: the clock, the weather and the wind are the game's again.", "Replay world: the watcher's own stood still for 11.6 s of the game's time, 42 on a fire or rack, 0 effigies, 30 call(s) put off.", "Replay world: the game's time is its own again (x1).", 'Replay actors: the replay ended - 0 live enemies switched back on as they were.', 'Replay actors: the replay ended - 20 live animals, bodies and flames are drawn again.', 'Replay sounds: the replay ended - 0 played.', 'Replay camera: off - a state is restored, at 21.90 s; view put right before drawing by 0.00 m at most.'] []
+own after 1 ['True (Boolea', '5.0054 (Sing', '0 (Single)'] [] s 47
+
+=== piece 23
+fields BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock -> {ReplayClock}  (ForestOverlay.Data.ReplayClock) |   _t = 21.8984 |   Duration = 24.429 |   SpeedIndex = 3 |   Paused = False |   T = 21.8984  (property) |   Speed = 1  (property) |   AtEnd = False  (property)
+1x plain, T 17.9447 ['False (Boole', '0.6585 (Sing', '2.9479 (Sing']
+paused 2 s, 5 s ['False (Boole', '0.6585 (Sing', '2.9479 (Sing'] ['False (Boole', '0.6585 (Sing', '2.9479 (Sing'] T 17.9447
+s 41
+
+=== piece 24
+half ['OverlayPlugin._host._modules[practicerun]._clock.Speed = 0.5  (Single)'] T 15.8829 ['False (Boole', '0.59 (Single', '2.9826 (Sing']
+double ['OverlayPlugin._host._modules[practicerun]._clock.Speed = 2  (Single)'] T 18.9735 ['False (Boole', '0.6732 (Sing', '2.9343 (Sing']
+held walking, T 13.7412 ['False (Boole', '0.6495 (Sing', '2.9552 (Sing']
+held walking, T 14.1392 ['False (Boole', '0.6573 (Sing', '2.949 (Singl']
+s 59
+
+=== piece 25
+before the bush ['True (Boolea', '5.0077 (Sing', '0 (Single)']
+stepped to 14.823 ['False (Boole', '0.6819 (Sing', '2.9253 (Sing']
+played 19.7765 ['False (Boole', '0.6855 (Sing', '2.9213 (Sing']
+[] s 51
+caps [('#-845244', (-435.42, 124.84, 1444.74))]
+pots []
+
+=== piece 26
+(360, 80, 1050) ['#1081502 PickUps/Pot_1_PickUP/Trigger (319.17, 64.93, 945.59) 112.2 m']
+(1283, 80, 612) []
+(523, 60, -14) []
+(-711, 80, 967) []
+(330, 80, 800) ['#1081502 PickUps/Pot_1_PickUP/Trigger (319.17, 64.93, 945.59) 146.3 m']
+(0, 60, 0) []
+(-1100, 90, 900) []
+(1100, 70, 300) []
+(100, 60, 1300) []
+(-600, 70, -300) []
+
+=== piece 27
+capA back 0.8 before 1 after 0
+capB back 0.8 before 1 after 0
+pot back 0.6 before 1 after 0
+{'capA': [1, 0], 'capB': [1, 0], 'pot': [1, 0]} ['[Info   :ForestOverlay] Replay world: the run recorded 3 change(s) and 0 moving part(s) of the world.'] s 110
+{'capA-stands': 23.9, 'capA-gone': 28.17, 'capB-stands': 48.73, 'capB-gone': 53.0, 'pot-stands': 82.52, 'pot-gone': 86.79}
+
+=== piece 28
+world after the run ['#-1004602 Pot_1_PickUP_Dynamic(Clone)/Trigger (317.61, 64.54, 945.5) 3.0 m', '1 object(s), nearest first']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\exciting-goodall-d446d5\tests\e2e\reports\round35-20270101-083926\pot-now.png
+after RESTART ['#1081502 PickUps/Pot_1_PickUP/Trigger (319.17, 64.93, 945.59) 1.9 m', '1 object(s), nearest first']
+get #1081502 PickUp._itemId -> PickUp._itemId = 142  (Int32)
+get #1081502 PickUp._destroyTarget -> PickUp._destroyTarget = #1011586 'Pot_1_PickUP'  (GameObject)
+taken ['#-1033110 Pot_1_PickUP_Dynamic(Clone)/Trigger (317.75, 64.54, 944.46) 2.8 m', '1 object(s), nearest first']
+bag 1 1
+3 s later ['#-1033110 Pot_1_PickUP_Dynamic(Clone)/Trigger (317.75, 64.54, 944.46) 2.8 m', '1 object(s), nearest first']
+
+=== piece 29
+call static:TheForest.Utils.LocalPlayer Inventory.RemoveItem 142 1 false false -> RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True
+bag 0
+pots 1 0 bag 1
+['[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 0 moving part(s) of the world.'] {'pt-stands': 7.78, 'pt-gone': 12.24} s 44
+
+=== piece 31
+c17 ['Replay world: the run changed 3 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-435.4, 124.4, 1444.6), pickup 276 at (-399.8, 127.6, 1415.0)']
+c17 own before 0 after ESC 0 [] s 52
+p17 ['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall.']
+p17 own before 1 after ESC 1 [] s 40
+
+=== piece 32
+c60 ['Replay world: the run changed 3 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-435.4, 124.4, 1444.6), pickup 276 at (-399.8, 127.6, 1415.0)']
+c60 own before 0 after ESC 0 [] s 52
+p60 ['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall.']
+p60 own before 1 after ESC 1 [] s 41
+
+=== piece 33
+c0 ['Replay world: the run changed 3 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-435.4, 124.4, 1444.6), pickup 276 at (-399.8, 127.6, 1415.0)']
+c0 own before 1 after ESC 1 [] s 52
+p0 ['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall.']
+p0 own before 1 after ESC 1 [] s 41
+
