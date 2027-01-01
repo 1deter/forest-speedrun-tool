@@ -1,0 +1,211 @@
+=== piece 01
+['] Replay things: watching ThrowProjectile, FireRangedWeapon, FakeDrop, fireProjectile, PutDown, Explosion, goBurntRagdoll, dieExplode, CutDown, InventoryItemView.OnItemDropped, Molotov.Start, FlareWeapon.Awake, logChecker.enableSpawnedfromTree, BuildingHealth.Collapse, BuildingHealthChunk.CollapseReal, FoundationHealth.Collapse, MultiThrowerProjectile.InitProjectile.', '] Replay fires: watching what burns (4 hook(s)).', '] Replay things: ready for a run in 6.7 ms.']
+errors at the start ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."]
+warnings ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\magical-swirles-73069a\tests\e2e\reports\round35-20270101-134602
+
+=== piece 02
+left [(648.0, 95.05, -707.0)]
+loaded ['71', '53', '29']
+shot [] ['#-147370  MultiThrowerProjectile(Clone)  (648.08, 109.64, -697.64)  23.4 m', '1 object(s), nearest first', '#-144528  MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed  (648.24, 110.08, -697.35)  23.5 m', '1 object(s), nearest first']
+shot [] ['#-151420  MultiThrowerProjectile(Clone)  (648.17, 109.41, -697.23)  23.1 m', '1 object(s), nearest first', '0 object(s), nearest first']
+shot [] ['#-154408  MultiThrowerProjectile(Clone)  (647.83, 109.51, -697.51)  23.5 m', '#-151420  MultiThrowerProjectile(Clone)  (646.82, 93.15, -666.43)  33.6 m', '2 object(s), nearest first', '0 object(s), nearest first']
+moments {'ready': 13.33, 'bomb-flies': 16.86, 'bomb-down': 20.21, 'rock-flies': 25.95, 'rock-lies': 30.0, 'fire-flies': 33.33, 'fire-lands': 36.48, 'fire-burns': 39.32, 'hand-flies': 49.26, 'hand-burns': 52.11, 'late': 68.56} molotovs 9 8
+said ['] Replay keys: the run recorded 12 key change(s), 1 quick slot change(s), 1 thing(s) that happened.', '] Replay runner: the run recorded 1980 look(s), 682 animation key(s), 43 part(s) of the body, 30 screen change(s); reading them took 6 us a frame, 1.20 ms at the most, over 17340 frames.', '] Replay props: the run recorded 4 thrown thing(s) in 1138 key(s) and 1 explosion(s).', '] Replay sounds: the run recorded 38 sound(s) of 14 kinds.', '] Replay prompts: the run recorded 1 key prompt(s) and picture(s) without a key, and 0 hold(s).', '] Replay cards: the run recorded 470 state(s) of 46 piece(s), 545 change(s).', '] Replay icons: the run recorded 5 icon(s) over buildings in 2 look(s), 0 place(s) on their way.', '] Replay actors: the run recorded 9 actor(s) in 1397 key(s) and 0 break(s).', '] Replay world: the run recorded 3 change(s) and 3 moving part(s) of the world.', '] Replay buildings: the run recorded 10 building(s), 171 mesh(es), 213 change(s).', '] Replay stones: the run recorded 42 loose stone(s) and stick(s).']
+fires {'thrower': (40.95, ['#-141672  MultiThrowerProjectile(Clone)/MTP_Molotov(Clone)/Molotov/SmirBroken  (645.54, 92.96, -669.', '1 object(s), nearest first']), 'hand': (53.73, ['0 object(s), nearest first']), 'late': (70.18, ['0 object(s), nearest first'])}
+o| []
+op| {}
+flame []
+errs []
+s 114
+
+=== piece 03
+{'far-flies': 6.58, 'far-lies': 10.63, 'near-flies': 14.48, 'near-lies': 18.53} stones [25, 24, 23]
+['] Replay keys: the run recorded 6 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '] Replay runner: the run recorded 586 look(s), 231 animation key(s), 24 part(s) of the body, 5 screen change(s); reading them took 7 us a frame, 0.17 ms at the most, over 5099 frames.', '] Replay props: the run recorded 2 thrown thing(s) in 1057 key(s) and 0 explosion(s).', '] Replay sounds: the run recorded 8 sound(s) of 6 kinds.', '] Replay cards: the run recorded 46 state(s) of 18 piece(s), 58 change(s).', '] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 0 place(s) on their way.', '] Replay actors: the run recorded 8 actor(s) in 606 key(s) and 0 break(s).', '] Replay buildings: the run recorded 10 building(s), 162 mesh(es), 166 change(s).', '] Replay stones: the run recorded 20 loose stone(s) and stick(s).']
+['o|0|6.400|SmallRock_Dynamic', 'o|1|14.297|SmallRock_Dynamic']
+op| {'0': 732, '1': 325} ['op|0|6.400|650.783|97.328|-692.370|-0.375|-0.387|0.368|0.758', 'op|0|6.410|650.783|97.328|-692.370|-0.375|-0.387|0.368|0.758', 'op|0|6.414|649.827|97.638|-691.906|-0.375|-0.387|0.368|0.758'] ['op|1|17.710|623.579|92.882|-696.166|0.320|0.415|-0.624|-0.580', 'op|1|17.896|623.600|92.852|-696.178|0.370|0.369|-0.601|-0.604']
+errs []
+s 50
+
+=== piece 04
+bomb-flies ['#-196548  ForestOverlay_Prop_MTP_BombTimed  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+rock-flies ['#-196686  ForestOverlay_Prop_RockHeld  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+rock-lies ['#-196686  ForestOverlay_Prop_RockHeld  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+fire-flies ['#-196686  ForestOverlay_Prop_RockHeld  (0, 0, 0)  954.9 m', '#-196738  ForestOverlay_Prop_MTP_Molotov  (0, 0, 0)  954.9 m', '2 object(s), nearest first']
+fire-lands ['#-196686  ForestOverlay_Prop_RockHeld  (0, 0, 0)  954.9 m', '#-196738  ForestOverlay_Prop_MTP_Molotov  (0, 0, 0)  954.9 m', '2 object(s), nearest first']
+fire-burns ['#-196686  ForestOverlay_Prop_RockHeld  (0, 0, 0)  954.9 m', '#-196738  ForestOverlay_Prop_MTP_Molotov  (0, 0, 0)  954.9 m', '2 object(s), nearest first']
+hand-flies ['#-196686  ForestOverlay_Prop_RockHeld  (0, 0, 0)  954.9 m', '#-196738  ForestOverlay_Prop_MTP_Molotov  (0, 0, 0)  954.9 m', '#-196956  ForestOverlay_Prop_Molotov_unlit  (0, 0, 0)  954.9 m', '3 object(s), nearest first']
+hand-burns ['#-196686  ForestOverlay_Prop_RockHeld  (0, 0, 0)  954.9 m', '#-196738  ForestOverlay_Prop_MTP_Molotov  (0, 0, 0)  954.9 m', '#-196956  ForestOverlay_Prop_Molotov_unlit  (0, 0, 0)  954.9 m', '3 object(s), nearest first']
+["] Replay fires: 0 plant(s) burn, 0 found here now, with 1 flame(s), no flame of the game's found yet.", "] Replay props: copy made, 'MTP_BombTimed': 7 renderer(s), 0 particle system(s), 1 light(s), 3 component(s) removed, 0 animator(s), sound none.", "] Replay props: copy made, 'RockHeld': 2 renderer(s), 0 particle system(s), 0 light(s), 11 component(s) removed, 0 animator(s), sound none.", "] Replay props: copy made, 'MTP_Molotov': 16 renderer(s), 8 particle system(s), 2 light(s), 21 component(s) removed, 1 animator(s), sound none.", "] Replay props: copy made, 'Molotov_unlit': 7 renderer(s), 0 particle system(s), 0 light(s), 17 component(s) removed, 0 animator(s), sound none.", "] Replay props: copy made, explosion of 'MTP_BombTimed': 5 renderer(s), 5 particle system(s), 0 light(s), 3 component(s) removed, 0 animator(s), sound event:/combat/bombs/explosion.", '] Replay props: 4 thrown thing(s) and 1 explosion(s) recorded; made 4 and 1 copies.']
+find Fire -> #-78766  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/Slots/slot1/AxeHeld(Clone)/WeaponFireSpawn  (650.67, 95.94, -693.51)  1.2 m | #-47876  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/AxePlaneHeld/WeaponFireSpawn  (648.9, 96.31, -692.6)  1.7 m | #-192900  ForestOverlay_ArmsReplica/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/Slots/slot1/AxeHeld(Clone)/WeaponFireSpawn  (666.51, 95.96, -694.67)  16.6 m | #-204616  Fire(Clone)  (645.53, 93.1, -670.62)  22.9 m | #-204628  Fire(Clone)/FireEmbers  (645.56, 93.21, -670.47)  23.0 m | #-196888  ForestOverlay_Prop_MTP_Molotov/MTP_Molotov(Clone)/Molotov/FireSmall  (645.54, 92.95, -669.97)  23.6 m | #-196904  ForestOverlay_Prop_MTP_Molotov/MTP_Molotov(Clone)/Molotov/FireSmall/fireSmall_base (1)/FireSmall  (645.73, 92.98, -669.82)  23.7 m | #-196898  ForestOverlay_Prop_MTP_Molotov/MTP_Molotov(Clone)/Molotov/FireSmall/fireSmall_base (1)  (645.73, 92.98, -669.82)  23.7 m | #-18198  Cave_FiresAll/C8_Fires/Cave_FireBuilt(Clone)/fireCollision  (708.7, -266.89, -513.01)  408.5 m | #-17742  Cave_FiresAll/C8_Fires/Cave_FireBuilt(Clone)  (708.69, -267.22, -512.95)  408.8 m | #-18082  Cave_FiresAll/C8_Fires/Cave_FireBuilt(Clone)/FireModelUnlit  (708.7, -267.33, -512.98)  408.9 m | #-69970  FireBuilt(Clone)/fireCollision  (564.52, 45.44, -244.64)  459.1 m | #-70008  FireBuilt(Cl
+find Flame -> #-196782  ForestOverlay_Prop_MTP_Molotov/MTP_Molotov(Clone)/Molotov/SmirBroken/ZBrush_defualt_group_cell_015/FlamesParticleEffect (1)  (1025.92, 1294.06, -759.54)  1258.3 m | #-196812  ForestOverlay_Prop_MTP_Molotov/MTP_Molotov(Clone)/Molotov/SmirBroken/ZBrush_defualt_group_cell_022/FlamesParticleEffect (2)  (1025.92, 1294.06, -759.54)  1258.3 m | #-196872  ForestOverlay_Prop_MTP_Molotov/MTP_Molotov(Clone)/Molotov/SmirBroken/ZBrush_defualt_group_cell_060/FlamesParticleEffect (4)  (1025.92, 1294.06, -759.54)  1258.3 m | #-196842  ForestOverlay_Prop_MTP_Molotov/MTP_Molotov(Clone)/Molotov/SmirBroken/ZBrush_defualt_group_cell_033/FlamesParticleEffect (3)  (1025.92, 1294.06, -759.54)  1258.3 m | 4 object(s), nearest first
+errs []
+s 34
+
+=== piece 05
+find ForestOverlay_Prop -> 0 object(s), nearest first
+far-flies ['#-221458  ForestOverlay_Prop_SmallRock_Dynamic  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+far-lies ['#-221458  ForestOverlay_Prop_SmallRock_Dynamic  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+near-flies ['#-221458  ForestOverlay_Prop_SmallRock_Dynamic  (0, 0, 0)  954.9 m', '#-221518  ForestOverlay_Prop_SmallRock_Dynamic  (0, 0, 0)  954.9 m', '2 object(s), nearest first']
+near-lies ['#-221458  ForestOverlay_Prop_SmallRock_Dynamic  (0, 0, 0)  954.9 m', '#-221518  ForestOverlay_Prop_SmallRock_Dynamic  (0, 0, 0)  954.9 m', '2 object(s), nearest first']
+["] Replay props: copy made, 'SmallRock_Dynamic': 3 renderer(s), 0 particle system(s), 0 light(s), 13 component(s) removed, 0 animator(s), sound none.", '] Replay props: 2 thrown thing(s) and 0 explosion(s) recorded; made 2 and 0 copies.']
+find ForestOverlay_Prop -> 0 object(s), nearest first
+errs [] 26
+
+=== piece 06
+left [(648.0, 95.05, -707.0)]
+loaded ['71']
+shot [] ['#-244428  MultiThrowerProjectile(Clone)  (647.56, 109.05, -697.91)  24.0 m', '1 object(s), nearest first', '0 object(s), nearest first']
+moments {'ready': 9.0, 'fire-flies': 12.55, 'fire-lands': 16.0, 'fire-burns': 19.06, 'hand-lit': 27.36, 'hand-flies': 30.12, 'hand-burns': 32.48, 'hand-burns2': 35.74, 'hand-out': 44.6} molotovs 9 None
+said ['] Replay keys: the run recorded 8 key change(s), 1 quick slot change(s), 2 thing(s) that happened.', '] Replay runner: the run recorded 1313 look(s), 538 animation key(s), 30 part(s) of the body, 1 screen change(s); reading them took 7 us a frame, 0.12 ms at the most, over 10715 frames.', '] Replay props: the run recorded 2 thrown thing(s) in 492 key(s) and 0 explosion(s).', '] Replay sounds: the run recorded 32 sound(s) of 15 kinds.', '] Replay cards: the run recorded 94 state(s) of 34 piece(s), 145 change(s).', '] Replay icons: the run recorded 5 icon(s) over buildings in 2 look(s), 4 place(s) on their way.', '] Replay bodies: the run recorded 1 dead body(ies) in 334 bone key(s).', '] Replay actors: the run recorded 11 actor(s) in 1613 key(s) and 0 break(s).', '] Replay world: the run recorded 2 change(s) and 3 moving part(s) of the world.', '] Replay buildings: the run recorded 10 building(s), 162 mesh(es), 187 change(s).', '] Replay stones: the run recorded 37 loose stone(s) and stick(s).']
+fires {'thrower': (20.69, ['#-240618  MultiThrowerProjectile(Clone)/MTP_Molotov(Clone)/Molotov/SmirBroken  (644.94, 92.94, -667.', '1 object(s), nearest first']), 'hand': (34.1, ['0 object(s), nearest first'])}
+o| []
+op| {}
+flame []
+errs []
+s 90
+
+=== piece 07
+14.0 ['0 object(s), nearest first']
+14.2 ['0 object(s), nearest first']
+14.35 ['#-278564  Fire(Clone)  (645.01, 93.15, -670.59)  23.0 m', '1 object(s), nearest first']
+18 ['#-278564  Fire(Clone)  (645.01, 93.15, -670.59)  23.0 m', '1 object(s), nearest first']
+21.2 ['#-278564  Fire(Clone)  (645.01, 93.15, -670.59)  23.0 m', '1 object(s), nearest first']
+21.35 ['0 object(s), nearest first']
+25 ['0 object(s), nearest first']
+18 ['#-278564  Fire(Clone)  (645.01, 93.15, -670.59)  23.0 m', '1 object(s), nearest first']
+14.2 ['0 object(s), nearest first']
+31 ['0 object(s), nearest first']
+14.35 ['#-278564  Fire(Clone)  (645.01, 93.15, -670.59)  23.0 m', '1 object(s), nearest first']
+40 ['0 object(s), nearest first']
+21.2 ['#-278564  Fire(Clone)  (645.01, 93.15, -670.59)  23.0 m', '1 object(s), nearest first']
+[]
+find ForestOverlay_Prop -> 0 object(s), nearest first
+find Fire(Clone) -> 0 object(s), nearest first
+errs [] 42
+
+=== piece 08
+jumped  [('#-304254', 'Fire(Clone)')]
+   Fire(Clone) ['ParticleSystem.particleCount = 16  (Int32)', 'ParticleSystem.isPlaying = True  (Boolean)', 'ParticleSystem.isPaused = False  (Boolean)', 'ParticleSystem.time = 3.3252  (Single)']
+playing  [('#-304254', 'Fire(Clone)')]
+   Fire(Clone) ['ParticleSystem.particleCount = 20  (Int32)', 'ParticleSystem.isPlaying = True  (Boolean)', 'ParticleSystem.isPaused = False  (Boolean)', 'ParticleSystem.time = 7.1802  (Single)']
+held  []
+T ['21.5858']
+29
+['#-47880  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ', '#-47902  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ', '#-47906  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ', '#-47940  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ', '#-47930  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ', '#-47922  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ', '#-47914  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ']
+21
+
+=== piece 09
+['#-317636  Molotov_unlit(Clone)  (629.59, 92.94, -681.47)  26.3 m', '1 object(s), nearest first']
+(0, 12.55) []
+(0, 16.0) [[' 8  (Int32)', ' 1.7167  (Single)', ' True  (Boolean)', ' True  (Boolean)']]
+(0, 19.06) [[' 8  (Int32)', ' 1.7167  (Single)', ' True  (Boolean)', ' True  (Boolean)']]
+(0, '19 later') [[' 8  (Int32)', ' 1.7167  (Single)', ' True  (Boolean)', ' True  (Boolean)']]
+(1, 12.55) []
+(1, 16.0) [[' 8  (Int32)', ' 1.7167  (Single)', ' True  (Boolean)', ' True  (Boolean)']]
+(1, 19.06) [[' 8  (Int32)', ' 1.7167  (Single)', ' True  (Boolean)', ' True  (Boolean)']]
+(1, '19 later') [[' 8  (Int32)', ' 1.7167  (Single)', ' True  (Boolean)', ' True  (Boolean)']]
+55
+
+=== piece 10
+held at 15.8147
+36
+
+=== piece 11
+members LightableItemController -> TheForest.Items.World.LightableItemController : UnityEngine.MonoBehaviour  [Assembly-CSharp] |   field GameObject fire |   field GameObject _vrTriggerGo |   field Boolean isLit |   field Int32 _molotovId |   field Int32 _lighterId |   field Boolean lighterWasEquipped |   field Boolean checkForEquipped |   field Boolean isActive |   field String fmodEvent |   prop  Boolean isLighting get set |   method Void Start() |   method Void OnEnable() |   method Void Update() |   method Void ResetIsLighting() |   method Void GotClean() |   method Void OnDisable() |   method Void OnDestroy() |   method Void OnProjectileThrown(GameObject projectile) |   method IEnumerator forceFireOff() |   method Void enableFire() |   method Void disableBlock() |   method Void disableActive() |   method Void setIsLit() |   method Void checkStashLighter() |   method Boolean IsUnlit()
+type LightableItemController 5 max=3 -> #-47880  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/MolotovHeld  (651.35, 96.57, -694.27)  1.8 m | 1 object(s), nearest first
+call static:TheForest.Utils.LocalPlayer Inventory.AmountOf 71 false -> AmountOf(Int32 itemId, Boolean allowFallback) returned 8
+
+=== piece 12
+moments {'lit': 6.68, 'flies': 9.54, 'b1': 11.89, 'b2': 14.74, 'gone': 22.59} lit False
+errs []
+53
+['0 object(s), nearest first'] ['#353698  Nature_Spawned/GreenBush_323  (635.31, 92.7, -681.39)  12.1 m', '#377772  Nature_Spawned/GreenBush_337  (650.41, 92.74, -699.23)  14.1 m', '#377502  Nature_Spawned/GreenBush_333  (658.1, 92.7, -697.66)  20.8 m', '#416296  Nature_Spawned/GreenBush_332  (616.12, 92.88, -699.65)  23.0 m', '#348052  Nature_Spawned/GreenBush_346  (628.51, 94.93, -718.97)  27.7 m', '#368290  Nature_Spawned/GreenBush_322  (620.11, 92.65, -671.93)  27.7 m', '#366838  Nature_Spawned/GreenBush_329  (667.68, 92.7, -691.5)  29.8 m', '#399460  Nature_Spawned/GreenBush_317  (604.93, 90.8, -668.57)  41.3 m', '(2 more - max=N, a radius or a narrower name)', '10 object(s), nearest first']
+
+=== piece 13
+start ['False', 'False']
+hold 1 ['True', 'False']
+real key ['True', 'True']
+real key 2 ['True', 'True']
+23
+
+=== piece 14
+moments {'lit': 9.82, 'g0': 12.68, 'g1': 14.32, 'g2': 16.16, 'g3': 19.02, 'lit2': 28.92, 'u0': 31.79, 'u1': 33.43, 'u2': 36.28, 'u3': 40.14} lit [(2, ['True', 'True']), (2, ['True', 'True'])]
+errs []
+72
+
+=== piece 15
+12.3 fires 0
+12.45 fires 1
+14.32 fires 1
+16.17 fires 1
+18.3 fires 1
+18.45 fires 0
+14.32 fires 1
+11 fires 0
+16.17 fires 1
+held at 15.231
+find ForestOverlay_Prop -> 0 object(s), nearest first
+find Fire(Clone) -> 0 object(s), nearest first
+[] []
+58
+
+=== piece 16
+a 16.49 
+   'FireParticle' is FireParticle (also: FireParticle); #-155474  Pooling/Pool_Particles/Fire(Clone)001  (639.67, 92.73, -687.51)  14.6 m; 1 object(s), nearest first 
+   #-99382  Pooling/Pool_Bushes/GreenBush_High(Clone)001  (650.41, 92.74, -699.23)  5.1 m; #-99404  Pooling/Pool_Bushes/GreenBush_High(Clone)002  (658.1, 92.7, -697.66)  7.1 m; #-199004  Pooling/Pool_Bushes/GreenBush_High(Clone)005  (667.68, 92.7, -691.5)  16.2 m; #-99536  Pooling/Pool_Bushes/GreenBush_High(Clone)004  (635.31, 92.7, -681.39)  21.7 m; #-145794  Pooling/Pool_Trees/Sapling05_High(Clone)001  (674.07, 92.7, -704.41)  24.1 m; 5 object(s), nearest first
+b 20.56 
+   #-155474  Pooling/Pool_Particles/Fire(Clone)001  (639.67, 92.73, -687.51)  14.6 m; 1 object(s), nearest first 
+   #-99382  Pooling/Pool_Bushes/GreenBush_High(Clone)001  (650.41, 92.74, -699.23)  5.1 m; #-99404  Pooling/Pool_Bushes/GreenBush_High(Clone)002  (658.1, 92.7, -697.66)  7.1 m; #-199004  Pooling/Pool_Bushes/GreenBush_High(Clone)005  (667.68, 92.7, -691.5)  16.2 m; #-99536  Pooling/Pool_Bushes/GreenBush_High(Clone)004  (635.31, 92.7, -681.39)  21.7 m; #-145794  Pooling/Pool_Trees/Sapling05_High(Clone)001  (674.07, 92.7, -704.41)  24.1 m; 5 object(s), nearest first
+['] Replay world: the run recorded 2 change(s) and 0 moving part(s) of the world.']
+errs [] 64
+
+=== piece 17
+a 13.48 
+   #-155474  Pooling/Pool_Particles/Fire(Clone)001  (634.83, 92.75, -681.08)  15.6 m; #-504424  Pooling/Pool_Particles/Fire(Clone)002  (634.52, 94.55, -681.25)  15.8 m; 2 object(s), nearest first 
+   #-99536  Pooling/Pool_Bushes/GreenBush_High(Clone)004  (635.31, 92.7, -681.39)  15.2 m; #-99382  Pooling/Pool_Bushes/GreenBush_High(Clone)001  (650.41, 92.74, -699.23)  18.0 m; #-99404  Pooling/Pool_Bushes/GreenBush_High(Clone)002  (658.1, 92.7, -697.66)  18.2 m; #-199004  Pooling/Pool_Bushes/GreenBush_High(Clone)005  (667.68, 92.7, -691.5)  20.2 m; 4 object(s), nearest first 
+   FireDamage.isBurning = True  (Boolean) 
+   FireDamage.isBurning = False  (Boolean) 
+   FireDamage.isBurning = False  (Boolean) 
+   FireDamage.isBurning = False  (Boolean)
+b 17.14 
+   #-506062  Pooling/Pool_Particles/Fire(Clone)003  (635.77, 97.41, -681.21)  14.7 m; #-155474  Pooling/Pool_Particles/Fire(Clone)001  (634.83, 92.75, -681.08)  15.6 m; #-504424  Pooling/Pool_Particles/Fire(Clone)002  (634.52, 94.55, -681.25)  15.8 m; 3 object(s), nearest first 
+   #-99536  Pooling/Pool_Bushes/GreenBush_High(Clone)004  (635.31, 92.7, -681.39)  15.2 m; #-99382  Pooling/Pool_Bushes/GreenBush_High(Clone)001  (650.41, 92.74, -699.23)  18.0 m; #-99404  Pooling/Pool_Bushes/GreenBush_High(Clone)002  (658.1, 92.7, -697.66)  18.2 m; #-199004  Pooling/Pool_Bushes/GreenBush_High(Clone)005  (667.68, 92.7, -691.5)  20.2 m; 4 object(s), nearest first 
+   FireDamage.isBurning = True  (Boolean) 
+   FireDamage.isBurning = False  (Boolean) 
+   FireDamage.isBurning = False  (Boolean) 
+   FireDamage.isBurning = False  (Boolean)
+['] Replay world: the run recorded 9 change(s) and 3 moving part(s) of the world.']
+errs [] 60
+find Fire(Clone) -> #-534966  Fire(Clone)  (635.77, 97.41, -681.21)  18.6 m | #-529312  Fire(Clone)  (634.84, 92.75, -681.08)  19.4 m | #-529350  Fire(Clone)  (634.52, 94.55, -681.25)  19.4 m | 3 object(s), nearest first
+['] Replay fires: 1 plant(s) burn, 1 found here now, with 3 flame(s).']
+87
+
+=== piece 18
+bridge answered after 0.72
+get player Transform.position -> Transform.position = (652, 95.05, -695)  (Vector3)
+["[Info   :ForestOverlay] Savestate restore 'e2e-s10-ql' in place: starting.", "[Info   :ForestOverlay] SetupHold: a family setup went through (the game's, or a restore's own call).", "[Info   :ForestOverlay] Savestate restore 'e2e-s10-ql': held at capture: Molotov (kept), Lighter (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the ba", "[Info   :ForestOverlay] Savestate restore 'e2e-s10-ql' in place: done in 175 ms, identifiers 268 -> 268, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, st", "[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.", "[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).", '[Info   :ForestOverlay] Bridge #3198: restore e2e-s10-ql -> done in 0.46 s', "[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.", "[Info   :ForestOverlay] Savestate after restoring 'e2e-s10-ql' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", '[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)']
+errs [] 19
+
+=== piece 19
+arrows 50 46 11 clock 39.0124 53
+
+=== piece 20
+arrows 20 clock 74.3597
+24
+
+=== piece 21
+in the run ['] Perf (30 s): 240.9 fps, worst 29 ms, 0 over 50 ms, GC x0 | overlay tick 0.10 ms avg, 22.57 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap +205 KB/s, overlay +123.6 KB/s (most: bridge 120.0, runtimer 2.7 KB/s)', '] Perf (30 s): 243.9 fps, worst 12 ms, 0 over 50 ms, GC x0 | overlay tick 0.07 ms avg, 0.69 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap +89 KB/s, overlay +11.5 KB/s (most: runtimer 10.1, problems 0.3 KB/s)']
+arrows 7 clock 147.2881
+['] Replay props: the run recorded 20 thrown thing(s) in 212 key(s) and 0 explosion(s).']
+
+=== piece 22
+arrows 3
+no run ['] Perf (30 s): 239.9 fps, worst 27 ms, 0 over 50 ms, GC x0 | overlay tick 0.05 ms avg, 21.59 max | GL 0.01 ms/frame, 1.9 passes (7.8 skipped), 47 verts/frame | heap +892 KB/s, overlay +160.1 KB/s (most: practicerun 81.6, bridge 59.6, runtimer 16.9 KB/s)', '] Perf (30 s): 247.7 fps, worst 6 ms, 0 over 50 ms, GC x0 | overlay tick 0.03 ms avg, 0.38 max | GL 0.02 ms/frame, 2.0 passes (8.0 skipped), 66 verts/frame | heap +92 KB/s, overlay +1.9 KB/s (most: gamefixes 0.3 KB/s)']
+errs []
+
+=== piece 23
+arrows 0
+run, no arrows ['] Perf (30 s): 236.4 fps, worst 151 ms, 2 over 50 ms, GC x1 (GC frames 151 ms avg, 151 max) | overlay tick 0.29 ms avg, 21.85 max | GL 0.02 ms/frame, 2.0 passes (8.0 skipped), 30 verts/frame | heap +195 KB/s, overlay +74.4 KB/s (most: bridge 61.6, savestates 5.7, runtimer 5.6 KB/s)', '] Perf (30 s): 243.4 fps, worst 5 ms, 0 over 50 ms, GC x0 | overlay tick 0.30 ms avg, 1.06 max | GL 0.02 ms/frame, 2.0 passes (8.0 skipped), 30 verts/frame | heap +97 KB/s, overlay +3.1 KB/s (most: runtimer 2.8, problems 0.1 KB/s)']
+errs []
+
