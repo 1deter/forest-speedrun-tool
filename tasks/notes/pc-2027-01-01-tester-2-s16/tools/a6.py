@@ -1,0 +1,5 @@
+comp("Best"); r.option("edit.results.col1","on")
+for i in range(5): r.option("edit.results.col%d"%i,"on")
+go("F1",six.FIVE,1.6,None,False); go("F2",six.FIVE,0.8); g.run("restart "+six.FIVE,"wait 0.6"); show("restarted",labs()); pic("F2-restart"); started("F3-run",six.FIVE)
+comp("BestSegments"); show("segments, as it stands",labs()); go("F4",six.FIVE,0.0,None,True); g.run("restart "+six.FIVE,"wait 0.6"); show("restarted",labs())
+started("F5-run",six.FIVE); comp("Best"); show(errs(mk),round(time.time()-t0))
