@@ -82,6 +82,18 @@ namespace ForestOverlay.Modules
 
         // --- the acts --------------------------------------------------------------------------
 
+        /// An own spot picked from a typed line: LOCAL opens on it, Find empty and its row in view.
+        private void ShowOwn(Segment s)
+        {
+            if (_confirm.Open) CloseAsk();   // it asked about the page as it was
+            ShowPage((int)SpotPage.Local);
+            if (!ReferenceEquals(_selected, s)) Select(s);
+            ClearFind();
+            _collapsed[SegmentLibrary.CategoryKey(IsFullRun(s) ? FullRunsGroup : s.Category)] = false;
+            RebuildVisible();
+            for (int i = 0; i < _rows.Count; i++) if (ReferenceEquals(_rows[i].Entry, s)) _listFirst = i > 3 ? i - 3 : 0;   // its row in view
+        }
+
         private CommandOutcome EditTyped(IList<string> a)
         {
             const string not = "EDIT NOT OPENED";
@@ -90,14 +102,8 @@ namespace ForestOverlay.Modules
             if (s == null) return CommandOutcome.Not(not, why);
             if (SegmentLibrary.IsCommunity(s)) return CommandOutcome.Not(not, "a downloaded spot has no EDIT page, duplicate it");
             Ctx.Commands.CloseLine();
-            if (_confirm.Open) CloseAsk();   // it asked about the page as it was
-            ShowPage((int)SpotPage.Local);
-            if (!ReferenceEquals(_selected, s)) Select(s);
+            ShowOwn(s);
             _view = SpotView.Edit;
-            ClearFind();
-            _collapsed[SegmentLibrary.CategoryKey(IsFullRun(s) ? FullRunsGroup : s.Category)] = false;
-            RebuildVisible();
-            for (int i = 0; i < _rows.Count; i++) if (ReferenceEquals(_rows[i].Entry, s)) _listFirst = i > 3 ? i - 3 : 0;   // its row in view
             OpenMyTab();
             return CommandOutcome.Quiet;
         }
