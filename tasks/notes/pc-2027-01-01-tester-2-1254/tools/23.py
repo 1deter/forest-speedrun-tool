@@ -1,0 +1,7 @@
+t0=time.time(); BB.clean(r); g.run("tp %.1f %.1f %.1f 270"%(q[0]+40,q[1]+8,q[2]+40),"wait 2")
+b("fields %s._clock"%RC)
+mk=S.show(r,BSID); S.view(r,"FirstPerson")
+def go(t): g.run("set %s._clock.T %.3f"%(RC,t),"set %s._camSnap true"%RC)
+go(t1-3.2); tog(); g.run("wait 5.5"); S.hold(r); r.shot("p-plain"); show("1x plain, T",clock(),bend())
+g.run("wait 2"); a_=bend(); r.shot("p-held1"); g.run("wait 3"); show("paused 2 s, 5 s",a_,bend(),"T",clock()); r.shot("p-held2")
+show("s",round(time.time()-t0))

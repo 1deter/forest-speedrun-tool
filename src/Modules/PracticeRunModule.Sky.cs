@@ -110,7 +110,7 @@ namespace ForestOverlay.Modules
                 UnityEngine.Vector3 runner = ReplayCamera.PositionAt(src.Samples, t);
                 _sceneStage.Show(t, eye, _camOn && _camView == ReplayView.FirstPerson, runner);
                 WatchCost.Lap("buildings shown");
-                _bushes.Show(src.Samples, t, runner, _barScrub);
+                _bushes.Show(src.Samples, t, _barScrub);
                 WatchCost.Lap("bushes shown");
                 _blackNow = _camOn && _camView == ReplayView.FirstPerson && _partStage.Black(t);
             }

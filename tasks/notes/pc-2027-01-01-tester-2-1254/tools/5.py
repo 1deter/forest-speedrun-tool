@@ -1,0 +1,5 @@
+mk=r.mark()
+g.run("release all","tab close","select "+SID,"restart "+SID,timeout=300); F_=r.shared("05_clock_start"); f=r.shared("replays").first(r)
+r.until("wait",lambda: f.holding(g),60); pic("s1-wait0"); rd("in the wait")
+g.run("wait 13",timeout=60); pic("s1-wait15"); show("holding",f.holding(g))
+show([l[:900] for l in r.said(mk).splitlines() if "asleep" in l or "laid down" in l]); show(errs(mk)[:5])

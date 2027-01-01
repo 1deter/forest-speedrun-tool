@@ -25,7 +25,8 @@ namespace ForestOverlay.Modules
     // instances too - not just the player"): the world waits with him.
     // Once the restore has placed its enemies, the ones it sent away are
     // gone (EnemyKeeper.Restoring off or MembersPlaced, and Clearing off: 1.2 s of
-    // game time after any placement, the game's despawn takes 1 s of game time) and its late
+    // game time after any placement, the game's despawn takes 1 s of game time), its sleepers
+    // near by lie as captured (SleepersDown.Laying, T-1254: at most 3 s; SleepersKept.Busy) and its late
     // jobs are through (no savestate action running, SavestateModule
     // .Settling off: held items, the rope grab, a ride, a door, a cutscene
     // need game time to pass), and never in the hold's first two frames, the
@@ -179,9 +180,10 @@ namespace ForestOverlay.Modules
             // Not under the pause menu: no first press comes there, and it is where old runs are packed (T-2646).
             if (!MenuClose.PauseMenuOpen()) Core.PackPace.SomeoneWaits();
             // Not in the hold's first two frames: the restore starts its late jobs right after it began the hold.
-            bool restoring = Time.frameCount - _holdFrom < 2 || NearViewsComing || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || (_savestates != null && (_savestates.Busy || _savestates.Settling));
+            bool restoring = Time.frameCount - _holdFrom < 2 || NearViewsComing || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || SleepersDown.Laying || SleepersKept.Busy || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             // Co-op: the others play on, as under the game's own pause and in a replay (Game/WorldPace); he is still held unharmed.
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld && !MenuClose.Multiplayer(), restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
+            if (HoldFreezesWorld && !MenuClose.Multiplayer()) BodyTurns.WaitFrame = Time.frameCount;   // the awake ones are kept turned until it stands (T-2278)
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;
             Time.timeScale = 0f;

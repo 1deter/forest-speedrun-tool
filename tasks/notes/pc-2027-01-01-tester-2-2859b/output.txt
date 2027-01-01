@@ -1,0 +1,33 @@
+=== piece s1
+call player CapsuleCollider.GetInstanceID -> GetInstanceID() returned -22224
+call player SphereCollider.GetInstanceID -> GetInstanceID() returned -22226
+sapling, run fps 250.1 [('Pooling/Pool_Trees/Sap', {'Force': '0.9523', 'Player_ID': '-22226', 'Player1_ID': '-22224', 'doubletouched': 'True', 'timer': '0.9594', 'Force1': '0.9523', 'timer1': '0.9594', 'touchBending1': '1', 'touched': 'True'})]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-111011\sap-run.png
+{'walked': 2.37, 'stood': 5.72}
+
+=== piece s2
+sapling, replay played fps 263.6 [('Pooling/Pool_Trees/Sap', {'Force': '0.931', 'Player_ID': '-174040', 'Player1_ID': '-174042', 'doubletouched': 'True', 'timer': '0.9334', 'Force1': '0.9411', 'timer1': '0.9171', 'touchBending1': '1', 'touched': 'True'})]
+the visitor's colliders ['#-174036  ForestOverlay.BushVisitor  (449.26, 77.28, 109.65)  824.7 m', '#-174036  ForestOverlay.BushVisitor  (449.26, 77.28, 109.65)  824.7 m']
+get #-174036 CapsuleCollider.isTrigger -> CapsuleCollider.isTrigger = True  (Boolean)
+get #-174036 SphereCollider.isTrigger -> SphereCollider.isTrigger = True  (Boolean)
+call #-174036 CapsuleCollider.GetInstanceID -> GetInstanceID() returned -174040
+call #-174036 SphereCollider.GetInstanceID -> GetInstanceID() returned -174042
+sapling, jumped paused fps 258.0 [('Pooling/Pool_Trees/Sap', {'Force': '0.9448', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.9167', 'Force1': '0.9347', 'timer1': '0.9324', 'touchBending1': '1', 'touched': 'True'})]
+sapling, 6 s on fps 260.2 [('Pooling/Pool_Trees/Sap', {'Force': '0.9448', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.9167', 'Force1': '0.9347', 'timer1': '0.9324', 'touchBending1': '1', 'touched': 'True'})]
+sapling, jumped playing fps 237.9 [('Pooling/Pool_Trees/Sap', {'Force': '0.9442', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.9157', 'Force1': '0.9342', 'timer1': '0.9314', 'touchBending1': '1', 'touched': 'True'})]
+[] []
+
+=== piece s3
+bush, run fps 248.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4835', 'Player_ID': '-22224', 'Player1_ID': '-22226', 'doubletouched': 'True', 'timer': '0.8992', 'Force1': '0.512', 'timer1': '0.8907', 'touchBending1': '1', 'touched': 'True'})]
+[(650.41, 92.74, -699.23)] {'bush-in': 15.04, 'bush-later': 20.93}
+
+=== piece s4
+bush, played fps 237.1 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4818', 'Player_ID': '-174040', 'Player1_ID': '-174042', 'doubletouched': 'True', 'timer': '0.8812', 'Force1': '0.5204', 'timer1': '0.8715', 'touchBending1': '1', 'touched': 'True'})]
+bush, jumped paused fps 240.3 [('Pooling/Pool_Bushes/Gr', {'Force': '0.5219', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.8676', 'Force1': '0.4831', 'timer1': '0.8763', 'touchBending1': '1', 'touched': 'True'})]
+bush, 6 s on fps 242.7 [('Pooling/Pool_Bushes/Gr', {'Force': '0.5219', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.8676', 'Force1': '0.4831', 'timer1': '0.8763', 'touchBending1': '1', 'touched': 'True'})]
+bush, from inside to inside fps 238.8 [('Pooling/Pool_Bushes/Gr', {'Force': '0.5219', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.8676', 'Force1': '0.4831', 'timer1': '0.8763', 'touchBending1': '1', 'touched': 'True'})]
+bush, out and back fps 238.5 [('Pooling/Pool_Bushes/Gr', {'Force': '0.523', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.8701', 'Force1': '0.4841', 'timer1': '0.8788', 'touchBending1': '1', 'touched': 'True'})]
+bush, jumped playing fps 234.9 [('Pooling/Pool_Bushes/Gr', {'Force': '0.5198', 'Player_ID': '-174042', 'Player1_ID': '-174040', 'doubletouched': 'True', 'timer': '0.8632', 'Force1': '0.4812', 'timer1': '0.8719', 'touchBending1': '1', 'touched': 'True'})]
+bush, after ESC fps 247.2 []
+[] []
+

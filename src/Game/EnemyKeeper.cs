@@ -326,7 +326,10 @@ namespace ForestOverlay.Game
                     r.Position = c.Go.transform.position;
                     r.Yaw = c.Go.transform.eulerAngles.y;
                     r.Health = ReadHealth(c.Setup);
-                    r.Asleep = IsAsleep(c.Go);
+                    Component sleep = Fsm(c.Go, "action_sleepingFSM");
+                    r.Asleep = IsAsleep(sleep);
+                    if (r.Asleep) r.Pose = SleepersDown.Read(c.Go, sleep);
+                    if (r.Pose == null) r.Turn = BodyTurns.Read(c.Go);
                     members.Add(r.Encode());
                 }
                 note = live.Count + " cannibal(s) in " + index.Count + " famil" + (index.Count == 1 ? "y" : "ies");
@@ -1046,6 +1049,9 @@ namespace ForestOverlay.Game
             IList babies = cave && _babies != null ? _babies.GetValue(ctrl) as IList : null;
             StringBuilder drops = new StringBuilder();
             List<Cannibal> sleepers = new List<Cannibal>();
+            BodyTurns turns = new BodyTurns(IsMember);   // which way the others faced (T-2278)
+            SleepersDown down = new SleepersDown(IsAsleep);   // how they lay (T-1254)
+            SleepersKept kept = new SleepersKept(IsMember, SleepNow, down);   // no noise wakes them yet (T-2279)
             List<Vector3> sleepAt = new List<Vector3>();
             List<float> sleepYaw = new List<float>();
             List<Vector3> lieAt = new List<Vector3>();   // where one still awake goes to sleep
@@ -1120,6 +1126,8 @@ namespace ForestOverlay.Game
                     if (ClearSleepBlocker(have[match[i]].Go)) unblocked++;
                     Place(kv.Value, have[match[i]], want[i], at);
                     placed++;
+                    // One of a ceiling hangs: its turn says nothing.
+                    if (want[i].Turn != null && !hangs) turns.Add(have[match[i]].Go, kv.Value, want[i].Turn.Value);
                     if (cave) watched.Add(Watch(kv.Value, have[match[i]], want[i], at, hangs));
                     if (want[i].Asleep)
                     {
@@ -1132,6 +1140,8 @@ namespace ForestOverlay.Game
                         // enabled; until then it is awake, sees the player
                         // and runs about (author, v0.24.21). Decide now.
                         InitWakeUp(have[match[i]].Go);
+                        kept.Add(have[match[i]].Go, kv.Value, Fsm(have[match[i]].Go, "action_sleepingFSM"), Fsm(have[match[i]].Go, "global_brainFSM"));
+                        if (want[i].Pose != null) down.Add(have[match[i]].Go, Fsm(have[match[i]].Go, "action_sleepingFSM"), want[i].Pose, hangs);
                     }
                 }
                 // Members the capture did not have (killed before it).
@@ -1146,6 +1156,7 @@ namespace ForestOverlay.Game
             PlacedAt = Time.realtimeSinceStartup;
             MembersPlaced = true;
             PlacedTime = Time.time;
+            if (turns.Count > 0 && ctrl != null) ctrl.StartCoroutine(turns.Keep());
             // The surface's have none: they can be placed beside a cave's, whose watch goes on (SurfaceFamiliesInCave).
             if (watched.Count > 0) _keeping = KeepPlaces(watched, watch, stale);
 
@@ -1158,7 +1169,12 @@ namespace ForestOverlay.Game
             {
                 // 4.5 s in which time ran: the wake-up is the game's, in game time (T-1179).
                 float sleepFrom = Core.RanClock.Now;
-                while (Core.RanClock.Now - sleepFrom < 4.5f) yield return null;
+                while (Core.RanClock.Now - sleepFrom < 4.5f)
+                {
+                    kept.Tick();
+                    down.Tick(Core.RanClock.Now - sleepFrom);   // also while the world waits for the first move
+                    yield return null;
+                }
                 for (int i = 0; i < sleepers.Count; i++)
                 {
                     GameObject go = sleepers[i].Go;
@@ -1166,7 +1182,11 @@ namespace ForestOverlay.Game
                     if (IsAsleep(go))
                     {
                         go.transform.position = sleepAt[i];
-                        if (!cave) go.transform.rotation = Quaternion.Euler(0f, sleepYaw[i], 0f);   // see KeepPlaces
+                        if (!cave)
+                        {
+                            go.transform.rotation = Quaternion.Euler(0f, sleepYaw[i], 0f);   // see KeepPlaces
+                            down.TurnAgain(go);
+                        }
                         slept++;
                     }
                     else if (PutToSleep(go, lieAt[i])) ordered++;
@@ -1180,7 +1200,8 @@ namespace ForestOverlay.Game
                  (grounded > 0 ? " (" + grounded + " captured in the air, put on the ground: " + drops + ")" : "") +
                  ", " + unblocked + " sleep blocker(s) cleared, " + sleepFamilies + " sleeping famil" + (sleepFamilies == 1 ? "y" : "ies") +
                  (sleepers.Count > 0 ? ", " + slept + " of " + sleepers.Count + " asleep on their spot" +
-                                       (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") : "") +
+                                       (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") + down.Note() + kept.Note() : "") +
+                 (turns.Count > 0 ? ", " + turns.Count + " turned as captured" : "") +
                  (late > 0 ? ", " + late + " famil" + (late == 1 ? "y" : "ies") + " gone or not there yet, spawned in the wait" : "") +
                  (off > 0 ? ", " + off + " with the spawner's object off" : "") +
                  (standIns > 0 ? ", " + standIns + " of another kind (" + others + ")" : "") +
@@ -1528,6 +1549,13 @@ namespace ForestOverlay.Game
                 if (dc != null) _initWakeUp.Invoke(dc, null);
             }
             catch (Exception) { }
+        }
+
+        /// The game's own choice again, with nothing in its way (it woke, which sets the blocker).
+        private void SleepNow(GameObject go)
+        {
+            ClearSleepBlocker(go);
+            InitWakeUp(go);
         }
 
         private bool PutToSleep(GameObject go, Vector3 at)

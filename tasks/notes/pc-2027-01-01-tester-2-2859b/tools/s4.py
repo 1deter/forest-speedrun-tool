@@ -1,0 +1,7 @@
+SIDB="e2e-2859-bush2"; out=S.known(r,SIDB); q=out["bush"][0]; TB=(q[0],q[2]); RC=S.runner(r); t=out["at"]["bush-later"]["t"]; t1=out["at"]["bush-in"]["t"]; t0=max(0,t1-4)
+g.run("tp %.1f %.1f %.1f 270"%(q[0]+70,q[1]+12,q[2]+70),"wait 4"); mk=S.show(r,SIDB); S.view(r,"FirstPerson")
+g.run("set %s._clock.T %.3f"%(RC,t0),"set %s._camSnap true"%RC,"wait 1.5","call %s._clock.TogglePause"%RC,"wait %.2f"%(t-t0)); r.shot("bu-played"); S.hold(r); bends("bush, played",TB)
+g.run(*S.stand(r,t0),"wait 1"); g.run(*S.stand(r,t),"wait 1.5"); r.shot("bu-jump"); bends("bush, jumped paused",TB); g.run("wait 4"); r.shot("bu-jump6"); bends("bush, 6 s on",TB)
+g.run(*S.stand(r,(t+t1)/2),"wait 1"); g.run(*S.stand(r,t),"wait 1"); r.shot("bu-within"); bends("bush, from inside to inside",TB); g.run(*S.stand(r,t0),"wait 2"); g.run(*S.stand(r,t),"wait 1"); r.shot("bu-back"); bends("bush, out and back",TB)
+g.run(*S.stand(r,t0),"wait 1","call %s._clock.TogglePause"%RC,"wait 0.2","set %s._clock.T %.3f"%(RC,t),"wait 0.8"); r.shot("bu-jplay"); bends("bush, jumped playing",TB); S.hold(r); g.run(*S.stand(r,t),"wait 1"); x.leave(r)
+g.run("wait 7"); bends("bush, after ESC",TB); show([l[:160] for l in r.said(mk).splitlines() if "stay upright" in l or "not as expected" in l],errs(mk)[:3])

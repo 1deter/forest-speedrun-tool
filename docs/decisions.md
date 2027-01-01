@@ -4128,7 +4128,7 @@ finish counts as a new best.
   the run is written down (a `wm` line) and goes in the replay at that moment. What hangs under a cut sapling comes back with a
   Quick load and has its whole minute again: the capture does not know its age, and a run and its replay should begin alike. Builders' call.
 - **Bushes give way to the replay's runner through the game's own code** (T-2153,
-  I-1193): nothing is recorded, so old runs have it too. An object with a small trigger
+  I-1193): nothing is recorded, so old runs have it too. An object with the player's two colliders as triggers
   and the game's `touchBendingPlayerListener` goes where the runner went
   (`Game/BushVisitor`, `Data/BushWalk`), on the one layer that meets the bushes and hardly
   anything else. A bush takes strength and direction once, as somebody comes in: after a
@@ -4140,7 +4140,10 @@ finish counts as a new best.
   into right after a jump, the bush's own trigger says when the run came into it, and the game's listener worked out over
   the recorded way from then on says which way, how fast, and how far the bush has settled since (T-2600, I-1565). The way alone cannot
   say it: one who stops before a bush and one who stops inside it leave the same one. Shown in a model of the listener
-  and the bush (`BushWalkTests`), not measured in game.
+  and the bush (`BushWalkTests`), not measured in game. The visitor goes by the steps of the physics, as the player's own body does:
+  a smooth one is heard about a third slower at 255 frames (T-2859, I-1322; worked out; seen in game 2027-01-01). At another pace
+  the steps stay as many a second of the watcher's. The run's frame rate is not recorded, the watcher's stands for it. The visitor has the player's two colliders, the
+  body's and the head's: a plant bends once for each (T-2859; read from the code, seen in the run and in its replay 2027-01-01).
 - **The flames of a fire's or an effigy's stand-in are as old as the run's** (T-2601, I-1564): switched on after
   a jump they grow by the game's time, and paused none passes (read from the code, not measured). `Data/FlameAge` compares the
   two and has them made that old at once. The watcher's own fires are never touched.
@@ -4246,7 +4249,7 @@ finish counts as a new best.
   is game time. Under the pause menu they ran out before; no longer.
 - Known and accepted: a captured sleeper is set back on its spot 4.5 s
   of running time after placement, which is now up to 3.3 s into the
-  run, and it may stand awake during the wait.
+  run; one from a capture before T-1254 may stand awake during the wait.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.
@@ -4278,6 +4281,34 @@ finish counts as a new best.
   A real mouse was not tried. The captured sleepers standing or crouching
   on that spot are not T-1179's either (the same with the option off):
   T-1254.
+- **Captured sleepers lie before the world stops (T-1254, built
+  2027-01-01; seen in game):** asleep for the game at once, a body
+  spawned anew goes down by its Animator's own steps, for seconds; the wait
+  stopped it on its feet. Letting time run until they lie down by themselves was
+  tried first and is out. The capture now keeps the sleeper's pose and the restore gives it
+  back once the body is on, about 1 s after it spawned. In a header line of
+  its own, `sleepers`: a version before it would refuse the longer `enemies`
+  entry and leave the cannibal out. A capture from before it has no pose:
+  its sleepers still go down by themselves until it is taken anew. Seen in
+  game on 2027-01-01 (508aa5d25): right but for the first RESTART after the
+  world was loaded, where the bodies come on 1.8 s after the placement and
+  the world stood by then. Now the world stops once the sleepers within
+  170 m lie, at most 3 s after the placement; without one as before.
+- **No noise wakes captured sleepers while they are placed (T-2279, built
+  2027-01-01, seen in game):** in 1 of 22 RESTARTs a family stood
+  awake, its sleeping FSM in the states a noise leads to; in 3 of 5 where a
+  captured cannibal did not spawn and the rest stood about for 1.5 s first.
+  For 1.2 s after the placement, and before a wait until the world stands (3 s
+  at most), one in those states is sent back to sleep: its sleeping FSM off,
+  then the game's own `initWakeUp`, which takes 0.2 s.
+  A hit and the game's own waking are left alone; after that a noise wakes
+  them as always.
+- **Awake captured cannibals face as they did (T-2278, built 2027-01-01,
+  seen in game):** only the `_BASE` object turns, the root never
+  does, and the capture read the root. Its turn is kept in a `turns` line and
+  held for 1.2 s of game time after the placement, and where a wait for the
+  first move is coming until it has stopped the world (5 s at most); then
+  their AI has it.
 - **Second PC look (tester-3 at 15e58245, 13:53 UTC; T-1271):** standing
   still, sounds, first move at 60 and 240 fps, pause menu, RESTARTs and a
   quick load in the wait all pass. Three faults with the option on:
