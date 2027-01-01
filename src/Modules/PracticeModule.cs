@@ -1553,6 +1553,17 @@ namespace ForestOverlay.Modules
         /// opened by F2 has none, so ENTER on a run still picked did nothing (PC check 2026-12-22).
         public override void MenuKeysOutsideWindow() { _confirm.Keys(); if (!SaveKeyTyping) PageKeys(); }   // a focused field has the key first
 
+        /// Find emptied from outside it (a typed line). Its field may still be open, left by F2
+        /// while typing: closed too, else it writes its letters back when the page shows again (T-2871).
+        private void ClearFind()
+        {
+            _finding = false;
+            _findLatched = false;
+            MenuRows.KeepTyping(_findField);
+            _filter = "";
+            _findFrom = "";
+        }
+
         public override void LeaveMenuLevel()
         {
             if (_confirm.Open) { CloseAsk(); return; }
