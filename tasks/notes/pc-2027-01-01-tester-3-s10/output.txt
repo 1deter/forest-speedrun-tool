@@ -1,0 +1,209 @@
+=== piece t0
+ready 9
+url http://127.0.0.1:53543 ['] Upload: 20270101_153623_000_e2e-r17-mine.foseg -> 1 new, 0 already on the site.']
+own 'DELETE ONLINE' found 1 [(1538, 206, 195, 29)]
+errs [] 42
+
+=== piece t1
+c1-b 'DELETE ONLINE' found 1 [(1538, 206, 195, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\c1.png
+box ['Take it off the website?', 'The spot and all its runs there. The local spot stays.']
+boxwords ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find', 'Bridge from far away', '0:12.500', 'e2e-r17-mine', '0:01.338', 'Hanging cave to the sinkhole over the long r...', '0:12.500', 'No board here', '0:12.500', 'No times here', '0:12.500', 'Yacht to the vault door', '0:12.500', 'DELETE ONLINE', 'e2e-r17-mine', 'TOP TIMES', 'ATTEMPTS', 'BEST', 'SPLIT', 'Rope down past the first camp of cannibals', '0:00.353', 'Water passage under the collapsed bridge', '0:00.987', 'End', '0:01.338', 'TIME', '#', 'RUNNER', '1', '0:01.338', 'Take it off the website?', 'The spot and all its runs there. The local spot stays.', 'ESC', 'BACK', 'ENTER', 'DELETE', 'ESC', 'BACK', 'F7', 'RESTART']
+c2-b 'BACK' found 2 [(742, 556, 48, 20), (153, 1008, 68, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\c2.png
+after BACK: box none online True
+c3-b 'DELETE ONLINE' found 0 []
+box none
+yes candidates []
+
+=== piece t2
+d1-b 'DELETE ONLINE' found 1 [(1538, 206, 195, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\d1.png
+box ['Take it off the website?', 'The spot and all its runs there. The local spot stays.']
+d2-b 'BACK' found 2 [(742, 556, 48, 20), (153, 1008, 68, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\d2.png
+after BACK: box none online True
+d2w ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find', 'Bridge from far away', '0:12.500', 'e2e-r17-mine', '0:01.338', 'Hanging cave to the sinkhole over the long r...', '0:12.500', 'No board here', '0:12.500', 'No times here', '0:12.500', 'Yacht to the vault door', '0:12.500', 'DELETE ONLINE', 'e2e-r17-mine', 'TOP TIMES', 'ATTEMPTS', 'BEST', 'SPLIT', 'Rope down past the first camp of cannibals', '0:00.353', 'Water passage under the collapsed bridge', '0:00.987', 'End', '0:01.338', 'TIME', '#', 'RUNNER', '1', '0:01.338', 'ESC', 'BACK', 'F7', 'RESTART']
+d3-b 'DELETE ONLINE' found 1 [(1538, 206, 195, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\d3.png
+box ['Take it off the website?', 'The spot and all its runs there. The local spot stays.']
+d4-b 'DELETE' found 1 [(1162, 556, 65, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\d4.png
+['] Website spots: 5 listed.', '] Bridge #495: wait 0.6 -> done in 0.60 s', '] Bridge #497: shot e2e-r17-d4 -> done in 1.00 s', '] Bridge #499: wait 1.5 -> done in 1.50 s'] online False here ['e2e-r17-mine']
+gone ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find', 'Bridge from far away', '0:12.500', 'Hanging cave to the sinkhole over the long r...', '0:12.500', 'No board here', '0:12.500', 'No times here', '0:12.500', 'Yacht to the vault door', '0:12.500', 'ESC', 'BACK']
+errs []
+
+=== piece t3
+e1-b 'DOWNLOAD' found 1 [(1691, 1010, 126, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\e1.png
+box none
+e2 ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find', 'Bridge from far away', '0:12.500', 'Hanging cave to the sinkhole over the long r...', '0:12.500', 'No board here', '0:12.500', 'No times here', '0:12.500', 'Yacht to the vault door', '0:12.500', 'Hanging cave to the sinkhole over the long rope...', 'BY THUNDERSTRUCK LONGBOW OF THE NORTH CAVES', 'TOP TIMES', 'ATTEMPTS', 'BEST', 'SPLIT', 'Rope down past the first camp of cannibals', '0:02.375', 'Water passage under the collapsed bridge', '0:04.750', 'End', '0:09.500', 'TIME', '#', 'RUNNER', '1', 'Thunderstruck Longbow Of The North Caves', '0:09.500', '2', 'Second', '0:11.250', 'ESC', 'BACK', 'F7', 'RESTART']
+here ['s-00000000ad01']
+bind not run: F6 has Save spot here
+F6 ['] Perf (30 s): 241.3 fps, worst 26 ms, 0 over 50 ms, GC x0 | overlay tick 0.07 ms avg, 20.72 max | GL 0.01 ms/frame, 1.6 passes (7.6 skipped), 0 verts/frame | heap +1346 KB/s, overlay +958.1 KB/s', '] Frame (30 s, 7240 frames): 4.14 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.21 (0.19 without a physics step, 0.65 with, 5% of frames) + Update to LateUpdate 0.48 + ', ']   cameras: Sunshine Cascade Camera 0 0.95, MainCamNew 0.87, ParticleCam 0.26, AFSGrassDisplacementCameraTest 0.19 +0.05 after, Camera 0.24 (x0.81/f), CameraGhostTint 0.18 (x0.81/f), IconCam Pause ', '] Wrote 5 segment(s) to my-segments.txt']
+here ['s-00000000ad01']
+errs []
+
+=== piece t4
+f0 ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find', 'Bridge from far away', '0:12.500', 'Hanging cave to the sinkhole over the long r...', '0:12.500', 'No board here', '0:12.500', 'No times here', '0:12.500', 'Yacht to the vault door', '0:12.500', 'Hanging cave to the sinkhole over the long rope...', 'BY THUNDERSTRUCK LONGBOW OF THE NORTH CAVES', 'TOP TIMES', 'ATTEMPTS', 'BEST', 'SPLIT', 'Rope down past the first camp of cannibals', '0:02.375', 'Water passage under the collapsed bridge', '0:04.750', 'End', '0:09.500', 'TIME', '#', 'RUNNER', '1', 'Thunderstruck Longbow Of The North Caves', '0:09.500', '2', 'Second', '0:11.250', 'ESC', 'BACK', 'F7', 'RESTART']
+f0b 'REMOVE' found 0 []
+f0b 'REMOVE COPY' found 0 []
+f0b 'REMOVE DOWNLOAD' found 0 []
+box none
+errs []
+
+=== piece t5
+g1 ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'r5z', 'TIMED', 'ESC', 'BACK', 'F7', 'RESTART']
+g2 ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'r5z', 'TIMED', 'ESC', 'BACK', 'F7', 'RESTART']
+f9 not run: F9 has Finish screen: watch the run
+f11 not run: F11 has Write dump files
+f4 not run: F4 has View the run on the website
+f1 F1 BOUND, removespot "Hanging cave to the sinkhole over the long rope and back up by the ladder"
+
+=== piece t6
+F1 ['] Command line: not done: (its key) removespot "Hanging cave to the sinkhole over the long rope and back up by the ladder" (COMMAND NOT RUN, removespot runs from the command line only)']
+here ['s-00000000ad01']
+unbind F1 FREE
+h2 'Hanging cave to the ' found 2 [(110, 346, 314, 18), (609, 204, 707, 35)]
+list row [609.0, 203.5, 707.0, 35.0]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 89, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\rounds\practice_page.py", line 19, in field
+    return files(r).get(r, "practice", name).strip('"')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\rounds\files.py", line 71, in get
+    return r.g.get(e2e.PLUGIN, r.g.mod(module) + "." + field)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\scripts\e2e.py", line 207, in get
+    b = self.run('get %s %s' % (target, quote(path)))[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get BepInEx_Manager OverlayPlugin._host._modules[practice]._onSel`: no field or property '_onSel' on ForestOverlay.Modules.PracticeModule
+
+
+=== piece t7
+remove 1x not run: Removes the downloaded copy and its start ENTER again
+here ['s-00000000ad01']
+remove 2x SPOT REMOVED, Hanging cave to the sinkhole over the long rope and back up by the ladder
+here []
+i1-b 'On the site' found 1 [(609, 568, 106, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\i1.png
+box none
+i2 ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'r5z', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-r17-mine', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r17-mine', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope down past the first camp of cannibals', 'ZONE', '×', 'Water passage under the collapsed bridge', 'ZONE', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Rope down past the first camp of cannibals: n...', 'RESTART', 'Water passage under the collapsed bridge: no...', 'RESTART', 'Zones', 'EDIT IN THE WORLD', 'ESC', 'BACK', 'F7', 'RESTART']
+i3w ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'r5z', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-r17-mine', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r17-mine', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope down past the first camp of cannibals', 'ZONE', '×', 'Water passage under the collapsed bridge', 'ZONE', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Rope down past the first camp of cannibals: n...', 'RESTART', 'Water passage under the collapsed bridge: no...', 'RESTART', 'Zones', 'EDIT IN THE WORLD', 'ESC', 'BACK', 'F7', 'RESTART']
+['] Upload: 20270101_154126_001_e2e-r17-mine.foseg sent packed, 33 KB as 9 KB.', '] Upload: 20270101_154126_001_e2e-r17-mine.foseg -> 1 new, 0 already on the site.', '] Upload: 20270101_154126_001_e2e-r17-mine.foseg: begun in frame 79656, the longest step 1.9 ms (frame 79656, before the send), 0 memory clean-up(s) in its steps.']
+errs []
+
+=== piece t8
+j1-b 'On the site' found 1 [(609, 568, 106, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\j1.png
+box ['Take it off the website?', 'The spot and all its runs there. The local spot stays.']
+j2-b 'BACK' found 2 [(742, 556, 48, 20), (153, 1008, 68, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\j2.png
+box none
+j3-b 'On the site' found 1 [(609, 568, 106, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\j3.png
+box ['Take it off the website?', 'The spot and all its runs there. The local spot stays.']
+['Water passage under the collapsed bridge: no...', 'RESTART', 'Zones', 'EDIT IN THE WORLD', 'Take it off the website?', 'The spot and all its runs there. The local spot stays.', 'ESC', 'BACK', 'ENTER', 'DELETE', 'ESC', 'BACK', 'F7', 'RESTART']
+j3x 'DELETE' found 2 [(1638, 206, 95, 29), (1162, 556, 65, 20)]
+j3x 'REMOVE' found 0 []
+j3x 'TAKE OFF' found 0 []
+j4-b 'DELETE' found 2 [(1638, 206, 95, 29), (1162, 556, 65, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\j4.png
+j5 ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'r5z', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-r17-mine', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r17-mine', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Off the website, 1 run.', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope down past the first camp of cannibals', 'ZONE', '×', 'Water passage under the collapsed bridge', 'ZONE', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Rope down past the first camp of cannibals: n...', 'RESTART', 'Water passage under the collapsed bridge: no...', 'RESTART', 'Zones', 'EDIT IN THE WORLD', 'ESC', 'BACK', 'F7', 'RESTART']
+["] Delete: 'e2e-r17-mine' on http://127.0.0.1:53543 - HTTP 200: Off the website, 1 run."] ['e2e-r17-mine']
+down {'faults': '0', 'runs': 'False', 'hint': 'downloadspot', 'right': '', 'ghost': '', 'rows': '5', 'said': '', 'first': '0'} [('Hanging cave to the sinkhole over the long rope and back up by the ladder', 'BY THUNDERSTRUCK LONGBOW OF THE NORTH CAVES'), ('Yacht to the vault door', 'BY TESTER'), ('No times here', 'BY TESTER'), ('No board here', 'BY TESTER'), ('Bridge from far away', 'BY TESTER')]
+['] Command line: opened.', '] Website spots: list: answer 503.', '] Run mode: categories not fetched from http://127.0.0.1:53543/api/categories.txt: HTTP 503.']
+errs ['[Warning:ForestOverlay] Website spots: list: answer 503.', '[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:53543/api/categories.txt: HTTP 503.']
+
+=== piece t9
+down {'faults': '0', 'runs': 'False', 'hint': 'downloadspot', 'right': 'No online spot to download', 'ghost': '', 'rows': '0', 'said': '', 'first': '0'} []
+dup SPOT DUPLICATED, e2e-r17-mine (copy)
+ren SPOT SAVED, Twin
+2nd SPOT SAVED, Twin
+twins deletespot [('Twin s-d67fa3aee6fd', ''), ('Twin s-70b9b6a9bdd8', '')]
+bind F1 BOUND, deletespot e2e-r17-mine
+['] Command line: not done: (its key) deletespot e2e-r17-mine (COMMAND NOT RUN, deletespot runs from the command line only)'] ['e2e-r17-mine']
+F1 FREE
+errs []
+
+=== piece t10
+
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download') 
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download') 
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download') 
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download') 
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download') 
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download') 
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download') 
+  ('Could not read the website (answer 503).', 'False', 'No online spot to download')
+['] Website spots: list: answer 503.']
+opened again No online spot to download
+
+=== piece t11
+['WebListKnown has no setter', None, None]
+down {'faults': '0', 'runs': 'False', 'hint': 'downloadspot', 'right': 'No online spot to download', 'ghost': '', 'rows': '0', 'said': '', 'first': '0'} []
+
+=== piece t12
+1 ['V0.24.549', '0:01.3', '0:02.3', 'spot 06:50:21', 'spot 15:39:06', '0:02.4', '0:00.1', '0:00.3', '0:00.3', '0.0', '0:00.8', '0:00.8', '0.0', '0:01.3', '0:01.3', '0.0', '0:01.8', '0:01.8', '0.0', '0:02.3', '0:02.3', '0.0', '0:02.3', '0:02.3', '0.0', '15:44:53', '0:02.3', '0.0', '15:44:49', '0:02.3', '0.0', '15:44:45', '0:02.3']
+3 ['V0.24.549', '0:01.338', '0:02.301', 'spot 06:50:21', 'spot 15:39:06', '0:02.362', '0:00.131', '0:00.267', '0:00.271', '+0.004', '0:00.765', '0:00.772', '+0.007', '0:01.266', '0:01.270', '+0.004', '0:01.769', '0:01.772', '+0.003', '0:02.268', '0:02.272', '+0.004', '0:02.301', '0:02.306', '+0.005', '15:44:53', '0:02.306', '+0.005', '15:44:49', '0:02.301', '-0.008', '15:44:45', '0:02.309']
+errs [] 36
+
+=== piece t11
+[None, None, None]
+down {'faults': '0', 'runs': 'False', 'hint': 'downloadspot', 'right': 'Could not read the website (answer 503)', 'ghost': '', 'rows': '0', 'said': '', 'first': '0'} []
+
+=== piece t13
+1 ['V0.24.549', '0:12.5', '0:01.3', '0:02.3', '0:12.5', '0:12.5', '0:12.5', '0:12.5', '0:00.4', '0:01.0', '0:01.3', '0:01.3']
+3 ['V0.24.549', '0:12.500', '0:01.338', '0:02.301', '0:12.500', '0:12.500', '0:12.500', '0:12.500', '0:00.353', '0:00.987', '0:01.338', '0:01.338']
+errs [] 64
+
+=== piece t14
+l1-b 'DUPLICATE' found 1 [(1458, 206, 141, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\l1.png
+l1w ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'e2e-r17-mine (copy)', 'TIMED', 'e2e-r17-mine (copy)', 'TIMED', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', '0:02.301', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'Twin', 'Twin', 'ZZ', 'DELETE', 'DUPLICATE', 'e2e-r17-mine (copy)', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r17-mine (copy)', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope down past the first camp of cannibals', 'ZONE', '×', 'Water passage under the collapsed bridge', 'ZONE', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Zones', 'EDIT IN THE WORLD', 'ESC', 'BACK', 'F7', 'RESTART']
+picked s-830439794bad e2e-r17-mine (copy)
+l2-b 'SAVE HERE' found 1 [(1023, 433, 98, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\l2.png
+box none
+l2w ['e2e-r6-five', 'VS PB', 'DROP', '+0.004', '0.271', 'YACHT', '+0.007', '0.772', 'CAVE 2 ENTRANCE', '+0.003', '1.270', 'KEYCARD DOOR', '+0.003', '1.772', 'LAB HALL', '+0.003', '2.272', 'END', '+0.004', '2.306', '2', '.', '3', '0', '6']
+
+=== piece t15
+["] Practice: autosaved 'e2e-r17-mine (copy)' to my-segments.txt.", "] Savestate captured 'start of e2e-r17-mine (copy) (s-830439794bad)' -> s-830439794bad.fosave: serialized in 423 ms (objects listed + 1st component ", '] Savestate areas at capture: caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: Ma', "] Savestate: start state of 's-830439794bad' is now fe118c17b770488014632167ce3f48c0b24ddc96329cd0574019c8c2f82c6418 - route 72764016."]
+m1-b 'SAVE HERE' found 1 [(1023, 433, 98, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\m1.png
+box over a start ['Save the start here?', '3 times leave the comparisons.']
+m2-b 'BACK' found 2 [(742, 556, 48, 20), (153, 1008, 68, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\m2.png
+box none
+m3w ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'e2e-r17-mine (copy)', 'TIMED', 'e2e-r17-mine (copy)', 'TIMED', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', '0:02.301', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'Twin', 'Twin', 'ZZ', 'CLEAR TIMES', 'e2e-r6-five', 'TIMES', 'EDIT', 'ALL', 'KEPT', 'SPLIT', 'BEST', 'LAST', 'DELTA', 'Drop', '0:00.267', '0:00.271', '+0.004', 'Yacht', '0:00.765', '0:00.772', '+0.007', 'Cave 2 entrance', '0:01.266', '0:01.270', '+0.004', 'Keycard door', '0:01.769', '0:01.772', '+0.003', 'Lab hall', '0:02.268', '0:02.272', '+0.004', 'End', '0:02.301', '0:02.306', '+0.005', 'ATTEMPT', 'TIME', 'DELTA', 'TODAY', '3', '15:44:53', '0:02.306', '+0.005', '15:44:49', '0:02.301', '-0.008', '15:44:45', '0:02.309', '3 attempts, 3 finished']
+m3 'CLEAR TIMES' found 1 [(1567, 206, 166, 29)]
+m4-b 'CLEAR TIMES' found 1 [(1567, 206, 166, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\m4.png
+box ['Clear the times?', '3 attempts, their recordings and the golds.']
+m5x 'CLEAR' found 0 []
+m5-b 'DELETE' found 1 [(1162, 556, 65, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\m5.png
+m6 ['FOREST OVERLAY', 'V0.24.549', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.338', 'e2e-r17-mine (copy)', 'TIMED', 'e2e-r17-mine (copy)', 'TIMED', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', 'TIMED', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'spot 15:39:06', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'Twin', 'Twin', 'ZZ', 'CLEAR TIMES', 'e2e-r6-five', 'TIMES', 'EDIT', 'No times yet. Restart the spot and run it.', 'ESC', 'BACK', 'F7', 'RESTART']
+n1-b 'DELETE' found 1 [(1638, 206, 95, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\n1.png
+box ['Delete this spot?', "'e2e-r17-mine (copy)'."]
+n2-b 'BACK' found 2 [(742, 556, 48, 20), (153, 1008, 68, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\n2.png
+here ['s-830439794bad']
+n3-b 'DELETE' found 1 [(1638, 206, 95, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\n3.png
+box ['Delete this spot?', "'e2e-r17-mine (copy)'."]
+n4-b 'DELETE' found 2 [(1638, 206, 95, 29), (1162, 556, 65, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round17-20270101-153514\n4.png
+here []
+errs []
+
+=== piece t16
+['s-d67fa3aee6fd', 's-70b9b6a9bdd8'] not run: No spot “s-d67fa3aee6fd” [['s-d67fa3aee6fd'], ['s-70b9b6a9bdd8']]
+starthere at a spot with times, one Enter not run: Replaces the spot's start, its times may no longer compare ENTER again
+errs ['[Warning:ForestOverlay] Website spots: list: answer 503.', '[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:53543/api/categories.txt: HTTP 503.', '[Warning:ForestOverlay] Website spots: list: answer 503.', '[Warning:ForestOverlay] Website spots: list: answer 503.']
+
