@@ -1,0 +1,5 @@
+SID="e2e-t2855b"; PX=(620,94.95,-693); r.set("practicerun","_cpCapture.Value","true"); r.shared("05_clock_start").make_state(r,SID,PX,narrow=True)
+g.run("tp 605 95.5 -693 270","wait 2"); q=g.run("select "+SID,"addcp","wait 1",errors_ok=True); show([a.error or a.lines for a in q])
+m=r.mark(); q=g.run("restart "+SID,"wait 2",timeout=120,errors_ok=True); show(q[0].error,feet())
+g.run("axis Vertical 1 5","wait 5.5","release all",timeout=60); show("walked to",feet()); g.run("wait 2")
+show([l.split("] ",1)[-1][:200] for l in r.said(m).splitlines() if "heckpoint" in l]); r.shot("6-checkpoint")

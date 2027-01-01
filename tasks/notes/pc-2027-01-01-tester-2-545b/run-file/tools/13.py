@@ -1,0 +1,1 @@
+S="static:TheForest.Utils.LocalPlayer"; L.close(r); q=g.run("press Lighter 5","wait 9","player","call player PlayerStats.Hit 5 true Physical","wait 1","get %s Stats.Health"%S,errors_ok=True); show([(a.cmd[:30],a.error or a.lines[-1:]) for a in q]); r.shot("13-up")
