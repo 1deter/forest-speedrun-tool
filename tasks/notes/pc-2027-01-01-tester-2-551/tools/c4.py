@@ -1,0 +1,1 @@
+g.run("wait 6"); world("6 s on"); show([l.strip()[:110] for l in g.run("type spawnMutants 60 max=8")[0].lines]); show([l.strip()[:110] for l in g.run("find mutantCaveSpawnerSkinny",errors_ok=True)[0].lines][:8]); pic("c4")
