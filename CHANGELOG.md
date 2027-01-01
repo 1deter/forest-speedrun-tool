@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.546 - 2027-01-01
+
+- Fixed: Savestates: what you took at the snow camp stays taken after you make or load a savestate, after a Quick load and after you leave a replay. Savestates made before this version can still bring it back.
+
 ## v0.24.545 - 2027-01-01
 
 - Fixed: Savestates: one made on the surface no longer leaves you stuck in the ground when you load it in a cave, or while a replay shows a cave.
