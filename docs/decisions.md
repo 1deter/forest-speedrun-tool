@@ -4293,6 +4293,14 @@ finish counts as a new best.
   world was loaded, where the bodies come on 1.8 s after the placement and
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
+- **No noise wakes captured sleepers while they are placed (T-2279, built
+  2027-01-01, not yet seen in game):** in 1 of 22 RESTARTs a family stood
+  awake, its sleeping FSM in the states a noise leads to; in 3 of 5 where a
+  captured cannibal did not spawn and the rest stood about for 1.5 s first.
+  For 1.2 s after the placement, and before a wait until the world stands (3 s
+  at most), one in those states is sent back to sleep by the FSM's own events.
+  A hit and the game's own waking are left alone; after that a noise wakes
+  them as always.
 - **Awake captured cannibals face as they did (T-2278, built 2027-01-01,
   not yet seen in game):** only the `_BASE` object turns, the root never
   does, and the capture read the root. Its turn is kept in a `turns` line and

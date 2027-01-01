@@ -35,6 +35,7 @@ namespace ForestOverlay.Game
             public SleepPose Pose;
             public bool Turn;            // not one that hangs from the ceiling
             public float Turned;         // degrees its body stood off
+            public bool Drawn;           // the pose it drew is the captured one
             public readonly SleepPoseHold Hold = new SleepPoseHold();
         }
 
@@ -122,6 +123,13 @@ namespace ForestOverlay.Game
             if (o.Body != null) _all.Add(o);
         }
 
+        /// It is put back to sleep, which draws a pose anew (SleepersKept).
+        public void Again(GameObject go)
+        {
+            for (int i = 0; i < _all.Count; i++)
+                if (ReferenceEquals(_all[i].Go, go)) { _all[i].Hold.Again(); _all[i].Drawn = false; }
+        }
+
         /// Each frame, also while the world stands. `ran`: seconds the game ran since they were placed.
         public void Tick(float ran)
         {
@@ -140,9 +148,10 @@ namespace ForestOverlay.Game
                     float away = asleep && eye != null ? Vector3.Distance(eye.transform.position, o.Go.transform.position) : 0f;
                     if (o.Hold.KeepsTheWorldRunning(asleep, away, Time.time - EnemyKeeper.PlacedTime)) _layingFrame = Time.frameCount;
                     if (!give) continue;
-                    if (o.Hold.Times == 1)
+                    if (o.Hold.Times == 1) o.Turned = Mathf.Abs(Mathf.DeltaAngle(o.Body.transform.eulerAngles.y, o.Pose.Yaw));
+                    if (!o.Drawn)
                     {
-                        o.Turned = Mathf.Abs(Mathf.DeltaAngle(o.Body.transform.eulerAngles.y, o.Pose.Yaw));
+                        o.Drawn = true;
                         object draw = DrawVariable(o.Sleep);
                         if (draw != null) draw.GetType().GetProperty("Value").SetValue(draw, o.Pose.Draw, null);
                         o.Body.SetInteger(DrawHash, o.Pose.Draw);
