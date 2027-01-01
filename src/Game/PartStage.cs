@@ -1765,7 +1765,7 @@ namespace ForestOverlay.Game
                 if (a.Copy != null && a.Copy.activeSelf != copy) a.Copy.SetActive(copy);
                 if (copy && a.Kind.Burns != null) BareCopy(a, Broken(a, t, false));
                 // Never the watcher's own thing: its flames are the game's.
-                Burn(a, copy ? a.Copy : live && want && a.By != null ? a.Target : null, t);
+                Burn(a, copy ? a.Copy : live && want && a.By != null ? a.Target : null, now);
                 if (step < 2 || a.Skins == null) return;
                 if (a.Skins[0].EndsWith("[]", StringComparison.Ordinal)) Wear(a, SlideOf(a, step - 2), copy);
                 else if (step - 2 < a.Skins.Length) Wear(a, a.Skins[step - 2], copy);
