@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2069 log calls.
+373 prefixes from 2070 log calls.
 
 ## `ActionRecorder`
 
@@ -768,7 +768,7 @@ Written by PlayerTeleport.cs; warning.
 ## `EnemyKeeper`
 
 Meaning: Cannibal families after an in-place restore: a family not rebuilt, or the orphan clean-up failed.
-Written by EnemyKeeper.cs; info / warning.
+Written by EnemyKeeper.cs, PlacesHeld.cs; info / warning.
 
 - warning `EnemyKeeper: <leaving> cannibal(s) of the setup before are still there after <waited> ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.`
 - info `EnemyKeeper: <leftOver> member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.`
@@ -780,6 +780,7 @@ Written by EnemyKeeper.cs; info / warning.
 - warning `EnemyKeeper: surface family <f.Index> not built: <..>`
 - warning `EnemyKeeper: the last rebuild's babies were not despawned: <..>`
 - info `EnemyKeeper: waited <waited> ms for <leavingAtFirst> cannibal(s) of the setup before to despawn - this setup runs after them.`
+- info `EnemyKeeper: <_were> of <_done> cannibal(s) were moved off their captured places just after they were put there and set back at once: <..> m at most, until <..> s after.`
 
 ## `EnemyKeeper bound`
 

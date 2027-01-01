@@ -108,7 +108,8 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   `Game/SleepersDown`, seen in game 2027-01-01 on the
   surface; an awake one faces as it did since T-2278: only the `_BASE` object
   turns, a `turns` line holds it, `Game/BodyTurns` keeps it (and `Game/SleepersKept` the sleepers asleep, T-2279) for the first 1.2 s or until a wait stands,
-  not yet seen in game); a cave capture's
+  seen in game 2027-01-01; for the first second `Game/PlacesHeld` keeps each on its
+  place against the spawn's own routine, T-2280, not yet seen in game); a cave capture's
   cave families are kept and moved back (`RestoreCave`). Open: does
   `updateSpawns` top up a random family; weapons are whatever the spawn
   gives (game-notes *Cannibal kinds and families*). **From the title
