@@ -8861,6 +8861,8 @@ ForestMain; a windowed game resized by Win32 renders at the new size
   The < > arrows are `TheForest.UI.ToggleUIPopupListSelection`
   (`_target`, `_direction`): `value = items[Repeat(IndexOf(value) +- 1,
   items.Count)]`, so they cycle through an added item.
+- **Alt+Enter is Unity's own**: nothing sets the row after it, so it keeps its old word until the menu is built anew
+  (seen 2027-01-01, T-2873). Full screen left that way comes back with the window's frame on.
 - Used by `Game/DisplayModeOption` (borderless windowed as a third item).
 
 ## The game's option menus (IL + bridge, 2026-12-13, T-0588)

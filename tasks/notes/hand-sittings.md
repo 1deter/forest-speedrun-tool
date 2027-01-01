@@ -224,7 +224,7 @@ Played in part 1 January 2027 (`pc-2027-01-01-tester-3-s10`: what is left stands
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0587 | Options > DISPLAY > BORDERLESS; Alt+Tab and back; minimise and back; Alt+Enter; a restart. `python scripts/window-size.py back` only when the game has closed. | the picture whole after each; the row still says BORDERLESS |
+| T-0587 | Alt+Tab, minimise and Alt+Enter once were right (1 January); a restart with it was round 41 step 2. **Left:** Alt+Enter twice, from a build with T-2873: the steps in `tasks/notes/T-2873.md`. | as there |
 | T-0789, T-1294 | FIELD OF VIEW: press on the line and drag on without letting go; type a number; the same on GAMEPLAY's volume, at the title and in the pause menu. The arrow keys are known (T-1039). | the thumb under the pointer all the way; yellow only while pointed at; the typed number taken |
 | T-1619 | T-1617.md 6 to 9, for a single value and a profile of another shape (the pieces were round 49's). | each keeps its middle or side, nothing cut; log `positions and sizes converted` |
 | T-1651 | T-1651.md 3 at 2560x1440: a run line with markers, one more run compared, a replay. | each name just above its dot, as large against it as at 1080 |
