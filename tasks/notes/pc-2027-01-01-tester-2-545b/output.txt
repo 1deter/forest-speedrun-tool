@@ -1,0 +1,125 @@
+=== piece 1
+site token empty
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:61406"  (String)
+here (650.0, 95.05, -693.0)
+None []
+captured at ('(620, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+None []
+run not known: 'NoneType' object is not subscriptable
+
+=== piece 1b
+run in ('(1283.99, -70.59, 612.86)', 'Grounded', 'True', 'IsInCaves', 'True')
+{'before': 4.14, 'cave': 12.2, 'back': 23.07, 'end': 25.92}
+[]
+
+=== piece 2
+over a replay 1 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 279 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+over a replay 2 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 173 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+over a replay 3 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 174 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+over a replay 4 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 176 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+
+=== piece 3
+over a replay 5 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 175 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+over a replay 6 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 174 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+
+=== piece 3b
+over a replay 7 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 175 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+over a replay 8 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 173 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load 
+
+=== piece 4
+no replay 1 RIGHT y 95.05 Grounded True | from (1283.99, -70.59, 612.86) Grounded True IsInCaves True [] done in 172 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load  []
+no replay 2 RIGHT y 95.05 Grounded True | from (1284, -70.59, 612.87) Grounded True IsInCaves True [] done in 172 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load  []
+no replay 3 RIGHT y 95.05 Grounded True | from (1284, -70.59, 612.88) Grounded True IsInCaves True [] done in 172 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load  []
+
+=== piece 5
+no replay 4 RIGHT y 95.05 Grounded True | from (1283.99, -70.59, 612.86) Grounded True IsInCaves True [] done in 171 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load  []
+no replay 5 RIGHT y 95.05 Grounded True | from (1283.99, -70.59, 612.86) Grounded True IsInCaves True [] done in 174 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load  []
+no replay 6 RIGHT y 95.05 Grounded True | from (1284, -70.59, 612.88) Grounded True IsInCaves True [] done in 172 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load  []
+
+=== piece 6
+cp place ('(606.51, 95.16, -693.57)', 'Grounded', 'True', 'IsInCaves', 'False')
+[[], ["'e2e-t2855' now has 1 checkpoint(s)"], []]
+None ('(620, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+walked to ('(606.65, 95.13, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+[]
+
+=== piece 6b
+[[], ["'e2e-t2855b' now has 1 checkpoint(s)"], []]
+None ('(620, 94.95, -693)', 'Grounded', 'False', 'IsInCaves', 'False')
+walked to ('(606.66, 95.13, -692.99)', 'Grounded', 'True', 'IsInCaves', 'False')
+["Run 'e2e-t2855b': checkpoint 1/1 at 00:01.604.", "Savestate captured 'checkpoint 1 of e2e-t2855b (e2e-t2855b)' -> e2e-t2855b.cp1.fosave: serialized in 48 ms (objects listed + 1st component 31.4 ms, 329 components 10.7 ms (largest 5.4 ms), packed 6.4 ", "Checkpoint state checkpoint 1/1 of 'e2e-t2855b' captured: 177 ms of frame work on the main thread (snapshots 121 ms (elevators 21, doors 17, weather 18, area 17, bushes 10, panels 20, pickups 17; over", "Savestate capture 'checkpoint 1 of e2e-t2855b (e2e-t2855b)': story-spot scene never showed as unloaded in 3 s - it may have reloaded already, checking anyway."]
+
+=== piece 7
+quick-load (620, 94.95, -693) Grounded False IsInCaves False [] replay on False ["Savestate restore start state of 'e2e-t2855b' in place: done in 295 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load | view put back (yaw 270, pitch 0) |"] []
+checkpoint (609.04, 95.09, -692.99) Grounded False IsInCaves False [] replay on False ["Savestate restore checkpoint 1 of 'e2e-t2855b' in place: done in 184 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load | view put back (yaw 270, pitch 0) | book: showi"] []
+
+=== piece 8
+surface on the surface (620, 95.05, -693) Grounded False IsInCaves False ["Savestate restore 't545b-away' in place: done in 175 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50)"]
+inside the door ('(611.27, 67.92, 938.24)', 'Grounded', 'True', 'IsInCaves', 'True') ['(0, 88.85, 0)']
+None
+
+=== piece 8b
+waiting for the first move now: False
+before (640, 95.05, -693) Grounded True IsInCaves False waits False
+surface on the surface (620, 95.05, -693) Grounded True IsInCaves False waits False ['done in 168 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does ']
+surface on the surface (620, 95.05, -693) Grounded True IsInCaves False waits False ['done in 168 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does ']
+quick-load ('(620, 94.95, -693)', 'Grounded', 'False', 'IsInCaves', 'False') waits True | after a step ('(617.04, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+checkpoint ('(609.04, 95.09, -692.99)', 'Grounded', 'False', 'IsInCaves', 'False') waits True | after a step ('(606.66, 95.13, -692.99)', 'Grounded', 'True', 'IsInCaves', 'False')
+
+=== piece 9
+on the surface from (650, 95.05, -693) Grounded True IsInCaves False -> (611.27, 67.92, 938.24) Grounded True IsInCaves True [] ['done in 174 ms | problems 0 | cave: cave state set (in a cave), 23 cave mouth(s) opened as walking in does '] []
+in a cave from (1283.94, -70.55, 612.87) Grounded True IsInCaves True -> (611.28, 67.92, 938.26) Grounded True IsInCaves True [] ['done in 169 ms | problems 0 | cave: cave state set (in a cave), 23 cave mouth(s) opened as walking in does '] []
+over a replay from (650, 95.05, -693) Grounded False IsInCaves True -> (611.27, 67.92, 938.25) Grounded True IsInCaves True [] ['done in 179 ms | problems 0 | cave: cave state set (in a cave), 23 cave mouth(s) opened as walking in does '] []
+
+=== piece 10
+walking out True
+outside ('(602.95, 68.28, 939.41)', 'Grounded', 'True', 'IsInCaves', 'False') | after a step ('(596.95, 69.18, 939.23)', 'Grounded', 'True', 'IsInCaves', 'False') []
+
+=== piece 11
+death 1 (1284, -70.59, 612.88) Grounded True IsInCaves True -> (650, 95.05, -693) Grounded True IsInCaves False
+["Death (Capture, ReloadSave): reloads the save (marks practice) - you chose Reload the save [a Quick load of the slot's save, in place].", 'Death (Capture): quick-loading without the menu.', "Run 'e2e-t2855b': aborted - reload on death.", "Run 'e2e-t2855b': unfinished after 00:27.518 (reload on death, 0 split(s) reached) - kept for PB chance and playtime.", "Savestate restore slot 5's save in place: starting.", 'Deaths: no damage (noclip, a replay, a load or a held start), health 100.', 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore slot 5's save in place: done in 204 ms, identifiers 265 -> 265, deleted 0 not in the save, 'not found' 0, problems 0, streaming kept, taken off, not worn at the capture: item 199, item 299, pickups put back 7 (all kept) | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load | to-do list: 21 task(s) set up again | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck", "Reload save on death: slot 5 reloaded in place in 0.43 s (a Quick load of the slot's save).", 'Deaths: damage back on (noclip, a replay, a load or a held start), health 100.', "Savestate after restoring slot 5's save in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game."] []
+death 2 (1283.99, -70.59, 612.86) Grounded True IsInCaves True -> (650, 95.05, -693) Grounded True IsInCaves False
+["Death (Capture, ReloadSave): reloads the save (marks practice) - you chose Reload the save [a Quick load of the slot's save, in place].", 'Death (Capture): quick-loading without the menu.', "Savestate restore slot 5's save in place: starting.", 'Deaths: no damage (noclip, a replay, a load or a held start), health 100.', 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.', "Savestate restore slot 5's save in place: done in 185 ms, identifiers 265 -> 265, deleted 0 not in the save, 'not found' 0, problems 0, streaming kept, taken off, not worn at the capture: item 199, item 299, pickups put back 7 (all kept) | cave: surface state set, 23 cave mouth(s) blacked out as walking out does, the ground solid before the load | fall ended (0.0 s in the air, 0 m/s) | to-do list: 21 task(s) set up again | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are", "Reload save on death: slot 5 reloaded in place in 0.29 s (a Quick load of the slot's save).", 'Deaths: damage back on (noclip, a replay, a load or a held start), health 100.', "Savestate after restoring slot 5's save in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | enemies: off in this game."] []
+
+=== piece 12
+   as found {'Coins (1)': '10111011', 'Meds': '11111'}
+   took Greeble_Meds 0 at (-15.08, 250.01, -1663.52) -> ('47816', '253,253,253,253,253', 'things 5')
+   took Greeble_Coins (1) 0 at (-14.73, 250.04, -1673.89) -> ('47807', '253,254,253,253,253,254,253,253', 'things 8')
+   taken {'Coins (1)': '10111011', 'Meds': '01111'}
+
+=== piece 13
+   before WATCH {'Coins (1)': '10111011', 'Meds': '01111'}
+   before WATCH: Coins: #3211142 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #3210310 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #3211340 seed 47816 253,253,253,253,253 things 5;
+   replay before its cave: Coins: #3211142 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #3210310 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #3211340 seed 47816 255,253,253,253,253 things 5;
+   played on to 9.3314
+   in its cave: no zone of the camp is there
+   2 s: Coins: #3312832 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #3312000 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #3313030 seed 47816 255,253,253,253,253 things 5;
+      {'Meds': 'another id, SEED OR MARKS DIFFER', 'Coins (1)': 'another id, seed and marks alike', 'Coins': 'another id, seed and marks alike'}
+   6 s: Coins: #3312832 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #3312000 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #3313030 seed 47816 255,253,253,253,253 things 5;
+      {'Meds': 'another id, SEED OR MARKS DIFFER', 'Coins (1)': 'another id, seed and marks alike', 'Coins': 'another id, seed and marks alike'}
+   log: ['Replay far views: 6 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).', 'Replay far views: 2 plant zone(s) put back as they came in again.'] []
+he ('(-14, 252.35, -1668)', 'Grounded', 'False', 'IsInCaves', 'False')
+   after ESC {'Coins (1)': '10111011', 'Meds': '01111'}
+   things: ALIKE
+
+=== piece 14
+Quick load None ('(620, 95.05, -693)', 'Grounded', 'False', 'IsInCaves', 'False') ['done in 170 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does '] []
+Full load None ('(620, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False') ["Savestate restore 't545b-away' with load: scene load started.", "Savestate restore 't545b-away' with load: in game after 4.9 s."] []
+
+=== piece 15
+load from the camp 1 | there (-14, 252.35, -1668) True | 3 s (620, 95.05, -693) True | 7 s (620, 95.05, -693) True | after a step (617.51, 95.05, -693) True ['done in 192 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does ']
+load from the camp 2 | there (-14, 252.35, -1668) True | 3 s (620, 95.05, -693) True | 7 s (620, 95.05, -693) True | after a step (617.5, 95.05, -693) True ['done in 227 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does ']
+only put there, no load | there True | 3 s ('(620, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+
+=== piece 16
+   now {'Coins (1)': '10111011', 'Meds': '11111'}
+('(-14, 252.35, -1668)', 'Grounded', 'True', 'IsInCaves', 'False') {'Coins (1)': '10111011', 'Meds': '11111'}
+held start True ('(620, 94.95, -693)', 'Grounded', 'False', 'IsInCaves', 'False')
+surface load from a held start: 3 s ('(620, 95.05, -693)', 'Grounded', 'False', 'IsInCaves', 'False') waits True | 6 s False | after a step ('(617.55, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False') ['done in 196 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (1.5 s in the air, 0 m/s) ']
+
+=== piece 17
+hour ['23.3807']
+hour in the replay ['32.0872']
+hour after ['24.3433'] ('(-14, 252.35, -1668)', 'Grounded', 'False', 'IsInCaves', 'False')
+hour ['24.3433']
+

@@ -1,0 +1,5 @@
+v=g.get(e2e.PLUGIN,g.mod("upload")+"._token.Value"); show("site token","empty" if not (v or "").strip('"') else "set"); b("get %s %s._url.Value"%(e2e.PLUGIN,g.mod("upload")))
+x.calm(r); show("here",d.here(r)); q=g.run("savestates",errors_ok=True)[0]; show(q.error,[l.strip()[:60] for l in q.lines if "t545" in l or "e2e-tap-s0" in l])
+g.run("tp 620 95.25 -693 270","wait 3"); show("captured at",feet()); q=g.run("capture t545b-away","wait 1",timeout=60); show(q[0].error,q[0].lines)
+try: show({k:round(v["t"],2) for k,v in s.known(r,"e2e-t545-c")["at"].items()})
+except Exception as e: show("run not known:",e)

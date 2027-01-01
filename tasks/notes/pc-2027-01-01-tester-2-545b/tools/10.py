@@ -1,0 +1,1 @@
+m=r.mark(); g.run("restore t545b-cave","wait 2","axis Vertical -1 1.5","wait 1.7","press Take","wait 0.6",timeout=100); show("walking out",d.walking(r)); d.through(r,inside=False); g.run("wait 2"); a=feet(); g.run("axis Vertical 1 1","wait 2","release all"); show("outside",a,"| after a step",feet(),errs(m)); r.shot("10-outside")
