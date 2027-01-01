@@ -1,0 +1,16 @@
+# T-1340 2: the run of that spot: W, the stick by E, a stick to the hand, the zone
+c5=r.shared("05_clock_start"); f=c5.first(r); TM=f.path(g,"_timer.Status"); EL="get "+f.path(g,"_timer.Run.Recorder.Elapsed")
+def st(w): show(w,[b.lines[0][-50:] if b.lines else b.error for b in g.run("get "+TM,EL,errors_ok=True)],"sticks",S.many(r,57))
+if OPEN()=="True": r.real("key",0,"01",0.06); g.run("wait 0.6")
+r.cheats(GodMode=True,NoEnemies=True); g.run("release all","wait 0.2")
+LC="static:TheForest.Utils.Scene MutantControler.activeCannibals"; hs=[m_.group(0) for m_ in (re.search(r"#-?\d+"," ".join(b.lines)) for b in g.run(*["get %s[%d]"%(LC,i) for i in range(int(g.get("static:TheForest.Utils.Scene","MutantControler.activeCannibals.Count") or 0))],errors_ok=True)) if m_]
+g.run(*["destroy "+h for h in hs],"wait 1",errors_ok=True) if hs else None; show("cannibals away",len(hs))
+def line(x_): ent(x_); g.run("wait 0.8"); OPEN()=="True" and (r.real("key",0,"01",0.06),g.run("wait 0.6"))
+g.run("tp 656 95.6 -684 270","wait 1"); line("removeitem 57"); line("spawnpickup 57"); show("open",OPEN(),[l.strip()[:110] for l in g.run("type PickUp 12 max=4",errors_ok=True)[0].lines])
+show("sticks",S.many(r,57)); g.run("tp 655 95.5 -700 270","wait 0.5","tab practice","wait 0.4","set %s %s._page Local"%(e2e.PLUGIN,g.mod("practice")),"wait 0.5"); clk("pick","spot 06:47:31",last=False); r.real("click",0.1,1766,1022); g.run("wait 1.5"); r.shot("t-f7")
+r.until("the wait",lambda: f.holding(g),8); g.run("wait 0.5"); st("waits"); show("chosen",f.where(g)[0]); r.shot("t-wait")
+r.real("key",0,"1e",0.15); st("A pressed")
+sp=[nums("".join(re.findall(r"\(([^)]*)\)\s+[\d.]+ m",l)) and type("B",(),{"lines":["="+re.search(r"(-?[\d.]+, -?[\d.]+, -?[\d.]+)",l).group(1)]})()) for l in g.run("type PickUp 30 max=9",errors_ok=True)[0].lines if "Stick" in l][0]; show("stick",sp)
+g.run("tp %.2f 95.8 %.2f 270"%(sp[0]+1.6,sp[2]),*S.tilt(50),"wait 1"); show("stands",f.where(g)[0]); r.shot("t-before"); n0=S.many(r,57); r.real("key",0,"12",0.15); g.run("wait 1"); st("E, had %s"%n0); r.shot("t-picked")
+g.run(S.equip(57),"wait 1.5"); st("equipped"); r.shot("t-held")
+g.run("tp 651.5 95.3 -691 270",*S.tilt(0),"wait 0.6"); st("before the zone"); r.real("key",0,"11",0.9); g.run("wait 0.8"); st("walked in"); show("now",f.where(g)[0]); r.shot("t-end")

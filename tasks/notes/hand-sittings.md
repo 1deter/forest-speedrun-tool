@@ -172,6 +172,8 @@ Played on 1 January 2027: `pc-2027-01-01-tester-2-6/run.md`. Left: T-1344.md 9 (
 
 ## 7: spots and loads
 
+Played on 1 January 2027: `pc-2027-01-01-tester-2-7/run.md`. Left: T-2329 6, T-0953, a sleeper in T-1179, RESTART by a click on ONLINE in T-1355.
+
 | Task | Do | What must be there |
 |---|---|---|
 | T-1179 | A spot 15 m from a camp with a start state. RESTART, a picture, `wait 15`, a picture, W. | the two pictures the same: cannibals at their place, none standing that slept; log `the world waits with you`; the first key starts all |
