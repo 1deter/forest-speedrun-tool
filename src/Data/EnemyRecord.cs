@@ -18,6 +18,7 @@ namespace ForestOverlay.Data
     //
     // `kind` is Game/EnemyKeeper's (prefab, mutantTypeSetup flags, /L for
     // the family's leader); a trailing /s: asleep at capture (v0.24.19).
+    // Behind it, in memory only, how it lay (Data/SleepPose, T-1254).
     // v0.24.16 files used enemyType names ("regularMale").
     //
     // `family` numbers the cannibals' spawners at capture (one family =
@@ -36,12 +37,14 @@ namespace ForestOverlay.Data
         public float Yaw;
         public int Health;
         public bool Asleep;
+        /// How it lay; null when awake, not read, or from a capture before T-1254.
+        public SleepPose Pose;
 
         public string Encode()
         {
             return Family.ToString(CultureInfo.InvariantCulture) + ":" + Type + "@" +
                    F(Position.x) + "," + F(Position.y) + "," + F(Position.z) + "/" +
-                   F(Yaw) + "/" + Health.ToString(CultureInfo.InvariantCulture) + (Asleep ? "/s" : "");
+                   F(Yaw) + "/" + Health.ToString(CultureInfo.InvariantCulture) + (Asleep ? "/s" + (Pose != null ? "/" + Pose.Encode() : "") : "");
         }
 
         private static string F(float f)
@@ -60,10 +63,12 @@ namespace ForestOverlay.Data
             r.Type = text.Substring(colon + 1, at - colon - 1);
 
             string[] parts = text.Substring(at + 1).Split('/');
-            if (parts.Length == 4)
+            if (parts.Length >= 4)
             {
                 if (parts[3] != "s") return false;
                 r.Asleep = true;
+                // A pose that can't be read costs the pose, not the cannibal.
+                if (parts.Length > 4) r.Pose = SleepPose.Decode(string.Join("/", parts, 4, parts.Length - 4));
             }
             else if (parts.Length != 3) return false;
             Vector3 p;

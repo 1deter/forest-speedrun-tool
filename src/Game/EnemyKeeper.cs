@@ -326,7 +326,9 @@ namespace ForestOverlay.Game
                     r.Position = c.Go.transform.position;
                     r.Yaw = c.Go.transform.eulerAngles.y;
                     r.Health = ReadHealth(c.Setup);
-                    r.Asleep = IsAsleep(c.Go);
+                    Component sleep = Fsm(c.Go, "action_sleepingFSM");
+                    r.Asleep = IsAsleep(sleep);
+                    if (r.Asleep) r.Pose = SleepersDown.Read(c.Go, sleep);
                     members.Add(r.Encode());
                 }
                 note = live.Count + " cannibal(s) in " + index.Count + " famil" + (index.Count == 1 ? "y" : "ies");
@@ -1046,6 +1048,7 @@ namespace ForestOverlay.Game
             IList babies = cave && _babies != null ? _babies.GetValue(ctrl) as IList : null;
             StringBuilder drops = new StringBuilder();
             List<Cannibal> sleepers = new List<Cannibal>();
+            SleepersDown down = new SleepersDown(IsAsleep);   // how they lay (T-1254)
             List<Vector3> sleepAt = new List<Vector3>();
             List<float> sleepYaw = new List<float>();
             List<Vector3> lieAt = new List<Vector3>();   // where one still awake goes to sleep
@@ -1132,6 +1135,7 @@ namespace ForestOverlay.Game
                         // enabled; until then it is awake, sees the player
                         // and runs about (author, v0.24.21). Decide now.
                         InitWakeUp(have[match[i]].Go);
+                        if (want[i].Pose != null) down.Add(have[match[i]].Go, Fsm(have[match[i]].Go, "action_sleepingFSM"), want[i].Pose, hangs);
                     }
                 }
                 // Members the capture did not have (killed before it).
@@ -1158,7 +1162,11 @@ namespace ForestOverlay.Game
             {
                 // 4.5 s in which time ran: the wake-up is the game's, in game time (T-1179).
                 float sleepFrom = Core.RanClock.Now;
-                while (Core.RanClock.Now - sleepFrom < 4.5f) yield return null;
+                while (Core.RanClock.Now - sleepFrom < 4.5f)
+                {
+                    down.Tick(Core.RanClock.Now - sleepFrom);   // also while the world waits for the first move
+                    yield return null;
+                }
                 for (int i = 0; i < sleepers.Count; i++)
                 {
                     GameObject go = sleepers[i].Go;
@@ -1166,7 +1174,11 @@ namespace ForestOverlay.Game
                     if (IsAsleep(go))
                     {
                         go.transform.position = sleepAt[i];
-                        if (!cave) go.transform.rotation = Quaternion.Euler(0f, sleepYaw[i], 0f);   // see KeepPlaces
+                        if (!cave)
+                        {
+                            go.transform.rotation = Quaternion.Euler(0f, sleepYaw[i], 0f);   // see KeepPlaces
+                            down.TurnAgain(go);
+                        }
                         slept++;
                     }
                     else if (PutToSleep(go, lieAt[i])) ordered++;
@@ -1180,7 +1192,7 @@ namespace ForestOverlay.Game
                  (grounded > 0 ? " (" + grounded + " captured in the air, put on the ground: " + drops + ")" : "") +
                  ", " + unblocked + " sleep blocker(s) cleared, " + sleepFamilies + " sleeping famil" + (sleepFamilies == 1 ? "y" : "ies") +
                  (sleepers.Count > 0 ? ", " + slept + " of " + sleepers.Count + " asleep on their spot" +
-                                       (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") : "") +
+                                       (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") + down.Note() : "") +
                  (late > 0 ? ", " + late + " famil" + (late == 1 ? "y" : "ies") + " gone or not there yet, spawned in the wait" : "") +
                  (off > 0 ? ", " + off + " with the spawner's object off" : "") +
                  (standIns > 0 ? ", " + standIns + " of another kind (" + others + ")" : "") +
