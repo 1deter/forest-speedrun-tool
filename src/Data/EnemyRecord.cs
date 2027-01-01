@@ -261,7 +261,7 @@ namespace ForestOverlay.Data
         }
 
         /// Which of the live spawners at this captured family's place is its own, or -1. `live`: as they are now, null =
-        /// not to be had; the neighbours' too. `others`: the captured families still without one. One that others of them have a better claim to
+        /// not to be had; with the neighbours' spawners. `others`: the captured families still without one. One that others of them have a better claim to
         /// is left to them, when there are not enough such without it (T-2284): the game destroys a spawner with its last
         /// member, and the one beside it was taken for it. With nobody to claim it, it will do: its members stand in.
         public int Pick(IList<FamilyRecord> live, IList<FamilyRecord> others)
