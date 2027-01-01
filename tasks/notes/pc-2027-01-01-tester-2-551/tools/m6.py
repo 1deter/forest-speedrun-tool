@@ -1,0 +1,8 @@
+t0=time.time(); sid="e2e-t2285-n"; x.leave(r); AT_="static:TheForestAtmosphere Instance.TimeOfDay"; was=g.get(AT_.split()[0],AT_.split()[1]); show("time of day",was)
+y=x.calm(r)
+g.run("set static:Cheats NoEnemies true","call static:TheForest.Utils.Scene MutantControler.startSetupFamilies",errors_ok=True)
+mk=r.mark(); n_=("set %s 130"%AT_,)
+def th(w): return ("press Fire1","wait %g"%w)
+out=S.film(r,sid,[(0.3,n_,None),(0.6,lit((F.X+2,F.Z-2),300,35),None),(0,th(1.0),"k1"),(0,("wait 7",),None),(0,lit((F.X+6,F.Z+2),300,35),None),(0,th(2.0),"k2"),(0,("wait 7",),None),(0,lit((F.X+10,F.Z-4),300,35),None),(0,th(3.3),"k3"),(0,("wait 7",),None)],state={"hands":True})
+show({k:round(v["t"],2) for k,v in out["at"].items()},out.get("lit")); show("errs",errs(mk)[:4],round(time.time()-t0))
+g.run("set %s %s"%(AT_,was),"set static:Cheats NoEnemies false",errors_ok=True)

@@ -1,0 +1,275 @@
+=== piece c0
+start errors ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."]
+['#399312']
+get #399312 spawnMutants.allMembers.Count -> spawnMutants.allMembers.Count = 0  (Int32)
+set #399312 spawnMutants.enabled true -> spawnMutants.enabled: False -> True
+set #399312 spawnMutants.alreadySpawned false -> spawnMutants.alreadySpawned: False -> False
+call #399312 spawnMutants.invokeSpawn -> invokeSpawn(): done
+wait 8 -> 
+get #399312 spawnMutants.allMembers.Count -> spawnMutants.allMembers.Count = 2  (Int32)
+[('#-93442', 'mutant_male(Clone)0080', [-554.5, -4.9, 839.1]), ('#-162100', 'mutant_male(Clone)010', [-554.0, 21.2, 849.9]), ('#-160728', 'mutant_male(Clone)0090', [-551.1, 22.9, 838.0])]
+reports\round35-20270101-161018\cave0.png
+
+=== piece c1
+    upset to 60 [([-555.08, -5.14, 842.13], 50), ([-552.01, -4.3, 837.02], 359), ([-553.52, -4.26, 851.68], 56)]
+slept [([-551.66, -4.4, 842.31], [0, 356, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.71, -5.17, 845.97], [0, 116, 0], [0, 0, 0], '?', 'False'), ([-540.14, -2.28, 854.32], [0, 200, 0], [0, 0, 0], '?', 'False')]
+before [([-552.33, -4.54, 841.5], [0, 323, 0], [0, 0, 0], '?', 'False'), ([-571.45, -8.65, 841.04], [0, 230, 0], [0, 0, 0], '?', 'False')]
+after [([-555.37, -5.29, 845.1], [0, 113, 0], [0, 0, 0], '?', 'False'), ([-562.94, -6.82, 838.3], [0, 62, 0], [0, 0, 0], '?', 'False')]
+file [([-556.24, -5.49, 845.01], 28.9, False), ([-588.7, -12.0, 815.07], 10.5, False)]
+reports\round35-20270101-161018\cave-captured.png
+   captured [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True']] {'numActiveSpawns': '-1', 'allCaveSpawns': '53', 'updatingCaves': 'False'} bodies [('#-160728', 'Clone)0090', [-555.6, -5.3, 844.5]), ('#-162100', '(Clone)010', [-556.2, -5.3, 840.2])]
+
+=== piece c2
+   after a Full load [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '76', 'updatingCaves': 'False'} bodies [('#-243808', 'Clone)0010', [-556.2, -5.6, 845.0]), ('#-245180', '(Clone)002', [-588.7, -12.2, 815.1])]
+#1001248  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m 2
+
+=== piece c3
+   cave after a Full load of a surface state [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '0', 'False']] {'numActiveSpawns': '5', 'allCaveSpawns': '50', 'updatingCaves': 'True'} bodies []
+['#1605368  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m', '1 object(s), nearest first']
+
+=== piece c4
+   6 s on [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '0', 'False']] {'numActiveSpawns': '5', 'allCaveSpawns': '50', 'updatingCaves': 'True'} bodies []
+['#1605368  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m', '1 object(s), nearest first']
+['0 object(s), nearest first']
+reports\round35-20270101-161018\c4.png
+
+=== piece c5
+get player Transform.position -> Transform.position = (650, 95.05, -693)  (Vector3)
+   cave after a Full load of ql26 [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '0', 'False'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '10', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-617840', 'Clone)0110', [-556.7, -5.5, 842.6])]
+['#2195446  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m', '#2165072  _mutantSetup/mutantCaveSpawnerSkinny  (-553.83, -0.3, 842.08)  3.0 m', '2 object(s), nearest first']
+
+=== piece c6
+ceiling [('#-658986', 'mutant_male(Clone)0120', (-556.34, 21.63, 847.94)), ('#-660358', 'mutant_male(Clone)013', (-555.02, 22.05, 845.7))]
+   spawned [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '10', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-617840', 'Clone)0110', [-556.7, -5.5, 842.6]), ('#-658986', 'Clone)0120', [-556.3, 21.6, 847.9]), ('#-660358', '(Clone)013', [-555.0, 22.1, 845.7])]
+before [([-552.2, -4.5, 846.6], [0, 1, 0], [0, 0, 0], 'sleeping', 'True'), ([-556.72, -5.53, 842.62], [0, 324, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.6, -4.9, 839.3], [0, 2, 0], [0, 0, 0], 'sleeping', 'True')]
+   before [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '10', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-658986', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-617840', 'Clone)0110', [-556.7, -5.5, 842.6]), ('#-660358', '(Clone)013', [-554.6, -4.9, 839.3])]
+file [([-556.72, -5.53, 842.63], 324.0, True), ([-552.2, -4.5, 846.6], 0.0, True), ([-554.6, -4.9, 839.3], 2.5, True)]
+reports\round35-20270101-161018\cave-captured.png
+   captured [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-658986', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-617840', 'Clone)0110', [-556.7, -5.5, 842.6]), ('#-660358', '(Clone)013', [-554.6, -4.9, 839.3])]
+
+=== piece c7
+file [([-556.72, -5.53, 842.63], 324.0, True), ([-552.2, -4.5, 846.6], 0.0, True), ([-554.6, -4.9, 839.3], 2.5, True)]
+   q0 no kill 3 s after [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-658986', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-617840', 'Clone)0110', [-556.7, -5.5, 842.6]), ('#-660358', '(Clone)013', [-554.6, -4.9, 839.3])]
+   members [('_mutantSetup/mutantCaveSpawner', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('antSetup/mutantCaveSpawnerSkinny', ['place 0, 0.0 m, sleeping'])]
+   log ['in place: done in 160 ms', '2 of 2 cave families found | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid down as captured (the last 0.0 s after, 1'] []
+   hit 1 times: #-617840 Health -65
+reports\round35-20270101-161018\c7-dead.png
+   8 s dead [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True']] {'numActiveSpawns': '-1', 'allCaveSpawns': '86', 'updatingCaves': 'True'} bodies [('#-658986', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-660358', '(Clone)013', [-554.6, -4.9, 839.3])]
+   q1 lone one killed 3 s after [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '0', '2', '2', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-658986', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-585242', 'lone)00100', [-556.7, -5.5, 842.6]), ('#-660358', '(Clone)013', [-554.6, -4.9, 839.3])]
+   members [('_mutantSetup/mutantCaveSpawner', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('tSetup/mutantCaveSpawner (again)', ['place 0, 0.0 m, sleeping', 'place 2, 3.3 m, sleeping'])]
+Traceback (most recent call last):
+  File "scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 9", line 393, in <module>
+  File "piece 9", line 390, in ql
+  File "scripts\play-hands.py", line 68, in pic
+    r.shot(name)
+  File "scripts\play-round.py", line 141, in shot
+    self.shot_after(name)
+  File "scripts\play-round.py", line 155, in shot_after
+    self.stop("the picture %s was not written" % name)
+  File "scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the picture q1 lone one killed was not written
+
+
+=== piece c8
+['[Info   :ForestOverlay] Savestate after the load: enemies (cave) 6.1 s after in game | cave: 1 of 1 cave family found, 1 spawned anew | positions: 2 of 2 placed, 0 sleep blocker(s) cleared, 0 sleeping families, 2 turned as captured, members spawned in 0.06 s.', "vestate after restoring 'e2e-t2280-cave-src' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | cave: 2 of 2 cave families found | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 2 degrees), 2 turned back to it (until 4.5 s after), members spawned in 0.01 s.", 'ad died) | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 72 degrees), 2 turned back to it (until 4.5 s after), 1 family gone or not there yet, spawned in the wait, 1 of another kind (mutant_male/2/p for mutant_male/3/s/p), 1 extra despawned, members spawned in 3.00 s.']
+#2195446  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m [('sk', '0'), ('pale', '2'), ('malesk', '0'), ('pale_sk', '0'), ('fem', '0'), ('members', '2'), ('m0', 'mutant_male(Clone)0120'), ('m1', 'mutant_male(Clone)013'), ('act0', 'True'), ('act1', 'True')]
+#-670268  _mutantSetup/mutantCaveSpawner (again)  (-553.83, -0.3, 842.08)  3.0 m [('sk', '0'), ('pale', '2'), ('malesk', '0'), ('pale_sk', '0'), ('fem', '0'), ('members', '2'), ('m0', 'mutant_male(Clone)00100'), ('m1', 'mutant_male(Clone)0020'), ('act0', 'True'), ('act1', 'False')]
+mutant_male(Clone)0120 (-552.2, -4.5, 846.6) [('pale', 'True'), ('skinny', 'False'), ('male', 'True'), ('scale', '(1.24, 1.24, 1.24)')]
+mutant_male(Clone)00100 (-556.72, -5.53, 842.63) [('pale', 'True'), ('skinny', 'False'), ('male', 'True'), ('scale', '(1.24, 1.24, 1.24)')]
+mutant_male(Clone)013 (-554.6, -4.9, 839.3) [('pale', 'True'), ('skinny', 'False'), ('male', 'True'), ('scale', '(1.24, 1.24, 1.24)')]
+
+=== piece c9
+reports\round35-20270101-161018\c9-now.png
+   q2 3 s after [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '2', '3', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-658986', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-590730', 'lone)00502', [-556.7, -5.5, 842.6]), ('#-660358', '(Clone)013', [-554.6, -4.9, 839.3])]
+   members [('_mutantSetup/mutantCaveSpawner', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('tSetup/mutantCaveSpawner (again)', ['place 0, 3.8 m, sleeping', 'place 2, 4.1 m, sleeping', 'place 0, 0.0 m, sleeping'])]
+   log ['in place: done in 157 ms', '2 of 2 cave families found, 1 spawned anew, 1 given back the number(s) the dead had taken off | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep o', '3 of 3 laid down as captured (the last 0.9 s after, 2 time(s) at most, bodies turned by up to 2 degrees), 3 turned back to it (until 4.5 s after), 2 extra despawned, members spawned in 0.07 s.\r'] []
+   q3 3 s after [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '2', '3', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-658986', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-590730', 'lone)00502', [-556.7, -5.5, 842.6]), ('#-660358', '(Clone)013', [-554.6, -4.9, 839.3])]
+   members [('_mutantSetup/mutantCaveSpawner', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('tSetup/mutantCaveSpawner (again)', ['place 0, 3.8 m, sleeping', 'place 2, 4.1 m, sleeping', 'place 0, 0.0 m, sleeping'])]
+   log ['in place: done in 182 ms', '2 of 2 cave families found | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid down as captured (the last 0.0 s after, 1'] []
+   Full load [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies [('#-835514', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-834142', 'Clone)0010', [-556.7, -5.5, 842.6]), ('#-836886', '(Clone)003', [-554.6, -4.9, 839.3])]
+
+=== piece c10
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-556.7, -5.5, 842.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+   hit 1 times: #-834142 Health -65
+   lone one 8 s dead [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True']] {'numActiveSpawns': '-1', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies [('#-835514', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-836886', '(Clone)003', [-554.6, -4.9, 839.3])]
+again [] ['#3288316  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m', '1 object(s), nearest first']
+   after [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '0', '2', '2', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-835514', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-839630', '(Clone)005', [-549.5, -4.0, 841.7]), ('#-838258', 'Clone)0040', [-556.7, -5.7, 842.6]), ('#-836886', '(Clone)003', [-554.6, -4.9, 839.3])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-549.5, -4.0, 841.7]), ('not skinny', [-556.7, -5.7, 842.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+reports\round35-20270101-161018\c10.png
+   log ['in place: done in 187 ms', '2 of 2 cave families found (1 made again, its last member had died) | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid ', '1 family gone or not there yet, spawned in the wait, ', '1 of another kind (mutant_male/2/p for mutant_male/3/s/p), 1 extra despawned,'] []
+   hit 1 times: #-835514 Health -30
+   hit 1 times: #-838258 Health -30
+   hit 1 times: #-836886 Health -30
+   all dead 9 s [name, skinny, pale, members, enabled] [['mutantCaveSpawner (again)', '0', '1', '1', 'True']] {'numActiveSpawns': '-1', 'allCaveSpawns': '86', 'updatingCaves': 'True'} bodies [('#-835514', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-836886', '(Clone)003', [-554.6, -4.9, 839.3])]
+reports\round35-20270101-161018\c10-alldead.png
+   q4 both families dead 3 s after [name, skinny, pale, members, enabled] [['mutantCaveSpawner (again) (again)', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '1', '2', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-835514', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-843746', 'Clone)0080', [-552.2, -4.5, 846.6]), ('#-842374', 'Clone)0072', [-556.7, -5.5, 842.6]), ('#-836886', '(Clone)003', [-554.6, -4.9, 839.3]), ('#-834142', 'Clone)0010', [-554.6, -4.9, 839.3])]
+   members [('utantCaveSpawner (again) (again)', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('tSetup/mutantCaveSpawner (again)', ['place 2, 4.1 m, sleeping', 'place 0, 0.0 m, sleeping'])]
+   log ['in place: done in 192 ms', '2 of 2 cave families found (1 made again, its last member had died), 1 spawned anew, 1 given back the number(s) the dead had taken off | positions: 3 of 3 placed, 0 sleep blocker(s) clea', '3 of 3 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 0 degrees), 3 turned back to it (until 4.5 s after), 1 family gone or not there yet, spawned in the wait, 1 extra despawned, members spawned in 0.07 s.\r'] []
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-556.7, -5.5, 842.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('not skinny', [-554.6, -4.9, 839.3])]
+   q5 no kill 3 s after [name, skinny, pale, members, enabled] [['mutantCaveSpawner (again) (again)', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '1', '2', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-843746', 'Clone)0080', [-552.2, -4.5, 846.6]), ('#-835514', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-842374', 'Clone)0072', [-556.7, -5.5, 842.6]), ('#-836886', '(Clone)003', [-554.6, -4.9, 839.3]), ('#-834142', 'Clone)0010', [-554.6, -4.9, 839.3])]
+   members [('utantCaveSpawner (again) (again)', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('tSetup/mutantCaveSpawner (again)', ['place 2, 4.1 m, sleeping', 'place 0, 0.0 m, sleeping'])]
+   log ['in place: done in 193 ms', '2 of 2 cave families found | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid down as captured (the last 0.0 s after, 1'] []
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-556.7, -5.5, 842.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('not skinny', [-554.6, -4.9, 839.3])]
+reports\round35-20270101-161018\c10-after-both.png
+
+=== piece c11
+mutant_male(Clone)0080 [-552.2, -4.5, 846.6] [('Health', '70'), ('dead', "no field or property 'alreadyDying' on E"), ('active', 'True'), ('anim', 'True')]
+mutant_male(Clone)0020 [-552.2, -4.5, 846.6] [('Health', '-30'), ('dead', "no field or property 'alreadyDying' on E"), ('active', 'True'), ('anim', 'True')]
+mutant_male(Clone)0072 [-556.7, -5.5, 842.6] [('Health', '35'), ('dead', "no field or property 'alreadyDying' on E"), ('active', 'True'), ('anim', 'True')]
+mutant_male(Clone)003 [-554.6, -4.9, 839.3] [('Health', '-30'), ('dead', "no field or property 'alreadyDying' on E"), ('active', 'True'), ('anim', 'True')]
+mutant_male(Clone)0010 [-554.6, -4.9, 839.3] [('Health', '70'), ('dead', "no field or property 'alreadyDying' on E"), ('active', 'True'), ('anim', 'True')]
+reports\round35-20270101-161018\c11.png
+
+=== piece c12
+#-904992  _mutantSetup/mutantCaveSpawner (again) (again)  (-553, -0.3, 843.8)  6 _dataKey 9
+#-899524  _mutantSetup/mutantCaveSpawner (again)  (-553.83, -0.3, 842.08)  7.7 m _dataKey 9
+   fresh [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies [('#-1066892', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-1065520', 'Clone)0010', [-556.7, -5.5, 842.6]), ('#-1068264', '(Clone)003', [-554.6, -4.9, 839.3])]
+#4366422  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m _dataKey 9
+#4336048  _mutantSetup/mutantCaveSpawnerSkinny  (-553.83, -0.3, 842.08)  3.0 m _dataKey 19
+   hit 1 times: #-1065520 Health -64
+outside: IsInCaves False {'numActiveSpawns': '6', 'allCaveSpawns': '86', 'updatingCaves': 'False'} bodies within 300 m 0
+   q9 from outside 3 s after [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '0', '2', '2', 'True']] {'numActiveSpawns': '7', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-1161390', 'Clone)0121', [-552.2, -4.5, 846.6]), ('#-1169580', 'Clone)0140', [-556.7, -5.5, 842.6]), ('#-1162762', '(Clone)013', [-554.6, -4.9, 839.3])]
+   members [('_mutantSetup/mutantCaveSpawner', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('tSetup/mutantCaveSpawner (again)', ['place 0, 0.0 m, sleeping', 'place 2, 3.2 m, sleeping'])]
+   log ['in place: done in 207 ms', '2 of 2 cave families found (1 made again, its last member had died) | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid ', '1 extra despawned'] []
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-556.7, -5.5, 842.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+reports\round35-20270101-161018\c12-q9.png
+
+=== piece c13
+all bodies now 14 [(-560.0, -10.0, 840.0), (-550.0, -0.0, 840.0), (-550.0, -0.0, 850.0), (80.0, 90.0, -690.0), (140.0, 80.0, 660.0), (150.0, 80.0, -740.0), (150.0, 80.0, 660.0), (860.0, 130.0, -870.0), (1010.0, 80.0, -660.0), (1020.0, 80.0, -630.0)]
+cave spawners farther off 5 ['#4383780  _mutantSetup/mutantCaveSpawnerPale  (-748.11, -14.51, 774.11)  207.6 m', '#4345786  _mutantSetup/mutantCaveSpawner  (-458.28, 56.53, 1077.6)  258.9 m', '#4363974  _mutantSetup/mutantCaveSpawnerCave1b (1)  (-345.78, -26.73, 668.92)  272.4 m', '#4346138  _mutantSetup/mutantCaveSpawnerCave1a  (-340.19, -24.8, 642.46)  294.0 m', '#4377086  _mutantSetup/mutantCaveSpawner  (-314.06, 45.02, 1035.23)  309.7 m']
+gone to (-748.11, -14.51, 774.11) IsInCaves True there [('mutant_male(Clon', 6), ('mutant_male(Clon', 7), ('mutant_male(Clon', 9)] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'}
+reports\round35-20270101-161018\c13-far.png
+   full [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies [('#-1262368', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-1260996', 'Clone)0010', [-556.7, -5.5, 842.6]), ('#-1263740', '(Clone)003', [-554.6, -4.9, 839.3])]
+   hit 1 times: #-1260996 Health -65
+   WAIT [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '0', '2', '2', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-1262368', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-1263740', '(Clone)003', [-554.6, -4.9, 839.3]), ('#-1266484', '(Clone)005', [-556.4, -5.3, 839.0]), ('#-1265112', 'Clone)0040', [-553.6, -4.7, 836.6])]
+[('_mutantSetup/mutantCaveSpawner', ['place 1, 0.0 m, sleeping', 'place 2, 0.0 m, sleeping']), ('tSetup/mutantCaveSpawner (again)', ['place 0, 0.1 m, ?', 'place 2, 1.9 m, ?'])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-556.7, -5.7, 842.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+reports\round35-20270101-161018\c13-wait.png
+   3 s after the move [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '0', '2', '2', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-1262368', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-1265112', 'Clone)0040', [-556.7, -5.5, 842.6]), ('#-1263740', '(Clone)003', [-554.6, -4.9, 839.3])]
+   log ['in place: done in 210 ms', '2 of 2 cave families found (1 made again, its last member had died) | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid ', '1 of another kind (mutant_male/2/p for mutant_male/3/s/p), 1 extra despawned,'] []
+errors whole log ['[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode', '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.', '[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', '[Warning:ForestOverlay] Unity: [Exception] ArgumentOutOfRangeException: Argument is out of range. / Parameter name: index | at System.Collections.Generic.List`1[UnityEngine.GameObject].get_Item (Int32 index)']
+
+=== piece m1
+moments {'m0lit': 9.63, 'm0a': 12.5, 'm0b': 15.87, 'm0c': 19.54, 'm0d': 29.6, 'm1lit': 39.52, 'm1a': 42.39, 'm1b': 45.96, 'm1c': 49.62, 'm1d': 59.49} lit [(2, ['True', 'True']), (2, ['True', 'True'])]
+
+  (14.1257, [('_defualt_group_cell_033/FlamesParticleEffect', [647.8, 92.8, -693.1], '1'), ('_defualt_group_cell_033/FlamesParticleEffect', [647.2, 92.8, -692.3], '32'), ('_defualt_group_cell_060/FlamesParticleEffect', [646.2, 92.8, -690.2], '32'), ('_defualt_group_cell_060/FlamesParticleEffect', [645.5, 92.8, -691.1], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [644.5, 92.8, -691.3], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [644.2, 92.8, -690.2], '32'), ('_defualt_group_cell_015/FlamesParticleEffect', [643.2, 92.8, -687.3], '32'), ('_defualt_group_cell_015/FlamesParticleEffect', [643.2, 91.7, -687.3], '1')], 14.7346) 
+  (17.4954, [('_defualt_group_cell_033/FlamesParticleEffect', [647.8, 92.8, -693.1], '1'), ('_defualt_group_cell_033/FlamesParticleEffect', [647.2, 92.8, -692.3], '0'), ('_defualt_group_cell_060/FlamesParticleEffect', [646.2, 92.8, -690.2], '0'), ('_defualt_group_cell_060/FlamesParticleEffect', [645.5, 92.8, -691.1], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [644.5, 92.8, -691.3], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [644.2, 92.8, -690.2], '0'), ('_defualt_group_cell_015/FlamesParticleEffect', [643.2, 92.8, -687.3], '0'), ('_defualt_group_cell_015/FlamesParticleEffect', [643.2, 91.7, -687.3], '1')], 18.0998) 
+  (21.1614, [('_defualt_group_cell_033/FlamesParticleEffect', [647.8, 92.8, -693.1], '1'), ('_defualt_group_cell_033/FlamesParticleEffect', [647.2, 92.8, -692.3], '0'), ('_defualt_group_cell_060/FlamesParticleEffect', [646.2, 92.8, -690.2], '0'), ('_defualt_group_cell_060/FlamesParticleEffect', [645.5, 92.8, -691.1], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [644.5, 92.8, -691.3], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [644.2, 92.8, -690.2], '0'), ('_defualt_group_cell_015/FlamesParticleEffect', [643.2, 92.8, -687.3], '0'), ('_defualt_group_cell_015/FlamesParticleEffect', [643.2, 91.7, -687.3], '1')], 21.9697) 
+  (44.0155, [('_defualt_group_cell_015/FlamesParticleEffect', [652.7, 92.9, -691.2], '32'), ('_defualt_group_cell_015/FlamesParticleEffect', [651.6, 92.9, -690.9], '1'), ('_defualt_group_cell_060/FlamesParticleEffect', [651.1, 92.8, -690.0], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [652.0, 92.9, -687.9], '32'), ('_defualt_group_cell_033/FlamesParticleEffect', [651.5, 92.9, -688.3], '32'), ('_defualt_group_cell_060/FlamesParticleEffect', [650.7, 92.8, -691.1], '32'), ('_defualt_group_cell_022/FlamesParticleEffect', [651.4, 92.9, -687.0], '1'), ('_defualt_group_cell_033/FlamesParticleEffect', [650.6, 92.9, -687.6], '1')], 44.8245) 
+  (47.5803, [('_defualt_group_cell_015/FlamesParticleEffect', [652.7, 92.9, -691.2], '0'), ('_defualt_group_cell_015/FlamesParticleEffect', [651.6, 92.9, -690.9], '1'), ('_defualt_group_cell_060/FlamesParticleEffect', [651.1, 92.8, -690.0], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [652.0, 92.9, -687.9], '0'), ('_defualt_group_cell_033/FlamesParticleEffect', [651.5, 92.9, -688.3], '0'), ('_defualt_group_cell_060/FlamesParticleEffect', [650.7, 92.8, -691.1], '0'), ('_defualt_group_cell_022/FlamesParticleEffect', [651.4, 92.9, -687.0], '1'), ('_defualt_group_cell_033/FlamesParticleEffect', [650.6, 92.9, -687.6], '1')], 48.19) 
+  (51.2475, [('_defualt_group_cell_015/FlamesParticleEffect', [652.7, 92.9, -691.2], '0'), ('_defualt_group_cell_015/FlamesParticleEffect', [651.6, 92.9, -690.9], '1'), ('_defualt_group_cell_060/FlamesParticleEffect', [651.1, 92.8, -690.0], '1'), ('_defualt_group_cell_022/FlamesParticleEffect', [652.0, 92.9, -687.9], '0'), ('_defualt_group_cell_033/FlamesParticleEffect', [651.5, 92.9, -688.3], '0'), ('_defualt_group_cell_060/FlamesParticleEffect', [650.7, 92.8, -691.1], '0'), ('_defualt_group_cell_022/FlamesParticleEffect', [651.4, 92.9, -687.0], '1'), ('_defualt_group_cell_033/FlamesParticleEffect', [650.6, 92.9, -687.6], '1')], 51.857)
+errs []
+100 reports\round35-20270101-161018
+
+=== piece m2
+m0a 12.5 big ['4  (Int32)'] small [('_033', [646.7, 93.3, -692.6], '0'), ('_033', [647.2, 92.4, -692.3], '41'), ('_060', [646.2, 92.8, -690.2], '41'), ('_060', [645.6, 92.8, -691.1], '0'), ('_022', [644.5, 92.8, -691.3], '0'), ('_022', [644.2, 92.8, -690.2], '41'), ('_015', [643.4, 92.8, -687.5], '41'), ('_015', [642.9, 92.2, -686.7], '0')]
+m0b 15.87 big ['20  (Int32)'] small [('_033', [647.8, 92.8, -693.1], '0'), ('_033', [647.2, 92.8, -692.3], '20'), ('_060', [646.1, 92.8, -690.2], '20'), ('_060', [645.6, 92.8, -691.1], '0'), ('_022', [644.5, 92.8, -691.3], '0'), ('_022', [644.2, 92.8, -690.2], '20'), ('_015', [643.2, 92.8, -687.3], '20'), ('_015', [643.2, 91.7, -687.3], '0')]
+m0c 19.54 big ['0  (Int32)'] small [('_033', [647.8, 92.8, -693.1], '0'), ('_033', [647.2, 92.8, -692.3], '20'), ('_060', [646.1, 92.8, -690.2], '20'), ('_060', [645.6, 92.8, -691.1], '0'), ('_022', [644.5, 92.8, -691.3], '0'), ('_022', [644.2, 92.8, -690.2], '20'), ('_015', [643.2, 92.8, -687.3], '20'), ('_015', [643.2, 91.7, -687.3], '0')]
+m0d 29.6 big [] small []
+m0a2 12.5 big ['4  (Int32)'] small [('_033', [646.7, 93.3, -692.6], '0'), ('_033', [647.2, 92.4, -692.3], '41'), ('_060', [646.2, 92.8, -690.2], '41'), ('_060', [645.6, 92.8, -691.1], '0'), ('_022', [644.5, 92.8, -691.3], '0'), ('_022', [644.2, 92.8, -690.2], '41'), ('_015', [643.4, 92.8, -687.5], '41'), ('_015', [642.9, 92.2, -686.7], '0')]
+m1a 42.39 big ['10  (Int32)'] small [('_060', [650.7, 92.8, -691.1], '43'), ('_060', [651.1, 92.8, -690.1], '0'), ('_015', [652.5, 92.9, -690.8], '43'), ('_015', [652.2, 92.0, -690.4], '0'), ('_033', [651.2, 93.3, -688.1], '43'), ('_022', [652.0, 92.9, -687.9], '43'), ('_033', [650.6, 92.5, -687.6], '0'), ('_022', [651.4, 93.0, -687.0], '0')]
+m1b 45.96 big ['20  (Int32)'] small [('_060', [650.7, 92.8, -691.1], '14'), ('_015', [651.6, 92.9, -690.9], '0'), ('_015', [652.7, 92.9, -691.2], '14'), ('_060', [651.1, 92.8, -690.1], '0'), ('_033', [651.5, 92.9, -688.3], '14'), ('_033', [650.6, 92.9, -687.6], '0'), ('_022', [652.0, 92.9, -687.9], '14'), ('_022', [651.4, 92.9, -687.0], '0')]
+m1c 49.62 big ['0  (Int32)'] small [('_060', [650.7, 92.8, -691.1], '14'), ('_015', [651.6, 92.9, -690.9], '0'), ('_015', [652.7, 92.9, -691.2], '14'), ('_060', [651.1, 92.8, -690.1], '0'), ('_033', [651.5, 92.9, -688.3], '14'), ('_033', [650.6, 92.9, -687.6], '0'), ('_022', [652.0, 92.9, -687.9], '14'), ('_022', [651.4, 92.9, -687.0], '0')]
+errs []
+log ["] Replay props: copy made, 'Molotov': 16 renderer(s), 8 particle system(s), 1 light(s), 25 component(s) removed, 1 animator(s), sound none, speeds: FlamesParticleEffect (1) 3, Light 2, FlamesParticleEffect (2) 3, Light 2, FlamesParticleEffect (3) 3, Light 2, FlamesParticleEffect (4) 3, Light 2.", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_060': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) removed, 0 animator(s), sound none, speeds: FlamesParticleEffect (4) 3, Light 2.", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_033': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) removed, 0 animator(s), sound none, speeds: FlamesParticleEffect (3) 3, Light 2.", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_022': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) removed, 0 animator(s), sound none, speeds: FlamesParticleEffect (2) 3, Light 2.", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_015': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) removed, 0 animator(s), sound none, speeds: FlamesParticleEffect (1) 3, Light 2."]
+39
+
+=== piece m3
+lit [(2, ['True', 'True']), (2, ['True', 'True'])] {'n1': 37.15}
+
+  [('#-1531228', '033'), ('#-1531236', '033'), ('#-1531206', '022'), ('#-1531266', '060'), ('#-1531198', '022'), ('#-1531258', '060'), ('#-1531168', '015'), ('#-1531176', '015')] 
+  (10.93, '033:43/1.67T 033:1/1.14T 022:1/1.17T 060:1/1.20T 022:44/1.85T 060:45/1.90T 015:45/1.94T 015:1/1.32T') 
+  (11.58, '033:58/3.60T 033:1/2.43T 022:1/2.46T 060:1/2.49T 022:60/3.79T 060:60/3.83T 015:60/3.88T 015:1/2.61T') 
+  (12.22, '033:32/5.55T 033:1/0.73T 022:1/0.76T 060:1/0.79T 022:32/5.74T 060:32/5.78T 015:32/5.83T 015:1/0.92T') 
+  (12.87, '033:32/7.50T 033:1/2.03T 022:1/2.06T 060:1/2.09T 022:32/7.68T 060:32/7.73T 015:32/7.77T 015:1/2.21T') 
+  (13.51, '033:32/9.41T 033:1/0.30T 022:1/0.33T 060:1/0.36T 022:32/9.59T 060:32/9.63T 015:32/9.68T 015:1/0.48T') 
+  (14.15, '033:21/10F 033:1/1.59T 022:1/1.62T 060:1/1.65T 022:19/10F 060:19/10F 015:19/10F 015:1/1.77T') 
+  (14.8, '033:5/10F 033:1/2.87T 022:1/2.90T 060:1/2.93T 022:4/10F 060:4/10F 015:3/10F 015:1/0.05T') 
+  (15.44, '033:0/10F 033:1/1.16T 022:1/1.19T 060:1/1.22T 022:0/10F 060:0/10F 015:0/10F 015:1/1.33T') 
+  (16.08, '033:0/10F 033:1/2.43T 022:1/2.46T 060:1/2.49T 022:0/10F 060:0/10F 015:0/10F 015:1/2.61T') 
+  (16.72, '033:0/10F 033:1/0.72T 022:1/0.75T 060:1/0.78T 022:0/10F 060:0/10F 015:0/10F 015:1/0.90T') 
+  (17.36, '033:0/10F 033:1/2.00T 022:1/2.03T 060:1/2.06T 022:0/10F 060:0/10F 015:0/10F 015:1/2.19T') 
+  (18.01, '033:0/10F 033:1/0.30T 022:1/0.33T 060:1/0.36T 022:0/10F 060:0/10F 015:0/10F 015:1/0.48T') 
+  (18.65, '033:0/10F 033:1/1.59T 022:1/1.62T 060:1/1.65T 022:0/10F 060:0/10F 015:0/10F 015:1/1.77T') 
+  (19.3, '033:0/10F 033:1/2.88T 022:1/2.91T 060:1/2.94T 022:0/10F 060:0/10F 015:0/10F 015:1/0.05T') 
+  (19.94, '033:0/10F 033:1/1.16T 022:1/1.19T 060:1/1.22T 022:0/10F 060:0/10F 015:0/10F 015:1/1.34T') 
+  (20.58, '033:E/- 033:E/- 022:E/- 060:E/- 022:E/- 060:E/- 015:E/- 015:E/-')
+[] 77
+
+=== piece m4
+[('#-1561306', '033'), ('#-1561298', '033'), ('#-1561490', '022'), ('#-1561122', '060'), ('#-1561482', '022'), ('#-1561114', '060'), ('#-1561674', '015'), ('#-1561666', '015')]
+
+  (9.7, '033:0/0F 033:0/1.78F 022:0/0F 060:0/0F 022:0/1.78F 060:0/1.78F 015:0/0F 015:0/1.78F') 
+  (10.51, '033:0/0F 033:39/1.21F 022:0/0F 060:0/0F 022:42/1.67F 060:44/1.82F 015:0/0F 015:46/2.14F') 
+  (11.32, '033:0/0F 033:32/8.55F 022:0/0F 060:0/0F 022:32/9.03F 060:32/9.19F 015:0/0F 015:32/9.49F') 
+  (12.14, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (12.95, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (13.77, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (14.59, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (15.4, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (16.21, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (17.02, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (17.84, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (18.65, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (19.47, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (20.48, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (21.29, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F') 
+  (22.1, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/0F 015:0/10F')
+jumped, paused, each from before:
+   11.0 [(11.0, '033:0/0F 033:44/1.78F 022:0/0F 060:0/0F 022:44/1.78F 060:44/1.78F 015:0/0F 015:44/1.78F')]
+   12.0 [(12.0, '033:0/0F 033:32/4.78F 022:0/0F 060:0/0F 022:32/4.78F 060:32/4.78F 015:32/4.78F 015:0/0F')]
+   13.5 [(13.5, '033:0/0F 033:32/9.28F 022:0/0F 060:0/0F 022:32/9.28F 060:32/9.28F 015:32/9.28F 015:0/0F')]
+   15.0 [(15.0, '033:0/0F 033:2/10F 022:0/0F 060:0/0F 022:2/10F 060:2/10F 015:2/10F 015:0/0F')]
+   16.5 [(16.5, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/10F 015:0/0F')]
+   18.5 [(18.5, '033:0/0F 033:0/10F 022:0/0F 060:0/0F 022:0/10F 060:0/10F 015:0/10F 015:0/0F')]
+errs [] 41
+
+=== piece m5
+jumped on, inside:
+   in 11.0 033:44/1.78F 022:44/1.78F 060:44/1.78F 015:44/1.78F speed ['2', '3', '2', '2', '3', '3', '2', '3'] big [['6  (Int32)', '1.2333  (Single)', 'False  (Boolean)', '2  (Single)']]
+   in 13.5 033:32/9.28F 022:32/9.28F 060:32/9.28F 015:32/9.28F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['20  (Int32)', '6.2334  (Single)', 'False  (Boolean)', '2  (Single)']]
+   in 15.0 033:2/10F 022:2/10F 060:2/10F 015:2/10F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['20  (Int32)', '9.2334  (Single)', 'False  (Boolean)', '2  (Single)']]
+   in 18.5 033:2/10F 022:2/10F 060:2/10F 015:2/10F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['0  (Int32)', '0  (Single)', 'False  (Boolean)', '2  (Single)']]
+   in 12.0 033:32/4.78F 022:32/4.78F 060:32/4.78F 015:32/4.78F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['16  (Int32)', '3.2333  (Single)', 'False  (Boolean)', '2  (Single)']]
+   in 16.5 033:32/4.78F 022:32/4.78F 060:32/4.78F 015:32/4.78F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['9  (Int32)', '10  (Single)', 'False  (Boolean)', '2  (Single)']]
+   in 10.8 033:39/1.18F 022:39/1.18F 060:39/1.18F 015:39/1.18F speed ['3', '2', '2', '2', '3', '3', '2', '3'] big [['4  (Int32)', '0.8333  (Single)', 'False  (Boolean)', '2  (Single)']]
+played 1.6 s in steps, paused
+   playing 11.33 033:32/8.56F 022:32/9.00F 060:32/9.15F 015:32/9.29F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['17  (Int32)', '3.5185  (Single)', 'False  (Boolean)', '2  (Single)']]
+   held 13.35 033:0/10F 022:0/10F 060:0/10F 015:0/10F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['20  (Int32)', '5.9729  (Single)', 'False  (Boolean)', '2  (Single)']]
+   held +1 s 13.35 033:0/10F 022:0/10F 060:0/10F 015:0/10F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['20  (Int32)', '5.9729  (Single)', 'False  (Boolean)', '2  (Single)']]
+   jumped 11, playing 11.41 033:32/5.72F 022:32/6.17F 060:32/6.31F 015:32/6.46F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['20  (Int32)', '4.0624  (Single)', 'False  (Boolean)', '2  (Single)']]
+   playing 13.65 033:0/10F 022:0/10F 060:0/10F 015:0/10F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['20  (Int32)', '8.5505  (Single)', 'False  (Boolean)', '2  (Single)']]
+   playing 15.69 033:0/10F 022:0/10F 060:0/10F 015:0/10F speed ['2', '3', '2', '2', '3', '3', '3', '2'] big [['6  (Int32)', '10  (Single)', 'False  (Boolean)', '2  (Single)']]
+errs [] 45
+
+=== piece m6
+time of day 43.395
+{'k1': 11.23, 'k2': 31.38, 'k3': 52.85} [(2, ['True', 'True']), (2, ['True', 'True']), (2, ['True', 'True'])]
+errs [] 95
+
+=== piece m7
+k1 jumped [(11.23, '033:41/1.41F 033:0/0F 022:0/0F 060:41/1.41F 060:0/0F 022:41/1.41F 015:41/1.41F 015:0/0F')]
+k1 played 11.23 [(11.15, '033:57/3.48F 033:0/0F 022:0/0F 060:0/0F 060:57/3.48F 022:57/3.48F 015:57/3.48F 015:0/0F')]
+k2 jumped [(31.38, '')]
+k2 played 31.38 [(31.3, '')]
+k3 jumped [(52.85, '')]
+k3 played 52.85 [(52.77, '')]
+errs [] 44
+
+=== piece m8
+bodies within 200 m 0
+{'k1': 11.98, 'k2': 31.48, 'k3': 52.47} [(2, ['True', 'True']), (2, ['True', 'True']), (2, ['True', 'True'])]
+errs [] 100
+
+=== piece m7
+k1 jumped [(11.98, '033:0/0F 033:54/3.05F 060:0/0F 022:0/0F 060:54/3.05F 022:54/3.05F 015:54/3.05F 015:0/0F')]
+k1 played 11.98 [(11.9, '033:0/0F 033:32/8.39F 060:0/0F 022:0/0F 060:32/8.39F 022:32/8.39F 015:32/8.39F 015:0/0F')]
+k2 jumped [(31.48, '033:32/6.1F 033:0/0F 060:32/6.1F 022:0/0F 060:0/0F 022:32/6.1F 015:32/6.1F 015:0/0F')]
+k2 played 31.48 [(31.4, '033:0/10F 033:0/0F 060:0/10F 022:0/0F 060:0/0F 022:0/10F 015:0/10F 015:0/0F')]
+k3 jumped [(52.47, '033:27/10F 022:0/0F 060:27/10F 033:0/0F 022:27/10F 060:0/0F 015:27/10F 015:0/0F')]
+k3 played 52.47 [(52.39, '033:0/10F 022:0/0F 060:0/10F 033:0/0F 022:0/10F 060:0/0F 015:0/10F 015:0/0F')]
+errs [] 45
+
