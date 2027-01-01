@@ -148,6 +148,8 @@ namespace ForestOverlay.Modules
             for (int i = 0; i < _onOrder.Count; i++) _onSorted.Add(match[_onOrder[i]]);
             match.Clear();
             match.AddRange(_onSorted);
+            for (int i = 0; _onReveal != null && i < match.Count; i++)
+                if (string.Equals(match[i].Spot.Id, _onReveal, StringComparison.OrdinalIgnoreCase)) { _onFirst = Math.Max(0, i - 3); _onReveal = null; }
         }
         private readonly List<CommunityModule.WebEntry> _onSorted = new List<CommunityModule.WebEntry>();
 
@@ -229,14 +231,19 @@ namespace ForestOverlay.Modules
             return shown;
         }
 
-        private void ShowOnlineFor(string id)
+        /// A downloaded copy is on ONLINE alone: picked from a typed line, the map or the bridge, it
+        /// shows there. It may be the selected one already: a click on a spot with no copy here keeps it.
+        private void ShowCopyOnline(Segment s)
         {
-            OnlinePick(id);
+            if (!OnlineSpots.OpensFor(SegmentLibrary.IsCommunity(s), _page == SpotPage.Online, _onId, s.Id)) return;
+            OnlinePick(s.Id);
             ShowPage((int)SpotPage.Online);
-            if (_community == null) return;
-            RebuildOnline();
-            for (int i = 0; i < _onRows.Count; i++) if (_onRows[i].Spot.Id == id) _onFirst = Math.Max(0, i - 3);   // its row in view
+            _filter = "";
+            _onReveal = s.Id;
+            _onVersion = -1;   // the list is made again, at its row
+            RebuildVisible();
         }
+        private string _onReveal;   // the spot whose row is to come into view once the website's list has it
 
         private void OnlinePick(string id)
         {
@@ -251,6 +258,7 @@ namespace ForestOverlay.Modules
         private void PickOnlineSpot(CommunityModule.WebEntry e)
         {
             OnlinePick(e.Spot.Id);
+            _onReveal = null;
             // it is a spot here too: picking it makes Restart (F7) and DUPLICATE act on it
             Segment here = OnlineLocal(e.Spot.Id);
             if (here != null) Select(here);

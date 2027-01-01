@@ -33,6 +33,9 @@ namespace ForestOverlay.Tests
             Assert.Equal("+0.002", SplitTable.Delta(rows[1].SegmentDelta, 3));
             Assert.Equal("vs PB: +0.005", RunResults.CompareText("PB", now.Duration, best.Duration, 3));
 
+            Assert.StartsWith("0.005 s behind", RunResults.PbVerdict(now.Duration, best.Duration, 3));
+            Assert.StartsWith(SplitTable.Delta(rows[1].Delta, 2).TrimStart('+') + " s behind", RunResults.PbVerdict(now.Duration, best.Duration, 2));
+
             // Every time, every number of decimals: the two texts are one.
             System.Random rnd = new System.Random(5);
             for (int i = 0; i < 20000; i++)
