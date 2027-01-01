@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ForestOverlay.Core;
 using ForestOverlay.Data;
+using ForestOverlay.Game;
 using UnityEngine;
 
 namespace ForestOverlay.Modules
@@ -243,16 +244,28 @@ namespace ForestOverlay.Modules
 
         private UiScale HudUi { get { return Host.Hud.Settings.Scale(); } }
 
+        /// The game's pause menu or a page of its Options is up: our words and dots at places in the world are
+        /// drawn after the game's interface, so they would lie over its rows (T-2878). The lines are drawn before
+        /// it and stay, outside a replay. Not while Edit HUD is open over the paused game: it shows play as it looks,
+        /// but for an Options page F2 was pressed on, which stays up under it.
+        private bool UnderPauseMenu
+        {
+            get { return MenuClose.PauseMenuOpen() && (OptionMenus.MenuOpen || Host.Hud.Widgets == null || !Host.Hud.Widgets.Editing); }
+        }
+
         // The splits and results panels are Core (drawn before this).
         public override void DrawScreen()
         {
             if (!ViewsOn && !_camOn) return;   // run lines are Views' (T-0786); a replay has its bar without it (T-1251)
             DrawReplayRows();
-            FitLabels();
-            DrawReplayLabels();
-            DrawLineMarkDots();
-            DrawLineMarkLabels();
-            DrawExtraLineLabels();
+            if (!UnderPauseMenu)
+            {
+                FitLabels();
+                DrawReplayLabels();
+                DrawLineMarkDots();
+                DrawLineMarkLabels();
+                DrawExtraLineLabels();
+            }
             DrawBlackScreen();
             DrawReplayBar();   // at identity, in screen pixels (T-0783)
         }
