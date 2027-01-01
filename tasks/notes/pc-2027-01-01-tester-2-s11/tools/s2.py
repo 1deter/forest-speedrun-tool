@@ -1,0 +1,1 @@
+t0=time.time(); mk=r.mark(); show("fov before",r.shared("41_game_options").fov(r)); step("41_game_options","2p"); show("fov after",r.shared("41_game_options").fov(r)); show(errs(mk),round(time.time()-t0))

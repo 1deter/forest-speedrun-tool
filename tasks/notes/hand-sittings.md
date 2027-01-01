@@ -222,6 +222,8 @@ Played in part 1 January 2027 (`pc-2027-01-01-tester-3-s10`: what is left stands
 
 ## 11: the window, the game's Options, other shapes (the PC alone)
 
+Played in part on 1 January 2027 (`pc-2027-01-01-tester-2-s11`): round 49 steps 4 and 2 and round 41 step 2p play most of it by themselves. What is left stands in the last column of its notes. In T-0587's row: Alt+Enter turns borderless off on purpose (the log says so), so "the row still says BORDERLESS" holds only for the other lines; after it the row is wrong.
+
 | Task | Do | What must be there |
 |---|---|---|
 | T-0587 | Options > DISPLAY > BORDERLESS; Alt+Tab and back; minimise and back; Alt+Enter; a restart. `python scripts/window-size.py back` only when the game has closed. | the picture whole after each; the row still says BORDERLESS |
