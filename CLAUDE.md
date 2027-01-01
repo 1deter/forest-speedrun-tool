@@ -169,11 +169,11 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2027-01-01 (merge thread, batch 91; v0.24.547 pre-release, .442-.547 unpromoted):**
-  released T-2276, T-2277, T-2857, T-2858. Open: round 36's 300 ms (T-1551), T-2608.md 2,
-  I-1611, I-1284, I-0383, I-1296 to 1298, I-1322, I-1326, I-1328, I-1331, I-1332, I-1720
-  to 1722, I-1724, I-1730. Not played: T-2177.md 4; T-2841.md 3, 9 to 11; T-2842.md 12 to
-  14; T-2609.md 7 (I-1278); T-2262.md 4 and 7, T-2164.md, T-2167.md session 2, T-2170.md,
+- **2027-01-01 (merge thread, batch 92; v0.24.548 pre-release, .442-.548 unpromoted):**
+  released T-1254, T-2278, T-2279, T-2859. Open: round 36's 300 ms (T-1551), T-2608.md 2,
+  I-1611, I-1284, I-0383, I-1296 to 1298, I-1326, I-1328, I-1331 to 1335, I-1720 to 1722,
+  I-1724, I-1730. Not played: T-2177.md 4; T-2841.md 3, 9 to 11; T-2842.md 12 to 14;
+  T-2609.md 7 (I-1278); T-2262.md 4 and 7, T-2164.md, T-2167.md session 2, T-2170.md,
   T-2172.md session 3, T-2160.md, T-2156.md session 4; T-2131.md, T-2129.md, T-2127.md,
   T-2125.md, T-2122.md, T-2120.md sessions 2, 3; T-2510.md 1, 3 to 6, 8, 13 to 15. Known:
   cave cannibals (I-1539, I-1601, I-1603); arrow keys and a gamepad on the sliders

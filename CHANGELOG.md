@@ -9,6 +9,12 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.548 - 2027-01-01
+
+- Fixed: Cannibals asleep when you made a savestate lie asleep right after a restart or a load, also while a spot waits for your first move. None of them stands awake now and then any more. Savestates made before this version still show them on their feet at first.
+- Fixed: In a replay, bushes and saplings bend as far round the runner as they did in the run. How far depends on the frame rate, so it can differ if you watch at another one than you ran at.
+- Fixed: Cannibals awake when you made a savestate face the way they did after a restart or a load (savestates made from this version on).
+
 ## v0.24.547 - 2027-01-01
 
 - Fixed: Replays: a fire no longer burns before the runner lights it, in runs already recorded too.
