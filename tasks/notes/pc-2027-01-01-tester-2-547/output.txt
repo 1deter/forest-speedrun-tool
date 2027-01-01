@@ -112,3 +112,74 @@ replay hit5 ['0 object(s), nearest first']
 look     7a   where the victim hangs (each pair: the run, then the replay in first person) | picture 7a-run-hit0, 7a-replay-hit0, 7a-run-hit1, 7a-replay-hit1, 7a-run-hit2, 7a-replay-hit2, 7a-run-hit3, 7a-replay-hit3, 7a-run-hit4, 7a-replay-hit4, 7a-run-hit5, 7a-replay-hit5
 pass     7b   warnings of the replay in the log | want a start line and no warning | read ['on']
 
+=== piece 8
+lit True {'u1': 4.97, 'u2': 6.8, 'u3': 8.65, 'lit': 13.21}
+w1 u1 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay []
+w1 u2 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay []
+w1 u3 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay []
+w1 lit run [('default', 'burntLog', 'FireBuilt(Clone)'), ('default', 'BurningStick', 'FireBuilt(Clone)'), ('Smoke', 'mat_particleSmokeVer', 'FireBuilt(Clone)'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'FireBuilt(Clone)'), ('P_FireMain', 'Fire_Small+none', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+own fire after the replay lit? True
+own fire lit by me True
+w2 u1 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay []
+w2 u2 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay []
+w2 u3 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay []
+w2 lit run [('default', 'burntLog', 'FireBuilt(Clone)'), ('default', 'BurningStick', 'FireBuilt(Clone)'), ('Smoke', 'mat_particleSmokeVer', 'FireBuilt(Clone)'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'FireBuilt(Clone)'), ('P_FireMain', 'Fire_Small+none', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+look     8a   no flame before it is lit (each pair: the run, then the replay in first person) | picture 8a-run-u1, 8a-w1-u1, 8a-run-u2, 8a-w1-u2, 8a-run-u3, 8a-w1-u3, 8a-run-lit, 8a-w1-lit
+pass     8b   warnings of the replay in the log | want a start line and no warning | read ['on']
+look     8c   no flame before it is lit (each pair: the run, then the replay in first person) | picture 8c-run-u1, 8c-w2-u1, 8c-run-u2, 8c-w2-u2, 8c-run-u3, 8c-w2-u3, 8c-run-lit, 8c-w2-lit
+pass     8d   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 9
+lit True {'u1': 5.78, 'u2': 7.82, 'u3': 9.65, 'lit': 14.02}
+w1 u1 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+w1 u2 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+w1 u3 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+w1 lit run [('default', 'burntLog', 'FireBuilt(Clone)'), ('default', 'BurningStick', 'FireBuilt(Clone)'), ('Smoke', 'mat_particleSmokeVer', 'FireBuilt(Clone)'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'FireBuilt(Clone)'), ('P_FireMain', 'Fire_Small+none', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+own fire now None
+w2 u1 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+w2 u2 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+w2 u3 run [('default', 'StickHeld', 'FireBuilt(Clone)'), ('default', 'burntLog', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+w2 lit run [('default', 'burntLog', 'FireBuilt(Clone)'), ('default', 'BurningStick', 'FireBuilt(Clone)'), ('Smoke', 'mat_particleSmokeVer', 'FireBuilt(Clone)'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'FireBuilt(Clone)'), ('P_FireMain', 'Fire_Small+none', 'FireBuilt(Clone)')] | replay [('Smoke', 'mat_particleSmokeVer', 'ForestOverlay_Part'), ('P_FireMain_Horizontal', 'Fire_TopDown+none', 'ForestOverlay_Part'), ('P_FireMain', 'Fire_Small+none', 'ForestOverlay_Part')]
+look     9a   no flame before it is lit (each pair: the run, then the replay in first person) | picture 9a-run-u1, 9a-w1-u1, 9a-run-u2, 9a-w1-u2, 9a-run-u3, 9a-w1-u3, 9a-run-lit, 9a-w1-lit
+pass     9b   warnings of the replay in the log | want a start line and no warning | read ['on']
+look     9c   no flame before it is lit (each pair: the run, then the replay in first person) | picture 9c-run-u1, 9c-w2-u1, 9c-run-u2, 9c-w2-u2, 9c-run-u3, 9c-w2-u3, 9c-run-lit, 9c-w2-lit
+pass     9d   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 10
+first-again u1 t=4.97 replay []
+first-again u3 t=8.65 replay []
+first-again lit t=13.21 replay ['Fire_Small+none@640.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@640.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@640.1,-704.2 ForestOverlay_Part']
+run3 u1 []
+run3 u3 []
+run3 lit ['Fire_Small+none@632.1,-704.1 FireBuilt(Clone)', 'Fire_TopDown+non@632.0,-704.1 FireBuilt(Clone)', 'mat_particleSmok@632.1,-704.2 FireBuilt(Clone)']
+third u1 t=5.80 replay []
+third u3 t=9.27 replay []
+third lit t=13.64 replay ['Fire_Small+none@632.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@632.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@632.1,-704.2 ForestOverlay_Part']
+pass     10a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     10b  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 11
+second-again u1 t=5.78 replay ['Fire_Small+none@640.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@640.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@640.1,-704.2 ForestOverlay_Part']
+second-again u3 t=9.65 replay ['Fire_Small+none@640.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@640.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@640.1,-704.2 ForestOverlay_Part']
+second-again lit t=14.02 replay ['Fire_Small+none@640.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@640.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@640.1,-704.2 ForestOverlay_Part']
+lit fire at B before True
+run4 u1 []
+run4 u3 []
+run4 lit ['Fire_Small+none@632.1,-704.1 FireBuilt(Clone)', 'Fire_TopDown+non@632.0,-704.1 FireBuilt(Clone)', 'mat_particleSmok@632.1,-704.2 FireBuilt(Clone)']
+fourth u1 t=6.00 replay ['Fire_Small+none@632.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@632.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@632.1,-704.2 ForestOverlay_Part']
+fourth u3 t=9.64 replay ['Fire_Small+none@632.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@632.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@632.1,-704.2 ForestOverlay_Part']
+fourth lit t=14.01 replay ['Fire_Small+none@632.1,-704.1 ForestOverlay_Part', 'Fire_TopDown+non@632.0,-704.1 ForestOverlay_Part', 'mat_particleSmok@632.1,-704.2 ForestOverlay_Part']
+pass     11a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     11b  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 12
+run a1 ['Fire_Small+none FireBuilt(Clone)', 'Fire_TopDown+non FireBuilt(Clone)', 'mat_particleSmok FireBuilt(Clone)']
+run u1 []
+run lit ['Fire_Small+none FireBuilt(Clone)', 'Fire_TopDown+non FireBuilt(Clone)', 'mat_particleSmok FireBuilt(Clone)']
+runs 2 {'u1': 4.58, 'lit': 8.95}
+replay u1 []
+replay lit ['Fire_Small+none ForestOverlay_Part', 'Fire_TopDown+non ForestOverlay_Part', 'mat_particleSmok ForestOverlay_Part']
+['[Info   :ForestOverlay] Command line: ran watch e2e-547-flames5', "[Info   :ForestOverlay] Replay camera: restoring the start state of 'e2e-547-flames5' before playing, from surface.", "[Info   :ForestOverlay] Savestate restore start state of 'e2e-547-flames5' in place: starting.", '), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.', "ter the load: 9 ms, 0 scene search(es), 9 kept | the load's steps, ms: streaming unload 208, delete step 5, LoadNow 137, the loader's frames 38, streaming back + hands 14", "estOverlay] Savestate after restoring start state of 'e2e-547-flames5' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game."]
+look     12a  not lit yet, then lit (each pair: the run, then the replay in first person) | picture 12a-run-u1, 12a-w5-u1, 12a-run-lit, 12a-w5-lit
+pass     12b  warnings of the replay in the log | want a start line and no warning | read ['on']
+
