@@ -1,0 +1,1 @@
+o=R28.options(r); o.open_options(r,"display"); r.shot("op-display"); o.turn(r,"graphics"); r.shot("op-graphics"); show("slider",o.fov(r)); o.turn(r,"display"); show(o.slider(r)); o.shut(r); g.run("release all"); show(S.lib(r).paused_menu(r))
