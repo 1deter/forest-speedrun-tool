@@ -2,7 +2,7 @@
 
 Dev build of bab338923 (calls itself v0.24.547), test copy 2, slot 5 (the list looked at: ANONYMOUS), `alone` held, local site, all captures new. All printed: `output.txt`; pieces: `tools/`, started by `tools/do.sh <piece>`. Times are the game's own seconds.
 
-The list of pots lying at the fire can see one: a pot thrown down with the game's `FakeDrop` was in it (piece 7c), and the log says at each load with an own pot that one was taken away.
+The list is taken round the place the fire was ordered at, up to 2 m north of where the fire stands: it holds both places the pots of I-1732 lay at, and piece 7's own pot, 1.8 m south, only in the 4 m list. The list of pots lying at the fire can see one: a pot thrown down with the game's `FakeDrop` was in it (piece 7c), and the log says at each load with an own pot that one was taken away.
 
 | Step | Result | Seen |
 |---|---|---|
@@ -14,7 +14,7 @@ The list of pots lying at the fire can see one: a pot thrown down with the game'
 | 4. Stew in a start | PASS | 9.3 s in: done 21.0 s after RESTART. A second RESTART once done: Cooked, `0 as long on the fire as at the capture, 1 further on already and left`, its age begins at 0 |
 | 5. Full load of it | PASS by 3b's | 20.1 s, a state of the same age |
 | 6. Contents | NONE SEEN | No pickup of any kind within 4 m after RESTART, in the replay or after ESC |
-| 7. A pot that belongs there | see below | |
+| 7. A pot that belongs there | PASS | Thrown down 1.8 m from the fire, another put on the fire, captured. After three RESTARTs it lies at the same place (in the list 0.2 s after, all 7 s read), one on the fire with its thing. Not within the mend's 1.5 m: that near one was not played |
 | 8, 9 | not played | |
 
 My first try of piece 2 put no pot on (he was held in the wait for the first move) and my first try of piece 3 looked for the done stew by a component that is off by then: both played again, the later output counts. Between them the clean state held two fires, one since.
