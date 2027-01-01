@@ -186,10 +186,10 @@ Played on 1 January 2027: `pc-2027-01-01-tester-2-7/run.md`. Left: T-2329 6, T-0
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1223 | A place with two mushrooms (a forest floor; round 30's meadow has none). In a run take both, a stick and a pot. WATCH from 17 m, 60 m and beside. | each there until its moment, gone after it, from every distance; there again after ESC |
-| T-2153 | T-2153.md 4 to 6: WATCH from 100 m into a bush he stands in; end the replay there and walk in; a rabbit trap set beside the way. | the bush lies as in the run, stands upright after ESC; the own trap doesn't fall |
-| T-1369 | A spot that starts with an ITEM (a stick lying there); take it, finish, WATCH. A tree chopped before the run, seen from 5 m. | the stick is gone from the replay's first moment; the notch as in the run |
-| T-1630 | `step("33_fires_food","1g")` for the head effigy and the skull lamp. By hand: a raft with a fire on it, lit, broken with `B.smash` in the run. | the step's lines; the raft's fire and light go in the frame the raft breaks |
+| T-1223 | **In part, 1 January.** One cap and a stick seen; owed: a second mushroom (liberty caps at (-399.9, 128, 1415.1) and (-435.4, 124.8, 1444.7), a real E of 1.2 s) and a pot. WATCH from 17 m, 60 m and beside. | each there until its moment, gone after it, from every distance; there again after ESC |
+| T-2153 | **4 to 6 seen 1 January**, but for a Quick load during the replay. Owed: that, 3's rest, 8; an eye on how the branches spread. | the bush lies as in the run, stands upright after ESC; the own trap doesn't fall |
+| T-1369 | **Done 1 January.** A spot that starts with an ITEM (a stick lying there); take it, finish, WATCH. A tree chopped before the run, seen from 5 m. | the stick is gone from the replay's first moment; the notch as in the run |
+| T-1630 | **Done 1 January.** `step("33_fires_food","1g")` for the head effigy and the skull lamp. By hand: a raft with a fire on it, lit, broken with `B.smash` in the run. | the step's lines; the raft's fire and light go when the run's do (about 1.05 s after the break, not in its frame) |
 
 ## 8b: food and pots
 

@@ -1,0 +1,293 @@
+=== piece 1
+(828, 98, -707) mushrooms 0 []  pots 0 sticks 0
+(625, 60, -702) mushrooms 0 []  pots 0 sticks 0
+(448, 75, 109) mushrooms 0 []  pots 0 sticks 12
+(700, 90, -500) mushrooms 0 []  pots 0 sticks 0
+(300, 80, 200) mushrooms 0 []  pots 0 sticks 0
+(500, 80, 300) mushrooms 0 []  pots 0 sticks 8
+(100, 80, 500) mushrooms 0 []  pots 0 sticks 0
+(-300, 80, 300) mushrooms 0 []  pots 0 sticks 0
+(600, 80, 0) mushrooms 0 []  pots 0 sticks 0
+(900, 90, -300) mushrooms 0 []  pots 0 sticks 0
+(-100, 60, -200) mushrooms 0 []  pots 0 sticks 0
+(200, 70, 800) mushrooms 0 []  pots 0 sticks 8
+
+=== piece 2
+pass     33-1ga a head effigy and a skull lamp from before the run: meshes, flames and lights that differ from the run at head-burns, head-gone, lamp-on, lamp-gone (log.txt names them) | want 0 each | read [0, 0, 0, 0]
+look     33-1gb each glows until it breaks, its light goes with it (each pair: the run, then the replay in first person) | picture 33-1gb-run-head-burns, 33-1gb-replay-head-burns, 33-1gb-run-head-breaks, 33-1gb-replay-head-breaks, 33-1gb-run-head-gone, 33-1gb-replay-head-gone, 33-1gb-run-lamp-on, 33-1gb-replay-lamp-on, 33-1gb-run-lamp-breaks, 33-1gb-replay-lamp-breaks, 33-1gb-run-lamp-gone, 33-1gb-replay-lamp-gone
+pass     33-1gc warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 3
+(-435, 126, 1444) 1 #-314050 Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001/mushroomTrigger (-435.42, 124.8
+(-435, 126, 1380) 0 
+(-380, 126, 1444) 0 
+(-500, 126, 1444) 0 
+(-435, 126, 1510) 0 
+(-300, 120, 1400) 0 
+(-550, 126, 1350) 0 
+(-700, 120, 1300) 0 
+(277, 70, 1108) 0 
+
+=== piece 4
+2
+(-399.7, 130.8, 1388.4) #-314050 Pooling/Pool_PickUps/M_libertycapclustertall(Clone)001/mushroomTrigger (-399.74, 130.84, 1388.37) 7.1
+(-399.9, 128.0, 1415.1) #-364336 Pooling/Pool_PickUps/M_libertycapclustertall(Clone)002/mushroomTrigger (-399.87, 128.02, 1415.12) 10.
+
+=== piece 5
+capA before 1 after 1
+capB before 1 after 1
+sticks [('#-360794', (447.68, 74.66, 108.45)), ('#-362606', (446.29, 74.35, 106.94))]
+stick before 1 after 0
+{'capA': [1, 1], 'capB': [1, 1], 'stick': [1, 0]} (447.68, 74.66, 108.45) ['[Info   :ForestOverlay] Replay keys: the run recorded 8 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 1089 look(s), 623 animation key(s), 21 part(s) of the body, 11 screen change(s); reading them took 6 us a frame, 0.16 ms at the most, over 9475 frames.', '[Info   :ForestOverlay] Replay props: the run recorded 1 thrown thing(s) in 103 key(s) and 0 explosion(s).', '[Info   :ForestOverlay] Replay sounds: the run recorded 10 sound(s) of 3 kinds.', '[Info   :ForestOverlay] Replay prompts: the run recorded 7 key prompt(s) and picture(s) without a key, and 1 hold(s).', '[Info   :ForestOverlay] Replay cards: the run recorded 32 state(s) of 17 piece(s), 34 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 38 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 5 actor(s) in 113 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 0 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 133 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 87 loose stone(s) and stick(s).'] s 60
+{'capA-stands': 11.77, 'capA-gone': 14.94, 'capB-stands': 23.38, 'capB-gone': 26.55, 'stick-stands': 34.16, 'stick-gone': 37.34}
+
+=== piece 6
+capA back 0.6 before 1 after 1
+capB back 0.8 before 1 after 0
+sticks [('#-362788', (449.92, 74.96, 105.3)), ('#-363178', (446.98, 74.74, 114.8))]
+stick back 1 before 1 after 0
+{'capA': [1, 1], 'capB': [1, 0], 'stick': [1, 0]} (449.92, 74.96, 105.3) ['[Info   :ForestOverlay] Replay world: the run recorded 3 change(s) and 0 moving part(s) of the world.'] s 98
+{'capA-stands': 29.85, 'capA-gone': 34.11, 'capB-stands': 54.49, 'capB-gone': 58.76, 'stick-stands': 70.98, 'stick-gone': 75.25}
+
+=== piece 7
+m17 own caps within 90 before 0
+m17 ['Replay world: the run changed 3 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-399.8, 127.6, 1415.0), pickup 57 at (449.9, 75.0, 105.2)']
+m17 own caps after 0 s 43
+[]
+m60 own caps within 90 before 0
+m60 ['Replay world: the run changed 3 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-399.8, 127.6, 1415.0), pickup 57 at (449.9, 75.0, 105.2)']
+m60 own caps after 0 s 43
+[]
+m0 own caps within 90 before 1
+m0 ['Replay world: the run changed 3 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-399.8, 127.6, 1415.0), pickup 57 at (449.9, 75.0, 105.2)']
+m0 own caps after 1 s 43
+[]
+
+=== piece 8
+raft None
+
+=== piece 9
+593 []
+["[Warning:ForestOverlay] Pickup gone, inventory unchanged: MushroomLibertyCap (276) at (-399.8, 127.6, 1415.0) 'Pooling/Pool_PickUps/M_libertycapclustertall(Clone)002', count 7 -> 7 (max 10)."]
+RaftPush []
+[]
+['holds Ghost_Raft(Clone)', '', 'placed Ghost_Raft(Clone) at -398.38,1399.33', '']
+[]
+['nothing left to finish', '']
+RaftPush []
+
+=== piece 10
+[('status', ["scene 'ForestMain_v08', frame 167655, time 592.7, timeScale 0", 'player (690, 44, -320)'], None), ('tp 690 44 -320 0', ['at (690, 44, -320)'], None), ('wait 2', [], None), ('get player Transform.position', ['Transform.position = (690, 44, -320)  (Vector3)'], None), ('get static:UnityEngine.Time timeScale', ['timeScale = 0  (Single)'], None)]
+replay on False
+['Transform.position = (650, 95.05, -693)  (Vector3)']
+['Transform.position = (690, 39.31, -320)  (Vector3)']
+
+=== piece 8
+raft (690.66, 41.84, -310.31)
+place placed Ghost_Fire(Clone) at 690,-308.58
+ghosts [('#-578382', 'RaftBuilt(Clone)/BuildContainer/Ghost_Fire(Clone)/Trigger', 690.0, -308.58)]
+build  built RaftBuilt(Clone)
+fires [('#-578636', (690.0, 42.14, -308.58))]
+s 14
+
+=== piece 11
+raft (690.66, 41.84, -310.31)
+place placed Ghost_Fire(Clone) at 690,-308.58
+ghosts [('#-592452', 'RaftBuilt(Clone)/BuildContainer/Ghost_Fire(Clone)/Trigger', 690.0, -308.57)]
+build  built RaftBuilt(Clone)
+fires [('#-594376', (690.0, 42.14, -308.58))]
+s 43
+unlit run flames []
+lit True
+burns run flames ['Fire_Small+none RaftBuilt(Clon', 'Fire_TopDown+non RaftBuilt(Clon', 'mat_particleSmok RaftBuilt(Clon']
+healths [('#-589592', (690.66, 41.84, -310.3)), ('#-594230', (690.0, 42.24, -308.58))]
+raft fell None
+fire now ['#-594376: destroyed']
+after run flames []
+gone run flames []
+t0 25.9765 27.8158 {'unlit': 17.08, 'burns': 22.94, 'breaks': 26.39, 'after': 29.35, 'gone': 37.81} s 69
+unlit 17.08 replay flames 0
+burns 22.94 replay flames 3
+breaks 26.39 replay flames 3
+after 29.35 replay flames 0
+gone 37.81 replay flames 0
+break-0.10 3
+break-0.03 3
+break+0.00 3
+break+0.03 3
+break+0.06 3
+break+0.10 3
+break+0.20 3
+[] s 32
+
+=== piece 12
+raft (690.66, 41.84, -310.31)
+place placed Ghost_Fire(Clone) at 690,-308.58
+ghosts [('#-646514', 'RaftBuilt(Clone)/BuildContainer/Ghost_Fire(Clone)/Trigger', 690.0, -308.58)]
+build  built RaftBuilt(Clone)
+fires [('#-648418', (690.0, 42.14, -308.58))]
+s 42
+lit True
+burns run flames ['Fire_Small+none RaftBuilt(Clon', 'Fire_TopDown+non RaftBuilt(Clon', 'mat_particleSmok RaftBuilt(Clon']
+fall 23.5286 fire gone in the run at 24.6082 last there 24.5689
+s 59
+23.45 (-0.08) flames, raft's parts (3, 0)
+24.65 (+1.12) flames, raft's parts (0, 0)
+s 90
+[]
+[]
+
+=== piece 13
+[] s 47
+[] s 66
+
+=== piece 14
+stick (453.74, 74.82, 113.95)
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 15", line 101, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\tests\rounds\side_by_side.py", line 135, in film
+    r.until("the wait for the first move at " + sid, lambda: f.holding(g), 60)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the wait for the first move at e2e-s8-istart: not within 60 s
+
+
+=== piece 15
+stick (446.29, 74.35, 106.94)
+holding False stick there 0
+after E: stick there 0 clock ['OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed = 0  (Single)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 16", line 109, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\tests\rounds\side_by_side.py", line 158, in film
+    r.until("the finish of " + sid, lambda: f.card(g), 15)
+  File "piece 16", line 107, in until_
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the finish of e2e-s8-istart2: not within 15 s
+
+
+=== piece 16
+[(["scene 'ForestMain_v08', frame 287309, time 1059.1, timeScale 1", 'player (638, 95.05, -693)', 'practice: test bridge: teleport (x804)'], None), (['Transform.position = (638, 95.05, -693)  (Vector3)'], None)]
+["[Info   :ForestOverlay] Savestate restore start state of 'e2e-s8-istart2' in place: done in 188 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not fo", '[Info   :ForestOverlay] Loaded 0 attempt(s) for e2e-s8-istart2, files read in 0 ms', "[Info   :ForestOverlay] Run 'e2e-s8-istart2': armed after start-state restore (start: item 57 change).", "[Info   :ForestOverlay] Site board 'e2e-s8-istart2|86cd3f73': 0 runner(s), 0 to compare with.", '[Info   :ForestOverlay] Bridge #3543: restart e2e-s8-istart2 -> done in 0.54 s', "[Info   :ForestOverlay] Savestate after restoring start state of 'e2e-s8-istart2' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", "[Info   :ForestOverlay] Savestate restore start state of 'e2e-s8-istart2': removed 2 plane wreck pickup(s) taken before the capture (PassengerManifest x1, Axe Plane x1).", '[Info   :ForestOverlay] Inventory full: the game said "can\'t carry any more" of item 57 - from HudGui.DMD<HudGui::ToggleFullCapacityHud> <- PlayerInventory.DMD<TheForest.Items.Inventory.PlayerInventor']
+\config\ForestOverlay\segments [Errno 13] Permission denied: 'C:\\ForestCopies\\2\\BepInEx\\config\\ForestOverlay\\segments'
+
+=== piece 18
+tree (620.81, 94.27, -712.23) [] s 63
+[] s 90
+
+=== piece 17
+stick (446.98, 74.74, 114.8)
+call static:TheForest.Utils.LocalPlayer Inventory.RemoveItem 57 8 false false -> RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True
+sticks in the bag 12
+holding False stick there 0
+bag 12 after E: stick there 0 clock ['OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed = 0  (Single)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 19", line 110, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\tests\rounds\side_by_side.py", line 158, in film
+    r.until("the finish of " + sid, lambda: f.card(g), 15)
+  File "piece 19", line 108, in until_
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\nervous-solomon-73243c\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the finish of e2e-s8-istart3: not within 15 s
+
+
+=== piece 19
+['[Info   :ForestOverlay] Loaded 0 attempt(s) for e2e-s8-istart3, files read in 0 ms', "[Info   :ForestOverlay] Run 'e2e-s8-istart3': armed after start-state restore (start: item 57 change).", "[Info   :ForestOverlay] Site board 'e2e-s8-istart3|86cd3f73': 0 runner(s), 0 to compare with.", '[Info   :ForestOverlay] Bridge #4050: restart e2e-s8-istart3 -> done in 0.55 s', "[Info   :ForestOverlay] Savestate after restoring start state of 'e2e-s8-istart3' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", "[Info   :ForestOverlay] Savestate restore start state of 'e2e-s8-istart3': removed 2 plane wreck pickup(s) taken before the capture (PassengerManifest x1, Axe Plane x1)."]
+['e2e.txt', 'my-segments.txt', 'README.txt', 'website.txt', 'zz.txt']
+e2e.txt  3 60 6
+
+[segment]
+id       = e2e-s8-istart3
+name     = e2e-s8-istart3
+category = e2e
+spawn    = 447.98 74.74 114.80 270 0
+start    = item 57 change
+end      = box 638 95.05 -693.00 3 60 6
+
+
+=== piece 20
+stick (448.51, 74.99, 115.24)
+call static:TheForest.Utils.LocalPlayer Inventory.RemoveItem 57 8 false false -> RemoveItem(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious) returned True
+stick (453.74, 74.82, 113.95) bag 12 13 there 1 0 clock ['OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed = 2.9801  (Single)']
+['[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 0 moving part(s) of the world.'] {'taken': 3.2, 'later': 6.67} s 48
+own stick before WATCH 0
+['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall.']
+own stick after 0 [] s 75
+
+=== piece 21
+chopped (620.81, 94.27, -712.23) 1
+tree (620.81, 94.27, -712.23) [] s 68
+[] s 94
+
+=== piece 22
+tries 1 own stick before WATCH ['#-169504']
+['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall.']
+t0 stick drawn 1
+t02 stick drawn 1
+t3 stick drawn 1
+own stick after 1 []
+s 36
+
+=== piece 23
+bush [(650.41, 92.74, -699.23)] {'bush': 1.2303657992646102} {'bush-in': 14.83, 'bush-later': 21.89} s 53
+own bush before 1
+replay at ['OverlayPlugin._host._modules[practicerun]._clock.T = 22.001  (Single)'] of 14.83
+own bush after 1 [] s 97
+
+=== piece 24
+trap's components ['#-963452  Trap_RabbitBuilt(Clone)/trigger  (655.19, 93.41, -701.07)  4.7 m', '1 object(s), nearest first']
+before 1 ['11274|StickHeld|654.9061|92.8942|-699.9645|0.3917|0.0016']
+sprung ['trapTrigger.sprung = False  (Boolean)']
+sprung in the replay ['#-963452: destroyed']
+after 1 same drawn False sprung ['#-963452: destroyed'] [] s 49
+
+=== piece 25
+1 built [('#-999222', 'False', 'True'), ('#-73728', 'False', 'True')]
+away [('#-999222', 'False', 'True'), ('#-73728', 'False', 'True')]
+control, 8 s away [('#-999222', 'False', 'True'), ('#-73728', 'False', 'True')]
+back, no replay [('#-999222', 'False', 'True'), ('#-73728', 'False', 'True')]
+WATCH, paused [('#-73728', 'False', 'True')]
+jumped [('#-73728', 'False', 'True')]
+T 7.04 runner from the trap 3.3 m [('#-73728', 'False', 'True')]
+after ESC [('#-1025898', 'False', 'True'), ('#-73728', 'False', 'True')]
+back [('#-1025898', 'False', 'True'), ('#-73728', 'False', 'True')] ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-s8-bend' in place: done in 188 ms, identifiers 268 -> 265, deleted 3 not in the save (Trap_RabbitB", "[Info   :ForestOverlay] Replay buildings: 9 of the run's 9 building(s) with 133 mesh(es) made in 21 ms, 9 that stand here are not drawn meanwhile.", '[Info   :ForestOverlay] Replay icons: ready, 4 icon(s) over buildings, 3 picture(s), 0 not in the game yet.', '[Info   :ForestOverlay] Replay start: 3 frame(s) of 50 ms or more, the longest first, ms: 154 ms (frame 441157, the start loads, scripts 148, physics 0, drawing'] s 85
+2 built [('#-1033922', 'False', 'True'), ('#-73728', 'False', 'True')]
+away [('#-1033922', 'False', 'True'), ('#-73728', 'False', 'True')]
+control, 8 s away [('#-1033922', 'False', 'True'), ('#-73728', 'False', 'True')]
+back, no replay [('#-1033922', 'False', 'True'), ('#-73728', 'False', 'True')]
+WATCH, paused [('#-73728', 'False', 'True')]
+jumped [('#-73728', 'False', 'True')]
+T 7.04 runner from the trap 3.3 m [('#-73728', 'False', 'True')]
+after ESC [('#-1060560', 'False', 'True'), ('#-73728', 'False', 'True')]
+back [('#-1060560', 'False', 'True'), ('#-73728', 'False', 'True')] ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-s8-bend' in place: done in 184 ms, identifiers 268 -> 265, deleted 3 not in the save (Trap_RabbitB", "[Info   :ForestOverlay] Replay buildings: 9 of the run's 9 building(s) with 133 mesh(es) made in 19 ms, 9 that stand here are not drawn meanwhile.", '[Info   :ForestOverlay] Replay icons: ready, 4 icon(s) over buildings, 3 picture(s), 0 not in the game yet.', '[Info   :ForestOverlay] Replay start: 3 frame(s) of 50 ms or more, the longest first, ms: 153 ms (frame 458080, the start loads, scripts 149, physics 0, drawing'] s 161
+
+=== piece 26
+0 s [['654.9077', '92.8943', '-699.9674']] ['GameObject.tag = "Untagged"  (String)', 'trapTrigger.sprung = False  (Boolean)', "no field or property 'enabled' on UnityEngine.GameObject", 'Collider.enabled = False  (Boolean)']
+1 s [['654.9077', '92.8943', '-699.9674']] ['GameObject.tag = "Untagged"  (String)', 'trapTrigger.sprung = False  (Boolean)', "no field or property 'enabled' on UnityEngine.GameObject", 'Collider.enabled = True  (Boolean)']
+5 s [['654.9077', '92.8943', '-699.9674']] ['GameObject.tag = "Untagged"  (String)', 'trapTrigger.sprung = False  (Boolean)', "no field or property 'enabled' on UnityEngine.GameObject", 'Collider.enabled = True  (Boolean)']
+away [['654.9077', '92.8943', '-699.9674']] ['GameObject.tag = "Untagged"  (String)', 'trapTrigger.sprung = False  (Boolean)', "no field or property 'enabled' on UnityEngine.GameObject", 'Collider.enabled = True  (Boolean)']
+paused [] ['GameObject.tag = "trapTrigger"  (String)', 'trapTrigger.sprung = False  (Boolean)', "no field or property 'enabled' on UnityEngine.GameObject", 'Collider.enabled = True  (Boolean)']
+after ESC at once [['654.9077', '93.2084', '-700.4273']] ['GameObject.tag = "Untagged"  (String)', 'trapTrigger.sprung = False  (Boolean)', "no field or property 'enabled' on UnityEngine.GameObject", 'Collider.enabled = True  (Boolean)']
+5 s later [['654.9077', '93.2084', '-700.4273']] ['GameObject.tag = "Untagged"  (String)', 'trapTrigger.sprung = False  (Boolean)', "no field or property 'enabled' on UnityEngine.GameObject", 'Collider.enabled = True  (Boolean)']
+
+=== piece 27
+bush (650.41, 92.74, -699.23) in at 14.63 s 42
+built [[654.91, 92.9, -699.97]] ['False'] ['#-1103244']
+away [[654.91, 92.9, -699.97]] ['False'] ['#-1103244']
+WATCH, paused [[654.91, 92.9, -699.97]] ['False'] ['#-1103244']
+nearest the runner came 0.53
+after ESC [[654.91, 92.9, -699.97]] ['False'] ['#-1103244']
+[] s 100
+

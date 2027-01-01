@@ -1,0 +1,5 @@
+g.run("release all","tab close"); show([ (q.cmd,q.lines[:2],q.error) for q in g.run("status","tp 690 44 -320 0","wait 2","get player Transform.position","get static:UnityEngine.Time timeScale",errors_ok=True)])
+x=r.shared("replays"); show("replay on",x.on(r)); r.shot("where")
+if x.on(r): x.leave(r)
+BB.clean(r); show(g.run("get player Transform.position")[0].lines)
+g.run("tp 690 44 -320 0","wait 2"); show(g.run("get player Transform.position")[0].lines); r.shot("where2")
