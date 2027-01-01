@@ -74,7 +74,7 @@ namespace ForestOverlay.Tests
             Assert.Equal("End button pressed (either ending)", EndgameEvents.Label("END-BUTTON"));
             Assert.Equal("Game end (either ending)", EndgameEvents.Label("game-end"));
             Assert.Equal("Gold keycard: red elevator", EndgameEvents.Label("red-elevator"));
-            Assert.Equal("Any endgame cutscene (what the autosplitter used)", EndgameEvents.Label("endgame-cutscene"));
+            Assert.Equal("Any endgame cutscene", EndgameEvents.Label("endgame-cutscene"));
             Assert.Null(EndgameEvents.Label("timmy-pickup"));   // a hook's own label (Game/GameEvents)
             Assert.Null(EndgameEvents.Label("cave-enter"));
             Assert.Null(EndgameEvents.Label(null));

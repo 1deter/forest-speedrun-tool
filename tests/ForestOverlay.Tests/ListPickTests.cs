@@ -182,10 +182,54 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, p.Window.First);
             p.Wheel(300f);
             Assert.Equal(4, p.Window.First);   // no further than the last row
-            p.Wheel(-300f);
+            p.Open(-1);
             for (int i = 0; i < 9; i++) p.Key(ListKey.Down, '\0');
             Assert.Equal(9, p.Cursor);
             Assert.Equal(2, p.Window.First);   // the lit row is the last shown
+        }
+
+        [Fact]
+        public void EnterNeverPicksARowScrolledOutOfView()
+        {
+            string[] t = new string[20];
+            for (int i = 0; i < t.Length; i++) t[i] = "Choice " + i;
+            ListPick p = Open(Opts(t), -1);
+            Assert.True(p.ScrollTo(5));
+            Assert.Equal(5, p.Cursor);            // gone at the top: the first in view
+            Assert.False(p.ScrollTo(5));
+            p.ScrollTo(99);
+            Assert.Equal(12, p.Window.First);     // no further than the last row
+            p.Key(ListKey.Down, '\0');
+            Assert.Equal(13, p.Cursor);
+            p.ScrollTo(2);
+            Assert.Equal(9, p.Cursor);            // gone at the bottom: the last in view
+            Assert.False(p.UserLit);
+            p.Wheel(3f);
+            Assert.Equal(9, p.Cursor);            // still in view: it stays
+            p.Hover(4);                           // the row under the pointer after the notch
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(7, p.TakeChosen());
+        }
+
+        [Fact]
+        public void ScrollingAFreeTextListKeepsTheTypedLetters()
+        {
+            string[] t = new string[20];
+            for (int i = 0; i < t.Length; i++) t[i] = "Choice " + i;
+            ListPick p = new ListPick { FreeText = true };
+            p.SetItems(Opts(t));
+            p.Open(-1);
+            Type(p, "ch");
+            p.Key(ListKey.Down, '\0');
+            p.ScrollTo(12);
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(-1, p.TakeChosen());
+            Assert.Equal("ch", p.TakeTyped());
+            p.Hover(3);                           // lit on the way to the bar, which was then taken
+            p.Leave();
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(-1, p.TakeChosen());
+            Assert.Equal("ch", p.TakeTyped());
         }
 
         [Fact]

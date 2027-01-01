@@ -1975,7 +1975,7 @@ namespace ForestOverlay.Modules
                             Touch();
                         }
                         y += dd.Height + 4f;
-                        if (at < 0) y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
+                        if (at < 0 && !string.IsNullOrEmpty(t.EventName)) y += UiText.DrawDim(x0, y, w - x0 - 6f, EventLabel(t.EventName)) + 2f;
                         break;
                     }
 
@@ -2154,12 +2154,9 @@ namespace ForestOverlay.Modules
         // Labels are cached per name: OnGUI runs several times a frame and
         // LabelFor builds a string for keycard-door-<id>.
         private readonly Dictionary<string, GUIContent> _eventLabels = new Dictionary<string, GUIContent>();
-        private static readonly GUIContent PickEventLabel = new GUIContent("pick an event from the list");
 
         private GUIContent EventLabel(string name)
         {
-            if (string.IsNullOrEmpty(name)) return PickEventLabel;
-
             GUIContent label;
             if (_eventLabels.TryGetValue(name, out label)) return label;
 

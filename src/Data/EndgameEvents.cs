@@ -71,13 +71,13 @@ namespace ForestOverlay.Data
         {
             if (evt == null) return null;
             if (string.Equals(evt, AnyCutscene, StringComparison.OrdinalIgnoreCase))
-                return "Any endgame cutscene (what the autosplitter used)";
+                return "Any endgame cutscene";
             if (string.Equals(evt, EndButton, StringComparison.OrdinalIgnoreCase))
                 return "End button pressed (either ending)";
             if (string.Equals(evt, EndButtonCrash, StringComparison.OrdinalIgnoreCase))
                 return "End button pressed: the plane crash";
             if (string.Equals(evt, EndButtonShutdown, StringComparison.OrdinalIgnoreCase))
-                return "End button pressed: the computer shutdown";
+                return "End button pressed: the shutdown";
             if (string.Equals(evt, GameEnd, StringComparison.OrdinalIgnoreCase))
                 return "Game end (either ending)";
             if (string.Equals(evt, RedElevator, StringComparison.OrdinalIgnoreCase))

@@ -183,6 +183,9 @@ namespace ForestOverlay.Data
             if (r >= 0 && !_rowHeader[r]) { Cursor = r; _userLit = true; }
         }
 
+        /// The pointer left the rows for the bar: no row is the runner's any more (a FreeText list's Enter keeps the letters).
+        public void Leave() { _userLit = false; }
+
         /// A click on slot k: the item it chose, -1 for a heading or nothing.
         public int Click(int slot)
         {
@@ -208,8 +211,44 @@ namespace ForestOverlay.Data
             return t;
         }
 
-        /// The wheel over the list: one row per notch; true when it moved.
-        public bool Wheel(float deltaY) { Ensure(); return Window.Wheel(deltaY, _count); }
+        /// The wheel over the list: one row per notch; true when it moved. The caller then lights the
+        /// row under the pointer (Hover), if it is over one.
+        public bool Wheel(float deltaY)
+        {
+            Ensure();
+            if (!Window.Wheel(deltaY, _count)) return false;
+            KeepLitInView();
+            return true;
+        }
+
+        /// The bar dragged or its track pressed: the list stands at row `first`; true when it moved.
+        public bool ScrollTo(int first)
+        {
+            Ensure();
+            int was = Window.First;
+            Window.First = first;
+            Window.Clamp(_count);
+            if (Window.First == was) return false;
+            KeepLitInView();
+            return true;
+        }
+
+        // Scrolled away from the lit row: the nearest choice in view takes the light, so Enter never picks
+        // one that is not shown (T-2883). The list lit it, not the runner: a FreeText list keeps the letters.
+        private void KeepLitInView()
+        {
+            if (Cursor < 0 || Window.IsShown(Cursor, _count, _rowHeader)) return;
+            int shown = ListWindow.Shown(_count);
+            bool up = Cursor >= Window.First + shown;   // it went out at the bottom: the last choice in view
+            for (int k = 0; k < shown; k++)
+            {
+                int r = Window.RowAt(up ? shown - 1 - k : k, _count, _rowHeader);
+                if (r < 0 || _rowHeader[r]) continue;
+                Cursor = r;
+                _userLit = false;
+                return;
+            }
+        }
 
         /// A key; true when the list used it. Enter chooses the lit row (TakeChosen).
         public bool Key(ListKey k, char c)

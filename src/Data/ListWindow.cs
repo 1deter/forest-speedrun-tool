@@ -5,7 +5,8 @@ namespace ForestOverlay.Data
     /// The scroll of an in-place list (T-0775, for T-0774's list form: a row opens into its
     /// choices in place): at most MaxRows rows shown, whole rows only, the wheel one row, the
     /// lit row kept in view, a group's header (rows that cannot be picked) held in the first
-    /// slot while its group is in view. The bar is Core/FlatBar.Draw with First / Shown.
+    /// slot while its group is in view. The bar is Core/FlatBar.Paint with First / Shown;
+    /// Core/Dropdown reads its press and drag.
     /// Pure; no allocation (the caller's header flags are read, never copied).
     public sealed class ListWindow
     {
