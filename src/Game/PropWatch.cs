@@ -312,6 +312,14 @@ namespace ForestOverlay.Game
             return false;
         }
 
+        /// Is it a part of one thrown a moment ago?
+        public static bool Within(Transform part)
+        {
+            for (int i = 0; part != null && i < Things.Count; i++)
+                if (Things[i].Root != null && Things[i].Root != part && Time.realtimeSinceStartup - Things[i].Born < FreshSeconds && part.IsChildOf(Things[i].Root)) return true;
+            return false;
+        }
+
         /// Something was thrown, shot, dropped or put down (Game/ThrowWatch).
         /// A bomb is left to its own fuse, a body to Game/BodyWatch: a dead bird was followed here as
         /// well, and a replay showed it a second time, whole as its prefab (T-2641).
@@ -320,6 +328,7 @@ namespace ForestOverlay.Game
             if (root == null || BodyWatch.Follows(root) || (_bombType != null && root.GetComponentInChildren(_bombType, true) != null)) return;
             Rigidbody body = root.GetComponentInChildren<Rigidbody>(true);
             Add(null, root, body != null ? body.transform : root, root.gameObject.GetInstanceID());
+            BurnWatch.Bottle(root);
         }
 
         private static void Add(Component bomb, Transform root, Transform moves, int key)

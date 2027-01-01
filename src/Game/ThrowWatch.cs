@@ -67,6 +67,7 @@ namespace ForestOverlay.Game
                 Marked(bag, "ThrowProjectile", "ThingsPostfix", yes, no);
                 Marked(bag, "FireRangedWeapon", "ThingsPostfix", yes, no);
                 Marked(bag, "FakeDrop", "ThingsPostfix", yes, no);
+                Marked("slingShotController", "fireProjectile", "ThingsPostfix", yes, no);   // its stone never goes by the bag (IL, PC 2027-01-01)
                 Marked("TheForest.Items.Special.LogControler", "PutDown", "ThingsPostfix", yes, no);
                 Marked("animalHealth", "Explosion", "PiecesPostfix", yes, no);
                 Marked("animalAI", "goBurntRagdoll", "PiecesPostfix", yes, no);
@@ -85,7 +86,7 @@ namespace ForestOverlay.Game
                     Broken("FoundationHealth", "Collapse", yes, no);
                 }
                 else no.Add("PickUp");
-                After("MultiThrowerProjectile", "InitProjectile", "ShotPostfix", yes, no);
+                After("TheForest.Items.World.MultiThrowerProjectile", "InitProjectile", "ShotPostfix", yes, no);
                 Status = "watching " + string.Join(", ", yes.ToArray()) + (no.Count > 0 ? "; not found: " + string.Join(", ", no.ToArray()) : "");
             }
             catch (Exception e) { Status = "error: " + e.Message; }
@@ -110,7 +111,7 @@ namespace ForestOverlay.Game
         // (a coroutine) makes nothing inside the call and can't be marked.
         private static void Marked(string type, string method, string after, List<string> yes, List<string> no)
         {
-            Type t = GameBridge.FindGameType(type);
+            Type t = PartTable.FindType(type);   // the namespace of some is not in the notes
             int n = 0;
             if (t != null)
                 foreach (MethodInfo m in t.GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
@@ -163,7 +164,7 @@ namespace ForestOverlay.Game
                     _harmony.Patch(m, null, Own(after));
                     n++;
                 }
-            (n > 0 ? yes : no).Add(type + "." + method);
+            (n > 0 ? yes : no).Add(type.Substring(type.LastIndexOf('.') + 1) + "." + method);
         }
 
         // --- the patches: read-only, never throw into the game ---------------------
@@ -352,19 +353,22 @@ namespace ForestOverlay.Game
                 Component c = __instance as Component;
                 Rigidbody body = c != null ? c.GetComponentInParent<Rigidbody>() : null;
                 if (body == null || body.GetComponentInParent<Animator>() != null || body.GetComponentInChildren<Animator>() != null) return;
-                PropWatch.Follow(PropWatch.Thrown(c));
+                Transform thing = PropWatch.Thrown(c);
+                if (!PropWatch.Within(thing)) PropWatch.Follow(thing);   // a multi-thrower's is told of by its shot
             }
             catch (Exception e) { Fail(e); }
         }
 
-        /// The multi-thrower's rock or skull rides in a shell; the ammo itself
-        /// is what is seen. Its bombs come by their fuse.
-        private static void ShotPostfix(object __instance)
+        /// The multi-thrower's rock, skull or molotov rides in a shell; the ammo itself
+        /// is what is seen: `__args[1]` when the shot was given one, else made in the call. Its bombs come by their fuse.
+        private static void ShotPostfix(object __instance, object[] __args)
         {
             try
             {
                 Component c = __instance as Component;
                 if (c == null) return;
+                Transform given = __args != null && __args.Length > 1 ? __args[1] as Transform : null;
+                if (given != null && given != c.transform && given.IsChildOf(c.transform)) { PropWatch.Follow(given); return; }
                 Transform[] all = c.GetComponentsInChildren<Transform>(true);
                 for (int i = 0; i < all.Length; i++)
                 {

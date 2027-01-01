@@ -3565,6 +3565,8 @@ only near the runner. **Build choices of the thread, open to change:**
   start on. Which of its parts are seen is kept as well, so a molotov breaks
   and a flare burns out. Its sounds come from the sound recording alone.
   Pieces of bodies are bodies.
+- **The fire a molotov leaves is a flame of its own** (T-2282, not seen in game yet): the game takes it from the pool its
+  burning plants use and hangs it on nothing, so it goes with those (`flame|` marks, `Game/BurnWatch`), not with the bottle.
 - **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
   builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
   For 4 s after a break the recorder looks for new pickups within 15 m, at most ten times a second and only when the roots' number changed.

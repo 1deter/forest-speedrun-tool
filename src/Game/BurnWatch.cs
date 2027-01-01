@@ -17,6 +17,13 @@ namespace ForestOverlay.Game
     //   burn|<name>          the plant, how far it has burnt (Data/BurnState)
     //   bush|<name>|gone     burnt down and taken away, as if cut
     //
+    // THE FIRE A MOLOTOV LEAVES (T-2282) is such a flame too, with no plant:
+    // MasterFireSpread, which sits on the broken bottle, takes it from the
+    // same pool, parents it to nothing and gives it back as it is destroyed
+    // (live, tasks/notes/T-0416.md). Which of its fields holds the flame is
+    // not in the notes, so they are asked for what they hold: an object that
+    // is on, is no part of the bottle and is named as a fire.
+    //
     // IL (docs/game-notes.md *Fire, and what a Quick load leaves of it* and
     // *Burning plants, flame by flame*): Ignite sets a plant alight, BurnPoint takes one
     // flame after another from the pool, each with fuel of its own;
@@ -47,16 +54,28 @@ namespace ForestOverlay.Game
         {
             public Component Fire;            // the game's FireParticle
             public Transform At;
-            public Plant Of;
+            public Plant Of;                  // null: a molotov's
             public string Name;
             public Vector3 P;
         }
 
+        private sealed class Spread
+        {
+            public Component C;               // the game's MasterFireSpread
+            public Transform Root;            // the bottle
+            public float Since;
+            public int Lit;                   // instance id of the flame it was seen to have
+        }
+
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-        private const int MostPlants = 200, MostFlames = 800;
+        private const int MostPlants = 200, MostFlames = 800, MostSpreads = 32;
+        private const float SpreadFor = 60f;      // s a bottle that is not broken is asked
 
         private static readonly List<Plant> Plants = new List<Plant>();
         private static readonly List<Flame> Flames = new List<Flame>();
+        private static readonly List<Spread> Spreads = new List<Spread>();
+        private static Type _spread;
+        private static readonly List<FieldInfo> SpreadHolds = new List<FieldInfo>();
         private static readonly Dictionary<GameObject, string> Names = new Dictionary<GameObject, string>();
 
         private static ManualLogSource _log;
@@ -79,6 +98,12 @@ namespace ForestOverlay.Game
             int hooks = 0;
             try
             {
+                _spread = PartTable.FindType("MasterFireSpread");
+                SpreadHolds.Clear();
+                for (Type t = _spread; t != null && t != typeof(MonoBehaviour); t = t.BaseType)
+                    foreach (FieldInfo f in t.GetFields(Inst | BindingFlags.DeclaredOnly))
+                        if (f.FieldType == typeof(GameObject) || typeof(Component).IsAssignableFrom(f.FieldType)) SpreadHolds.Add(f);
+                if (SpreadHolds.Count == 0) missing += " MasterFireSpread's flame";
                 Type fire = PartTable.FindType("FireDamage"), flame = PartTable.FindType("FireParticle");
                 _tree = PartTable.FindType("FireDamageTree");
                 if (fire != null)
@@ -135,6 +160,7 @@ namespace ForestOverlay.Game
         {
             Plants.Clear();
             Flames.Clear();
+            Spreads.Clear();
             Names.Clear();
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
@@ -157,7 +183,7 @@ namespace ForestOverlay.Game
         /// Each frame. `told`: a run records (or is about to), else only what has ended is forgotten.
         public static void Tick(bool told)
         {
-            if (Plants.Count == 0 && Flames.Count == 0) { if (Names.Count > 0) Names.Clear(); return; }
+            if (Plants.Count == 0 && Flames.Count == 0 && Spreads.Count == 0) { if (Names.Count > 0) Names.Clear(); return; }
             try { Look(told); }
             catch (Exception e)
             {
@@ -165,6 +191,7 @@ namespace ForestOverlay.Game
                 _said = true;
                 Plants.Clear();
                 Flames.Clear();
+                Spreads.Clear();
             }
         }
 
@@ -177,6 +204,7 @@ namespace ForestOverlay.Game
                 if (told) Tell(Flames[i], WorldMark.Gone, now);
                 Flames.RemoveAt(i);
             }
+            for (int i = Spreads.Count - 1; i >= 0; i--) if (!Spreading(Spreads[i], now, told)) Spreads.RemoveAt(i);
             for (int i = Plants.Count - 1; i >= 0; i--)
             {
                 Plant p = Plants[i];
@@ -202,7 +230,7 @@ namespace ForestOverlay.Game
         // Its own still, where it was lit: the pool may have handed it to another plant, or to another of its points.
         private static bool Burns(Flame f)
         {
-            return f.At != null && f.At.gameObject.activeInHierarchy && ReferenceEquals(_parent(f.Fire), f.Of.Fire) && (f.At.position - f.P).sqrMagnitude < 0.01f;
+            return f.At != null && f.At.gameObject.activeInHierarchy && (f.Of == null || ReferenceEquals(_parent(f.Fire), f.Of.Fire)) && (f.At.position - f.P).sqrMagnitude < 0.01f;
         }
 
         // `at` below 0: nothing is told, only kept.
@@ -242,6 +270,54 @@ namespace ForestOverlay.Game
                 Flames.Add(f);
                 if (told) Tell(f, WorldMark.Lit, now);
             }
+        }
+
+        /// Something thrown was followed (Game/PropWatch): one that can set the ground on fire is asked for its flame.
+        public static void Bottle(Transform root)
+        {
+            if (_spread == null || root == null) return;
+            Component[] all = root.GetComponentsInChildren(_spread, true);
+            for (int i = 0; i < all.Length && Spreads.Count < MostSpreads; i++)
+            {
+                bool had = false;
+                for (int k = 0; k < Spreads.Count && !had; k++) had = ReferenceEquals(Spreads[k].C, all[i]);
+                if (had) continue;
+                Spread s = new Spread();
+                s.C = all[i];
+                s.Root = root;
+                s.Since = Time.unscaledTime;
+                Spreads.Add(s);
+            }
+        }
+
+        // False: nothing more is to come from it.
+        private static bool Spreading(Spread s, float now, bool told)
+        {
+            if (s.C == null || s.Root == null) return false;
+            if (!s.C.gameObject.activeInHierarchy) return now - s.Since < SpreadFor;
+            for (int i = 0; i < SpreadHolds.Count && Flames.Count < MostFlames; i++)
+            {
+                object held = SpreadHolds[i].GetValue(s.C);
+                Component c = held as Component;
+                GameObject g = c != null ? c.gameObject : held as GameObject;
+                // One of them may hold the prefab, which is in no scene.
+                if (g == null || g.GetInstanceID() == s.Lit || !g.activeInHierarchy || !g.scene.IsValid() || g.transform.IsChildOf(s.Root)) continue;
+                string name = NameOf(g);
+                if (!name.StartsWith("Fire", StringComparison.Ordinal)) continue;
+                s.Lit = g.GetInstanceID();
+                bool known = false;
+                for (int k = 0; k < Flames.Count && !known; k++) known = ReferenceEquals(Flames[k].At, g.transform);
+                if (known) continue;
+                Flame f;
+                f.Fire = null;
+                f.Of = null;
+                f.At = g.transform;
+                f.P = f.At.position;
+                f.Name = name;
+                Flames.Add(f);
+                if (told) Tell(f, WorldMark.Lit, now);
+            }
+            return true;
         }
 
         // Each name read is a new string; the pool's flames are the same few.
