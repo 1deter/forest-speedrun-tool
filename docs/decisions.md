@@ -4288,7 +4288,11 @@ finish counts as a new best.
   back once the body is on, about 1 s after it spawned. In a header line of
   its own, `sleepers`: a version before it would refuse the longer `enemies`
   entry and leave the cannibal out. A capture from before it has no pose:
-  its sleepers still go down by themselves until it is taken anew.
+  its sleepers still go down by themselves until it is taken anew. Seen in
+  game on 2027-01-01 (508aa5d25): right but for the first RESTART after the
+  world was loaded, where the bodies come on 1.8 s after the placement and
+  the world stood by then. Now the world stops once the sleepers within
+  170 m lie, at most 3 s after the placement; without one as before.
 - **Second PC look (tester-3 at 15e58245, 13:53 UTC; T-1271):** standing
   still, sounds, first move at 60 and 240 fps, pause menu, RESTARTs and a
   quick load in the wait all pass. Three faults with the option on:

@@ -115,6 +115,17 @@ namespace ForestOverlay.Data
         public bool Held { get; private set; }
         private int _stood;
 
+        public const float LongestWait = 3f;   // s of game time since they were placed
+        public const float InView = 170f;      // m: the game has a body further off switched off (180 m out of view, 220 m in view)
+
+        /// Whether the world is kept running for it before a wait for the first move stops it: the game's second with
+        /// the body off is game time, and later for the first bodies of a loaded world (1.8 s, PC 2027-01-01). Not for
+        /// one that is awake or so far off that its body never comes on, and never longer than LongestWait.
+        public bool KeepsTheWorldRunning(bool asleep, float away, float sincePlaced)
+        {
+            return !Done && asleep && away <= InView && sincePlaced >= 0f && sincePlaced < LongestWait;
+        }
+
         /// `ready`: the game has it asleep and its body is on. `there`: the body is in the captured state and not
         /// on its way out of it. True when the pose is to be given now.
         public bool Step(bool ready, bool there)

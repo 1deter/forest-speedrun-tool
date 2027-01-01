@@ -21,7 +21,9 @@ namespace ForestOverlay.Game
     // mutantVis has every body it enables off for its first second and then
     // fires resetTrigger, a frame later: a pose given before is lost (IL,
     // tasks/notes/pc-2026-12-22-il/enemies.md). So not before its
-    // animEnabled, and again until it stood (Data/SleepPoseHold).
+    // animEnabled, and again until it stood (Data/SleepPoseHold). That second
+    // is game time: a wait for the first move stops the world only once they
+    // lie (Laying), at most 3 s after they were placed.
     // ------------------------------------------------------------------
     public sealed class SleepersDown
     {
@@ -46,6 +48,11 @@ namespace ForestOverlay.Game
         private readonly List<One> _all = new List<One>();
         private readonly Func<Component, bool> _asleep;
         private float _last = -1f;
+        private static int _layingFrame = -10;
+
+        /// Some captured sleeper near by is still to be laid down (SleepPoseHold.KeepsTheWorldRunning). Good for the
+        /// frame after the last Tick too, and off by itself once nobody ticks: a restore that was given up asks nothing.
+        public static bool Laying { get { return Time.frameCount - _layingFrame <= 1; } }
 
         public SleepersDown(Func<Component, bool> asleep) { _asleep = asleep; }
 
@@ -119,15 +126,20 @@ namespace ForestOverlay.Game
         public void Tick(float ran)
         {
             Bind();
+            Camera eye = Camera.main;
             for (int i = 0; i < _all.Count; i++)
             {
                 One o = _all[i];
                 if (o.Hold.Done) continue;
                 try
                 {
-                    bool ready = o.Go != null && o.Go.activeInHierarchy && On(o.Body) && Shown(o.Go) && _asleep(o.Sleep) && o.Body.HasState(0, o.Pose.Hash[0]);
+                    bool asleep = o.Go != null && o.Go.activeInHierarchy && _asleep(o.Sleep);
+                    bool ready = asleep && On(o.Body) && Shown(o.Go) && o.Body.HasState(0, o.Pose.Hash[0]);
                     bool there = ready && o.Body.GetCurrentAnimatorStateInfo(0).fullPathHash == o.Pose.Hash[0] && !o.Body.IsInTransition(0);
-                    if (!o.Hold.Step(ready, there)) continue;
+                    bool give = o.Hold.Step(ready, there);
+                    float away = asleep && eye != null ? Vector3.Distance(eye.transform.position, o.Go.transform.position) : 0f;
+                    if (o.Hold.KeepsTheWorldRunning(asleep, away, Time.time - EnemyKeeper.PlacedTime)) _layingFrame = Time.frameCount;
+                    if (!give) continue;
                     if (o.Hold.Times == 1)
                     {
                         o.Turned = Mathf.Abs(Mathf.DeltaAngle(o.Body.transform.eulerAngles.y, o.Pose.Yaw));

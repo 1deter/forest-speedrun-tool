@@ -96,6 +96,27 @@ namespace ForestOverlay.Tests
             Assert.False(h.Step(true, false));     // the game has it: it may wake
         }
 
+        [Theory]
+        [InlineData(true, 20f, 1.8f, true)]
+        [InlineData(true, 20f, 3f, false)]       // never for good
+        [InlineData(true, 20f, -1f, false)]      // the clock of another scene
+        [InlineData(true, 400f, 1.8f, false)]    // so far off its body stays off
+        [InlineData(false, 20f, 1.8f, false)]    // awake
+        public void TheWorldRunsUntilTheyLie(bool asleep, float away, float since, bool want)
+        {
+            Assert.Equal(want, new SleepPoseHold().KeepsTheWorldRunning(asleep, away, since));
+        }
+
+        [Fact]
+        public void OneThatLiesNoLongerKeepsTheWorldRunning()
+        {
+            SleepPoseHold h = new SleepPoseHold();
+            h.Step(true, false);
+            Assert.True(h.KeepsTheWorldRunning(true, 20f, 1f));
+            for (int i = 0; i < SleepPoseHold.Enough; i++) h.Step(true, true);
+            Assert.False(h.KeepsTheWorldRunning(true, 20f, 1f));
+        }
+
         [Fact]
         public void ABodyThatNeverTakesItIsLeftAlone()
         {
