@@ -4295,7 +4295,7 @@ finish counts as a new best.
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
 - **Captured cannibals stand on their places from the first frame (T-2280,
-  built 2027-01-01, not seen in game).** They stood at their camp for 0.7 to
+  built 2027-01-01, seen in game the same day).** They stood at their camp for 0.7 to
   0.9 s after a load with no wait. The place is written again in LateUpdate
   for the first second, so whatever else moves them in the frame is never
   drawn (`Game/PlacesHeld`). The spawn's own routine is left running: it
