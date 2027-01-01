@@ -47,6 +47,7 @@ namespace ForestOverlay.Game
             public GameObject Flame;
             public string FlameName;
             public FlameAge Age;
+            public float Settled;                  // seconds: it looks the same from then on
         }
 
         private readonly ManualLogSource _log;
@@ -346,6 +347,7 @@ namespace ForestOverlay.Game
             a.Flame.SetActive(true);
             Start(a.Flame);
             a.Age.Off();
+            a.Settled = Settled(a.Flame);
         }
 
         // Each as old as the run has it now.
@@ -356,7 +358,7 @@ namespace ForestOverlay.Game
                 Actor a = _actors[i];
                 if (a.Flame == null) continue;
                 float lit = t - _play.Mark(_play.Things[i].Now).T;
-                if (a.Age.Wrong(ref lit, Time.deltaTime)) Age(a.Flame, lit);
+                if (a.Age.Wrong(ref lit, Time.deltaTime, a.Settled)) Age(a.Flame, lit);
             }
         }
 
@@ -444,9 +446,30 @@ namespace ForestOverlay.Game
             for (int i = 0; i < all.Length; i++)
             {
                 ParticleSystem.MainModule main = all[i].main;
-                all[i].Simulate(FlameAge.Own(lit, main.simulationSpeed, main.startLifetime.constantMax), false, true);
+                float until = Until(main), own = FlameAge.Own(lit, main.simulationSpeed, main.startLifetime.constantMax, until);
+                all[i].Simulate(own, false, true);
                 all[i].Play(false);
+                // Its last particles live on, and Play must not begin it again.
+                if (until > 0f && own >= until) all[i].Stop(false, ParticleSystemStopBehavior.StopEmitting);
             }
+        }
+
+        // How long it makes particles, in its own seconds; 0 = it loops.
+        private static float Until(ParticleSystem.MainModule main)
+        {
+            return main.loop ? 0f : main.startDelay.constantMax + main.duration;
+        }
+
+        private static float Settled(GameObject g)
+        {
+            float last = FlameAge.Grown;
+            ParticleSystem[] all = g.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                ParticleSystem.MainModule main = all[i].main;
+                last = Mathf.Max(last, FlameAge.Settled(main.simulationSpeed, main.startLifetime.constantMax, Until(main)));
+            }
+            return last;
         }
 
         private void Smoke(Vector3 p)
