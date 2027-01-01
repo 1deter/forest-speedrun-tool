@@ -1597,7 +1597,7 @@ namespace ForestOverlay.Game
             Transform t = c.Go.transform;
             t.rotation = Quaternion.Euler(0f, r.Yaw, 0f);
             // Also at a spawner that is off (StartSpawn): the spawn's own routine still sets the place it rolled,
-            // every frame for a second, and it was the one seen (PlacesHeld, T-2280).
+            // every frame for a second, and is likely the one seen (PlacesHeld, T-2280).
             if (host != null && host.gameObject.activeInHierarchy)
             {
                 IEnumerator routine = _fixPosition.Invoke(host, new object[] { t, at }) as IEnumerator;

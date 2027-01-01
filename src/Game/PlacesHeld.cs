@@ -13,13 +13,13 @@ namespace ForestOverlay.Game
     // rolled it for about a second (spawnMutants.fixMutantPosition, a
     // coroutine that sets the place every frame); EnemyKeeper.Place starts
     // the same routine with the captured place. Seen on the PC (2027-01-01):
-    // after a load with no wait they stood at their camp, 5 to 13 m off, for
-    // 0.7 to 0.9 s. Likely the spawn's routine is the last to write until it
+    // after a load with no wait they stood at their camp for 0.7 to 0.9 s. Likely the spawn's routine is the last to write until it
     // ends; that is from the code, not read live.
     //
     // So the place is written once more in LateUpdate, after the frame's
     // scripts and coroutines and before it is drawn, about as long as
-    // EnemyKeeper's own routine runs. The log says how far off they were.
+    // EnemyKeeper's own routine runs. The log says how far off they were
+    // (a cave's too: KeepPlaces' own line no longer counts the first second).
     // ------------------------------------------------------------------
     internal sealed class PlacesHeld : MonoBehaviour
     {
