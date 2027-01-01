@@ -1,0 +1,150 @@
+=== piece 1
+site token empty
+url http://127.0.0.1:54534
+   as found {'Coins': '01001001', 'Coins (1)': '10111011', 'Meds': '11111'}
+   as found Coins: #814606 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #813774 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #814804 seed 47816 253,253,253,253,253 things 5;
+   took Greeble_Meds 0 at (-15.08, 250.01, -1663.52) -> ('47816', '253,253,253,253,253', 'things 5')
+   took Greeble_Meds 1 at (-17.24, 249.37, -1658.05) -> ('47816', '253,253,253,253,253', 'things 5')
+   took Greeble_Coins (1) 0 at (-14.73, 250.04, -1673.89) -> ('47807', '253,254,253,253,253,254,253,253', 'things 8')
+   taken {'Coins': '01001001', 'Coins (1)': '00111011', 'Meds': '00110'}
+
+=== piece 2
+   before the capture Coins: #814606 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #813774 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #814804 seed 47816 253,253,253,253,253 things 5;
+capture []
+   5 s after the capture {'Coins': '01001001', 'Coins (1)': '10111011', 'Meds': '11111'}
+   after the capture Coins: #829846 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #829014 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #830044 seed 47816 253,253,253,253,253 things 5;
+{'Meds': 'another id, seed and marks alike', 'Coins (1)': 'another id, seed and marks alike', 'Coins': 'another id, seed and marks alike'}
+['Savestates bound. serialize:True loadNow:True loadSaved:True resume:True slotRead:True diff:True stash:True held:True enemies:True bodies:True respawnCheck:True plane:True wash:True missions:True streaming:True fakeParent:True ini', "Savestate captured 't545f-camp' -> t545f-camp.fosave: serialized in 388 ms (objects listed + 1st component 146.4 ms, 329 components 34.0 ms (largest 6.3 ms), packed 207.9 ms, GC x3, total 1352 ms, frames' work 497 ms), 389 KB, str", 'Savestate areas at capture: caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded'] []
+
+=== piece 3
+   took Greeble_Meds 0 at (-15.08, 250.01, -1663.52) -> ('47816', '253,253,253,253,253', 'things 5')
+   took Greeble_Meds 1 at (-17.24, 249.37, -1658.05) -> ('47816', '253,253,253,253,253', 'things 5')
+   took Greeble_Coins (1) 0 at (-14.73, 250.04, -1673.89) -> ('47807', '253,254,253,253,253,254,253,253', 'things 8')
+   taken, 5 s later (nothing loaded) {'Coins': '01001001', 'Coins (1)': '00111011', 'Meds': '00110'}
+   before the Quick load Coins: #829846 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #829014 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #830044 seed 47816 253,253,253,253,253 things 5;
+quick load []
+   5 s after the Quick load {'Coins': '01001001', 'Coins (1)': '10111011', 'Meds': '11111'}
+   after Coins: #845086 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #844254 seed 47807 253,254,253,253,253,254,253,253 things 8; Meds: #845284 seed 47816 253,253,253,253,253 things 5;
+{'Meds': 'another id, seed and marks alike', 'Coins (1)': 'another id, seed and marks alike', 'Coins': 'another id, seed and marks alike'}
+["Savestate restore 't545f-camp' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 5 item(s) made since the capture (Meds x3, Soda x1, Feather x1), moved 2 copy(ies) back to where they lay at the c", 'Bridge #929: restore t545f-camp -> done in 0.51 s'] []
+
+=== piece 10
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 1", line 27, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\scripts\play-round.py", line 528, in site_categories
+    raise e2e.Fail("the local website's categories did not reach the game within 40 s")
+e2e.Fail: the local website's categories did not reach the game within 40 s
+
+
+=== piece 11
+player -> #273302 'FakeCave' at (10.7, -9.2, 27.9), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+gate FAIL no blueprint in the hands; FAIL no blueprint in the hands 0.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-gate-shut.png
+found []
+Wall FAIL no blueprint in the hands; FAIL no blueprint in the hands 0.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-Wall.png
+Floor FAIL no blueprint in the hands; FAIL no blueprint in the hands 0.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-Floor.png
+Stairs FAIL no blueprint in the hands; FAIL no blueprint in the hands 0.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-Stairs.png
+T {'shut': 0.0, 'Wall': 0.0, 'Floor': 0.0, 'Stairs': 0.0}
+[] []
+
+=== piece 12
+cats ['zz-any', 'zz-alpha', 'zz-bravo', 'zz-spot']
+site asked ['GET /api/categories.txt 200', 'GET /api/categories/e2e-new-game/board.txt 404', 'GET /api/categories/zz-any/board.txt 200', 'GET /api/categories/zz-alpha/board.txt 200', 'GET /api/categories/zz-bravo/board.txt 200', 'GET /api/categories/zz-spot/board.txt 200']
+url http://127.0.0.1:61490 http://127.0.0.1:61490
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\12.png
+['[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode', '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.', '[Warning:ForestOverlay] Runs board: e2e-new-game, every difficulty, top not read - the website answered 404.'] ['[Info   :ForestOverlay] Bridge #380: get BepInEx_Manager OverlayPlugin._host._modules[runmode]._categories.Count -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #382: get BepInEx_Manager OverlayPlugin._host._modules[runmode]._categories[0].Id -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #384: get BepInEx_Manager OverlayPlugin._host._modules[runmode]._categories[1].Id -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #386: get BepInEx_Manager OverlayPlugin._host._modules[runmode]._categories[2].Id -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #388: get BepInEx_Manager OverlayPlugin._host._modules[runmode]._categories[3].Id -> ok, 1 line(s)', '[Info   :ForestOverlay] Run mode: 5 categories from the site (changed: ZZ Two (new)).']
+
+=== piece 10
+url local http://127.0.0.1:61490
+site token empty
+running True attempt 1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\10-run.png
+['[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.', '[Warning:ForestOverlay] Run mode: attempt 1 flagged - a game cheat is on: GodMode.']
+
+=== piece 11
+player -> #-4796 'player' at (636.02, 96.33, -719.96), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+gate  21.35
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-gate-shut.png
+found [('#-145314', (636.01, 96.72, -702.13))]
+gate-open []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-gate-open.png
+gate-shut2 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-gate-shut2.png
+gate-open2 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-gate-open2.png
+Wall  46.38
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-Wall.png
+Floor  54.53
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-Floor.png
+Stairs  62.47
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\11-Stairs.png
+T {'shut': 24.38, 'gate-open-from': 24.58, 'gate-open': 28.22, 'gate-shut2-from': 29.84, 'gate-shut2': 33.27, 'gate-open2-from': 34.88, 'gate-open2': 38.32, 'Wall': 48.0, 'Floor': 55.94, 'Stairs': 64.09}
+['Replay: WallDefensiveGate placed at (636.0, 93.0, -710.4), yaw 0, box (4.0, 3.0, 0.6) (its logs are read next).', 'Replay: WallDefensiveGate placed at (636.0, 93.0, -710.4) is (2.4, 10.4, 7.7) by its 6 log(s).', 'Replay: WallDefensiveGate built at (636.0, 93.0, -710.4), yaw 0, box (2.4, 10.4, 7.7) from 7 mesh(es).', 'Replay: WallDefensiveGate built at (636.0, 93.0, -710.4) is (3.0, 10.5, 8.1) by its 6 log(s).', 'Replay: Wall placed at (612.0, 95.5, -710.6), yaw 359, box (20.8, 6.9, 13.1) from 16 mesh(es).', 'Replay: Wall built at (612.0, 95.5, -710.6), yaw 359, box (20.8, 6.9, 13.1) from 16 mesh(es).', 'Replay: Floor placed at (590.0, 99.5, -689.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor placed at (590.0, 99.5, -689.4) is (6.6, 0.4, 6.2) by its 1 log(s).', 'Replay: Floor built at (590.0, 99.5, -689.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor built at (590.0, 99.5, -689.4) is (5.4, 0.7, 5.8) by its 4 log(s).', 'Replay: Stairs placed at (558.0, 78.5, -640.0), yaw 90, box (7.2, 4.4, 6.6) from 6 mesh(es).', 'Replay: Stairs placed at (558.0, 78.5, -640.0) is (7.2, 4.4, 6.6) by its 6 log(s).', 'Replay: Stairs built at (558.0, 78.5, -640.0), yaw 90, box (7.2, 4.4, 6.6) from 6 mesh(es).', 'Replay: Stairs built at (558.0, 78.5, -640.0) is (7.3, 4.0, 6.8) by its 5 log(s).'] ['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at TheForest.Buildings.Creation.WallDefensiveGateArchitect.InitAdditionTrigger ()']
+
+=== piece 13
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\tests\e2e\reports\round01-20270101-025249\13-fin.png
+['Replay buildings: the run recorded 8 building(s), 39 mesh(es), 548 change(s).', 'Replay buildings: 8 placed or finished in the run; reading them took 0.15 ms at the most in a frame.']
+[('20270101_025538_90.561.run.fpk', 22749), ('started.txt', 1)]
+kept
+["[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!"]
+
+=== piece 20
+['Replay actors: reading cannibals:True babies:True boss:True health:True.', 'Replay actors: reading birds:True geese:True.', 'Replay actors: 2 goose flock(s) found in this level.', 'Replay actors: 10 copy(ies) for 11 recorded actor(s) of 6 kind(s), 14 ms.', 'Replay actors: reading animals:True.', 'Replay actors: live enemies 16 hidden (the boss too) and frozen for the replay (the run recorded none); live animals 11 not drawn during the replay, nor 0 bodies and pieces of the dead; panel breaks n', 'Replay sky: as recorded (clock 19.6 deg, weather held, wind held, sway held).', "Replay buildings: 8 of the run's 8 building(s) with 39 mesh(es) made in 19 ms, 0 that stand here are not drawn meanwhile.", 'Replay icons: ready, 4 icon(s) over buildings, 1 picture(s), 0 not in the game yet.', 'Replay cards: card 9 with 16 piece(s), by ActionIconCamera; card 90 with 38 piece(s), by Camera_HUD; 106 item picture(s), 290 state(s) in 351 change(s).'] []
+
+=== piece 21
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 28, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
+
+
+=== piece 21a
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._watchRun -> OverlayPlugin._host._modules[practicerun]._watchRun = {Attempt}  (Attempt)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._watchRun.Route -> OverlayPlugin._host._modules[practicerun]._watchRun.Route = "4b79a15d"  (String)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._watchRun.SegmentId -> ERR no field or property 'SegmentId' on ForestOverlay.Data.Attempt
+set BepInEx_Manager OverlayPlugin._host._modules[runtimer].ReferenceAttempt BepInEx_Manager:OverlayPlugin._host._modules[practicerun]._watchRun -> ERR cannot write a ForestOverlay.Data.Attempt from text
+
+=== piece 21
+after ESC ['OverlayPlugin._host._modules[practicerun]._watchRun = {Attempt}  (Attempt)']
+buildings of the ghost True
+None
+t 0.8235 compared with 90.561 4b79a15d
+none clock 0.0
+shut clock 0.0
+turned clock 0.0
+back clock 0.0
+wall clock 0.0
+floor clock 0.0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 37, in <module>
+  File "piece 4", line 34, in at
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-almeida-068893\scripts\e2e.py", line 199, in run
+    raise Fail("the bridge did not finish %r:\n%s" % (list(lines), text[-1500:]))
+e2e.Fail: the bridge did not finish ['wait 63.20']:
+> wait 63.20
+(no reply yet - still running in game)
+timed out after 60 s - the rest still runs in game; later replies land in C:\ForestCopies\2\BepInEx\config\ForestOverlay\bridge\out.txt
+-- 1 command(s), 0 error(s), incomplete
+
+
+=== piece 22
+after ESC ['OverlayPlugin._host._modules[practicerun]._watchRun = {Attempt}  (Attempt)']
+buildings of the ghost True
+None
+t 0.8275 compared with 90.561 4b79a15d
+none clock 15.739 running True
+shut clock 24.8386 running True
+turned clock 33.832 running True
+back clock 39.0358 running True
+wall clock 49.0412 running True
+floor clock 57.0424 running True
+["Replay: 4 building(s), 4 as models (1 copied now, 3 from their logs, 21 parts), 0 as boxes, blueprints in the game's material, 0.8 ms."] []
+
