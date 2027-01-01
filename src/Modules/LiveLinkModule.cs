@@ -518,8 +518,8 @@ namespace ForestOverlay.Modules
 
         // The steps panel, pinned under the banner: a numbered list, the
         // current step highlighted, its answer buttons and a reply field.
-        // The text is rebuilt when the list, the current step or the width
-        // changes, never per frame.
+        // The text is rebuilt when the list, the current step, the width,
+        // the scale or the click key changes, never per frame.
         private void DrawSteps()
         {
             if (_stepStyle == null)

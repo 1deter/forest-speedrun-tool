@@ -158,6 +158,8 @@ namespace ForestOverlay.Modules
             }
             // the menu closed (BACK, a scene change) or the row went: the list goes with it
             if (_dd.IsOpen && (!OptionMenus.MenuOpen || !OptionMenus.Shown(_row) || !OptionRows.SameChoices(OptionMenus.Items(_row), _openChoices))) { Dropdown.CloseAll(); _row = -1; }
+            // this page is not the overlay's window, which would hold them: a letter typed in a list or a number fires no hotkey (T-2881)
+            if (_dd.IsOpen || SliderTyping()) Host.Hotkeys.HoldTyping();
         }
 
         public override void DrawScreenAlways()

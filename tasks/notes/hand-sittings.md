@@ -148,7 +148,7 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0774 | nothing left to play: DOWN and ENTER seen 2027-01-01. The cave's list is in EDIT's MORE fold, which `PracticeMock.ShowMore = false` leaves out of every build (setting it over the bridge does nothing) | the coordinator settles it: drop the cave from the task's step, or keep it open until the fold is back |
+| T-0774 | one step left: Settings > DEATHS > On death (practice file), a letter typed in its list, then ESC. The cave's list is T-2880 | the list narrows, the letter yellow; ESC keeps the pick |
 | T-0512 | nothing left in game: reply box, lists, F2 and F7 seen 2027-01-01 (F7 restarts the spot by design, T-0986) | its verify step `forest-ux: Review T-0512` has no evidence; a reviewer, not a tester |
 | T-1053 | a config of an older version, so that NEW LOOK shows, with a second notice beside it; the window's key on two keys | both notices whole; the title's line whole |
 | T-0593 | `play-round.py 56 --alone --only 1k`, if the PC can show a window of 4K | crisp, nothing cut. Not possible: say so, then only the coordinator can settle it |
