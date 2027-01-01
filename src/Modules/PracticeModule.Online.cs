@@ -238,7 +238,7 @@ namespace ForestOverlay.Modules
             if (!OnlineSpots.OpensFor(SegmentLibrary.IsCommunity(s), _page == SpotPage.Online, _onId, s.Id)) return;
             OnlinePick(s.Id);
             ShowPage((int)SpotPage.Online);
-            _filter = "";
+            ClearFind();
             _onReveal = s.Id;
             _onVersion = -1;   // the list is made again, at its row
             RebuildVisible();

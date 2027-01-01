@@ -94,7 +94,7 @@ namespace ForestOverlay.Modules
             ShowPage((int)SpotPage.Local);
             if (!ReferenceEquals(_selected, s)) Select(s);
             _view = SpotView.Edit;
-            _filter = "";
+            ClearFind();
             _collapsed[SegmentLibrary.CategoryKey(IsFullRun(s) ? FullRunsGroup : s.Category)] = false;
             RebuildVisible();
             for (int i = 0; i < _rows.Count; i++) if (ReferenceEquals(_rows[i].Entry, s)) _listFirst = i > 3 ? i - 3 : 0;   // its row in view
