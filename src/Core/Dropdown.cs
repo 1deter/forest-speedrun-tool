@@ -79,6 +79,8 @@ namespace ForestOverlay.Core
         private Rect _listScreen;        // the open list in screen points, for BeginFrame's wheel
         private Rect _besideScreen;      // Beside in screen points, for TakeKeys
         private Vector2 _lastScreenMouse;
+        private bool _barHeld;           // the list's bar is dragged (T-2882)
+        private float _barGrab;          // where on the thumb it was taken
         private static float _wheel;     // the wheel BeginFrame took over the open list
         private GUIContent[] _group = new GUIContent[0];   // a choice's group, grey at its right while letters are typed
 
@@ -363,6 +365,7 @@ namespace ForestOverlay.Core
             _pick.Open(Adding ? -1 : _selected);
             _shownSlots = -1;
             _coverSide = -1;
+            _barHeld = false;
             _lastScreenMouse = ScreenMouse();
             // the letters come here, not to a text box that had the keys (T-0512)
             GUI.FocusControl(""); GUIUtility.keyboardControl = 0;
@@ -481,7 +484,12 @@ namespace ForestOverlay.Core
             if (pressed)
             {
                 if (e != null && e.type == EventType.MouseDown) e.Use();
-                int slot = list.Contains(click) && click.x < list.xMax - barRoom ? (int)((click.y - listTop) / h) : -1;
+                if (scrolls && list.Contains(click) && click.x >= list.xMax - barRoom)
+                {
+                    TakeBar(click.y - listTop, slots * h);
+                    return -1;
+                }
+                int slot = list.Contains(click) ? (int)((click.y - listTop) / h) : -1;
                 if (slot >= 0 && slot < slots)
                 {
                     int it = _pick.Click(slot);
@@ -492,7 +500,14 @@ namespace ForestOverlay.Core
 
             // the wheel, over the list or anywhere while it is open (BeginFrame took it)
             if (e != null && e.type == EventType.ScrollWheel && scrolls && list.Contains(WinPx.Mouse)) { _wheel += e.delta.y; e.Use(); }
-            if (_wheel != 0f) { if (scrolls) _pick.Wheel(_wheel); _wheel = 0f; }
+            bool wheeled = false;
+            if (_wheel != 0f) { if (scrolls) wheeled = _pick.Wheel(_wheel); _wheel = 0f; }
+            // the bar held: the list follows the pointer, also beside the bar, until the button is let go
+            if (_barHeld && e != null && e.type == EventType.Repaint)
+            {
+                if (!scrolls || !Input.GetMouseButton(0)) _barHeld = false;
+                else DragBar(WinPx.Mouse.y - listTop, slots * h);
+            }
 
             string typedNew = _pick.TakeTyped();
             if (typedNew != null) { _typedPick = typedNew; CloseAll(); return -1; }
@@ -507,11 +522,11 @@ namespace ForestOverlay.Core
             // the mouse lights the row it moves over; the arrows light theirs
             Vector2 m = WinPx.Mouse;
             Vector2 ms = ScreenMouse();
-            if (list.Contains(m))
+            if (list.Contains(m) && !_barHeld)
             {
                 int slot = (int)((m.y - listTop) / h);
-                // moved on the screen, not the page scrolled under it: the runner lit this row
-                if (ms != _lastScreenMouse) _pick.Hover(slot);
+                // moved on the screen, or the wheel moved the list under it; not the page scrolled under it: the runner lit this row
+                if (ms != _lastScreenMouse || wheeled) _pick.Hover(slot);
             }
             // Hot: the lit row, by the pointer or the arrows (I-1501: the map named the row under the
             // pointer); only one the runner lit (at the open the list's own row is the picked one)
@@ -555,8 +570,27 @@ namespace ForestOverlay.Core
                 if (mk != null && mk.text.Length > 0) WinPx.Label(tr, mk, _inMark);
             }
             if (scrolls)
-                FlatBar.Paint(new Rect(list.xMax - FlatBar.Width, listTop, FlatBar.Width, slots * h), _pick.Count, _pick.ShownRows, _pick.Window.First);
+                FlatBar.Paint(new Rect(list.xMax - FlatBar.Width, listTop, FlatBar.Width, slots * h), _pick.Count, _pick.ShownRows, _pick.Window.First,
+                              _barHeld || (list.Contains(m) && m.x >= list.xMax - barRoom));
             return -1;
+        }
+
+        // A press on the bar, `at` from the list's top: the thumb is taken where it was pressed, a press
+        // beside it brings its middle there, as every other bar (FlatBar.Draw).
+        private void TakeBar(float at, float trackH)
+        {
+            float off, len;
+            RowScroll.Thumb(trackH, _pick.Count, _pick.ShownRows, _pick.Window.First, FlatBar.MinThumb, out off, out len);
+            _barGrab = at >= off && at < off + len ? at - off : len * 0.5f;
+            _barHeld = true;
+            DragBar(at, trackH);
+        }
+
+        private void DragBar(float at, float trackH)
+        {
+            float off, len;
+            RowScroll.Thumb(trackH, _pick.Count, _pick.ShownRows, _pick.Window.First, FlatBar.MinThumb, out off, out len);
+            _pick.ScrollTo(RowScroll.FirstAt(trackH, len, at - _barGrab, _pick.Count, _pick.ShownRows));
         }
 
         // The open row's value: the pick grey with a yellow caret after it, or the typed

@@ -45,14 +45,14 @@ namespace ForestOverlay.Core
             GUI.color = was;
         }
 
-        /// Draws the bar only (a list that scrolls by the wheel alone).
-        public static void Paint(Rect track, int total, int visible, int first)
+        /// Draws the bar only: the open list's, which reads its own press and drag (Core/Dropdown). `hot`: dragged or under the pointer.
+        public static void Paint(Rect track, int total, int visible, int first, bool hot)
         {
             if (total <= visible || Event.current == null || Event.current.type != EventType.Repaint) return;
             float off, len;
             RowScroll.Thumb(track.height, total, visible, first, MinThumb, out off, out len);
             Fill(track, TrackColour);
-            Fill(new Rect(track.x, track.y + off, track.width, len), ThumbColour);
+            Fill(new Rect(track.x, track.y + off, track.width, len), hot ? ThumbHot : ThumbColour);
         }
 
         /// The bar with its wheel, drag and track click; returns the list's first row.
