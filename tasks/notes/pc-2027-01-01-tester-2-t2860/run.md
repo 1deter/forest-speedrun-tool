@@ -15,6 +15,27 @@ The list is taken round the place the fire was ordered at, up to 2 m north of wh
 | 5. Full load of it | PASS by 3b's | 20.1 s, a state of the same age |
 | 6. Contents | NONE SEEN | No pickup of any kind within 4 m after RESTART, in the replay or after ESC |
 | 7. A pot that belongs there | PASS | Thrown down 1.8 m from the fire, another put on the fire, captured. After three RESTARTs it lies at the same place (in the list 0.2 s after, all 7 s read), one on the fire with its thing. Not within the mend's 1.5 m: that near one was not played |
-| 8, 9 | not played | |
+| 8. Time | PASS | Six RESTARTs each by turns, `in place: done in`: with the pot 195 to 201 ms, without 195 to 200, the middle 198 for both |
+| 9. Meat | PASS | 19.1 s at the capture, 20.0 after RESTART, Cooked at 35.6 |
 
 My first try of piece 2 put no pot on (he was held in the wait for the first move) and my first try of piece 3 looked for the done stew by a component that is off by then: both played again, the later output counts. Between them the clean state held two fires, one since.
+
+# T-2859, what the last sitting left (same build, which holds 7f199f022)
+
+The bush run made anew (`e2e-2860-bush`), with the way out of the bush in it.
+
+| Step | Result | Seen |
+|---|---|---|
+| 1, the played picture | PASS | Played into the bush from 4 s before, paused 0.5 s after the run picture's moment (he stands still there): the branches lie as in the run (`bush.jpg`, top row; bottom left: jumped to, bottom right: 2 s later). Forces 0.483 / 0.483, the run's 0.482 / 0.512; `doubletouched` True. The earlier difference was not seen again |
+| 4. Left behind | PASS | 10 s after he walks out: `touched` False, `touchBending1` 0, upright as in the run (middle row) |
+| 5. ESC in the bush | PASS for standing up | Watcher 14 m off: 1 s after ESC still swinging, 7 s after `touched` False and bend 0. Walking into it oneself afterwards: not played |
+| 6. Half and double speed | PASS, on the bush, not the sapling | 0.483 / 0.483 and 0.484 / 0.484 for the run's 0.482 / 0.512 (within 6 %), the pictures as in the run |
+| 7 | not played | |
+
+The first try of `b3` set a speed past the last one over the bridge and broke its own replay (`IndexOutOfRangeException` in the output): mine, no key does that; played again.
+
+`tasks.py` refused to close T-2860 and T-2859 (it wants forest-tester, the author or a QA name as the witness): both left open, the evidence is recorded.
+
+## The PC afterwards
+
+Game closed by the script, Steam running, not restarted. The saves against `C:\ForestCopies\keep-tester2-0101-14` (kept): see the reply. Window size 2560x1664. None of the game's options were touched. Copy 2 holds both Dev files of bab338923. Exit code 1 is the known 1920x1080 line alone.

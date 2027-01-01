@@ -172,3 +172,49 @@ first
 second
    (0.22, ('#-606432  Pot_1_PickUP_Dynamic(Clone)  (640.21, 93.12, -705.63)  16.1 m', '#-606470 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.77, 92.94, -705.86) 16.6 m'))
 
+=== piece 8
+fires 1 lit True
+meat at the capture [(19.1, 'Cooking')]
+9: RESTART [(20.0, 'Cooking')]
+9: 15 s on [(35.6, 'Cooked')]
+8: e2e-t2860-young [195, 201, 197, 199, 198, 197] middle 198
+8: e2e-t2860-fire [200, 199, 196, 196, 198, 195] middle 198
+
+=== piece b1
+bush, run fps 251.5 [('Pooling/Pool_Bushes/Gr', {'Force': '0.482', 'Player_ID': '-450608', 'Player1_ID': '-450610', 'doubletouched': 'True', 'timer': '0.8754', 'Force1': '0.5115', 'timer1': '0.8673', 'touchBending1': '1', 'touched': 'True'})]
+bush, run, left 7 s ago fps 253.9 [('Pooling/Pool_Bushes/Gr', {'Force': '0.482', 'Player_ID': '-450608', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0059', 'Force1': '0.5115', 'timer1': '5.0045', 'touchBending1': '0', 'touched': 'False'})]
+[(650.41, 92.74, -699.23)] {'bush-in': 14.62, 'bush-later': 20.72, 'bush-out': 25.08, 'bush-left': 34.86}
+
+=== piece b2
+paused at 21.26 the run's 20.72
+played, paused fps 239.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4831', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8528', 'Force1': '0.4831', 'timer1': '0.8528', 'touchBending1': '1', 'touched': 'True'})]
+paused at 35.29
+left behind fps 232.8 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4831', 'Player_ID': '-601410', 'Player1_ID': '-601410', 'doubletouched': 'False', 'timer': '5.0076', 'Force1': '0.4831', 'timer1': '5.0033', 'touchBending1': '0', 'touched': 'False'})]
+jumped fps 236.9 [('Pooling/Pool_Bushes/Gr', {'Force': '0.482', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8427', 'Force1': '0.482', 'timer1': '0.8427', 'touchBending1': '1', 'touched': 'True'})]
+[]
+
+=== piece b3
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex -> OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex = 3  (Int32)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Speed -> OverlayPlugin._host._modules[practicerun]._clock.Speed = 1  (Single)
+{0: 0.1, 1: 0.25, 2: 0.5, 3: 1.0, 4: 2.0, 5: None, 6: None, 7: None}
+speed 0.5 paused at 20.99
+x0.5 fps 242.7 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+speed 2.0 paused at 21.78
+x2 fps 243.2 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+1 s after ESC fps 252.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+7 s after ESC fps 254.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.6965', 'Player_ID': '-450610', 'Player1_ID': '-450610', 'doubletouched': 'False', 'timer': '5.0047', 'Force1': '0.6965', 'timer1': '4.9932', 'touchBending1': '0', 'touched': 'False'})]
+here (664.4, 95.05, -699.2) ['[Warning:ForestOverlay] Replay camera: a frame failed: IndexOutOfRangeException: Array index is out of range.', '[Info   :ForestOverlay] Bridge #4519: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Speed -> error: Speed threw IndexOutOfRangeException: Array index is out of range.', "[Warning:ForestOverlay] Replay world: the replay stopped answering - the game's time runs again."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\b-esc.png
+
+=== piece b3
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex -> OverlayPlugin._host._modules[practicerun]._clock.SpeedIndex = 3  (Int32)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Speed -> OverlayPlugin._host._modules[practicerun]._clock.Speed = 1  (Single)
+speed 0.5 paused at 20.99
+x0.5 fps 236.4 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4829', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8565', 'Force1': '0.4829', 'timer1': '0.8565', 'touchBending1': '1', 'touched': 'True'})]
+speed 2.0 paused at 22.18
+x2 fps 245.6 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4836', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '0.8706', 'Force1': '0.4836', 'timer1': '0.8706', 'touchBending1': '1', 'touched': 'True'})]
+1 s after ESC fps 251.5 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4836', 'Player_ID': '-601412', 'Player1_ID': '-601410', 'doubletouched': 'True', 'timer': '4.7605', 'Force1': '0.4836', 'timer1': '4.7698', 'touchBending1': '0', 'touched': 'True'})]
+7 s after ESC fps 252.9 [('Pooling/Pool_Bushes/Gr', {'Force': '0.4836', 'Player_ID': '-601410', 'Player1_ID': '-601410', 'doubletouched': 'False', 'timer': '5.0055', 'Force1': '0.4836', 'timer1': '5.0055', 'touchBending1': '0', 'touched': 'False'})]
+here (664.4, 95.05, -699.2) []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\musing-herschel-8d9475\tests\e2e\reports\round35-20270101-111841\b-esc.png
+
