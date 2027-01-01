@@ -123,5 +123,15 @@ namespace ForestOverlay.Tests
             Assert.Equal("pots: 1 as long on the fire as at the capture", FireFood.DescribePots(1, 0, 0));
             Assert.Equal("pots: 0 as long on the fire as at the capture, 2 further on already and left, 1 not there", FireFood.DescribePots(0, 2, 1));
         }
+
+        // The load cooks at 25 or 30 s and burns at 60 or 600 s, by its own count.
+        [Theory]
+        [InlineData('r', 45f, 0f)]
+        [InlineData('c', 12f, 30f)]
+        [InlineData('c', 40f, 40f)]
+        [InlineData('c', 300f, 59f)]
+        [InlineData('b', 70f, 600f)]
+        [InlineData('b', 900f, 900f)]
+        public void ASavedPotTimeChangesNoLook(char state, float age, float want) { Assert.Equal(want, FireFood.SavedPotTime(state, age)); }
     }
 }

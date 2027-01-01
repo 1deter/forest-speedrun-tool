@@ -26,8 +26,10 @@ namespace ForestOverlay.Game
     //
     // POTS (T-2860). A pot and what is in it are in the save, how long it has
     // cooked is not: one a load makes anew began again (PC, 2027-01-01, I-1733:
-    // its Start sets both times to 0). So the capture writes that too, and a
-    // load sets it back; only a pot that is further than then, and the same
+    // its Start sets both times to 0), and the game's saved time counts from the
+    // pot, not from the last thing put in, so the load itself finishes a stew in
+    // an older pot. So the capture writes the time too, a captured save holds
+    // one that changes nothing (LendPots), and a load sets the true one back; only a pot that is further than then, and the same
     // object still, stays as it is: the game has no way back for it.
     // A pot whose fire a load takes away is thrown down beside it as a pickup
     // (I-1732, seen; which of the game's methods does it is not read, nor the
@@ -87,7 +89,8 @@ namespace ForestOverlay.Game
             _spawn = _fire != null ? _fire.GetMethod("SpawnFoodPrefab", Inst) : null;
             if (_spawn == null || _spawn.GetParameters().Length != 3) missing += " Fire2.SpawnFoodPrefab";
             if (_prefab == null) missing += " Fire2.foodItems";
-            _potItem = _fire != null ? _fire.GetField("waterCleaningItem", Inst) : null;   // without it only the pots thrown down stay
+            _potItem = _fire != null ? _fire.GetField("waterCleaningItem", Inst) : null;
+            if (_potItem == null) _log.LogWarning("FoodKeeper: Fire2.waterCleaningItem not found - a pot a load throws down at its fire stays.");
             _ok = missing.Length == 0;
             if (!_ok) _log.LogWarning("FoodKeeper: not found:" + missing + " - the food on fires is not put back.");
             return _ok;
@@ -187,6 +190,50 @@ namespace ForestOverlay.Game
                 _log.LogWarning("FoodKeeper: capture failed: " + ex.Message);
                 return null;
             }
+        }
+
+        // --- the save a capture makes -----------------------------------------------------
+
+        private static readonly List<MonoBehaviour> Lent = new List<MonoBehaviour>();
+        private static readonly List<float> LentDone = new List<float>();
+
+        /// Right before SerializeLevel and in its frame: the save gets each pot's SavedPotTime. TakeBackPots after it, always.
+        public static void LendPots()
+        {
+            Lent.Clear();
+            LentDone.Clear();
+            if (_one == null) return;
+            try { _one.Lend(); }
+            catch (Exception ex) { _one._log.LogWarning("FoodKeeper: pots keep the game's own time in this capture: " + ex.Message); }
+        }
+
+        private void Lend()
+        {
+            if (!Bind()) return;
+            List<MonoBehaviour> pots = new List<MonoBehaviour>();
+            List<FireFood.Piece> pieces = new List<FireFood.Piece>();
+            Read(pots, pieces, true);
+            float now = Time.time;
+            for (int i = 0; i < pots.Count; i++)
+            {
+                LentDone.Add((float)_done.GetValue(pots[i]) + now - (float)_from.GetValue(pots[i]));
+                Lent.Add(pots[i]);
+                _done.SetValue(pots[i], FireFood.SavedPotTime(pieces[i].State, pieces[i].Age));
+                _from.SetValue(pots[i], now);      // OnSerializing adds what is between (IL)
+            }
+        }
+
+        /// Their own time again, as OnSerializing would have left it.
+        public static void TakeBackPots()
+        {
+            for (int i = 0; i < Lent.Count; i++)
+            {
+                if (Lent[i] == null) continue;
+                _one._done.SetValue(Lent[i], LentDone[i]);
+                _one._from.SetValue(Lent[i], Time.time);
+            }
+            Lent.Clear();
+            LentDone.Clear();
         }
 
         // --- after a load -------------------------------------------------------------
@@ -304,7 +351,11 @@ namespace ForestOverlay.Game
             if (pots.Count == 0) return;
             object item = _potItem.GetValue(pots[0].transform.parent.GetComponentInChildren(_fire));
             FieldInfo id = item != null ? item.GetType().GetField("_itemId", Inst) : null;
-            if (id == null || id.FieldType != typeof(int)) return;
+            if (id == null || id.FieldType != typeof(int))
+            {
+                _log.LogWarning("FoodKeeper: a pot's item number not readable - one the load throws down stays.");
+                return;
+            }
             _potId = (int)id.GetValue(item);
             GameObject probe = new GameObject("ForestOverlay pot mark");
             _potMark = probe.GetInstanceID();

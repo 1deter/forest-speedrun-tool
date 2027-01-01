@@ -426,6 +426,7 @@ namespace ForestOverlay.Game
             try
             {
                 Calls.Forget(__instance);
+                ForgetStew(__instance);      // a load of a pot itself: from its own fields again
                 for (Type t = __instance.GetType(); t != null && t != typeof(MonoBehaviour); t = t.BaseType)
                 {
                     FieldInfo[] own = t.GetFields(Inst | BindingFlags.DeclaredOnly);

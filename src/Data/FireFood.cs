@@ -127,6 +127,19 @@ namespace ForestOverlay.Data
             }
         }
 
+        // The game's own limits for a pot, the later ones (IL: 25 or 30 s, 60 or 600 s).
+        private const float PotCooked = 30f, PotBurnsFirst = 60f, PotBurnsLast = 600f;
+
+        /// What a pot's own saved time has to be, so that the load makes of it what it is now and no more: the game counts
+        /// from the pot, not from the last thing put in, and cooks or burns one that is past its limits at once.
+        /// The true age comes after (Game/FoodKeeper).
+        public static float SavedPotTime(char state, float age)
+        {
+            if (state == Burnt) return Math.Max(age, PotBurnsLast);
+            if (state == Cooked) return Math.Max(PotCooked, Math.Min(age, PotBurnsFirst - 1f));
+            return 0f;
+        }
+
         /// Takes the pots out of `all`.
         public static List<Piece> TakePots(List<Piece> all)
         {

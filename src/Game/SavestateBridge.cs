@@ -722,6 +722,7 @@ namespace ForestOverlay.Game
                     // GameStats.OnSerializing would rewrite the slot's info (T-0214).
                     SlotInfoGuard.Capturing = true;
                     int gcs = GC.CollectionCount(0);
+                    FoodKeeper.LendPots();
                     TimingOn(serialize);
                     try
                     {
@@ -731,6 +732,7 @@ namespace ForestOverlay.Game
                     finally
                     {
                         SlotInfoGuard.Capturing = false;
+                        FoodKeeper.TakeBackPots();
                         r.SerializeParts = TimingOff(serialize);
                         r.SerializeGcs = GC.CollectionCount(0) - gcs;
                     }

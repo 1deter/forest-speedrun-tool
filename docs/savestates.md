@@ -663,7 +663,9 @@ Not in it: food on a drying rack (in the save, the game's own load sets its
 age; one whose look changed since is not checked).
 
 Pots (T-2860): the pot and what is in it are in the save, its time is not, and a pot a load makes
-anew begins again (its `Start` zeroes both times). The same `food` line has each pot with two more
+anew begins again (its `Start` zeroes both times). The game's own saved time counts from the pot and not from the
+last thing put in, so its load would finish a stew in a pot older than 30 s at once: for the moment of our save
+each pot is given a time that changes nothing (`FireFood.SavedPotTime`, `FoodKeeper.LendPots`), then its own again. The same `food` line has each pot with two more
 fields, when it is done and when it burns, counted from the last thing put in (`CookStew.UpdateCookController`
 sets both calls anew then; Game/StandStill notes when). Set back a few frames after the load. A pot that is further
 than at the capture and still the same object stays as it is, and so does one without water. Older files: left alone.
