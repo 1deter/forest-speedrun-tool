@@ -1,0 +1,1 @@
+w17=P.load_file(e2e.ROOT/"tests"/"rounds"/"17_practice_online.py","r17h"); show("site",type(r.site).__name__,[w17.web(r,n) for n in ("WebBusy",)],[(s,w17.where(r,s)) for s in list(w17.NAMES)[:6]]); show([l[22:220] for l in r.said(0).splitlines() if re.search(r"ebsite|HTTP|ommunity",l)][-6:]); r.shot("online")

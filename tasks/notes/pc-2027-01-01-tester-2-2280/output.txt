@@ -180,3 +180,195 @@ all listed ['#-492042  mutant_female(Clone)0011111111111111111/mutant_female_BAS
    NEW mutant_female(Clone)005111111111111111/mutant_female_BASE [525.9, 54.6, 4.1] animator True vis False active True screen ['WorldToScreenPoint(Vector3 position) returned (1404.88, 605.15, 19.06)']
    NEW mutant_female(Clone)006/mutant_female_BASE [518.1, 53.4, -6.0] animator True vis False active True screen ['WorldToScreenPoint(Vector3 position) returned (1089.97, 605.58, 26.93)']
 
+=== piece c0
+get player Transform.position -> Transform.position = (-553.02, -2.53, 844)  (Vector3)
+get static:TheForest.Utils.LocalPlayer IsInCaves -> IsInCaves = True  (Boolean)
+[]
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cave0.png
+
+=== piece c1
+[]
+[]
+[]
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cave1.png
+
+=== piece c2
+get static:TheForest.Utils.Scene MutantControler.activeCaveCannibals.Count -> MutantControler.activeCaveCannibals.Count = 3  (Int32)
+get static:TheForest.Utils.Scene MutantControler.activeCannibals.Count -> MutantControler.activeCannibals.Count = 3  (Int32)
+get static:TheForest.Utils.Scene MutantControler.allCaveSpawns.Count -> MutantControler.allCaveSpawns.Count = 35  (Int32)
+get static:Cheats NoEnemies -> NoEnemies = False  (Boolean)
+#1558238  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m ['False', 'True', 'True', '2', '0', '0', '2', '0', 'True', 'False']
+#1527864  _mutantSetup/mutantCaveSpawnerSkinny  (-553.83, -0.3, 842.08)  3.0 m ['False', 'True', 'True', '1', '0', '0', '0', '1', 'True', 'False']
+
+=== piece c3
+mutantScriptSetup ['#-489298  mutant_male(Clone)0070222222222/mutant_male_BASE  (-556.2, -5.33, 840.01)  5.8 m', '#-481066  mutant_male(Clone)00120/mutant_male_BASE  (-558.16, -5.76, 839.46)  7.6 m', '#-633810  mutant_male(Clone)0210002222220/mutant_male_BASE  (-554.13, -4.64, 835.52)  8.8 m', '3 object(s), nearest first']
+mutantFollowerFunctions ['#-489252  mutant_male(Clone)0070222222222  (-556.18, -5.32, 839.99)  5.8 m', '#-481020  mutant_male(Clone)00120  (-557.8, -5.7, 840.24)  6.9 m', '#-633764  mutant_male(Clone)0210002222220  (-554.12, -4.64, 835.52)  8.8 m', '3 object(s), nearest first']
+get #1558238 spawnMutants.allMembers[0] -> spawnMutants.allMembers[0] = #-633764 'mutant_male(Clone)0210002222220'  (GameObject)
+get #1558238 spawnMutants.allMembers[0].transform.position -> spawnMutants.allMembers[0].transform.position = (-554.13, -4.64, 835.52)  (Vector3)
+get #1558238 spawnMutants.allMembers[0].activeInHierarchy -> spawnMutants.allMembers[0].activeInHierarchy = True  (Boolean)
+get #1558238 spawnMutants.allMembers[1] -> spawnMutants.allMembers[1] = #-489252 'mutant_male(Clone)0070222222222'  (GameObject)
+get #1558238 spawnMutants.allMembers[1].transform.position -> spawnMutants.allMembers[1].transform.position = (-556.07, -5.2, 836.65)  (Vector3)
+get #1558238 spawnMutants.allMembers[1].activeInHierarchy -> spawnMutants.allMembers[1].activeInHierarchy = True  (Boolean)
+get #1527864 spawnMutants.allMembers[0] -> spawnMutants.allMembers[0] = #-481020 'mutant_male(Clone)00120'  (GameObject)
+get #1527864 spawnMutants.allMembers[0].transform.position -> spawnMutants.allMembers[0].transform.position = (-555.34, -5.21, 842.45)  (Vector3)
+get #1527864 spawnMutants.allMembers[0].activeInHierarchy -> spawnMutants.allMembers[0].activeInHierarchy = True  (Boolean)
+
+=== piece c4
+0 [-553, 0, 844] ['False', '0', '0', '0', '2', '0', '0']
+1 [-554, 0, 842] ['False', '0', '0', '1', '0', '0', '0']
+2 [-748, -15, 774] ['False', '0', '0', '0', '3', '0', '0']
+3 [-189, 67, 525] ['False', '0', '0', '0', '2', '0', '0']
+4 [-246, -363, 988] ['False', '1', '0', '0', '0', '0', '0']
+5 [-207, 19, 352] ['False', '0', '0', '0', '2', '0', '0']
+6 [-215, 19, 338] ['False', '0', '0', '0', '0', '0', '0']
+7 [-16, -53, 1241] ['False', '0', '0', '0', '0', '0', '0']
+8 [-400, -46, 161] ['False', '0', '0', '0', '2', '0', '0']
+9 [-443, -47, 113] ['False', '0', '0', '0', '2', '0', '0']
+10 [112, -346, 495] ['False', '0', '0', '0', '2', '0', '0']
+11 [154, -423, 1158] ['False', '0', '0', '0', '2', '0', '0']
+12 [214, -420, 1085] ['False', '0', '0', '0', '2', '0', '0']
+13 [247, -415, 1033] ['True', '0', '0', '0', '2', '0', '0']
+14 [239, -421, 1199] ['False', '0', '0', '0', '2', '0', '0']
+15 [-363, -63, -239] ['False', '0', '0', '1', '0', '0', '0']
+16 [-361, -59, -239] ['False', '0', '0', '0', '2', '0', '0']
+17 [-82, -118, -209] ['False', '0', '0', '0', '0', '0', '0']
+18 [-73, -119, -207] ['False', '0', '0', '0', '0', '0', '0']
+19 [461, -267, 123] ['False', '0', '0', '0', '1', '0', '0']
+20 [509, -267, 124] ['False', '0', '0', '0', '0', '0', '0']
+21 [834, -147, 316] ['False', '0', '0', '0', '0', '0', '0']
+22 [843, -145, 317] ['False', '0', '0', '0', '0', '0', '0']
+23 [949, -7, 765] ['False', '0', '0', '0', '0', '0', '0']
+24 [957, -5, 773] ['False', '0', '0', '0', '2', '0', '0']
+25 [175, -273, -498] ['False', '0', '0', '0', '0', '0', '0']
+26 [909, -134, 296] ['False', '0', '0', '0', '0', '0', '0']
+27 [1068, -96, 289] ['False', '0', '0', '0', '0', '0', '0']
+28 [1027, -39, 91] ['False', '0', '0', '0', '0', '0', '0']
+29 [273, -260, -776] ['False', '0', '0', '0', '0', '0', '0']
+30 [361, 22, -777] ['True', '0', '0', '0', '0', '0', '0']
+31 [135, -86, -921] ['False', '0', '0', '0', '0', '0', '0']
+32 [134, -82, -943] ['False', '0', '0', '0', '0', '0', '0']
+33 [1381, -186, 836] ['False', '0', '0', '0', '3', '0', '0']
+34 [1440, -184, 810] ['False', '0', '0', '0', '0', '0', '0']
+
+=== piece c5
+['#-489252', '#-481020'] [('male(Clone', 'sleeping', 109, [-552.2, -4.6, 846.6]), ('male(Clone', 'sleeping', 5, [-555.3, -5.1, 838.1]), ('male(Clone', '?', 93, [-547.2, -3.0, 836.6])]
+[('male(Clone', 'sleeping', 109, [-552.2, -4.6, 846.6]), ('male(Clone', 'sleeping', 5, [-555.3, -5.1, 838.1]), ('male(Clone', '?', 120, [-542.4, -1.6, 834.6])]
+
+=== piece c6
+before [([-552.24, -4.64, 846.57], [0, 109, 0], [0, 0, 0], 'sleeping', 'True'), ([-555.28, -5.07, 838.07], [0, 5, 0], [0, 0, 0], 'sleeping', 'True'), ([-535.46, 0.65, 829.46], [0, 128, 0], [0, 0, 0], '?', 'False')]
+after [([-552.3, -4.65, 846.57], [0, 109, 0], [0, 0, 0], 'sleeping', 'True'), ([-555.28, -5.07, 838.07], [0, 5, 0], [0, 0, 0], 'sleeping', 'True'), ([-535.47, 0.65, 829.46], [0, 128, 0], [0, 0, 0], '?', 'False')]
+file [([-535.5, 0.7, 829.5], 128.0, 'awake'), ([-552.2, -4.6, 846.6], None, 'asleep'), ([-555.3, -5.1, 838.1], None, 'asleep')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cave-captured.png
+
+=== piece c7
+    cv1 wait ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv1.png
+    cv1 +2 s ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+    cv1 +8 s ['awake: 0.3 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+   log ['3 sleep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 2 of 2 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 0 degrees), members spawned in 0.04 s.'] []
+    cv2 wait ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv2.png
+    cv2 +2 s ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+    cv2 +8 s ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+   log ['0 sleep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 2 of 2 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 0 degrees), members spawned in 0.01 s.'] []
+    cv3 wait ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv3.png
+    cv3 +2 s ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+   log ['0 sleep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 2 of 2 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 0 degrees), members spawned in 0.01 s.'] []
+
+=== piece c8
+    cv4-quick 2 s ['awake: 0.0 m, turn 0 off, base [0, 128, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 109, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv4-quick.png
+   log ['0 sleep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 2 of 2 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 0 degrees), members spawned in 0.01 s.'] []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 27", line 201, in <module>
+  File "piece 27", line 196, in cave
+  File "piece 27", line 191, in see
+  File "piece 27", line 181, in full
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\scripts\e2e.py", line 192, in run
+    text = self.call("run", args, timeout=(timeout or 600) + 60)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\scripts\play-round.py", line 76, in call
+    text = super().call(tool, args, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\scripts\e2e.py", line 182, in call
+    raise Fail("%s: %s" % (tool, text))
+e2e.Fail: run: give `commands` or `file`
+
+
+=== piece c9
+    all there 3 s after the 2 s
+    cv5-full 2 s ['awake: 0.0 m, turn 126 off, base [0, 2, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.6 m, turn - off, base [0, 360, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv5-full.png
+   log ['ime(s), 1.0 to 1.4 s after, asleep, 0.2 m off it when last seen, of a ceiling family; mutant_male/2/p 25.9 m up at most, 37 time(s), 1.0 to 1.2 s after, asleep, 0.0 m off it when last seen, of a ceiling family.', '[Info   :ForestOverlay] EnemyKeeper: 1 of 3 cannibal(s) were moved off their captured places just after they were put there and set back at once: 26.6 m at most, until 1.00 s after.', 'eep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 1 of 2 laid down as captured (the last 2.3 s after, 120 time(s) at most, bodies turned by up to 109 degrees), members spawned in 0.06 s.'] ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.']
+['#-1160284', '#-1161656', '#-1158912']
+    upset [([-555.6, -5.36, 845.33], [0, 152, 0], [0, 0, 0], '?', 'False'), ([-552.37, -4.7, 848.02], [0, 249, 0], [0, 0, 0], 'stop2', 'False'), ([-535.71, 0.57, 829.69], [0, 257, 0], [0, 0, 0], '?', 'False')] handles ['#-1160284', '#-1161656', '#-1158912']
+    cv-u0 wait ['awake: 11.8 m, turn 178 off, base [0, 306, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.1 m, turn - off, base [0, 264, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv-u0.png
+    cv-u0 +2 s ['awake: 20.7 m, turn 141 off, base [0, 347, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.6 m, turn - off, base [0, 264, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+   log ['me(s), 1.0 to 1.4 s after, asleep, 13.3 m off it when last seen, of a ceiling family; mutant_male/2/p 25.9 m up at most, 35 time(s), 1.0 to 1.2 s after, asleep, 2.6 m off it when last seen, of a ceiling family.', '[Info   :ForestOverlay] EnemyKeeper: 1 of 3 cannibal(s) were moved off their captured places just after they were put there and set back at once: 0.9 m at most, until 0.20 s after.', 'eep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 1 of 2 laid down as captured (the last 1.5 s after, 120 time(s) at most, bodies turned by up to 155 degrees), members spawned in 0.01 s.'] []
+['#-1158912', '#-1160284', '#-1161656']
+    upset [([-554.65, -5.05, 842.75], [11, 250, 354], [0, 0, 0], '?', 'False'), ([-553.89, -5.02, 847.07], [0, 217, 0], [0, 0, 0], '?', 'False'), ([-553.77, -5.06, 849.26], [0, 335, 0], [0, 0, 0], 'walkToNoiseSource', 'False')] handles ['#-1158912', '#-1160284', '#-1161656']
+    cv-u1 wait ['awake: 2.0 m, turn 157 off, base [0, 285, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.1 m, turn - off, base [0, 197, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv-u1.png
+    cv-u1 +2 s ['awake: 7.6 m, turn 177 off, base [0, 311, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.6 m, turn - off, base [0, 190, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+   log [' EnemyKeeper: 1 of 3 cave cannibal(s) were off their captured places and set back: mutant_male/2/p 131.6 m up at most, 190 time(s), 1.0 to 11.4 s after, asleep, 5.1 m off it when last seen, of a ceiling family.', '[Info   :ForestOverlay] EnemyKeeper: 1 of 3 cannibal(s) were moved off their captured places just after they were put there and set back at once: 2.9 m at most, until 0.20 s after.', 'eep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 1 of 2 laid down as captured (the last 1.5 s after, 120 time(s) at most, bodies turned by up to 115 degrees), members spawned in 0.01 s.'] []
+['#-1158912', '#-1160284', '#-1161656']
+    upset [([-554.01, -5.02, 846.16], [0, 185, 0], [0, 0, 0], 'disabled', 'False'), ([-547.93, -3.76, 847.74], [0, 228, 0], [0, 0, 0], '?', 'False'), ([-557.78, -5.81, 844.0], [0, 11, 0], [0, 0, 0], 'disabled', 'False')] handles ['#-1160284', '#-1158912', '#-1161656']
+    cv-u2 wait ['awake: 1.5 m, turn 146 off, base [0, 274, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.1 m, turn - off, base [0, 102, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\tests\e2e\reports\round35-20270101-121117\cv-u2.png
+    cv-u2 +2 s ['awake: 14.2 m, turn 170 off, base [0, 318, 0] root [0, 0, 0], ?, lies False', 'asleep: 0.6 m, turn - off, base [0, 102, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.0 m, turn - off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True'] more 0
+    cv-u2 +6 s ['awake: 22.4 m, turn 123 off, base [0, 5, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 0.6 m, turn - off, base [0, 102, 0] root [0, 0, 0], sleeping, lies True', 'asleep: 4.0 m, turn - off, base [0, 28, 0] root [0, 0, 0], ?, lies False'] more 0
+   log ['ay] EnemyKeeper: 1 of 3 cave cannibal(s) were off their captured places and set back: mutant_male/2/p 26.6 m up at most, 37 time(s), 1.0 to 1.2 s after, asleep, 7.0 m off it when last seen, of a ceiling family.', 'leep blocker(s) cleared, 2 sleeping families, 2 of 2 asleep on their spot, 1 of 2 laid down as captured (the last 1.5 s after, 120 time(s) at most, bodies turned by up to 28 degrees), members spawned in 0.01 s.'] []
+['#-1160284', '#-1158912', '#-1161656']
+
+=== piece ca
+    upset [([-553.22, -4.72, 841.47], [0, 296, 0], [0, 0, 0], '?', 'False'), ([-556.8, -5.56, 843.22], [0, 343, 0], [0, 0, 0], '?', 'False')] handles ['#-1160284', '#-1158912', '#-1161656']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\mystifying-chatelet-2962ed\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 29", line 218, in <module>
+  File "piece 29", line 211, in early
+ValueError: min() iterable argument is empty
+
+
+=== piece ca
+    upset [([-552.24, -4.64, 846.57], [0, 250, 0], [0, 0, 0], 'sleeping', 'True'), ([-555.28, -5.07, 838.08], [0, 250, 0], [0, 0, 0], 'sleeping', 'True'), ([-535.3, 0.76, 828.95], [0, 250, 0], [0, 0, 0], '?', 'False')] handles ['#-1160284', '#-1161656', '#-1158912']
+early1 holding True
+   2.49 s after, x1 ['0284 near sleeper1 26.6 m y 250', '1656 near sleeper2 0.0 m y 250', '8912 near awake0 0.2 m y 304']
+   0.27 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 312']
+   0.58 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 313']
+   0.90 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 313']
+   1.21 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 6.6 m y 312']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 9.0 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 9.0 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 9.0 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 9.0 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 9.0 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 9.0 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 9.0 m y 311']
+    upset [([-552.24, -4.64, 846.57], [0, 250, 0], [0, 0, 0], 'sleeping', 'True'), ([-555.28, -5.07, 838.08], [0, 250, 0], [0, 0, 0], 'sleeping', 'True'), ([-546.64, -3.24, 839.31], [0, 250, 0], [0, 0, 0], '?', 'False')] handles ['#-1160284', '#-1161656', '#-1158912']
+early2 holding True
+   2.16 s after, x1 ['0284 near sleeper1 26.6 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.2 m y 320']
+   0.28 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 316']
+   0.60 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 313']
+   0.91 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 312']
+   1.22 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.2 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.4 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.4 m y 311']
+   1.37 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.4 m y 311']
+    upset [([-552.24, -4.64, 846.57], [0, 250, 0], [0, 0, 0], 'sleeping', 'True'), ([-555.28, -5.07, 838.08], [0, 250, 0], [0, 0, 0], 'sleeping', 'True'), ([-535.15, 0.87, 828.46], [0, 250, 0], [0, 0, 0], '?', 'False')] handles ['#-1160284', '#-1161656', '#-1158912']
+quick holding True
+   2.12 s after, x1 ['0284 near sleeper1 26.6 m y 250', '1656 near sleeper2 0.0 m y 250', '8912 near awake0 2.0 m y 271']
+   0.27 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 271']
+   0.59 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 271']
+   0.91 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.1 m y 5', '8912 near awake0 0.2 m y 271']
+   1.22 s after, x1 ['0284 near sleeper1 0.0 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.3 m y 271']
+   1.38 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.3 m y 271']
+   1.38 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.3 m y 271']
+   1.38 s after, x0 ['0284 near sleeper1 0.1 m y 250', '1656 near sleeper2 0.0 m y 5', '8912 near awake0 0.3 m y 271']
+

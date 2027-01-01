@@ -1,0 +1,465 @@
+=== piece 01
+['#399312']
+get #399312 spawnMutants.allMembers.Count -> spawnMutants.allMembers.Count = 0  (Int32)
+set #399312 spawnMutants.enabled true -> spawnMutants.enabled: False -> True
+set #399312 spawnMutants.alreadySpawned false -> spawnMutants.alreadySpawned: False -> False
+call #399312 spawnMutants.invokeSpawn -> invokeSpawn(): done
+wait 8 -> 
+get #399312 spawnMutants.allMembers.Count -> spawnMutants.allMembers.Count = 2  (Int32)
+[('#-123260', 'mutant_male(Clone)0120', [-554.6, -5.0, 839.0]), ('#-164440', 'mutant_male(Clone)0130', [-551.5, 22.0, 847.2]), ('#-165812', 'mutant_male(Clone)014', [-552.4, 22.6, 839.2])]
+round35-20270101-141828\cave0.png
+
+=== piece 02
+    upset to 60 [([-551.83, -4.39, 839.89], 4), ([-551.03, -4.43, 848.45], 57), ([-551.98, -4.38, 838.08], 2)]
+slept [([-554.57, -1.41, 839.28], [0, 2, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.64, -4.93, 837.78], [0, 191, 0], [0, 0, 0], '?', 'False'), ([-552.01, 17.78, 846.57], [0, 58, 0], [0, 0, 0], 'sleeping', 'True')]
+before [([-552.2, -4.5, 846.6], [0, 109, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.57, -1.42, 839.28], [0, 2, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.64, -4.93, 837.78], [0, 191, 0], [0, 0, 0], '?', 'False')]
+after [([-552.21, -4.5, 846.6], [0, 109, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.58, -1.55, 839.28], [0, 2, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.64, -4.94, 837.74], [0, 191, 0], [0, 0, 0], '?', 'False')]
+file [([-554.57, -1.42, 839.28], 2.5, True), ([-552.2, -4.5, 846.6], 110.1, True), ([-554.64, -4.93, 837.78], -169.0, False)]
+round35-20270101-141828\cave-captured.png
+
+=== piece 03
+  roused 3 awake and turned to 60 3
+== r1 bodies 3 WAIT 1.2 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+round35-20270101-141828\r1-wait.png
+   +1 2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.5m 0 up
+   +3.5 5.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.9m 23 up
+   +6 8.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 14.9m 165 up
+round35-20270101-141828\r1-6s.png
+   log ['in place: done in 180 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 1 degrees), 2 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.04 s.\r'] []
+  roused 3 awake and turned to 250 3
+== r2 bodies 3 WAIT 1.2 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+   +1 2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 4.5m 6 up
+   +3.5 5.5 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 11.9m 4 Z
+   +6 8.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 11.8m 4 Z
+   log ['in place: done in 178 ms', '1 given back the number(s) the dead had taken off | positions: 3 of ', '2 of 2 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.3 s after), 1 turned as captured, members spawned in 0.05 s.\r'] []
+  roused 3 awake and turned to 60 3
+== r3 bodies 3 WAIT 1.2 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 4 up
+   +1 2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 5.4m 164 up
+   +3.5 5.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.4m 61 up
+   +6 8.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 7.7m 73 up
+   log ['in place: done in 182 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 1 degrees), 2 turned back to it (until 4.5 s after), 1 woken as they were placed (first seen in walkToNoiseSource / wait), put back 1 time(s), 1 turned '] []
+
+=== piece 04
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== r4 bodies 3 WAIT 1.2 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+   +1 2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.2m 175 up
+   +3.5 5.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 31.7m 124 up
+   +6 8.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 34.5m 61 up
+   log ['in place: done in 181 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.00 s.\r'] []
+  roused 3 awake and turned to 250 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== r5 bodies 3 WAIT 1.2 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+   +1 2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 6.8m 103 up
+   +3.5 5.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 14.3m 176 up
+   +6 8.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 2.4m 178 up
+   log ['in place: done in 180 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 2 degrees), 2 turned back to it (until 4.5 s after), 1 woken as they were placed (first seen in walkToNoiseSource / wait), put back 1 time(s), 1 turned '] []
+  roused 3 awake and turned to 250 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== r6 bodies 3 WAIT 1.2 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+round35-20270101-141828\r6-wait.png
+   +1 2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 14.5m 25 up
+   +3.5 5.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 14.5m 32 up
+   +6 8.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 4.3m 165 up
+round35-20270101-141828\r6-6s.png
+   log ['in place: done in 180 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 1 degrees), 2 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.00 s.\r'] []
+
+=== piece 05
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== q1 bodies 3 of 3
+   0.6 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 2 up
+   1.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.2m 69 up
+   2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 10.9m 77 up
+   3.7 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.7m 22 up
+   6.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.4m 47 up
+   9.0 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.7m 34 up
+round35-20270101-141828\q1.png
+   log ['in place: done in 183 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.00 s.\r'] []
+  roused 3 awake and turned to 250 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== q2 bodies 3 of 3
+   0.6 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 3 up
+   1.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 1.4m 0 up
+   2.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 2.1m 0 up
+   3.5 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 4.3m 153 up
+   6.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 16.6m 153 up
+   9.0 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 4.6m 162 up
+   log ['in place: done in 180 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 75 degrees), 1 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.01 s.\r'] []
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== q3 bodies 5 of 3
+   1.2 s: s1 0.0m 0 Z | #-85210 gone/extra | s0 3.5m 0 Z | a2 0.2m 3 up | #-83838 gone/extra
+   2.0 s: s1 0.0m 0 Z | #-85210 gone/extra | s0 3.5m 0 Z | a2 13.1m 59 up | #-83838 gone/extra
+   2.9 s: s1 0.0m 0 Z | #-85210 gone/extra | s0 3.5m 0 Z | a2 25.5m 171 up | #-83838 gone/extra
+   4.2 s: s1 0.0m 0 Z | #-85210 gone/extra | s0 3.5m 0 Z | a2 25.5m 171 up | #-83838 gone/extra
+   6.8 s: s1 0.0m 0 Z | #-85210 gone/extra | s0 3.5m 0 Z | a2 25.6m 171 Z | #-83838 gone/extra
+   9.8 s: s1 0.0m 0 Z | #-85210 gone/extra | s0 3.5m 0 Z | a2 25.6m 171 Z | #-83838 gone/extra
+   log ['in place: done in 180 ms', '1 given back the number(s) the dead had taken off | positions: 3 of ', '2 of 2 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.4 s after), 1 woken as they were placed (first seen in disabled / setAggressive), put back 1 time(s), 1 turned '] []
+  roused 3 awake and turned to 250 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== q4 bodies 3 of 3
+   0.8 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 2 up
+   1.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.5m 63 up
+   2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 2.8m 169 up
+   3.7 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 2.6m 180 up
+   6.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 1.9m 174 up
+   9.2 s: s1 0.0m 1 Z | s0 3.5m 0 Z | a2 8.1m 84 up
+   log ['in place: done in 182 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.01 s.\r'] []
+
+=== piece 06
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== n1 bodies 3 of 3
+   0.6 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+   1.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.7m 97 up
+   2.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 11.4m 118 up
+   4.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 13.6m 78 up
+   noise now
+   6.4 s: s1 0.0m 7 up | s0 3.5m 0 up | a2 25.4m 71 up
+   7.4 s: s1 0.2m 10 up | s0 3.6m 5 up | a2 28.2m 70 up
+   8.5 s: s1 0.2m 7 up | s0 5.0m 40 up | a2 28.2m 70 up
+   9.9 s: s1 1.0m 2 up | s0 6.9m 68 up | a2 13.5m 72 up
+   11.3 s: s1 5.6m 175 up | s0 7.9m 139 up | a2 5.7m 112 up
+   12.9 s: s1 2.9m 153 up | s0 8.3m 154 up | a2 5.3m 131 up
+   14.8 s: s1 5.0m 142 up | s0 22.0m 63 up | a2 7.8m 18 up
+   17.2 s: s1 4.6m 162 up | s0 28.2m 92 up | a2 6.9m 33 up
+round35-20270101-141828\n1.png
+   log ['in place: done in 179 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.01 s.\r'] []
+  roused 3 awake and turned to 250 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== n2 bodies 3 of 3
+   0.6 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 2 up
+   1.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.1m 18 up
+   2.0 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 2.9m 149 up
+   3.5 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 2.0m 176 up
+   noise now
+   5.6 s: s1 0.1m 2 up | s0 3.5m 0 up | a2 2.6m 176 up
+   6.4 s: s1 0.1m 0 up | s0 3.6m 0 up | a2 4.8m 170 up
+   7.3 s: s1 0.2m 7 up | s0 3.6m 10 up | a2 8.3m 74 up
+   8.4 s: s1 0.2m 2 up | s0 4.2m 9 up | a2 7.1m 24 up
+   10.1 s: s1 1.1m 100 up | s0 4.8m 8 up | a2 4.3m 79 up
+   11.5 s: s1 0.6m 100 up | s0 4.9m 47 up | a2 4.6m 156 up
+   13.6 s: s1 0.3m 93 up | s0 4.3m 8 up | a2 9.4m 35 up
+   16.0 s: s1 0.4m 97 up | s0 4.8m 64 up | a2 8.0m 91 up
+   log ['in place: done in 179 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 1 degrees), 2 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.00 s.\r'] []
+
+=== piece 07
+== k1 amount_pale, members ['2', '2']
+call #-123260 EnemyHealth.Hit 5000 -> Hit(Int32 damage): done
+round35-20270101-141828\k1-dead.png
+   dead for 8 s: amount_pale, members ['2', '2'] bodies [('#-86582', '(Clone)00302', [-552.2, -4.5, 846.6]), ('#-87954', 'le(Clone)004', [-549.6, -4.1, 848.7])]
+== k1 bodies 5 of 3
+   1.8 s: s1 0.0m 1 up | a2 27.7m 115 up | s0 0.0m 26 Z | #-90698 gone/extra | #-87954 gone/extra
+   2.6 s: s1 0.0m 1 up | a2 27.7m 115 up | s0 0.6m 26 Z | #-90698 gone/extra | #-87954 gone/extra
+   3.5 s: s1 0.0m 1 up | a2 27.7m 115 up | s0 0.6m 26 Z | #-90698 gone/extra | #-87954 gone/extra
+   4.8 s: s1 0.0m 1 up | a2 27.7m 115 up | s0 0.6m 25 Z | #-90698 gone/extra | #-87954 gone/extra
+   7.4 s: s1 0.0m 1 up | a2 27.7m 115 up | s0 0.6m 26 Z | #-90698 gone/extra | #-87954 gone/extra
+   10.4 s: s1 0.0m 1 up | a2 27.7m 115 up | s0 0.6m 26 Z | #-90698 gone/extra | #-87954 gone/extra
+round35-20270101-141828\k1.png
+   log ['in place: done in 178 ms', '1 given back the number(s) the dead had taken off | positions: 1 of ', '0 of 1 laid down as captured (the last 2.2 s after, 120 time(s) at most, bodies turned by up to 26 degrees), 2 extra despawned, members spawned in 0.06 s.\r'] []
+   after the load: amount_pale, members ['2', '3']
+
+=== piece 08
+  roused 1 awake and turned to 60 1 spawners skinny, pale, members [('tCaveSpawner', ['1', '2', '3'])]
+== again-no-kill bodies 1 of 3
+   0.8 s: s0 0.0m 17 Z
+   1.4 s: s0 0.0m 17 Z
+   2.1 s: s0 0.6m 17 Z
+   3.4 s: s0 0.6m 17 Z
+   6.1 s: s0 0.6m 17 Z
+   8.8 s: s0 0.6m 17 Z
+   log ['in place: done in 177 ms', '1 of 1 placed', '0 of 1 laid down as captured (the last 1.5 s after, 120 time(s) at most, bodies turned by up to 17 degrees), members spawned in 0.00 s.\r'] []
+   amount_pale, members ['2', '3']
+== k2 amount_pale, members ['2', '3']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-wing-c63821\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 8", line 356, in <module>
+  File "<string>", line 9, in kill
+IndexError: list index out of range
+
+
+=== piece 09
+   as left spawners [('tCaveSpawner', ['1', '2', '3'])] bodies [('#-92070', 'lone)00704', [-554.4, -1.4, 838.7])]
+['#399312  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m', '1 object(s), nearest first']
+== full-after full bodies 3 paired 3 of 3
+  0.26 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  0.41 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  0.57 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  0.73 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  0.89 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  1.04 s1 0.0m 0 | s0 3.5m 0 | a2 0.2m 0
+  1.20 s1 0.0m 0 | s0 3.5m 0 | a2 0.2m 0
+  1.36 s1 0.0m 0 | s0 3.5m 0 | a2 0.2m 0
+  1.51 s1 0.0m 0 | s0 3.5m 0 | a2 0.0m 0
+  1.66 s1 0.0m 0 | s0 3.5m 0 | a2 0.0m 0
+  1.82 s1 0.0m 0 | s0 3.5m 0 | a2 0.0m 1
+  1.97 s1 0.0m 0 | s0 3.5m 0 | a2 0.0m 2
+  log ['[Info   :ForestOverlay] EnemyKeeper: 2 of 3 cannibal(s) were moved off their captured places just after they were put there and set back at once: 27.9 m at most, until 1.01 s after.'] [] []
+   after the Full load spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-444020', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-442648', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-445392', '(Clone)003', [-554.6, -4.9, 837.8])]
+['#1001248  _mutantSetup/mutantCaveSpawner  (-553, -0.3, 843.8)  2.2 m', '#970874  _mutantSetup/mutantCaveSpawnerSkinny  (-553.83, -0.3, 842.08)  3.0 m', '2 object(s), nearest first']
+
+=== piece 10
+   before spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-444020', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-442648', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-445392', '(Clone)003', [-554.6, -4.9, 837.8])]
+== k3 amount_pale, members ['2', '2']
+call #-444020 EnemyHealth.Hit 5000 -> Hit(Int32 damage): done
+round35-20270101-141828\k3-dead.png
+   dead for 8 s: amount_pale, members ['2', '2'] bodies [('#-444020', 'e(Clone)0020', [-552.2, -4.5, 846.6]), ('#-442648', 'e(Clone)0010', [-554.6, -5.0, 839.3]), ('#-445392', 'le(Clone)003', [-554.6, -4.9, 837.8])]
+== k3 bodies 3 of 3
+   1.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 0 Z
+   2.0 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 Z
+   2.9 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 1 Z
+   4.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 1 Z
+   6.7 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 Z
+   9.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 2 Z
+round35-20270101-141828\k3.png
+   log ['in place: done in 191 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 2 degrees), 1 turned back to it (until 4.4 s after), 1 turned as captured, members spawned in 0.01 s.\r'] []
+   after the load: amount_pale, members ['2', '2']
+   end spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-444020', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-442648', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-445392', '(Clone)003', [-554.6, -4.9, 837.8])]
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== k3-again-no-kill bodies 3 of 3
+   0.8 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+   1.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.8m 0 up
+   2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.2m 152 up
+   3.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.6m 52 up
+   6.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 8.5m 40 up
+   9.0 s: s1 0.0m 1 Z | s0 3.5m 0 Z | a2 8.4m 46 up
+   log ['in place: done in 168 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.5 s after), 1 woken as they were placed (first seen in walkToNoiseSource / wait), put back 1 time(s), 1 turned '] []
+   end spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-444020', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-445392', '(Clone)003', [-550.0, -4.1, 843.2]), ('#-442648', 'Clone)0010', [-554.6, -5.0, 839.3])]
+
+=== piece 11
+== k4 amount_pale, members ['2', '2']
+call #-445392 EnemyHealth.Hit 5000 -> Hit(Int32 damage): done
+round35-20270101-141828\k4-dead.png
+   dead for 8 s: amount_pale, members ['2', '2'] bodies [('#-444020', 'e(Clone)0020', [-552.2, -4.5, 846.6]), ('#-445392', 'le(Clone)003', [-553.0, -4.8, 847.1]), ('#-442648', 'e(Clone)0010', [-554.6, -5.0, 839.3])]
+== k4 bodies 3 of 3
+   1.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.3m 9 up
+   2.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 3.6m 152 up
+   3.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 5.5m 145 up
+   4.5 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 19.3m 72 up
+   7.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 18.1m 122 up
+   9.8 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 7.9m 73 up
+round35-20270101-141828\k4.png
+   log ['in place: done in 168 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 1 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.00 s.\r'] []
+   after the load: amount_pale, members ['2', '2']
+   end spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-444020', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-445392', '(Clone)003', [-554.5, -5.1, 846.1]), ('#-442648', 'Clone)0010', [-554.6, -5.0, 839.3])]
+
+=== piece 12
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+ceiling family [('#-444020', 'mutant_male(Clone)0020', (-555.13, -5.32, 847.53)), ('#-445392', 'mutant_male(Clone)003', (-561.93, -6.69, 841.46))]
+   hit 0 #-442648 Health 72 -> -4928
+round35-20270101-141828\k5-dead.png
+   9 s dead spawners [('tCaveSpawner', ['0', '2', '2'])] bodies [('#-444020', 'Clone)0020', [-549.8, -4.0, 841.8]), ('#-445392', '(Clone)003', [-547.2, -3.5, 844.1])]
+== k5 bodies 5 of 3
+   1.4 s: s1 4.0m 14 up | a2 27.9m 169 up | #-448136 gone/extra | s0 0.0m 3 Z | #-445392 gone/extra
+   2.2 s: s1 4.0m 14 up | a2 27.9m 169 up | #-448136 gone/extra | s0 0.4m 3 Z | #-445392 gone/extra
+   3.1 s: s1 4.0m 14 up | a2 27.9m 169 up | #-448136 gone/extra | s0 0.6m 3 Z | #-445392 gone/extra
+   4.4 s: s1 4.0m 14 up | a2 27.9m 169 up | #-448136 gone/extra | s0 0.6m 3 Z | #-445392 gone/extra
+   7.0 s: s1 4.0m 14 up | a2 27.9m 169 up | #-448136 gone/extra | s0 0.6m 3 Z | #-445392 gone/extra
+   10.0 s: s1 4.0m 14 up | a2 27.9m 169 up | #-448136 gone/extra | s0 0.6m 3 Z | #-445392 gone/extra
+round35-20270101-141828\k5.png
+   log ['in place: done in 166 ms', '1 given back the number(s) the dead had taken off | positions: 1 of ', '0 of 1 laid down as captured (the last 2.2 s after, 120 time(s) at most, bodies turned by up to 3 degrees), 2 extra despawned, members spawned in 0.05 s.\r'] []
+   after the load spawners [('tCaveSpawner', ['1', '2', '3'])] bodies [('#-449508', 'Clone)0062', [-554.5, -1.4, 838.7])]
+  roused 1 awake and turned to 60 1 spawners skinny, pale, members [('tCaveSpawner', ['1', '2', '3'])]
+== k5-again bodies 1 of 3
+   0.6 s: s0 0.0m 98 Z
+   1.4 s: s0 0.0m 98 Z
+   2.5 s: s0 0.6m 98 Z
+   3.7 s: s0 0.6m 98 Z
+   6.3 s: s0 0.6m 98 Z
+   9.0 s: s0 0.6m 98 Z
+   log ['in place: done in 166 ms', '1 of 1 placed', '0 of 1 laid down as captured (the last 1.5 s after, 120 time(s) at most, bodies turned by up to 98 degrees), members spawned in 0.00 s.\r'] []
+   end spawners [('tCaveSpawner', ['1', '2', '3'])] bodies [('#-449508', 'Clone)0062', [-555.2, -1.4, 839.4])]
+
+=== piece 13
+== full-again full bodies 3 paired 3 of 3
+  0.28 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  0.44 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  log ['[Info   :ForestOverlay] EnemyKeeper: 2 of 3 cannibal(s) were moved off their captured places just after they were put there and set back at once: 27.9 m at most, until 1.00 s after.'] [] []
+   fresh spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-670102', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-668730', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-671474', '(Clone)003', [-554.6, -4.9, 837.8])]
+lone one #-668730 victim ('#-670102', 'mutant_male(Clone)0020', (-552.2, -4.5, 846.6))
+   hit 0 #-670102 Health 122 -> 122
+   hit 1 #-670102 Health 122 -> 122
+   hit 2 #-670102 Health 122 -> 122
+   hit 3 #-670102 Health 122 -> 122
+   hit 4 #-670102 Health 122 -> 122
+   hit 5 #-670102 Health 122 -> 122
+round35-20270101-141828\k6-dead.png
+   9 s dead spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-670102', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-668730', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-671474', '(Clone)003', [-554.6, -4.9, 837.8])]
+== k6 bodies 3 of 3
+   1.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 0 Z
+   2.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 1 Z
+   3.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 2 Z
+   4.5 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 2 Z
+   7.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 1 Z
+   9.8 s: s1 0.0m 1 Z | s0 3.5m 0 Z | a2 0.0m 0 Z
+round35-20270101-141828\k6.png
+   log ['in place: done in 170 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.0 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 1 turned back to it (until 4.5 s after), 1 turned as captured, members spawned in 0.00 s.\r'] []
+   after the load spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-670102', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-668730', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-671474', '(Clone)003', [-554.6, -4.9, 837.8])]
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== k6-again bodies 3 of 3
+   0.8 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+   1.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.1m 74 up
+   2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 11.1m 89 up
+   3.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 11.6m 89 up
+   6.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 22.8m 36 up
+   9.0 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 36.2m 34 up
+   log ['in place: done in 172 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 0 degrees), 2 turned back to it (until 4.5 s after), 1 woken as they were placed (first seen in walkToNoiseSource / wait), put back 1 time(s), 1 turned '] []
+   end spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-670102', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-671474', '(Clone)003', [-555.6, -5.3, 843.6]), ('#-668730', 'Clone)0010', [-554.6, -5.0, 839.3])]
+
+=== piece 14
+lone #-668730 [('#-670102', 'mutant_male(Clone)0020', (-552.19, -4.5, 846.6)), ('#-671474', 'mutant_male(Clone)003', (-553.71, -4.95, 846.51))]
+#-670102 [('alreadyDying?', 'E'), ('hitBlock', 'False'), ('hitEventBlock', 'False'), ('deathFromTrap', 'False'), ('Health', '122')]
+#-668730 [('alreadyDying?', 'E'), ('hitBlock', 'False'), ('hitEventBlock', 'False'), ('deathFromTrap', 'False'), ('Health', '78')]
+HitReal 5000 HitReal(Int32 damage): done Health 22
+Die Die(): done Health 22
+Explosion -1 Explosion(Single explodeDist): done Health 122
+round35-20270101-141828\k7-dead.png
+   9 s on spawners [('tCaveSpawner', ['0', '0', '1'])] bodies [('#-671474', '(Clone)003', [-551.7, -0.8, 824.4])]
+== k7 bodies 2 of 3
+   0.9 s: s0 0.0m 0 Z | a2 5.5m 153 up
+   1.8 s: s0 0.0m 0 Z | a2 5.5m 153 up
+   2.7 s: s0 0.6m 0 Z | a2 5.5m 153 up
+   4.0 s: s0 0.6m 0 Z | a2 5.5m 153 up
+   6.6 s: s0 0.6m 0 Z | a2 5.5m 153 up
+   9.3 s: s0 0.6m 0 Z | a2 5.5m 153 up
+round35-20270101-141828\k7.png
+   log ['in place: done in 173 ms', '1 given back the number(s) the dead had taken off | positions: 1 of ', '0 of 1 laid down as captured (the last 2.2 s after, 120 time(s) at most, bodies turned by up to 0 degrees), members spawned in 0.06 s.\r'] []
+   after the load spawners [('tCaveSpawner', ['1', '0', '1'])] bodies [('#-672846', 'Clone)0041', [-554.6, -1.4, 838.7])]
+  roused 1 awake and turned to 60 1 spawners skinny, pale, members [('tCaveSpawner', ['1', '0', '1'])]
+== k7-again bodies 1 of 3
+   0.6 s: s0 0.0m 14 Z
+   1.2 s: s0 0.0m 15 Z
+   1.9 s: s0 0.6m 16 Z
+   3.2 s: s0 0.6m 16 Z
+   5.9 s: s0 0.6m 15 Z
+   8.6 s: s0 0.6m 16 Z
+   log ['in place: done in 171 ms', '1 of 1 placed', '0 of 1 laid down as captured (the last 1.5 s after, 120 time(s) at most, bodies turned by up to 10 degrees), members spawned in 0.01 s.\r'] []
+   end spawners [('tCaveSpawner', ['1', '0', '1'])] bodies [('#-672846', 'Clone)0041', [-554.7, -1.4, 838.7])]
+
+=== piece 15
+== full-k8 full bodies 3 paired 3 of 3
+  0.48 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  0.64 s1 0.0m 0 | s0 3.7m 0 | a2 0.2m 0
+  log ['[Info   :ForestOverlay] EnemyKeeper: 2 of 3 cannibal(s) were moved off their captured places just after they were put there and set back at once: 27.2 m at most, until 1.01 s after.'] [] ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.']
+   fresh spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-876206', 'Clone)0020', [-552.2, -4.5, 846.6]), ('#-874834', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-877578', '(Clone)003', [-554.6, -4.9, 837.8])]
+== k8 lone one #-874834 victim of the two ('#-876206', 'mutant_male(Clone)0020', (-552.2, -4.5, 846.6))
+   Health 22
+   Health -78
+round35-20270101-141828\k8-dead.png
+   9 s dead spawners [('tCaveSpawner', ['0', '1', '1']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-874834', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-877578', '(Clone)003', [-554.6, -4.9, 837.8])]
+== k8 bodies 4 of 3
+   1.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 up | #-880322 gone/extra
+   2.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 up | #-880322 gone/extra
+   3.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 up | #-880322 gone/extra
+   4.4 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 up | #-880322 gone/extra
+   7.0 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 up | #-880322 gone/extra
+   9.8 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 3 up | #-880322 gone/extra
+round35-20270101-141828\k8.png
+   log ['in place: done in 172 ms', '1 given back the number(s) the dead had taken off | positions: 3 of ', '2 of 2 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 0 degrees), 1 turned back to it (until 4.3 s after), 1 turned as captured, members spawned in 0.07 s.\r'] []
+   after the load spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-878950', 'Clone)0041', [-552.2, -4.5, 846.6]), ('#-874834', 'Clone)0010', [-554.6, -5.0, 839.3]), ('#-880322', '(Clone)005', [-554.6, -4.9, 837.8])]
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])]
+== k8-again bodies 3 of 3
+   0.8 s: s1 0.0m 0 Z | s0 3.7m 0 Z | a2 0.2m 0 up
+   1.6 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 3.6m 0 up
+   2.3 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 3.5m 0 up
+   3.7 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 4.1m 125 up
+   6.3 s: s1 0.2m 86 up | s0 3.5m 0 Z | a2 6.4m 106 up
+   9.0 s: s1 0.6m 100 Z | s0 3.5m 0 Z | a2 22.2m 84 up
+   log ['in place: done in 175 ms', '3 of 3 placed', '2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 2 degrees), 2 turned back to it (until 3.5 s after), 1 turned as captured, members spawned in 0.01 s.\r'] []
+   end spawners [('tCaveSpawner', ['0', '2', '2']), ('pawnerSkinny', ['1', '0', '1'])] bodies [('#-878950', 'Clone)0041', [-551.0, -4.4, 845.7]), ('#-874834', 'Clone)0010', [-554.0, -4.9, 841.6]), ('#-880322', '(Clone)005', [-550.7, -4.3, 847.1])]
+
+=== piece 16
+  roused 2 awake and turned to 60 2 spawners skinny, pale, members [('tCaveSpawner', ['0', '1', '1']), ('pawnerSkinny', ['1', '0', '1'])]
+   5.1 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 1 Z
+   19.7 s: s1 0.0m 1 Z | s0 3.5m 0 Z | a2 0.0m 0 Z
+   24.2 s: s1 0.0m 1 Z | s0 3.5m 0 Z | a2 0.0m 0 Z
+   27.8 s: s1 0.0m 1 Z | s0 3.5m 0 Z | a2 0.0m 0 Z
+   32.2 s: s1 0.0m 0 Z | s0 3.5m 0 Z | a2 0.0m 0 Z
+
+=== piece 17
+taken [('mutant_male(Clone)0081', [146, 84, 666]), ('mutant_male(Clone)0041', [83, 89, -691]), ('mutant_male(Clone)00201', [81, 89, -692])]
+[('?', [146, 84, 666]), ('?', [83, 89, -691]), ('?', [81, 89, -692])]
+near [('male(Clone', '?', 165.85, [543.26, 55.27, -5.24]), ('male(Clone', '?', 68.33, [519.87, 53.37, -16.31]), ('male(Clone', '?', 336.56, [542.67, 52.52, -40.98])]
+file [([543.98, 55.38, -4.57], 173.3, False), ([545.91, 53.72, -17.95], -0.5, False), ([542.5, 54.57, -12.3], 95.5, False)]
+round35-20270101-141828\s-sleep-captured.png
+  roused 3 awake and turned to 60 3 spawners skinny, pale, members []
+== s-sleep1 scale 0 bodies 3 paired 3 of 3
+  WAIT a2 0.1m 0 | a1 0.1m 0 | a0 0.2m 0
+round35-20270101-141828\s-sleep1-wait.png
+  +0.0 a2 0.5m 0 | a1 0.0m 0 | a0 0.0m 0
+  +0.5 a2 0.6m 0 | a1 0.2m 0 | a0 0.2m 0
+  +0.9 a2 0.2m 0 | a1 0.0m 0 | a0 0.0m 0
+  +1.4 a2 1.2m 0 | a1 0.0m 0 | a0 0.0m 0
+  +1.8 a2 1.2m 0 | a1 0.0m 0 | a0 0.0m 0
+  +2.2 a2 1.2m 0 | a1 0.0m 0 | a0 0.0m 0
+round35-20270101-141828\s-sleep1-after.png
+  log ['19 turned as captured', '19 of 19 cannibal(s) were moved off their captured places just after they were put there and set back at once: 822.5 m at most, until 1.20 s afte'] ['in place: done in 187 ms'] []
+  roused 2 awake and turned to 250 2 spawners skinny, pale, members []
+== s-sleep2 scale 0 bodies 3 paired 3 of 3
+  WAIT a2 0.1m 0 | a1 0.1m 0 | a0 0.2m 2
+round35-20270101-141828\s-sleep2-wait.png
+  +0.0 a2 0.2m 0 | a1 1.9m 0 | a0 2.3m 73
+  +0.5 a2 0.9m 5 | a1 1.3m 0 | a0 8.4m 69
+  +0.9 a2 10.1m 72 | a1 1.1m 0 | a0 11.8m 36
+  +1.4 a2 10.9m 148 | a1 1.1m 0 | a0 17.7m 43
+  +1.8 a2 11.1m 148 | a1 1.0m 0 | a0 26.3m 44
+  +2.2 a2 12.0m 148 | a1 1.0m 2 | a0 35.4m 58
+round35-20270101-141828\s-sleep2-after.png
+  log ['19 turned as captured', '19 of 19 cannibal(s) were moved off their captured places just after they were put there and set back at once: 822.3 m at most, until 0.93 s afte'] ['in place: done in 191 ms'] []
+
+=== piece 18
+to sleep [('?', [410, 75, -63]), ('?', [1039, 60, -562]), ('?', [1029, 70, -593]), ('?', [1026, 72, -602])]
+to sleep [('runToCave', [387, 54, 117]), ('runToCave', [1022, 73, -614]), ('runToCave', [1013, 77, -648]), ('runToCave', [1011, 78, -657])]
+to sleep [('runToCave', [367, 63, 197]), ('runToCave', [1007, 83, -682]), ('runToCave', [1042, 85, -683]), ('runToCave', [1052, 86, -684])]
+near [('male(Clone', '?', 17.09, [543.4, 54.11, -15.15])]
+
+=== piece 19
+[('runToCave', [545, 53, -48]), ('runToCave', [269, 77, 403]), ('runToCave', [77, 49, -237]), ('runToCave', [663, 104, -745]), ('runToCave', [233, 79, -717])]
+[('runToCave', [559, 48, -119]), ('runToCave', [257, 79, 428]), ('runToCave', [57, 49, -255]), ('runToCave', [687, 109, -756]), ('runToCave', [232, 82, -743])]
+[('runToCave', [571, 43, -190]), ('runToCave', [246, 81, 452]), ('runToCave', [36, 49, -271]), ('runToCave', [711, 112, -770]), ('runToCave', [230, 83, -770])]
+[('runToCave', [548, 53, -73]), ('runToCave', [230, 79, 474]), ('runToCave', [12, 49, -285]), ('runToCave', [734, 115, -784]), ('runToCave', [216, 79, -793])]
+[('runToCave', [565, 45, -143]), ('runToCave', [210, 80, 492]), ('runToCave', [-10, 49, -298]), ('runToCave', [757, 117, -797]), ('runToCave', [201, 75, -815])]
+[('runToCave', [573, 42, -215]), ('runToCave', [195, 81, 512]), ('runToCave', [-17, 52, -317]), ('runToCave', [779, 120, -812]), ('runToCave', [182, 74, -827])]
+near [('male(Clone', 'runToCave', 168.72, [547.74, 53.01, -71.55])]
+
+=== piece 21
+stick {'Stick': '57'} counting True
+    RemoveItem 1 Item(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious)
+round35-20270101-141828\ch-RemoveItem.png
+    AddItem 1 nt32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties)
+round35-20270101-141828\ch-AddItem.png
+    RemoveItem 3 Item(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious)
+round35-20270101-141828\ch-RemoveItem.png
+    AddItem 1 nt32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties)
+round35-20270101-141828\ch-AddItem.png
+    AddItem 1 nt32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties)
+round35-20270101-141828\ch-AddItem.png
+e2e-t1603-change file C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\e2e-t1603-change\20270101_144023_30.772.run.fpk
+['[Info   :ForestOverlay] Run memory: 216.8 s, heap 380.9 to 384.1 of 606.0 MB, GC x4 at 212.7 s, 212.9 s.', '[Info   :ForestOverlay] Perf (30 s): 203.1 fps, worst 420 ms, 8 over 50 ms, GC x5 (GC frames 264 ms avg, 420 max) | overlay tick 0.14 ms avg, 126.77 max | GL 0.01 ms/frame, 1.6 passes (6.4 skipped), 0 verts/frame | heap +1389 KB/s, overlay +1048.1 KB/s (most: bridge 1105.3, runtimer 11.6, savestates 11.5 KB/s)', '[Info   :ForestOverlay] Run memory: 30.7 s, heap 378.3 to 383.2 of 606.0 MB, GC x0; 243 KB/s, 7.3 MB: the game and the rest 6.9, packing 0.1, the runner 0.1, buildings 0.1, 17 small.'] []
+
+=== piece 22
+stick {'Stick': '57'} counting True
+    -1 owAmountOverflow, Boolean shouldEquipPrevious) returned True
+round35-20270101-141828\c04.png
+    1 an fromCraftingCog, ItemProperties properties) returned True
+round35-20270101-141828\c08.png
+    -3 owAmountOverflow, Boolean shouldEquipPrevious) returned True
+round35-20270101-141828\c12.png
+    2 an fromCraftingCog, ItemProperties properties) returned True
+round35-20270101-141828\c16.png
+    1 an fromCraftingCog, ItemProperties properties) returned True
+round35-20270101-141828\c20.png
+e2e-t1603-change2 file C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\e2e-t1603-change2\20270101_144134_35.765.run.fpk
+['[Info   :ForestOverlay] Perf (30 s): 215.5 fps, worst 417 ms, 4 over 50 ms, GC x4 (GC frames 135 ms avg, 135 max) | overlay tick 0.08 ms avg, 128.75 max | GL 0.01 ms/frame, 3.0 passes (12.0 skipped), 10 verts/frame | heap +817 KB/s, overlay +568.0 KB/s (most: bridge 659.2, debugview 0.3 KB/s)', '[Info   :ForestOverlay] Perf (30 s): 219.1 fps, worst 420 ms, 3 over 50 ms, GC x1 (GC frames 163 ms avg, 163 max) | overlay tick 0.09 ms avg, 34.45 max | GL 0.00 ms/frame, 0.9 passes (3.7 skipped), 0 verts/frame | heap +626 KB/s, overlay +569.7 KB/s (most: bridge 525.6, savestates 11.5, runtimer 5.6 KB/s)', '[Info   :ForestOverlay] Run memory: 35.8 s, heap 378.3 to 385.0 of 606.0 MB, GC x0; 261 KB/s, 9.1 MB: the game and the rest 8.5, packing 0.2, the runner 0.1, item cards 0.1, buildings 0.1, enemies, read 0.1, 15 small.'] []
+
+=== piece 23
+stick {'Stick': '57'} counting True
+grid False
+round35-20270101-141828\none03.png
+e2e-t1603-nolines file C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\e2e-t1603-nolines\20270101_144243_35.963.run.fpk
+['[Info   :ForestOverlay] Perf (30 s): 225.6 fps, worst 11 ms, 0 over 50 ms, GC x0 | overlay tick 0.08 ms avg, 5.45 max | GL 0.01 ms/frame, 2.3 passes (9.1 skipped), 75 verts/frame | heap +705 KB/s, overlay +670.4 KB/s (most: bridge 607.7, practicerun 9.6, runtimer 9.3 KB/s)', '[Info   :ForestOverlay] Perf (30 s): 213.4 fps, worst 422 ms, 7 over 50 ms, GC x5 (GC frames 241 ms avg, 422 max) | overlay tick 0.09 ms avg, 123.84 max | GL 0.00 ms/frame, 1.4 passes (5.6 skipped), 29 verts/frame | heap +757 KB/s, overlay +561.4 KB/s (most: bridge 516.9, savestates 11.5, runtimer 2.5 KB/s)', '[Info   :ForestOverlay] Run memory: 36.0 s, heap 378.6 to 382.5 of 606.0 MB, GC x0; 194 KB/s, 6.8 MB: the game and the rest 6.2, the runner 0.2, packing 0.1, enemies, read 0.1, buildings 0.1, 16 small.'] []
+grid True
+
+=== piece 24
+round35-20270101-141828\rp-nge2-02.png
+round35-20270101-141828\rp-nge2-06.png
+round35-20270101-141828\rp-nge2-10.png
+round35-20270101-141828\rp-nge2-14.png
+round35-20270101-141828\rp-nge2-18.png
+round35-20270101-141828\rp-nge2-23.png
+round35-20270101-141828\rp-ines-03.png
+round35-20270101-141828\rp-ines-20.png
+

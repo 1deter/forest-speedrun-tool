@@ -1,0 +1,1 @@
+g.run("release all","tab close"); show("thrower",thrower()); b("type MultiThrowerBuilt 90 max=5","type rockThrowerAnimEvents 90 max=5","type MultiThrowerItemHolder 90 max=5"); r.shot("th"); show(r.folder/"th.png")

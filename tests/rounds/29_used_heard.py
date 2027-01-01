@@ -11,6 +11,7 @@ ME = "static:TheForest.Utils.LocalPlayer"
 HOLD, THROW, SOUND, ACT, SKY, DRAW = ("e2e-r29-" + n for n in ("hold", "throw", "sound", "act", "sky", "drawing"))
 WEATHER = "static:TheForest.Utils.Scene WeatherSystem"
 BOW, DRAWINGS = 79, 208
+SLINGSHOT, SMALL_ROCK = 281, 82   # sitting 9, 2027-01-01
 MIDDLE = (0.2, 0.1, 0.8, 1.0)
 
 
@@ -98,6 +99,13 @@ def shoot(r, out):
     fewer(s.ARROW, "arrow", "hold Fire1 1.5", "wait 1.9")(r, out)
 
 
+def sling(r, out):
+    s = side(r)
+    r.g.run(*s.STASH)
+    r.g.run(s.add(SLINGSHOT), s.add(SMALL_ROCK, 5), s.equip(SLINGSHOT), "wait 2.5")
+    fewer(SMALL_ROCK, "stone", "hold Fire1 1.5", "wait 1.65")(r, out)
+
+
 def spear(r, out):
     s = side(r)
     r.g.run(*s.STASH)
@@ -109,7 +117,16 @@ def spear(r, out):
 def molotov(r, out):
     s = side(r)
     r.g.run(*s.STASH)
-    r.g.run(s.add(s.MOLOTOV, 2), s.equip(s.MOLOTOV), "wait 1.8", "press Lighter", "wait 2.4")
+    r.g.run(s.add(s.MOLOTOV, 2), s.equip(s.MOLOTOV), "wait 1.8")
+    # A press only brings the lighter out and the bottle flies unlit; often the second hold lights it (sitting 10, 2027-01-01).
+    out["bottle"] = "not lit in four tries"
+    for _ in range(4):
+        r.g.run("hold Lighter 1.5", "wait 2.2")
+        held = s.nearest(r, "LightableItemController", 5)
+        # isLit is true some 2 s before the flame is there.
+        if held and s.value(r.g.run("get %s LightableItemController.fire.activeSelf" % held[0][0], errors_ok=True)[0]) == "True":
+            out["bottle"] = "lit"
+            break
     fewer(s.MOLOTOV, "molotov", "press Fire1", "wait 1")(r, out)
 
 
@@ -149,12 +166,13 @@ def throws(r):
     s = side(r)
     s.named(r, s.ARROW, s.SPEAR, s.MOLOTOV, s.FLARE, s.BOMB)
     out = s.film(r, THROW, [
-        (1.5, shoot, "arrow"), (10, spear, "spear"), (22, molotov, "molotov"), (32, flare, "flare"), (42, bomb, "bomb-flies"),
-        (47, None, "bomb-later"), (52, ("wait 0.5",), "all-lie"),
+        (1.5, shoot, "arrow"), (10, spear, "spear"), (22, molotov, "molotov"), (42, flare, "flare"), (52, bomb, "bomb-flies"),
+        (57, None, "bomb-later"), (62, ("wait 0.5",), "all-lie"),
     ], state={"hands": True}, day=30)
     thrown = out.get("thrown", {})
     r.read("owned before and after each throw (%s; the bomb by %s)" % (", ".join(thrown), out.get("how", {}).get("bomb", "nothing")), "one less each time, 5 throws", list(thrown.values()),
            lambda v: len(v) == 5 and all(None not in p and p[1] == p[0] - 1 for p in v))
+    r.read("the molotov as it was thrown", "lit", out.get("bottle"), lambda v: v == "lit")
     props = s.recorded(out, "props")
     r.read("the run's record: thrown things", "5 or more (an arrow, a spear, a molotov, a flare, a bomb)", props[:1], lambda v: v != [] and v[0] >= 5)
     mark = s.show(r, THROW)

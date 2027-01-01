@@ -22,8 +22,10 @@ namespace ForestOverlay.Game
     // Game/WorldStage's and Game/PartStage's.
     //
     // The game's time runs at the replay's speed and stands with it
-    // (Game/WorldPace), so the particles need no clock of their own; one
-    // that was lit before the playhead came there starts as far on.
+    // (Game/WorldPace), so the particles need no clock of their own; where a
+    // jump sets the two apart, a flame is worked out to the age it has in the
+    // run (Data/FlameAge), in a pause at once, and again with each jump inside
+    // the fire (T-2283).
     // ------------------------------------------------------------------
     internal sealed class BurnStage
     {
@@ -32,7 +34,6 @@ namespace ForestOverlay.Game
         private const float LookEvery = 0.5f;      // seconds, the real clock
         private const float SmokeFrom = 0.85f;     // IL
         private const float SmokeFor = 15f;        // seconds of the game's time; its own length is the prefab's
-        private const float Grown = 2f;            // a flame looks the same from then on
 
         private sealed class Actor
         {
@@ -45,6 +46,8 @@ namespace ForestOverlay.Game
             public float Since, Share;
             public GameObject Flame;
             public string FlameName;
+            public FlameAge Age;
+            public float Settled;                  // seconds: it looks the same from then on
         }
 
         private readonly ManualLogSource _log;
@@ -179,7 +182,8 @@ namespace ForestOverlay.Game
                 if (a.View != null && WorldStage.ViewOf(a.Lod) != a.View) Undress(a);
             }
             for (int i = 0; i < _burning.Count; i++) Burn(_burning[i], t);
-            if (_learnt) LightAgain(t);
+            if (_learnt) LightAgain();
+            Grow(t);
             if (t < _last && _smokes.Count > 0) ClearSmoke();
             _last = t;
         }
@@ -191,7 +195,7 @@ namespace ForestOverlay.Game
             if (n.Kind == WorldMark.Flame)
             {
                 bool lit = _play.StateOf(i) == WorldMark.Lit;
-                if (lit) Light(a, n, t - _play.Mark(n.Now).T);
+                if (lit) Light(a, n);
                 else if (a.Flame != null) PutOut(a);
                 return;
             }
@@ -332,7 +336,7 @@ namespace ForestOverlay.Game
 
         // --- flames and smoke -----------------------------------------------------------------
 
-        private void Light(Actor a, WorldThing n, float age)
+        private void Light(Actor a, WorldThing n)
         {
             if (a.Flame != null) return;
             a.Flame = Take(n.Name);
@@ -341,17 +345,31 @@ namespace ForestOverlay.Game
             // In the world, upright, in its own size, as the game's.
             a.Flame.transform.position = n.P;
             a.Flame.SetActive(true);
-            Start(a.Flame, age);
+            Start(a.Flame);
+            a.Age.Off();
+            a.Settled = Settled(a.Flame);
+        }
+
+        // Each as old as the run has it now.
+        private void Grow(float t)
+        {
+            for (int i = 0; i < _actors.Length; i++)
+            {
+                Actor a = _actors[i];
+                if (a.Flame == null) continue;
+                float lit = t - _play.Mark(_play.Things[i].Now).T;
+                if (a.Age.Wrong(ref lit, Time.deltaTime, a.Settled)) Age(a.Flame, lit);
+            }
         }
 
         // A flame's prefab is known only now: those that burn already.
-        private void LightAgain(float t)
+        private void LightAgain()
         {
             _learnt = false;
             for (int i = 0; i < _actors.Length; i++)
             {
                 WorldThing n = _play.Things[i];
-                if (n.Kind == WorldMark.Flame && _actors[i].Flame == null && _play.StateOf(i) == WorldMark.Lit) Light(_actors[i], n, t - _play.Mark(n.Now).T);
+                if (n.Kind == WorldMark.Flame && _actors[i].Flame == null && _play.StateOf(i) == WorldMark.Lit) Light(_actors[i], n);
             }
         }
 
@@ -410,15 +428,48 @@ namespace ForestOverlay.Game
             return g;
         }
 
-        private static void Start(GameObject g, float age)
+        private static void Start(GameObject g)
         {
             ParticleSystem[] all = g.GetComponentsInChildren<ParticleSystem>(true);
             for (int i = 0; i < all.Length; i++)
             {
                 all[i].Clear(false);
-                if (age > 0.1f) all[i].Simulate(Mathf.Min(age, Grown), false, true);
                 all[i].Play(false);
             }
+        }
+
+        // Asked for 1.73 s it stood at 1.7167 in its own time, with half the particles of a played one and no flame to be
+        // seen (PC, 2027-01-01): likely this flame runs at twice the clock, as a burning cannibal's does (ActorFlames.Fade).
+        private static void Age(GameObject g, float lit)
+        {
+            ParticleSystem[] all = g.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                ParticleSystem.MainModule main = all[i].main;
+                float until = Until(main), own = FlameAge.Own(lit, main.simulationSpeed, main.startLifetime.constantMax, until);
+                all[i].Simulate(own, false, true);
+                all[i].Play(false);
+                // Its last particles live on, and Play must not begin it again.
+                if (until > 0f && own >= until) all[i].Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
+        }
+
+        // How long it makes particles, in its own seconds; 0 = it loops.
+        private static float Until(ParticleSystem.MainModule main)
+        {
+            return main.loop ? 0f : main.startDelay.constantMax + main.duration;
+        }
+
+        private static float Settled(GameObject g)
+        {
+            float last = FlameAge.Grown;
+            ParticleSystem[] all = g.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                ParticleSystem.MainModule main = all[i].main;
+                last = Mathf.Max(last, FlameAge.Settled(main.simulationSpeed, main.startLifetime.constantMax, Until(main)));
+            }
+            return last;
         }
 
         private void Smoke(Vector3 p)
@@ -429,7 +480,7 @@ namespace ForestOverlay.Game
             if (g == null) { if (from == null) Say("the game's smoke of a burnt plant was not found"); return; }
             g.transform.position = p;
             g.SetActive(true);
-            Start(g, 0f);
+            Start(g);
             _smokes.Add(g);
             UnityEngine.Object.Destroy(g, SmokeFor);
         }

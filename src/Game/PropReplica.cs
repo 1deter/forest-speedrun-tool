@@ -72,7 +72,11 @@ namespace ForestOverlay.Game
         private static Dictionary<string, GameObject> _prefabs;
 
         /// Between replays: prefabs can unload with a scene.
-        public static void Forget() { _prefabs = null; }
+        public static void Forget() { _prefabs = null; _inHand = null; }
+
+        // The models held in the hand: a multi-thrower shoots a copy of one where an item has no prefab for it
+        // (IL, tasks/notes/pc-2026-12-22-il/a-bombs.md, 4). Asked last, so no other kind is taken from here.
+        private static Dictionary<string, GameObject> _inHand;
 
         private static GameObject Prefab(string kind, bool blast)
         {
@@ -80,12 +84,15 @@ namespace ForestOverlay.Game
             GameObject p;
             if (_prefabs.TryGetValue(kind, out p) && p != null) return p;
             p = LoosePrefabs.Thing(kind);
-            return p != null || !blast ? p : LoosePrefabs.Blast(kind);
+            if (p == null && blast) p = LoosePrefabs.Blast(kind);
+            if (p == null && !blast) _inHand.TryGetValue(kind, out p);
+            return p;
         }
 
         private static void ReadPrefabs()
         {
             _prefabs = new Dictionary<string, GameObject>();
+            _inHand = new Dictionary<string, GameObject>();
             object inv = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Inventory");
             IDictionary views = inv != null ? ActorReplica.Member(inv, "_inventoryItemViewsCache") as IDictionary : null;
             if (views != null)
@@ -97,6 +104,7 @@ namespace ForestOverlay.Game
                     {
                         AddPrefab(ActorReplica.Member(view, "_worldPrefab"));
                         AddPrefab(ActorReplica.Member(view, "_altWorldPrefab"));
+                        AddTo(_inHand, ActorReplica.Member(view, "_held"));
                     }
                 }
             object db = GameBridge.ReadStaticField("TheForest.Items.ItemDatabase", "_instance");
@@ -108,14 +116,16 @@ namespace ForestOverlay.Game
             }
         }
 
-        private static void AddPrefab(object prefab)
+        private static void AddPrefab(object prefab) { AddTo(_prefabs, prefab); }
+
+        private static void AddTo(Dictionary<string, GameObject> list, object prefab)
         {
             GameObject g = prefab as GameObject;
             Component c = prefab as Component;
             if (g == null && c != null) g = c.gameObject;
             if (g == null) return;
             string kind = PropSet.KindOf(g.name);
-            if (!_prefabs.ContainsKey(kind)) _prefabs[kind] = g;
+            if (!list.ContainsKey(kind)) list[kind] = g;
         }
 
         // --- built ---------------------------------------------------------------------

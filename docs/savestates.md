@@ -109,8 +109,13 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   surface; an awake one faces as it did since T-2278: only the `_BASE` object
   turns, a `turns` line holds it, `Game/BodyTurns` keeps it (and `Game/SleepersKept` the sleepers asleep, T-2279) for the first 1.2 s or until a wait stands,
   seen in game 2027-01-01; for the first second `Game/PlacesHeld` keeps each on its
-  place against the spawn's own routine, T-2280, seen in game 2027-01-01); a cave capture's
-  cave families are kept and moved back (`RestoreCave`). Open: does
+  place against the spawn's own routine, T-2280, seen in game 2027-01-01, and until a wait
+  stands, T-2281; a sleeper is kept turned as captured for as long as something turns it (20 s at most),
+  `Game/SleepersTurned`, seen in game 2027-01-01); a cave capture's
+  cave families are kept and moved back (`RestoreCave`); in one of the ceiling only
+  a cannibal captured over 1 m above the ground counts as hanging and is not turned
+  (`KeptPlace.Hung`, T-2281), and a family's dead are added to its spawner's number again
+  (`FamilyRecord.MoreThan`, seen in game 2027-01-01; not for the only one of its family beside another's spawner, I-1340). Open: does
   `updateSpawns` top up a random family; weapons are whatever the spawn
   gives (game-notes *Cannibal kinds and families*). **From the title
   screen** a restore is a Full load through the menu's own load

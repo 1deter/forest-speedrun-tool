@@ -1,0 +1,173 @@
+=== piece 01
+['[Info   :ForestOverlay] Replay things: watching ThrowProjectile, FireRangedWeapon, FakeDrop, PutDown, Explosion, goBurntRagdoll, dieExplode, CutDown, InventoryItemView.OnItemDropped, Molotov.Start, FlareWeapon.Awake, logChecker.enableSpawnedfromTree, BuildingHealth.Collapse, BuildingHealthChunk.CollapseReal, FoundationHealth.Collapse; not found: MultiThrowerProjectile.InitProjectile.', '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.', '[Info   :ForestOverlay] Replay things: ready for a run in 6.5 ms.']
+{'Flare': '43', 'FlareGun': '44', 'Rabbit Dead': '76', 'Rabbit Alive': '77', 'Slingshot': '281', 'Small Rock': '82', 'FlareGunAmmo': '107', 'flintlockAmmo': '231', 'CrossbowAmmo': '307', 'RabbitSkin': '129', 'AnimalHead_rabbit': '185', 'SmallRockBag': '282', 'RabbitFurBoots': '201'}
+place 650.0 95.05 -693.0 end 638
+
+=== piece 02
+members MultiThrowerProjectile -> TheForest.Items.World.MultiThrowerProjectile : Bolt.EntityBehaviour`1[[IMultiThrowerProjectileState, bolt.user, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]  [Assembly-CSharp] |   field PickUp _pickup |   field thrownRockDamage _damage |   field Rigidbody _rigidbody |   field Boolean _initialized |   field Boolean _ammoIdReady |   method Void InitProjectile(Int32 itemId, Transform rendererTr) |   method Void AttachRenderer(Transform rendererTr) |   method Void Attached() |   method Void doBreakReal() |   method Void setStateBroken(Boolean set) |   method Void CheckEntity() |   method Void CheckAmmoId() |   method Void InitProjectileMP() |   method Void enableDamageGo() | -- from Bolt.EntityBehaviour`1[[IMultiThrowerProjectileState, bolt.user, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]] |   prop  IMultiThrowerProjectileState state get | -- from Bolt.EntityBehaviour |   field BoltEntity _entity |   prop  BoltEntity entity get set |   method Void Initialized() |   method Void Attached() |   method Void Detached() |   method Void SimulateOwner() |   method Void SimulateController() |   method Void ControlGained() |   method Void ControlLost() |   method Void MissingCommand(Command previous) |   method Void ExecuteCommand(Command command, Boolean resetState)
+members Molotov -> Molotov : Bolt.EntityBehaviour`1[[IMolotovState, bolt.user, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]  [Assembly-CSharp] |   field Boolean _broken |   field Boolean CleanUpActive |   field Boolean Wet |   field Boolean canDouse |   field Boolean isLit |   field Boolean alreadyDoused |   field Boolean setShortFire |   field GameObject Bottle |   field GameObject BottleBroken |   field GameObject soundGo |   field GameObject DousedMolotovPrefab |   field Single DelayBeforeCleanup |   method Void Start() |   method Void OnEnable() |   method Void Detached() |   method Void Attached() |   method Void OnTriggerEnter(Collider other) |   method Void OnCollisionEnter(Collision collision) |   method Void doMolotovCollision(Collision collision) |   method Void OnArrowHit() |   method Void IncendiaryBreak() |   method Void doBreak(Boolean shortFire) |   method Void doBreakReal() |   method Void StartCleanUp() |   method Void CleanUp() | -- from Bolt.EntityBehaviour`1[[IMolotovState, bolt.user, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]] |   prop  IMolotovState state get | -- from Bolt.EntityBehaviour |   field BoltEntity _entity |   prop  BoltEntity entity get set |   method Void Initialized() |   method Void Attached() |   method Void Detached() |   method Void SimulateOwner() |   method Void SimulateController() |   method Void ControlGained() |   method Void ControlLost() |   method Void MissingCommand(Command previous) |   method Void ExecuteCommand(Command
+members rockThrowerAnimEvents -> rockThrowerAnimEvents : UnityEngine.MonoBehaviour  [Assembly-CSharp] |   field BoltEntity entity |   field MultiThrowerItemHolder itemHolder |   field MultiThrowerProjectile projectilePrefab |   field Transform throwPos |   field Transform releasePos |   field Vector3 landTarget |   field Int32 ammoCount |   field GameObject[] rockAmmo |   method Void throwRocks() |   method Vector3 calculateBestThrowSpeed(Vector3 origin, Vector3 target, Single timeToTarget) |   method Vector2 randomCircle2(Single radius) |   method Void OnDeserialized()
+
+=== piece 03
+thrower ('#-118304', None, None)
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-mirzakhani-aa01f3\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 97, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-mirzakhani-aa01f3\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 3", line 91, in go
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-mirzakhani-aa01f3\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get None rockThrowerAnimEvents.rockAmmo[0].transform`: no GameObject named 'None' (use a #handle for anything ambiguous)
+
+
+=== piece 04
+thrower (None, '#-117812', '#-118304')
+type MultiThrowerBuilt 90 max=5 -> ERR no type 'MultiThrowerBuilt' (try: types MultiThrowerBuilt)
+type rockThrowerAnimEvents 90 max=5 -> #-117812  MultiThrowerBuilt(Clone)/rockThrower_anim  (641, 95.05, -702)  13.0 m | 1 object(s), nearest first
+type MultiThrowerItemHolder 90 max=5 -> #-118304  MultiThrowerBuilt(Clone)/Trigger  (640.93, 96.15, -700.36)  12.4 m | 1 object(s), nearest first
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-mirzakhani-aa01f3\tests\e2e\reports\round35-20270101-123602\th.png
+
+=== piece 03
+thrower (None, '#-117812', '#-118304')
+shot 29 ['set cannot write a list element (MultiThrowerItemHolder._ammoLoaded[0])'] ['#-151472  MultiThrowerProjectile(Clone)  (640.25, 111.24, -697.36)  20.1 m', '1 object(s), nearest first', '#-151176  MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed  (640.38, 111.47, -697.01)  20.2 m', '1 object(s), nearest first', '0 object(s), nearest first']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-mirzakhani-aa01f3\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 96, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-mirzakhani-aa01f3\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 5", line 90, in go
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\awesome-mirzakhani-aa01f3\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get None rockThrowerAnimEvents.rockAmmo[0].transform`: no GameObject named 'None' (use a #handle for anything ambiguous)
+
+
+=== piece 05
+members MultiThrowerItemHolder -> TheForest.Buildings.World.MultiThrowerItemHolder : Bolt.EntityBehaviour`1[[IMultiThrowerState, bolt.user, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]  [Assembly-CSharp] |   field Transform[] _renderSlots |   field GameObject _takeIcon |   field GameObject _addIcon |   field Transform _lever |   field rockThrowerAnimEvents _anim |   field Int32[] _whiteListedItemIds |   field String _addItemEvent |   field Int32[] _items |   field Int32 _currentAddItem |   field Int32 _nextItemIndex |   field Boolean _hasPreloaded |   field Int32[] _ammoLoaded |   prop  Int32[] AmmoLoaded get |   method Void Awake() |   method Void OnEnable() |   method Void OnDisable() |   method Void Update() |   method Void TakeItem() |   method Void OnDestroy() |   method Void OnDeserialized() |   method Void GrabEnter() |   method Void GrabExit() |   method Void UpdateMP() |   method Boolean IsWhiteListed(Int32 itemId) |   method Boolean IsValidItem(Item item) |   method Void UpdateIcons() |   method Void ToggleNextAddItem() |   method Boolean CanToggleNextAddItem() |   method Int32 GetNextItemIndex() |   method Void SpawnEquipmentItemView(Transform parent, Int32 itemId) |   method Void TransferItemView(Transform itemView, Transform parent, Int32 itemId) |   method Void Attached() |   method Void loadItemIntoBasket(Int32 type) |   method Void resetBasketAmmo() |   method Void TakeItemMP(BoltEntity targetPlayer, Int32 itemId) |   method Void AddItemMP(Int32 itemId) |   method Void ItemsChangedM
+(None, None, None)
+
+=== piece 03
+thrower (None, '#-171520', '#-172012')
+shot 29 ['SetValue threw InvalidCastException: Cannot cast from source type to destination type.'] ['#-188328  MultiThrowerProjectile(Clone)  (642.25, 111.19, -689.73)  25.5 m', '1 object(s), nearest first', '#-188032  MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed  (642.42, 111.4, -689.13)  25.5 m', '1 object(s), nearest first', '0 object(s), nearest first']
+shot 53 ['SetValue threw InvalidCastException: Cannot cast from source type to destination type.', 'throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.'] ['#-192714  MultiThrowerProjectile(Clone)  (641.37, 110.63, -689.29)  25.9 m', '1 object(s), nearest first', '0 object(s), nearest first', '0 object(s), nearest first']
+shot 71 ['SetValue threw InvalidCastException: Cannot cast from source type to destination type.'] ['#-195724  MultiThrowerProjectile(Clone)  (641.56, 110.57, -690.49)  25.7 m', '#-192714  MultiThrowerProjectile(Clone)  (642.43, 92.96, -662.13)  34.1 m', '2 object(s), nearest first', '0 object(s), nearest first', '#-195408  MultiThrowerProjectile(Clone)/MTP_Molotov(Clone)/Molotov  (641.6, 110.69, -689.91)  25.7 m', '1 object(s), nearest first']
+moments {'ready': 2.66, 'bomb-flies': 6.63, 'bomb-late': 9.98, 'bomb-after': 13.03, 'rock-flies': 17.0, 'rock-lies': 20.85, 'fire-flies': 25.01, 'fire-burns': 28.76, 'fire-later': 32.6}
+['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 1 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 961 look(s), 222 animation key(s), 21 part(s) of the body, 25 screen change(s); reading them took 6 us a frame, 0.13 ms at the most, over 8459 frames.', '[Info   :ForestOverlay] Replay props: the run recorded 1 thrown thing(s) in 345 key(s) and 1 explosion(s).', '[Info   :ForestOverlay] Replay sounds: the run recorded 7 sound(s) of 4 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 8 state(s) of 10 piece(s), 10 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 10 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 8 actor(s) in 704 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 0 change(s) and 3 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 10 building(s), 171 mesh(es), 189 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 31 loose stone(s) and stick(s).']
+o| lines []
+kinds of line {'�@@��+/7AO\x16�,\x13sgѱ�����T:�+>n�����\x1ah×R�4��\x12\x12�G��W\x08��\x15<�-}': 1, '���e�V\x0e�\x1f�@�f���F>Ie�\x12�jo��}(�͟z�N��\x10��\x06O���Ab��w�\x13�휺��^u5\x16�\\]�z�M?\x01/!}�cȽ(7�z}\x06vP����T��z~z����<�y�����t��(o�^\\\x16 1��S�b�u��\x11��\x03�': 1, 'n��ƒ�\x02\x1a\x01\x00Ё��v�`�D�~4�!�4�[l���"�����_��w\x12�����\x14��': 1, '���R\x10z)�>!U�\x7f��u�e�': 1, '"': 1, '��E��D{��\x18cey����B�.-!��j(\x0fӿ���!�l�7�;\x17\x17ź`�?����8\x08G8�����\x16���x�p���L\x00V��6�X\x1a��': 1, '�<�p�\x00\x00\x00\x00\x00\x00\x00\x08': 1, '��N�\x17?^6�': 1, 'U��*ϓL"�D': 1, '}(�': 1, "'\x06���h��#�b�\x18q�=~\x16{<�\x17D�\t��p\x13����/9\x19t!��C\x11�`���F�\x19p�>{/�\x13�C��w��Uq�:P������&�W�\x08i�": 1, 'l�E�����e3 ': 1, '���t�\x05': 1, '': 2, 'P鵐@��w���\x06�bM�t)': 1, 'V���e���ءm�/+"�': 1, '�A>���n\x07n#���&�~#T�\x13�5^�J���o�H7��': 1, '\x12s藐�ݵ�\x7f': 1, '7@��': 1, 'ĥ�-.!Ug��6+�w�`�*[��%�N��4f1\x7fB�~-\tH�k�C�z������': 1, '�?I/\x03ȹ@�`7�\x12+g�I32(�=': 1, '?�': 1, ':�\x19': 1, 'm�E�nhiظ\\����dg': 1, '�8�k���%�d\x7f?q�^��km���s���\x10�]P:g\t': 1, '����h�u': 1, '�_p;\x18z': 1, '�p\x11�\x02\x06Z�': 1, '��A�\\�a': 1, '�D��': 1, '1^m�\\�*�:\x14Ą�\x7fʍ�W��': 1, 'yQ': 1, '��\x1fv�': 1, '\t���\x02N�C��o�/\x18�;1��\x00�.�T��B\x02p\'�z�#}2��:\x12n ��;�Jjj\x00"�zj���G�\x05�fGW\'���(�#': 1, '���\x125�����cH\x9euG+@����3�!B*�\x0exXK)>T���q����\x07�l��i����=�:���d��/-Ӌ[8>\x0f\x18�\x0f�\t�0\x07��P': 1, '��)�v�ҳ��p,r�l�����&��\x08�#�\x15%\x01��t��P�����!h��\x07V�y`���˽\x0e�\x02T��7j��': 1, '_X>Nr�\x06���o�r��S����\x04\x08m�Jg�\x03>[\x06�m9y': 1, '\x7f�˳o\x01���\x0f\x03/�������Y"\x10F��\x14?���\x00\x7f\x11���\x15oP��': 1, '�5�Q\x17�,����\x02H': 1, 'r�\x1fY�כ': 1, '9yH�ef<\x0e�V�': 1, '\x08W�=q�': 1, "�[���{N'\x12": 1, 'VDs�jp柟�': 1, '��~\x0e��\x1a����h���v��]�vе�ba': 1, '>\x18X9Z���B��p\x190k��.��Ep�,#��d!�gm': 1, '��W\x11ꀲW8D�}8�0h�N\\�&⼌e�&8D': 1, '�i�1��\x19/>�\x08���#': 1, '�1\x07�\x0e�&��\'\x03mw�����~��_e1Eb��������WZ���;מ�G�"��Z��̂U�\x02\x10\x02�I2�\x07V[�������k�H\x16�ɤi\t���RQ�F͞��d`': 1, '\x04': 1, 'H': 1, 'A�': 1, '��*�L`\x12�\x19�': 1, '_.���?\x122�N\x182�[\x0f~����ϯ�\x16��!ps�Hʩ�': 1, 'kr�o��': 1, '"�q���\x13\x109�@i/N��\x0e4�܅,7p��}Γ�%���F�2{�\x04bt�Y�0\x1a��&\x02w�#X\x18פ�C��/,\x7f\x08Ic��0�u^�ƫ�H\'q�aa��<\x0f����F1\x08zl�I��V���': 1, '�=)�u��C�H����a�ˊ��b': 1, "}'�6��\x1b#�\x7f���\x01��QL�": 1, '��hg2��\\�id��(\x06]���6�\x1b���j2��': 1, 'l\x19�\x17k��<.': 1, 'SKUp��7': 1, 'Hε�8\x031�S��$\x12l��}͐A\x12��\x1fu܃^�\x1b\x02�m��+�': 1, '�\x02\x7f���8*ׅ�\x1fgCCқ\x04#�?]\\�]�h�)A���\x0e�1�$�U': 1, '����\x16yD�f5�8\x17,�?\x15�����"\x15z': 1, '̈́': 1, '���f���\x08&�}�': 1, '�4��': 1, 'S�N���l\x1a�N��': 1, '�': 2, '�P�N�x��D�1��E����\x18��qo�j�4b/Vk�B����j��hŵ-<��d�': 1, '�_psU�܀�~M*�ꛋע��_� �%��eb�9�\x7fۼD�h�8\x08�c\x1a\x1a2���HeqB�U\x188�\x07�X\x1a��.X�': 1, 'b�$�uN�p�\x13': 1, '\x18�W3V�x]+\x0e�P�l�����\x16\x05/�': 1, '�\x14ր�\x04kb�\x15]�#Fh�(�O��K': 1, '�\x1a': 1, '/v�(��\x04->�j5;\x08���#�G��@�': 1, '0���^�\x1a�\x12$a%��i�9�f��C�&��!��6�UY�': 1, '��\x01�f�\x00$�\x05u>\x1b��\x19F}�e:#��': 1}
+errs ['[Info   :ForestOverlay] Bridge #1122: call #-172012 MultiThrowerItemHolder._ammoLoaded.SetValue 29 0 -> error: SetValue threw InvalidCastException: Cannot cast from source type to destination type.', '[Info   :ForestOverlay] Bridge #1166: call #-172012 MultiThrowerItemHolder._ammoLoaded.SetValue 53 0 -> error: SetValue threw InvalidCastException: Cannot cast from source type to destination type.', '[Info   :ForestOverlay] Bridge #1171: call #-171520 rockThrowerAnimEvents.throwRocks -> error: throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.', '[Info   :ForestOverlay] Bridge #1201: call #-172012 MultiThrowerItemHolder._ammoLoaded.SetValue 71 0 -> error: SetValue threw InvalidCastException: Cannot cast from source type to destination type.']
+s 78
+
+=== piece 06
+index {29: 0, 53: 32, 71: 43}
+thrower (None, '#-171520', '#-172012')
+(640.93, 96.15, -700.36)
+29 5 4 ['1', '29', '0', '0', None]
+53 10 9 ['2', '29', '53', '0', None]
+71 9 8 ['3', '29', '53', '71', None]
+23
+
+=== piece 07
+loaded ['29', '53', '71']
+shot ['throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.'] ['#-207030  MultiThrowerProjectile(Clone)  (640.35, 110, -693.06)  26.5 m', '1 object(s), nearest first', '0 object(s), nearest first']
+shot ['throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.'] ['#-207196  MultiThrowerProjectile(Clone)  (640.99, 109.44, -693.31)  25.7 m', '#-207030  MultiThrowerProjectile(Clone)  (638.07, 92.93, -666.62)  33.5 m', '2 object(s), nearest first', '0 object(s), nearest first']
+shot ['loadItemIntoBasket threw IndexOutOfRangeException: Array index is out of range.', 'throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.'] ['#-207282  MultiThrowerProjectile(Clone)  (640.95, 109.56, -693.04)  25.7 m', '#-207196  MultiThrowerProjectile(Clone)  (639.32, 92.93, -668.14)  31.6 m', '#-207030  MultiThrowerProjectile(Clone)  (638.07, 92.93, -666.62)  33.5 m', '3 object(s), nearest first', '0 object(s), nearest first']
+moments {'ready': 0.0, 'bomb-flies': 0.0, 'bomb-down': 0.0, 'bomb-after': 0.0, 'rock-flies': 0.0, 'rock-lies': 0.0, 'fire-flies': 0.0, 'fire-lands': 0.0, 'fire-burns': 0.0}
+[]
+errs ['[Info   :ForestOverlay] Bridge #1690: call #-171520 rockThrowerAnimEvents.throwRocks -> error: throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.', '[Info   :ForestOverlay] Bridge #1733: call #-171520 rockThrowerAnimEvents.throwRocks -> error: throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.', '[Info   :ForestOverlay] Bridge #1761: call #-172012 MultiThrowerItemHolder.loadItemIntoBasket 0 -> error: loadItemIntoBasket threw IndexOutOfRangeException: Array index is out of range.', '[Info   :ForestOverlay] Bridge #1763: call #-171520 rockThrowerAnimEvents.throwRocks -> error: throwRocks threw KeyNotFoundException: The given key was not present in the dictionary.']
+s 66
+
+=== piece 07
+left [(648.0, 95.05, -707.0)]
+loaded ['71', '53', '29']
+shot [] ['#-220668  MultiThrowerProjectile(Clone)  (647.12, 109.09, -697.27)  23.8 m', '1 object(s), nearest first', '#-217686  MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed  (647.23, 109.49, -696.97)  23.9 m', '1 object(s), nearest first']
+shot [] ['#-224810  MultiThrowerProjectile(Clone)  (648.55, 109.46, -697.91)  23.0 m', '1 object(s), nearest first', '0 object(s), nearest first']
+shot [] ['#-227804  MultiThrowerProjectile(Clone)  (648.13, 110.08, -697.81)  23.7 m', '#-224810  MultiThrowerProjectile(Clone)  (648.99, 92.96, -670.75)  28.9 m', '2 object(s), nearest first', '0 object(s), nearest first']
+moments {'ready': 13.13, 'bomb-flies': 16.67, 'bomb-down': 19.82, 'bomb-after': 22.47, 'rock-flies': 27.42, 'rock-lies': 31.48, 'fire-flies': 35.02, 'fire-lands': 38.16, 'fire-burns': 41.01}
+['[Info   :ForestOverlay] Replay props: the run recorded 1 thrown thing(s) in 357 key(s) and 1 explosion(s).']
+errs []
+s 88
+
+=== piece 08
+bomb-flies ['#-245434  ForestOverlay_Prop_MTP_BombTimed  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+bomb-down ['0 object(s), nearest first']
+bomb-after ['0 object(s), nearest first']
+rock-flies ['0 object(s), nearest first']
+fire-flies ['0 object(s), nearest first']
+fire-burns ['0 object(s), nearest first']
+["[Info   :ForestOverlay] Replay props: copy made, 'MTP_BombTimed': 7 renderer(s), 0 particle system(s), 1 light(s), 3 component(s) removed, 0 animator(s), sound none.", "[Info   :ForestOverlay] Replay props: copy made, explosion of 'MTP_BombTimed': 5 renderer(s), 5 particle system(s), 0 light(s), 3 component(s) removed, 0 animator(s), sound event:/combat/bombs/explosion.", '[Info   :ForestOverlay] Replay props: 1 thrown thing(s) and 1 explosion(s) recorded; made 1 and 1 copies.', '[Info   :ForestOverlay] Replay start: 6 frame(s) of 50 ms or more, the longest first, ms: 242 ms (frame 123468, the start loads, scripts 236, physics 0, drawing 5, waiting 0, 2 memory clean-up(s)): LoadNow 235 (memory clean-up), not timed 7; 228 ms (frame 1234']
+find ForestOverlay_Prop -> 0 object(s), nearest first
+errs []
+s 32
+
+=== piece 09
+members InventoryItemView -> TheForest.Items.Inventory.InventoryItemView : UnityEngine.MonoBehaviour  [Assembly-CSharp] |   field Int32 _itemId |   field Boolean _isCraft |   field Boolean _canEquipFromCraft |   field Boolean _canDropFromInventory |   field Boolean _addMaxToCraft |   field Boolean _allowMultiView |   field Int32 _maxMultiViews |   field RendererDefinition[] _renderers |   field GameObject _held |   field weaponInfo _heldWeaponInfo |   field GameObject _worldPrefab |   field GameObject _altWorldPrefab |   field PlayerInventory _inventory |   field ActiveBonusListenerMat _bonusListener |   field Transform _modelOffsetTr |   field Material _materialWhenAttachedToPack |   field Int32 _itemSpreadIndex |   field Boolean _ignoreItemSpread |   field Single _onScreenSizeRatio |   field Boolean _hovered |   field Boolean _hasUpgrades |   field List<InventoryItemView> _multiViews |   field Item _item |   field ItemProperties _properties |   field inventoryItemSpreadSetup _itemSpread |   field static Int32 CombiningItemId |   field static ItemProperties CombiningItemProperty |   field static Int32 LastCombineTick |   prop  Item ItemCache get |   prop  Boolean CanBeHotkeyed get |   prop  Boolean CanBeStored get |   prop  Boolean CanUseWithPrimary get |   prop  Boolean CanUseWithSecondary get |   prop  Boolean IsHeldOnly get |   prop  Material NormalMaterial get set |   prop  InventoryItemView MultiViewOwner get set |   prop  Types ActiveBonus get set |   prop  ItemProperties Properties get |   prop  
+1 []
+
+=== piece 09
+members InventoryItemView -> TheForest.Items.Inventory.InventoryItemView : UnityEngine.MonoBehaviour  [Assembly-CSharp] |   field Int32 _itemId |   field Boolean _isCraft |   field Boolean _canEquipFromCraft |   field Boolean _canDropFromInventory |   field Boolean _addMaxToCraft |   field Boolean _allowMultiView |   field Int32 _maxMultiViews |   field RendererDefinition[] _renderers |   field GameObject _held |   field weaponInfo _heldWeaponInfo |   field GameObject _worldPrefab |   field GameObject _altWorldPrefab |   field PlayerInventory _inventory |   field ActiveBonusListenerMat _bonusListener |   field Transform _modelOffsetTr |   field Material _materialWhenAttachedToPack |   field Int32 _itemSpreadIndex |   field Boolean _ignoreItemSpread |   field Single _onScreenSizeRatio |   field Boolean _hovered |   field Boolean _hasUpgrades |   field List<InventoryItemView> _multiViews |   field Item _item |   field ItemProperties _properties |   field inventoryItemSpreadSetup _itemSpread |   field static Int32 CombiningItemId |   field static ItemProperties CombiningItemProperty |   field static Int32 LastCombineTick |   prop  Item ItemCache get |   prop  Boolean CanBeHotkeyed get |   prop  Boolean CanBeStored get |   prop  Boolean CanUseWithPrimary get |   prop  Boolean CanUseWithSecondary get |   prop  Boolean IsHeldOnly get |   prop  Material NormalMaterial get set |   prop  InventoryItemView MultiViewOwner get set |   prop  Types ActiveBonus get set |   prop  ItemProperties Properties get |   prop  
+type InventoryItemView 9000 max=3 -> #-32462  INVENTORY/BoneArmor/BoneArmor_Inv (3)  (653.16, 298.26, -689.77)  203.8 m | #-29796  INVENTORY/Weapons/CrossBowAmmo/crossbow_01_bolt (8)  (649.46, 299.7, -684.5)  205.1 m | #-29808  INVENTORY/Weapons/CrossBowAmmo/crossbow_01_bolt (9)  (649.22, 299.74, -684.52)  205.2 m | (344 more - max=N, a radius or a narrower name) | 347 object(s), nearest first
+348 ['#-31616  INVENTORY/Berries/BlackBerries_Inv  (650.34, 299.88, -686.66)  205.3 m', '#-31568  INVENTORY/Berries/SnowBerries_Inv  (650.32, 299.9, -686.98)  205.3 m', '#-31592  INVENTORY/Berries/TwinBerries_Inv  (650.38, 299.91, -686.8)  205.3 m', '#-33168  INVENTORY/Herbs/Aloe_pile  (650.8, 300.01, -689.24)  205.4 m', '#-31544  INVENTORY/Berries/BlueBerries_Inv  (650.53, 300.01, -687.01)  205.4 m', '#-34282  INVENTORY/Seeds/Seeds_Aloe  (651.34, 300.04, -688.87)  205.5 m', '#-30682  INVENTORY/Meats/GenericMeat_inv1  (652.45, 299.98, -688.09)  205.5 m  (DecayingInventoryItemView)', '#-34304  INVENTORY/Seeds/Seeds_BlueBerry  (651.38, 300.09, -688.99)  205.5 m', '#-31268  INVENTORY/Meats/SmallGenericMeat_inv1  (652.65, 299.99, -687.66)  205.5 m  (DecayingInventoryItemView)', '#-30730  INVENTORY/Meats/GenericMeat_inv4  (652.52, 300.01, -687.87)  205.5 m  (DecayingInventoryItemView)', '#-34464  INVENTORY/Soda/Soda_Inv_6  (652.72, 299.99, -687.27)  205.5 m', '#-24238  INVENTORY/ChocolateBar/chocolateBar2_5  (653.13, 299.97, -687.35)  205.5 m']
+
+=== piece 10
+LeafShelter ['placed Ghost_LeafShelter(Clone) at 656.43,-673.38'] lies at (655.78, -677.32) wanted (656.0, -679.0)  built Ghost_LeafShelter(Clone) left 0
+{'stone-flies': 8.55, 'flare-flies': 18.81, 'flare-later': 23.16, 'house': 37.3, 'unpaused': 44.98} [(281, '281', 25), (82, 'left', 24), (44, '44', 9), (107, 'left', 8)] [('Soda_Inv', ['UseEdible(): done']), ('GenericMeat_inv1', ['UseEdible(): done']), ('chocolateBar', ['UseEdible(): done']), ('BlueBerries_Inv', ['UseEdible(): done'])] (655.78, -677.32)
+['] Replay keys: the run recorded 10 key change(s), 1 quick slot change(s), 7 thing(s) that happened.', '] Replay props: the run recorded 1 thrown thing(s) in 869 key(s) and 0 explosion(s).']
+errs []
+s 78
+
+=== piece 11
+stone-flies ['0 object(s), nearest first']
+flare-flies ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+flare-later ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+house ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+unpaused ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+6.0 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+0.0 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+-3.0 ['0 object(s), nearest first']
+2.0 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+2.1 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+2.2 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+1.9 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+30.0 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+0.0 ['#-304748  ForestOverlay_Prop_Flare  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+["] Replay props: copy made, 'Flare': 3 renderer(s), 1 particle system(s), 1 light(s), 12 component(s) removed, 0 animator(s), sound none.", '] Replay props: 1 thrown thing(s) and 0 explosion(s) recorded; made 1 and 0 copies.']
+words ['DELTA', 'SPLIT TIME', 'END', '-', '1', '8', '.', '8', '0', '6', 'REPLAY', 'e2e-s9-guns', 'W', 'M1']
+find ForestOverlay_Prop -> 0 object(s), nearest first
+errs []
+s 38
+
+=== piece 12
+[('#-349832', (559.35, 86.39, -644.42))]
+[('#-349832', (468.92, 60.11, -578.62))]
+errs [] ['] Replay props: the run recorded 1 thrown thing(s) in 699 key(s) and 0 explosion(s).']
+['VS PB', 'DELTA', 'SPLIT TIME', 'END', '46.916', '4', '5', '.', '5', '0', '0', 'REPLAY', 'e2e-s9-guns', 'W', 'M1']
+s 78
+
+=== piece 13
+site http://127.0.0.1:60471
+Wall ['placed Ghost_Wall(Clone) at 654.01,-675.62'] lies at (654.19, -680.34) wanted (654.0, -681.0)  built Ghost_Wall(Clone) left 0
+LogCabin ['placed Ghost_LogCabin(Clone) at 670.8,-655.16'] lies at (671.74, -664.83) wanted (664.0, -669.0)  built Ghost_LogCabin(Clone) left 0
+[(654.19, -680.34), (671.74, -664.83)]
+["] Upload: registered on http://127.0.0.1:60471 as '' (r-6af6384283d94876).", '] Upload: runner r-6af6384283d94876 kept outside the game folder, so a reinstall stays the same runner.', '] Upload: 20270101_125144_000_e2e-s9-site.foseg.fpk sent packed, 257 KB as 31 KB.', '] Upload: 20270101_125144_000_e2e-s9-site.foseg.fpk -> 1 new, 0 already on the site.', '] Upload: 20270101_125144_000_e2e-s9-site.foseg.fpk: begun in frame 215327, the longest step 1.6 ms (frame 215327, read), 0 memory clean-up(s) in its steps.']
+errs [] 64
+
+=== piece 14
+resumed 0 ["] Death (Capture, GameDeath): the game's own death: you are captured (first death) - you chose The game's own death.", "] Savestate restore checkpoint 1 of 'e2e-r6-again': ended the game's death (dead).", '] Deaths: no damage (noclip, a replay, a load or a held start), health 100.', "] Savestate restore checkpoint 1 of 'e2e-r6-again' in place: done in 291 ms, identifiers 348 -> 348, deleted 0 not in the save, removed 0 item(s) made since the capture, re-made "]
+runs 1 1 errs [] 39
+
+=== piece 15
+before ['OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0]: index 0 past the end (0)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0]: index 0 past the end (0)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[1]: index 1 past the end (0)']
+dead ['OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events.Count = 1  (Int32)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0].Kind = "death"  (String)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0].T = 5.486  (Single)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[1]: index 1 past the end (1)']
+resumed ['OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0]: index 0 past the end (0)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0]: index 0 past the end (0)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[1]: index 1 past the end (0)']
+moving ['OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0]: index 0 past the end (0)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[0]: index 0 past the end (0)', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current.Events[1]: index 1 past the end (0)']
+finished ['OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current is null', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current is null', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current is null', 'OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder.Current is null']
+13
+fields BepInEx_Manager OverlayPlugin._host._modules[practicerun]._timer.Run.Recorder -> {RunRecorder}  (ForestOverlay.Data.RunRecorder) |   StartRadius = 0.5 |   AutoStartOnLeavingRadius = False |   SampleInterval = 0.0333 |   StateInterval = 0.2 |   LoadClock = {LoadClock} |   LoadingNow = False |   _elapsed = 0 |   _anchor = (640.5, 95.05, -693) |   _anchorLabel = "e2e-r6-again" |   _nextSampleTime = 3.2619 |   _nextStateTime = 3.3943 |   StateChannels = String[92] |   ChannelSource = delegate Func<String[]> |   Route = "a2c227cc" |   StateSource = delegate Func<Single[]> |   ItemSource = delegate Func<Dictionary<String,Int32>,Boolean,Boolean> |   LookSource = delegate LookReader |   ScreenSource = delegate ScreenReader |   BodySource = delegate BodyReader |   AnimSource = delegate Func<AnimSnapshot,Boolean,Boolean> |   _animSnap = {AnimSnapshot} |   ActorSource = delegate ActorSource |   PropSource = delegate PropSource |   InputNames = delegate Func<String[]> |   InputSource = delegate Func<Boolean[],Boolean> |   _held = Boolean[53] |   _heldLast = Boolean[53] |   QuickSlotSource = delegate Func<Int32[],Boolean> |   _slots = Int32[4] |   _itemsNow = Dictionary<String,Int32> (0) |   _itemsLast = Dictionary<String,Int32> (171) |   _itemsFirst = False |   ActorsAtFrameEnd = True |   _actorsDue = False |   _actorsFull = False |   _bodyDue = False |   State = Idle  (property) |   Elapsed = 0  (property) |   Current = null  (property) |   Lrt = 0  (property)
+
+=== piece 16
+['] Recording: started at (650.0, 95.1, -693.0).', '] Bridge #3555: call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleRecording -> ok, 1 line(s)', '] Recording: done (Done) - 8.29 s, 230 position(s), 39 state sample(s), 2 interaction(s), 6 key change(s), 1 quick-slot change(s), saved; action reads 1.9 us a frame over 2028 frame(s).', '] Bridge #3565: call BepInEx_Manager OverlayPlugin._host._modules[practicerun].ToggleRecording -> ok, 1 line(s)']
+['orestCopies\\2\\BepInEx\\config\\ForestOverlay\\runs\\e2e-r6-again\\20270101_125224_2.309.run.fpk', 'C:\\ForestCopies\\2\\BepInEx\\config\\ForestOverlay\\runs\\recordings\\20270101_125351_8.295.run'] [] 22
+

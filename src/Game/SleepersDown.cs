@@ -34,6 +34,7 @@ namespace ForestOverlay.Game
             public Animator Body;
             public SleepPose Pose;
             public bool Turn;            // not one that hangs from the ceiling
+            public SleepTurnHold After;  // keeps it turned (SleepersTurned), null = nobody does
             public float Turned;         // degrees its body stood off
             public bool Drawn;           // the pose it drew is the captured one
             public readonly SleepPoseHold Hold = new SleepPoseHold();
@@ -111,7 +112,7 @@ namespace ForestOverlay.Game
             return null;
         }
 
-        public void Add(GameObject go, Component sleep, SleepPose pose, bool hangs)
+        public void Add(GameObject go, Component sleep, SleepPose pose, bool hangs, SleepTurnHold after)
         {
             if (go == null || sleep == null || pose == null || pose.Hash.Length == 0) return;
             One o = new One();
@@ -120,6 +121,7 @@ namespace ForestOverlay.Game
             o.Body = go.GetComponentInChildren<Animator>(true);
             o.Pose = pose;
             o.Turn = !hangs;
+            o.After = after;
             if (o.Body != null) _all.Add(o);
         }
 
@@ -192,17 +194,21 @@ namespace ForestOverlay.Game
         public string Note()
         {
             if (_all.Count == 0) return "";
-            int held = 0, times = 0;
-            float turned = 0f;
+            int held = 0, times = 0, kept = 0;
+            float turned = 0f, until = 0f;
             for (int i = 0; i < _all.Count; i++)
             {
                 if (_all[i].Hold.Held) held++;
                 times = Mathf.Max(times, _all[i].Hold.Times);
                 turned = Mathf.Max(turned, _all[i].Turned);
+                if (_all[i].After == null || _all[i].After.Times == 0) continue;
+                kept++;
+                until = Mathf.Max(until, _all[i].After.Last);
             }
             return ", " + held + " of " + _all.Count + " laid down as captured" +
                    (_last >= 0f ? " (the last " + _last.ToString("0.0", CultureInfo.InvariantCulture) + " s after, " + times + " time(s) at most, bodies turned by up to " +
-                                  turned.ToString("0", CultureInfo.InvariantCulture) + " degrees)" : "");
+                                  turned.ToString("0", CultureInfo.InvariantCulture) + " degrees)" : "") +
+                   (kept > 0 ? ", " + kept + " turned back to it (until " + until.ToString("0.0", CultureInfo.InvariantCulture) + " s after)" : "");
         }
     }
 }

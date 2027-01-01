@@ -97,6 +97,7 @@ namespace ForestOverlay.Tests
 
         [Theory]
         [InlineData("Bomb_Timed(Clone)", "Bomb_Timed")]
+        [InlineData("Fire(Clone)001", "Fire")]
         [InlineData("Bomb_Timed(Clone)(Clone)", "Bomb_Timed")]
         [InlineData("MTP_BombTimed", "MTP_BombTimed")]
         [InlineData("a|b(Clone)", "a b")]
