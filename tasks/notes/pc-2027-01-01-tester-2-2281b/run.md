@@ -26,3 +26,24 @@ The third one here is the only member of its own spawner (`mutantCaveSpawnerSkin
 - Old or new: NOT PLAYED on an older build. From the code, `FindCaveSpawner` and the respawn were there before; only the raised number is new. So probably old in the main, but that is a reading.
 
 The lists right after a load with a death show one or two bodies more (`gone/extra` in the output); they don't move, and are gone from the next list: the old bodies, as they are put away.
+
+## T-1603, step 9 (what was left)
+
+Same flat place, allocation tracker on, one run each. The files unpacked with `tools/RunUnpack`.
+
+| | lines that change (`e2e-t1603-change2`, 35.8 s) | no lines at all (`e2e-t1603-nolines`, 36.0 s) |
+|---|---|---|
+| Played | GATHER STICKS, THIRSTY and HUNGRY up; sticks taken and given by the bridge at 4, 8, 12, 16, 20 s | the game's grid of lines off in the wait, before the clock |
+| On the screen | 19, 20, 17, 19, 20 of 34, and STICK COLLECTED | none |
+| The file, packed / unpacked | 25,563 / 344,030 bytes | 28,301 / 402,047 bytes |
+| Its `u*` records | 161, 4,027 bytes (1.2 %) | **0** |
+| `Run memory` | 261 KB/s, 9.1 MB, `item cards` 0.1 MB | 194 KB/s, 6.8 MB, `item cards` not named (under the small ones) |
+
+- **PASS:** the replay shows the numbers of the run: 20 at 10 s (with STICK COLLECTED), 17 at 14 s, 19 at 18 s, 20 at 23 s (`lines.jpg`: left the run with its last row the run without lines, right the replay). At 2 and 6 s the replay's own bar stood over the place: not read.
+- **PASS:** no lines, no records; the replay shows none (the bar stood over the place there too, so the file is the proof).
+- A first try (`e2e-t1603-change`) is no evidence: its bridge lines were refused and nothing changed.
+- **The share of the frame's time: NOT READ.** The log has no time per part. The nearest: the whole overlay's tick was 0.08 to 0.09 ms on average in the 30 s reports, in the run with changing lines as in the one without (my own bridge lines in both). No comparison with the last build.
+
+## The PC afterwards
+
+Game closed by the script, Steam running, not restarted. Save folder kept in `C:\ForestCopies\keep-tester2-0101-2281b`; compared after the game closed: no file changed. Window size read afterwards: 2560x1664; the round's `PROBLEM` line about 1920x1080 is the known one. The game's options not touched. Sends off, key and tokens empty. `game-copy.py off` run. Copy 2 holds both Dev files of fe823c38b.
