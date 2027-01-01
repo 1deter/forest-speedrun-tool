@@ -61,6 +61,7 @@ namespace ForestOverlay.Game
         private Component[] _parts;
         private bool[] _plain;       // on in the prefab
         private bool _seeing;
+        private bool _piece;         // of something broken
         private ulong _seen;
 
         public string Report = "";
@@ -134,16 +135,29 @@ namespace ForestOverlay.Game
         public static PropReplica Build(string kind, bool blast, out string why)
         {
             why = null;
-            GameObject prefab = Prefab(kind, blast);
-            if (prefab == null) { why = "the game has no '" + kind + "' here"; return null; }
+            string way;
+            string of = PropSet.WholeKind(kind, out way);
+            GameObject prefab = Prefab(of, blast);
+            if (prefab == null) { why = "the game has no '" + of + "' here"; return null; }
             PropReplica r = new PropReplica();
             r.Kind = kind;
             try
             {
-                r._holder = new GameObject((blast ? "ForestOverlay_Blast_" : "ForestOverlay_Prop_") + kind);
+                r._holder = new GameObject((blast ? "ForestOverlay_Blast_" : "ForestOverlay_Prop_") + kind.Replace('/', '_'));
                 r._holder.SetActive(false);
                 GameObject whole = UnityEngine.Object.Instantiate(prefab, r._holder.transform) as GameObject;
                 if (whole == null) { why = "the prefab did not copy"; r.Destroy(); return null; }
+
+                if (way.Length > 0)
+                {
+                    // A piece of it alone, in the size it has there; what holds it may be off until it breaks.
+                    Transform piece = whole.transform.Find(way);
+                    if (piece == null) { why = "'" + of + "' has no '" + way + "'"; r.Destroy(); return null; }
+                    piece.SetParent(r._holder.transform, true);
+                    UnityEngine.Object.DestroyImmediate(whole);
+                    whole = piece.gameObject;
+                    r._piece = true;
+                }
 
                 Component[] parts = PartsOf(whole);
                 Type bombType = GameBridge.FindGameType("Bomb");
@@ -216,7 +230,7 @@ namespace ForestOverlay.Game
                 r.Report = (blast ? "explosion of '" : "'") + kind + "': " + whole.GetComponentsInChildren<Renderer>(true).Length + " renderer(s), " +
                            whole.GetComponentsInChildren<ParticleSystem>(true).Length + " particle system(s), " + r._lights.Length + " light(s), " +
                            stripped + " component(s) removed, " + anims.Length + " animator(s), sound " +
-                           (paths.Count > 0 ? string.Join(" + ", paths.ToArray()) : "none");
+                           (paths.Count > 0 ? string.Join(" + ", paths.ToArray()) : "none") + Speeds(whole);
                 return r;
             }
             catch (Exception e)
@@ -225,6 +239,16 @@ namespace ForestOverlay.Game
                 r.Destroy();
                 return null;
             }
+        }
+
+        // Which of its particles don't run at the clock's speed.
+        private static string Speeds(GameObject whole)
+        {
+            string s = "";
+            ParticleSystem[] all = whole.GetComponentsInChildren<ParticleSystem>(true);
+            for (int i = 0; i < all.Length; i++)
+                if (all[i].main.simulationSpeed != 1f) s += (s.Length == 0 ? ", speeds: " : ", ") + all[i].name + " " + all[i].main.simulationSpeed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+            return s;
         }
 
         /// The renderers, then the lights: the order a recording counts them in (PropWatch.PartsOf).
@@ -369,7 +393,7 @@ namespace ForestOverlay.Game
                 for (int i = top; i < _layers.Count; i++) if (_layers[i].Top == top) _layers[i].Since = float.NaN;
                 return;
             }
-            if (together)
+            if (together && !_piece)
             {
                 Simulate(_layers[top].P, true, move == EffectMove.Jump || !going, move, by, t - first.From);
                 for (int i = top; i < _layers.Count; i++) if (_layers[i].Top == top) _layers[i].Since = first.From;
@@ -379,7 +403,9 @@ namespace ForestOverlay.Game
             {
                 Layer l = _layers[i];
                 if (l.Top != top) continue;
-                if (l.Seen) Simulate(l.P, false, move == EffectMove.Jump || l.Since != l.From, move, by, t - l.From);
+                // Simulate leaves a system's own speed out (live, T-2283); what was seen to be right before is left as it is.
+                float speed = _piece ? l.P.main.simulationSpeed : 1f;
+                if (l.Seen) Simulate(l.P, false, move == EffectMove.Jump || l.Since != l.From, move, by * speed, (t - l.From) * speed);
                 l.Since = l.Seen ? l.From : float.NaN;
             }
         }

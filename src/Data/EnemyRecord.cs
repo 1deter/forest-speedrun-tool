@@ -261,7 +261,7 @@ namespace ForestOverlay.Data
         }
 
         /// Which of the live spawners at this captured family's place is its own, or -1. `live`: as they are now, null =
-        /// not to be had. `others`: the captured families still without one. One that others of them have a better claim to
+        /// not to be had; the neighbours' too. `others`: the captured families still without one. One that others of them have a better claim to
         /// is left to them, when there are not enough such without it (T-2284): the game destroys a spawner with its last
         /// member, and the one beside it was taken for it. With nobody to claim it, it will do: its members stand in.
         public int Pick(IList<FamilyRecord> live, IList<FamilyRecord> others)
@@ -299,19 +299,35 @@ namespace ForestOverlay.Data
             return nearer > OnePlace || nearer >= -OnePlace && Same(live) > other.Same(live);
         }
 
-        // More others claim the i-th than there are other spawners they claim as well.
+        // Without the i-th, one of the others that could have had one at its place gets none (each spawner to one family, as
+        // many as can be: along chains of neighbours too).
         private bool Needed(int i, IList<FamilyRecord> live, IList<FamilyRecord> others)
         {
-            int families = 0, spawners = 0;
-            for (int k = 0; k < others.Count; k++) if (others[k].Claims(live[i], this)) families++;
-            for (int j = 0; j < live.Count; j++)
+            bool claimed = false;
+            for (int k = 0; k < others.Count && !claimed; k++) claimed = others[k].Claims(live[i], this);
+            return claimed && Served(i, true, live, others) > Served(i, false, live, others);
+        }
+
+        private int Served(int i, bool with, IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            int[] of = new int[live.Count];
+            for (int j = 0; j < of.Length; j++) of[j] = -1;
+            int served = 0;
+            for (int k = 0; k < others.Count; k++) if (Serve(k, new bool[of.Length], of, i, with, live, others)) served++;
+            return served;
+        }
+
+        private bool Serve(int k, bool[] asked, int[] of, int i, bool with, IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            for (int j = 0; j < of.Length; j++)
             {
-                if (j == i) continue;
-                bool too = false;
-                for (int k = 0; k < others.Count && !too; k++) too = others[k].Claims(live[i], this) && others[k].Claims(live[j], this);
-                if (too) spawners++;
+                if (asked[j] || live[j] == null || others[k].Away(live[j]) > AtPlace || j == i && !(with && others[k].Claims(live[i], this))) continue;
+                asked[j] = true;
+                if (of[j] >= 0 && !Serve(of[j], asked, of, i, with, live, others)) continue;
+                of[j] = k;
+                return true;
             }
-            return families > spawners;
+            return false;
         }
 
         private const float OnePlace = 0.1f;   // m: an entry keeps two decimals

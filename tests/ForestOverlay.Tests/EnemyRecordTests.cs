@@ -253,6 +253,28 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AThirdFamilysSpawnerIsNotOneToSpare()
+        {
+            FamilyRecord dead = Fam(0f, Skinny), second = Fam(1.5f, Pale), third = Fam(3.3f, Pale);
+            FamilyRecord[] live = { Fam(1.5f, Pale), Fam(3.3f, Pale) };
+            Assert.Equal(-1, dead.Pick(live, new[] { second, third }));
+            Assert.Equal(0, second.Pick(live, new[] { dead, third }));
+            Assert.Equal(1, third.Pick(live, new[] { dead, second }));
+            Assert.Equal(0, second.Pick(live, new[] { third, dead }));
+            FamilyRecord[] more = { live[0], live[1], Fam(1.5f, Pale) };   // nobody's: now there is one
+            Assert.NotEqual(-1, dead.Pick(more, new[] { second, third }));
+        }
+
+        [Fact]
+        public void ADeadNeighbourDoesNotTakeWhatIsItsOwn()
+        {
+            FamilyRecord own = Fam(0f, Skinny), dead = Fam(1.5f, Pale);
+            FamilyRecord[] live = { Fam(0f, Skinny) };
+            Assert.Equal(0, own.Pick(live, new[] { dead }));
+            Assert.Equal(-1, dead.Pick(live, new[] { own }));
+        }
+
+        [Fact]
         public void ASpawnerOfOtherKindsWillDoWhenNobodyElseClaimsIt()
         {
             FamilyRecord skinny = Fam(0f, Skinny);

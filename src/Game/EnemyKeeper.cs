@@ -1515,7 +1515,7 @@ namespace ForestOverlay.Game
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
-                if (go == null || (go.transform.position - f.Position).sqrMagnitude > 9f) continue;
+                if (go == null || (go.transform.position - f.Position).sqrMagnitude > 64f) continue;
                 MonoBehaviour sm = go.GetComponent(_spawnType) as MonoBehaviour;
                 if (sm == null || taken.ContainsValue(sm)) continue;
                 at.Add(sm);
@@ -1569,8 +1569,16 @@ namespace ForestOverlay.Game
         // Not while the game goes on through its list (CavesComingOn; over a second after the player came into the cave): it
         // takes the nearest first, by number, and one more that is on would stop it there, the rest of the caves empty.
         // Standing already, it loses nothing: the one that died was on too.
+        // `checkSpawn` every 3 s: the game starts that with a spawner as it switches it on (invokeSpawn, IL), and a copy has
+        // none; it sends a family far away off and brings it back.
         private IEnumerator ListThem(MonoBehaviour ctrl)
         {
+            yield return null;
+            for (int i = 0; i < _unlisted.Count; i++)
+            {
+                MonoBehaviour its = _unlisted[i] != null ? _unlisted[i].GetComponent(_spawnType) as MonoBehaviour : null;
+                if (its != null && its.enabled && !its.IsInvoking("checkSpawn")) its.InvokeRepeating("checkSpawn", 3f, 3f);
+            }
             while (CavesComingOn(ctrl)) yield return null;
             IList list = CaveSpawners(ctrl);
             for (int i = 0; list != null && i < _unlisted.Count; i++)
