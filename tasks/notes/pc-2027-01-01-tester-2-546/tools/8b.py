@@ -1,0 +1,7 @@
+g.run("release all","tp %.2f %.2f %.2f 270"%BY,"wait 4")
+h=dict((n,h) for n,h,_ in camp("Coins|Meds")); show("meds",[(one_there("Meds",i)[1]) for i in range(5)]); show("seed, marks",state(h["Greeble_Meds"]))
+D=e2e.CONFIG/"savestates"; raw=(D/"t546-a.fosave").read_bytes(); i=raw.index(b"campzones = "); j=raw.index(b"\n",i)+1; (D/"t546-old.fosave").write_bytes((raw[:i]+raw[j:]).replace(b"name = t546-a",b"name = t546-old",1))
+show("items",vals(*["get %s GreebleZone.instances[%d]"%(h["Greeble_Meds"],i) for i in range(5)]))
+m=r.mark(); rest("t546-old",1); R("1 s"); g.run("wait 4"); R("5 s"); h=dict((n,h) for n,h,_ in camp("Coins|Meds")); show("marks",state(h["Greeble_Meds"]),vals(*["get %s GreebleZone.instances[%d]"%(h["Greeble_Meds"],i) for i in range(5)]))
+show([l.split("] ",1)[-1][:260] for l in r.said(m).splitlines() if re.search("pick|zone|story",l) and "Bridge" not in l][:12])
+(D/"t546-old.fosave").unlink()
