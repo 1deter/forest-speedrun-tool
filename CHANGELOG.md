@@ -11,7 +11,7 @@ covering every pre-release since the last stable one.
 
 ## v0.24.544 - 2027-01-01
 
-- Fixed: suitcases near you no longer vanish at every second Quick load.
+- Fixed: Suitcases near you no longer vanish at every second Quick load.
 - Fixed: Replays: what the runner takes out of a suitcase or flare case goes in the replay too.
 - Fixed: Replays: your own burning weapon no longer lights the picture, and the mark for where your own throw lands is not in it.
 - Fixed: 100%: every group keeps its heading while a long own list scrolls.
