@@ -1,0 +1,1 @@
+w17.online(r); clear("h0"); field("h1"); typ(("23","1e","31","22")); K("1c",0.4); i=find("h2",n[:20],part=True); r.real("click",0.1,int(i[0]+40),int(i[1]+i[3]/2)); g.run("wait 1.5"); onpage("h"); clk("h3","DOWNLOAD"); r.until("copy",lambda: xf.in_list(r,w17.LONG),15); g.run("wait 0.5"); clear("h4"); onpage("h"); g.run("tab close")
