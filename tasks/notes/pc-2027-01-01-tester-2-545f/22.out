@@ -1,0 +1,13 @@
+=== piece 22
+after ESC ['OverlayPlugin._host._modules[practicerun]._watchRun = {Attempt}  (Attempt)']
+buildings of the ghost True
+None
+t 0.8275 compared with 90.561 4b79a15d
+none clock 15.739 running True
+shut clock 24.8386 running True
+turned clock 33.832 running True
+back clock 39.0358 running True
+wall clock 49.0412 running True
+floor clock 57.0424 running True
+["Replay: 4 building(s), 4 as models (1 copied now, 3 from their logs, 21 parts), 0 as boxes, blueprints in the game's material, 0.8 ms."] []
+
