@@ -1,4 +1,5 @@
 using ForestOverlay.Data;
+using UnityEngine;
 using Xunit;
 
 namespace ForestOverlay.Tests
@@ -73,6 +74,21 @@ namespace ForestOverlay.Tests
             // The second was up already and is gone: taken since. The third was taken before.
             Assert.Equal(new byte[] { 253, 255, 255, 253, 254 }, states);
             Assert.Equal(0, ZoneLoan.Unmark(states, before, 5));
+        }
+
+        [Fact]
+        public void AZoneMadeAnewIsKnownByNameAndPlace()
+        {
+            string[] names = { "Flares", "Meds", "Meds", "Meds" };
+            Vector3 a = new Vector3(100f, 5f, 0f), b = new Vector3(100f, 5f, 3f);
+            Vector3[] places = { a, a, b, b };
+            bool[] gone = { true, true, true, true };
+            Assert.Equal(1, ZoneLoan.Again("Meds", a, names, places, gone));
+            Assert.Equal(2, ZoneLoan.Again("Meds", b + new Vector3(0f, 0.01f, 0f), names, places, gone));
+            gone[2] = false;   // found already, or never gone
+            Assert.Equal(3, ZoneLoan.Again("Meds", b, names, places, gone));
+            Assert.Equal(-1, ZoneLoan.Again("Flares", b, names, places, gone));
+            Assert.Equal(-1, ZoneLoan.Again("Coins", a, names, places, gone));
         }
 
         [Fact]

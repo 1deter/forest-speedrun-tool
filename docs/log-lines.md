@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-372 prefixes from 2062 log calls.
+372 prefixes from 2063 log calls.
 
 ## `ActionRecorder`
 
@@ -2633,6 +2633,7 @@ Written by FarCells.cs, FarViews.cs; info / warning.
 - warning `Replay far views: <Status>.`
 - info `Replay far views: <_back> far plant zone(s) put back on the second look.`
 - info `Replay far views: <_back> of <_loan.Count> plant zone(s) put back as they were, and the sticks around <trees> tree(s).`
+- info `Replay far views: <_back> plant zone(s) put back as they came in again.`
 - info `Replay far views: <plants> plant(s) not up yet kept from being saved as taken.`
 - warning `Replay far views: GreebleZone.scheduledSpawnIndex not found, a save right after a replay may take plants near you for taken.`
 - info `Replay far views: a save during or right after a replay, <set> plant zone(s) written as they were before it.`
