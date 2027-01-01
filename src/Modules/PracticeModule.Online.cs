@@ -612,8 +612,7 @@ namespace ForestOverlay.Modules
             // At the title screen there is no place to make it, so the plain line below stays.
             if (InPlay && FindMakesSpot() && SpotFind.FooterMakesSpot(_finding, _findLatched, _findMakes))
             {
-                // acts on the press itself: the find line's buttons come back on the release and shift
-                // every later control id, so a GUI.Button here would lose its MouseUp (T-0884)
+                // acts on the press itself, which ends the find's typing (T-0884)
                 bool made = FooterAction(ref right, cy, EnterCap, null, WordNewSpot, true, true);
                 // the latch lasts from the press that ended the find to its release
                 _findLatched = SpotFind.LatchAfter(_findLatched, Event.current.rawType == EventType.MouseUp);
