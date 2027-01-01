@@ -33,3 +33,23 @@ Also in the log between the RESTARTs: `mutant_male/2/p 131.5 m up at most, 1375 
 
 - One start, slot 5 loaded, no `[Error]` line of the plugin in the whole game. Once the game's own `NullReferenceException` in `getAnimatorParams.spawnDummy` (a dead body's dummy).
 - Quick loads and RESTARTs, the log's `done in`: in the cave 173 to 183 ms, on the surface 200 to 214 ms, one of all 289 ms. The build before: 174 to 222.
+
+## T-1603, step 9 (sitting 9's rest), partly
+
+Two runs of 60 s on the same flat place, the allocation tracker on before both, the run file unpacked with `tools/RunUnpack`:
+
+| | with the lines (GATHER STICKS, THIRSTY, HUNGRY) | the game's grid of lines switched off after 0.3 s |
+|---|---|---|
+| The file, packed / unpacked | 13,618 / 336,732 bytes | 15,094 / 347,211 bytes |
+| Its `u*` records (the lines and icons) | 27, 790 bytes | 27, 790 bytes |
+| `Run memory`, all | 96 KB/s, 5.6 MB | 108 KB/s, 6.3 MB |
+| of it `item cards` | not named, in `17 small` | not named, in `17 small` |
+
+- Lines that only stand there are written once: 790 bytes, 0.2 % of the file. The two files differ by more than that through other things.
+- NOT a run without lines: they were up in its first 0.3 s, so the same records are in both. Lines that change (a number going up, things picked up) were not played.
+- The share is in memory asked for, the only figure the log gives by part. The share of the frame's time, and the comparison with the last build: not played.
+- T-2310 step 3, an attempt's timeline on the local site: NOT PLAYED. It needs a start with `--run-file` and an official run with something crafted in it.
+
+## The PC afterwards
+
+Game closed by the script, Steam running, not restarted. Save folder: 0 of 48 files changed (`C:\ForestCopies\keep-tester2-0101-2281`, kept). Window size read afterwards: 2560x1664; the round's `PROBLEM` line about 1920x1080 is the known one. The game's options not touched. Sends off, key and tokens empty. `game-copy.py off` run. Copy 2 holds both Dev files of b38c3c9bd.

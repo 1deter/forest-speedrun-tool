@@ -628,3 +628,26 @@ round35-20270101-131354\p-upset2-3s.png
   WAIT s0 0.2m 119 | a1 0.2m 2 | s2 0.0m 1
   log ['2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 104 degrees)', '1 turned as captured'] []
 
+=== piece 30
+get static:TheForest.Utils.Scene HudGui.Grid.gameObject.activeSelf -> HudGui.Grid.gameObject.activeSelf = True  (Boolean)
+get static:TheForest.Utils.Scene HudGui.Grid.transform.childCount -> HudGui.Grid.transform.childCount = 28  (Int32)
+get static:TheForest.Utils.Scene HudGui.Grid.transform.GetChild(0).gameObject.activeSelf -> ERR no field or property 'GetChild(0)' on UnityEngine.Transform
+get static:TheForest.Utils.Scene HudGui.Grid.transform.GetChild(1).gameObject.activeSelf -> ERR no field or property 'GetChild(1)' on UnityEngine.Transform
+get static:TheForest.Utils.Scene HudGui.Grid.transform.GetChild(2).gameObject.activeSelf -> ERR no field or property 'GetChild(2)' on UnityEngine.Transform
+find ForestOverlay_Alloc -> 0 object(s), nearest first
+get static:ForestOverlay.Game.AllocationTracker Counting -> Counting = False  (Boolean)
+get static:ForestOverlay.Game.AllocationTracker Exact -> ERR no field or property 'Exact' on ForestOverlay.Game.AllocationTracker (static)
+round35-20270101-131354\lines0.png
+
+=== piece 31
+counting True
+grid True
+e2e-t1603-two file 13618 estOverlay\runs\e2e-t1603-two\20270101_133825_59.959.run.fpk
+['[Info   :ForestOverlay] Run memory: 160.1 s, heap 488.5 to 489.0 of 600.4 MB, GC x4 at 156.0 s, 156.1 s.', '[Info   :ForestOverlay] Run memory: 59.9 s, heap 483.6 to 487.3 of 600.4 MB, GC x0; 96 KB/s, 5.6 MB: the game and the rest 5.2, the runner 0.2, packing 0.1, buildings 0.1, 17 small.'] []
+
+=== piece 32
+counting True
+grid False
+e2e-t1603-none file 15094 stOverlay\runs\e2e-t1603-none\20270101_133955_59.763.run.fpk
+['[Info   :ForestOverlay] Run memory: 59.7 s, heap 483.4 to 487.4 of 600.4 MB, GC x0; 108 KB/s, 6.3 MB: the game and the rest 5.8, the runner 0.2, packing 0.1, buildings 0.1, 17 small.'] []
+
