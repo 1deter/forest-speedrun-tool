@@ -340,7 +340,7 @@ namespace ForestOverlay.Tests
 
         // How the bush lies in the run at `at`: the least and the most, with 12 % for our steps against the game's frames. Uneven
         // frames have no step of the physics, one or two by chance, so the same walk is run in several phases of them; what is worked
-        // out takes them for even, and may say up to a fifth less than the least.
+        // out takes them for even, and may say up to a fifth less than the least at 60 and below.
         private static void Runs(List<RunSample> s, float reach, float fps, bool uneven, float at, out float least, out float most)
         {
             least = float.MaxValue;
@@ -354,7 +354,7 @@ namespace ForestOverlay.Tests
                 least = System.Math.Min(least, run.Angle);
                 most = System.Math.Max(most, run.Angle);
             }
-            least -= System.Math.Max(0.6f, least * (uneven ? 0.2f : 0.12f));
+            least -= System.Math.Max(0.6f, least * (uneven && fps <= 60f ? 0.2f : 0.12f));
             most += System.Math.Max(0.6f, most * 0.12f);
         }
 
