@@ -29,7 +29,7 @@ namespace ForestOverlay.Game
             public float Turn;
         }
 
-        internal const float Longest = 5f;
+        internal const float Longest = 5f;   // s of game time since the placement, for PlacesHeld too
         private const float For = 1.2f;   // s of game time since the placement
 
         /// The frame in which a wait for the first move last said that it is about to stop the world, or does.

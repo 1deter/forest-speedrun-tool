@@ -1246,7 +1246,7 @@ namespace ForestOverlay.Game
             public MonoBehaviour Spawner;
             public string Kind;
             public Vector3 At;
-            public bool Hangs;
+            public bool Ceiling;        // of a ceiling family, hanging or not
             public float Off;            // m off its place when last looked at
             public Component Sleep;      // its action_sleepingFSM
             public KeptPlace Place;
@@ -1254,14 +1254,14 @@ namespace ForestOverlay.Game
 
         private static int _watch;
 
-        private Watched Watch(MonoBehaviour sm, Cannibal c, EnemyRecord r, Vector3 at, bool hangs)
+        private Watched Watch(MonoBehaviour sm, Cannibal c, EnemyRecord r, Vector3 at, bool ceiling)
         {
             Watched w = new Watched();
             w.Go = c.Go;
             w.Spawner = sm;
             w.Kind = r.Type;
             w.At = at;
-            w.Hangs = hangs;
+            w.Ceiling = ceiling;
             w.Sleep = Fsm(c.Go, "action_sleepingFSM");
             w.Place = new KeptPlace(r.Asleep);
             return w;
@@ -1321,7 +1321,7 @@ namespace ForestOverlay.Game
                  .Append(k.Times).Append(" time(s), ").Append(k.First.ToString("0.0", CultureInfo.InvariantCulture)).Append(" to ")
                  .Append(k.Last.ToString("0.0", CultureInfo.InvariantCulture)).Append(" s after, ")
                  .Append(k.FirstAsleep ? "asleep" : "awake").Append(", ").Append(all[i].Off.ToString("0.0", CultureInfo.InvariantCulture)).Append(" m off it when last seen")
-                 .Append(all[i].Hangs ? ", of a ceiling family" : ", not of a ceiling family");
+                 .Append(all[i].Ceiling ? ", of a ceiling family" : ", not of a ceiling family");
             }
             if (moved > 0)
                 _log.LogInfo("EnemyKeeper: " + moved + " of " + all.Count + " cave cannibal(s) were off their captured places and set back: " + s + ".");
