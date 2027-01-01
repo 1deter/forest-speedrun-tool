@@ -3923,7 +3923,9 @@ finish counts as a new best.
   table (`Game/PartTable`), not one per feature: the game's own call that
   starts a thing moving tells of it, then its share, place, animation or
   on / off is read 30 times a second until it rests (`wp`, `wk`, `we` lines).
-  Nothing is read before, so a run pays only for what moves. In the replay the
+  Nothing is read before, so a run pays only for what moves. How it was found and
+  the change can have one time (read in that very frame): what rests until then is
+  asked with the replay's own time (T-2858). In the replay the
   live thing is posed with its script asleep, or hidden and shown by a copy
   without scripts, and put back at the end; no method of the game that opens,
   lights, springs or breaks anything is called, bar the door's own placing of

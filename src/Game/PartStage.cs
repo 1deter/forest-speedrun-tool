@@ -1437,7 +1437,7 @@ namespace ForestOverlay.Game
                     PoseClip(a, a.Track.Clips[0].State, a.Track.Clips[0].At < 0.5f ? 0f : 1f);
                     return;
                 }
-                Pose(a, Mathf.Max(t, a.Track.From));
+                Pose(a, Mathf.Max(t, a.Track.From), t);
             }
             catch (Exception e)
             {
@@ -1657,7 +1657,8 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        private void Pose(Actor a, float t)
+        // `t` never before its first moment, where it rests as the run found it; `now` the replay's own.
+        private void Pose(Actor a, float t, float now)
         {
             Vector3 p;
             Turn q;
@@ -1714,7 +1715,8 @@ namespace ForestOverlay.Game
             }
             else if (a.Track.Sort == PartTrack.Switch)
             {
-                int step = a.Track.StepAt(t);
+                // By `now`: read in the frame of the change, how it was found and what it became have one time (I-1729).
+                int step = a.Track.StepAt(now);
                 if (a.Model != null && a.Kind.Owner == PartTable.Blueprint)
                 {
                     // Finished pieces among the blueprint's; the model goes on as the finished building.
