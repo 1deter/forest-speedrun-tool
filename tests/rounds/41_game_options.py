@@ -654,7 +654,7 @@ def pause_esc(r):
     r.read("then: the list and the page together", "never both, the overlay's menu closed", panels(r), lambda v: v[:2] != ["True", "True"] and v[2] == "False")
 
 
-LEFT = {"T-0587": "Alt+Tab, minimise and Alt+Enter (by hand)", "T-0789": "the arrow keys on the sliders", "T-0735": "the cubes measured against the row's",
+LEFT = {"T-0587": "Alt+Tab, minimise and Alt+Enter (by hand)", "T-0735": "the cubes measured against the row's",
         "T-0894": "a BACK that has no effect, and its warning"}
 
 STEPS = [

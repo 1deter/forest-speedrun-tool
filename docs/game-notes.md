@@ -206,7 +206,8 @@ Rewired's data (`ReInput.UserData`: 53 actions, 5 map categories `Default`
 / `Inventory` / `Chat` / `Menu` / `Book`, 5 keyboard maps, 4 mouse maps).
 The keyboard keys any map uses: Esc, W A S D, Space, Left Shift, Left
 Ctrl, `\`, `` ` ``, E, G, B, I, **Z** (`RestKey`, action 20), C, P, M, Q, L,
-R, Return, Tab, 1-4. Free letters: F H J K N O T U V X Y. The mouse maps
+R, Return, Tab, 1-4. **No map binds an arrow key**, so they do nothing in
+the game's Options either (real keys, 2026-12-22 and 2026-12-31). Free letters: F H J K N O T U V X Y. The mouse maps
 use element ids 0-4 only (X / Y axes, wheel, left, right): the **side
 buttons (Mouse 4 / 5, Unity's `Mouse3` / `Mouse4`) are unbound**. Read
 with `get static:Rewired.ReInput UserData.keyboardMaps[i].actionElementMaps[j].keyCode`

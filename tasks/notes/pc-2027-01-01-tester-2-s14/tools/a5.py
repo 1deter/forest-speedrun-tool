@@ -1,0 +1,6 @@
+ids=lambda: int(re.search(r"(\d+)",g.get(e2e.PLUGIN,g.mod("practice")+"._library.All.Count")).group(1))
+show("spots after the click",ids()); K("01",0.4)
+clk("a5-del","DELETE"); p.answer(r); g.run("wait 0.6"); show("deleted",ids(),stt())
+r.real("click",0.1,300,266); typ(("10","10","2c")); a=ids(); K("1c",0.8); show("ENTER: before",a,"after",ids(),stt()); pic("a5-enter")
+K("01",0.4); clk("a5-del2","DELETE"); p.answer(r); g.run("wait 0.6"); show("deleted",ids(),stt())
+show(errs(mk),round(time.time()-t0))

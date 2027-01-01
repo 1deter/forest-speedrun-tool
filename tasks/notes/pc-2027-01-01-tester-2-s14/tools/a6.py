@@ -1,0 +1,6 @@
+p.pages(r).typed(r,"open practice online"); g.run("wait 1"); show("page",p.field(r,"_page"),stt()); r.real("click",0.1,300,266); g.run("wait 0.3"); show("open, empty",stt())
+one("a6-empty","Yacht to the vault",part=True)
+r.real("click",0.1,300,266); typ(("18",)); show(stt()); pic("a6-typed"); one("a6-row","No times here")
+r.real("click",0.1,300,266); g.run("wait 0.3"); one("a6-row2","Hanging cave to the",part=True)
+r.real("click",0.1,300,266); g.run("wait 0.3"); m2=r.mark(); one("a6-restart","RESTART"); r.flush(); show([l[22:160] for l in r.said(m2).splitlines() if "Run '" in l or "estart" in l][-5:])
+show(errs(mk),round(time.time()-t0))

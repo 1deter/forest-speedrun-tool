@@ -1,0 +1,334 @@
+=== piece a0
+a0a 'Hanging cave to the ' found 1 [(110, 346, 314, 18)]
+a0b-b 'DOWNLOAD' found 1 [(1691, 1010, 126, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a0b.png
+a0w ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.349', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', '0:02.309', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'CLEAR TIMES', 'e2e-r6-five', 'TIMES', 'EDIT', 'ALL', 'KEPT', 'SPLIT', 'BEST', 'LAST', 'DELTA', 'Drop', '0:00.275', '0:00.275', '+0.004', 'Yacht', '0:00.774', '0:00.774', '-0.562', 'Cave 2 entrance', '0:01.276', '0:01.276', '-0.559', 'Keycard door', '0:01.775', '0:01.775', '-0.561', 'Lab hall', '0:02.276', '0:02.276', '-0.560', 'End', '0:02.309', '0:02.309', '-0.563', 'ATTEMPT', 'TIME', 'DELTA', 'TODAY', '2', '19:12:35', '0:02.309', '-0.563', '19:12:30', '0:02.872', '2 attempts, 2 finished']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a0w.png
+{'filter': '', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+errs [] 57
+
+=== piece a1
+a1f 'Find' found 0 []
+a1f- 'Find or create' found 1 [(97, 255, 123, 22)]
+typed {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a1typed.png
+a1-row-b 'e2e-r6-many' found 1 [(110, 445, 114, 22)]
+a1-row before {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'} after {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-many', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a1-row.png
+a1g 'Find' found 0 []
+a1g- 'Find or create' found 0 []
+a1g= 'r6' found 1 [(97, 255, 18, 22)]
+typing {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-many', 'view': 'Times', 'on': 's-00000000ad01'}
+a1-row2-b 'e2e-r6-five' found 1 [(110, 372, 95, 22)]
+a1-row2 before {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-many', 'view': 'Times', 'on': 's-00000000ad01'} after {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a1-row2.png
+a1h 'Find' found 0 []
+a1h- 'Find or create' found 0 []
+a1h= 'r6' found 1 [(97, 255, 18, 22)]
+a1-edit-b 'EDIT' found 1 [(703, 283, 50, 25)]
+a1-edit before {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'} after {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Edit', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a1-edit.png
+a1i 'Find' found 0 []
+a1i- 'Find or create' found 0 []
+a1i= 'r6' found 1 [(97, 255, 18, 22)]
+a1-times-b 'TIMES' found 1 [(609, 283, 68, 25)]
+a1-times before {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Edit', 'on': 's-00000000ad01'} after {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a1-times.png
+a1j 'Find' found 0 []
+a1j- 'Find or create' found 0 []
+a1j= 'r6' found 1 [(97, 255, 18, 22)]
+a1x 'r6' found 1 [(97, 255, 18, 22)]
+x click at rest or typing {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+after x place {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a1x2.png
+[] 86
+
+=== piece a2
+rest {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+x clicked {'filter': '', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+a2f 'Find' found 0 []
+a2f- 'Find or create' found 1 [(97, 255, 123, 22)]
+open and empty {'filter': '', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+a2-empty-b 'e2e-r6-many' found 1 [(110, 481, 114, 22)]
+a2-empty before {'filter': '', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'} after {'filter': '', 'typing': 'False', 'sel': 'e2e-r6-many', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a2-empty.png
+letters kept {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-many', 'view': 'Times', 'on': 's-00000000ad01'}
+click on the line {'filter': 'r6', 'typing': 'True', 'sel': 'e2e-r6-many', 'view': 'Times', 'on': 's-00000000ad01'}
+more letters {'filter': 'r6x', 'typing': 'True', 'sel': 'e2e-r6-many', 'view': 'Times', 'on': 's-00000000ad01'}
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 164, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\scripts\e2e.py", line 207, in get
+    b = self.run('get %s %s' % (target, quote(path)))[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get BepInEx_Manager OverlayPlugin._host._modules[mainwindow]._open`: no field or property '_open' on ForestOverlay.Modules.MainWindowModule
+
+
+=== piece a3
+{'filter': '', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'} at (632.43, 95.05, -693)
+a3-restart-b 'RESTART' found 1 [(1723, 1010, 90, 24)]
+a3-restart before {'filter': '', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'} after {'filter': '', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a3-restart.png
+at (650, 95.15, -693)
+['] Deaths: no damage (noclip, a replay, a load or a held start), health 100.', '] Results panel: made ready ahead of a finish in 6.0 ms.', "] Site board 'e2e-r6-five|4f047cd6': 0 runner(s), 0 to compare with.", "] Run 'e2e-r6-five': the world waits with you (time scale 0) until your first input.", '] PauseEntry: the pause ended under the menu - closed it, the list is back.', '] Bridge #844: wait 0.7 -> done in 0.70 s', '] Bridge #846: get BepInEx_Manager OverlayPlugin._host._modules[practice]._filter -> ok, 1 line(s)', '] Bridge #848: get BepInEx_Manager OverlayPlugin._host._modules[practice]._finding -> ok, 1 line(s)', '] Bridge #850: get BepInEx_Manager OverlayPlugin._host._modules[practice]._selected.Id -> ok, 1 line(s)', '] Bridge #852: get BepInEx_Manager OverlayPlugin._host._modules[practice]._view -> ok, 1 line(s)', '] Bridge #854: get BepInEx_Manager OverlayPlugin._host._modules[practice]._onId -> ok, 1 line(s)', '] Bridge #856: shot e2e-r17-a3-restart -> done in 1.00 s', '] Bridge #858: wait 1 -> done in 1.00 s', '] Bridge #860: get player transform.position -> ok, 1 line(s)']
+[] 26
+
+=== piece a4
+`get BepInEx_Manager OverlayPlugin._host._modules[practice]._library.Segments.Count`: no field or property 'Segments' on ForestOverlay.Data.SegmentLibrary
+typing {'filter': 'r6x', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+ESC {'filter': 'r6', 'typing': 'False', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a4-esc.png
+{'filter': 'qqz', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a4-none.png
+a4-new-b 'NEW SPOT HERE' found 1 [(1644, 1010, 168, 24)]
+a4-new before {'filter': 'qqz', 'typing': 'True', 'sel': 'e2e-r6-five', 'view': 'Times', 'on': 's-00000000ad01'} after {'filter': '', 'typing': 'False', 'sel': 's-d4c1a9c9842a', 'view': 'Edit', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a4-new.png
+a4w ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r17-mine', '0:01.349', 'e2e-r6-again', 'TIMED', 'e2e-r6-five', '0:02.309', 'e2e-r6-live', 'TIMED', 'e2e-r6-many', 'TIMED', 'e2e-r6-one', 'TIMED', 'SEGMENTS', 'qqz', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'DELETE', 'DUPLICATE', 'qqz', 'TIMES', 'EDIT', 'TIMED', 'Name', 'qqz', 'Group', 'SEGMENTS', 'SEGMENTS', 'ZZ', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'On the site', 'ESC', 'BACK', 'F7', 'RESTART', 'WAITING FOR THE FIRST MOVE']
+[] 36
+
+=== piece a5
+spots after the click 36
+a5-del-b 'DELETE' found 1 [(1638, 206, 95, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a5-del.png
+deleted 35 {'filter': '', 'typing': 'False', 'sel': 'none', 'view': 'Edit', 'on': 's-00000000ad01'}
+ENTER: before 35 after 36 {'filter': '', 'typing': 'False', 'sel': 's-4e2522b29f12', 'view': 'Edit', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a5-enter.png
+a5-del2-b 'DELETE' found 1 [(1638, 206, 95, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a5-del2.png
+deleted 35 {'filter': '', 'typing': 'False', 'sel': 'none', 'view': 'Edit', 'on': 's-00000000ad01'}
+[] 34
+
+=== piece a6
+page Online {'filter': '', 'typing': 'False', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad01'}
+open, empty {'filter': '', 'typing': 'True', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad01'}
+a6-empty-b 'Yacht to the vault' found 1 [(110, 453, 202, 22)]
+a6-empty before {'filter': '', 'typing': 'True', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad01'} after {'filter': '', 'typing': 'False', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad02'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a6-empty.png
+{'filter': 'o', 'typing': 'True', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad02'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a6-typed.png
+a6-row-b 'No times here' found 1 [(110, 417, 126, 22)]
+a6-row before {'filter': 'o', 'typing': 'True', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad02'} after {'filter': 'o', 'typing': 'False', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad03'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a6-row.png
+a6-row2-b 'Hanging cave to the' found 1 [(110, 346, 314, 18)]
+a6-row2 before {'filter': 'o', 'typing': 'True', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad03'} after {'filter': 'o', 'typing': 'False', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a6-row2.png
+a6-restart-b 'RESTART' found 1 [(1723, 1010, 90, 24)]
+a6-restart before {'filter': 'o', 'typing': 'True', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad01'} after {'filter': 'o', 'typing': 'False', 'sel': 's-00000000ad01', 'view': 'Edit', 'on': 's-00000000ad01'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\a6-restart.png
+["] Restart 's-00000000ad01': no start state - teleport only.", "] Run 's-00000000ad01': armed after F7 restart (start: event first-input).", "] Run 's-00000000ad01': held after the restart (start) until your first input.", "] Run 's-00000000ad01': the world waits with you (time scale 0) until your first input.", '] Bridge #1321: shot e2e-r17-a6-restart -> done in 1.00 s']
+[] 56
+
+=== piece a7
+L1 before the end [('0.275  6.3 m/s', '+0.003', '0.275'), ('0.774  6.3 m/s', '+0.657', '0.774'), ('1.276  6.3 m/s', '+0.653', '1.276'), ('1.775  6.3 m/s', '+0.655', '1.775'), ('2.276  6.3 m/s', '+0.651', '2.276'), ('2.309  6.3 m/s', '+0.653', '2.309')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\L1-mid.png
+L1 finished [('0.275  6.3 m/s', '+0.003', '0.275'), ('0.774  6.3 m/s', '+0.657', '0.774'), ('1.276  6.3 m/s', '+0.653', '1.276'), ('1.775  6.3 m/s', '+0.655', '1.775'), ('2.276  6.3 m/s', '+0.651', '2.276'), ('2.309  6.3 m/s', '+0.653', '2.309')]
+L1 finish screen [['0.278', '+0.003', '0.278', '0.271', '0.003'], ['1.431', '+0.657', '1.153', '0.499', '0.654'], ['1.929', '+0.653', '0.499', '0.499', '0.004'], ['2.430', '+0.655', '0.501', '0.499', '0.002'], ['2.927', '+0.651', '0.497', '0.497', '0.004'], ['2.962', '+0.653', '0.035', '0.033', '0.002']]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\L1-end.png
+L1 closed [('0.275  6.3 m/s', '+0.003', '0.275'), ('0.774  6.3 m/s', '+0.657', '0.774'), ('1.276  6.3 m/s', '+0.653', '1.276'), ('1.775  6.3 m/s', '+0.655', '1.775'), ('2.276  6.3 m/s', '+0.651', '2.276'), ('2.309  6.3 m/s', '+0.653', '2.309')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\L1-panel.png
+L1 page ['SPLIT', 'BEST', 'LAST', 'DELTA', 'Drop', '0:00.275', '0:00.278', '+0.003', 'Yacht', '0:00.774', '0:01.431', '+0.657', 'Cave 2 entrance', '0:01.276', '0:01.929', '+0.653', 'Keycard door', '0:01.775', '0:02.430', '+0.655', 'Lab hall', '0:02.276', '0:02.927', '+0.651', 'End', '0:02.309', '0:02.962', '+0.653', 'ATTEMPT', 'TIME', 'DELTA', 'TODAY', '3', '19:18:50', '0:02.962', '+0.653', '19:12:35', '0:02.309', '-0.563', '19:12:30']
+L2 before the end [('0.275  6.3 m/s', '+0.002', '0.275'), ('0.774  6.3 m/s', '+1.188', '0.774'), ('1.276  6.3 m/s', '+1.184', '1.276'), ('1.775  6.3 m/s', '+1.185', '1.775'), ('2.276  6.3 m/s', '+1.185', '2.276'), ('2.309  6.3 m/s', '+1.186', '2.309')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\L2-mid.png
+L2 finished [('0.275  6.3 m/s', '+0.002', '0.275'), ('0.774  6.3 m/s', '+1.188', '0.774'), ('1.276  6.3 m/s', '+1.184', '1.276'), ('1.775  6.3 m/s', '+1.185', '1.775'), ('2.276  6.3 m/s', '+1.185', '2.276'), ('2.309  6.3 m/s', '+1.186', '2.309')]
+L2 finish screen [['0.277', '+0.002', '0.277', '0.271', '0.002'], ['1.962', '+1.188', '1.684', '0.499', '1.186'], ['2.460', '+1.184', '0.498', '0.498', '0.004'], ['2.960', '+1.185', '0.500', '0.499', '0.001'], ['3.461', '+1.185', '0.501', '0.497', 'even'], ['3.495', '+1.186', '0.034', '0.033', '0.001']]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\L2-end.png
+L2 closed [('0.275  6.3 m/s', '+0.002', '0.275'), ('0.774  6.3 m/s', '+1.188', '0.774'), ('1.276  6.3 m/s', '+1.184', '1.276'), ('1.775  6.3 m/s', '+1.185', '1.775'), ('2.276  6.3 m/s', '+1.185', '2.276'), ('2.309  6.3 m/s', '+1.186', '2.309')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\L2-panel.png
+L2 page ['SPLIT', 'BEST', 'LAST', 'DELTA', 'Drop', '0:00.275', '0:00.277', '+0.002', 'Yacht', '0:00.774', '0:01.962', '+1.188', 'Cave 2 entrance', '0:01.276', '0:02.460', '+1.184', 'Keycard door', '0:01.775', '0:02.960', '+1.185', 'Lab hall', '0:02.276', '0:03.461', '+1.185', 'End', '0:02.309', '0:03.495', '+1.186', 'ATTEMPT', 'TIME', 'DELTA', 'TODAY', '4', '19:19:13', '0:03.495', '+1.186', '19:18:50', '0:02.962', '+0.653', '19:12:35']
+[] 53
+
+=== piece a8
+D3 restarted [('0.275  6.3 m/s', '+0.002', '0.275'), ('0.774  6.3 m/s', '+1.188', '0.774'), ('1.276  6.3 m/s', '+1.184', '1.276'), ('1.775  6.3 m/s', '+1.185', '1.775'), ('2.276  6.3 m/s', '+1.185', '2.276'), ('2.309  6.3 m/s', '+1.186', '2.309')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\D3.png
+page 3 ['Drop', '0:00.275', '0:00.277', '+0.002', 'Yacht', '0:00.774', '0:01.962', '+1.188', 'Cave 2 entrance', '0:01.276', '0:02.460', '+1.184', 'Keycard door', '0:01.775', '0:02.960', '+1.185', 'Lab hall', '0:02.276', '0:03.461', '+1.185', 'End', '0:02.309', '0:03.495', '+1.186']
+D2 restarted [('0.28  6.3 m/s', '0.00', '0.275'), ('0.77  6.3 m/s', '+1.19', '0.774'), ('1.28  6.3 m/s', '+1.18', '1.276'), ('1.77  6.3 m/s', '+1.18', '1.775'), ('2.28  6.3 m/s', '+1.18', '2.276'), ('2.31  6.3 m/s', '+1.19', '2.309')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\D2.png
+page 2 ['Drop', '0:00.28', '0:00.28', '0.00', 'Yacht', '0:00.77', '0:01.96', '+1.19', 'Cave 2 entrance', '0:01.28', '0:02.46', '+1.18', 'Keycard door', '0:01.77', '0:02.96', '+1.18', 'Lab hall', '0:02.28', '0:03.46', '+1.18', 'End', '0:02.31', '0:03.49', '+1.19']
+D1 restarted [('0.3  6.3 m/s', '0.0', '0.275'), ('0.8  6.3 m/s', '+1.2', '0.774'), ('1.3  6.3 m/s', '+1.2', '1.276'), ('1.8  6.3 m/s', '+1.2', '1.775'), ('2.3  6.3 m/s', '+1.2', '2.276'), ('2.3  6.3 m/s', '+1.2', '2.309')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\D1.png
+page 1 ['Drop', '0:00.3', '0:00.3', '0.0', 'Yacht', '0:00.8', '0:02.0', '+1.2', 'Cave 2 entrance', '0:01.3', '0:02.5', '+1.2', 'Keycard door', '0:01.8', '0:03.0', '+1.2', 'Lab hall', '0:02.3', '0:03.5', '+1.2', 'End', '0:02.3', '0:03.5', '+1.2']
+N1 finished [('2.601  6.3 m/s', '0.000', '2.6009'), ('3.585  6.3 m/s', '0.000', '3.585')]
+N1 finish screen [['2.601', '', '2.601', '2.601', ''], ['3.585', '', '0.984', '0.984', ''], ['6:41.000', '-5.600', '3:35.900', '3:35.900', '7.500'], ['8:50.200', '-9.200', '2:09.200', '2:09.200', '3.600'], ['11:08.497', '-12.403', '2:18.297', '2:18.297', '3.203'], ['3.495', '+1.186', '0.034', '0.033', '0.001']]
+N1 page ['Drop', '0:02.601', '0:02.601', 'End', '0:03.585', '0:03.585', 'ATTEMPT', 'TIME']
+N2 finished [('1.584  6.3 m/s', '0.000', '1.5836'), ('2.565  6.3 m/s', '0.000', '2.5646')]
+N2 finish screen [['1.584', '-1.017', '1.584', '1.584', '1.017'], ['2.565', '-1.020', '0.981', '0.981', '0.003'], ['6:41.000', '-5.600', '3:35.900', '3:35.900', '7.500'], ['8:50.200', '-9.200', '2:09.200', '2:09.200', '3.600'], ['11:08.497', '-12.403', '2:18.297', '2:18.297', '3.203'], ['3.495', '+1.186', '0.034', '0.033', '0.001']]
+N2 page ['Drop', '0:01.584', '0:01.584', '-1.017', 'End', '0:02.565', '0:02.565', '-1.020']
+restarted [('1.584  6.3 m/s', '0.000', '1.5836'), ('2.565  6.3 m/s', '0.000', '2.5646')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\N2.png
+[] 75
+
+=== piece b0
+profile was Default now New profile
+timer {'left': 1450, 'mid': 705, 'right': 40, 'top': 40, 'bottom': 639, 'wh': (430, 401), 'VW': 1920, 'cut': False}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\b0-timer.png
+inputs {'left': 818, 'mid': 0, 'right': 818, 'top': 860, 'bottom': 32, 'wh': (284, 188), 'VW': 1920, 'cut': False}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\b0-inputs.png
+ShowSpeed {'left': 452, 'mid': -464, 'right': 1381, 'top': 10, 'bottom': 1020, 'wh': (87, 50), 'VW': 1920, 'cut': False}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\b0-ShowSpeed.png
+[] 31
+
+=== piece b1
+mid (1920, 1080) {'timer': {'left': 745, 'mid': 0, 'right': 745, 'top': 340, 'bottom': 340, 'wh': (430, 401), 'VW': 1920, 'cut': False}, 'inputs': {'left': 818, 'mid': 0, 'right': 818, 'top': 860, 'bottom': 32, 'wh': (284, 188), 'VW': 1920, 'cut': False}, 'ShowSpeed': {'left': 916, 'mid': 0, 'right': 917, 'top': 155, 'bottom': 875, 'wh': (87, 50), 'VW': 1920, 'cut': False}}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mid-1920.png
+mid (1440, 1080) {'timer': {'left': 505, 'mid': 0, 'right': 505, 'top': 340, 'bottom': 340, 'wh': (430, 401), 'VW': 1440, 'cut': False}, 'inputs': {'left': 578, 'mid': 0, 'right': 578, 'top': 860, 'bottom': 32, 'wh': (284, 188), 'VW': 1440, 'cut': False}, 'ShowSpeed': {'left': 676, 'mid': 0, 'right': 677, 'top': 155, 'bottom': 875, 'wh': (87, 50), 'VW': 1440, 'cut': False}}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mid-1440.png
+mid (1024, 768) {'timer': {'left': 505, 'mid': 0, 'right': 505, 'top': 340, 'bottom': 340, 'wh': (430, 401), 'VW': 1440, 'cut': False}, 'inputs': {'left': 578, 'mid': 0, 'right': 578, 'top': 860, 'bottom': 32, 'wh': (284, 188), 'VW': 1440, 'cut': False}, 'ShowSpeed': {'left': 676, 'mid': 0, 'right': 677, 'top': 155, 'bottom': 875, 'wh': (87, 50), 'VW': 1440, 'cut': False}}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mid-1024.png
+[] 71
+
+=== piece b2
+right (1920, 1080) {'timer': {'left': 1490, 'mid': 745, 'right': 0, 'top': 139, 'bottom': 540, 'wh': (430, 401), 'VW': 1920, 'cut': False}, 'inputs': {'left': 1620, 'mid': 802, 'right': 16, 'top': 860, 'bottom': 32, 'wh': (284, 188), 'VW': 1920, 'cut': False}, 'ShowSpeed': {'left': 1817, 'mid': 900, 'right': 16, 'top': 655, 'bottom': 375, 'wh': (87, 50), 'VW': 1920, 'cut': False}}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\right-1920.png
+right (1440, 1080) {'timer': {'left': 1010, 'mid': 505, 'right': 0, 'top': 139, 'bottom': 540, 'wh': (430, 401), 'VW': 1440, 'cut': False}, 'inputs': {'left': 1145, 'mid': 567, 'right': 11, 'top': 860, 'bottom': 32, 'wh': (284, 188), 'VW': 1440, 'cut': False}, 'ShowSpeed': {'left': 1341, 'mid': 665, 'right': 12, 'top': 655, 'bottom': 375, 'wh': (87, 50), 'VW': 1440, 'cut': False}}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\right-1440.png
+right (1024, 768) {'timer': {'left': 1010, 'mid': 505, 'right': 0, 'top': 139, 'bottom': 540, 'wh': (430, 401), 'VW': 1440, 'cut': False}, 'inputs': {'left': 1145, 'mid': 567, 'right': 11, 'top': 860, 'bottom': 32, 'wh': (284, 188), 'VW': 1440, 'cut': False}, 'ShowSpeed': {'left': 1341, 'mid': 665, 'right': 12, 'top': 655, 'bottom': 375, 'wh': (87, 50), 'VW': 1440, 'cut': False}}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\right-1024.png
+[] 78
+
+=== piece b3
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\s7-0-timer.png
+timer before {'left': 1010, 'right': 0, 'top': 139, 'bottom': 540, 'wh': (430, 401)}
+timer moved (-320, 60) {'left': 690, 'right': 320, 'top': 199, 'bottom': 480, 'wh': (430, 401)}
+inputs before {'left': 1145, 'right': 11, 'top': 860, 'bottom': 32, 'wh': (284, 188)}
+inputs moved (-250, -120) {'left': 895, 'right': 261, 'top': 740, 'bottom': 152, 'wh': (284, 188)}
+ShowSpeed before {'left': 1341, 'right': 12, 'top': 655, 'bottom': 375, 'wh': (87, 50)}
+ShowSpeed moved (-200, -60) {'left': 1135, 'right': 218, 'top': 600, 'bottom': 430, 'wh': (87, 50)}
+[] 62
+
+=== piece b4
+timer left edge (-40, 0) before {'left': 1018, 'right': 472, 'top': 199, 'bottom': 480, 'wh': (430, 401)} after {'left': 978, 'right': 472, 'top': 199, 'bottom': 480, 'wh': (470, 401)}
+timer right edge (30, 0) before {'left': 978, 'right': 472, 'top': 199, 'bottom': 480, 'wh': (470, 401)} after {'left': 978, 'right': 442, 'top': 199, 'bottom': 480, 'wh': (500, 401)}
+timer bottom edge (0, 48) before {'left': 978, 'right': 442, 'top': 199, 'bottom': 480, 'wh': (500, 401)} after {'left': 978, 'right': 442, 'top': 199, 'bottom': 446, 'wh': (500, 435)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\s7-timer.png
+inputs left edge (-40, 0) before {'left': 1266, 'right': 370, 'top': 740, 'bottom': 152, 'wh': (284, 188)} after {'left': 1225, 'right': 370, 'top': 740, 'bottom': 125, 'wh': (325, 215)}
+inputs right edge (30, 0) before {'left': 1225, 'right': 370, 'top': 740, 'bottom': 125, 'wh': (325, 215)} after {'left': 1225, 'right': 340, 'top': 740, 'bottom': 105, 'wh': (355, 235)}
+inputs bottom edge (0, 48) before {'left': 1225, 'right': 340, 'top': 740, 'bottom': 105, 'wh': (355, 235)} after {'left': 1225, 'right': 269, 'top': 740, 'bottom': 58, 'wh': (426, 282)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\s7-inputs.png
+ShowSpeed left edge (-40, 0) before {'left': 1538, 'right': 295, 'top': 600, 'bottom': 430, 'wh': (87, 50)} after {'left': 1494, 'right': 304, 'top': 600, 'bottom': 421, 'wh': (122, 59)}
+ShowSpeed right edge (30, 0) before {'left': 1494, 'right': 304, 'top': 600, 'bottom': 421, 'wh': (122, 59)} after {'left': 1494, 'right': 286, 'top': 600, 'bottom': 415, 'wh': (140, 65)}
+ShowSpeed bottom edge (0, 48) before {'left': 1494, 'right': 286, 'top': 600, 'bottom': 415, 'wh': (140, 65)} after {'left': 1494, 'right': 198, 'top': 600, 'bottom': 387, 'wh': (228, 93)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\s7-ShowSpeed.png
+[] 131
+
+=== piece b5
+timer found {'left': 647, 'right': 293, 'top': 199, 'bottom': 446, 'wh': (500, 435)}
+timer left edge (-40, 0) {'left': 607, 'right': 293, 'top': 199, 'bottom': 446, 'wh': (540, 435)}
+timer right edge (30, 0) {'left': 607, 'right': 263, 'top': 199, 'bottom': 446, 'wh': (570, 435)}
+timer bottom edge (0, 48) {'left': 607, 'right': 263, 'top': 199, 'bottom': 412, 'wh': (570, 469)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\e-timer.png
+inputs found {'left': 831, 'right': 183, 'top': 740, 'bottom': 58, 'wh': (426, 282)}
+inputs left edge (-40, 0) {'left': 790, 'right': 182, 'top': 740, 'bottom': 31, 'wh': (467, 309)}
+inputs right edge (30, 0) {'left': 790, 'right': 153, 'top': 740, 'bottom': 11, 'wh': (497, 329)}
+inputs bottom edge (0, 48) {'left': 790, 'right': 135, 'top': 733, 'bottom': 6, 'wh': (515, 341)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\e-inputs.png
+ShowSpeed found {'left': 1070, 'right': 142, 'top': 600, 'bottom': 387, 'wh': (228, 93)}
+ShowSpeed left edge (-40, 0) {'left': 1033, 'right': 144, 'top': 600, 'bottom': 376, 'wh': (263, 104)}
+ShowSpeed right edge (30, 0) {'left': 1034, 'right': 108, 'top': 600, 'bottom': 365, 'wh': (298, 115)}
+ShowSpeed bottom edge (0, 48) {'left': 1018, 'right': 0, 'top': 600, 'bottom': 325, 'wh': (422, 155)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\e-ShowSpeed.png
+[] 105
+
+=== piece b6
+column ([7.5, 10.0, 418.0, 49.0], 1440.0, 1080.0)
+b6c 'speed' found 2 [(8, 41, 66, 15), (94, 140, 50, 19)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\b6c.png
+[('Speed 0.00', [8, 41, 66, 15]), ('‹', [62, 90, 7, 30]), ('Values', [93, 90, 82, 30]), ('WAITING FOR THE FIRST MOVE', [566, 44, 313, 24])]
+
+=== piece b7
+[666, 602, 0]
+[700, 579, 0]
+[700, 579, 0]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\pulled.png
+pulled2 'SPEED' found 3 [(705, 497, 30, 8), (93, 90, 79, 30), (354, 208, 56, 19)]
+pulled value, its card {'left': 676, 'right': 677, 'top': 490, 'bottom': 540, 'wh': (87, 50)} text [353.6, 208.5, 56.0, 19.0]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\s8.png
+ShowRunDelta {'left': 424, 'mid': -241, 'right': 906, 'top': 860, 'bottom': 167, 'wh': (110, 53), 'VW': 1440, 'cut': False}
+ShowNextSplit {'left': 648, 'mid': -17, 'right': 682, 'top': 860, 'bottom': 167, 'wh': (110, 53), 'VW': 1440, 'cut': False}
+ShowLastTime {'left': 861, 'mid': 222, 'right': 417, 'top': 860, 'bottom': 150, 'wh': (162, 70), 'VW': 1440, 'cut': False}
+[] 42
+
+=== piece b8
+timer before the restart {'left': 607, 'right': 263, 'top': 199, 'bottom': 412, 'wh': [570, 469]} after {'left': 607, 'right': 263, 'top': 199, 'bottom': 412, 'wh': (570, 469)}
+inputs before the restart {'left': 790, 'right': 135, 'top': 733, 'bottom': 6, 'wh': [515, 341]} after {'left': 790, 'right': 135, 'top': 733, 'bottom': 6, 'wh': (515, 341)}
+ShowSpeed before the restart {'left': 676, 'right': 677, 'top': 490, 'bottom': 540, 'wh': [87, 50]} after {'left': 676, 'right': 677, 'top': 490, 'bottom': 540, 'wh': (87, 50)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\restarted.png
+profile New profile
+
+=== piece b9
+reference ['1920', '1080'] active New profile
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\nine-1920.png
+1920 {'timer': {'left': 675, 'mid': 0, 'right': 675, 'top': 199, 'bottom': 412, 'wh': (570, 469), 'cut': False}, 'inputs': {'left': 1399, 'mid': 696, 'right': 6, 'top': 733, 'bottom': 6, 'wh': (515, 341), 'cut': False}, 'finish': {'left': 640, 'mid': 0, 'right': 640, 'top': 150, 'bottom': 438, 'wh': (640, 492), 'cut': False}, 'ShowSpeed': {'left': 916, 'mid': 0, 'right': 917, 'top': 490, 'bottom': 540, 'wh': (87, 50), 'cut': False}}
+now Default
+New profile.txt ['@Reference.Width = 1920', '@Reference.Height = 1080']
+1440, reference 1440 {'timer': {'left': 435, 'mid': 0, 'right': 435, 'top': 199, 'bottom': 412, 'wh': (570, 469), 'cut': False}, 'inputs': {'left': 919, 'mid': 457, 'right': 6, 'top': 733, 'bottom': 6, 'wh': (515, 341), 'cut': False}, 'finish': {'left': 400, 'mid': 0, 'right': 400, 'top': 150, 'bottom': 438, 'wh': (640, 492), 'cut': False}, 'ShowSpeed': {'left': 676, 'mid': 0, 'right': 677, 'top': 490, 'bottom': 540, 'wh': (87, 50), 'cut': False}}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\nine-1440.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\nine-1440t.png
+['] HUD profile: New profile was made at 1920x1080 - positions and sizes converted to 1440x1080.', '] HUD profile: switched to New profile.']
+put back ['1920', '1080'] Default
+[] 86
+
+=== piece d1
+bar 456.0 658.7 435.59999999999997 fov 95.0 in game False
+[('95', [696, 424, 22, 22])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\d1-open.png
+number at 707 435
+freecam True options open True ['(959, 557, 0)', 'False', 'Locked']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\d1-fly.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\d1-click.png
+clicked and 7 0 typed: fov 95.0 freecam True
+W held: camera [-7.61, 4.57, -60.04] [-10.46, 4.57, -50.73]
+freecam False options open True ['(960, 556, 0)', 'True', 'None']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\d1-off.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\d1-typing.png
+typed 70 ENTER: fov 70.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\d1-typed.png
+fov after 95.0 95.0
+[] 45
+
+=== piece g0
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+=== piece e1
+(1920, 1080) middle of each from the screen's middle [('DELTA', -304), ('NEXT SPLIT', 0), ('LAST', 305)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\row-1920.png
+(1440, 1080) middle of each from the screen's middle [('DELTA', -222), ('NEXT SPLIT', 0), ('LAST', 222)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\row-1440.png
+[] 30
+
+=== piece e2
+(1920, 1080) labels [('0.774  6.3 m/s', [896, 975, 86, 16], 13), ('1.276  6.3 m/s', [896, 788, 83, 16], 13), ('1.775  6.3 m/s', [898, 709, 82, 16], 13), ('2.276  6.3 m/s', [895, 665, 86, 16], 13), ('2.309  6.3 m/s', [894, 647, 88, 16], 13), ('Last run', [936, 629, 51, 16], 13)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\ex-1920.png
+over each other []
+(2560, 1440) labels [('0.774  6.3 m/s', [1195, 1301, 114, 20], 17), ('1.276  6.3 m/s', [1195, 1051, 109, 20], 17), ('1.775  6.3 m/s', [1198, 947, 108, 20], 17), ('2.276  6.3 m/s', [1194, 888, 113, 20], 17), ('2.309  6.3 m/s', [1194, 864, 115, 20], 17), ('Last run', [1248, 840, 67, 20], 17)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\ex-2560.png
+over each other []
+[] 36
+
+=== piece e3
+events []
+(1920, 1080) [('W', [952, 766, 17, 19], 15)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mk-1920.png
+over each other []
+(2560, 1440) [('W', [1269, 1023, 23, 25], 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mk-2560.png
+over each other []
+(1440, 1080) [('CAVE 2 ENTRANCE', [987, 145, 160, 20], 17), ('KEYCARD DOOR', [987, 179, 140, 20], 17), ('LAB HALL', [987, 213, 80, 20], 17), ('END', [987, 247, 38, 20], 17), ('W', [712, 766, 17, 19], 15)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mk-1440.png
+over each other []
+[] 40
+
+=== piece e4
+(1920, 1080) [('W', [952, 766, 17, 19], 15)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mk-1920.png
+over each other []
+(2560, 1440) [('W', [1269, 1023, 23, 25], 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mk-2560.png
+over each other []
+(1440, 1080) [('W', [712, 766, 17, 19], 15)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\infallible-poitras-b6490d\tests\e2e\reports\round17-20270101-191117\mk-1440.png
+over each other []
+[] 48
+

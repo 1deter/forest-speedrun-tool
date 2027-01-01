@@ -1,0 +1,7 @@
+ids=lambda: int(re.search(r"(\d+)",g.get(e2e.PLUGIN,g.mod("practice")+"._library.Segments.Count")).group(1))
+p.show(r,six.FIVE)
+try: show("spots",ids())
+except Exception as e_: show(str(e_)[:200])
+r.real("click",0.1,300,266); typ(("13","07")); r.real("click",0.1,300,520); r.real("click",0.1,300,266); typ(("2d",)); show("typing",stt()); K("01",0.5); show("ESC",stt()); pic("a4-esc")
+r.real("click",0.1,521,266); g.run("wait 0.3"); r.real("click",0.1,300,266); typ(("10","10","2c")); show(stt()); pic("a4-none"); one("a4-new","NEW SPOT HERE"); words("a4w")
+show(errs(mk),round(time.time()-t0))
