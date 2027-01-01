@@ -1,0 +1,114 @@
+=== piece 1
+e2e-547-bare broken True [('burns', 4.67), ('b0', 7.12), ('b1', 9.27), ('b2', 11.82), ('gone', 21.66)]
+[]
+e2e-547-full broken True [('burns', 4.27), ('b0', 6.72), ('b1', 8.87), ('b2', 11.41), ('gone', 21.26)]
+[]
+look     1aa  the fire breaks (each pair: the run, then the replay in first person) | picture 1aa-run-burns, 1aa-bare-burns, 1aa-run-b0, 1aa-bare-b0, 1aa-run-b1, 1aa-bare-b1, 1aa-run-b2, 1aa-bare-b2, 1aa-run-gone, 1aa-bare-gone
+pass     1ab  warnings of the replay in the log | want a start line and no warning | read ['on']
+look     1ba  the fire breaks (each pair: the run, then the replay in first person) | picture 1ba-run-burns, 1ba-full-burns, 1ba-run-b0, 1ba-full-b0, 1ba-run-b1, 1ba-full-b1, 1ba-run-b2, 1ba-full-b2, 1ba-run-gone, 1ba-full-gone
+pass     1bb  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 2
+broken True {'stands': 5.17, 'fly0': 6.58, 'fly1': 7.39} [('stands', 3.54), ('fly2', 8.01), ('fly3', 10.35), ('gone', 18.4)]
+fly0 list-fly0
+fly0 run 67 replay 75 only/more run {'ShelterDustburst': 1, 'WoodbitsModel': 1, 'ShelterCollapseDust': 1} | only/more replay {'default': 11} | Cube run None replay None
+fly1 list-fly1
+fly1 run 62 replay 61 only/more run {'WoodbitsModel': 1, 'ShelterCollapseDust': 1} | only/more replay {'default': 1} | Cube run None replay None
+[]
+look     2a   the cabin breaks (each pair: the run, then the replay in first person) | picture 2a-run-stands, 2a-wall-stands, 2a-run-fly2, 2a-wall-fly2, 2a-run-fly3, 2a-wall-fly3, 2a-run-gone, 2a-wall-gone
+pass     2b   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 3
+LogCabin ['placed Ghost_LogCabin(Clone) at 642.82,-697.14'] lies at (643.75, -703.83) wanted (636, -711)  built Ghost_LogCabin(Clone) left 0
+[]
+chunks 2 {'stands': 3.74, 'fly0': 6.05, 'fly1': 6.44, 'gone': 17.31} [('stands', 4.15), ('fly2', 6.7), ('fly3', 8.84), ('gone', 15.69)]
+fly0 RUN new {('Log_Main_low', 'MainLog', 'Log_Main_low (13)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (12)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (11)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (10)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (9)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (7)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (6)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (5)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (4)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (3)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (2)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (1)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low'): 1, ('Half_Log_03_low', 'Half_Log_03_lowM', 'doorlog'): 3} | REPLAY parts {('Log_Main_low', 'MainLog', 'ForestOverlay_Part'): 13, ('Half_Log_03_low', 'Half_Log_03_lowM', 'ForestOverlay_Part'): 3} | Cube in replay 0
+fly1 RUN new {('Log_Main_low', 'MainLog', 'Log_Main_low (13)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (12)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (10)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (9)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (7)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (6)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (5)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (4)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (3)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (2)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low (1)'): 1, ('Log_Main_low', 'MainLog', 'Log_Main_low'): 1, ('Half_Log_03_low', 'Half_Log_03_lowM', 'doorlog'): 3} | REPLAY parts {('Log_Main_low', 'MainLog', 'ForestOverlay_Part'): 12, ('Half_Log_03_low', 'Half_Log_03_lowM', 'ForestOverlay_Part'): 3} | Cube in replay 0
+gone RUN new {} | REPLAY parts {} | Cube in replay 0
+['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at TheForest.Buildings.World.BuildingHealthChunk.Start () - 3 more times since the last line']
+look     3a   the wall breaks (each pair: the run, then the replay in first person) | picture 3a-run-stands, 3a-wall-stands, 3a-run-fly2, 3a-wall-fly2, 3a-run-fly3, 3a-wall-fly3, 3a-run-gone, 3a-wall-gone
+pass     3b   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 4
+roots [] ai []
+
+=== piece 5
+ai [('#-363426', (662.88, 92.83, -710.13))] roots [('#-363380', (662.88, 92.83, -710.13))]
+get #-363426 GameObject.name -> GameObject.name = "mutant_male_BASE"  (String)
+get #-363426 Transform.localPosition -> Transform.localPosition = (0, 0, 0)  (Vector3)
+get #-363426 Transform.parent -> Transform.parent = #-363380 'mutant_male(Clone)0130' (Transform)  (Transform) |   [0] #-363426 'mutant_male_BASE' (Transform) |   [1] #-364740 'AFS Grass Displacement Renderer Prefab 4' (Transform)
+get #-363426 Transform.parent.position -> Transform.parent.position = (662.88, 92.83, -710.13)  (Vector3)
+call #-363426 Transform.Find char_Hips -> Find(String name) returned #-363494 'char_Hips' (Transform) |   [0] #-363498 'char_LeftUpLeg' (Transform) |   [1] #-363518 'char_RightUpLeg' (Transform) |   [2] #-363554 'dynamiteBelt' (Transform) |   [3] #-363560 'tennisBallBelt' (Transform) |   [4] #-363676 'char_Spine' (Transform) |   [5] #-364510 'char_LeftUpLeg_RAGDOLL' (Transform) |   [6] #-364546 'char_RightUpLeg_RAGDOLL' (Transform) |   [7] #-364582 'base_RAGDOLL' (Transform)
+get #-363426 Transform -> Transform = #-363426 'mutant_male_BASE' (Transform)  (Transform) |   [0] #-363490 'char_blends' (Transform) |   [1] #-363494 'char_Hips' (Transform) |   [2] #-364590 'char_male_mutant_LOW' (Transform) |   [3] #-364598 'char_male_mutant_LOW_skinny' (Transform) |   [4] #-364606 'char_male_mutant_mesh1' (Transform) |   [5] #-364614 'collisionRig' (Transform) |   [6] #-364634 'dragPointGo' (Transform) |   [7] #-364638 'feetAudioGo' (Transform) |   [8] #-364646 'tempLookat' (Transform) |   [9] #-364650 'terrainHeightChecker' (Transform) |   [10] #-364654 'props3' (Transform) |   [11] #-364660 'props1' (Transform) |   [12] #-364666 'props2' (Transform) |   [13] #-364672 'char_leaderProp_Limbs_Holder' (Transform) |   [14] #-364678 'char_leaderProp_skullLight_Holding' (Transform) |   [15] #-364684 'leftTarget' (Transform) |   [16] #-364688 'rightTarget' (Transform) |   [17] #-364692 'pushCollider' (Transform) |   [18] #-364716 'char_Facemask' (Transform) |   [19] #-364722 'mainTriggerOffset' (Transform)
+find hips 60 max=6 -> #-40968  player/player_BASE/jointsOffsetVR/char_Hips  (636.02, 95.84, -715.97)  0.1 m | #-363494  mutant_male(Clone)0130/mutant_male_BASE/char_Hips  (662.88, 95.59, -710.13)  27.5 m | 2 object(s), nearest first
+find pelvis 60 max=6 -> #-110982  lb_blueBird(Clone)/charBird_bind_pelvis_joint1  (618.26, 116.01, -687.61)  39.1 m | #-109964  lb_blueBird(Clone)/charBird_bind_pelvis_joint1  (605.39, 96.11, -669.02)  56.1 m | #-109804  lb_sparrow(Clone)/charBird_bind_pelvis_joint1  (616.63, 91.36, -659.67)  59.7 m | 3 object(s), nearest first
+
+=== piece 6
+TrapSpikedWall ['placed Ghost_TrapSpikedWall(Clone) at 636.23,-705.05'] lies at (635.68, -711.38) wanted (636, -711)  built Ghost_TrapSpikedWall(Clone) left 0
+{'at': (635.68, -711.38), 'trap': '#-370604', 'ai': '#-381220', 'root': '#-381174', 'hips': '#-381288'} came at (645.8, 97.01, -714.3) root's name mutant_male(Clone)0150
+walks  t=26.6167 sprung=False root=(618.1, 115.13, -729.23) BASE.local=(0, 0, 0) hips=(618.42, 117.65, -729.16) active=True
+root moved before the trap 1
+before t=29.9341 sprung=False root=(635.15, 94.18, -710.68) BASE.local=(0, 0, 0) hips=(635.24, 95.01, -711.09) active=True
+before t=30.0237 sprung=False root=(635.05, 94.13, -710.86) BASE.local=(0, 0, 0) hips=(635.07, 94.93, -711.26) active=True
+before t=30.112 sprung=False root=(634.9, 94.1, -711.02) BASE.local=(0, 0, 0) hips=(634.85, 94.75, -711.37) active=True
+before t=30.1989 sprung=False root=(634.75, 94.1, -711.18) BASE.local=(0, 0, 0) hips=(634.64, 94.59, -711.5) active=True
+hit    t=30.2862 sprung=True root=(634.65, 94.07, -711.32) BASE.local=(0, 0, 0) hips=(634.51, 94.53, -711.62) active=True
+hit0   t=32.2851 sprung=True root=(634.62, 93.91, -710.71) BASE.local=(0, 0, 0) hips=(634.35, 94.74, -710.42) active=True
+hit0 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-381288  mutant_male(Clone)0150/mutant_male_BASE/char_Hips  (634.49, 94.58, -710.39)  7.9 m', '2 object(s), nearest first'] | mutants: ['#-364790  instantMutantSpawner(Clone)  (640.02, 96.7, -717.98)  4.2 m', '#-381174  mutant_male(Clone)0150  (634.62, 93.91, -710.71)  7.7 m', '#-382498  mutantWorldPosition  (634.62, 93.91, -710.71)  7.7 m', '5 object(s), nearest first']
+hit1   t=34.3301 sprung=True root=(634.62, 93.91, -710.71) BASE.local=(0, 0, 0) hips=(634.95, 94.6, -710.8) active=True
+hit1 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-381288  mutant_male(Clone)0150/mutant_male_BASE/char_Hips  (634.94, 94.79, -710.98)  7.2 m', '2 object(s), nearest first'] | mutants: ['#-364790  instantMutantSpawner(Clone)  (640.02, 96.7, -717.98)  4.2 m', '#-381174  mutant_male(Clone)0150  (634.62, 93.91, -710.71)  7.7 m', '#-382498  mutantWorldPosition  (634.62, 93.91, -710.71)  7.7 m', '5 object(s), nearest first']
+hit2   t=36.5739 sprung=True root=(634.62, 93.91, -710.71) BASE.local=(0, 0, 0) hips=(634.3, 94.46, -710.68) active=True
+hit2 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-381288  mutant_male(Clone)0150/mutant_male_BASE/char_Hips  (634.3, 94.68, -710.56)  7.7 m', '2 object(s), nearest first'] | mutants: ['#-364790  instantMutantSpawner(Clone)  (640.02, 96.7, -717.98)  4.2 m', '#-381174  mutant_male(Clone)0150  (634.62, 93.91, -710.71)  7.7 m', '#-382498  mutantWorldPosition  (634.62, 93.91, -710.71)  7.7 m', '5 object(s), nearest first']
+hit3   t=38.6148 sprung=True root=(634.62, 93.91, -710.71) BASE.local=(0, 0, 0) hips=(634.94, 94.34, -710.73) active=True
+hit3 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.01)  0.1 m', '#-381288  mutant_male(Clone)0150/mutant_male_BASE/char_Hips  (634.95, 94.33, -710.77)  7.5 m', '2 object(s), nearest first'] | mutants: ['#-364790  instantMutantSpawner(Clone)  (640.02, 96.7, -717.98)  4.2 m', '#-381174  mutant_male(Clone)0150  (634.62, 93.91, -710.71)  7.7 m', '#-382498  mutantWorldPosition  (634.62, 93.91, -710.71)  7.7 m', '5 object(s), nearest first']
+hit4   t=40.8554 sprung=True root=(634.62, 93.91, -710.71) BASE.local=(0, 0, 0) hips=(634.31, 94.38, -710.76) active=True
+hit4 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.01)  0.1 m', '#-381288  mutant_male(Clone)0150/mutant_male_BASE/char_Hips  (634.3, 94.32, -710.68)  7.7 m', '2 object(s), nearest first'] | mutants: ['#-364790  instantMutantSpawner(Clone)  (640.02, 96.7, -717.98)  4.2 m', '#-381174  mutant_male(Clone)0150  (634.62, 93.91, -710.71)  7.7 m', '#-382498  mutantWorldPosition  (634.62, 93.91, -710.71)  7.7 m', '5 object(s), nearest first']
+hit5   t=44.6154 sprung=True root=(634.62, 93.91, -710.71) BASE.local=(0, 0, 0) hips=(634.57, 94.31, -711.04) active=True
+hit5 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-381288  mutant_male(Clone)0150/mutant_male_BASE/char_Hips  (634.5, 94.64, -711.04)  7.2 m', '2 object(s), nearest first'] | mutants: ['#-364790  instantMutantSpawner(Clone)  (640.02, 96.7, -717.98)  4.2 m', '#-381174  mutant_male(Clone)0150  (634.62, 93.91, -710.71)  7.7 m', '#-382498  mutantWorldPosition  (634.62, 93.91, -710.71)  7.7 m', '5 object(s), nearest first']
+hit at 30.2862 [('hit0', 30.86), ('hit1', 32.91), ('hit2', 35.15), ('hit3', 37.19), ('hit4', 39.43), ('hit5', 43.19), ('end', 47.88)]
+replay hit0 ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (650, 95.19, -693)  0.1 m', '1 object(s), nearest first']
+replay hit1 ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (650, 95.19, -693)  0.1 m', '1 object(s), nearest first']
+replay hit2 ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (650, 95.19, -693)  0.1 m', '1 object(s), nearest first']
+replay hit3 ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (650, 95.19, -693)  0.1 m', '1 object(s), nearest first']
+replay hit4 ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (650, 95.19, -693)  0.1 m', '1 object(s), nearest first']
+replay hit5 ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (650, 95.19, -693)  0.1 m', '1 object(s), nearest first']
+look     6a   where the victim hangs (each pair: the run, then the replay in first person) | picture 6a-run-hit0, 6a-replay-hit0, 6a-run-hit1, 6a-replay-hit1, 6a-run-hit2, 6a-replay-hit2, 6a-run-hit3, 6a-replay-hit3, 6a-run-hit4, 6a-replay-hit4, 6a-run-hit5, 6a-replay-hit5
+pass     6b   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 7
+TrapSpikedWall ['placed Ghost_TrapSpikedWall(Clone) at 636.23,-705.05'] lies at (635.68, -711.39) wanted (636, -711)  built Ghost_TrapSpikedWall(Clone) left 0
+{'at': (635.68, -711.39), 'trap': '#-466614', 'ai': '#-364842', 'root': '#-364796', 'hips': '#-364910'} came at (614.39, 103.39, -739.4) root's name mutant_male(Clone)01400
+set #-364842 EnemyHealth.Health 15 -> EnemyHealth.Health: 91 -> 15
+get #-364842 EnemyHealth.Health -> EnemyHealth.Health = 15  (Int32)
+walks  t=14.7255 sprung=False root=(637.88, 93.94, -720.07) BASE.local=(0, 0, 0) hips=(637.71, 96.35, -720.54) active=True health=15
+root moved before the trap 1
+before t=15.4671 sprung=False root=(635.6, 92.98, -710.02) BASE.local=(0, 0, 0) hips=(636.03, 95.3, -710.02) active=True health=15
+before t=15.5613 sprung=False root=(635.52, 92.99, -710.14) BASE.local=(0, 0, 0) hips=(635.81, 95.31, -710.02) active=True health=15
+before t=15.6571 sprung=False root=(635.63, 92.99, -710.24) BASE.local=(0, 0, 0) hips=(635.71, 95.33, -710.19) active=True health=15
+before t=15.7523 sprung=False root=(635.7, 93.01, -710.49) BASE.local=(0, 0, 0) hips=(635.62, 95.45, -710.53) active=True health=15
+before t=15.8447 sprung=False root=(635.66, 93.04, -710.89) BASE.local=(0, 0, 0) hips=(635.5, 95.64, -711.03) active=True health=15
+before t=15.9402 sprung=False root=(635.67, 93.07, -711.38) BASE.local=(0, 0, 0) hips=(635.44, 95.69, -711.54) active=True health=15
+before t=16.0461 sprung=False root=(635.65, 93.1, -711.83) BASE.local=(0, 0, 0) hips=(635.41, 95.54, -711.95) active=True health=15
+hit    t=16.139 sprung=True root=(635.57, 93.12, -712.1) BASE.local=(0, 0, 0) hips=(635.41, 95.55, -712.23) active=True health=15
+hit0   t=18.087 sprung=True root=(635.54, 93.89, -710.72) BASE.local=(0, 0, 0) hips=(635.54, 97.07, -710.72) active=True health=16
+hit0 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-364910  mutant_male(Clone)01400/mutant_male_BASE/char_Hips  (635.54, 97.07, -710.72)  7.4 m', '#-422450  mutant_male(Clone)01620/mutant_male_BASE/char_Hips  (632.99, 97.1, -710.72)  7.9 m', '3 object(s), nearest first'] | mutants: ['#-364842  mutant_male(Clone)01400/mutant_male_BASE  (635.54, 93.89, -710.72)  7.6 m', '#-364796  mutant_male(Clone)01400  (635.54, 93.89, -710.72)  7.6 m', '#-422382  mutant_male(Clone)01620/mutant_male_BASE  (632.99, 93.93, -710.72)  8.1 m']
+hit1   t=20.5276 sprung=True root=(635.54, 93.89, -710.72) BASE.local=(0, 0, 0) hips=(635.54, 97.07, -710.72) active=False health=91
+hit1 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-482816  mutant_male_Dummy(Clone)/char_Hips  (635.54, 97.07, -710.72)  7.4 m', '#-481256  mutant_male_Dummy(Clone)/char_Hips  (632.99, 97.1, -710.72)  7.9 m', '3 object(s), nearest first'] | mutants: ['#-482696  mutant_male_Dummy(Clone)  (635.54, 93.89, -710.72)  7.6 m', '#-481136  mutant_male_Dummy(Clone)  (632.99, 93.93, -710.72)  8.1 m']
+hit2   t=23.1669 sprung=True root=(635.54, 93.89, -710.72) BASE.local=(0, 0, 0) hips=(635.54, 97.07, -710.72) active=False health=91
+hit2 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-482816  mutant_male_Dummy(Clone)/char_Hips  (635.54, 97.07, -710.72)  7.4 m', '#-481256  mutant_male_Dummy(Clone)/char_Hips  (632.99, 97.1, -710.72)  7.9 m', '3 object(s), nearest first'] | mutants: ['#-482696  mutant_male_Dummy(Clone)  (635.54, 93.89, -710.72)  7.6 m', '#-485948  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (635.54, 97.37, -710.42)  ', '#-481136  mutant_male_Dummy(Clone)  (632.99, 93.93, -710.72)  8.1 m']
+hit3   t=25.6159 sprung=True root=(635.54, 93.89, -710.72) BASE.local=(0, 0, 0) hips=(635.54, 97.07, -710.72) active=False health=91
+hit3 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-482816  mutant_male_Dummy(Clone)/char_Hips  (635.54, 97.07, -710.72)  7.4 m', '#-481256  mutant_male_Dummy(Clone)/char_Hips  (632.99, 97.1, -710.72)  7.9 m', '3 object(s), nearest first'] | mutants: ['#-482696  mutant_male_Dummy(Clone)  (635.54, 93.89, -710.72)  7.6 m', '#-485948  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (635.54, 97.37, -710.42)  ', '#-481136  mutant_male_Dummy(Clone)  (632.99, 93.93, -710.72)  8.1 m']
+hit4   t=27.8594 sprung=True root=(635.54, 93.89, -710.72) BASE.local=(0, 0, 0) hips=(635.54, 97.07, -710.72) active=False health=91
+hit4 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-482816  mutant_male_Dummy(Clone)/char_Hips  (635.54, 97.07, -710.72)  7.4 m', '#-481256  mutant_male_Dummy(Clone)/char_Hips  (632.99, 97.1, -710.72)  7.9 m', '3 object(s), nearest first'] | mutants: ['#-482696  mutant_male_Dummy(Clone)  (635.54, 93.89, -710.72)  7.6 m', '#-485948  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (635.54, 97.37, -710.42)  ', '#-481136  mutant_male_Dummy(Clone)  (632.99, 93.93, -710.72)  8.1 m']
+hit5   t=32.0238 sprung=True root=(635.54, 93.89, -710.72) BASE.local=(0, 0, 0) hips=(635.54, 97.07, -710.72) active=False health=91
+hit5 hips near: ['#-40968  player/player_BASE/jointsOffsetVR/char_Hips  (635.83, 96.16, -718.02)  0.1 m', '#-482816  mutant_male_Dummy(Clone)/char_Hips  (635.54, 97.07, -710.72)  7.4 m', '#-481256  mutant_male_Dummy(Clone)/char_Hips  (632.99, 97.1, -710.72)  7.9 m', '3 object(s), nearest first'] | mutants: ['#-482696  mutant_male_Dummy(Clone)  (635.54, 93.89, -710.72)  7.6 m', '#-485948  mutant_male_Dummy(Clone)/encounterFeedingGoFake(Clone)/mutant_male_Dummy  (635.54, 97.37, -710.42)  ', '#-481136  mutant_male_Dummy(Clone)  (632.99, 93.93, -710.72)  8.1 m']
+hit at 16.139 [('hit0', 16.46), ('hit1', 19.11), ('hit2', 21.75), ('hit3', 24.2), ('hit4', 26.44), ('hit5', 30.6), ('end', 35.48)]
+replay hit0 ['0 object(s), nearest first']
+replay hit1 ['0 object(s), nearest first']
+replay hit2 ['0 object(s), nearest first']
+replay hit3 ['0 object(s), nearest first']
+replay hit4 ['0 object(s), nearest first']
+replay hit5 ['0 object(s), nearest first']
+look     7a   where the victim hangs (each pair: the run, then the replay in first person) | picture 7a-run-hit0, 7a-replay-hit0, 7a-run-hit1, 7a-replay-hit1, 7a-run-hit2, 7a-replay-hit2, 7a-run-hit3, 7a-replay-hit3, 7a-run-hit4, 7a-replay-hit4, 7a-run-hit5, 7a-replay-hit5
+pass     7b   warnings of the replay in the log | want a start line and no warning | read ['on']
+
