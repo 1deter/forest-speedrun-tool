@@ -15,7 +15,10 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
     **cave state is sent outright from the file's `cave` flag**
     (`PlayerTeleport.ForceCaveState`): the serializer restores the flag without
     its effects; since v0.24.123 it also switches the cave mouths' black
-    walls as walking in / out does. Cave panels broken since come back
+    walls as walking in / out does. A surface state closes the ground before
+    the load too (`GroundForLoad`, T-2855): loaded in a cave, or a replay's, the
+    player stood over open terrain for some frames, fell 0.2 to 0.3 s each time
+    and was at times left hanging in it by the head. Cave panels broken since come back
     from one intact copy each (`Game/PanelKeeper`, v0.24.123: a swing
     ran `CutDown` twice and the second, piece-less copy was rebuilt).
     The buildings' lists of points are cut back to their saved length

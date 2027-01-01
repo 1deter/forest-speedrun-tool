@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-372 prefixes from 2063 log calls.
+372 prefixes from 2064 log calls.
 
 ## `ActionRecorder`
 
@@ -1579,7 +1579,7 @@ Written by LogStore.cs; info / warning.
 Meaning: The player's terrain collision could not be switched back on for a teleport to the surface (T-1593).
 Written by PlayerTeleport.cs; warning.
 
-- warning `Making the ground solid failed: <..>`
+- warning `Making the ground solid failed: <..>` (x2)
 
 ## `Map`
 
