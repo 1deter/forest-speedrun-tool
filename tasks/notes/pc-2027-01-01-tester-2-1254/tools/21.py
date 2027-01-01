@@ -1,0 +1,5 @@
+t0=time.time(); BB.clean(r); show("own before",own("q-own0")); g.run("tp %.1f %.1f %.1f 270"%(q[0]+40,q[1]+8,q[2]+40),"wait 2")
+mk=S.show(r,BSID); S.view(r,"FirstPerson"); g.run("set %s._clock.T %.3f"%(RC,t1-1),"set %s._camSnap true"%RC); tog(); g.run("wait 2.6"); r.shot("q-in"); show("in it, T",clock(),bend())
+m2=r.mark(); g.run("restore %s-src"%BSID,timeout=300); g.run("wait 1.5"); r.shot("q-after"); show("replay on after the Quick load",g.get(e2e.PLUGIN,"%s._camOn"%g.mod("practicerun")))
+show([re.sub(r"^\[Info +:ForestOverlay\] ","",l)[:200] for l in r.said(m2).splitlines() if re.search("in place: done|Replay|bush",l) and "Bridge" not in l][:8],errs(m2)[:4])
+show("own after",own("q-own1"),bend(),g.run("type ForestOverlay.BushVisitor 500 max=3",errors_ok=True)[0].lines[:2],"s",round(time.time()-t0))
