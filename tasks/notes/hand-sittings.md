@@ -4,8 +4,8 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**112 of the plan's 532 checks are open:** 85 a tester can play alone (the sittings below),
-6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285, T-2879 and T-2881 are not in the plan; their steps are in 13 and 14.
+**107 of the plan's 532 checks are open:** 80 a tester can play alone (the sittings below),
+6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285 is not in the plan; its step is in 13.
 
 ## The same for every sitting
 
@@ -40,8 +40,8 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
-| 14 | lists and sizes by the mouse | T-0774 T-2879 T-2881 T-0593 |
-| 15 | ONLINE and the site | T-1101 T-1355 T-2197 T-2310 T-0399 |
+| 14 | lists and sizes by the mouse | T-0593, with T-2885 |
+| 15 | ONLINE and the site | T-2310 |
 | 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
@@ -140,22 +140,15 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0774 | one step left: Settings > DEATHS > On death (practice file), a letter typed in its list, then ESC. The cave's list is T-2880 | the list narrows, the letter yellow; ESC keeps the pick |
-| T-2879 | T-2879.md 1 and 2 decide: a live session with two steps, the window at each size | the last line whole at each |
-| T-2881 | T-2881.md 1 and 2 decide: Fullbright on N, letters typed in the game's Options | nothing of ours fires |
-| T-0593 | nothing a tester can do on this PC: a 3840x2160 window stays at 2560x1664, the screen's size (2027-01-01) | the coordinator settles it, or another screen |
+| T-0593 | `T-2885.md`, steps 1 and 2 at 1920x1080, 2560x1440 and 2560x1664, from v0.24.554 on; 4K is proved by tests, don't ask for it | what those steps say, beside `docs/mocks/T-0482.html` |
 
 ## 15: ONLINE and the site
 
-A local site with a category and a spot of its own on it: round 1's site (`srcbox`, `pc-2027-01-01-tester-2-545c`), not round 17's, which has no category.
+The hands' local site (`play-hands.py --run-file` has round 1's categories); categories and spots can be added to it while it runs (`pc-2027-01-01-tester-2-s20/tools/d1.py`, `e2.py`).
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1101 | a long split name on TIMES at 1024x768; a name already used typed in the HUD profile's RENAME; Compare to and WATCH during a run | cut with `...`, never over BEST; the refusal in the same letters as the other lines; WATCH grey and dead, `after this run` once |
-| T-1355 | a spot of the site finished, RESTART clicked on ONLINE | the first picture is the start, no finish card |
-| T-2197 | T-2197.md 4 and 10 with a full run's spot; 7: one of two spots of one name deleted; 9: Name typed by hand, DUPLICATE on ONLINE, the yes in SAVE HERE's box | as the note says |
-| T-2310 | an attempt with a craft, a kill and a building; its page on the local site | its timeline says plain names |
-| T-0399 | no game: a valid run bundle of over 4 MB sent to the local site (the site's test sends 5 MB that is no run and is refused). The plugin's own limits have grown since: `src/Data/RunPack.cs` | taken (200), and read back whole |
+| T-2310 | a kill in a run, the run file alone; craft, building and hit are seen. `EnemyHealth.Hit` over the bridge counts no kill: an axe by hand, or another way | the attempt's page on the local site says `Enemy killed: Cannibal` |
 
 ## 16: what a run measures
 

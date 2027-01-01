@@ -1,0 +1,3 @@
+mk=r.mark(); show("status",xf.get(r,"community","WebStatus"),"count",xf.get(r,"community","WebSpots.Count"),[a for a in r.site.asked[-6:]])
+r.shared("run_report").sending(r); show("to",r.site.url.startswith("http://127.0.0.1")); g.run("tab close","select "+w17.MINE,"wait 0.5"); p.call(r,"UploadSaved",p.handle(r,"_selected")); r.until("sent",lambda:" new, " in r.said(mk) or " refused" in r.said(mk),40); show([l[22:200] for l in r.said(mk).splitlines()][-5:])
+w17.online(r,w17.MINE); g.run("wait 1.5"); w17.pick(r,w17.MINE); words("d2w"); r.shot("d2"); Image.open(r.folder/"d2.png").convert("RGB").resize((1000,562)).save(str(r.folder/"d2.jpg")); show(errs(mk))

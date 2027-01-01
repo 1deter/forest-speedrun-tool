@@ -1,0 +1,2 @@
+t0=time.time(); mk=r.mark(); sh.sending(r); g.run("tab close",errors_ok=True); g.run("newrun zz-any Normal planecrashPos3",timeout=240); r.until("running",lambda: C.running(r) and not C.covered(r),150); at=C.mode(r,"_attemptId"); show("attempt",at,round(time.time()-t0))
+w.page(r,"zz-any"); f0=m.take(r,"q0",1); show([t[0].text.strip() for t in f0.texts() if t[0].text.strip()][:80]); show(errs(mk),round(time.time()-t0)); Image.open(r.folder/"q0.png").convert("RGB").resize((1200,675)).save(str(r.folder/"q0.jpg"),quality=82); show(r.folder/"q0.jpg")

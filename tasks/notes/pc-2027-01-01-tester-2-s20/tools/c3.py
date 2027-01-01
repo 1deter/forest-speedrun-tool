@@ -1,0 +1,1 @@
+show(type(r.site).__name__, [q for q in dir(r.site) if not q.startswith("__")]); show(getattr(r.site,"root",None)); show(g.get(e2e.PLUGIN,g.mod("livelink")+".BaseUrl").startswith("http://127") or g.get(e2e.PLUGIN,g.mod("livelink")+".BaseUrl"))

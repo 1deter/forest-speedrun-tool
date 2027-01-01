@@ -41,3 +41,286 @@ F2 list ('False', '') window True
 F2 window False options True
 [] s 72
 
+=== piece c1
+True
+FULLBRIGHT N > NO KEY
+window True pick GameDeath
+['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'KEYS', 'KEY REMAPS', 'DEATHS', 'GAME', 'PAINT', 'GENERAL', 'On death', 'DEFAULT', 'Cave capture', 'SKIP', 'KEEP', 'Boss fight', 'RELOAD', 'KEEP', 'Reload', 'WITH A LOAD', 'IN PLACE', 'ESC', 'BACK']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round35-20270101-221117\c1.png
+
+=== piece c2
+c2o-b 'DEFAULT' found 1 [(634, 262, 80, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round35-20270101-221117\c2o.png
+True ('True', '', '3')
+v typed ('True', 'v', '2')
+ESC ('False', 'v', '2') window True pick GameDeath
+[]
+
+=== piece c3
+Site ['asked', 'base', 'category', 'data', 'down', 'http', 'json', 'out', 'process', 'runs', 's', 'server', 'slow', 'spots', 'start_over', 'start_wait', 'stop', 'times', 'url']
+None
+True
+
+=== piece d1
+[]
+
+=== piece d2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 8", line 140, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\rounds\17_practice_online.py", line 83, in online
+    r.until("the website's spots", lambda: web(r, "WebBusy") == "False" and all(where(r, s) is not None for s in list(NAMES) + list(also)), 30)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the website's spots: not within 30 s
+
+
+=== piece d3
+status 5 spot(s) on the website. count 5 ['GET /api/categories.txt 200', 'GET /api/categories.txt 304', 'GET /api/spots/e2e-r17-mine/fc0ff311/board.txt 200', 'GET /api/categories.txt 304', 'GET /api/spots.txt 200', 'GET /api/spots.txt 200']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 9", line 141, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: sent: not within 40 s
+
+
+=== piece d3
+status 5 spot(s) on the website. count 5 ['GET /api/categories.txt 304', 'GET /api/spots/e2e-r17-mine/fc0ff311/board.txt 200', 'GET /api/categories.txt 304', 'GET /api/spots.txt 200', 'GET /api/spots.txt 200', 'GET /api/categories.txt 304']
+to True
+['] Upload: 20270101_222005_001_e2e-r17-mine.foseg -> 0 new, 1 already on the site.', '] Upload: 20270101_222005_001_e2e-r17-mine.foseg: begun in frame 121443, the longest step 0.6 ms (frame 121443, before the send), 0 memory clean-up(s) in its steps.', '] Perf (30 s): 240.9 fps, worst 14 ms, 0 over 50 ms, GC x0 | overlay tick 0.05 ms avg, 9.50 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +281 KB/s, over', '] Frame (30 s, 7229 frames): 4.15 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.28 (0.16 without a physics step, 0.65 with, 25% of frames) + Update ', ']   cameras: MainCamNew 0.88, Sunshine Cascade Camera 0 0.77, Camera_HUD 0.27, ParticleCam 0.26, AFSGrassDisplacementCameraTest 0.19 +0.05 after, ActionIconCamera 0.23']
+d2w ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find', 'Bridge from far away', '0:12.500', 'e2e-r17-mine', '0:01.368', 'Hanging cave to the sinkhole over the long r...', '0:12.500', 'No board here', '0:12.500', 'No times here', '0:12.500', 'Yacht to the vault door', '0:12.500', 'DELETE ONLINE', 'e2e-r17-mine', 'TOP TIMES', 'ATTEMPTS', 'BEST', 'SPLIT', 'Rope down past the first camp of cannibals', '0:02.125', 'Water passage under the collapsed bridge', '0:04.250', 'End', '0:08.500', 'TIME', '#', 'RUNNER', '1', 'Other A', '0:08.500', '2', 'Other B', '0:09.500', 'ESC', 'BACK', 'F7', 'RESTART']
+[]
+
+=== piece d4
+card True where ((640.11, 95.05, -693.0), (640.12, 92.71, -693.0), (640.02, 97.02, -693.03), 1.0)
+sel on e2e-r17-mine
+first picture: card False holding True window False
+get static:UnityEngine.Camera main.transform.position -> main.transform.position = (649.91, 98.61, -693.04)  (Vector3)
+((650.0, 96.65, -693.0), (650.0, 94.31, -693.0), (649.91, 98.61, -693.04), 0.0) None
+after the move False ((644.5, 95.05, -693.0), (644.51, 92.71, -693.0), (644.39, 97.02, -693.04), 1.0)
+[] 35
+
+=== piece d5
+['ENTER', 'ESC', 'F2', 'FILES', 'LEFT', 'NAME', 'PAGES', 'RIG', 'SCROLL', 'SITE', 'START', 'STEPS', 'at_title', 'by_keys', 'e2e', 'from_pause', 'game_keys', 'in_game', 'key', 'lib', 'mocks', 'no_items', 'off_page', 'pages', 'plain', 'profiles', 'state', 'title_keys']
+['Default'] Default
+
+=== piece d6
+made New profile ['Default', 'New profile'] renaming True
+after ENTER New profile ['Default', 'New profile'] renaming True
+['e2e-r17-mine', 'VS PB', 'ROPE DOWN PAST T...', '0.00', '0.39', 'WATER PASSAGE U...', '+48.4', '1.02', 'END', '1.37', '4', '9', '.', '8', '7', 'DRAG', 'MOVE', 'DRAG AN EDGE', 'SIZE', 'RIGHT-CLICK', 'BACK TO THE COLUMN', 'ALT', 'NO SNAPPING', 'Edit HUD', 'Timer', 'PANEL', 'Finish screen', 'Values', 'Inputs', 'Profile', 'default', 'There is already a profile called default.', 'ESC', 'BACK']
+[] 37
+
+=== piece d7
+renaming False New profile
+profiles 1 Default
+{'faults': '0', 'runs': 'True', 'hint': 'deletespot', 'right': '', 'ghost': '-a', 'rows': '2', 'said': '', 'first': '0'}
+[] 32
+
+=== piece e1
+SPOT SAVED, Twin | SPOT SAVED, Twin
+deletespot
+[('Twin s-9372ba41015c', ''), ('Twin s-6955877180df', ''), ('e2e-twin-a', ''), ('e2e-twin-b', '')]
+['s-9372ba41015c', 's-6955877180df'] [['s-9372ba41015c'], ['s-6955877180df']]
+one Enter not run: Deletes the spot with its attempts and golds ENTER again [['s-9372ba41015c'], ['s-6955877180df']]
+two SPOT DELETED, Twin [['s-9372ba41015c'], []]
+[] 27
+
+=== piece e2
+in list ['e2e-fullrun']
+sel e2e-fullrun
+IsFullRun ['IsFullRun(Segment s) returned True']
+offered []
+rename offered []
+starthere -> START NOT SAVED, a full run's start is the category's
+starthere e2e-fullrun -> not run: No spot “e2e-fullrun”
+sendspot -> SPOT NOT SENT, a full run can't go online
+e2w ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'FULL RUNS', 'e2e-fullrun', 'TIMED', 'E2E', 'e2e-r17-mine', '0:01.368', 'e2e-r23-copy', 'TIMED', 'e2e-twin-a', 'TIMED', 'e2e-twin-b', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'Twin', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-fullrun', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-fullrun', 'Group', 'e2e', 'Start', 'OFFICIAL', 'Compare to', 'BEST', 'Auto-restart', 'Clock', 'STARTS ON FIRST INPUT', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Zones', 'EDIT IN THE WORLD', 'ESC', 'BACK', 'F7', 'RESTART', 'WAITING FOR THE FIRST MOVE']
+[] 64
+pass     23-1da `sendspot` with a copy of a full run picked: is it offered, what it answers | want no; SPOT NOT SENT, a copy of a full run can't go online | read [False, "SPOT NOT SENT, a copy of a full run can't go online"]
+
+=== piece e3
+name Twin
+[[110.5, 736.5, 43.0, 22.0], [609.0, 201.0, 79.0, 40.0], [1070.9, 342.9, 50.0, 24.0]]
+name Twinxy id s-9372ba41015c
+before ['(650, 96.65, -693)', ''] runs 2
+h1-b 'SAVE HERE' found 1 [(1023, 433, 98, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round35-20270101-221117\h1.png
+box ['Save the start here?', '2 times leave the comparisons.']
+h1w ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'FULL RUNS', 'e2e-fullrun', 'TIMED', 'E2E', 'e2e-r17-mine', '0:01.368', 'e2e-r23-copy', 'TIMED', 'e2e-twin-a', 'TIMED', 'e2e-twin-b', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'Twinxy', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-r17-mine', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r17-mine', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope down past the first camp of cannibals', 'ZONE', '×', 'Water passage under the collapsed bridge', 'ZONE', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Zones', 'EDIT IN THE WORLD', 'Save the start here?', '2 times leave the comparisons.', 'ESC', 'BACK', 'ENTER', 'SAVE', 'ESC', 'BACK', 'F7', 'RESTART', 'WAITING FOR THE FIRST MOVE']
+[] 40
+
+=== piece e4
+box ['Save the start here?', '2 times leave the comparisons.']
+h3-b 'SAVE' found 1 [(1183, 556, 44, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round35-20270101-221117\h3.png
+box none after ['(664, 97.5, -693)', '663e3848bfb8338ac7c0324458844a7fe447eb9e6af598b90055b3e74e63cd11'] runs 2 start pick e2e-r17-mine
+h4w ['e2e-r23-copy', 'END', '-', '0', '.', '0', '0', '0', 'WAITING FOR THE FIRST MOVE']
+["] Practice: start state of 'e2e-r17-mine' saved here.", '] Savestates bound. serialize:True loadNow:True loadSaved:True resume:True slotRead:True diff:True stash:True held:True enemies:True bodies:True res', "] Savestate capture: closed the pause menu first, as the game's save does.", "] Savestate captured 'start of e2e-r17-mine (e2e-r17-mine)' -> e2e-r17-mine.fosave: serialized in 509 ms (objects listed + 1st component 237.7 ms, 3"]
+restart at (664.0, 97.5, -693.0) saved at (664.0, 96.55, -693.0)
+h6w ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'FULL RUNS', 'e2e-fullrun', 'TIMED', 'E2E', 'e2e-r17-mine', 'TIMED', 'e2e-r23-copy', 'TIMED', 'e2e-twin-a', 'TIMED', 'e2e-twin-b', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'Twinxy', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'CLEAR TIMES', 'e2e-r17-mine', 'TIMES', 'EDIT', 'No times yet. Restart the spot and run it.', 'ESC', 'BACK', 'F7', 'RESTART', 'WAITING FOR THE FIRST MOVE']
+[] 36
+
+=== piece g0
+http://127.0.0.1:51084
+C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\e2e-r17-mine\20270101_222047_1.382.run.fpk 11030
+315
+FORUNPK9�  p ~ �
+{���6�� �km�7KT�
+j�^�����
+_Hot� ���][*s[ -��F{���u�ʩޥ �N�
+Q%�!&z9�#��.NrܽV�]�
+�e�-
+قa�}|B��H��j�F�cΊ���"
+?D
+�"��ǜ}����^l!�0���lǒ��ZSE���ÂVWX��S9�O����``L�s6S[����go�
+~��s���o��E��Q�F��)����1g�p>)T��n��W 
+�AHx��	��ə���m��;*tz�[�*s�p
+tʮ'6+2
+���wj����#{���-~�+M$&ʃ;�a�lI�>Q
+s��F��
+_��r
+Ҟ?�V!,퓜�+�=۽�j�tB G�bVm����M�� ]s	�������s��y��ݯTVM0��}Ym�=3�eFb�%�
+e�mu��ȡ�r�'Rn�	wn�P������#��]��kI��P�6�M@��ö~���t����Mn�s��n�N{[?�&y�6eەM]�#�O5wZ ��N�F�:
+
+�b�b��@�q�������W�xu�ED�/�VI��bB��2,� -�=\�X������L-�d�.JT_��Î�X���!�Z�?r���C�r�@��� ��
+�?FL,b�t�2�p�7+��$ ���� "�:DK
+��A�T��JY�Mb)���l�r�b� Hh=�]���u��u��*hY��) 
+3&9�qpЉ[�U��8R�t�~��o9�.��o��:[F�(J|�G]�Bv'��;������4g�t*����Gzm9d�����ߢga�V	�K�(��
+�u�	ϲ����(Lc�o
+�b�w��ʑ�z������*W�6�@�D'��咦.����T�F���+�vVXO�I�ݾ����K�܈j����g�8��y����3���t;
+��<����aM'06J�~*��ȥ���%{��<�y�a��E��
+;a�x(���).��D������B�k�~Х���0�,|l(�%�m������lU�3���6�O
+KE��
+��ܬ
+��pXW�r�4|�u+D�[��Y/f,	�)[i��uPF�69WR"N~�Br���5t�
+a��#�@�EX�/
+ц��^K��C#`�
+4�iIrZ #�c�_���@X
+�Q,=Eg��-������V�-OSo��a˹��"?ݻs�4��=���cs�-8���E�Ej
+EA��+`���ޜ��2Y�W��	��Oyb� �:�({Rt��V] �m=r���"F�iڟE�#���b����@���Ѕ��TA_��wݭatuF8�-ܐ<��%q�h��l"��>�a�RV�;��%��Y�w������"�p�i�II�&��/�����ۏ�<El�s }l�
+R�]oGW�>��\�8COkǖO�
+sz;
+��M�
+�@mz��%=,T2��4<�k[��I��])N�
+���l���gY�"���@                                               hӉoU       ^�                                      1�x                                 ���    
+<}�H������o�4�
+��#�X
+��)�����a�+2`�r;
+Q�ܲ�*ĤE�e��r��j�VGQ���O���7�C�����#t�a"�
++rt��~˪2�W
+�:=�L�{�b� �
+['', '\x033v���#j��j�', '\x03��\x1a�#�-�W{�', '\x1f\x0f����\x0f�', ' 6��U�\x1fU�7bT', '.�{q8��w���\x08', '5\x1by1�D��ֳ�"\x00', '9o��h�S�U^$�', '@a��L\x12P��ᎰE�', 'A�=I\x18�̒��i�\x11', 'F�P\x15!͓�XĆ\x148�', 'G\x12��h�\x11%�w�#', 'GF��\x13t?8\x0e�~�', 'NK�2�ގ;O�', 'Z��', '\\~�ޫ��5�2�W#', ']SԪ�M%\x11U', '_TsK=b�;�\x0fr ', '�*9;�Yd\x10�<�\\', '�?f�\x15a�]���4', '�Caي$�b����m', '�V�0G�\x0f��m�Z', '�X�z\x07�Q!&�E�', '�v>�l\x1fx��hRn', '�Η� rӐ�i�;��', '��)��', '��5', '��=}��ph�oM�', '��NJծ', '��Q�\x00!�sg��Ŗ']
+['|[�����*\x08�T�H\x15\x16�Y��t�', '\x1f���\x19H��Y��F\x10', ' �q�\x00\x00']
+['] Upload: 20270101_222048_002_e2e-r17-mine.foseg sent packed, 39 KB as 11 KB.', '] Upload: 20270101_222048_002_e2e-r17-mine.foseg -> 1 new, 0 already on the site.', '] Upload: 20270101_222048_002_e2e-r17-mine.foseg: begun in frame 131601, the longest step 0.5 ms (frame 131601, before the send), 0 memory clean-up(s) in its steps.']
+
+sent 3940785 bytes 109223 lines
+register 200
+POST /api/runs 422 {"error":"attempt 1: another runner's attempt"} 0.1 s
+spot 404 {"error":"no such spot"}
+run 1 file 38298 has every sample: 39 same samples: False v lines same: False
+run 3 file 39734 has every sample: 41 same samples: False v lines same: False
+sent 6528510 bytes 181223 lines
+register 200
+POST /api/runs 200 {"added":[4],"existing":[],"skipped":[],"startstate":null,"spot":null} 0.2 s
+spot 200 {"id":"s-5a0ce0000399","name":"Test dash","category":"Test","community":false,"by":"Runner 0000","notes":"","routes":[{"route":"917e0c23","current":true,"community":false,"firstSeen":"2027-01-01T22:27:29.9254518Z","start":{"text":"zone 0.00 0.00 0.00 3.00","kind":"zone","at":[0,0,0],"radius":3},"checks":[{"text":"zone 0.00 0.00 20.00 3.00","kind":"zone","at":[0,0,20],"radius":3}],"end":{"text":"zone 0.00 0.00 40.00 3.00","kind":"zone","at":[0,0,40],"radius":3},"spawn":null,"splitNames":["Rock","
+run 1 file 38298 has every sample: 39 same samples: False v lines same: False
+run 3 file 39734 has every sample: 41 same samples: False v lines same: False
+run 4 file 6528244 has every sample: 180001 same samples: True v lines same: True
+=== piece r1
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+=== piece r2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 9, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: running: not within 100 s
+
+
+=== piece r3
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 9, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: running: not within 150 s
+
+
+=== piece r4
+open True covered False state Armed id a-52af1c04fc3b078c True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round01-20270101-222800\s0.jpg
+
+=== piece r5
+enemies []
+['Game event: crafted (AxeCrafted) frame 56138', 'Replay: LeafShelter built at (648.6, 94.0, -694.0), yaw 0, box (6.1, 5.7, 8.4) from 20 mesh(es).', 'Game event: built (LeafShelter) frame 58311']
+["[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!"] 26
+
+=== piece r6
+running True
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 6", line 9, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\rounds\01_run_menus.py", line 118, in page
+    r.stop("the page of %s did not open" % cid)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the page of zz-any did not open
+
+
+=== piece r7
+enemies [('#-159704', (650.77, 95.97, -692.78))]
+[]
+False {BoardState} ['FOREST OVERLAY', 'V0.24.552', 'EDIT HUD', 'RUNS', '100%', 'SETTINGS', 'UPDATES', '< CATEGORIES', 'ANY%', 'RULES', 'DIFFICULTY', 'NORMAL', 'PLANE SPAWN', 'COMPARE TO', 'BEST', 'Pick a spawn first.', 'BOARD', 'OWN RUNS', 'RECENT', 'TOP TIMES', '#', 'RUNNER', 'TIME', 'DELTA', '1', 'ALPHA', '5:50.000', '2', 'SRCRUNNER', 'SRC', '5:52.500', '3', 'BRAVO', '5:54.321', '4', 'CHARLIE', '5:58.642', '5', 'FOXTROT SRC', 'SRC', '5:59.000', '6', 'DELTA', '5:59.996', '7', 'ECHO', '6:07.284', '8', 'FOXTROT', '6:11.605', '9', 'GOLF', '6:15.926', 'ALL 14 RUNS ON THE WEBSITE', '#1  ALPHA', '2026-12-31 · #1 WHEN SET', 'SPLIT', 'THEM', 'BEST', 'SEGMENT', 'END', '1:10.000', '-', 'END', '2:37.500', '-', 'END', '4:04.999', '-', 'TOTAL', '5:50.000', '-', 'COMPARE', 'WATCH', 'ESC', 'BACK', 'RESTART RUN', '2F7R17', 'NOT VALID', 'TEST BRIDGE ON']
+[] 24
+
+=== piece r8
+running True True
+after WATCH ['PLANE SPAWN', 'Pick a spawn first.'] ['OverlayPlugin._host._modules[mainwindow].PanelOpen = True  (Boolean)']
+[]
+after COMPARE ['PLANE SPAWN', 'Pick a spawn first.']
+[None, '', None]
+[]
+
+=== piece r9
+['PLANE SPAWN', 'Pick a spawn first.']
+enemies [('#-159704', (653.3, 92.83, -691.53))] running True
+[]
+['Game event: hit-by-enemy (regularMale) frame 81723']
+site http://127.0.0.1:49198 attempt a-52af1c04fc3b078c {'id': 'a-52af1c04fc3b078c', 'runner': 'r-6af6384283d94876', 'runnerName': '', 'category': 'zz-any', 'categoryId': 'zz-any', 'categoryName': 'Any%', 'spot': 'newgame Normal planecrashPos3', 'plugin': '0.24.552', 'started': '2027-01-01T22:31:45Z', 'startedAt': '2027-01-01 22:31:44', 'mode': 'Any% fro
+200 ['mark|161308|4392|crafted-axe-crafted|1', 'event|161308|4392|crafted|43893|7103|64181|AxeCrafted', 'mark|170225|13310|built-leaf-shelter|1', 'event|170225|13310|built|65655|9505|-68931|LeafShelter']
+[]
+
+=== piece r10
+open False
+spawn planecrashPos3
+17 spawn planecrashPos3
+['PLANE SPAWN', 'Compare and Watch: after this run.']
+['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at cutSceneAxeSetup.OnDisable ()', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/foley/breathing/breathe_exert" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]'] 28
+
+=== piece r11
+hit by regularMale
+[('#-435670', (649.8, 92.83, -683.59))]
+[]
+[('#-435670', (666.74, 91.65, -655.18))]
+['Game event: crafted (AxeCrafted) frame 101418', 'Game event: built (LeafShelter) frame 102566', 'Game event: hit-by-enemy (regularMale) frame 109345']
+running True
+attempt a-9dea426629e36b40 ['mark|35217|34360|crafted-axe-crafted|1', 'event|35217|34360|crafted|65000|9505|-69300|AxeCrafted', 'mark|39900|39031|built-leaf-shelter|1', 'event|39900|39031|built|65655|9505|-68931|LeafShelter', 'event|74333|68473|hit|65655|9505|-68931|1 hit (regularMale) (from 1:09)'] 65
+
+=== piece r12
+http://127.0.0.1:49204
+
