@@ -16,3 +16,22 @@ Spot `e2e-r6-live` (timed, one checkpoint), two runs, a spiked wall trap built i
 | 4 | PASS | WATCH of the run with the trap, held at 7.0 s: "Built: Trap spiked wall" shows; own pause menu by TogglePauseMenu: gone; closed: back, and the bar is up (`replay.jpg`). The W of the input overlay stays over the blurred world, as T-2250.md says |
 
 Not the plugin: a trap built on the path stays and blocks later runs (two tries of mine did not finish). The run with the trap was then picked on the Practice page and watched from there.
+
+## Sitting 14
+
+Same start. Left unplayed: T-1053, T-0593, and the whole of sitting 32 (context full).
+
+| Task | Result | Seen |
+|---|---|---|
+| T-0774 | DOWN and ENTER PASS; the cave's list can't be reached; open | Compare to, opened by one click: DOWN goes from BEST to AVERAGE, ENTER takes it and shuts the list (`list.jpg`). The cave's list is in EDIT's MORE fold, which `PracticeMock.ShowMore` (a readonly false) leaves out. Set to true over the bridge it reads True, and the page does not change |
+| T-0512 | PASS in game; open | Live session against the round's local site, two steps sent over the bridge, Fullbright on N. In the reply box N, T, N give `ntn`, Fullbright stays off (`reply.jpg`); ESC leaves the box and opens no menu; N in play switches it. In an open list N filters, Fullbright stays. F2 with a list open closes the window, N works in play after it. F7 with a list open closes the window and restarts the spot: plugin.md says so (T-0986); the task's "does nothing" is older. Open because its verify step `forest-ux: Review T-0512` has no evidence (the checkers asked for it four times). The box was opened by the reply key's own method, not by Left Alt and a click |
+| T-0752 | PASS, closed | Slot 5 with every item of the list given and the nature guide ticked but for one: 184 of 201. ALL, MISSING (17) and the held list (F8) are whole, done groups green or gone (`hundred.jpg`). FOUND and TOOLS AND WEAPONS under the clock: 184/201 and 17/17; the last plant ticked: notice `DEER MUSHROOM +1 185`, the line 185/201. An axe taken out over the bridge left the count at 17 (looked at only once, cause not looked for) |
+| T-1053 | not begun | needs a start of its own with the config's FreshSlate at 0 |
+| T-0593 | not begun | the PC's screen is 2560x1664; whether a 4K window can be shown was not tried |
+
+**Found beside it:** in the live session's steps panel the last line, "Hold Left Alt to click", is cut off at its lower edge at 1920x1080 (`reply.jpg`, both pictures). Two steps in the list.
+
+## The PC afterwards
+
+Closed by the script, its clean-up done. Saves against `C:\ForestCopies\keep-tester2-0101-553`: 0 of 48 files changed, none new. Window 2560x1664, as it was. The game's options not touched, field of view 95.
+Steam running, not restarted. Copy 2 holds both Dev files of this build. All locks free, `game-copy.py off` run. The hands' exit code 1 is the known 1920x1080 line.

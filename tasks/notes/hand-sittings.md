@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**121 of the plan's 532 checks are open:** 93 a tester can play alone (the sittings below), 1 is seen and waits only for a reader (*Read and close*),
+**120 of the plan's 532 checks are open:** 92 a tester can play alone (the sittings below), 1 is seen and waits only for a reader (*Read and close*),
 6 need something a tester has not (*Apart*), 21 have nothing to play. T-2284 and T-2285 are not in the plan; their last steps are in 13.
 
 ## The same for every sitting
@@ -40,7 +40,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
-| 14 | lists and sizes by the mouse | T-0774 T-0512 T-1053 T-0752 T-0593 |
+| 14 | lists and sizes by the mouse | T-0774 T-0512 T-1053 T-0593 |
 | 15 | ONLINE and the site | T-1101 T-1355 T-2197 T-2310 T-0399 |
 | 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
@@ -148,10 +148,9 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0774 | the cave's list (EDIT, beside the spawn's coordinates; the row is not on the page as it opens); one pick by DOWN and ENTER in any list | in place, at most eight rows; the pick taken |
-| T-0512 | the reply box of a live session (`LiveLinkModule`; the QA tab has only the tester's name), F2 and F7 pressed with a list open | the letters go into the list or box only |
+| T-0774 | nothing left to play: DOWN and ENTER seen 2027-01-01. The cave's list is in EDIT's MORE fold, which `PracticeMock.ShowMore = false` leaves out of every build (setting it over the bridge does nothing) | the coordinator settles it: drop the cave from the task's step, or keep it open until the fold is back |
+| T-0512 | nothing left in game: reply box, lists, F2 and F7 seen 2027-01-01 (F7 restarts the spot by design, T-0986) | its verify step `forest-ux: Review T-0512` has no evidence; a reviewer, not a tester |
 | T-1053 | a config of an older version, so that NEW LOOK shows, with a second notice beside it; the window's key on two keys | both notices whole; the title's line whole |
-| T-0752 | a save with nearly all of the 100% list done, an item of it tracked in the timer | tab and held list whole, the item counts in the timer |
 | T-0593 | `play-round.py 56 --alone --only 1k`, if the PC can show a window of 4K | crisp, nothing cut. Not possible: say so, then only the coordinator can settle it |
 
 ## 15: ONLINE and the site
