@@ -1,0 +1,5 @@
+q=S.known(r,"e2e-2859-bush")["bush"][0]; TB=(q[0],q[2]); x=r.shared("replays"); SIDB="e2e-2859-bush2"; out=S.known(r,SIDB); t=out["at"]["bush-later"]["t"]; RC=S.runner(r)
+g.run("tp %.1f %.1f %.1f 270"%(q[0]+70,q[1]+12,q[2]+70),"wait 4"); S.show(r,SIDB); S.view(r,"FirstPerson")
+t0=out["at"]["bush-in"]["t"]-4; g.run("set %s._clock.T %.3f"%(RC,t0),"set %s._camSnap true"%RC,"wait 1.5"); g.run("call %s._clock.TogglePause"%RC,"wait %.2f"%(t-t0)); bends("replay played",TB); S.hold(r)
+g.run(*S.stand(r,t0),"wait 1"); g.run(*S.stand(r,t),"wait 1.5"); bends("replay jumped",TB); x.leave(r)
+S.show(r,"e2e-2859-sap"); S.view(r,"FirstPerson"); ts=S.known(r,"e2e-2859-sap")["at"]["stood"]["t"]; g.run(*S.stand(r,ts),"wait 1.5"); bends("sapling, replay jumped"); x.leave(r)

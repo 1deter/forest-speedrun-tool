@@ -1,0 +1,423 @@
+=== piece 1
+0 {}
+[]
+-- after switchToSleep 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\asleep.png
+
+=== piece q
+type mutantScriptSetup all max=12 -> #-90698  mutant_male(Clone)0060/mutant_male_BASE  (552.59, 79.85, 119.55)  103.0 m | #-92070  mutant_male(Clone)007/mutant_male_BASE  (584.73, 80.21, 138.67)  124.4 m | #-93442  mutant_male(Clone)008/mutant_male_BASE  (597.84, 83.69, 145.76)  134.9 m | #-85210  mutant_male(Clone)002/mutant_male_BASE  (444.75, 62.27, -175.54)  225.0 m | #-86582  mutant_male(Clone)003/mutant_male_BASE  (443.15, 62.5, -176.49)  226.6 m | #-87954  mutant_male(Clone)0041/mutant_male_BASE  (443.77, 62.46, -183.22)  232.1 m | #-83838  mutant_male(Clone)0010/mutant_male_BASE  (479.28, 62.97, -203.83)  235.9 m | #-121334  mutant_male(Clone)010/mutant_male_BASE  (1106.08, 42.59, 577.91)  782.8 m | #-119962  mutant_male(Clone)0090/mutant_male_BASE  (1135.26, 42.7, 599.91)  819.0 m | #-115342  male_creepy(Clone)0010/MaleCreepy_BASE3  (113.35, 80.5, -705.13)  849.8 m | #-89326  mutant_male(Clone)0050/mutant_male_BASE  (1183.14, 50.11, -580.79)  865.0 m | #-119334  mutant_baby(Clone)004/baby_ANIM_base  (1257.52, 43.65, -551.36)  901.4 m | (16 more - max=N, a radius or a narrower name) | 28 object(s), nearest first
+type mutantFollowerFunctions all max=12 -> #-90652  mutant_male(Clone)0060  (552.59, 79.85, 119.55)  103.0 m | #-92024  mutant_male(Clone)007  (584.73, 80.21, 138.67)  124.4 m | #-93396  mutant_male(Clone)008  (597.84, 83.69, 145.76)  134.9 m | #-85164  mutant_male(Clone)002  (444.75, 62.27, -175.54)  225.0 m | #-86536  mutant_male(Clone)003  (443.15, 62.5, -176.49)  226.6 m | #-87908  mutant_male(Clone)0041  (443.77, 62.46, -183.22)  232.1 m | #-83792  mutant_male(Clone)0010  (479.28, 62.97, -203.83)  235.9 m | #-121288  mutant_male(Clone)010  (1106.08, 42.59, 577.91)  782.8 m | #-119916  mutant_male(Clone)0090  (1135.26, 42.7, 599.91)  819.0 m | #-89280  mutant_male(Clone)0050  (1183.14, 50.11, -580.79)  865.0 m | #-122674  mutant_male(Clone)0110  (-388.91, 63.91, -669.18)  1171.0 m | #-124046  mutant_male(Clone)012  (-420.31, 63.21, -697.63)  1213.1 m | (6 more - max=N, a radius or a narrower name) | 18 object(s), nearest first
+get static:TheForest.Utils.Scene MutantControler.activeCannibals.Count -> MutantControler.activeCannibals.Count = 19  (Int32)
+get static:Cheats NoEnemies -> NoEnemies = False  (Boolean)
+get player Transform.position -> Transform.position = (559.16, 63.18, 18.17)  (Vector3)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\now.png
+
+=== piece 1b
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\asleep.png
+['Transform.position = (462.02, 65.49, -177.94)  (Vector3)']
+
+=== piece q
+type mutantScriptSetup all max=7 -> #-87954  mutant_male(Clone)0041/mutant_male_BASE  (547.09, 42.31, -407.79)  246.2 m | #-85210  mutant_male(Clone)002/mutant_male_BASE  (551.82, 42.13, -408.45)  248.5 m | #-86582  mutant_male(Clone)003/mutant_male_BASE  (552.94, 42.17, -409.22)  249.6 m | #-83838  mutant_male(Clone)0010/mutant_male_BASE  (584.21, 42.21, -420.55)  272.6 m | #-93442  mutant_male(Clone)008/mutant_male_BASE  (785.8, 86.93, 172.68)  477.7 m | #-92070  mutant_male(Clone)007/mutant_male_BASE  (794.27, 90.68, 169.95)  481.7 m | #-90698  mutant_male(Clone)0060/mutant_male_BASE  (891, 96.85, 110.22)  517.7 m | (21 more - max=N, a radius or a narrower name) | 28 object(s), nearest first
+type mutantFollowerFunctions all max=7 -> #-87908  mutant_male(Clone)0041  (547.09, 42.31, -407.79)  246.2 m | #-85164  mutant_male(Clone)002  (551.82, 42.13, -408.45)  248.5 m | #-86536  mutant_male(Clone)003  (552.94, 42.17, -409.22)  249.6 m | #-83792  mutant_male(Clone)0010  (584.21, 42.21, -420.55)  272.6 m | #-93396  mutant_male(Clone)008  (785.8, 86.93, 172.68)  477.7 m | #-92024  mutant_male(Clone)007  (794.27, 90.68, 169.95)  481.7 m | #-90652  mutant_male(Clone)0060  (891, 96.85, 110.22)  517.7 m | (11 more - max=N, a radius or a narrower name) | 18 object(s), nearest first
+get static:TheForest.Utils.Scene MutantControler.activeCannibals.Count -> MutantControler.activeCannibals.Count = 19  (Int32)
+get static:Cheats NoEnemies -> NoEnemies = False  (Boolean)
+get player Transform.position -> Transform.position = (462.02, 65.49, -177.94)  (Vector3)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\now.png
+
+=== piece 1b
+('#-87908', 'mutant_male(Clone)0041', (627.79, 42.68, -446.54)) 3
+[('#-87908', 'mutant_male(Clone)0041', (631.38, 43.65, -451.36)), ('#-86536', 'mutant_male(Clone)003', (631.26, 42.42, -436.29)), ('#-85164', 'mutant_male(Clone)002', (629.28, 42.42, -439.69)), ('#-83792', 'mutant_male(Clone)0010', (685.13, 45.19, -458.13))]
+mutant_male(Clone)0050 (729.38, 43.83, -455.09) ""  (String) False (1.74, 268.26, 0)  (Vector3) 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\asleep.png
+['Transform.position = (645.76, 46.14, -446.41)  (Vector3)']
+
+=== piece q
+type mutantScriptSetup all max=7 -> #-89326  mutant_male(Clone)0050/mutant_male_BASE  (711.69, 43.93, -451.5)  66.2 m | #-83838  mutant_male(Clone)0010/mutant_male_BASE  (560.4, 46.45, -215.87)  245.8 m | #-86582  mutant_male(Clone)003/mutant_male_BASE  (559.87, 47.07, -197.49)  263.3 m | #-87954  mutant_male(Clone)0041/mutant_male_BASE  (557.6, 47.93, -180.06)  280.6 m | #-85210  mutant_male(Clone)002/mutant_male_BASE  (557.73, 47.91, -179.94)  280.6 m | #-118786  mutant_baby(Clone)002/baby_ANIM_base  (1018.95, 76.54, -628.37)  416.3 m | #-117162  female_creepy(Clone)0011/female_creepy_BASE  (1017.54, 76.53, -633.25)  417.2 m | (21 more - max=N, a radius or a narrower name) | 28 object(s), nearest first
+type mutantFollowerFunctions all max=7 -> #-89280  mutant_male(Clone)0050  (711.69, 43.93, -451.5)  66.2 m | #-83792  mutant_male(Clone)0010  (560.4, 46.45, -215.87)  245.8 m | #-86536  mutant_male(Clone)003  (559.87, 47.07, -197.49)  263.3 m | #-87908  mutant_male(Clone)0041  (557.6, 47.93, -180.06)  280.6 m | #-85164  mutant_male(Clone)002  (557.73, 47.91, -179.94)  280.6 m | #-122674  mutant_male(Clone)0110  (5.27, 49.04, -289.07)  659.5 m | #-90652  mutant_male(Clone)0060  (66.3, 0, -101.37)  676.0 m | (11 more - max=N, a radius or a narrower name) | 18 object(s), nearest first
+get static:TheForest.Utils.Scene MutantControler.activeCannibals.Count -> MutantControler.activeCannibals.Count = 19  (Int32)
+get static:Cheats NoEnemies -> NoEnemies = False  (Boolean)
+get player Transform.position -> Transform.position = (645.76, 46.14, -446.41)  (Vector3)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\now.png
+
+=== piece 1c
+mutant_male(Clone)0050 (711.69, 43.93, -451.5) ""  (String) False (359.86, 277.6, 0.01)  (Vector3) 5 False  (Boolean)
+mutant_male(Clone)0010 (553.46, 50.4, -117.07) "runToCave"  (String) False (357.71, 355.98, 0)  (Vector3) 0 False  (Boolean)
+mutant_male(Clone)003 (551.59, 51.49, -89.72) "runToCave"  (String) False (358.27, 350.63, 0)  (Vector3) 5 False  (Boolean)
+mutant_male(Clone)0041 (550.78, 51.71, -81.19) "runToCave"  (String) False (358.21, 349.58, 0)  (Vector3) 0 False  (Boolean)
+mutant_male(Clone)002 (549.11, 52.0, -72.18) "runToCave"  (String) False (358.22, 349.62, 0)  (Vector3) 4 False  (Boolean)
+mutant_creepy_fat(Clone)0012 (1022.33, 74.98, -616.4) "runForward"  (String) False (0, 3.88, 0)  (Vector3) 0 False  (Boolean)
+female_creepy(Clone)0011 (1015.18, 86.67, -681.89) "runForward"  (String) False (0, 86.73, 0)  (Vector3) 0 False  (Boolean)
+mutant_male(Clone)007 (320.92, 60.18, -133.2) ""  (String) False (10.95, 354.33, 0)  (Vector3) 0 False  (Boolean)
+
+=== piece 1d
+mutant_male(Clone)008 (442.68, 76.57, 15.68) ""  (String) False (0, 160.13, 0)  (Vector3) 0 True  (Boolean)
+mutant_male(Clone)0060 (439.12, 76.24, 8.81) ""  (String) False (0, 253.93, 0)  (Vector3) 0 True  (Boolean)
+mutant_male(Clone)0090 (644.06, 78.75, 96.38) ""  (String) False (0, 125.19, 0)  (Vector3) 0 False  (Boolean)
+mutant_male(Clone)010 (649.27, 78.46, 96.44) ""  (String) False (0, 161.09, 0)  (Vector3) 0 False  (Boolean)
+mutant_male(Clone)007 (345.18, 28.07, -62.6) ""  (String) False (0, 100.51, 0)  (Vector3) 0 True  (Boolean)
+mutant_male(Clone)0110 (346.33, 63.37, -130.66) ""  (String) False (0, 17.11, 0)  (Vector3) 0 True  (Boolean)
+mutant_male(Clone)012 (311.05, 62.5, -162.06) ""  (String) False (1.5, 45.42, 0)  (Vector3) 0 False  (Boolean)
+
+=== piece 1e
+2 ['sleepAngle', '(0, 0, 0)', 'sleepPos', '(-650.35, 85.66, -922.79)', 'tempVec1', '(0, 0, 0)', 'PlayMakerFSM[2].FsmVariables.Vector3Variables[3]: index 3 past the end (3)', 'PlayMakerFSM[2].FsmVariables.Vector3Variables[3]: index 3 past the end (3)']
+mutant_male(Clone)0110 (448.88, 77.3, 24.05) ""  (String)
+mutant_male(Clone)008 (409.05, 69.41, -7.99) ""  (String)
+mutant_male(Clone)0060 (405.35, 68.94, -19.01) ""  (String)
+mutant_male(Clone)012 (398.99, 71.93, -46.62) ""  (String)
+mutant_male(Clone)010 (650.6, 79.39, 106.01) ""  (String)
+
+=== piece 1f
+mutant_male(Clone)014 []
+mutant_male(Clone)013 []
+mutant_male(Clone)012 []
+mutant_male(Clone)010 []
+mutant_male(Clone)0110 []
+
+=== piece 1g
+['Transform.position = (559.16, 63.18, 18.17)  (Vector3)']
+mutant_male(Clone)0060 (466.31, 54.55, -109.81) ""  (String) False True  (Boolean) (744.83, 79.38, 142.43)
+mutant_male(Clone)0090 (700.18, 71.79, 113.76) ""  (String) False False  (Boolean) (1046.93, 64.1, 427.98)
+mutant_male(Clone)008 (460.95, 52.99, -123.06) ""  (String) False True  (Boolean) (744.58, 79.38, 143.73)
+mutant_male(Clone)007 (441.68, 55.17, -121.08) ""  (String) False True  (Boolean) (745.39, 79.38, 143.4)
+mutant_male(Clone)010 (732.04, 43.45, -41.49) "runToCave"  (String) False False  (Boolean) (528.4, 53.3, -14)
+mutant_male(Clone)0010 (404.4, 62.54, 133.63) "sleeping"  (String) True False  (Boolean) (524.06, 56.74, -12.14)
+mutant_male(Clone)0110 (337.36, 63.08, -168.34) "runToCave"  (String) False False  (Boolean) (524.7, 53.5, -32.6)
+mutant_male(Clone)013 (329.35, 62.59, -173.11) "runToCave"  (String) False False  (Boolean) (529.1, 53.2, -8.9)
+mutant_male(Clone)012 (329.33, 62.59, -173.12) "runToCave"  (String) False False  (Boolean) (538.9, 53.4, -19.4)
+
+=== piece 1h
+[('male(Clone)0060', [531, 55, 5], '""  (String)'), ('male(Clone)007', [532, 53, -35], '""  (String)'), ('male(Clone)008', [523, 54, -31], '""  (String)'), ('male(Clone)0090', [709, 72, 130], '""  (String)'), ('male(Clone)010', [740, 44, -33], '"runToCave" '), ('male(Clone)0010', [404, 63, 134], '"sleeping"  '), ('male(Clone)0050', [677, 44, -443], '""  (String)')]
+[('male(Clone)0060', [564, 62, 24], '""  (String)'), ('male(Clone)007', [550, 59, 10], '""  (String)'), ('male(Clone)008', [518, 54, -33], '""  (String)'), ('male(Clone)0090', [699, 72, 110], '""  (String)'), ('male(Clone)010', [717, 43, -45], '"runToCave" '), ('male(Clone)0010', [404, 63, 134], '"sleeping"  '), ('male(Clone)0050', [541, 42, -400], '""  (String)')]
+[('male(Clone)007', [558, 60, 16], '""  (String)'), ('male(Clone)0060', [548, 60, 19], '""  (String)'), ('male(Clone)008', [534, 53, -29], '""  (String)'), ('male(Clone)0090', [670, 79, 100], '""  (String)'), ('male(Clone)010', [695, 43, -43], '"runToCave" '), ('male(Clone)0010', [404, 63, 134], '"sleeping"  '), ('male(Clone)0050', [560, 46, -281], '""  (String)')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\camp.png
+
+=== piece 1i
+mutant_male(Clone)007 (560.63, 61.41, 20.28) -> (535.7, 53.9, -13.2) []
+mutant_male(Clone)0060 (553.25, 60.21, 16.98) -> (529.1, 53.2, -8.9) []
+mutant_male(Clone)008 (516.43, 53.59, -24.32) -> (538.9, 53.4, -19.4) []
+[('male(Clone)0060', [550.8, 59.5, 14.5], '"sleeping"  ', 'True', '1')]
+[('male(Clone)0060', [550.8, 59.5, 14.5], '"sleeping"  ', 'True', '1'), ('male(Clone)008', [466.1, 76.4, 61.7], '"runToCave" ', 'False', '5'), ('male(Clone)007', [453.4, 76.9, 41.2], '"runToCave" ', 'False', '1')]
+[('male(Clone)0060', [550.8, 59.5, 14.5], '"sleeping"  ', 'True', '1')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\camp.png
+
+=== piece 1j
+[('male(Clone)0060', [551, 59, 14], '"sleeping"  '), ('male(Clone)007', [426, 75, 9], '"sleeping"  '), ('male(Clone)008', [421, 73, 10], '"sleeping"  '), ('male(Clone)0090', [666, 79, 93], '""  (String)'), ('male(Clone)0050', [720, 43, -49], '""  (String)'), ('male(Clone)010', [749, 43, -47], '"runToCave" '), ('male(Clone)0010', [395, 59, 143], '""  (String)'), ('eepy(Clone)0020', [1188, 42, -496], '"walkForward'), ('baby(Clone)004', [1204, 43, -492], '"moveSlow"  '), ('baby(Clone)005', [1208, 43, -492], '"moveFast"  '), ('baby(Clone)0013', [1206, 43, -499], '"moveSlow"  '), ('baby(Clone)002', [1206, 43, -501], '"notMoving" '), ('creepy(Clone)0011', [1213, 42, -492], '"runForward"'), ('baby(Clone)003', [1208, 43, -507], '"moveSlow"  ')]
+[('male(Clone)008', [538.9, 53.4, -19.4], '"sleeping"  ', '(0, 31.73, 0) ', '1'), ('male(Clone)0060', [535.7, 53.9, -13.2], '"sleeping"  ', '(0, 89.7, 0)  ', '1'), ('male(Clone)007', [529.1, 53.2, -8.9], '"sleeping"  ', '(0, 285.88, 0)', '0')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\camp.png
+
+=== piece 2
+-- before the capture 3
+   mutant_male(Clone)008 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 31.73, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(538.9, 53.42, -19.4)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)0060 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 89.7, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(535.7, 53.89, -13.2)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)007 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 285.88, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '0', 'pos': '(529.1, 53.18, -8.9)  (Vector3)', 'vis': 'True  (Boolean)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\s1-before.png
+['[Info   :ForestOverlay] EnemyKeeper bound. list:True family:True kind:True health:True build:True clear:True place:True sleep:True leader:True settings:32', "[Info   :ForestOverlay] Savestate captured 'e2e-t1254-sleep-src' -> e2e-t1254-sleep-src.fosave: serialized in 393 ms (objects listed + 1st component 154.0 ms, 329 components 31.7 ms (largest 5.3 ms), packed 207.5 ms, GC x3, total 1326 ms, frames' work 509 ms), 389 KB, streaming force-unloaded, 265 i", '[Info   :ForestOverlay] Bridge #1805: capture e2e-t1254-sleep-src -> done in 1.34 s']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\first.png
+first holding after 1.4 s animEnabled 3 of 3 [('mal', '31.7, ', '1', 'True ', '"randomW'), ('mal', '89.7, ', '1', 'True ', '"randomW'), ('mal', '285.9,', '1', 'True ', '"heardPl')]
+   wait | Savestate restore start state of 'e2e-t1254-sleep' in place: done in 170 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 3 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as capt
+   wait | Run 'e2e-t1254-sleep': the world waits with you (time scale 0) until your first input.
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\first-run.png
+   run  | Savestate after restoring start state of 'e2e-t1254-sleep' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 15 of 16 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 6 of 7 asleep on their spot (1 still awake, sent to sleep), 3 of 7 laid down as captured (the last
+   run turns [('mal', '217.05'), ('mal', '285.9,')]
+   errors []
+
+=== piece x
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 16", line 133, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\ForestCopies\\2\\BepInEx\\config\\LogOutput.log'
+
+
+=== piece x
+families: setup run, 8 rebuilt | positions: 15 of 16 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 6 of 7 asleep on their spot (1 still awake, sent to sleep), 3 of 7 laid down as captured (the last 0.5 s after, 2 time(s) at most, bodies turned by up to 132 degrees), 1 not spawned, 9 extra despawned, members spawned in 1.50 s.
+sleepers = 7=89.7/1/-708037512,0.313/-1865039834,0.212;8=285.9/0/1288005058,0.514/-1865039834,0.918;9=31.7/1/-708037512,0.688/-1865039834,0.71;12=230.2/1/-708037512,0.49/-1865039834,0.25;13=231.1/1/-708037512,0.912/-1865039834,0.274;14=231/0/1288005058,0.851/-
+-- now 3
+   mutant_male(Clone)018 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 285.9, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(529.16, 53.18, -8.85)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)019 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 43.77, 0)  (Vector3)', 'fsm': '"runToCave"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'False', 'rand': '4', 'pos': '(469.72, 76.05, 69.64)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)021 {'root': '(0, 0, 0)  (Vector3)', 'base': '(359.99, 199.77, 0.02)  (Vector3)', 'fsm': '""  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'False', 'rand': '0', 'pos': '(492.15, 49.91, -122.45)  (Vector3)', 'vis': 'False  (Boolean)'}
+
+=== piece 2b
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\second.png
+second holding after 1.1 s animEnabled 3 of 3 [('mal', '31.7, ', '1', 'True ', '"sleepin'), ('mal', '89.7, ', '1', 'True ', '"sleepin'), ('mal', '285.9,', '0', 'True ', '"sleepin')]
+   wait | s) switched) | weather: Idle, overcast 0, fog 1294 m put back (was GrowingClouds, overcast 0.4701, fog 1294 m) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 6 ms, 0 scene search(es), 9 kept | the load's steps, ms: streaming unload 249, delete step 7, LoadNow 144, the loader's frames 37, streaming back + hands 9
+   wait | Run 'e2e-t1254-sleep': the world waits with you (time scale 0) until your first input.
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\second-run.png
+   run  | Savestate after restoring start state of 'e2e-t1254-sleep' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 15 of 16 placed, 6 sleep blocker(s) cleared, 2 sleeping families, 7 of 7 asleep on their spot, 3 of 7 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 171 degrees), 1 not spawned, 9 extra despawned, members spawned in 1.50 s.
+   run turns [('mal', '31.7, '), ('mal', '89.7, '), ('mal', '285.9,')]
+   errors []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\third.png
+third holding after 1.1 s animEnabled 3 of 3 [('mal', '31.84,', '4', 'True ', '"stop2" '), ('mal', '89.69,', '4', 'True ', '""  (Str'), ('mal', '285.9,', '0', 'True ', '"walkToN')]
+   wait | 70, pitch 14) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | animals: 4 moved back | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: the captured families next (the game's own setup held) | bodies: 0 removed | plane: new wreck made with the restore | after the load: 6 ms, 0 scene search(es), 9 kept | the load's steps, ms: streaming unload 251, LoadNow 145, the loader's frames 38, streaming back + hands 8
+   wait | Run 'e2e-t1254-sleep': the world waits with you (time scale 0) until your first input.
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\third-run.png
+   run  | Savestate after restoring start state of 'e2e-t1254-sleep' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | families: setup run, 8 rebuilt | positions: 15 of 16 placed, 3 sleep blocker(s) cleared, 2 sleeping families, 7 of 7 asleep on their spot, 3 of 7 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 169 degrees), 1 not spawned, 9 extra despawned, members spawned in 1.50 s.
+   run turns [('mal', '31.7, '), ('mal', '89.61,'), ('mal', '285.9,')]
+   errors []
+
+=== piece 3a
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\full1.png
+full1 holding after 1.4 s animEnabled 3 of 3 [('mal', '31.7, ', '1', 'True ', '"sleepin'), ('mal', '89.7, ', '1', 'True ', '"sleepin'), ('mal', '285.9,', '0', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\full1-run.png
+   log | ['positions: 15 of 16 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 7 of 7 asleep on their spot, 3 of 7 laid down as captured (the last 0.5 s after, 2 time(s) at most, bodies turned by up to 147 degrees), 1 not spawned, 9 extra despawned, members spawned in 1.50 s.\r']
+   run turns [('mal', '31.7, '), ('mal', '89.7, '), ('mal', '285.9,')]
+   errors []
+
+=== piece 3b
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\full2.png
+full2 holding after 1.2 s animEnabled 3 of 3 [('mal', '31.83,', '4', 'True ', '"stop2" '), ('mal', '89.7, ', '1', 'True ', '"randomW'), ('mal', '285.9,', '0', 'True ', '"randomW')]
+   wait | ['world waits'] stopped
+   wait fsm ['"stop2"  (String)', '"randomWait"  (String)', '"randomWait"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\full2-run.png
+   log | ['positions: 15 of 16 placed, 6 sleep blocker(s) cleared, 2 sleeping families, 6 of 7 asleep on their spot (1 still awake, sent to sleep), 3 of 7 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 118 degrees), 1 not spawned, 9 extra despawned, members spawned in 1.50 s.\r']
+   run turns [('mal', '89.7, '), ('mal', '285.9,')]
+   errors []
+
+=== piece 4
+0 ['"sleeping', '"sleeping', '"sleeping']
+
+=== piece 5
+[('male(Clone)022', '"sleeping', '(0, 31.7, 0)  ', '1'), ('male(Clone)0210', '"sleeping', '(0, 285.9, 0) ', '1')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\c-before.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\c1.png
+c1 holding after 1.1 s animEnabled 1 of 1 [('mal', '285.9,', '1', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\c1-run.png
+   log | ['positions: 13 of 14 placed (3 captured in the air, put on the ground: family 3 1.3 m, family 5 0.5 m, family 5 15.6 m), 6 sleep blocker(s) cleared, 2 sleeping families, 5 of 5 asleep on their spot, 1 of 1 laid down as captured (the last 0.0 s after, 2 time(s) at most, bodies turned by up to 68 degrees), 1 not spawned, 6 extra despawned, members spawned in 1.50 s.\r']
+   run turns [('mal', '285.9,')]
+   errors []
+
+=== piece 6
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\cfull1.png
+cfull1 holding after 1.2 s animEnabled 1 of 1 [('mal', '285.9,', '1', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\cfull1-run.png
+   log | ['positions: 13 of 14 placed (3 captured in the air, put on the ground: family 3 1.3 m, family 5 0.5 m, family 5 15.6 m), 0 sleep blocker(s) cleared, 2 sleeping families, 5 of 5 asleep on their spot, 1 of 1 laid down as captured (the last 0.5 s after, 2 time(s) at most, bodies turned by up to 151 degrees), 1 not spawned, 6 extra despawned, members spawned in 1.50 s.\r']
+   run turns [('mal', '285.9,')]
+   errors []
+
+=== piece 6b
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\c2.png
+c2 holding after 1.2 s animEnabled 1 of 1 [('mal', '285.9,', '1', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)']
+   log | ['positions: 13 of 14 placed (3 captured in the air, put on the ground: family 3 1.3 m, family 5 0.5 m, family 5 15.6 m), 8 sleep blocker(s) cleared, 2 sleeping families, 5 of 5 asleep on their spot, 1 of 1 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 167 degrees), 1 not spawned, 6 extra despawned, members spawned in 1.50 s.\r']
+   run turns [('mal', '285.9,')]
+   errors []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\c3.png
+c3 holding after 0.9 s animEnabled 1 of 1 [('mal', '285.9,', '1', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)']
+   log | ['positions: 13 of 14 placed (3 captured in the air, put on the ground: family 3 1.3 m, family 5 0.5 m, family 5 15.6 m), 5 sleep blocker(s) cleared, 2 sleeping families, 5 of 5 asleep on their spot, 1 of 1 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 53 degrees), 1 not spawned, 6 extra despawned, members spawned in 1.50 s.\r']
+   run turns [('mal', '285.9,')]
+   errors []
+
+=== piece 9
+place 650.0 95.05 -693.0 enemies within 200 m 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 25", line 142, in <module>
+  File "piece 25", line 138, in stop
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get static:ForestOverlay.Game.EnemyKeeper PlacedAt`: no field or property 'PlacedAt' on ForestOverlay.Game.EnemyKeeper (static)
+
+
+=== piece 10
+R4 clock, scale, x [('0.2903', '1', '(543.25, '), ('0.5338', '1', '(541.8, 5'), ('0.778', '1', '(540.25, '), ('1.0209', '1', '(538.79, '), ('1.2677', '1', '(537.17, '), ('1.509', '1', '(535.53, '), ('1.7996', '1', '(533.7, 5'), ('2.0403', '1', '(532.22, '), ('2.2819', '1', '(530.64, '), ('2.521', '1', '(529.17, '), ('2.7619', '1', '(527.61, '), ('3.0022', '1', '(526.15, '), ('3.2395', '1', '(524.7, 5')]
+["[Info   :ForestOverlay] Run 'e2e-t1254-sleep': held after the restart (start) until your first input."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\r4.png
+[] []
+
+=== piece 9
+R3 nobody near scale 0.0 stopped 76.03 s of game time after the placement holding True
+again scale 0.0 stopped 78.01 s of game time after the placement holding True
+with sleepers scale 0.0 stopped 80.11 s of game time after the placement holding True
+with sleepers 3 scale 0.0 stopped 82.09 s of game time after the placement holding True
+
+=== piece 9
+sleepers, to have the families back scale 0.0 stopped 1.20 s of game time after the placement holding True
+near 200 m 0 all 14
+R3 nobody near scale 0.0 stopped 1.22 s of game time after the placement holding True
+again scale 0.0 stopped 1.38 s of game time after the placement holding True
+with sleepers scale 0.0 stopped 1.21 s of game time after the placement holding True
+['[Info   :ForestOverlay] Perf (30 s): 202.9 fps, worst 518 ms, 12 over 50 ms, GC x7 (GC frames 250 ms avg, 518 max) | overlay tick 0.11 ms avg, 149.71 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap +2750 KB/s, overlay +877.4 KB/s']
+
+=== piece p1
+before the run fps 267.3 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0', '0', 'False'])]
+run, standing fps 243.1 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9557', '0.9335', 'True'])]
+{'walked': (2.35, (449.26, 79.26, 109.61)), 'stood': (5.7, (449.3, 79.26, 109.61))} 238.7
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-091307\p-dummy.png
+
+=== piece p2
+T ['OverlayPlugin._host._modules[practicerun]._clock.T = 7.9414  (Single)'] of 5.7037
+replay, played fps 252.5 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9408', '0.9251', 'True'])]
+back before the walk fps 247.8 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9408', '5', 'False'])]
+jumped, paused fps 253.9 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9475', '0.9257', 'True'])]
+6 s later fps 257.1 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9475', '0.9257', 'True'])]
+jumped while playing fps 226.5 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9437', '0.9236', 'True'])]
+[]
+
+=== piece p3
+[(650.41, 92.74, -699.23)] {'bush': 1.2303657992646102} {'bush-in': 14.62, 'bush-later': 20.18} fps in the run 244.8
+
+=== piece p4
+fps in the replay 230.1 T 22.0342 of 20.1825
+[] []
+
+=== piece p5
+24 [('#-1027108', 'Pooling/Pool_Bushes/GreenBush_High(Clone)005', ('650.41', '92.74', '-699.23'))]
+fields #-1027108 touchBendingCollisionGS -> #-1027108 'GreenBush_High(Clone)005' (touchBendingCollisionGS)  (touchBendingCollisionGS) |   stiffness = 10 |   disturbance = 0.3 |   duration = 5 |   localSpace = False |   myTransform = #-1027108 'GreenBush_High(Clone)005' (Transform) |   myRenderer = #-1027108 'GreenBush_High(Clone)005' (MeshRenderer) |   TouchMaterialBlock = {MaterialPropertyBlock} |   myMatrix = 0.98189	-0.18946	0.00091	0.00000 0.18946	0.98189	-0.00177	0.00000 -0.00056	0.00191	1.00000	0.00000 0.00000	0.00000	0.00000	1.00000  |   axis = (0.01, 0, 1) |   axis1 = (0, 0, 0) |   touched = False |   doubletouched = False |   left = True |   finished = False |   left1 = False |   finished1 = True |   intialTouchForce = 0.4674 |   touchBending = 0.6756 |   targetTouchBending = 0 |   easingControl = 2.3367 |   intialTouchForce1 = 0 |   touchBending1 = 0 |   targetTouchBending1 = 0 |   easingControl1 = 0 |   Player_ID = -1033182 |   PlayerVars = #-1033178 'ForestOverlay.BushVisitor' (touchBendingPlayerListener) |   Player_Direction = (-1, 0, 0.01) |   Player_Speed = 0 |   Player1_ID = 0 |   PlayerVars1 = null |   Player_Direction1 = (0, 0, 0) |   Player_Speed1 = 0 |   timer = 0.9352 |   timer1 = 0 |   lerptime = 0 |   scale = 0 |   scale1 = 0 |   bush = #-1027108 'GreenBush_High(Clone)005' (BushDamage) |   bush2 = null |   enableTime = 941.0032
+type touchBendingPlayerListener max=6 -> #-767042  player  (656.41, 95.07, -699.23)  0.0 m | #-792642  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/AxePlaneHeld/collide  (655.03, 96.78, -698.7)  2.3 m | #-878688  lb_redBird(Clone)  (652.99, 92.7, -679.02)  20.6 m | #-1027316  tortoiseGo(Clone)002/tortoise_ANIM_base/char_Root_Skn_J1/bodyCollision  (676.94, 93.52, -694.93)  21.0 m | #-876226  lb_blueBird(Clone)  (692.67, 94.95, -705.73)  36.8 m | #-877244  lb_blueBird(Clone)  (691.36, 91.03, -671.29)  44.9 m | (19 more - max=N, a radius or a narrower name) | 25 object(s), nearest first
+
+=== piece p6
+run, in the bush fps 231.8 [('#-1027108', 'Pooling/Pool_Bushes/GreenBush_', ['0.4788', '(0.01, 0.01, 1)', 'True', 'True', '1', '1', '0.5073', '(0.01, 0, 1)', '1'])]
+
+=== piece p7
+replay played fps 200.0 [('#-907116', 'Pooling/Pool_Bushes/GreenBush_', ['0.4762', '(0, 0, 1)', 'True', 'False', '1', '1', '0.5106', '(0.01, 0, 1)', '0'])]
+replay jumped fps 226.2 [('#-907116', 'Pooling/Pool_Bushes/GreenBush_', ['0.4759', '(0, 0, 1)', 'True', 'False', '1', '1', '0.5106', '(0.01, 0, 1)', '0'])]
+sapling, replay jumped fps 252.2 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9371', '(0, 0.01, 1)', 'True', 'False', '1', '1', '0.9557', '(0, 0.01, 1)', '0'])]
+
+=== piece p8
+sapling, walked into live fps 239.4 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9556', '(0, 0.01, 1)', 'True', 'True', '1', '1', '0.9651', '(0, 0.01, 1)', '1'])]
+
+=== piece p9
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> Inventory.RightHand._itemId = 80  (Int32)
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> Inventory.RightHand._itemId = -1  (Int32)
+type touchBendingPlayerListener 4 -> #-767042  player  (449.21, 77.26, 109.63)  0.0 m | 1 object(s), nearest first
+('False', 'False') (453.54, 77.3, 109.63)
+('True', 'False') (451.25, 77.38, 109.63)
+('True', 'True') (450.94, 77.37, 109.63)
+sapling, empty hands fps 241.6 [('#-1008896', 'Pooling/Pool_Trees/Sapling1_Hi', ['0.9461', '(0, 0.01, 1)', 'True', 'True', '1', '1', '0.9599', '(0, 0.01, 1)', '1'])]
+type touchBendingPlayerListener 4 -> #-767042  player  (449.21, 77.26, 109.63)  0.0 m | 1 object(s), nearest first
+
+=== piece s1
+[('female(Clone)0011', [524, 54, -11]), ('male(Clone)0020', [524, 53, -15]), ('female(Clone)002', [522, 53, -12]), ('male(Clone)003', [515, 53, -9]), ('female(Clone)0031', [742, 79, 142]), ('male(Clone)008', [745, 79, 143]), ('male(Clone)009', [744, 76, 144]), ('female(Clone)004', [744, 79, 144]), ('male(Clone)0070', [748, 79, 149]), ('male(Clone)0111', [1047, 61, 428]), ('male(Clone)0122', [1048, 61, 430]), ('male(Clone)0100', [1049, 61, 435]), ('male(Clone)0011', [82, 86, -694])]
+family ['mutant_female(Clone)0031', 'mutant_male(Clone)008', 'mutant_male(Clone)009', 'mutant_female(Clone)004', 'mutant_male(Clone)0070']
+[('male(Clone)0070', [685, 78, 53], '"sleeping"  '), ('female(Clone)0031', [742, 75, 142], '"sleeping"  '), ('male(Clone)008', [745, 76, 143], '"sleeping"  '), ('female(Clone)004', [744, 76, 144], '"sleeping"  '), ('male(Clone)009', [744, 76, 144], '"sleeping"  ')]
+at the camp [('female(Clone)002', [554.6, 52.8, -38.6], '""  (String)', '(0, 358.11, 0)', '0'), ('male(Clone)0070', [524.7, 53.5, -32.6], '"sleeping"  ', '(0, 212.87, 0)', '1'), ('male(Clone)009', [515.5, 53.5, -8.2], '""  (String)', '(0, 280.2, 0) ', '0'), ('female(Clone)0031', [510.0, 53.6, -6.5], '""  (String)', '(0, 277.65, 0)', '0'), ('male(Clone)008', [507.9, 53.7, -6.6], '""  (String)', '(0, 261.84, 0)', '0'), ('male(Clone)0020', [508.1, 53.8, -4.8], '""  (String)', '(0, 218.73, 0)', '5'), ('male(Clone)003', [506.2, 53.7, -6.5], '""  (String)', '(0, 33.52, 0) ', '5'), ('female(Clone)0011', [518.2, 55.2, 16.6], '""  (String)', '(0, 157.34, 0)', '4'), ('female(Clone)004', [502.9, 53.8, -7.9], '""  (String)', '(0, 44.39, 0) ', '0')]
+
+=== piece s2
+[('female(Clone)0011', [533.5, 56.5, 11.2], '""  (Strin', '(0, 151.3, 0) ', '0'), ('male(Clone)009', [507.5, 53.5, -9.3], '"runToCave', '(0, 109.06, 0)', '0'), ('male(Clone)003', [507.2, 53.6, -7.7], '""  (Strin', '(0, 100.8, 0) ', '0'), ('female(Clone)002', [561.2, 52.1, -49.2], '""  (Strin', '(0, 0.05, 0)  ', '0')]
+[('female(Clone)0011', [517.5, 53.4, -15.6], '""  (Strin', '(0, 129.83, 0)', '0'), ('female(Clone)002', [515.4, 53.4, -18.3], '""  (Strin', '(0, 76.67, 0) ', '0'), ('male(Clone)009', [507.5, 53.5, -9.3], '"runToCave', '(0, 109.06, 0)', '0'), ('male(Clone)003', [507.1, 53.6, -7.6], '""  (Strin', '(0, 100.78, 0)', '0'), ('male(Clone)0070', [558.8, 79.9, 109.5], '"runToCave', '(0, 76.26, 0) ', '0'), ('male(Clone)008', [560.0, 80.0, 110.7], '"runToCave', '(0, 78.56, 0) ', '0')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-093710\camp.png
+
+=== piece s3
+[('mutant_female(Clone)0011', (559.71, 53.38, -30.17)), ('mutant_male(Clone)003', (511.34, 53.53, -7.78)), ('mutant_male(Clone)009', (507.54, 53.52, -9.31)), ('mutant_female(Clone)0031', (619.41, 83.91, 125.7)), ('mutant_female(Clone)004', (632.75, 83.96, 128.83))]
+[('female(Clone)0011', [525.1, 54.0, -4.8], '"sleeping"', '0'), ('male(Clone)003', [519.1, 53.5, -6.1], '"sleeping"', '0'), ('male(Clone)009', [507.5, 53.5, -9.3], '"runToCave', '0'), ('female(Clone)0031', [532.2, 80.1, 99.5], '"sleeping"', '1'), ('female(Clone)004', [533.9, 80.4, 100.0], '"sleeping"', '1')]
+[('female(Clone)0011', [525.1, 54.0, -4.8], '"sleeping"', '0'), ('male(Clone)003', [519.1, 53.5, -6.1], '"sleeping"', '0'), ('male(Clone)009', [497.8, 54.8, -10.0], '""  (Strin', '0'), ('female(Clone)0031', [532.2, 80.1, 99.5], '"sleeping"', '1'), ('female(Clone)004', [533.9, 80.4, 100.0], '"sleeping"', '1')]
+[('female(Clone)0011', [525.1, 54.0, -4.8], '"sleeping"', '0'), ('male(Clone)003', [519.1, 53.5, -6.1], '"sleeping"', '0'), ('male(Clone)009', [409.0, 75.7, -55.6], '"runToCave', '0'), ('female(Clone)0031', [532.2, 80.1, 99.5], '"sleeping"', '1'), ('female(Clone)004', [533.9, 80.4, 100.0], '"sleeping"', '1')]
+[('female(Clone)0011', [525.1, 54.0, -4.8], '"sleeping"', '0'), ('male(Clone)003', [519.1, 53.5, -6.1], '"sleeping"', '0'), ('male(Clone)009', [609.6, 84.2, 129.4], '"runToCave', '0'), ('female(Clone)0031', [532.2, 80.1, 99.5], '"sleeping"', '1'), ('female(Clone)004', [533.9, 80.4, 100.0], '"sleeping"', '1')]
+[('female(Clone)0011', [525.1, 54.0, -4.8], '"sleeping"', '0'), ('male(Clone)003', [519.1, 53.5, -6.1], '"sleeping"', '0'), ('male(Clone)009', [734.8, 74.8, 137.7], '"sleeping"', '1'), ('female(Clone)0031', [532.2, 80.1, 99.5], '"sleeping"', '1'), ('female(Clone)004', [597.8, 83.2, 122.6], '""  (Strin', '0')]
+
+=== piece s4
+[('male(Clone)003', [546.4, 54.8, -10.9], '""  (Strin', '(0, 199.27, 0)', '4'), ('male(Clone)008', [543.5, 54.7, -11.0], '""  (Strin', '(0, 141.67, 0)', '0'), ('female(Clone)0011', [518.0, 53.4, -19.2], '""  (Strin', '(0, 69.09, 0) ', '0'), ('male(Clone)0070', [524.8, 57.6, 25.9], '""  (Strin', '(0, 173.71, 0)', '4'), ('female(Clone)0031', [572.7, 52.1, -48.9], '""  (Strin', '(0, 339.72, 0)', '0'), ('female(Clone)004', [448.8, 76.7, 36.5], '""  (Strin', '(0, 180.75, 0)', '0')]
+
+=== piece 2
+=== piece s1
+[('mutant_male(Clone)0040', (522.42, 53.35, -11.62)), ('mutant_male(Clone)005', (521.94, 53.35, -11.2)), ('mutant_male(Clone)0062', (522.9, 53.35, -12.38)), ('mutant_female(Clone)0011', (521.53, 53.36, -11.03))]
+[('male(Clone)0062', [522.9, 53.4, -13.1], '""  (Strin', '(0, 206.77, 0)', '0'), ('male(Clone)005', [521.3, 53.4, -11.8], '""  (Strin', '(0, 203.62, 0)', '0'), ('female(Clone)0011', [521.2, 53.4, -11.9], '""  (Strin', '(0, 279.58, 0)', '0'), ('male(Clone)0040', [497.1, 54.8, -12.0], '""  (Strin', '(0, 210.99, 0)', '0'), ('male(Clone)0120', [636.2, 73.3, 121.2], '""  (Strin', '(0.66, 258.21,', '0'), ('male(Clone)014', [665.9, 73.7, 123.5], '""  (Strin', '(0.66, 257.89,', '0'), ('male(Clone)0163', [674.4, 73.7, 119.8], '""  (Strin', '(0.66, 257.17,', '0'), ('male(Clone)0152', [664.6, 73.8, 130.1], '""  (Strin', '(0.69, 258.31,', '0'), ('female(Clone)0021', [676.7, 73.7, 122.6], '""  (Strin', '(39.77, 257.64', '0'), ('male(Clone)013', [675.0, 73.8, 124.5], '""  (Strin', '(39.37, 257.59', '0')]
+
+=== piece s1
+[('mutant_male(Clone)0062', (508.27, 54.34, -0.94)), ('mutant_male(Clone)0040', (505.76, 53.68, -7.03)), ('mutant_female(Clone)0011', (486.85, 55.25, -10.96)), ('mutant_male(Clone)005', (491.59, 55.04, -25.25))]
+[('male(Clone)005', [512.4, 53.6, -6.0], '"sleeping"', '(0, 86, 0)  (V', '1'), ('male(Clone)0062', [508.2, 54.4, -0.7], '"sleeping"', '(0, 353.77, 0)', '1'), ('male(Clone)0040', [509.5, 53.6, -7.0], '"sleeping"', '(0, 93.04, 0) ', '0'), ('female(Clone)0011', [499.8, 55.1, -2.1], '"sleeping"', '(0, 98.1, 0)  ', '0'), ('female(Clone)0021', [473.2, 74.9, 65.9], '""  (Strin', '(8.11, 227.46,', '0'), ('female(Clone)003', [463.8, 75.8, 56.1], '""  (Strin', '(8.91, 226.54,', '0'), ('male(Clone)013', [456.7, 76.4, 48.4], '""  (Strin', '(0.01, 184.14,', '0'), ('male(Clone)014', [451.2, 75.1, 76.7], '""  (Strin', '(9.8, 252.47, ', '0')]
+[('male(Clone)005', [512, 54, -6], '"sleeping"'), ('male(Clone)0062', [508, 54, -1], '"sleeping"'), ('male(Clone)0040', [509, 54, -7], '"sleeping"'), ('female(Clone)0011', [500, 55, -2], '"sleeping"')]
+
+=== piece 2
+-- before the capture 4
+   mutant_male(Clone)005 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 86, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(512.39, 53.59, -5.96)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)0040 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 93.04, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '0', 'pos': '(509.48, 53.6, -7.02)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)0062 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 353.77, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(508.22, 54.37, -0.74)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_female(Clone)0011 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 98.1, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '0', 'pos': '(499.78, 55.06, -2.12)  (Vector3)', 'vis': 'True  (Boolean)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\s1-before.png
+['[Info   :ForestOverlay] EnemyKeeper bound. list:True family:True kind:True health:True build:True clear:True place:True sleep:True leader:True settings:32', "[Info   :ForestOverlay] Savestate captured 'e2e-t1254-sleep-src' -> e2e-t1254-sleep-src.fosave: serialized in 381 ms (objects listed + 1st component 149.0 ms, 329 components 32.1 ms (largest 5.3 ms), packed 200.7 ms, GC x3, total 1308 ms, frames' work 493 ms), 389 KB, streaming force-unloaded, 265 i", '[Info   :ForestOverlay] Bridge #921: capture e2e-t1254-sleep-src -> done in 1.32 s']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\first.png
+first holding after 1.7 s animEnabled 4 of 4 [('mal', '86, 0)', '1', 'True ', '"sleepin'), ('mal', '93, 0)', '0', 'True ', '"sleepin'), ('mal', '353.8,', '1', 'True ', '"sleepin'), ('fem', '98.1, ', '0', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\first-run.png
+   log | ['positions: 23 of 23 placed (7 captured in the air, put on the ground: family 0 0.3 m, family 0 1.6 m, family 0 0.8 m, family 4 1.7 m, family 4 1.8 m, family 5 2.1 m, family 5 0.4 m), 0 sleep blocker(s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 1.7 s after, 2 time(s) at most, bodies turned by up to 126 degrees), 5 extra despawned, members spawned in 0.42 s.\r']
+   run turns [('mal', '86, 0)'), ('mal', '93, 0)'), ('mal', '353.8,'), ('fem', '98.1, ')]
+   errors []
+
+=== piece 2b2
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\w2.png
+w2 holding after 1.1 s animEnabled 4 of 4 [('mal', '86, 0)', '1', 'True ', '"sleepin'), ('mal', '93, 0)', '0', 'True ', '"sleepin'), ('mal', '353.8,', '1', 'True ', '"sleepin'), ('fem', '98.1, ', '0', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)']
+   log | ['positions: 23 of 23 placed (7 captured in the air, put on the ground: family 0 0.3 m, family 0 1.6 m, family 0 0.8 m, family 4 1.7 m, family 4 1.8 m, family 5 2.1 m, family 5 0.4 m), 14 sleep blocker(s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 171 degrees), 5 extra despawned, members spawned in 0.06 s.\r']
+   run turns [('mal', '86, 0)'), ('mal', '93, 0)'), ('mal', '353.8,'), ('fem', '98.1, ')]
+   errors []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\w3.png
+w3 holding after 1.1 s animEnabled 4 of 4 [('mal', '86, 0)', '1', 'True ', '"sleepin'), ('mal', '93, 0)', '0', 'True ', '"sleepin'), ('mal', '353.8,', '1', 'True ', '"sleepin'), ('fem', '98.1, ', '0', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\w3-run.png
+   log | ['positions: 23 of 23 placed (7 captured in the air, put on the ground: family 0 0.3 m, family 0 1.6 m, family 0 0.8 m, family 4 1.7 m, family 4 1.8 m, family 5 2.1 m, family 5 0.4 m), 11 sleep blocker(s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 0.9 s after, 2 time(s) at most, bodies turned by up to 142 degrees), 5 extra despawned, members spawned in 0.09 s.\r']
+   run turns [('mal', '86, 0)'), ('mal', '93, 0)'), ('mal', '353.8,'), ('fem', '98.1, ')]
+   errors []
+
+=== piece 3c
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\full1.png
+full1 holding after 1.4 s animEnabled 4 of 4 [('mal', '86, 0)', '1', 'True ', '"sleepin'), ('mal', '93, 0)', '0', 'True ', '"sleepin'), ('mal', '353.8,', '1', 'True ', '"sleepin'), ('fem', '98.1, ', '0', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\full1-run.png
+   log | ['positions: 23 of 23 placed (7 captured in the air, put on the ground: family 0 0.3 m, family 0 1.6 m, family 0 0.8 m, family 4 1.7 m, family 4 1.8 m, family 5 2.1 m, family 5 0.4 m), 0 sleep blocker(s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 1.8 s after, 2 time(s) at most, bodies turned by up to 158 degrees), 5 extra despawned, members spawned in 0.33 s.\r']
+   run turns [('mal', '86, 0)'), ('mal', '93, 0)'), ('mal', '353.8,'), ('fem', '98.1, ')]
+   errors []
+
+=== piece 3d
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\full2.png
+full2 holding after 1.1 s animEnabled 4 of 4 [('mal', '278.29', '0', 'True ', '"walkToN'), ('mal', '97.82,', '4', 'True ', '"stop2" '), ('mal', '245.02', '0', 'True ', '"walkToN'), ('fem', '239.26', '0', 'True ', '"walkToN')]
+   wait | ['world waits'] stopped
+   wait fsm ['"walkToNoiseSource"  (String)', '"stop2"  (String)', '"walkToNoiseSource"  (String)', '"walkToNoiseSource"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\full2-run.png
+   log | ['positions: 23 of 23 placed (7 captured in the air, put on the ground: family 0 0.3 m, family 0 1.6 m, family 0 0.8 m, family 4 1.7 m, family 4 1.8 m, family 5 2.1 m, family 5 0.4 m), 10 sleep blocker(s) cleared, 1 sleeping family, 0 of 4 asleep on their spot (4 still awake, sent to sleep), 0 of 4 laid down as captured, 5 extra despawned, members spawned in 0.06 s.\r']
+   run turns [('mal', '51.11,'), ('mal', '99.14,'), ('mal', '174.62'), ('fem', '78.77,')]
+   errors []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigilant-greider-12a3b7\tests\e2e\reports\round35-20270101-094428\full3.png
+full3 holding after 1.1 s animEnabled 4 of 4 [('mal', '86, 0)', '1', 'True ', '"sleepin'), ('mal', '93, 0)', '0', 'True ', '"sleepin'), ('mal', '353.8,', '1', 'True ', '"sleepin'), ('fem', '98.1, ', '0', 'True ', '"sleepin')]
+   wait | ['world waits'] stopped
+   wait fsm ['"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)', '"sleeping"  (String)']
+   log | ['positions: 23 of 23 placed (7 captured in the air, put on the ground: family 0 0.3 m, family 0 1.6 m, family 0 0.8 m, family 4 1.7 m, family 4 1.8 m, family 5 2.1 m, family 5 0.4 m), 11 sleep blocker(s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 164 degrees), 5 extra despawned, members spawned in 0.09 s.\r']
+   run turns [('mal', '86, 0)'), ('mal', '93, 0)'), ('mal', '353.8,'), ('fem', '98.1, ')]
+   errors []
+the wait, warm scale 0.0 stopped 1.40 s of game time after the placement holding True
+
+=== piece c
+=== piece c
+0 walked ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.06']
+1 a tap ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+2 walked ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.07']
+3 a tap ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+4 walked ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.06']
+5 a tap ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+
+0 walked ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.06']
+1 a tap ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+2 walked ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.07']
+3 a tap ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+4 walked ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.06']
+5 a tap ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+
+=== piece d
+after Full 1 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.30']
+after Full 2 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.06']
+after Full 3 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+
+=== piece d
+after Full 1 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.30']
+after Full 2 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.06']
+after Full 3 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+
+=== piece d
+after Full 1 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.30']
+after Full 2 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.06']
+after Full 3 ['sleeping', 'sleeping', 'sleeping', 'sleeping'] ['4 of 4 asleep on their spot, 4 of 4 laid down as captured'] ['spawned in 0.08']
+
