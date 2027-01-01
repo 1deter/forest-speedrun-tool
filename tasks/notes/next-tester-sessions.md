@@ -119,7 +119,7 @@ Of the 117 tasks for a hand, 78 need no one else at the PC, no luck and no ear; 
 | 0 | with the next release's smoke | Steam closed and the tool switched, the box, RESTART TO INSTALL: seen at every smoke, only to be written down | T-0606 T-0990 T-1750 |
 | 1 | the menu by the mouse | DELETE's right end, a plain tip, a notice's key, the search box and what it can do, lists that open, no line outside its box | T-0848 T-1002 T-0784 T-1026 T-2190 T-2192 T-0774 T-0782 T-1068 |
 | 2 | keys, fields, Edit HUD | keys rebound and used, ESC out of the zone editor and the freecam, Ctrl+A, the wheel, RENAME and RESET, Inputs, Values, BACK | T-0776 T-0817 T-1293 T-1005 T-0775 T-1138 T-0847 T-0912 T-0894 |
-| 3 | the run file alone | the typed line's words, its marks without the bridge, a death that ends at the title, the log in a report's zip, the load row | T-1441 T-1442 T-1016 T-0644 T-2328 T-1710 T-2210 |
+| 3 | the run file alone | the typed line's words, a death that ends at the title, the log in a report's zip, the load row | T-1441 T-1442 T-1016 T-2328 T-1710 T-2210 |
 | 4 | replays, little to set up | a cave and a panel, noclip into the sea, the bag's size, a bomb run, an upgraded axe, own lights | T-1172 T-1181 T-1354 T-1368 T-1189 T-1183 T-1187 |
 | 5 | own buildings in replays | gates, a stick in a blueprint, a building on water, a cross and a raft hit, foundation and dock repaired, the raft steered, the cards' size | T-1580 T-1582 T-1585 T-1588 T-1213 T-1589 T-2152 T-1214 T-2254 |
 | 6 | the runner's screen and bag | a long run with a long prompt, the bag closed by a hut, the shake after a blast, bow and camcorder, a value in the pause menu | T-1282 T-2253 T-1185 T-1344 T-1670 |
@@ -147,7 +147,7 @@ The round and step in the first column print the full words as BY HAND lines; a 
 | a run file game, a run | On death = Reload save, a death that ends at the title: no swing as he is back, the pointer free | T-1016 |
 | a run | the typed line with a spot's name in quotes; `help`, `bind`, `alias` with the run file alone; a bound practice line after the run file was used | T-1441 T-1442 |
 | Cave 6, a run | a real log boost: named in the log (`Move seen: lift ... log boost`) and on the run's page | T-0244 T-0268 |
-| a run without the bridge | its `marks.txt`: every named event; a wall of several pieces and a floor of 100 logs with their boxes | T-0644 T-2328 |
+| a run without the bridge | a wall of several pieces and a floor of 100 logs with their boxes | T-2328 |
 | an older run, practice file | a run from before hits had a kind still opens | T-2329 |
 | a run with a passenger found and a drawing taken | both ticked on the 100% list as they happen | T-1358 |
 | a spot by a camp | RESTART, wait 10 s, first key: nothing moved before it, no sleeper stands | T-1179 |
@@ -185,7 +185,7 @@ The round and step in the first column print the full words as BY HAND lines; a 
 | Where | By hand | Closes |
 |---|---|---|
 | Options > DISPLAY | borderless: Alt+Tab, minimise, Alt+Enter, a restart | T-0587 |
-| Options, sliders | a press that goes on as a drag; a typed number; the arrow keys are known (T-1039) | T-0789 T-1294 |
+| Options, sliders | a press that goes on as a drag; a typed number; no arrow keys: the game binds none (T-0789.md 3) | T-0789 T-1294 |
 | Options > BACK | ESC and BACK, then Edit HUD: nothing live behind it | T-0894 |
 | Edit HUD | RENAME and RESET on the first click; the Inputs block resized beside an x; Enter adds an item | T-1138 T-0847 T-0912 |
 | another screen shape | single values and a profile made on another shape keep their side | T-1619 |

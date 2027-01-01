@@ -33,7 +33,7 @@ What each task is about stands in its own note; here is only what is still owed.
 | 2a | keys, ESC, the freecam at the title | T-0776 T-0817 T-1293 T-1005 |
 | 2b | the wheel, Edit HUD, BACK | T-0775 T-1138 T-0847 T-0912 T-0894 |
 | 3a | the run file alone: Runs, a death, the typed line | T-1068 T-1016 T-1441 T-1442 |
-| 3b | the run file alone: marks, buildings, the log | T-0644 T-2328 T-1710 T-2210 |
+| 3b | the run file alone: marks, buildings, the log | T-2328 T-1710 T-2210 |
 | 4a | replays: what he carries | T-1354 T-1189 T-1183 T-1187 |
 | 4b | replays: a cave, the sea, a bomb | T-1172 T-1181 T-1368 |
 | 4c | what 4a left: bags over a save, the lights' step, a recording | T-1354 T-1183 T-1187 T-0775 |
@@ -92,7 +92,6 @@ Set-up as 3a, then `r.shared("run_report").sending(r)`: runs go to the round's l
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0644 | **With the bridge: right (1 January, `pc-2027-01-01-tester-2-545d/run.md`; a stick has no mark). Left: the run without the bridge, then `marks.txt`.** A run with an attempt open: through Cave 5's door and out (round 40's `walks_in` has the way), a stick taken with E, the finish. Once with the Dev build; the owed one is without the bridge, with the Release file: it can't be driven by pieces, so by real keys alone, and the log is read after it. | `mark\|` lines for the cave's entry, its exit and the pickup, each with that frame's timer; on the local site the attempt's `marks.txt` (`run_report.marks` reads the same) has the same names |
 | T-2328 | **1 to 3 right, 4 and 5 in part (1 January, `pc-2027-01-01-tester-2-545d/run.md`). Left: a gate finished in an official run, its WATCH; that run as the comparison.** T-2328-in-game.md 1: in that run a blueprint left, a small shelter finished, a wall of several pieces with one finished, a floor of 100 logs, a dock if the water is near. Then 4 and 5 with both files. | one `Replay: <kind> placed / built at` line each; `reading them took X ms` with X under 1; the site's map: a box for each, turned right, `Dock` not `STAIRS`; WATCH: each goes up once; the ghost's wall and floor are logs, no plain boxes |
 | T-1710 | **All played, right (1 January).** E: an attempt open, standing still, `set static:ForestOverlay.Game.FrameTimer SpikeMs 7`, `call static:ForestOverlay.Game.FrameTimer Spikes`, `wait 40`, `Spikes` again; two rounds; an attempt open means after PLAY and a first move, no cannibal near. F (both files, so in another sitting's start): the same with `wait 20` right after a practice restart. `SpikeMs 25` at the end. The log: open `config/ForestOverlay/logs/LogOutput-<time>.log` in an editor during play; a problem report kept, not sent: its zip lists the log. | no series of frames of 7 ms or more at a steady 1 s or 2 s; the file opens; the zip holds it. Don't open the zip's other files and copy nothing of it |
 | T-2210 | **All played, right (1 January).** The row `Load times as in official runs` is in Settings > GENERAL, band PERFORMANCE, with both files only. T-0816.md PC list 4 a, a second start with the run file alone: that page, the log from the start. Then with both files the row and its tip at 1024x768 and 2560x1440. | run file alone: no such row, no `the saved 'on' of ... is dropped` line at the second start; both files: the row whole, its tip too |
@@ -228,7 +227,7 @@ Played in part on 1 January 2027 (`pc-2027-01-01-tester-2-s11`): round 49 steps 
 | Task | Do | What must be there |
 |---|---|---|
 | T-0587 | **Done 1 January** (`pc-2027-01-01-tester-2-s13`, a build with T-2873). | - |
-| T-0789 | **Step 4 done 1 January** (`pc-2027-01-01-tester-2-s14`). Open only for the arrow keys, known (T-1039). | - |
+| T-0789 | Nothing left to play: steps 1, 2 and 4 on 1 January, 3 on 24 December (T-1970). The arrow keys were a wrong step of ours (T-0789.md 3): read its evidence, then close it. | - |
 | T-1619 | **Done 1 January** (`pc-2027-01-01-tester-2-s14`). Popping the timer out of the panel is not offered any more. | - |
 | T-1651 | One more run's line is right (1 January, `s14`: `_extraCfg` `last`). **Left:** a replay with several markers at one spot, at 2560x1440. Taking a tool in hand leaves no marker: pick up, eat or craft things at one place, in a spot's best run (`x.watch` plays the best). | each name just above its dot, as large against it as at 1080 |
 
