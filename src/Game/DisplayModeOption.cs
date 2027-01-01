@@ -41,6 +41,9 @@ namespace ForestOverlay.Game
         // The row's index as last seen (set by the game or shown by us): CopySettingsFromGUI
         // runs for any option's change, so only a change of this row is the runner's pick.
         private static int _seen = -1;
+        // The menus built so far (the title's, the pause menu's), for Show. Weakly: a kept menu would hold
+        // its unloaded world (gotcha 6, T-0056); dead ones go at the next menu built.
+        private static readonly List<WeakReference> _menus = new List<WeakReference>();
 
         /// The mode the runner picked in the row (the module's handler).
         public static Action<DisplayMode> Picked;
@@ -89,6 +92,41 @@ namespace ForestOverlay.Game
             catch (Exception) { }
         }
 
+        /// The mode changed outside the Options (Alt+Enter): every built menu's row says `mode`. The game sets
+        /// the row only when a menu is built or a preset is picked, so it went on saying the old one, and
+        /// picking the mode it said did nothing.
+        public static void Show(DisplayMode mode)
+        {
+            DropDead();
+            for (int i = 0; i < _menus.Count; i++)
+            {
+                object menu = _menus[i].Target;
+                try
+                {
+                    object row = _fullscreen.GetValue(menu);
+                    List<string> items = Items(row);
+                    if (items != null && items.Count >= 3) SetRow(menu, row, items, (int)mode);
+                }
+                catch (Exception ex) { _log.LogWarning("Display mode: could not set the game's display row: " + ex.Message); }
+            }
+        }
+
+        // Menus whose scene is gone: collected, or destroyed and not collected yet.
+        private static void DropDead()
+        {
+            for (int i = _menus.Count - 1; i >= 0; i--)
+                if ((_menus[i].Target as UnityEngine.Object) == null) _menus.RemoveAt(i);
+        }
+
+        // The row shows item `index`, as no pick: the game ignores the change, and so does CopyPrefix.
+        private static void SetRow(object menu, object row, List<string> items, int index)
+        {
+            _seen = index;
+            if (_begin != null) _begin.Invoke(menu, null);
+            try { _value.SetValue(row, items[index], null); }
+            finally { if (_end != null) _end.Invoke(menu, null); }
+        }
+
         private static HarmonyMethod Hook(string name)
         {
             return new HarmonyMethod(typeof(DisplayModeOption).GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic));
@@ -106,6 +144,8 @@ namespace ForestOverlay.Game
             {
                 object row = _fullscreen.GetValue(__instance);
                 List<string> items = Items(row);
+                DropDead();
+                _menus.Add(new WeakReference(__instance));   // Awake runs once per menu
                 _seen = -1;   // a new menu: its row is not set from the screen until OnChangePreset
                 if (items == null || items.Count != 2) return;   // not the two the IL reads, or already added
                 items.Add(DisplayModes.BorderlessItem(items[0], items[1]));
@@ -145,10 +185,7 @@ namespace ForestOverlay.Game
                 if (items == null || items.Count < 3) return;
                 _seen = items.IndexOf(_value.GetValue(row, null) as string);   // the game's own 0 / 1
                 if (Borderless == null || !Borderless()) return;   // also while the module is still leaving fullscreen
-                _seen = 2;
-                if (_begin != null) _begin.Invoke(__instance, null);
-                try { _value.SetValue(row, items[2], null); }
-                finally { if (_end != null) _end.Invoke(__instance, null); }
+                SetRow(__instance, row, items, (int)DisplayMode.Borderless);
             }
             catch (Exception ex) { _log.LogWarning("Display mode: could not show borderless windowed in the game's display row: " + ex.Message); }
         }

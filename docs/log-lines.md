@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2081 log calls.
+373 prefixes from 2083 log calls.
 
 ## `ActionRecorder`
 
@@ -703,6 +703,7 @@ Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
 - warning `Display mode: could not add borderless windowed to the game's display row: <ex.Message>`
 - warning `Display mode: could not patch the game's display row: <ex.Message>`
 - warning `Display mode: could not read the game's display row: <ex.Message>`
+- warning `Display mode: could not set the game's display row: <ex.Message>`
 - warning `Display mode: could not show borderless windowed in the game's display row: <ex.Message>`
 - info `Display mode: <..> picked in the game's Options - borderless off.`
 - info `Display mode: borderless windowed applied (<Screen.width>x<Screen.height><..>`
@@ -710,8 +711,9 @@ Written by DisplayModeOption.cs, DisplayModeModule.cs; info / warning.
 - warning `Display mode: borderless windowed keeps being undone (<DisplayModes.MaxApplies> tries in a row) - tried again every <..> s.`
 - warning `Display mode: borderless windowed not applied - <GameWindow.Failure>.`
 - info `Display mode: borderless windowed picked in the game's Options (was <..>).`
+- info `Display mode: the game is a window again - borderless windowed back on.`
 - info `Display mode: the game is fullscreen - made windowed for borderless.`
-- info `Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.`
+- info `Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off until it is a window again.`
 
 ## `DriftKeeper`
 

@@ -22,7 +22,7 @@ namespace ForestOverlay.Data
         LeaveFullscreen,
         /// The windowed game has its frame back or is off its monitor: strip and fill again.
         Apply,
-        /// Fullscreen came back after borderless was in force (Alt+Enter, a resolution change): borderless ends.
+        /// Fullscreen came back after borderless was in force (Alt+Enter): borderless steps aside until the game is a window again (ComesBack).
         GiveUp,
     }
 
@@ -84,6 +84,14 @@ namespace ForestOverlay.Data
             if (fullScreen) return wasWindowed ? DisplayStep.GiveUp : DisplayStep.LeaveFullscreen;
             if (hasFrame || !fillsMonitor) return DisplayStep.Apply;
             return DisplayStep.None;
+        }
+
+        /// Whether borderless comes back (T-0587, Alt+Enter twice): full screen took its place without a pick in the
+        /// game's Options (`aside`), and the game is a window again. Only a window with a frame counts: full screen
+        /// left by Alt+Tab has none, and a minimised one is left alone.
+        public static bool ComesBack(bool aside, bool fullScreen, bool minimised, bool hasFrame)
+        {
+            return aside && !fullScreen && !minimised && hasFrame;
         }
 
         /// Re-applies in a row (each check that found the window still not borderless) before

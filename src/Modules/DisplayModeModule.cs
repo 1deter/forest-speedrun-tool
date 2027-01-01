@@ -17,8 +17,10 @@ namespace ForestOverlay.Modules
     // A check twice a second puts the style back when Unity takes it away
     // (a resolution change re-creates its window style) and moves the
     // window over its monitor again. Fullscreen coming back after the game
-    // was borderless (Alt+Enter) ends borderless; picking Fullscreen or
-    // Windowed in the row ends it too.
+    // was borderless (Alt+Enter) switches it off, and the next window
+    // (Alt+Enter again) is borderless once more: the game itself would
+    // leave a plain window with a title bar. The Options row is set to what
+    // is on each time. Picking Fullscreen or Windowed in the row ends it.
     // ------------------------------------------------------------------
     public sealed class DisplayModeModule : OverlayModule
     {
@@ -34,6 +36,7 @@ namespace ForestOverlay.Modules
 
         private float _nextCheck, _settleUntil, _retryAt;
         private bool _wasWindowed, _saidFailure, _saidStuck;
+        private bool _aside;   // full screen by Alt+Enter took borderless's place: the next window is borderless again (not kept over a restart)
         private int _applies;   // applies in a row that did not hold (DisplayModes.MaxApplies)
         private uint _savedStyle;
 
@@ -60,6 +63,7 @@ namespace ForestOverlay.Modules
         private void OnPicked(DisplayMode mode)
         {
             bool want = mode == DisplayMode.Borderless;
+            _aside = false;   // the runner chose: nothing to come back to
             if (want == _borderless.Value) return;   // the row applied another option; this one is unchanged
             _borderless.Value = want;
             _settleUntil = Time.realtimeSinceStartup + Settle;
@@ -75,10 +79,11 @@ namespace ForestOverlay.Modules
 
         public override void Tick()
         {
-            if (!_borderless.Value) return;
+            if (!_borderless.Value && !_aside) return;
             float now = Time.realtimeSinceStartup;
             if (now < _nextCheck) return;
             _nextCheck = now + CheckEvery;
+            if (!_borderless.Value && !ComeBack()) return;
 
             if (!GameWindow.Find())
             {
@@ -135,9 +140,24 @@ namespace ForestOverlay.Modules
                     break;
                 case DisplayStep.GiveUp:
                     _borderless.Value = false;
-                    Ctx.Log.LogInfo("Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.");
+                    _aside = true;
+                    DisplayModeOption.Show(DisplayMode.Fullscreen);
+                    Ctx.Log.LogInfo("Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off until it is a window again.");
                     break;
             }
+        }
+
+        // Full screen left again without a pick in the Options: borderless is on again, the check goes on and applies it.
+        private bool ComeBack()
+        {
+            if (Screen.fullScreen || !GameWindow.Find()) return false;
+            if (!DisplayModes.ComesBack(_aside, false, GameWindow.Minimised(), DisplayModes.HasFrame(GameWindow.Style()))) return false;
+            _aside = false;
+            _borderless.Value = true;
+            _wasWindowed = true;
+            DisplayModeOption.Show(DisplayMode.Borderless);
+            Ctx.Log.LogInfo("Display mode: the game is a window again - borderless windowed back on.");
+            return true;
         }
 
         // Windowed again: the title bar and border back, the window left where it is.
