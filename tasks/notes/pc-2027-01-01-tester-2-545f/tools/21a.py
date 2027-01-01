@@ -1,0 +1,1 @@
+pr=g.mod("practicerun"); b("get %s %s._watchRun"%(e2e.PLUGIN,pr),"get %s %s._watchRun.Route"%(e2e.PLUGIN,pr),"get %s %s._watchRun.SegmentId"%(e2e.PLUGIN,pr),"set %s %s.ReferenceAttempt %s:%s._watchRun"%(e2e.PLUGIN,g.mod("runtimer"),e2e.PLUGIN,pr))
