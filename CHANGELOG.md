@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.550 - 2027-01-01
+
+- Fixed: In a cave, cannibals face the way they did when you made the savestate, sleeping ones too, and awake ones no longer run off in the moment before a start waits for your first move.
+- Fixed: A cave cannibal that died since you made the savestate comes back with a quick load too, not only with a full load. One that was alone in its group next to another group is the exception for now.
+- Fixed: Replays show the rock and the molotov a multi-thrower shoots, the stone of a slingshot and the fire a molotov leaves on the ground (new runs).
+- Fixed: A paused replay shows the flames of a fire at once when you jump into it, as they were in the run.
+
 ## v0.24.549 - 2027-01-01
 
 - Fixed: Cannibals stand where they were captured right after a load, no longer at their camp for the first moment.
