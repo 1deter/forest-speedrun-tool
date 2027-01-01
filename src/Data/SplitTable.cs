@@ -201,8 +201,8 @@ namespace ForestOverlay.Data
                 if (!float.IsNaN(r.Time))
                 {
                     lastReached = i;
-                    r.Delta = r.Time - r.Compare;
-                    r.SegmentDelta = r.Segment - r.CompareSegment;
+                    r.Delta = Diff(r.Time, r.Compare);
+                    r.SegmentDelta = i == 0 ? r.Delta : Diff(r.Delta, Diff(times[i - 1], compare[i - 1]));
                     r.Colour = ColourOf(r.Delta, r.SegmentDelta, r.Segment, r.BestSegment);
                     sum.PreviousSegment = r.SegmentDelta;
                 }
@@ -310,7 +310,15 @@ namespace ForestOverlay.Data
                 return SplitColour.None;
             }
             if (float.IsNaN(times[n - 1]) || float.IsNaN(rows[n - 1].Compare)) return SplitColour.None;
-            return ColourOf(times[n - 1] - rows[n - 1].Compare, float.NaN, float.NaN, float.NaN);
+            return ColourOf(Diff(times[n - 1], rows[n - 1].Compare), float.NaN, float.NaN, float.NaN);
+        }
+
+        /// a - b as their times read: each to the millisecond first, as the files keep them. A run
+        /// just finished has finer times than the same run read back, and its differences came out
+        /// 0.001 s off the Practice page's. NaN in, NaN out.
+        public static float Diff(float a, float b)
+        {
+            return (float)((Math.Round(a * 1000.0, MidpointRounding.AwayFromZero) - Math.Round(b * 1000.0, MidpointRounding.AwayFromZero)) / 1000.0);
         }
 
         // --- text -----------------------------------------------------------

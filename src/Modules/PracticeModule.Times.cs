@@ -436,7 +436,7 @@ namespace ForestOverlay.Modules
                     line.Name.text = s.SplitName(r);
                     line.Best.text = SpotClock.Time(b, _places);
                     line.Last.text = SpotClock.Time(l, _places);
-                    float d = l - prior;
+                    float d = SplitTable.Diff(l, prior);
                     line.Delta.text = SpotClock.Delta(d, _places);
                     line.Ahead = SpotClock.Sign(d, _places);
                     line.Gold = SpotBest.IsGold(all.PbSplits, all.BestSegments, r);
@@ -544,7 +544,7 @@ namespace ForestOverlay.Modules
             float prev = SpotBest.BestBefore(_timesAttempts, i);
             line.NewBest = a.Completed && (float.IsNaN(prev) || a.Duration < prev);
             line.Time.text = a.Completed ? SpotClock.Time(a.Duration, _places) : WordUnfinished.text;
-            float d = a.Completed && !float.IsNaN(prev) ? a.Duration - prev : float.NaN;
+            float d = a.Completed && !float.IsNaN(prev) ? SplitTable.Diff(a.Duration, prev) : float.NaN;
             line.Delta.text = SpotClock.Delta(d, _places);
             line.Ahead = SpotClock.Sign(d, _places);
         }

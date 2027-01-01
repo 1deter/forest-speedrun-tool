@@ -205,7 +205,7 @@ namespace ForestOverlay.Data
             string who = string.IsNullOrEmpty(name) ? "the comparison" : name;
             if (float.IsNaN(final)) return "";
             if (float.IsNaN(compareFinal)) return "vs " + who + ": no time to compare yet.";
-            return "vs " + who + ": " + SplitTable.Delta(final - compareFinal, decimals);
+            return "vs " + who + ": " + SplitTable.Delta(SplitTable.Diff(final, compareFinal), decimals);
         }
 
         /// The run's load-removed time (Data/LoadTimes): "Load-removed time:

@@ -229,14 +229,28 @@ namespace ForestOverlay.Modules
             return shown;
         }
 
-        private void PickOnlineSpot(CommunityModule.WebEntry e)
+        private void ShowOnlineFor(string id)
         {
-            _onId = e.Spot.Id;
+            OnlinePick(id);
+            ShowPage((int)SpotPage.Online);
+            if (_community == null) return;
+            RebuildOnline();
+            for (int i = 0; i < _onRows.Count; i++) if (_onRows[i].Spot.Id == id) _onFirst = Math.Max(0, i - 3);   // its row in view
+        }
+
+        private void OnlinePick(string id)
+        {
+            _onId = id;
             _onBuiltId = null;
             _onSplitFirst = 0;
             _onTopFirst = 0;
             _onPickRun = 0;
             PickAttempt(null);
+        }
+
+        private void PickOnlineSpot(CommunityModule.WebEntry e)
+        {
+            OnlinePick(e.Spot.Id);
             // it is a spot here too: picking it makes Restart (F7) and DUPLICATE act on it
             Segment here = OnlineLocal(e.Spot.Id);
             if (here != null) Select(here);

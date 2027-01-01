@@ -19,6 +19,42 @@ namespace ForestOverlay.Tests
         private static float[] Times(params float[] t) { return t; }
         private const float N = float.NaN;
 
+        // PC tester 2027-01-01: the run just finished has finer times than its file, so the timer's panel
+        // said END +0.004 where the Practice page, which reads the file, said +0.005 (2.306 - 2.301).
+        [Fact]
+        public void DifferencesAreTheSavedTimes_AsThePracticePageHasThem()
+        {
+            Attempt best = Run(2.3014f, 1.1006f), now = Run(2.3056f, 1.1042f);
+            SplitStats st = SplitStats.Build(new List<Attempt> { best }, 1);
+            SplitRow[] rows = new SplitRow[2];
+            SplitTable.Fill(st, st.PbSplits, Times(1.1042f, 2.3056f), false, 2.3056f, rows);
+            Assert.Equal("+0.003", SplitTable.Delta(rows[0].Delta, 3));
+            Assert.Equal("+0.005", SplitTable.Delta(rows[1].Delta, 3));
+            Assert.Equal("+0.002", SplitTable.Delta(rows[1].SegmentDelta, 3));
+            Assert.Equal("vs PB: +0.005", RunResults.CompareText("PB", now.Duration, best.Duration, 3));
+
+            // Every time, every number of decimals: the two texts are one.
+            System.Random rnd = new System.Random(5);
+            for (int i = 0; i < 20000; i++)
+            {
+                float a = (float)(rnd.NextDouble() * 600), b = a + (float)((rnd.NextDouble() - 0.5) * 0.1);
+                if (b <= 0f || a * 2000.0 % 2 == 1 || b * 2000.0 % 2 == 1) continue;   // a tie (x.0625): the runtime's formatter decides
+                float fa = Saved(a), fb = Saved(b);
+                SplitRow[] one = new SplitRow[1];
+                SplitStats pb = SplitStats.Build(new List<Attempt> { Run(a) }, 0);
+                SplitTable.Fill(pb, pb.PbSplits, Times(b), false, b, one);
+                for (int d = 0; d <= 3; d++)
+                    Assert.Equal(SpotClock.Delta(SplitTable.Diff(fb, fa), d), SplitTable.Delta(one[0].Delta, d));
+            }
+            Assert.True(float.IsNaN(SplitTable.Diff(N, 1f)) && float.IsNaN(SplitTable.Diff(1f, N)));
+        }
+
+        // as AttemptFormat writes and reads a time
+        private static float Saved(float t)
+        {
+            return float.Parse(t.ToString("F3", System.Globalization.CultureInfo.InvariantCulture), System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         [Fact]
         public void StatsFindPbGoldsSumOfBestAndAverage()
         {

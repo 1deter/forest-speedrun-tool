@@ -2599,6 +2599,9 @@ namespace ForestOverlay.Modules
             FlushAutosave();
             bool leftUnsaved = left != null && _unsaved.Contains(left);
 
+            // a downloaded copy is on ONLINE alone: picked from a typed line or the map, it shows there
+            if (SegmentLibrary.IsCommunity(entry) && (_page != SpotPage.Online || !string.Equals(_onId, entry.Id, StringComparison.OrdinalIgnoreCase)))
+                ShowOnlineFor(entry.Id);
             _selected = entry;
             _status = "";
 

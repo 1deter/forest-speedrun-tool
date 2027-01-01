@@ -118,12 +118,12 @@ namespace ForestOverlay.Modules
                 int row = CheckpointMarks.Row(i, _markCount, _timer.Times.Length);
                 if (!_camOn && row >= 0 && !float.IsNaN(_timer.Times[row]))
                 {
-                    delta = _timer.Times[row] - _markT[i];
+                    delta = SplitTable.Diff(_timer.Times[row], _markT[i]);
                     // This stretch's delta, for the panel's gaining / losing
                     // shade (the first stretch is the delta itself).
                     int prev = i > 0 ? CheckpointMarks.Row(i - 1, _markCount, _timer.Times.Length) : -1;
                     if (prev >= 0 && !float.IsNaN(_timer.Times[prev]))
-                        seg = (_timer.Times[row] - _timer.Times[prev]) - (_markT[i] - _markT[i - 1]);
+                        seg = SplitTable.Diff(delta, SplitTable.Diff(_timer.Times[prev], _markT[i - 1]));
                 }
 
                 bool same = Same(delta, _markDelta[i]) && Same(seg, _markSeg[i]);
