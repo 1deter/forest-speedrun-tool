@@ -114,6 +114,7 @@ namespace ForestOverlay.Data
         /// It stayed, not only given up.
         public bool Held { get; private set; }
         private int _stood;
+        private bool _given;
 
         public const float LongestWait = 3f;   // s of game time since they were placed
         public const float InView = 170f;      // m: the game has a body further off switched off (180 m out of view, 220 m in view)
@@ -126,13 +127,16 @@ namespace ForestOverlay.Data
             return !Done && asleep && away <= InView && sincePlaced >= 0f && sincePlaced < LongestWait;
         }
 
+        /// It woke and goes back to sleep: it is to be laid down anew (T-2279).
+        public void Again() { Done = Held = _given = false; _stood = 0; }
+
         /// `ready`: the game has it asleep and its body is on. `there`: the body is in the captured state and not
         /// on its way out of it. True when the pose is to be given now.
         public bool Step(bool ready, bool there)
         {
             if (Done) return false;
             if (!ready) { _stood = 0; return false; }
-            if (Times > 0 && there)
+            if (_given && there)
             {
                 if (++_stood >= Enough) Done = Held = true;
                 return false;
@@ -140,6 +144,7 @@ namespace ForestOverlay.Data
             _stood = 0;
             if (Times >= Most) { Done = true; return false; }
             Times++;
+            _given = true;
             return true;
         }
     }

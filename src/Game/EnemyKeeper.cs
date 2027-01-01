@@ -1051,6 +1051,7 @@ namespace ForestOverlay.Game
             List<Cannibal> sleepers = new List<Cannibal>();
             BodyTurns turns = new BodyTurns(IsMember);   // which way the others faced (T-2278)
             SleepersDown down = new SleepersDown(IsAsleep);   // how they lay (T-1254)
+            SleepersKept kept = new SleepersKept(IsMember, SleepNow, down);   // no noise wakes them yet (T-2279)
             List<Vector3> sleepAt = new List<Vector3>();
             List<float> sleepYaw = new List<float>();
             List<Vector3> lieAt = new List<Vector3>();   // where one still awake goes to sleep
@@ -1139,6 +1140,7 @@ namespace ForestOverlay.Game
                         // enabled; until then it is awake, sees the player
                         // and runs about (author, v0.24.21). Decide now.
                         InitWakeUp(have[match[i]].Go);
+                        kept.Add(have[match[i]].Go, kv.Value, Fsm(have[match[i]].Go, "action_sleepingFSM"), Fsm(have[match[i]].Go, "global_brainFSM"));
                         if (want[i].Pose != null) down.Add(have[match[i]].Go, Fsm(have[match[i]].Go, "action_sleepingFSM"), want[i].Pose, hangs);
                     }
                 }
@@ -1169,6 +1171,7 @@ namespace ForestOverlay.Game
                 float sleepFrom = Core.RanClock.Now;
                 while (Core.RanClock.Now - sleepFrom < 4.5f)
                 {
+                    kept.Tick();
                     down.Tick(Core.RanClock.Now - sleepFrom);   // also while the world waits for the first move
                     yield return null;
                 }
@@ -1197,7 +1200,7 @@ namespace ForestOverlay.Game
                  (grounded > 0 ? " (" + grounded + " captured in the air, put on the ground: " + drops + ")" : "") +
                  ", " + unblocked + " sleep blocker(s) cleared, " + sleepFamilies + " sleeping famil" + (sleepFamilies == 1 ? "y" : "ies") +
                  (sleepers.Count > 0 ? ", " + slept + " of " + sleepers.Count + " asleep on their spot" +
-                                       (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") + down.Note() : "") +
+                                       (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") + down.Note() + kept.Note() : "") +
                  (turns.Count > 0 ? ", " + turns.Count + " turned as captured" : "") +
                  (late > 0 ? ", " + late + " famil" + (late == 1 ? "y" : "ies") + " gone or not there yet, spawned in the wait" : "") +
                  (off > 0 ? ", " + off + " with the spawner's object off" : "") +
@@ -1546,6 +1549,13 @@ namespace ForestOverlay.Game
                 if (dc != null) _initWakeUp.Invoke(dc, null);
             }
             catch (Exception) { }
+        }
+
+        /// The game's own choice again, with nothing in its way (it woke, which sets the blocker).
+        private void SleepNow(GameObject go)
+        {
+            ClearSleepBlocker(go);
+            InitWakeUp(go);
         }
 
         private bool PutToSleep(GameObject go, Vector3 at)
