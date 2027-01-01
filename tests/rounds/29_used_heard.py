@@ -11,6 +11,7 @@ ME = "static:TheForest.Utils.LocalPlayer"
 HOLD, THROW, SOUND, ACT, SKY, DRAW = ("e2e-r29-" + n for n in ("hold", "throw", "sound", "act", "sky", "drawing"))
 WEATHER = "static:TheForest.Utils.Scene WeatherSystem"
 BOW, DRAWINGS = 79, 208
+SLINGSHOT, SMALL_ROCK = 281, 82   # sitting 9, 2027-01-01
 MIDDLE = (0.2, 0.1, 0.8, 1.0)
 
 
@@ -96,6 +97,13 @@ def shoot(r, out):
     r.g.run(*s.STASH)
     r.g.run(s.add(BOW), s.add(s.ARROW, 5), s.equip(BOW), "wait 2.5")
     fewer(s.ARROW, "arrow", "hold Fire1 1.5", "wait 1.9")(r, out)
+
+
+def sling(r, out):
+    s = side(r)
+    r.g.run(*s.STASH)
+    r.g.run(s.add(SLINGSHOT), s.add(SMALL_ROCK, 5), s.equip(SLINGSHOT), "wait 2.5")
+    fewer(SMALL_ROCK, "stone", "hold Fire1 1.5", "wait 1.65")(r, out)
 
 
 def spear(r, out):

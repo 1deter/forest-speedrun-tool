@@ -75,7 +75,7 @@ namespace ForestOverlay.Game
         public static void Forget() { _prefabs = null; _inHand = null; }
 
         // The models held in the hand: a multi-thrower shoots a copy of one where an item has no prefab for it
-        // (IL, game-notes *The multi-thrower*). Asked last, so no other kind is taken from here.
+        // (IL, tasks/notes/pc-2026-12-22-il/a-bombs.md, 4). Asked last, so no other kind is taken from here.
         private static Dictionary<string, GameObject> _inHand;
 
         private static GameObject Prefab(string kind, bool blast)
