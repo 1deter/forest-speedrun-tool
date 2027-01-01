@@ -4655,7 +4655,11 @@ Entering a cave on foot, `CaveTriggers` / `CaveDoor` send
 `LocalPlayer.GameObject`. Receivers: `PlayerStats.InACave` —
 `Clock.IsCave()` (cave lighting), `SetInCave(true)`, cave audio, and
 **`IgnoreCollisionWithTerrain(true)`** (caves are under the terrain) — and
-`playerAiInfo.InACave`. A save made in a cave restores the same way: `Clock`
+`playerAiInfo.InACave`. `IgnoreCollisionWithTerrain` acts at once, on the
+active terrain, for the body's capsule and the head's ball, each only if it is
+switched on just then (IL, 2027-01-01, T-2855). A player who sank in while it
+was open can stay 3.4 m down, not `Grounded`, and closing the ground then does not
+bring them up (live; by the numbers they most likely hang by the head). A save made in a cave restores the same way: `Clock`
 and `ActiveAreaInfo.OnDeserialized` send `InACave`.
 
 **The black walls in the cave mouths (IL + bridge, v0.24.123; runners

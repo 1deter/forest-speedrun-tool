@@ -1,0 +1,2 @@
+DH="static:ForestOverlay.Game.DeathHooks"; r.shot("8-now"); show("in game",e2e.in_game(g),"deaths",g.get(DH,"Deaths"),"line",OPEN()); b("player"); b("get static:Cheats GodMode"); b("get static:TheForest.Utils.LocalPlayer Stats.Health"); b("get static:TheForest.Utils.LocalPlayer Stats.Dead")
+show([l.split("] ",1)[-1][:220] for l in r.said(0).splitlines() if "Death" in l and "Bridge" not in l][-8:]) if 0 else None

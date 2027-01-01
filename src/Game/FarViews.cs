@@ -34,7 +34,10 @@ namespace ForestOverlay.Game
     // suitcases among them, keep their marks to themselves (PC 2026-12-31;
     // their number in the list reads 0, another zone's). They are no part of
     // the manager's save, but the replay wakes and hides them all the same,
-    // so they are kept with the rest (T-2851), each asked by itself.
+    // so they are kept with the rest (T-2851), each asked by itself. Some 40 of
+    // them lie in the scenes the game unloads for a cave: they are new objects
+    // after a replay that went into one, known again by name and place. Their
+    // scene can come back after the replay's end, so those are waited for (T-2854).
     //
     // The sticks and rocks around trees hang on the pool, not on these
     // zones: Game/GreebleKeeper keeps them the same way.
@@ -54,6 +57,8 @@ namespace ForestOverlay.Game
     {
         private const BindingFlags Any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const float LookAgain = 3f;      // game seconds until the second look
+        private const float ComesBack = 60f;     // game seconds a zone gone with its scene is waited for
+        private const float Settles = 0.5f;      // and after its scene has come: its scripts have started
         private const float FarOff = 100f;       // metres: no zone the watcher can have taken from by then
 
         private const float Step = 25f;          // metres between the places the watcher was at
@@ -65,6 +70,8 @@ namespace ForestOverlay.Game
             public Component Manager;
             public Array All;       // made anew with its scene: a cave switch
             public Component[] Loose;   // no manager: the zones that keep their own marks, in the order of All
+            public string[] Names;      // and what each is known by once its scene has made it anew
+            public Vector3[] Places;
             public int First, Count;
         }
 
@@ -99,6 +106,11 @@ namespace ForestOverlay.Game
         private Vector3 _own;
         private readonly List<Vector3> _been = new List<Vector3>();   // where the watcher was since the end: what they took there stays taken
         private int _endedAt;
+        private bool _looked;                    // the second look is done, only zones without their scene are waited for
+        private int _scenes;                     // SceneCache.SceneEvents at the last look for them
+        private float _lookAt;
+        private readonly List<int> _anew = new List<int>();   // found again just now
+        private readonly HashSet<int> _given = new HashSet<int>();   // after the replay's end: once each
 
         public string Status { get; private set; }
 
@@ -222,6 +234,11 @@ namespace ForestOverlay.Game
             try { trees = GreebleKeeper.Return(); }
             catch (Exception e) { Say(e); }
             _back = 0;
+            _looked = false;
+            _given.Clear();
+            _scenes = SceneCache.SceneEvents;
+            _lookAt = 0f;
+            if (!Renew()) _lookAt = Time.time + Settles;
             for (int i = 0; i < _loan.Count; i++)
             {
                 // Each by itself: one that fails must not keep the others from the save.
@@ -253,9 +270,12 @@ namespace ForestOverlay.Game
                 if (_endedAt >= 0) { _been.Clear(); _endedAt = -2; }
                 if (_been.Count == 0 || (_been[_been.Count - 1] - at).sqrMagnitude > Step * Step) _been.Add(at);
             }
+            if (ReplayEnemies.Restores != _restores || GameLoading.Now || PlayerRef.AtTitleScreen) { Finish(); return; }
+            ComeIn();
             if (Time.time < _until) return;
-            if (ReplayEnemies.Restores == _restores && !GameLoading.Now && !PlayerRef.AtTitleScreen)
+            if (!_looked)
             {
+                _looked = true;
                 _back = 0;
                 try
                 {
@@ -264,7 +284,74 @@ namespace ForestOverlay.Game
                 catch (Exception e) { Say(e); }
                 if (_back > 0) _log.LogInfo("Replay far views: " + _back + " far plant zone(s) put back on the second look.");
             }
-            Finish();
+            if (_lookAt == 0f && !Away() || Time.time > _until + ComesBack) Finish();
+        }
+
+        // Zones whose scene comes back after the replay's end get their marks soon after it, before the watcher has
+        // taken anything there.
+        private void ComeIn()
+        {
+            if (_scenes != SceneCache.SceneEvents)
+            {
+                _scenes = SceneCache.SceneEvents;
+                _lookAt = Time.time + Settles;
+            }
+            if (_lookAt == 0f || Time.time < _lookAt) return;
+            _lookAt = Renew() ? 0f : Time.time + Settles;
+            _back = 0;
+            for (int i = 0; i < _anew.Count; i++)
+            {
+                _given.Add(_anew[i]);
+                try { PutBack(_anew[i], false); }
+                catch (Exception e) { Say(e); }
+            }
+            if (_back > 0) _log.LogInfo("Replay far views: " + _back + " plant zone(s) put back as they came in again.");
+        }
+
+        // Some are still without their scene. One that had its marks back and went again is the game's.
+        private bool Away()
+        {
+            int m = _managers.Count - 1;
+            if (m < 0 || _managers[m].Loose == null) return false;
+            Zones z = _managers[m];
+            for (int i = 0; i < z.Count; i++) if (z.Loose[i] == null && !_given.Contains(z.First + i)) return true;
+            return false;
+        }
+
+        // The zones outside the managers' lists that were made anew with their scene. False when one is there but not ready.
+        private bool Renew()
+        {
+            _anew.Clear();
+            int m = _managers.Count - 1;
+            if (m < 0 || _managers[m].Loose == null) return true;
+            Zones z = _managers[m];
+            bool[] gone = new bool[z.Count];
+            int left = 0;
+            for (int i = 0; i < z.Count; i++) { gone[i] = z.Loose[i] == null && !_given.Contains(z.First + i); if (gone[i]) left++; }
+            if (left == 0) return true;
+            bool ready = true;
+            try
+            {
+                UnityEngine.Object[] found = WakeNotes.All(_dataOf.DeclaringType);
+                for (int k = 0; k < found.Length && left > 0; k++)
+                {
+                    Component zone = found[k] as Component;
+                    if (zone == null) continue;
+                    int i = ZoneLoan.Again(zone.name, zone.transform.position, z.Names, z.Places, gone);
+                    if (i < 0) continue;
+                    object data = _dataOf.GetValue(zone, null);
+                    if (data == null) ready = false;
+                    if (data == null || _index.ContainsKey(data)) continue;
+                    _index[data] = z.First + i;
+                    z.All.SetValue(data, i);
+                    z.Loose[i] = zone;
+                    gone[i] = false;
+                    left--;
+                    _anew.Add(z.First + i);
+                }
+            }
+            catch (Exception e) { Say(e); }
+            return ready;
         }
 
         private void Finish()
@@ -287,6 +374,8 @@ namespace ForestOverlay.Game
                 z.First = count;
                 z.Count = z.All != null ? z.All.Length : 0;
                 z.Loose = null;
+                z.Names = null;
+                z.Places = null;
                 if (z.Manager == null || z.All == null) continue;
                 _managers.Add(z);
                 count += z.Count;
@@ -334,6 +423,13 @@ namespace ForestOverlay.Game
             Zones z = new Zones();
             z.All = marks.ToArray();
             z.Loose = zones.ToArray();
+            z.Names = new string[zones.Count];
+            z.Places = new Vector3[zones.Count];
+            for (int i = 0; i < zones.Count; i++)
+            {
+                z.Names[i] = zones[i].name;
+                z.Places[i] = zones[i].transform.position;
+            }
             z.First = first;
             z.Count = marks.Count;
             _managers.Add(z);

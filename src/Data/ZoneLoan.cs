@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace ForestOverlay.Data
 {
@@ -84,6 +85,14 @@ namespace ForestOverlay.Data
                 n++;
             }
             return n;
+        }
+
+        /// A zone made anew with its scene has no number to know it by: which of the `gone` ones it is, by its
+        /// name and the place it was authored at. -1 for none.
+        public static int Again(string name, Vector3 at, string[] names, Vector3[] places, bool[] gone)
+        {
+            for (int i = 0; i < names.Length; i++) if (gone[i] && (places[i] - at).sqrMagnitude < 0.01f && names[i] == name) return i;
+            return -1;
         }
 
         public int Seed(int i) { return _zones[i].Seed; }

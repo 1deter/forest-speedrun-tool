@@ -9,9 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.545 - 2027-01-01
+
+- Fixed: Savestates: one made on the surface no longer leaves you stuck in the ground when you load it in a cave, or while a replay shows a cave.
+- Fixed: Replays: what you took from a camp stays taken after you watch a run that goes into a cave.
+
 ## v0.24.544 - 2027-01-01
 
-- Fixed: suitcases near you no longer vanish at every second Quick load.
+- Fixed: Suitcases near you no longer vanish at every second Quick load.
 - Fixed: Replays: what the runner takes out of a suitcase or flare case goes in the replay too.
 - Fixed: Replays: your own burning weapon no longer lights the picture, and the mark for where your own throw lands is not in it.
 - Fixed: 100%: every group keeps its heading while a long own list scrolls.

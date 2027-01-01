@@ -1,0 +1,200 @@
+=== piece 1
+site token empty
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:54133"  (String)
+here (650.0, 95.05, -693.0)
+captured at ('(620, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+None []
+run in ('(1283.99, -70.59, 612.86)', 'Grounded', 'True', 'IsInCaves', 'True')
+{'before': 4.14, 'cave': 12.19, 'back': 23.08, 'end': 25.92}
+[]
+
+=== piece 2
+r2-first 1 | from (650, 95.05, -693) | calls before the load [] | -> (620, 91.67, -693) Grounded False IsInCaves False | err [] replay on False
+     Savestate restore 't545-away' in place: starting.
+     Savestate restore 't545-away': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 1 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.
+     Savestate restore 't545-away' in place: done in 181 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups put back 1 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.2 s in the air, 13 m/s) | view put back (yaw 270, pitch 0) | book: showing 'Index' 
+r2-first 2 | from (650, 95.05, -693) | calls before the load [] | -> (620, 95.05, -693) Grounded True IsInCaves False | err [] replay on False
+     Savestate restore 't545-away' in place: starting.
+     Savestate restore 't545-away': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.
+     Savestate restore 't545-away' in place: done in 180 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.3 s in the air, 12 m/s) | view put back (yaw 270, pitch 0) | book: showing 'Index' 
+r2-first 3 | from (650, 95.05, -693) | calls before the load [] | -> (620, 95.05, -693) Grounded True IsInCaves False | err [] replay on False
+     Savestate restore 't545-away' in place: starting.
+     Savestate restore 't545-away': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.
+     Savestate restore 't545-away' in place: done in 178 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded, hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (0.3 s in the air, 11 m/s) | view put back (yaw 270, pitch 0) | book: showing 'Index' 
+
+=== piece 3
+plain 1 WRONG y 91.67 Grounded False | from y 95.05 caves False call: [] [] done in 180 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 12 m/s) 
+with the call 1 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: ['ok'] [] done in 177 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+plain 2 WRONG y 91.67 Grounded False | from y 95.05 caves False call: [] [] done in 178 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 12 m/s) 
+with the call 2 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: ['ok'] [] done in 179 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+plain 3 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 177 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 11 m/s) 
+with the call 3 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: ['ok'] [] done in 177 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+
+=== piece 4
+plain 1 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 178 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 11 m/s) 
+with the call 1 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: ['ok'] [] done in 179 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+plain 2 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 183 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 12 m/s) 
+with the call 2 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: ['ok'] [] done in 177 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+plain 3 WRONG y 91.67 Grounded False | from y 95.05 caves False call: [] [] done in 178 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 12 m/s) 
+with the call 3 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: ['ok'] [] done in 177 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+
+=== piece 5
+no replay 1 RIGHT y 95.05 Grounded True | from (1283.99, -70.59, 612.86) Grounded True IsInCaves True [] done in 181 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.2 s in the air, 7 m/s) 
+no replay 2 RIGHT y 95.05 Grounded True | from (1284, -70.59, 612.88) Grounded True IsInCaves True [] done in 181 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.2 s in the air, 7 m/s) 
+no replay 3 RIGHT y 95.05 Grounded True | from (1284, -70.59, 612.88) Grounded True IsInCaves True [] done in 182 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.2 s in the air, 8 m/s) 
+no replay 4 RIGHT y 95.05 Grounded True | from (1284, -70.59, 612.88) Grounded True IsInCaves True [] done in 178 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.2 s in the air, 7 m/s) 
+no replay, with the call 1 RIGHT y 95.05 Grounded True | from (1283.99, -70.59, 612.86) Grounded True IsInCaves True [] done in 177 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+no replay, with the call 2 RIGHT y 95.05 Grounded True | from (1284, -70.59, 612.88) Grounded True IsInCaves True [] done in 180 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does 
+
+=== piece 6
+for reading 4, 1 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 177 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 11 m/s) 
+for reading 4, 2 RIGHT y 95.05 Grounded True | from y 95.05 caves False call: [] [] done in 178 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 11 m/s) 
+for reading 4, 3 WRONG y 91.67 Grounded False | from y 95.05 caves False call: [] [] done in 179 ms | problems 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does  | fall ended (0.3 s in the air, 12 m/s) 
+wrong state: ['False', 'False', 'False'] ('(620, 91.67, -693)', 'Grounded', 'False', 'IsInCaves', 'False')
+after the call, 2 s: ok ('(620, 91.67, -693)', 'Grounded', 'False', 'IsInCaves', 'False') ['False', 'False', 'False']
+
+=== piece 7
+full load of s0:  (650.0, 95.05, -693.0)
+269 with 0; 40 in the two scenes
+#3881728 WorldStorySpots n 0 (-12.18, 250.0, -1660.32) #3881728 WorldStorySpots/Greeble_OrangeTentSnow (-12.18, 250
+#3882540 WorldStorySpots n 0 (-13.64, 250.0, -1660.58) #3882540 WorldStorySpots/Greeble_Coins (-13.64, 250, -1660.5
+#3882738 WorldStorySpots n 0 (-16.47, 250.0, -1660.77) #3882738 WorldStorySpots/Greeble_Meds (-16.47, 250, -1660.77
+#3882984 WorldStorySpots n 0 (-12.33, 251.81, -1672.46) #3882984 WorldStorySpots/Greeble_FrozenManAlt (-12.33, 251.8
+#3881116 WorldStorySpots n 0 (-25.03, 249.98, -1664.05) #3881116 WorldStorySpots/Greeble_FrozenMan (1) (-25.03, 249.
+#3881708 WorldStorySpots n 0 (-13.64, 250.0, -1672.11) #3881708 WorldStorySpots/Greeble_Coins (1) (-13.64, 250, -16
+#3874228 Greebles n 0 (-453.0, 85.0, -235.0) #3874228 Greebles/Greeble_FireWeed (3) (-453, 85, -235) 1194
+#3881432 WorldStorySpots n 0 (-15.87, 249.98, -1673.64) #3881432 WorldStorySpots/Greeble_FrozenMan (-15.87, 249.98, 
+#3882520 WorldStorySpots n 0 (-21.57, 250.0, -1671.66) #3882520 WorldStorySpots/Greeble_FlareCase (-21.57, 250, -16
+#3881360 WorldStorySpots n 0 (-387.39, 240.4, -1416.81) 3881360 WorldStorySpots/Greeble_SuitcaseClothing_Pilot (-387
+#3872364 Greebles n 0 (-445.1, 79.6, 357.1) #3872364 Greebles/Greeble_HorseTail (2) (-445.1, 79.6, 357.1
+#3873294 Greebles n 0 (-547.3, 79.6, 285.0) #3873294 Greebles/Greeble_HorseTail (-547.3, 79.6, 285) 1546
+#3873994 Greebles n 0 (-445.1, 79.6, 435.6) #3873994 Greebles/Greeble_HorseTail (3) (-445.1, 79.6, 435.6
+#3873914 Greebles n 0 (-547.3, 79.6, 357.1) #3873914 Greebles/Greeble_HorseTail (1) (-547.3, 79.6, 357.1
+#3872462 Greebles n 0 (-515.4, 88.0, 595.6) #3872462 Greebles/Greeble_HorseTail (4) (-515.4, 88, 595.6) 
+#3872358 Greebles n 0 (-865.23, 53.8, 157.34) #3872358 Greebles/Greeble_FireWeed (-865.23, 53.8, 157.34) 1
+#3873778 Greebles n 0 (-836.5, 62.2, 719.8) #3873778 Greebles/Greeble_HorseTail (6) (-836.5, 62.2, 719.8
+#3873218 Greebles n 0 (-821.2, 62.2, 772.6) #3873218 Greebles/Greeble_HorseTail (8) (-821.2, 62.2, 772.6
+#3871742 Greebles n 0 (-1344.1, 135.3, -51.7) #3871742 Greebles/Greeble_FireWeed (2) (-1344.1, 135.3, -51.
+#3873326 Greebles n 0 (-887.9, 62.2, 772.6) #3873326 Greebles/Greeble_HorseTail (7) (-887.9, 62.2, 772.6
+#3874074 Greebles n 0 (-1318.8, 109.7, 157.34) #3874074 Greebles/Greeble_FireWeed (1) (-1318.8, 109.7, 157.
+#3873428 Greebles n 0 (-1100.0, 88.0, 595.6) #3873428 Greebles/Greeble_HorseTail (5) (-1100, 88, 595.6) 2
+
+=== piece 8
+(-15.0, 252.35, -1665.0)
+there Coins: id #3882540 seed 47819 marks 254,253,254,254,253,254,254,253 destroyed FFFFFFFF spawned FTFFTFFT; Coins (1): id #3881708 seed 47807 marks 253,254,253,253,253,254,253,253 destroyed FFFFFFFF spawned TFTTTFTT; FlareCase: id #3882520 seed 47800 marks 254,252,252,254,252,252,252,254 destroyed FFFFFFFF spawned FTTFTTTF; Meds: id #3882738 seed 47816 marks 253,253,253,253,253 destroyed FFFFF spawned TTTTT;
+Greeble_Coins (-13.64, 250.0, -1660.58) [('null', 'ERR GreebleZone.instances[0] is null', 'False'), ("#-1229906 'Coins(Clone)001'", '(-16.57, 250.09, -1655.43)', 'False'), ('null', 'ERR GreebleZone.instances[2] is null', 'False'), ('null', 'ERR GreebleZone.instances[3] is null', 'False'), ("#-1230154 'Coins(Clone)003'", '(-18.24, 250.08, -1654.17)', 'False'), ('null', 'ERR GreebleZone.instances[5] is null', 'False')]
+Greeble_Coins (1) (-13.64, 250.0, -1672.11) [("#-1230030 'Coins(Clone)002'", '(-14.73, 250.04, -1673.89)', 'False'), ('null', 'ERR GreebleZone.instances[1] is null', 'False'), ("#-1230194 'Coins(Clone)004'", '(-20.39, 250.08, -1665.88)', 'False'), ("#-1230234 'Coins(Clone)005'", '(-18.15, 250.03, -1671.37)', 'False'), ("#-1230274 'Coins(Clone)006'", '(-8.41, 250.07, -1675.44)', 'False'), ('null', 'ERR GreebleZone.instances[5] is null', 'False')]
+Greeble_FlareCase (-21.57, 250.0, -1671.66) [('null', 'ERR GreebleZone.instances[0] is null', 'False'), ("#-1226464 'YellowCrate(Clone)001'", '(-32.64, 247.37, -1670.2)', 'False'), ("#-1227484 'YellowCrate(Clone)002'", '(-32.84, 245.1, -1673.69)', 'False'), ('null', 'ERR GreebleZone.instances[3] is null', 'False'), ("#-1228388 'YellowCrate(Clone)003'", '(-22.6, 249.81, -1667.18)', 'False'), ("#-1228970 'YellowCrate(Clone)004'", '(-14.43, 249.82, -1674.68)', 'False')]
+Greeble_Meds (-16.47, 250.0, -1660.77) [("#-1229864 'Meds(Clone)001'", '(-15.08, 250.01, -1663.52)', 'False'), ("#-1229946 'Meds(Clone)002'", '(-17.24, 249.37, -1658.05)', 'False'), ("#-1229988 'Meds(Clone)003'", '(-13.76, 250.48, -1656.25)', 'False'), ("#-1230070 'Meds(Clone)004'", '(-13.56, 249.33, -1661.12)', 'False'), ("#-1230112 'Meds(Clone)005'", '(-19.33, 250.37, -1657.61)', 'False')]
+
+=== piece 9
+   took Greeble_Meds 0 at (-15.08, 250.01, -1663.52) -> ('47816', '253,253,253,253,253', 'FFFFF')
+   took Greeble_Meds 4 at (-19.33, 250.37, -1657.61) -> ('47816', '253,253,253,253,253', 'FFFFF')
+   took Greeble_Coins (1) 0 at (-14.73, 250.04, -1673.89) -> ('47807', '253,254,253,253,253,254,253,253', 'FFFFFFFF')
+taken Coins: id #3882540 seed 47819 marks 254,253,254,254,253,254,254,253 destroyed FFFFFFFF spawned FTFFTFFT; Coins (1): id #3881708 seed 47807 marks 253,254,253,253,253,254,253,253 destroyed FFFFFFFF spawned TFTTTFTT; FlareCase: id #3882520 seed 47800 marks 254,252,252,254,252,252,252,254 destroyed FFFFFFFF spawned FTTFTTTF; Meds: id #3882738 seed 47816 marks 253,253,253,253,253 destroyed FFFFF spawned TTTTT;
+
+=== piece 10
+   just after taking {'Coins (1)': '00111011', 'Meds': '01110'}
+far Coins: id #3882540 seed 47819 marks 254,253,254,254,253,254,254,253 destroyed FFFFFFFF spawned FTFFTFFT; Coins (1): id #3881708 seed 47807 marks 253,254,253,253,253,254,253,253 destroyed FFFFFFFF spawned TFTTTFTT; FlareCase: id #3882520 seed 47800 marks 254,0,0,254,0,0,0,254 destroyed FFFFFFFF spawned FFFFFFFF; Meds: id #3882738 seed 47816 marks 253,253,253,253,253 destroyed FFFFF spawned TTTTT;
+far again Coins: id #3882540 seed 47819 marks 254,253,254,254,253,254,254,253 destroyed FFFFFFFF spawned FTFFTFFT; Coins (1): id #3881708 seed 47807 marks 253,254,253,253,253,254,253,253 destroyed FFFFFFFF spawned TFTTTFTT; FlareCase: id #3882520 seed 47800 marks 254,0,0,254,0,0,0,254 destroyed FFFFFFFF spawned FFFFFFFF; Meds: id #3882738 seed 47816 marks 253,253,253,253,253 destroyed FFFFF spawned TTTTT;
+   back there {'Coins (1)': '00111011', 'Meds': '01110'}
+
+=== piece 11
+zones put away after about 35 s (650.0, 95.05, -693.0)
+far Coins: id #3882540 seed 47819 marks 254,253,254,254,253,254,254,253 destroyed FFFFFFFF spawned FTFFTFFT; Coins (1): id #3881708 seed 47807 marks 255,254,253,253,253,254,253,253 destroyed TFFFFFFF spawned FFTTTFTT; FlareCase: id #3882520 seed 47800 marks 254,0,0,254,0,0,0,254 destroyed FFFFFFFF spawned FFFFFFFF; Meds: id #3882738 seed 47816 marks 255,253,253,253,255 destroyed TFFFT spawned FTTTF;
+
+=== piece 12
+   before WATCH Coins: #3882540 seed 47819 254,253,254,254,253,254,254,253 FFFFFFFF; Coins (1): #3881708 seed 47807 255,254,253,253,253,254,253,253 TFFFFFFF; FlareCase: #3882520 seed 47800 254,0,0,254,0,0,0,254 FFFFFFFF; Meds: #3882738 seed 47816 255,253,253,253,255 TFFFT;
+he ('(650, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+   in the replay's cave: no zone of the camp is there
+   frozen right after ESC, look 1, timeScale 0: Coins: #3984230 seed -1  ; Coins (1): #3983398 seed -1  ; Meds: #3984428 seed -1  ;
+      {'Meds': 'another id, MARKS DIFFER', 'Coins (1)': 'another id, MARKS DIFFER', 'Coins': 'another id, MARKS DIFFER'}
+     log so far: ['Replay far views: 0 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).']
+   2 s: Coins: #3984230 seed 47819  ; Coins (1): #3983398 seed 47807  ; Meds: #3984428 seed 47816  ;
+      {'Meds': 'another id, MARKS DIFFER', 'Coins (1)': 'another id, MARKS DIFFER', 'Coins': 'another id, MARKS DIFFER'}
+   10 s: Coins: #3984230 seed 47819  ; Coins (1): #3983398 seed 47807  ; Meds: #3984428 seed 47816  ;
+      {'Meds': 'another id, MARKS DIFFER', 'Coins (1)': 'another id, MARKS DIFFER', 'Coins': 'another id, MARKS DIFFER'}
+   30 s: Coins: #3984230 seed 47819  ; Coins (1): #3983398 seed 47807  ; Meds: #3984428 seed 47816  ;
+      {'Meds': 'another id, MARKS DIFFER', 'Coins (1)': 'another id, MARKS DIFFER', 'Coins': 'another id, MARKS DIFFER'}
+   log: ['Replay far views: 0 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).', 'Replay far views: 8 plant zone(s) put back as they came in again.'] []
+he ('(650, 95.05, -693)', 'Grounded', 'True', 'IsInCaves', 'False')
+
+=== piece 13
+   marks now, still far off: Coins: #3984230 seed 47819 254,253,254,254,253,254,254,253 things 0; Coins (1): #3983398 seed 47807 255,254,253,253,253,254,253,253 things 0; Meds: #3984428 seed 47816 255,253,253,253,255 things 0;
+      {'Meds': 'another id, seed and marks alike', 'Coins (1)': 'another id, seed and marks alike', 'Coins': 'another id, seed and marks alike'}
+   the camp again, after ESC {'Coins (1)': '00111011', 'Meds': '01110'}
+   marks there: Coins: #3984230 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #3983398 seed 47807 255,254,253,253,253,254,253,253 things 8; Meds: #3984428 seed 47816 255,253,253,253,255 things 5;
+
+=== piece 14
+   took Greeble_Meds 1 at (-17.24, 249.37, -1658.05) -> ('47816', '255,253,253,253,255', 'things 5')
+   took Greeble_Coins (1) 2 at (-20.39, 250.08, -1665.88) -> ('47807', '255,254,253,253,253,254,253,253', 'things 8')
+   before WATCH {'Coins (1)': '00011011', 'Meds': '00110'}
+   before WATCH: Coins: #3984230 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #3983398 seed 47807 255,254,253,253,253,254,253,253 things 8; Meds: #3984428 seed 47816 255,253,253,253,255 things 5;
+   in the replay's cave: no zone of the camp is there
+   the old zones' own data, scene gone: {'Coins': ('ERR #3984230: destroyed', 'no marks at all', 'things ERR #3984230: destroyed'), 'Coins (1)': ('ERR #3983398: destroyed', 'no marks at all', 'things ERR #3983398: destroyed'), 'Meds': ('ERR #3984428: destroyed', 'no marks at all', 'things ERR #3984428: destroyed')}
+   frozen right after ESC, look 1, timeScale 0: Coins: #4076436 seed -1 254,254,254,254,254,254,254,254 things 0; Coins (1): #4075604 seed -1 254,254,254,254,254,254,254,254 things 0; Meds: #4076634 seed -1 254,254,254,254,254 things 0;
+      {'Meds': 'another id, SEED OR MARKS DIFFER', 'Coins (1)': 'another id, SEED OR MARKS DIFFER', 'Coins': 'another id, SEED OR MARKS DIFFER'}
+     log so far: ['Replay far views: 3 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).']
+   2 s: Coins: #4076436 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4075604 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4076634 seed 47816 255,255,253,253,255 things 5;
+      {'Meds': 'another id, SEED OR MARKS DIFFER', 'Coins (1)': 'another id, SEED OR MARKS DIFFER', 'Coins': 'another id, seed and marks alike'}
+   6 s: Coins: #4076436 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4075604 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4076634 seed 47816 255,255,253,253,255 things 5;
+      {'Meds': 'another id, SEED OR MARKS DIFFER', 'Coins (1)': 'another id, SEED OR MARKS DIFFER', 'Coins': 'another id, seed and marks alike'}
+   log: ['Replay far views: 3 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).', 'Replay far views: 3 plant zone(s) put back as they came in again.'] []
+he ('(-14, 252.35, -1668)', 'Grounded', 'True', 'IsInCaves', 'False')
+   after ESC {'Coins (1)': '00011011', 'Meds': '00110'}
+   things: ALIKE
+
+=== piece 15
+   took Greeble_Meds 2 at (-13.76, 250.48, -1656.25) -> ('47816', '255,255,253,253,255', 'things 5')
+   before WATCH {'Coins (1)': '00011011', 'Meds': '00010'}
+   before WATCH: Coins: #4076436 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4075604 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4076634 seed 47816 255,255,253,253,255 things 5;
+   replay before its cave: Coins: #4076436 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4075604 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4076634 seed 47816 255,255,255,253,255 things 5;
+   played on to 9.3274
+   in its cave: no zone of the camp is there
+   2 s: Coins: #4187610 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4186778 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4187808 seed 47816 255,255,255,253,255 things 5;
+      {'Meds': 'another id, SEED OR MARKS DIFFER', 'Coins (1)': 'another id, seed and marks alike', 'Coins': 'another id, seed and marks alike'}
+   6 s: Coins: #4187610 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4186778 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4187808 seed 47816 255,255,255,253,255 things 5;
+      {'Meds': 'another id, SEED OR MARKS DIFFER', 'Coins (1)': 'another id, seed and marks alike', 'Coins': 'another id, seed and marks alike'}
+   log: ['Replay far views: 9 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).', 'Replay far views: 3 plant zone(s) put back as they came in again.'] []
+he ('(-14, 252.35, -1668)', 'Grounded', 'True', 'IsInCaves', 'False')
+   after ESC {'Coins (1)': '00011011', 'Meds': '00010'}
+   things: ALIKE
+
+=== piece 16
+   before WATCH {'Coins (1)': '00011011', 'Meds': '00010'}
+pressed Take 2.3 s of game time after ESC
+   taken {'Coins (1)': '00011011', 'Meds': '00010'}
+   5 s later {'Coins (1)': '00011011', 'Meds': '00010'}
+   marks: Coins: #4289300 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4288468 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4289498 seed 47816 255,255,255,253,255 things 5;
+['Replay far views: 0 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).', 'Replay far views: 3 plant zone(s) put back as they came in again.'] []
+   1.7 km off: Coins: #4289300 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4288468 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4289498 seed 47816 255,255,255,253,255 things 5;
+   he (650, 95.05, -693)
+   back at the camp {'Coins (1)': '00011011', 'Meds': '00010'}
+   marks there: Coins: #4289300 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4288468 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4289498 seed 47816 255,255,255,253,255 things 5;
+   things: AS TAKEN
+
+=== piece 17
+   before WATCH {'Coins (1)': '00011011', 'Meds': '00010'}
+   before WATCH: Coins: #4289300 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4288468 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4289498 seed 47816 255,255,255,253,255 things 5;
+   in the replay: Coins: #4289300 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4288468 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4289498 seed 47816 255,255,255,253,255 things 5;
+   5 s after ESC: Coins: #4289300 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4288468 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4289498 seed 47816 255,255,255,253,255 things 5;
+      {'Meds': 'SAME id, seed and marks alike', 'Coins (1)': 'SAME id, seed and marks alike', 'Coins': 'SAME id, seed and marks alike'}
+   after ESC {'Coins (1)': '00011011', 'Meds': '00010'}
+   things: ALIKE | log: ['Replay far views: 0 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).'] []
+
+=== piece 18
+   before WATCH {'Coins (1)': '00011011', 'Meds': '00010'}
+pressed Take at [1.8, 2.3, 2.8] s of game time after ESC
+   taken {'Coins (1)': '00001011', 'Meds': '00010'}
+   5 s later {'Coins (1)': '00001011', 'Meds': '00010'}
+['Replay far views: 0 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).', 'Replay far views: 3 plant zone(s) put back as they came in again.'] []
+
+=== piece 19
+   far off: Coins: #4390990 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4390158 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4391188 seed 47816 255,255,255,253,255 things 5;
+   far off: Coins: #4390990 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4390158 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4391188 seed 47816 255,255,255,253,255 things 5;
+   far off: Coins: #4390990 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4390158 seed 47807 255,254,255,253,253,254,253,253 things 8; Meds: #4391188 seed 47816 255,255,255,253,255 things 5;
+   he (650, 95.05, -693)
+   back at the camp {'Coins (1)': '00001011', 'Meds': '00010'}
+   marks there: Coins: #4390990 seed 47819 254,253,254,254,253,254,254,253 things 8; Coins (1): #4390158 seed 47807 255,254,255,255,253,254,253,253 things 8; Meds: #4391188 seed 47816 255,255,255,253,255 things 5;
+   things: AS TAKEN
+

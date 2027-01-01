@@ -1,0 +1,5 @@
+d=r.shared("14_cave_doors"); mo,ti=g.mod("runmode"),g.mod("runtimer"); show("open",g.get(e2e.PLUGIN,mo+"._attemptOpen"),"in game",e2e.in_game(g),g.get(e2e.PLUGIN,ti+".Run.Recorder.State"))
+k=r.mark(); g.run("axis Vertical 1 0.3","wait 1.5"); show("rec",g.get(e2e.PLUGIN,ti+".Run.Recorder.State"))
+try: d.walk_in(r); d.through(r)
+except Exception as e: show("stopped",str(e))
+g.run("wait 3"); pic("9-fin"); show("results open",G("runresults","_resultsOpen")); show(texts("9-t")[:40]); show(errs(k))

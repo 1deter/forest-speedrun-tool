@@ -5,6 +5,17 @@ namespace ForestOverlay.Tests
 {
     public class CaveRulesTests
     {
+        // T-2855: captured at y 95.05, left hanging in the ground at 91.67.
+        [Fact]
+        public void DroppedIsBelowThePlaceOnly()
+        {
+            UnityEngine.Vector3 at = new UnityEngine.Vector3(620f, 95.05f, -693f);
+            Assert.True(CaveRules.Dropped(at, new UnityEngine.Vector3(620.3f, 91.67f, -693f)));
+            Assert.False(CaveRules.Dropped(at, at - new UnityEngine.Vector3(0f, 0.2f, 0f)));
+            Assert.False(CaveRules.Dropped(at, at + new UnityEngine.Vector3(0f, 3f, 0f)));
+            Assert.False(CaveRules.Dropped(at, at + new UnityEngine.Vector3(5f, -3f, 0f)));
+        }
+
         [Theory]
         [InlineData(95f, 650f, 95f, -693f, true)]     // on the ground
         [InlineData(95f, 650f, 140f, -693f, true)]    // in the air above it

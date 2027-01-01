@@ -961,6 +961,9 @@ namespace ForestOverlay.Game
                 }
                 CarriedLogs.Arm(false);
                 RackCopies.Before();
+                Action before2 = BeforeLoad;
+                BeforeLoad = null;
+                if (before2 != null) before2();
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");
@@ -1693,6 +1696,9 @@ namespace ForestOverlay.Game
         /// Set before RestoreInPlace: called once it can no longer be
         /// refused, before it changes anything.
         public Action GoingThrough;
+
+        /// Called once, in the frame the restore's load begins and right before it.
+        public Action BeforeLoad;
 
         /// Set before RestoreInPlace: the file's `blueprints` header (null
         /// for an older file - nothing is rebuilt then).

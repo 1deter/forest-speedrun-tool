@@ -1,0 +1,5 @@
+ti=g.mod("runtimer"); k=r.mark(); show("rec",g.get(e2e.PLUGIN,ti+".Run.Recorder.State"))
+r.real("key",0,"11",0.4); g.run("wait 1"); show("rec",g.get(e2e.PLUGIN,ti+".Run.Recorder.State")); pic("6-moved")
+K("2d",0.4); pic("6-x"); g.run("wait 7"); K("15",0.4); pic("6-y"); show("settings open",w.tab(r,"_nav")!="" and G("mainwindow","_open") if 0 else "-")
+g.run("wait 6"); w.open_runs(r); show("paused",w.paused(r)); pic("6-runs"); show([t for t in texts("6-t") if "RACE" in t or "BRAVO" in t or "ompar" in t.lower()]); g.run("tab close","wait 0.5"); show("paused still",w.paused(r)); K("2d",0.8); pic("6-xpause"); show(texts("6-xt")[:10]); g.run("tab close","wait 0.5")
+show([l[:200] for l in r.said(k).splitlines() if "ommand" in l and "Bridge" not in l][:8],errs(k)); show("file:",CF.read_text("utf-8-sig"))

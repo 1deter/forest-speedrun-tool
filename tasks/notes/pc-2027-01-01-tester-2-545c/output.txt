@@ -1,0 +1,377 @@
+=== piece 1
+site token empty
+practice module OverlayPlugin._host._modules[practice]: no item with Id 'practice'; ids: commandline, mainwindow, update, settings, runinfo, inventory, collectibles, dumps, explorer, runtimer, runresults, deaths, bridge, upload, srcsend, problems, runmode, runstab, inputs, gamecontrols, gamefixes, displaymode, optionmenus
+free [('F1', ''), ('F6', ''), ('F9', ''), ('F13', ''), ('F14', ''), ('F15', ''), ('Clear', ''), ('Pause', ''), ("'", ''), (',', ''), ('-', ''), ('.', ''), ('0', ''), ('5', ''), ('6', ''), ('7', ''), ('8', ''), ('9', ''), (';', ''), ('=', ''), (']', ''), ('F', ''), ('H', ''), ('J', ''), ('K', ''), ('N', ''), ('O', ''), ('T', ''), ('U', ''), ('V', ''), ('X', ''), ('Y', ''), ('Delete', ''), ('Keypad 0', ''), ('Keypad 1', ''), ('Keypad 2', ''), ('Keypad 3', ''), ('Keypad 4', ''), ('Keypad 5', ''), ('Keypad 6', ''), ('Keypad 7', ''), ('Keypad 8', ''), ('Keypad 9', ''), ('Keypad .', ''), ('Keypad /', ''), ('Keypad *', ''), ('Keypad -', ''), ('Keypad +', ''), ('Keypad Enter', ''), ('Keypad =', ''), ('Insert', ''), ('Home', ''), ('End', ''), ('Page Up', ''), ('Page Down', ''), ('Numlock', ''), ('Caps Lock', ''), ('Scroll Lock', ''), ('Right Shift', ''), ('Right Ctrl', '')]
+row ['F9']
+X BOUND, open settings
+C:\ForestCopies\2\BepInEx\config\ForestOverlay\commands.txt # The command line's own commands (alias) and keys (bind). One a line, as typed on it.
+bind X open settings
+
+
+=== piece 2
+file while closed # The command line's own commands (alias) and keys (bind). One a line, as typed on it.
+bind X open settings
+bind y noclip
+
+['[Info   :ForestOverlay] Command line: 0 named, 2 on keys.', '[Info   :ForestOverlay]   module ready: commandline', '[Info   :ForestOverlay] Keys: F9 Open the command line | X open settings | Y noclip | F2 Open Forest Overlay | None Open Updates tab | None Open Settings tab | None Open 100% tab | None Show what is missing (hold) | F11 ']
+row ['F9', 'open settings', 'X', 'noclip', 'Y']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\2-keys.png
+F9 opens: True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\2-f9.png
+/ opens: False
+
+=== piece 3
+layout 0x4090409 -> 0x8090809
+0x12 text 'é' open True
+0x5 text 'é€' open True
+0x1e text 'é€á' open True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\3-altgr.png
+[] []
+layout back 0x4090409
+
+=== piece 4
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\4-picked.png
+4-compare-b 'COMPARE' found 1 [(987, 843, 95, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\4-compare.png
+['FOREST OVERLAY', 'V0.24.544', 'EDIT HUD', 'RUNS', '100%', 'SETTINGS', 'UPDATES', '< CATEGORIES', 'ANY%', 'RULES', 'DIFFICULTY', 'NORMAL', 'PLANE SPAWN', 'COMPARE TO', 'BRAVO 5:54.321', 'Pick a spawn first.', 'BOARD', 'OWN RUNS', 'RECENT', 'TOP TIMES', '#', 'RUNNER', 'TIME', 'DELTA', '1', 'ALPHA', '5:50.000', '2', 'SRCRUNNER', 'SRC', '5:52.500', '3', 'BRAVO', '5:54.321', '4', 'CHARLIE', '5:58.642', '5', 'FOXTROT SRC', 'SRC', '5:59.000', '6', 'DELTA', '5:59.996', '7', 'ECHO', '6:07.284', '8', 'FOXTROT', '6:11.605', '9', 'GOLF', '6:15.926', 'ALL 14 RUNS ON THE WEBSITE', '#3  BRAVO', '2026-12-30 · #3 WHEN SET', 'SPLIT', 'THEM', 'BRAVO', 'SEGMENT']
+4-play-b 'PLAY' found 1 [(1759, 1008, 61, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\4-play.png
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 29, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the run: not within 90 s
+
+
+=== piece 4b
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\4b-list.png
+False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\4b-after.png
+['PLANE SPAWN'] ['DIFFICULTY', 'NORMAL', 'PLANE SPAWN', 'CAMPING SITE', 'COMPARE TO', 'BRAVO 5:54.321', 'BOARD', 'OWN RUNS']
+
+=== piece 5
+5-play-b 'PLAY' found 1 [(1759, 1008, 61, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\5-play.png
+the run: not within 50 s
+50 open False in game False rec Idle cmp a-0000000000000101
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\5-run.png
+
+=== piece 5b
+open False in game False rec Idle
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\5-now.png
+
+=== piece 5c
+5c-any-b 'PLAY ANYWAY' found 1 [(1168, 477, 154, 25)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\5c-any.png
+9 open True in game True rec Armed cmp a-0000000000000101
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\5c-run.png
+
+=== piece 6
+rec Armed
+rec Running
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\6-moved.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\6-x.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\6-y.png
+settings open -
+paused True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\6-runs.png
+['COMPARE TO', 'BRAVO 5:54.321', 'Compare and Watch: after this run.', 'BRAVO', '#3  BRAVO', 'BRAVO', 'COMPARING']
+paused still True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\6-xpause.png
+['FOREST OVERLAY', 'V0.24.544', 'EDIT HUD', 'RUNS', '100%', 'SETTINGS', 'UPDATES', 'KEYS', 'KEY REMAPS', 'DEATHS']
+['[Info   :ForestOverlay] Command line: ran (its key) open settings'] []
+file: # The command line's own commands (alias) and keys (bind). One a line, as typed on it.
+bind X open settings
+bind y noclip
+
+
+=== piece 7
+paused True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\7-ypause.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\7-runs43.png
+paused False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\7-play43.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\7-x43.png
+['[Info   :ForestOverlay] Command line: not done: (its key) noclip (COMMAND NOT RUN, No command “noclip”)'] []
+
+=== piece 8
+api before https://www.speedrun.com/api/v1
+api http://127.0.0.1:8767
+send was False
+
+=== piece 9
+open True in game True Armed
+rec Running
+stopped `tp 598.94 69.11 940.89 104`: unknown command 'tp' (help lists them)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\9-fin.png
+results open False
+['Any%', 'VS BRAVO', 'END', '5:54.321', '1', '5', '.', '2', '3', '9', 'Q1GA87', 'NOT VALID', 'TEST BRIDGE ON']
+[]
+
+=== piece 10
+set player Transform.position 598.94,69.11,940.89 -> Transform.position: (245.71, 67.63, 868.3) -> (598.94, 69.11, 940.89)
+wait 5 -> 
+axis Vertical 1 2.5 -> axis Vertical = 1 from frame 59638 for 2.5 s
+wait 2.7 -> 
+player -> #-194538 'player' at (604.22, 68.68, 955.59), yaw 19.9, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\10-door.png
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 13", line 27, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\rounds\14_cave_doors.py", line 47, in walking
+    return r.g.get("static:ForestOverlay.Game.CaveDoorWalk", "On") == "True"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\scripts\e2e.py", line 207, in get
+    b = self.run('get %s %s' % (target, quote(path)))[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get static:ForestOverlay.Game.CaveDoorWalk On`: no type 'ForestOverlay.Game.CaveDoorWalk' (try: types ForestOverlay.Game.CaveDoorWalk)
+
+
+=== piece 10
+set player Transform.position 598.94,69.11,940.89 -> Transform.position: (598.94, 69.11, 940.89) -> (598.94, 69.11, 940.89)
+set player Transform.eulerAngles 0,104,0 -> Transform.eulerAngles: (0, 19.87, 0) -> (0, 104, 0)
+wait 0.3 -> 
+player -> #-194538 'player' at (598.94, 69.12, 940.89), yaw 19.9, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+axis Vertical 1 2.5 -> axis Vertical = 1 from frame 63746 for 2.5 s
+wait 2.7 -> 
+player -> #-194538 'player' at (604.22, 68.68, 955.58), yaw 19.9, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\10-door.png
+player -> #-194538 'player' at (604.22, 68.68, 955.58), yaw 19.9, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\10-fin.png
+results False
+['Any%', 'VS BRAVO', 'END', '5:54.321', '1', ':', '0', '0', '.', '0', '5', '2', '5JAAT5', 'NOT VALID', 'TEST BRIDGE ON']
+
+=== piece 11
+yaw 105.0 per count 0.1107
+axis Vertical 1 2.5 -> axis Vertical = 1 from frame 70707 for 2.5 s
+wait 2.7 -> 
+player -> #-194538 'player' at (603.26, 68.33, 939.61), yaw 105, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\10-door.png
+player -> #905246 'Caves' at (610.71, 68.33, 938.04), yaw 88.9, pitch 0 | in caves True, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\10-fin.png
+results True
+['Any%', 'VS BRAVO', '1:20.089', 'NOT VALID', 'Test bridge on', 'FROM THE START', 'ATTEMPTS', '2 (1 FINISHED)', 'F3', 'HIDE', 'F4', 'VIEW ON THE WEBSITE', '------', 'F7 STARTS A NEW RUN']
+
+=== piece 12
+key made-up api http://127.0.0.1:8767
+srcbox cat1test/val1test 80.1 Hard -> send box open: cat1test/val1test 01:20.100 (ENTER sends to the stand-in http://127.0.0.1:8767)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\12-box.png
+['Send to speedrun.com', 'NO DRAFT, GOES TO VERIFICATION', 'Category', 'BRIDGE TEST', 'Difficulty', 'HARD', 'Time', '01:20.100', 'Date', '2027-01-01', 'Video', 'CTRL V', 'PASTE', 'ESC', 'BACK', 'ENTER', 'SEND']
+get BepInEx_Manager OverlayPlugin._host._modules[srcsend]._box -> OverlayPlugin._host._modules[srcsend]._box = {SrcBox}  (SrcBox)
+
+=== piece 13
+reason 123
+set BepInEx_Manager OverlayPlugin._host._modules[srcsend]._run.CategoryId zz-any -> OverlayPlugin._host._modules[srcsend]._run.CategoryId: "" -> "zz-any"
+call BepInEx_Manager OverlayPlugin._host._modules[srcsend]._box.Paste https://youtu.be/dQw4w9WgXcQ -> Paste(String text) returned True
+['Video', '|', 'youtu.be/dQw4w9WgXcQ', 'CTRL V', 'ESC', 'BACK', 'ENTER', 'SEND']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\13-filled.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\13-sent.png
+['Sent to speedrun.com', 'AWAITING VERIFICATION', 'Category', 'BRIDGE TEST', 'Difficulty', 'HARD', 'Time', '01:20.100', 'Date', '2027-01-01', 'Video', '|', 'youtu.be/dQw4w9WgXcQ', 'CTRL V', 'ESC', 'BACK', 'ENTER', 'OPEN ON SPEEDRUN.COM', 'DEL', 'DELETE']
+b'{\n "runs": [\n  {\n   "id": "standin1",\n   "weblink": "https://www.speedrun.com/run/standin1",\n   "category": "cat1test",\n   "date": "2027-01-01",\n   "values": {\n    "standinvar": {\n     "type": "pre-defined",\n     "value": "val1test"\n    }\n   },\n   "videos": {\n    "links": [\n     {\n      "uri": "http'
+
+=== piece 14
+net at start -
+b'{\n "runs": [\n  {\n   "id": "standin1",\n   "weblink": "https://www.speedrun.com/ru'
+set BepInEx_Manager OverlayPlugin._host._modules[srcsend]._startAsked false -> OverlayPlugin._host._modules[srcsend]._startAsked: True -> False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\14-notice.png
+['[Info   :ForestOverlay] SrcSend: box closed (Esc).']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\14-f2.png
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\14-f2-43.png
+[]
+
+=== piece 15
+get BepInEx_Manager OverlayPlugin._host._modules[srcsend]._sent.Count -> OverlayPlugin._host._modules[srcsend]._sent.Count = 1  (Int32)
+api http://127.0.0.1:8767
+startup False
+set BepInEx_Manager OverlayPlugin._host._modules[srcsend].Ctx.Network.AtStartup.Value true -> OverlayPlugin._host._modules[srcsend].Ctx.Network.AtStartup.Value: False -> True
+set BepInEx_Manager OverlayPlugin._host._modules[srcsend]._startAsked false -> OverlayPlugin._host._modules[srcsend]._startAsked: True -> False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\15-notice.png
+set BepInEx_Manager OverlayPlugin._host._modules[srcsend].Ctx.Network.AtStartup.Value false -> OverlayPlugin._host._modules[srcsend].Ctx.Network.AtStartup.Value: True -> False
+['[Info   :ForestOverlay] SrcSend: asking speedrun.com how 1 sent run stands.', "[Info   :ForestOverlay] SrcSend: run standin1 on speedrun.com is now rejected - this video stops before the last split and the timer can't be read there, so please send it again with all of the run on it.", '[Info   :ForestOverlay] SrcSend: notice - RUN REJECTED BRIDGE TEST 1:20.100']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\15-f2.png
+['NO RUNS YET.', 'NO RUN TO SHOW.', "BRIDGE TEST 1:20.100 was rejected: this video stops before the last split and the timer can't be read there, so please send it again with all of the run on it", 'RUN REJECTED']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\15-f2-43.png
+[]
+
+=== piece 16
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+set BepInEx_Manager OverlayPlugin._host._modules[srcsend]._key.Value "" -> OverlayPlugin._host._modules[srcsend]._key.Value: "standin1234" -> ""
+set BepInEx_Manager OverlayPlugin._host._modules[srcsend]._send.Value false -> OverlayPlugin._host._modules[srcsend]._send.Value: True -> False
+set static:ForestOverlay.Data.SrcSend _api https://www.speedrun.com/api/v1 -> _api: "http://127.0.0.1:8767" -> "https://www.speedrun.com/api/v1"
+call BepInEx_Manager OverlayPlugin._host._modules[srcsend]._sent.Clear -> Clear(): done
+key ''
+call BepInEx_Manager OverlayPlugin._host._modules[srcsend].SaveSent -> SaveSent(): done
+file forest-src-sent 1
+
+call static:TheForest.Utils.LocalPlayer Inventory.Equip 80 false -> Equip(Int32 itemId, Boolean pickedUpFromWorld) returned True
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> Inventory.RightHand._itemId = -1  (Int32)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\16-axe.png
+
+=== piece 17
+owns axe 1
+call static:TheForest.Utils.LocalPlayer Inventory.AddItem 80 1 true false null -> AddItem(Int32 itemId, Int32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties) returned False
+owns 1 hand -1
+call static:TheForest.Utils.LocalPlayer Inventory.Equip 80 false -> Equip(Int32 itemId, Boolean pickedUpFromWorld) returned True
+hand 80
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\17-axe.png
+before ['(60, 1019, 0)', 'True', 'None'] True God False
+hand -1 swing []
+hand -1 swing 
+hand -1 swing 
+hand -1 swing 
+hand -1 swing 
+deaths 1 pointer ['(60, 1019, 0)', 'True', 'None'] line True ['[Warning:ForestOverlay] Quick-load: account and achievement listeners not subscribed again; achievements count again after a title trip.', '[Warning:ForestOverlay] Unity: [Exception] InvalidOperationException: Steamworks is not initialized. | at Steamworks.InteropHelp.TestIfAvailableClient ()', '[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.']
+
+=== piece 18
+hand 80 line False
+line True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\18-before.png
+line False
+get player PlayerStats.DeadTimes -> PlayerStats.DeadTimes = 0  (Int32)
+set player PlayerStats.DeadTimes 1 -> PlayerStats.DeadTimes: 0 -> 1
+before ['(60, 1019, 0)', 'True', 'None'] True
+deaths 1 pointer ['(60, 1019, 0)', 'True', 'None'] True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\18-dying.png
+title; pointer ['(60, 1019, 0)', 'True', 'None'] line True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\18-title.png
+line False moved ['(400, 779, 0)', 'True', 'None']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\18-closed.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\18-click.png
+["Death (Real, GameDeath): the game's own death (dead cam, then the menu) - you chose The game's own death."] ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/music/death" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[2]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[2]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[2]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/songbirds" "ERR_STUDIO_NOT_LOADED" Instances[2]', '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+
+=== piece 19
+lines 1441 dropped: []
+row None
+after the mark ['/']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\19-reset.png
+F9 opens False
+/ opens True
+logs 4
+opens 180765
+rec Running
+
+=== piece 20
+set static:ForestOverlay.Game.FrameTimer SpikeMs 7 -> SpikeMs: 25 -> 7
+round 1 Spikes() returned "1 frame(s) of 7 ms or more: 14 ms (frame 129913)"
+round 2 Spikes() returned "0 frame(s) of 7 ms or more"
+set static:ForestOverlay.Game.FrameTimer SpikeMs 25 -> SpikeMs: 7 -> 25
+attempt True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round01-20270101-013919\20-stand.png
+
+=== piece 21
+row ['perf.gameloads = off   (takes on|off)']
+tabs []
+['FOREST OVERLAY', 'V0.24.544', 'EDIT HUD', 'RUNS', '100%', 'SETTINGS', 'UPDATES', '< CATEGORIES']
+X FREE
+# The command line's own commands (alias) and keys (bind). One a line, as typed on it.
+bind Y noclip
+
+call player Transform.get_position -> get_position() returned (240.39, 72.76, 852.95)
+
+=== piece 30
+file # The command line's own commands (alias) and keys (bind). One a line, as typed on it.
+bind Y noclip
+
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\30-on.png
+Y: ['[Info   :ForestOverlay] Noclip: on.', '[Info   :ForestOverlay] Command line: ran (its key) noclip (NOCLIP ON)', '[Info   :ForestOverlay] Deaths: no damage (noclip, a replay, a load or a held start), health 100.']
+#-22220 'player' at (650, 95.05, -693), yaw 0, pitch 0 | after SPACE 1 s | #-22220 'player' at (650, 95.05, -693), yaw 0, pitch 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\30-up.png
+Y again: ['[Info   :ForestOverlay] Noclip: off (off): overlaps 0, moved 0.00 m, put down 0.0 m.', '[Info   :ForestOverlay] Command line: ran (its key) noclip (NOCLIP OFF)', '[Info   :ForestOverlay] Deaths: damage back on (noclip, a replay, a load or a held start), health 100.']
+[]
+row ['perf.gameloads = off   (takes on|off)']
+
+=== piece 31
+31-43-0 'Load times as in official runs' found 0 []
+31-43-1 'Load times as in official runs' found 0 []
+31-43-2 'Load times as in official runs' found 0 []
+31-43-3 'Load times as in official runs' found 0 []
+31-43-4 'Load times as in official runs' found 0 []
+31-43-5 'Load times as in official runs' found 0 []
+31-43-6 'Load times as in official runs' found 0 []
+31-43-7 'Load times as in official runs' found 0 []
+31-43-8 'Load times as in official runs' found 0 []
+31-43-9 'Load times as in official runs' found 0 []
+31-43-10 'Load times as in official runs' found 0 []
+31-43-11 'Load times as in official runs' found 0 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\31-tip-43.png
+31-1440-0 'Load times as in official runs' found 0 []
+31-1440-1 'Load times as in official runs' found 0 []
+31-1440-2 'Load times as in official runs' found 0 []
+31-1440-3 'Load times as in official runs' found 0 []
+31-1440-4 'Load times as in official runs' found 0 []
+31-1440-5 'Load times as in official runs' found 0 []
+31-1440-6 'Load times as in official runs' found 0 []
+31-1440-7 'Load times as in official runs' found 0 []
+31-1440-8 'Load times as in official runs' found 0 []
+31-1440-9 'Load times as in official runs' found 0 []
+31-1440-10 'Load times as in official runs' found 0 []
+31-1440-11 'Load times as in official runs' found 0 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\31-tip-1440.png
+
+=== piece 31
+31-43-PERF-b 'PERFORMANCE FIXES' found 1 [(94, 321, 132, 14)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\31-43-PERF.png
+31-43-f 'Load times as in official runs' found 0 []
+31-43-LOAD-b 'LOAD FIXES' found 0 []
+31-43-f 'Load times as in official runs' found 0 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\31-tip-43.png
+31-1440-f 'Load times as in official runs' found 0 []
+31-1440-f 'Load times as in official runs' found 0 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\31-tip-1440.png
+
+=== piece 32
+round 1 Spikes() returned "0 frame(s) of 7 ms or more"
+round 2 Spikes() returned "1 frame(s) of 7 ms or more: 12 ms (frame 62001)"
+set static:ForestOverlay.Game.FrameTimer SpikeMs 25 -> SpikeMs: 7 -> 25
+
+=== piece 33
+33-43-f 'Load times as in official runs' found 0 []
+33-43-f 'Load times as in official runs' found 0 []
+33-43-f 'Load times as in official runs' found 0 []
+33-43-f 'Load times as in official runs' found 0 []
+33-43-f 'Load times as in official runs' found 0 []
+33-43-f 'Load times as in official runs' found 0 []
+33-43-f 'Load times as in official runs' found 0 []
+33-43-f 'Load times as in official runs' found 0 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\33-43.png
+['Caves: sort the enemy spawns without making objects', 'Terrain: remember the ground texture under each spot', "Fish: skip the spawn check's idle coroutine", "Loads: prepare the title's prefab list while the title idles", 'Caves: skip the asset clean-up on the way in', 'LOAD FIXES', 'TAS (EXPERIMENTAL)', 'PRACTICE RUNS: GRAPH AND RECORDINGS', 'MEMORY CENSUS', 'DUMPS', 'KEYS', 'ESC', 'BACK', 'WAITING FOR THE FIRST MOVE']
+33-1440-f 'Load times as in official runs' found 0 []
+33-1440-f 'Load times as in official runs' found 0 []
+33-1440-f 'Load times as in official runs' found 0 []
+33-1440-f 'Load times as in official runs' found 0 []
+33-1440-f 'Load times as in official runs' found 0 []
+33-1440-f 'Load times as in official runs' found 0 []
+33-1440-f 'Load times as in official runs' found 0 []
+33-1440-f 'Load times as in official runs' found 0 []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\33-1440.png
+['Caves: sort the enemy spawns without making objects', 'Terrain: remember the ground texture under each spot', "Fish: skip the spawn check's idle coroutine", "Loads: prepare the title's prefab list while the title idles", 'Caves: skip the asset clean-up on the way in', 'LOAD FIXES', 'TAS (EXPERIMENTAL)', 'PRACTICE RUNS: GRAPH AND RECORDINGS', 'MEMORY CENSUS', 'DUMPS', 'KEYS', 'ESC', 'BACK', 'WAITING FOR THE FIRST MOVE']
+
+=== piece 34
+['perf.gameloads = off   (Tick, on|off, "Load times as in official runs")']
+34-43-f 'Load times as in official runs' found 0 []
+34-43-f 'Load times as in official runs' found 0 []
+34-43-f 'Load times as in official runs' found 0 []
+34-43-f 'Load times as in official runs' found 0 []
+34-43-f 'Load times as in official runs' found 0 []
+34-43-f 'Load times as in official runs' found 0 []
+34-43-f 'Load times as in official runs' found 0 []
+34-43-f 'Load times as in official runs' found 1 [(76, 636, 196, 18)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\34-43.png
+box [76, 636, 196, 18]
+34-1440-f 'Load times as in official runs' found 1 [(1109, 1181, 373, 33)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-chatelet-b2234e\tests\e2e\reports\round35-20270101-015838\34-1440.png
+box [1109, 1181, 373, 33]
+
+=== piece 35
+["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line"]
+Y FREE
+
