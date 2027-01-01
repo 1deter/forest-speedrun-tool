@@ -73,6 +73,8 @@ namespace ForestOverlay.Game
             /// parts from the game's Progress event ("" if unknown).
             public int SerializeGcs;
             public string SerializeParts = "";
+            /// A capture's ZoneMarks lines (Game/StreamedZones), null = not read.
+            public List<string> CampZones;
         }
 
         /// The level text a savestate holds, from the level's bytes
@@ -661,6 +663,9 @@ namespace ForestOverlay.Game
             Stopwatch work = Stopwatch.StartNew();
             WatchCost.From();
 
+            // Only if they do go: a zone is hidden as it is read.
+            if (_greebleForcedUnload != null && _caveForcedUnload != null) r.CampZones = StreamedZones.Take();
+            WatchCost.Lap("camp zones read");
             bool unloaded = ForceUnloadStreaming(true, true, lean);
             work.Stop();
             WatchCost.Lap("streaming unload for the capture");
@@ -753,6 +758,7 @@ namespace ForestOverlay.Game
             r.StreamingUnloaded = unloaded;
 
             // Undo, in the game's order.
+            StreamedZones.Release(r.CampZones);
             if (unloaded)
             {
                 ForceUnloadStreaming(false, false);
@@ -876,6 +882,7 @@ namespace ForestOverlay.Game
             bool unloaded = false;
             if (unloadStreaming)
             {
+                StreamedZones.Forget();
                 unloaded = ForceUnloadStreaming(true, true, PerfPatches.RestoreSkipStreamingSweep);
                 WatchCost.Lap("streaming unload for the load");
                 // Greeble zones and scene unloads take a few frames.
@@ -907,6 +914,8 @@ namespace ForestOverlay.Game
             SpawnedThreshold = ForestOverlay.Data.SpawnMark.Unknown;
             string droppedLine = DroppedAtCapture;
             DroppedAtCapture = "";
+            List<string> campZones = CampZonesAtCapture;
+            CampZonesAtCapture = null;
             PickupKeeper.MirrorResult mirror = new PickupKeeper.MirrorResult();
             int spawned = 0;
             bool spawnedChecked = stored != null && spawnedThreshold != ForestOverlay.Data.SpawnMark.Unknown;
@@ -1004,6 +1013,7 @@ namespace ForestOverlay.Game
 
             if (unloaded)
             {
+                StreamedZones.Release(campZones);
                 ForceUnloadStreaming(false, false);
                 WatchCost.Lap("streaming back");
                 yield return null;
@@ -1711,6 +1721,9 @@ namespace ForestOverlay.Game
         public string SpawnedWorld = "";
         /// T-0416: the capture's `dropped` line (Data/DroppedPoses), for the next in-place restore.
         public string DroppedAtCapture = "";
+
+        /// T-2856: the capture's `campzones` line, for the next in-place restore.
+        public List<string> CampZonesAtCapture;
 
         /// A Keep loaded restart's (no load runs): what the hands hold and
         /// the player wears beside `wanted` goes into the bag, as before a

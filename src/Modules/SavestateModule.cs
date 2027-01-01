@@ -279,6 +279,7 @@ namespace ForestOverlay.Modules
             _fire.Install(OverlayPlugin.PluginGuid);
             _animals = new AnimalKeeper(ctx.Log);
             PoolFade.Install(OverlayPlugin.PluginGuid, ctx.Log);
+            StreamedZones.Install(OverlayPlugin.PluginGuid, ctx.Log);
             _greebles = new GreebleKeeper(ctx.Log);
             _greebles.Install(OverlayPlugin.PluginGuid);
             _breakables = new BreakableKeeper(ctx.Log);
@@ -345,6 +346,7 @@ namespace ForestOverlay.Modules
             LakeBounds.Uninstall();
             SaveHold.Uninstall();
             PoolFade.Uninstall();
+            StreamedZones.Uninstall();
             PathfindingWatch.Uninstall();
             WreckClearing.Uninstall();
             ElevatorRides.Uninstall();
@@ -355,6 +357,7 @@ namespace ForestOverlay.Modules
         public override void Tick()
         {
             RanClock.Tick();
+            StreamedZones.Tick();
             if (Busy && !Capturing) HoldUnharmed();
             _enemies.TickPlaces();
             // The restore that ended a death takes frames, the player still where he died (under
@@ -879,6 +882,7 @@ namespace ForestOverlay.Modules
                 f.AnimalPoses = p.AnimalPoses; f.AnimalZones = p.AnimalZones; f.AnimalCounts = p.AnimalCounts;
                 f.Chopped = chopped;
                 f.Greebles = greebles;
+                f.CampZones = r.CampZones;
                 f.Broken = broken;
                 f.Areas = areas;
                 f.Enemies = enemies;
@@ -964,6 +968,7 @@ namespace ForestOverlay.Modules
             PickupKeeper.Armed = true;
             CloseMenuBeforeLoad();
             _greebles.Restore(f.Greebles, false);
+            StreamedZones.BeforeLoad(f.CampZones);
             _breakables.Restore(f.Broken, false);
             string err = _bridge.RestoreWithLoad(f.Data, f.Difficulty, f.BaseDifficulty);
             StartLoad(what, err, AfterLoad(f, done));
@@ -1204,6 +1209,7 @@ namespace ForestOverlay.Modules
             _bridge.SpawnedThreshold = file != null ? SpawnMark.Threshold(file.Spawned, NatureKeeper.WorldKey()) : SpawnMark.Unknown;
             _bridge.SpawnedWorld = file != null ? SpawnMark.WorldOf(file.Spawned) : "";
             _bridge.DroppedAtCapture = file != null ? file.Dropped : "";
+            _bridge.CampZonesAtCapture = file != null ? file.CampZones : null;
             // Not before: a refused restore must leave the last one's work alone.
             _bridge.GoingThrough = delegate
             {
@@ -2300,6 +2306,8 @@ namespace ForestOverlay.Modules
             return delegate(string error)
             {
                 BossHold.Arm();
+                if (error == null) StreamedZones.Landed();
+                else StreamedZones.Forget();
                 if (error == null)
                 {
                     string placed = PutPlayerBack(f, true);
@@ -3201,6 +3209,7 @@ namespace ForestOverlay.Modules
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);
+                StreamedZones.BeforeLoad(f.CampZones);
                 _breakables.Restore(f.Broken, false);
                 StartLoad(what + " with load", _bridge.RestoreWithLoad(f.Data, f.Difficulty, f.BaseDifficulty), AfterLoad(f, done));
                 return;
@@ -3329,6 +3338,7 @@ namespace ForestOverlay.Modules
                 PickupKeeper.Armed = true;
                 CloseMenuBeforeLoad();
                 _greebles.Restore(f.Greebles, false);
+                StreamedZones.BeforeLoad(f.CampZones);
                 _breakables.Restore(f.Broken, false);
                 string err = _bridge.RestoreWithLoad(f.Data, f.Difficulty, f.BaseDifficulty);
                 StartLoad(what + " with load", err, AfterLoad(f, done));

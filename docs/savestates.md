@@ -84,7 +84,12 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   game-notes *Camera / look angles*); files without the line leave the
   view alone, and a restart to a spot's start still turns to its spawn look. Sticks / rocks
   around pooled trees are given back as captured (`greebles` header,
-  `Game/GreebleKeeper`, v0.24.70; game-notes *Greebles*). Breakable
+  `Game/GreebleKeeper`, v0.24.70; game-notes *Greebles*). The small zones
+  of the two streamed scenes that no save holds (the snow camp's meds and
+  coins, a flare case, lake plants) are read right before the capture
+  unloads them and given back as they come in, after the capture too
+  (`campzones` header, `Game/StreamedZones`, T-2856; a file without the line
+  brings them back whole, as before). Breakable
   cave stalagmites are put back as captured (`broken` header,
   `Game/BreakableKeeper`, T-0273; game-notes *Breakable stalagmites*):
   broken since -> whole, broken at capture -> broken again (in place and

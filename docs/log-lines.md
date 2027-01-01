@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-372 prefixes from 2064 log calls.
+373 prefixes from 2069 log calls.
 
 ## `ActionRecorder`
 
@@ -209,6 +209,17 @@ Written by BridgeModule.cs, PracticeBridgeModule.cs, PracticeModule.cs; info.
 - info `Bridge setup: deleted the bridge's spot '<gone.Id>'.`
 - info `Bridge setup: end of '<s.Id>' set where the player stands.`
 - info `Bridge setup: new timed spot '<s.Id>' '<s.Name>' at <..>,<..>,<..>.`
+
+## `Camp zones`
+
+Meaning: what was taken from the small zones no save holds (the snow camp) is read before a capture and given back as they come in after it, after a Quick load and after a Full load (T-2856).
+Written by StreamedZones.cs; info / warning.
+
+- info `Camp zones: <..> zone(s) have what was taken from them again, <_given> as the game filled them.`
+- warning `Camp zones: <..>: <e.Message>`
+- warning `Camp zones: <Status>.`
+- info `Camp zones: <all.Count> read before their scene goes, <gone> thing(s) of them not there.`
+- warning `Camp zones: the game's zone members not found, what was taken at the snow camp stands again after a capture or Quick load.`
 
 ## `CarriedLogs`
 
