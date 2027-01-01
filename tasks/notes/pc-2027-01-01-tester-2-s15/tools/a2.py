@@ -1,0 +1,7 @@
+y=lp.calm(r); cam=lambda: g.get("camera","Transform.eulerAngles"); shut(); r.g.run("tp %.2f %.2f %.2f 270"%(F.X,y+0.2,F.Z),"wait 1")
+K("4a",0.6); a=lp.here(r); r.real("key",0,"12",1.0); g.run("wait 0.3"); c=lp.here(r); show("E up",round(c[1]-a[1],2)); sh("a2-up"); r.real("key",0,"10",0.5); g.run("wait 0.3"); show("Q down",round(lp.here(r)[1]-c[1],2)); K("4a",3)
+v=cam(); V.page(r,V.WORLD); i=find("a2f","X Y Z",part=True) or find("a2f","X Y Z",part=True)
+r.real("click",0.1,int(i[0]+5),int(i[1]+i[3]/2)); g.run("wait 0.4")
+for q in "05 03 09 39 08 0a 39 0c 05".split(): K(q,0.1)
+show("typed",vg("_goText")); pic("a2-typed"); clk("a2-go","GO"); g.run("wait 3")
+show("at",lp.here(r),"view before",v,"after",cam(),"cave",g.get(lp.ME,"IsInCaves"),"open",V.answer(r,vp("Host.AnyPanelOpen"))); shut(); sh("a2-there"); end()
