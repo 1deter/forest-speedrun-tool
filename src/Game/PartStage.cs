@@ -1940,7 +1940,15 @@ namespace ForestOverlay.Game
                 if (!b[i].enabled) b[i].enabled = HiddenHere(a[i]);
                 any |= b[i].enabled;
             }
-            for (int i = 0; i < b.Length && piece && !any; i++) b[i].enabled = true;
+            for (int i = 0; i < b.Length && piece && !any; i++) b[i].enabled = !ColliderBox(b[i]);
+        }
+
+        // Unity's own plain cube, switched off: a building's collider box, which the game never draws (I-1199). A run without
+        // the building list names a piece by its number, which can be such a box in the prefab (I-1726).
+        private static bool ColliderBox(Renderer r)
+        {
+            MeshFilter f = r.GetComponent<MeshFilter>();
+            return f != null && f.sharedMesh != null && HungState.Name(f.sharedMesh.name) == "Cube";
         }
 
         private bool HiddenHere(Renderer r)
