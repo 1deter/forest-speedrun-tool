@@ -9,29 +9,24 @@ namespace ForestOverlay.Tests
     public class SleepAgainTests
     {
         [Theory]
-        [InlineData("sleeping", "setSleeping", SleepAgain.Step.None)]
-        [InlineData("randomWait", "setSleeping", SleepAgain.Step.Disable)]
-        [InlineData("walkToNoiseSource", "setSleeping", SleepAgain.Step.Disable)]
-        [InlineData("heardPlayerNoise 3", "setSleeping", SleepAgain.Step.Disable)]
-        [InlineData("stop2", "setSleeping", SleepAgain.Step.Disable)]
-        [InlineData("gotHit", "setSleeping", SleepAgain.Step.None)]      // a hit wakes it
-        [InlineData("wakeUp2", "setSleeping", SleepAgain.Step.None)]     // so does the game
-        [InlineData("disabled", "base", SleepAgain.Step.None)]           // just spawned
-        [InlineData("", "chooseMood", SleepAgain.Step.None)]
-        [InlineData("", "searching", SleepAgain.Step.Order)]
-        [InlineData("disabled", "aggressive", SleepAgain.Step.Order)]
-        [InlineData("runToCave", "gotoCave", SleepAgain.Step.None)]      // on its way
-        [InlineData(null, null, SleepAgain.Step.None)]
-        public void WhatIsDone(string sleep, string brain, SleepAgain.Step want)
+        [InlineData("sleeping", "setSleeping", false)]
+        [InlineData("randomWait", "setSleeping", true)]
+        [InlineData("walkToNoiseSource", "setSleeping", true)]
+        [InlineData("heardPlayerNoise 3", "setSleeping", true)]
+        [InlineData("stop2", "setSleeping", true)]
+        [InlineData("gotHit", "setSleeping", false)]       // a hit wakes it
+        [InlineData("wakeUp2", "setSleeping", false)]      // so does the game
+        [InlineData("disabled", "base", false)]            // just spawned, or on its way back
+        [InlineData("disabled", "wait", false)]
+        [InlineData("", "chooseMood", false)]
+        [InlineData("", "searching", true)]
+        [InlineData("disabled", "aggressive", true)]
+        [InlineData("sleeping", "searching", true)]        // asleep by name only
+        [InlineData("runToCave", "gotoCave", false)]       // on its way
+        [InlineData(null, null, false)]
+        public void WhoWoke(string sleep, string brain, bool want)
         {
-            Assert.Equal(want, SleepAgain.Next(sleep, brain, false, false));
-        }
-
-        [Fact]
-        public void OffByUsIsSwitchedOnAgainAndAnOrderIsGivenOnce()
-        {
-            Assert.Equal(SleepAgain.Step.Activate, SleepAgain.Next("disabled", "setSleeping", true, false));
-            Assert.Equal(SleepAgain.Step.None, SleepAgain.Next("disabled", "searching", false, true));
+            Assert.Equal(want, SleepAgain.Woke(sleep, brain));
         }
 
         [Theory]

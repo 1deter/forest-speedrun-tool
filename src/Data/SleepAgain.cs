@@ -1,24 +1,20 @@
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // What to do about a captured sleeper that is not asleep while its
-    // restore is fresh (T-2279). The names are the game's states and events
-    // (docs/fsm/mutant-action_sleepingFSM.txt, mutant-global_brainFSM.txt).
+    // Whether a captured sleeper woke while its restore is fresh (T-2279).
+    // The names are the game's states (docs/fsm/
+    // mutant-action_sleepingFSM.txt, mutant-global_brainFSM.txt).
     //
     // `toNoise` takes a sleeper out of "sleeping" into "randomWait" and on,
-    // for 0.1 s to some 9 s, to "switchToAttack", which hands it to the
-    // brain. Until then the brain is still at setSleeping and the way back
-    // is its own: toDisableFSM, then toActivateFSM. Once the brain has it,
-    // only the order to go and sleep is left.
+    // for up to some 9 s, to "switchToAttack", which hands it to the brain;
+    // the brain chooses its mood by its own `sleepBool`, which the first of
+    // those steps cleared.
     //
-    // Not out of "gotHit" and "wakeUp2": a hit and the game's own waking
-    // are meant.
+    // Not "gotHit" and "wakeUp2": a hit and the game's own waking are meant.
     // ------------------------------------------------------------------
     public static class SleepAgain
     {
-        public enum Step { None, Disable, Activate, Order }
-
-        public static Step Next(string sleep, string brain, bool disabledByUs, bool ordered)
+        public static bool Woke(string sleep, string brain)
         {
             switch (sleep ?? "")
             {
@@ -32,14 +28,17 @@ namespace ForestOverlay.Data
                 case "setToPlayer":
                 case "walkToNoiseSource":
                 case "stop2":
-                    return Step.Disable;
+                    return true;
                 case "":
                 case "disabled":
-                    if (disabledByUs) return Step.Activate;
-                    return !ordered && Awake(brain) ? Step.Order : Step.None;
+                case "sleeping":
+                    return Awake(brain);
             }
-            return Step.None;
+            return false;
         }
+
+        public const float Every = 0.4f;     // s of game time between two tries: the brain takes 0.2 s
+        public const int Most = 6;           // tries for one
 
         /// A hit or the game's own waking: no longer looked after, or the brain would be ordered back to sleep.
         public static bool Meant(string sleep) { return sleep == "gotHit" || sleep == "wakeUp2"; }
@@ -65,10 +64,11 @@ namespace ForestOverlay.Data
         public const float For = 1.2f;       // s of game time since the placement, as the place and the turn are held
         public const float Longest = 3f;     // and before a wait for the first move, until it stands
 
-        /// Whether noises are still kept from waking them.
-        public static bool Fresh(float sincePlaced, bool waitComes)
+        /// Whether noises are still kept from waking them. `waits`: a wait for the first move is coming or stands; one
+        /// woken in the last frame before the world stood is seen only then, and the world runs on for it.
+        public static bool Fresh(float sincePlaced, bool waits)
         {
-            return sincePlaced >= 0f && (sincePlaced < For || waitComes && sincePlaced < Longest);
+            return sincePlaced >= 0f && (sincePlaced < For || waits && sincePlaced < Longest);
         }
     }
 }

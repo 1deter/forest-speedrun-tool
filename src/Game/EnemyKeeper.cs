@@ -1051,7 +1051,7 @@ namespace ForestOverlay.Game
             List<Cannibal> sleepers = new List<Cannibal>();
             BodyTurns turns = new BodyTurns(IsMember);   // which way the others faced (T-2278)
             SleepersDown down = new SleepersDown(IsAsleep);   // how they lay (T-1254)
-            SleepersKept kept = new SleepersKept(IsMember, PutToSleep, down);   // no noise wakes them yet (T-2279)
+            SleepersKept kept = new SleepersKept(IsMember, SleepNow, down);   // no noise wakes them yet (T-2279)
             List<Vector3> sleepAt = new List<Vector3>();
             List<float> sleepYaw = new List<float>();
             List<Vector3> lieAt = new List<Vector3>();   // where one still awake goes to sleep
@@ -1140,7 +1140,7 @@ namespace ForestOverlay.Game
                         // enabled; until then it is awake, sees the player
                         // and runs about (author, v0.24.21). Decide now.
                         InitWakeUp(have[match[i]].Go);
-                        kept.Add(have[match[i]].Go, kv.Value, Fsm(have[match[i]].Go, "action_sleepingFSM"), Fsm(have[match[i]].Go, "global_brainFSM"), lieAt[lieAt.Count - 1]);
+                        kept.Add(have[match[i]].Go, kv.Value, Fsm(have[match[i]].Go, "action_sleepingFSM"), Fsm(have[match[i]].Go, "global_brainFSM"));
                         if (want[i].Pose != null) down.Add(have[match[i]].Go, Fsm(have[match[i]].Go, "action_sleepingFSM"), want[i].Pose, hangs);
                     }
                 }
@@ -1549,6 +1549,13 @@ namespace ForestOverlay.Game
                 if (dc != null) _initWakeUp.Invoke(dc, null);
             }
             catch (Exception) { }
+        }
+
+        /// The game's own choice again, with nothing in its way (it woke, which sets the blocker).
+        private void SleepNow(GameObject go)
+        {
+            ClearSleepBlocker(go);
+            InitWakeUp(go);
         }
 
         private bool PutToSleep(GameObject go, Vector3 at)

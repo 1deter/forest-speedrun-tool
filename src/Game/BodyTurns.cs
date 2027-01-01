@@ -33,7 +33,7 @@ namespace ForestOverlay.Game
 
         /// The frame in which a wait for the first move last said that it is about to stop the world, or does.
         public static int WaitFrame = -10;
-        public static bool WaitComes { get { return Time.frameCount - WaitFrame <= 1 && Time.timeScale != 0f; } }
+        private static bool WaitComes { get { return Time.frameCount - WaitFrame <= 1 && Time.timeScale != 0f; } }
 
         // Who was given this object last: a restore soon after another must not turn it back.
         private static readonly Dictionary<int, BodyTurns> _owner = new Dictionary<int, BodyTurns>();
