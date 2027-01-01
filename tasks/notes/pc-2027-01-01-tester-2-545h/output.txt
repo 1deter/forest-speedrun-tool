@@ -1,1 +1,17 @@
 === piece 1
+pass     38-1a a cross from before the run, three strokes of a real axe: meshes, flames and lights that differ from the run at cross, cross-hit (log.txt names them) | want 0 each | read [0, 0]
+by hand  38-1b nothing changed in the run from wall to wall-hit: hit a wall from before the run three times with a real axe, WATCH: it leans as in the run, no heap
+look     38-1c what was hit leans as in the run, no heap of copies (each pair: the run, then the replay in first person) | picture 38-1c-run-cross, 38-1c-replay-cross, 38-1c-run-cross-hit, 38-1c-replay-cross-hit, 38-1c-run-wall, 38-1c-replay-wall, 38-1c-run-wall-hit, 38-1c-replay-wall-hit
+pass     38-1d warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 2
+pass     38-2a the foundation from before the run: whole, hit, repaired: meshes, flames and lights that differ from the run at foundation-whole, foundation-hurt, foundation-repaired (log.txt names them) | want 0 each | read [0, 0, 0]
+pass     38-2b the foundation repaired, 26 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+look     38-2c the foundation: the same logs, none missing after the repair (each pair: the run, then the replay in first person) | picture 38-2c-run-foundation-whole, 38-2c-replay-foundation-whole, 38-2c-run-foundation-hurt, 38-2c-replay-foundation-hurt, 38-2c-run-foundation-repaired, 38-2c-replay-foundation-repaired
+FAIL     38-2d the dock from before the run: whole, hit, repaired: meshes, flames and lights that differ from the run at dock-whole, dock-hurt, dock-repaired (log.txt names them) | want 0 each | read [0, 3, 0]
+pass     38-2e the dock repaired, 26 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+look     38-2f the dock: the same logs, none missing after the repair (each pair: the run, then the replay in first person) | picture 38-2f-run-dock-whole, 38-2f-replay-dock-whole, 38-2f-run-dock-hurt, 38-2f-replay-dock-hurt, 38-2f-run-dock-repaired, 38-2f-replay-dock-repaired
+pass     38-2g warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  38-2h not put up or not repaired by a call: cabin. Once by hand in a run (T-1588.md 36), WATCH: every log there before, during and after
+
+=== piece 3
