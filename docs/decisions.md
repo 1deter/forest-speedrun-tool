@@ -3567,6 +3567,8 @@ only near the runner. **Build choices of the thread, open to change:**
   Pieces of bodies are bodies.
 - **The fire a molotov leaves is a flame of its own** (T-2282, seen in game 2027-01-01; a jump into it while paused mended by T-2283): the game takes it from the pool its
   burning plants use and hangs it on nothing, so it goes with those (`flame|` marks, `Game/BurnWatch`), not with the bottle.
+- **The bottle's pieces fly by themselves** (T-2285, built 2027-01-01, not seen in game): each that moves from its place in the bottle is a thing of its own in the
+  run, by the kind `Molotov/SmirBroken/<piece>`, with its own flame. An older version plays such a run without the pieces.
 - **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
   builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
   For 4 s after a break the recorder looks for new pickups within 15 m, at most ten times a second and only when the roots' number changed.

@@ -253,7 +253,7 @@ namespace ForestOverlay.Data
     // *Replays: bombs, bodies, prompts and menus*). Own lines in the .run,
     // which older readers and the site skip:
     //
-    //   o|<id>|<t>|<kind>                              a prop from t on
+    //   o|<id>|<t>|<kind>                              a prop from t on; <kind>/<way> = a piece of it (T-2285)
     //   op|<id>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>    its way, key to key
     //   os|<id>|<t>|<parts>|<hex>                      which of its parts are seen from t on (T-1195)
     //   oe|<id>|<t>|<blew / gone>                      it left
