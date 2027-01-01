@@ -172,6 +172,8 @@ namespace ForestOverlay.Data
             return true;
         }
 
+        /// Before the first step: as the run found it. That one and the change can have the same time, and then from that time on
+        /// it is the change: a part that rests is asked with a time before it.
         public int StepAt(float t)
         {
             int i = Steps.Count - 1;
