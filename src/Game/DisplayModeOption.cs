@@ -41,8 +41,9 @@ namespace ForestOverlay.Game
         // The row's index as last seen (set by the game or shown by us): CopySettingsFromGUI
         // runs for any option's change, so only a change of this row is the runner's pick.
         private static int _seen = -1;
-        // The menus built so far that still live (the title's, the pause menu's): Show sets their rows.
-        private static readonly List<object> _menus = new List<object>();
+        // The menus built so far (the title's, the pause menu's), for Show. Weakly: a kept menu would hold
+        // its unloaded world (gotcha 6, T-0056); dead ones go at the next menu built.
+        private static readonly List<WeakReference> _menus = new List<WeakReference>();
 
         /// The mode the runner picked in the row (the module's handler).
         public static Action<DisplayMode> Picked;
@@ -96,10 +97,10 @@ namespace ForestOverlay.Game
         /// picking the mode it said did nothing.
         public static void Show(DisplayMode mode)
         {
-            for (int i = _menus.Count - 1; i >= 0; i--)
+            DropDead();
+            for (int i = 0; i < _menus.Count; i++)
             {
-                UnityEngine.Object menu = _menus[i] as UnityEngine.Object;
-                if (menu == null) { _menus.RemoveAt(i); continue; }   // its scene is gone
+                object menu = _menus[i].Target;
                 try
                 {
                     object row = _fullscreen.GetValue(menu);
@@ -108,6 +109,13 @@ namespace ForestOverlay.Game
                 }
                 catch (Exception ex) { _log.LogWarning("Display mode: could not set the game's display row: " + ex.Message); }
             }
+        }
+
+        // Menus whose scene is gone: collected, or destroyed and not collected yet.
+        private static void DropDead()
+        {
+            for (int i = _menus.Count - 1; i >= 0; i--)
+                if ((_menus[i].Target as UnityEngine.Object) == null) _menus.RemoveAt(i);
         }
 
         // The row shows item `index`, as no pick: the game ignores the change, and so does CopyPrefix.
@@ -136,7 +144,8 @@ namespace ForestOverlay.Game
             {
                 object row = _fullscreen.GetValue(__instance);
                 List<string> items = Items(row);
-                if (!_menus.Contains(__instance)) _menus.Add(__instance);
+                DropDead();
+                _menus.Add(new WeakReference(__instance));   // Awake runs once per menu
                 _seen = -1;   // a new menu: its row is not set from the screen until OnChangePreset
                 if (items == null || items.Count != 2) return;   // not the two the IL reads, or already added
                 items.Add(DisplayModes.BorderlessItem(items[0], items[1]));
