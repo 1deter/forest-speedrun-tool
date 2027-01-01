@@ -1,0 +1,227 @@
+=== piece a1
+first <module 'e2e_08_first_move' from 'C:\\Users\\user\\Documents\\Claude\\forest-speedrun-tool\\.claude\\worktrees\\frosty-wu-719191\\tests\\e2e\\08_first_move.py'> at (650.0, 95.05, -693.0) hidden -1
+at (-438.67, -596.91, 1114.68)
+lab False
+lab True
+colliders False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a1-world.png
+errs [] s 30
+
+=== piece a2
+a2v 'Colliders' found 1 [(131, 474, 86, 24)]
+colliders True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a2-foot.png
+ON FOOT hidden -1 cam False []
+a2-edit-b 'EDIT' found 1 [(568, 750, 39, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a2-edit.png
+cam True filter True panel True
+hit 0 HellCorridor / Collision hidden 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a2-aim.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a2-m1.png
+MOUSE1 hidden 1 aim Cave_Final_Collision / Collision ['Views filter: hid HellCorridor / Collision (=Sections/HellCorridor/Collision/Collision@-473.0 -430.4 1085.5), 1 shape(s) hidden.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a2-m2.png
+MOUSE2 hidden 0 aim HellCorridor / Collision ['Views filter: HellCorridor / Collision shown again, 0 shape(s) hidden.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a2-win.png
+window []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a2-win2.png
+WINDOW hidden 0 []
+aim HellCorridor / Collision cam True
+errs [] s 68
+
+=== piece a3
+cam False filter False hidden 0
+[('FOREST OVERLAY', [97, 44, 177, 24]), ('V0.24.552', [290, 47, 81, 20]), ('PRACTICE', [388, 44, 100, 24]), ('EDIT HUD', [1725, 44, 98, 24]), ('PRACTICE', [97, 90, 202, 49]), ('VIEWS', [361, 90, 132, 49]), ('100%', [555, 90, 109, 49]), ('SETTINGS', [726, 90, 196, 49]), ('QA', [985, 90, 62, 49]), ('UPDATES', [1109, 90, 191, 49]), ('DEVELOPER', [1362, 90, 245, 49]), ('KEYS', [97, 178, 55, 25]), ('KEY REMAPS', [181, 178, 139, 25]), ('DEATHS', [348, 178, 87, 25]), ('GAME', [464, 178, 65, 25]), ('PAINT', [558, 178, 64, 25]), ('GENERAL', [651, 178, 102, 25]), ('RESET ALL KEYS', [1672, 180, 143, 20]), ('PRACTICE AND RUNS', [107, 264, 140, 16]), ('Restart', [107, 294, 63, 22]), ('F7', [693, 295, 20, 20]), ('Abort run', [107, 330, 86, 22]), ('[', [707, 331, 6, 20]), ('Manual split / finish', [107, 367, 172, 22]), ('F12', [686, 368, 27, 20]), ('Next comparison', [107, 403, 152, 22]), ('Finish screen: watch the run', [107, 440, 251, 22]), ('F9', [692, 440, 21, 20]), ('Hide / show the finish screen', [107, 476, 257, 22]), ('F3', [693, 477, 20, 20]), ('View the run on the website', [107, 512, 253, 22]), ('F4', [693, 513, 20, 20]), ('Freecam', [107, 549, 78, 22]), ('KEYPAD *', [629, 550, 84, 20]), ('Noclip', [107, 585, 57, 22]), ('KEYPAD -', [629, 586, 84, 20]), ('Fullbright', [107, 622, 86, 22]), ('Save spot here', [107, 658, 130, 22]), ('F6', [692, 659, 21, 20]), ('Finish screen: scroll up', [107, 695, 200, 22]), ('UP', [688, 696, 25, 20]), ('Finish screen: scroll down', [107, 731, 227, 22]), ('DOWN', [654, 732, 59, 20]), ('Restart from checkpoint', [107, 768, 216, 22]), ('Replay camera', [107, 804, 132, 22]), ('Finish screen: send the run to speedrun.com', [107, 840, 396, 22]), ('F8', [692, 841, 21, 20]), ('HOLD TO RESTART OR ABORT', [107, 884, 193, 16]), ('Seconds to hold', [107, 913, 143, 22]), ('0.5', [688, 914, 27, 20]), ('PAINT', [831, 264, 41, 16]), ('Paint', [831, 294, 46, 22]), ('MOUSE 4', [1358, 295, 79, 20]), ('Erase', [831, 330, 48, 22]), ('MOUSE 5', [1357, 331, 80, 20]), ('Undo', [831, 367, 49, 22]), ('X', [1424, 368, 13, 20]), ('ZONE EDITOR', [831, 410, 91, 16]), ('Place', [831, 440, 48, 22]), ('LEFT MOUSE', [1327, 440, 110, 20]), ('Undo click', [831, 476, 94, 22]), ('RIGHT MOUSE', [1315, 477, 122, 20]), ('Turn grid left', [831, 512, 115, 22]), ('SHIFT + R', [1359, 513, 78, 20]), ('Turn grid right', [831, 549, 128, 22]), ('R', [1425, 550, 12, 20]), ('Next zone', [831, 585, 91, 22]), ('TAB', [1402, 586, 35, 20]), ('Previous zone', [831, 622, 124, 22]), ('SHIFT + TAB', [1336, 623, 101, 20])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a3-keys.png
+errs [] s 15
+
+=== piece a4
+5 [('FLY', [831, 592, 24, 16])] [('Inputs', [831, 476, 56, 22]), ('2', [1427, 477, 10, 20]), ('Actions', [831, 512, 66, 22]), ('3', [1427, 513, 10, 20]), ('Cursor', [831, 549, 58, 22]), ('RIGHT MOUSE', [1315, 550, 122, 20]), ('FLY', [831, 592, 24, 16]), ('Forward', [831, 622, 73, 22]), ('W', [1418, 623, 19, 20]), ('Back', [831, 658, 43, 22]), ('S', [1426, 659, 11, 20]), ('Left', [831, 695, 33, 22]), ('A', [1424, 696, 13, 20]), ('Right', [831, 731, 48, 22]), ('D', [1424, 732, 13, 20]), ('Down', [831, 768, 53, 22]), ('Q', [1423, 768, 14, 20]), ('Up', [831, 804, 26, 22]), ('E', [1426, 805, 11, 20]), ('Fast', [831, 840, 35, 22]), ('LEFT SHIFT', [1343, 841, 94, 20]), ('Slow', [831, 877, 43, 22]), ('LEFT CTRL', [1348, 878, 89, 20]), ('REPLAY', [831, 264, 53, 16]), ('ESC', [105, 1014, 23, 15]), ('BACK', [153, 1008, 68, 29])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\a4-fly.png
+errs [] s 27
+
+=== piece b1
+runs 1 [WindowsPath('C:/ForestCopies/2/BepInEx/config/ForestOverlay/runs/e2e-r6-live/20270101_215126_10.780.run')]
+b1v 'Auto-hide bar' found 1 [(107, 479, 138, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\b1-before.png
+cfg True
+['errors', 'h', 'rows', 'texts', 'w']
+row [107, 479, 138, 24]
+errs [] s 36
+
+=== piece b2
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\b2-off-tick.png
+off cfg False
+paused? {'T': '1.3687', 'behind': 'False', 'scale': '1', 'time': '220.791', 'silent': 'False'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\b2-off-2.png
+off 2 T 5.2009
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\b2-off-7.png
+off 7.5 T 10.5364
+off []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\b2-on-tick.png
+on cfg True
+paused? {'T': '1.3968', 'behind': 'False', 'scale': '1', 'time': '240.4747', 'silent': 'False'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\b2-on-2.png
+on 2 T 5.036
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\b2-on-7.png
+on 7.5 T 10.5694
+on ['Replay camera: the bar away (auto-hide).', 'Replay camera: the bar up.']
+errs [] s 56
+
+=== piece c1
+mod BepInEx_Manager OverlayPlugin._host._modules[runupload] url local False token set linked None sendOn None
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 154, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `set BepInEx_Manager OverlayPlugin._host._modules[runupload]._keptFailed true`: no item with Id 'runupload'; ids: commandline, mainwindow, update, settings, runinfo, inventory, collectibles, dumps, explorer, inventorytools, debugview, caveblockers, practice, savestates, runtimer, runresults, practicerun, deaths, deathtools, gameconsole, qa, bridge, community, upload, srcsend, problems, runmode, runstab, tas, map, paint, developer, inputs, gamecontrols, zoneeditor, livelink, gamefixes, displaymode, optionmenus
+
+
+=== piece c1
+mod BepInEx_Manager OverlayPlugin._host._modules[upload] url local True token empty linked  sendOn False
+keptFailed True
+typed is ours ['OverlayPlugin._host._modules[runtimer]._runnerName.Value = "TypedTester"  (String)']
+c1v 'Colliders' found 1 [(131, 474, 86, 24)]
+noclip True aim Trap_RopeBuilt(Clone) / collision
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c1-noclip.png
+hidden 1 -> 0 ['Views filter: hid Trap_RopeBuilt(Clone) / collision (its object, until the game closes: it moves or its path cannot be s', 'Views filter: Trap_RopeBuilt(Clone) / collision shown again, 0 shape(s) hidden.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c1-none.png
+GENERAL no account ['DEVELOPER', 'KEYS', 'KEY REMAPS', 'DEATHS', 'GAME', 'PAINT', 'GENERAL', 'OVERLAY FEATURES', 'Timing', 'Views', '100%', 'Paint', 'Game', 'Online', 'KEY HINTS', 'Zone editor', 'Replay', 'Freecam', 'RUNNER', 'Name', 'TypedTester', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports', 'Personal bests to Discord', 'SPEEDRUN.COM', 'Key', 'PASTE', 'GET KEY', 'Finished runs']
+errs [] s 36
+
+=== piece c2
+db True
+registered True
+keptFailed True url local True
+account True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c2-account.png
+c2-account ['RUNNER', 'Name', 'TypedTester', 'Runs on the website', 'OPEN', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports', 'Personal bests to Discord']
+linked '' [] ['GET /api/runner/src 200']
+row 1
+linked 'MadeUpRunner' after 47 s with the page open
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c2-linked.png
+['RUNNER', 'Name', 'MadeUpRunner', 'SPEEDRUN.COM', 'Runs on the website', 'OPEN', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports'] ['Upload: speedrun.com account linked - runs carry its name, MadeUpRunner.']
+['GET /api/runner/src 200', 'GET /api/runner/src 200']
+errs [] s 75
+
+=== piece c3
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 10", line 160, in <module>
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 409: Conflict
+
+
+=== piece c3
+c3n 'MadeUpRunner' found 1 [(612, 794, 135, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c3-click.png
+after a click and A ['MadeUpRunner'] edit 0
+runs 2
+run file ['runner|r-6af6384283d94876|MadeUpRunner']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c3-1366.png
+c3-1366 ['RUNNER', 'Name', 'MadeUpRunner', 'SPEEDRUN.COM', 'Runs on the website', 'OPEN', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c3-1024.png
+c3-1024 ['RUNNER', 'Name', 'MadeUpRunner', 'SPEEDRUN.COM', 'Runs on the website', 'OPEN', 'SENDS TO THE WEBSITE', 'Runs', 'ESC']
+errs [] s 47
+
+=== piece c4
+unlink rows 1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c4-un0.png
+c4-un0 ['RUNNER', 'Name', 'TypedTester', 'Runs on the website', 'OPEN', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports', 'Personal bests to Discord']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\c4-unlinked.png
+c4-unlinked ['RUNNER', 'Name', 'TypedTester', 'Runs on the website', 'OPEN', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports', 'Personal bests to Discord']
+['Upload: no speedrun.com account linked - runs carry the typed name.']
+again 'MadeUpRunner' ['Upload: speedrun.com account linked - runs carry its name, MadeUpRunner.']
+token empty True linked MadeUpRunner
+errs [] s 33
+
+=== piece e1
+0.9 ['PRACTICE FILE NOT LOADED / it is another version', 'NEW LOOK / HUD, timer and keys back to defaults']
+pic 0
+5.0 ['PRACTICE FILE NOT LOADED / it is another version', 'NEW LOOK / HUD, timer and keys back to defaults']
+pic 1
+9.0 ['PRACTICE FILE NOT LOADED / it is another version', 'NEW LOOK / HUD, timer and keys back to defaults']
+11.3 ['PRACTICE FILE NOT LOADED / it is another version']
+pic 3
+14.7 []
+['Update: ForestOverlay.Practice.dll v0.24.552 not fetched - startup network checks are off; tried again at the next launch.', 'Fresh slate: the HUD, timer and finish screen back to the default look, 64 key setting(s) back to default; the old HUD profiles are in C:\\ForestCopies\\2\\BepInEx\\config\\Fo', 'Practice pack: not loaded - ForestOverlay.Practice.dll is v0.24.538, the run file v0.24.552; update both.']
+
+=== piece e2
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\e2-linked.png
+practice ids [] linked MadeUpRunner token True ['KEY REMAPS', 'DEATHS', 'GENERAL', 'RUNNER', 'Name', 'MadeUpRunner', 'SPEEDRUN.COM', 'Runs on the website', 'OPEN', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports', 'Personal bests to Discord', 'SPEEDRUN.COM', 'Key', 'PASTE', 'GET KEY', 'Finished runs', 'UPDATES', 'Check for updates at startup', 'Test versions', 'PERFORMANCE', 'Use 4 processor cores', 'Can raise the frame rate on processors with many cores.', 'No freeze when closing the inventory', 'ESC', 'BACK']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\e2-typed.png
+['KEY REMAPS', 'DEATHS', 'GENERAL', 'RUNNER', 'Name', 'TypedTester', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports', 'Personal bests to Discord', 'SPEEDRUN.COM', 'Key', 'PASTE', 'GET KEY', 'Finished runs', 'UPDATES', 'Check for updates at startup', 'Test versions', 'PERFORMANCE', 'Use 4 processor cores', 'Can raise the frame rate on processors with many cores.', 'No freeze when closing the inventory', 'ESC', 'BACK']
+
+=== piece e3
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\e3-linked.png
+linked MadeUpRunner
+e3f 'Problem reports' found 1 [(107, 474, 162, 24)]
+e3f 'Test versions' found 1 [(831, 474, 123, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\e3-ticks.png
+e3f 'Use 4 processor cores' found 1 [(831, 573, 210, 24)]
+e3f 'No freeze when closing the inventory' found 1 [(831, 655, 364, 24)]
+e3f 'Check for updates at startup' found 1 [(831, 430, 283, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\e3-off.png
+['Bridge #200: call static:ForestOverlay.Core.TextProbe Arm -> ok, 1 line(s)', 'Bridge #201: wait 0.4 -> done in 0.41 s', 'Bridge #202: call static:ForestOverlay.Core.TextProbe Save "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/', 'Bridge #203: wait 0.1 -> done in 0.12 s', 'Bridge #205: shot e2e-r35-e3f -> done in 1.01 s', 'Problems: sending problem reports on.', 'Bridge #207: wait 0.4 -> done in 0.41 s', 'Problems: sending problem reports off.', 'Bridge #209: wait 0.4 -> done in 0.41 s', 'Bridge #211: call static:ForestOverlay.Core.TextProbe Arm -> ok, 1 line(s)', 'Bridge #212: wait 0.4 -> done in 0.41 s', 'Bridge #213: call static:ForestOverlay.Core.TextProbe Save "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/', 'Bridge #214: wait 0.1 -> done in 0.12 s', 'Bridge #216: shot e2e-r35-e3f -> done in 1.01 s', 'Settings: test versions on.', 'Bridge #218: wait 0.4 -> done in 0.41 s', 'Bridge #220: shot e2e-r35-e3-ticks -> done in 1.01 s', 'Settings: test versions off.', 'Bridge #222: wait 0.4 -> done in 0.41 s', 'Bridge #224: call static:ForestOverlay.Core.TextProbe Arm -> ok, 1 line(s)', 'Bridge #225: wait 0.4 -> done in 0.41 s', 'Bridge #226: call static:ForestOverlay.Core.TextProbe Save "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/', 'Bridge #227: wait 0.1 -> done in 0.12 s', 'Bridge #229: shot e2e-r35-e3f -> done in 1.01 s']
+token empty True
+
+=== piece f1
+[] practice loaded True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f1-title.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f1-1024.png
+['Practice pack: loaded (ForestOverlay.Practice.dll v0.24.552, 17 modules).', "Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."]
+
+=== piece f2
+["no overload of ShowAt takes these 7 argument(s); candidates: ShowAt(NoticeKind kind, String what, String why, String tabId, String word, Int32 page, String row): 'PAGE' is not a Int32 (Input string was not in the correct format) | ShowAt(NoticeKind kind, String what, String why, String tabId, String word, Int32 page, String row, Single atLeast)"]
+asked 3840 2160 got ['2560', '1664'] call None
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f2-4k-title.png
+picture (2560, 1664)
+
+=== piece f3
+['1920', '1080']
+[None, None]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f3-notice.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f3-lit.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f3-later.png
+['Perf (30 s): 60.4 fps, worst 18 ms, 0 over 50 ms, GC x0 | overlay tick 0.04 ms avg, 1.57 max | GL 0.00 ms/frame, 0.0 pas', 'System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11,', 'Frame (30 s, 1811 frames): 16.57 ms/frame = waiting 7.07 (GPU / render thread / present) + start to Update 8.40 (0.13 wi', '  cameras: BG Cam 0.39 +0.09 after, Camera 0.26, CameraGhostTint 0.21 +0.04 after']
+
+=== piece f4
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 19", line 152, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\scripts\e2e.py", line 207, in get
+    b = self.run('get %s %s' % (target, quote(path)))[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get BepInEx_Manager _host.UiVisible`: BepInEx_Manager has no component '_host' (inspect lists them; GameObject = the object itself)
+
+
+=== piece f4
+front True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f4-56.png
+0x56 ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'KEYS', 'KEY REMAPS', 'DEATHS']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\round35-20270101-214556\f4-later.png
+
+=== piece g1
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\frosty-wu-719191\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`

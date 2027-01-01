@@ -1,0 +1,2 @@
+RU_=e2e.PLUGIN+" "+g.mod("upload"); m.typed(r,"open settings general"); g.run("wait 0.6"); pic("e2-linked"); show("practice ids",[q for q in ("practice","debugview") if "no item" not in str(g.run("get %s OverlayPlugin._host._modules[%s]"%(e2e.PLUGIN.split()[0],q),errors_ok=True)[0].error or "")],"linked",ut("LinkedName"),"token",ut("_token.Value")=="",texts("e2x")[8:60])
+g.run('set %s._linked.Value ""'%RU_,"wait 0.6"); pic("e2-typed"); show(texts("e2y")[8:60])

@@ -6,7 +6,7 @@ Not counted: what is built or released outside that list, above all the gates of
 
 ## How to work through it
 
-- What to play next, in the order of what it closes: [next-tester-sessions.md](next-tester-sessions.md) (2026-12-27).
+- What is still open, sorted by who can play it, and the sittings: [hand-sittings.md](hand-sittings.md) (2027-01-01, 117 open). How testers work: [next-tester-sessions.md](next-tester-sessions.md).
 - One round = one place or one kind of run, about half an hour of game. A tester takes two or three, writes its handover, and a fresh one goes on. A round that runs long stops after any numbered step.
 - Rounds 1 to 14 first (official runs, timing, saves). In the replay rounds, record the run once and watch it for every step.
 - A task closes only when its step was seen whole in this test, by the tester who saw it, with a shot or a log line. What the older evidence lacks is in `confirmation-sweep.md` section 9; what was seen before is in `confirmation-sweep-table.md`. A step that names a note or "check lines" means those lines word for word; "check lines" are in `bug-hunt-in-game.md`.
@@ -775,6 +775,8 @@ The site's tests prove no open task here alone. They cover the site's half of T-
 - runmode, run file alone, local site: T-0565 T-0693 T-0732 T-0733 T-1416
 
 ## For denis, a gamepad, a second player or a real long run (11)
+
+(1 January 2027: most of these a tester can play alone after all; who settles what now is in hand-sittings.md, sittings 15, 16 and 29 to 33, and *Apart*.)
 
 - Gamepad (T-0700.md; Options rows; the bar's arrows; also T-2199.md step 9): T-0700 T-0996 T-1970
 - Their own look at the replay bar that hides itself: T-1601

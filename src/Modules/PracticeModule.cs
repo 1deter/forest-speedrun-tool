@@ -1402,6 +1402,17 @@ namespace ForestOverlay.Modules
             // --- find or create: a typed line, no box; a click types, ESC puts it back ---
             {
                 float fy = FindTop;
+                if (_finding && MenuRows.Pressed && !new Rect(0f, fy, ListWidth, FindH).Contains(WinPx.Mouse))
+                {
+                    // a click elsewhere keeps the typed filter (the kit's rule, I-0199); an edit
+                    // that click began on another row is left alone
+                    // the footer draws after this tab: a press on its NEW SPOT HERE button must still find it
+                    _findLatched = SpotFind.FooterMakesSpot(_finding, false, _findMakes);
+                    _finding = false;
+                    MenuRows.KeepTyping(_findField);
+                }
+                // The line at rest is drawn on that press already, as the kit's rows do: its buttons count in
+                // every later control id, so coming back on the release only they lost the clicked row's click (T-2876).
                 if (!_finding)
                 {
                     Rect fr = new Rect(0f, fy, ListWidth, FindH);
@@ -1415,15 +1426,6 @@ namespace ForestOverlay.Modules
                     else MenuRows.Text(fr, _page == SpotPage.Online ? FindHintOnline : FindHint, MenuRows.DenseLabelSize, TextAnchor.MiddleLeft, fh ? MenuRows.Hover : MenuRows.Grey, false);
                     if (MenuRows.Click(new Rect(0f, fy, ListWidth - 24f, FindH))) { _finding = true; _findFrom = _filter; }
                     FindEdge(fy, false);
-                }
-                else if (MenuRows.Pressed && !new Rect(0f, fy, ListWidth, FindH).Contains(WinPx.Mouse))
-                {
-                    // a click elsewhere keeps the typed filter (the kit's rule, I-0199); an edit
-                    // that click began on another row is left alone
-                    // the footer draws after this tab: a press on its NEW SPOT HERE button must still find it
-                    _findLatched = SpotFind.FooterMakesSpot(_finding, false, _findMakes);
-                    _finding = false;
-                    MenuRows.KeepTyping(_findField);
                 }
                 else
                 {

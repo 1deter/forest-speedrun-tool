@@ -1,0 +1,6 @@
+show(CF_:=g.get(e2e.PLUGIN,g.mod("runtimer")+".TimeDecimals.Value"))
+r.set("runtimer","TimeDecimals.Value","3"); comp("Best"); show("sid",six.LIVE,six.FIVE)
+show("kept times of LIVE", [q.name for q in x.files(r).runs(six.LIVE)])
+go("A1",six.LIVE,1.5); go("A2",six.LIVE,0)
+g.run("restart "+six.LIVE,"wait 0.6"); show("restarted",labs()); pic("A2-restart")
+show(errs(mk),round(time.time()-t0))

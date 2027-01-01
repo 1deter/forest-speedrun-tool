@@ -84,6 +84,7 @@ namespace ForestOverlay.Modules
 
         private int _stepsDrawn = -1;       // the Steps.Version the cached text is for
         private float _stepsW = -1f;        // ... and the width
+        private float _stepsScale;            // ... and the scale they were measured at
         private GUIContent[] _stepText = new GUIContent[LiveSteps.MaxSteps];
         private float[] _stepH = new float[LiveSteps.MaxSteps];
         private GUIContent[] _buttonText = new GUIContent[LiveSteps.MaxButtons];
@@ -133,7 +134,7 @@ namespace ForestOverlay.Modules
         private static void Nothing() { }
         private bool _typing;
         private HotkeyMap.Binding _clickKey;
-        private const float HintH = 18f;
+        private float _hintH;      // measured: a fixed 18 cut the line off (T-2879)
         private string _hintKey;   // the bind's name the hint was built for (by reference)
         private GUIContent _hint;
 
@@ -517,8 +518,8 @@ namespace ForestOverlay.Modules
 
         // The steps panel, pinned under the banner: a numbered list, the
         // current step highlighted, its answer buttons and a reply field.
-        // The text is rebuilt when the list, the current step or the width
-        // changes, never per frame.
+        // The text is rebuilt when the list, the current step, the width,
+        // the scale or the click key changes, never per frame.
         private void DrawSteps()
         {
             if (_stepStyle == null)
@@ -530,10 +531,17 @@ namespace ForestOverlay.Modules
             UiScale ui = Host.Hud.Settings.Scale();
             float w = Mathf.Min(StepsW, ui.VW - 16f);
             float inner = w - StepsPad * 2f;
-            if (_stepsDrawn != Steps.Version || _stepsW != w)
+            // The line that says how to click: the bound key's name (nothing when it is unbound).
+            string hk = _clickKey != null ? _clickKey.Name : "";
+            float scale = GUI.matrix.m00;   // the letters' height in these units is another at each window size
+            if (_stepsDrawn != Steps.Version || _stepsW != w || _stepsScale != scale || !ReferenceEquals(_hintKey, hk))
             {
                 _stepsDrawn = Steps.Version;
                 _stepsW = w;
+                _stepsScale = scale;
+                _hintKey = hk;
+                _hint = new GUIContent("Hold " + hk + " to click");
+                _hintH = hk.Length > 0 ? CrispText.CalcHeight(_stepStyle, _hint, inner) + 2f : 0f;
                 for (int i = 0; i < Steps.Count; i++)
                 {
                     LiveSteps.Step st = Steps[i];
@@ -553,7 +561,7 @@ namespace ForestOverlay.Modules
             float listH = 0f;
             for (int i = 0; i < Steps.Count; i++) listH += _stepH[i];
             const float rowH = 26f;
-            float h = StepsPad + listH + 4f + rowH + rowH + HintH + StepsPad;
+            float h = StepsPad + listH + 4f + rowH + rowH + _hintH + StepsPad;
             Rect box = new Rect(Mathf.Max(0f, (ui.VW - w) * 0.5f), 38f, w, h);
             WinPx.Box(box, GUIContent.none, UiKit.WidgetCard);
             WinPx.Box(box, GUIContent.none, UiKit.Outline);
@@ -598,17 +606,7 @@ namespace ForestOverlay.Modules
             if (WinPx.Button(new Rect(box.xMax - StepsPad - sendW, y, sendW, rowH - 2f), TextSend)) SendReply();
             y += rowH;
 
-            // How to click: the bound key's name (nothing when it is unbound).
-            string hk = _clickKey != null ? _clickKey.Name : "";
-            if (hk.Length > 0)
-            {
-                if (_hint == null || !ReferenceEquals(_hintKey, hk))
-                {
-                    _hintKey = hk;
-                    _hint = new GUIContent("Hold " + hk + " to click");
-                }
-                CrispText.Label(new Rect(box.x + StepsPad, y, inner, HintH), _hint, _stepStyle);
-            }
+            if (hk.Length > 0) CrispText.Label(new Rect(box.x + StepsPad, y, inner, _hintH), _hint, _stepStyle);
         }
 
         private void Answer(string button)

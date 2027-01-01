@@ -1,0 +1,1 @@
+mk=r.mark(); p.show(r,six.ONE); clk("v3-edit","EDIT",last=False); i=find("v3-c","AVERAGE"); r.real("click",0.1,int(i[0]+10),int(i[1]+i[3]/2)); g.run("wait 0.5"); show("open",anyopen()); K("3c",0.7); pic("v3-f2"); show("after F2",anyopen(),errs(mk)); g.run("call %s %s.Stop test"%(e2e.PLUGIN,g.mod("livelink")),"tab close","wait 1",errors_ok=True); pic("v3-end")

@@ -1,0 +1,5 @@
+show("rest",stt()); r.real("click",0.1,521,266); g.run("wait 0.5"); show("x clicked",stt())
+field("a2f"); show("open and empty",stt()); one("a2-empty","e2e-r6-many")
+r.real("click",0.1,300,266); typ(("13","07")); r.real("click",0.1,300,520); g.run("wait 0.4"); show("letters kept",stt())
+r.real("click",0.1,300,266); g.run("wait 0.3"); show("click on the line",stt()); typ(("2d",)); show("more letters",stt()); K("01",0.5); show("ESC",stt(),"menu open",g.get(e2e.PLUGIN,g.mod("mainwindow")+"._open") if True else ""); pic("a2-esc")
+show(errs(mk),round(time.time()-t0))
