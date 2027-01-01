@@ -1,0 +1,180 @@
+=== piece 1
+['main.fieldOfView = 95  (Single)']
+267 NameForId(Int32 id) returned "Camcorder"
+269 NameForId(Int32 id) returned "CamcorderTape1"
+270 NameForId(Int32 id) returned "CamcorderTape3"
+271 NameForId(Int32 id) returned "CamcorderTape4"
+272 NameForId(Int32 id) returned "CamcorderTape2"
+273 NameForId(Int32 id) returned "CamcorderTape6"
+274 NameForId(Int32 id) returned "CamcorderTape5"
+280 NameForId(Int32 id) returned "TapeSticky"
+first
+
+=== piece 2
+thrown {'near': 16.7367, 'far': 29.7432} moments {'prompt': 3.36, 'let-go': 5.39, 'waits': 7.43, 'held': 10.39, 'lit': 12.43, 'after1': 25.44, 'after2': 38.78, 'bag': 41.31, 'bag-late': 42.94, 'shut': 45.43}
+near 90 readings; jumps [(17.49, 0.0, 0.03), (20.12, 7.81, 0.01), (20.19, 10.91, 0.03), (20.26, 28.48, 0.01), (20.33, 21.99, 0.0), (20.41, 18.07, 0.01), (20.48, 10.1, 0.01), (20.55, 3.86, 0.0), (20.83, 8.09, 0.03), (20.91, 3.57, 0.02), (20.98, 0.93, 0.01), (21.05, 0.99, 0.01), (21.12, 0.16, 0.0)] 13
+far 90 readings; jumps [(33.15, 5.63, 0.03), (33.22, 5.1, 0.04), (33.29, 10.46, 0.01), (33.36, 5.51, 0.01), (33.44, 5.37, 0.01), (33.92, 8.38, 0.08), (33.99, 0.68, 0.01), (34.06, 0.61, 0.0)] 8
+file ['ForestOverlay\\runs\\e2e-6-long\\20270101_053158_47.360.run.fpk']
+said ['[Info   :ForestOverlay] Replay keys: the run recorded 10 key change(s), 1 quick slot change(s), 3 thing(s) that happened.', ' the run recorded 1221 look(s), 510 animation key(s), 35 part(s) of the body, 64 screen change(s); reading them took 7 us a frame, 1.13 ms at the most, over 11698 frames.', '[Info   :ForestOverlay] Replay props: the run recorded 7 thrown thing(s) in 696 key(s) and 2 explosion(s).', '[Info   :ForestOverlay] Replay sounds: the run recorded 26 sound(s) of 18 kinds.', '[Info   :ForestOverlay] Replay menus: the run recorded 5 change(s): 3 of the view, 0 under the cursor, 0 on the mat, 0 in the book.', '[Info   :ForestOverlay] Replay inventory: the run recorded 427 part(s) in 127 material(s), 427 change(s).', '[Info   :ForestOverlay] Replay cards: the run recorded 248 state(s) of 26 piece(s), 306 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 8 icon(s) over buildings in 2 look(s), 10 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 6 actor(s) in 1036 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 2 change(s) and 5 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 10 building(s), 136 mesh(es), 143 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 29 loose stone(s) and stick(s).']
+
+=== piece 3
+FirstPerson near 40 readings 19.7039 to 23.316 jumps [(20.08, 1.37, 0.0), (20.16, 16.7, 0.03), (20.24, 18.1, 0.02), (20.31, 9.9, 0.01), (20.39, 6.35, 0.01), (20.67, 4.67, 0.01), (20.75, 6.99, 0.01), (20.83, 5.7, 0.02), (20.9, 2.85, 0.02), (20.98, 1.23, 0.0), (21.05, 0.97, 0.01), (21.14, 0.34, 0.0)] 12
+FirstPerson far 40 readings 32.7007 to 36.2994 jumps [(33.09, 0.33, 0.0), (33.16, 5.36, 0.04), (33.24, 7.68, 0.04), (33.32, 6.77, 0.01), (33.39, 6.86, 0.01), (33.68, 2.91, 0.02), (33.76, 2.91, 0.03), (33.84, 2.52, 0.02), (33.91, 1.65, 0.01), (33.99, 0.63, 0.01), (34.07, 0.61, 0.0)] 11
+Free near 40 readings 19.7014 to 23.3333 jumps [] 0
+Free far 40 readings 32.7025 to 36.3264 jumps [] 0
+look     h3a  the prompt and its ring (each pair: the run, then the replay in first person) | picture h3a-run-prompt, h3a-replay-prompt, h3a-run-let-go, h3a-replay-let-go, h3a-run-waits, h3a-replay-waits, h3a-run-held, h3a-replay-held, h3a-run-lit, h3a-replay-lit
+look     h3b  the bag (each pair: the run, then the replay in first person) | picture h3b-run-bag, h3b-replay-bag, h3b-run-bag-late, h3b-replay-bag-late, h3b-run-shut, h3b-replay-shut
+pass     h3c  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 4
+[9, 6, 2]
+LogCabin ['placed Ghost_LogCabin(Clone) at 642.81,-697.14'] lies at (643.75, -701.83) wanted (636.0, -711.0)  built Ghost_LogCabin(Clone) left 0
+LogCabin (643.75, -701.83)
+SheenBillboard ['#-139236  Pooling/Pool_PickUps/Rock_High(Clone)001/BillBoardSheen  (649, 93.16, -709.6)  8.0 m', '1 object(s), nearest first']
+TriggerLockDoor []
+DoorLock []
+LeafHut no blueprint ['FAIL no blueprint in the hands'] []
+LeafHut None
+
+=== piece 5
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hopeful-thompson-fb8157\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 69, in <module>
+NameError: name 'B' is not defined
+
+
+=== piece 5
+door None
+fire None
+lit True
+{'lock': 3.14, 'in-bag': 5.82, 'at-once': 8.33, 'later': 9.97, 'dark': 14.24, 'burns': 19.19}
+said ['[Info   :ForestOverlay] Replay icons: the run recorded 8 icon(s) over buildings in 2 look(s), 8 place(s) on their way.']
+look     h6a  the lock's picture, before the bag and right after it (each pair: the run, then the replay in first person) | picture h6a-run-lock, h6a-replay-lock, h6a-run-at-once, h6a-replay-at-once, h6a-run-later, h6a-replay-later
+look     h6b  a built fire, out and lit (each pair: the run, then the replay in first person) | picture h6b-run-dark, h6b-replay-dark, h6b-run-burns, h6b-replay-burns
+pass     h6c  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 6
+hand ['Inventory.RightHand._itemId = 267  (Int32)']
+{'walks': (1.93, '95'), 'book': (5.99, '70.0001'), 'shut': (10.65, '95'), 'bow': (18.04, '95'), 'cam-held': (24.37, '95'), 'cam-up': (27.74, '95'), 'bag': (33.18, '95'), 'end': (36.5, '95')}
+['[Info   :ForestOverlay] Replay keys: the run recorded 6 key change(s), 1 quick slot change(s), 0 thing(s) that happened.']
+
+=== piece 7
+in2 ['0 object(s), nearest first']
+in1.3 ['0 object(s), nearest first']
+out1.3 ['0 object(s), nearest first']
+
+=== piece 8
+own 95
+own 95 {'walks': [95.0, 95.0, 95.0], 'book': [70.004, 70.004, 70.004], 'shut': [95.0, 95.0, 95.0], 'bow': [95.0, 95.0, 95.0], 'cam-held': [95.0, 95.0, 95.0], 'cam-up': [95.0, 95.0, 95.0], 'bag': [95.0, 95.0, 95.0]}
+third person {'walks': [95.0, 95.0, 95.0], 'book': [95.0, 95.0, 95.0], 'shut': [95.0, 95.0, 95.0], 'bow': [95.0, 95.0, 95.0], 'cam-held': [95.0, 95.0, 95.0], 'cam-up': [95.0, 95.0, 95.0], 'bag': [95.0, 95.0, 95.0]}
+own 75 {'walks': [75.0, 75.0, 75.0], 'book': [70.004, 70.004, 70.004], 'shut': [75.0, 75.0, 75.0], 'bow': [75.0, 75.0, 75.0], 'cam-held': [75.0, 75.0, 75.0], 'cam-up': [75.0, 75.0, 75.0], 'bag': [75.0, 75.0, 75.0]}
+after, out of the open book: ['MainCam.fieldOfView = 75  (Single)'] 75 75
+log ['[Info   :ForestOverlay] Replay inventory: camera copied, field of view 67, depth 20, effects: PostProcessingBehaviour ScionPostProcess BleedBehavior.']
+look     h9a  at the run's setting (each pair: the run, then the replay in first person) | picture h9a-run-walks, h9a-replay-walks, h9a-run-book, h9a-replay-book, h9a-run-shut, h9a-replay-shut, h9a-run-bow, h9a-replay-bow, h9a-run-cam-held, h9a-replay-cam-held, h9a-run-cam-up, h9a-replay-cam-up, h9a-run-bag, h9a-replay-bag
+pass     h9b  warnings of the replay in the log | want a start line and no warning | read ['on']
+look     h9c  the own setting at 75 (each pair: the run, then the replay in first person) | picture h9c-run-walks, h9c-at75-walks, h9c-run-book, h9c-at75-book, h9c-run-shut, h9c-at75-shut, h9c-run-bow, h9c-at75-bow, h9c-run-cam-held, h9c-at75-cam-held, h9c-run-cam-up, h9c-at75-cam-up, h9c-run-bag, h9c-at75-bag
+
+=== piece 9
+0 [636.0, 95.13, -708.55]
+1 [636.23, 95.19, -709.88]
+2 [636.7, 95.25, -711.32]
+3 [636.75, 95.35, -712.81]
+4 [636.77, 95.48, -714.34]
+['#-74646  Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)  (630.37, 92.79, -690.5)  24.8 m', '1 object(s), nearest first']
+['#-74646  Ex_WallChunkBuilt(Clone)/ExLog_WallDoorBuilt(Clone)', "  active True, layer 0 Default, tag Untagged, scene 'ForestMain_v08'", '  position (630.37, 92.79, -690.5), local (0, -0.66, 2.5), rotation (0, 359.95, 0), scale (1, 1, 1)', '  parent #-71434 Ex_WallChunkBuilt(Clone)', '  distance to the player 24.8 m', '  components (1):', '    UnityEngine.Transform', '  children (4):', '    #-74650 Lock  {SphereCollider, WallDoor}  +5 children', '    #-74718 WarmthCheckTrigger [inactive]  {BoxCollider, BuildingWarmthCheck}', '    #-74726 rendersConstraint  {TransformConstraint}  +1 children', '    #-74796 doorGrp  {placedDynamicObjectDisabler}  +2 children']
+
+=== piece 10
+['  position (631.14, 95.59, -692.1), local (0.77, 2.8, -1.6), rotation (0, 359.95, 0), scale (1, 1, 1)', '  parent #-74646 ExLog_WallDoorBuilt(Clone)', '  distance to the player 31.1 m', '  components (3):', '    UnityEngine.Transform', '    UnityEngine.SphereCollider  trigger', '    TheForest.Buildings.World.WallDoor  [disabled]', '  children (5):', '    #-74658 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}', '    #-74668 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}', '    #-74678 Renderers  +2 children', '    #-74698 BillBoardSheen Unlock [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}', '    #-74708 BillBoardPickUp Unlock [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}']
+["#-74650 'Lock' (WallDoor)  (TheForest.Buildings.World.WallDoor)", "  _target = #-74736 'Handle' (Transform)", "  _targetRb = #-74802 'CabinDoor' (Rigidbody)", "  _sheenIcon = #-74668 'BillBoardSheen'", "  _pickUpIcon = #-74658 'BillBoardPickUp'", "  _sheenIconUnlock = #-74698 'BillBoardSheen Unlock'", "  _pickUpIconUnlock = #-74708 'BillBoardPickUp Unlock'", '  _alpha = 0', '  _currentAction = Idle', '  -- from Bolt.EntityBehaviour`1[[IWallChunkBuildingState, bolt.user, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null]]', '  state = <threw BoltException>  (property)', '  -- from Bolt.EntityBehaviour', "  _entity = #-71434 'Ex_WallChunkBuilt(Clone)' (BoltEntity)", "  entity = #-71434 'Ex_WallChunkBuilt(Clone)' (BoltEntity)  (property)"]
+
+=== piece 11
+{'lock': 3.56, 'in-bag': 6.24, 'at-once': 8.27, 'later': 9.91}
+look     h12a the lock's picture, before the bag and right after it (each pair: the run, then the replay in first person) | picture h12a-run-lock, h12a-replay-lock, h12a-run-in-bag, h12a-replay-in-bag, h12a-run-at-once, h12a-replay-at-once, h12a-run-later, h12a-replay-later
+pass     h12b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 12
+['#-61264  player/player_BASE/jointsOffsetVR/char_Hips/Fire  (649.86, 95.51, -693)  0.5 m', '#-61280  player/player_BASE/jointsOffsetVR/char_Hips/Fire/Distortion  (649.47, 95.82, -692.96)  0.9 m', '#-119892  FireBuilt(Clone)/FireAll/P_FireMain/P_FireMain_Horizontal  (648.7, 95.68, -693.03)  1.4 m', '#-119880  FireBuilt(Clone)/FireAll/P_FireMain  (648.73, 95.73, -693.04)  1.4 m', '#-119900  FireBuilt(Clone)/FireAll/P_FireMain/Smoke  (648.72, 95.93, -693.05)  1.6 m', '5 object(s), nearest first']
+own ['Stats.IsBurning = False  (Boolean)']
+['#-119908  FireBuilt(Clone)/Trigger  (648.6, 94.95, -693)  10.6 m', '1 object(s), nearest first']
+pass     h13a warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 13
+own field of view 95.0
+menu True
+opt-b 'OPTIONS' found 0 []
+options False
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hopeful-thompson-fb8157\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 80, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hopeful-thompson-fb8157\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 14", line 71, in opt
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hopeful-thompson-fb8157\tests\rounds\41_game_options.py", line 84, in turn
+    return r.stop("none of the Options pages is up under %s" % at)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hopeful-thompson-fb8157\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: none of the Options pages is up under HudGui/PauseMenu/LeftScreenAnchor/Panel - Options/Option Panel_Graphics(Clone)/Window/DynamicAspectRatioContainer/
+
+
+=== piece 14
+slider 95.0
+[456.0, 434.9, 658.7, 435.59999999999997]
+False
+
+=== piece 15
+own field of view 95.0
+menu True
+True
+menu after BACK False
+menu after Esc False
+{'list': (4.15, []), 'options': (8.01, []), 'drag1': (13.05, ['87.7899']), 'drag2': (14.5, ['81.747']), 'drag3': (15.94, ['76.74']), 'dragged': (19.9, []), 'graphics': (23.56, []), 'shut': (33.1, [])}
+['[Info   :ForestOverlay] Replay cards: the run recorded 455 state(s) of 67 piece(s), 553 change(s).']
+field of view now 95.0 95
+
+=== piece 16
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hopeful-thompson-fb8157\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+=== piece 17
+longest frame paused on GRAPHICS 0.0
+own values same True [] read 9
+own menu True
+Replay cards: card 90 with 16 piece(s), by Camera_HUD; card 91 with 51 piece(s), by Camera; 108 item picture(s), 455 state(s) in 553 change(s).
+Replay pause menu: ready, 2 blur(s).
+Replay camera: on - the recording of 35.04 s, 987 look sample(s), 14 body place(s), 45 screen change(s), 988 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused; the runner's body was 0.01 m from the runner.
+look     h18a the runner's pause menu, the slider moving, GRAPHICS, back (each pair: the run, then the replay in first person) | picture h18a-run-list, h18a-new-list, h18a-run-options, h18a-new-options, h18a-run-drag1, h18a-new-drag1, h18a-run-drag2, h18a-new-drag2, h18a-run-drag3, h18a-new-drag3, h18a-run-dragged, h18a-new-dragged, h18a-run-graphics, h18a-new-graphics, h18a-run-shut, h18a-new-shut
+
+=== piece 18
+before 67.0714
+after 95.0 95 stored [['GetFloat(String key, Single defaultValue) returned 95'], ['GetFloat(String key, Single defaultValue) returned -1'], ['GetFloat(String key, Single defaultValue) returned -1'], ['GetFloat(String key, Single defaultValue) returned -1']]
+
+=== piece 19
+7: {'walks': 75.0, 'book': 70.215, 'shut': 75.0}
+8: speed ['OverlayPlugin._host._modules[practicerun]._clock.Speed = 0.1  (Single)'] [(2.4005, 75.0), (2.4647, 75.0), (2.5287, 75.0), (2.5927, 75.0), (2.657, 75.0), (2.7212, 75.0), (2.7854, 75.0), (2.8493, 75.0), (2.9132, 75.0), (2.977, 75.0), (3.041, 75.0), (3.1052, 75.0), (3.1695, 75.0), (3.2338, 75.0), (3.298, 75.0), (3.3619, 75.0), (3.4267, 75.0), (3.4908, 75.0), (3.5547, 75.0), (3.6191, 75.0)]
+own 95.0 95
+longest frame at the WATCH's start, ms 158.0
+['Burn(): done']
+['#-61264  player/player_BASE/jointsOffsetVR/char_Hips/Fire  (649.86, 95.51, -693)  0.5 m', '#-61280  player/player_BASE/jointsOffsetVR/char_Hips/Fire/Distortion  (649.47, 95.82, -692.96)  0.9 m', '#-239210  FireBuilt(Clone)/FireAll/P_FireMain/P_FireMain_Horizontal  (648.7, 95.68, -693.03)  1.4 m', '#-239198  FireBuilt(Clone)/FireAll/P_FireMain  (648.73, 95.73, -693.04)  1.4 m', '(1 more - max=N, a radius or a narrower name)', '5 object(s), nearest first']
+look     h20a mostly in the book, own setting 75 (each pair: the run, then the replay in first person) | picture h20a-run-walks, h20a-bk-walks, h20a-run-book, h20a-bk-book, h20a-run-shut, h20a-bk-shut
+pass     h20b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 20
+8: stepped from 3.2 by 0.06 [75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 75.0, 79.8, 84.6, 89.4, 94.2, 95.0, 95.0, 95.0, 94.4, 88.2, 81.6, 76.7, 73.6, 72.0, 71.0, 70.5, 70.3]
+8: played at 0.1x [(3.32, 75.0), (3.4, 75.0), (3.47, 75.0), (3.54, 75.0), (3.62, 75.0), (3.69, 75.0), (3.77, 76.1), (3.84, 82.0), (3.92, 88.0), (3.99, 93.9), (4.06, 95.0), (4.14, 95.0), (4.21, 94.7), (4.29, 87.4), (4.36, 79.6), (4.43, 74.7), (4.51, 72.2), (4.58, 71.0)]
+fire None
+lit True
+['Burn(): done']
+look     h21a a built fire, out, then lit in the run (each pair: the run, then the replay in first person) | picture h21a-run-dark, h21a-bf-dark, h21a-run-dark2, h21a-bf-dark2, h21a-run-burns, h21a-bf-burns
+
+=== piece 21
+own, as the run left it ['#-385712  FireBuilt(Clone)/Trigger  (653.99, 93.11, -713.1)  2.3 m', '1 object(s), nearest first'] ['#-61264  player/player_BASE/jointsOffsetVR/char_Hips/Fire  (654, 95.73, -713.87)  0.5 m', '#-61280  player/player_BASE/jointsOffsetVR/char_Hips/Fire/Distortion  (654.05, 96.04, -713', '#-385704  FireBuilt(Clone)/FireAll/P_FireMain/Smoke  (654.13, 94.64, -713.26)  1.0 m', '#-385684  FireBuilt(Clone)/FireAll/P_FireMain  (654.13, 93.88, -713.17)  1.6 m', '#-385696  FireBuilt(Clone)/FireAll/P_FireMain/P_FireMain_Horizontal  (654.04, 93.7, -713.1', '5 object(s), nearest first']
+after the way back to the clean state ['0 object(s), nearest first'] ['#-61264  player/player_BASE/jointsOffsetVR/char_Hips/Fire  (654, 95.72, -713.86)  0.5 m', '#-61280  player/player_BASE/jointsOffsetVR/char_Hips/Fire/Distortion  (654.05, 96.03, -713', '2 object(s), nearest first']
+own field of view 95.0 95 ['GetFloat(String key, Single defaultValue) returned 95']
+look     h22a the built fire again, the watcher's own gone (each pair: the run, then the replay in first person) | picture h22a-run-dark, h22a-nf-dark, h22a-run-dark2, h22a-nf-dark2, h22a-run-burns, h22a-nf-burns
+pass     h22b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 22
+['ParticleSystem.particleCount = 0  (Int32)'] ['0', 'False', 'False', 'False']
+

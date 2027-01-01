@@ -1,0 +1,2 @@
+# is the own body on fire now?
+show([l[:110] for l in g.run("tp 650 95.3 -693 270","wait 1","get #-61264 ParticleSystem.particleCount","get #-61264 ParticleSystem.isPlaying","get %s Stats.IsBurning"%S.ME,errors_ok=True)[2].lines],[S.value(b_) for b_ in g.run("get #-61264 ParticleSystem.particleCount","get #-61264 ParticleSystem.isPlaying","get #-61264 ParticleSystem.isEmitting","get %s Stats.IsBurning"%S.ME,errors_ok=True) if not b_.error]); r.shot("own-now")
