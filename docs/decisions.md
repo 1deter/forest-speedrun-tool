@@ -4294,6 +4294,12 @@ finish counts as a new best.
   world was loaded, where the bodies come on 1.8 s after the placement and
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
+- **Cave cannibals captured on the floor get their turn back (T-2281, built
+  2027-01-01, not seen in game).** A spawner's `paleOnCeiling` covers the whole
+  family, but its members walk and sleep on the floor too: only one captured
+  more than 1 m over the ground counts as hanging. And where a wait for the
+  first move is coming, the place is held until the world stands, like the
+  turn: an awake one ran up to 12 m off in the last 0.4 s.
 - **Captured cannibals stand on their places from the first frame (T-2280,
   built 2027-01-01, seen in game the same day).** They stood at their camp for 0.7 to
   0.9 s after a load with no wait. The place is written again in LateUpdate

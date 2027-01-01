@@ -29,11 +29,12 @@ namespace ForestOverlay.Game
             public float Turn;
         }
 
-        private const float For = 1.2f, Longest = 5f;   // s of game time since the placement
+        internal const float Longest = 5f;
+        private const float For = 1.2f;   // s of game time since the placement
 
         /// The frame in which a wait for the first move last said that it is about to stop the world, or does.
         public static int WaitFrame = -10;
-        private static bool WaitComes { get { return Time.frameCount - WaitFrame <= 1 && Time.timeScale != 0f; } }
+        internal static bool WaitComes { get { return Time.frameCount - WaitFrame <= 1 && Time.timeScale != 0f; } }
 
         // Who was given this object last: a restore soon after another must not turn it back.
         private static readonly Dictionary<int, BodyTurns> _owner = new Dictionary<int, BodyTurns>();

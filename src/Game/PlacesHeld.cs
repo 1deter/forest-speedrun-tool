@@ -18,7 +18,9 @@ namespace ForestOverlay.Game
     //
     // So the place is written once more in LateUpdate, after the frame's
     // scripts and coroutines and before it is drawn, about as long as
-    // EnemyKeeper's own routine runs. The log says how far off they were
+    // EnemyKeeper's own routine runs, and where a wait for the first move is
+    // coming until that has stopped the world (T-2281: an awake one ran up to
+    // 12 m off in the last 0.4 s before it). The log says how far off they were
     // (a cave's too: KeepPlaces' own line no longer counts the first second).
     // ------------------------------------------------------------------
     internal sealed class PlacesHeld : MonoBehaviour
@@ -30,6 +32,7 @@ namespace ForestOverlay.Game
             public Transform Body;
             public MonoBehaviour Spawner;
             public Vector3 At;
+            public bool Over;
             public float From, Off, Until;   // Off: m, the most it was away when written; Until: s, the last time it was
         }
 
@@ -74,7 +77,7 @@ namespace ForestOverlay.Game
                     One o = _all[i];
                     float since = Time.time - o.From;
                     // Only while it is this family's: the pool hands the same objects on.
-                    if (o.Body == null || since < 0f || since >= For || !_isMember(o.Body.gameObject, o.Spawner)) 
+                    if (o.Body == null || since < 0f || since >= BodyTurns.Longest || o.Over || !_isMember(o.Body.gameObject, o.Spawner))
                     {
                         _all.RemoveAt(i);
                         _done++;
@@ -87,6 +90,8 @@ namespace ForestOverlay.Game
                     float off = Vector3.Distance(o.Body.position, o.At);
                     if (off > 0.5f) { o.Off = Mathf.Max(o.Off, off); o.Until = since; }
                     o.Body.position = o.At;
+                    // Asked after the write: in the frame the wait stops the world the AI had its Update too.
+                    o.Over = since >= For && !BodyTurns.WaitComes;
                 }
                 if (_all.Count > 0) return;
                 enabled = false;
