@@ -1,0 +1,17 @@
+t0=time.time(); mk=r.mark(); n=w17.NAMES[w17.LONG]; CF_=lambda: (p.field(r,"_filter"),p.field(r,"_finding"))
+def setfind(tag):
+    w17.online(r); g.run("set %s %s._filter \"\""%(e2e.PLUGIN,g.mod("practice")),"call %s %s.RebuildVisible"%(e2e.PLUGIN,g.mod("practice")),"wait 0.3",errors_ok=True)
+    i=find(tag+"a","Aa filler 05") or find(tag+"a2","Aa filler 25"); r.real("click",0.2,int(i[0]+40),int(i[1]+i[3]/2)); g.run("wait 0.8")
+    f=find(tag+"b","Find")
+    if not f: f=find(tag+"b2","fil")
+    r.real("click",0.2,int(f[0]+20),int(f[1]+f[3]/2)); g.run("wait 0.4")
+    for c in ("21","17","26"): K(c,0.25)
+    show(tag,"typed",CF_())
+for tag,keys in (("A",("1c","3c")),("B",("3c",)),("C",("1c","3c"))):
+    setfind(tag)
+    for k in keys: K(k,0.6)
+    show(tag,"closed",CF_(),"tab open",G("hud","Visible") if False else "")
+    if tag=="C": r.g.run("select "+six.FIVE,"wait 0.3"); show("own spot first",sel(),p.field(r,"_page"))
+    show(L.do(r,"spot "+n,1,2)); K("3c",1); pic("f"+tag); onpage(tag); show(tag,"end",CF_(),"row",[find("f%sx"%tag,n[:20],part=True,last=False)])
+    K("3c",0.5)
+show("errs",errs(mk),round(time.time()-t0))

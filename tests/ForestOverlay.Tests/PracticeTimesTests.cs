@@ -35,6 +35,17 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void ACopyPickedFromElsewhereOpensOnlineOnIt()   // T-2870
+        {
+            Assert.True(OnlineSpots.OpensFor(true, false, "cave7", "cave7"));       // LOCAL shows
+            Assert.True(OnlineSpots.OpensFor(true, true, "sinkhole", "cave7"));     // another one is picked there
+            Assert.True(OnlineSpots.OpensFor(true, true, null, "cave7"));
+            Assert.False(OnlineSpots.OpensFor(true, true, "Cave7", "cave7"));       // it shows already
+            Assert.False(OnlineSpots.OpensFor(false, false, "cave7", "cave7"));     // an own spot stays on LOCAL
+            Assert.False(OnlineSpots.OpensFor(false, true, "sinkhole", "cave7"));
+        }
+
+        [Fact]
         public void FindMatchesLettersInOrderInNameOrGroup()
         {
             Assert.True(SpotFind.Matches("clmb", "Climb to the cave", "Elsewhere"));

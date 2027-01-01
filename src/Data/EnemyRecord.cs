@@ -260,6 +260,79 @@ namespace ForestOverlay.Data
             return same != bestSame ? same > bestSame : away < bestAway;
         }
 
+        /// Which of the live spawners at this captured family's place is its own, or -1. `live`: as they are now, null =
+        /// not to be had; with the neighbours' spawners. `others`: the captured families still without one. One that others of them have a better claim to
+        /// is left to them, when there are not enough such without it (T-2284): the game destroys a spawner with its last
+        /// member, and the one beside it was taken for it. With nobody to claim it, it will do: its members stand in.
+        public int Pick(IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            int best = -1, bestSame = -1;
+            float bestAway = 0f;
+            for (int i = 0; i < live.Count; i++)
+            {
+                if (live[i] == null || Away(live[i]) > AtPlace || Needed(i, live, others)) continue;
+                int same = Same(live[i]);
+                float away = Away(live[i]);
+                if (best >= 0 && !Closer(same, away, bestSame, bestAway)) continue;
+                best = i;
+                bestSame = same;
+                bestAway = away;
+            }
+            return best;
+        }
+
+        private float Away(FamilyRecord live) { return (live.Position - Position).magnitude; }
+
+        private int Same(FamilyRecord live)
+        {
+            int same = 0;
+            for (int i = 0; i < live.Settings.Count; i++) if (Setting(live.Settings[i].Key) == live.Settings[i].Value) same++;
+            return same;
+        }
+
+        // It is rather this one's than the other's: a cave's spawner never moves, so the place tells first, and of several
+        // at one place the settings.
+        private bool Claims(FamilyRecord live, FamilyRecord other)
+        {
+            if (live == null || Away(live) > AtPlace) return false;
+            float nearer = other.Away(live) - Away(live);
+            return nearer > OnePlace || nearer >= -OnePlace && Same(live) > other.Same(live);
+        }
+
+        // Without the i-th, one of the others that could have had one at its place gets none (each spawner to one family, as
+        // many as can be: along chains of neighbours too).
+        private bool Needed(int i, IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            bool claimed = false;
+            for (int k = 0; k < others.Count && !claimed; k++) claimed = others[k].Claims(live[i], this);
+            return claimed && Served(i, true, live, others) > Served(i, false, live, others);
+        }
+
+        private int Served(int i, bool with, IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            int[] of = new int[live.Count];
+            for (int j = 0; j < of.Length; j++) of[j] = -1;
+            int served = 0;
+            for (int k = 0; k < others.Count; k++) if (Serve(k, new bool[of.Length], of, i, with, live, others)) served++;
+            return served;
+        }
+
+        private bool Serve(int k, bool[] asked, int[] of, int i, bool with, IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            for (int j = 0; j < of.Length; j++)
+            {
+                if (asked[j] || live[j] == null || others[k].Away(live[j]) > AtPlace || j == i && !(with && others[k].Claims(live[i], this))) continue;
+                asked[j] = true;
+                if (of[j] >= 0 && !Serve(of[j], asked, of, i, with, live, others)) continue;
+                of[j] = k;
+                return true;
+            }
+            return false;
+        }
+
+        private const float OnePlace = 0.1f;   // m: an entry keeps two decimals
+        private const float AtPlace = 2f;   // m
+
         public string Encode()
         {
             string[] kv = new string[Settings.Count];

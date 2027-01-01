@@ -211,16 +211,18 @@ Played on 1 January 2027 but for T-1195.md 8, a molotov by hand (3 and 5), T-160
 
 ## 10: ONLINE on the local site
 
-`w17=P.load_file(e2e.ROOT/"tests"/"rounds"/"17_practice_online.py","r17h"); w17.ready(r)` as in `menu2/tools/p3.py`.
+Played in part 1 January 2027 (`pc-2027-01-01-tester-3-s10`: what is left stands there). `w17=P.load_file(e2e.ROOT/"tests"/"rounds"/"17_practice_online.py","r17h"); w17.ready(r)` as in `menu2/tools/p3.py`. The hands borrow round 35's site: for this sitting start them with `ROUND = 17` in `scripts/play-hands.py`, not committed.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1101 | An own spot, DELETE ONLINE by a real click, BACK in its box, again, the box's yes. | the box names the spot; after BACK it is still online; after yes it is LOCAL only |
-| T-2195 | 7: `bind f6 removespot <spot>`, F6. 8: the round's site stopped (`r.site`), `downloadspot ` typed. 10: DOWNLOAD, REMOVE and the On the site tick by the mouse. | 7. runs from the command line only. 8. could not read the website. 10. each with its box and its line |
+| T-1101 | An own spot, DELETE ONLINE by a real click, BACK in its box, again, the box's yes. | the box asks "Take it off the website?" (the spot's name is on the page behind it, not in the box); after BACK it is still online; after yes it is LOCAL only |
+| T-2195 | 7: `bind f1 removespot <spot>`, F1 (F6 has Save spot here: `bind` refuses it). 8: `r.site.down=True` and a list never read (`_webLoaded` false, `WebSpots.Clear`, `WebInvalidate`), `downloadspot ` typed: a list read before stays. 10: DOWNLOAD and the On the site tick by the mouse (REMOVE is not on the page: `PracticeMock.ShowOnlineExtras`; `removespot` does it). | 7. runs from the command line only. 8. could not read the website. 10. each with its box and its line |
 | T-2197 | T-2197.md 4 on a full run, 7 to 10. | as the note says, by the word |
 | T-0922 | Two runs under 0.05 s apart; Edit HUD > Timer > Decimals 1, then 3; ONLINE's list and TOP TIMES. | the same time written alike in both places at each setting |
 
 ## 11: the window, the game's Options, other shapes (the PC alone)
+
+Played in part on 1 January 2027 (`pc-2027-01-01-tester-2-s11`): round 49 steps 4 and 2 and round 41 step 2p play most of it by themselves. What is left stands in the last column of its notes. In T-0587's row: Alt+Enter turns borderless off on purpose (the log says so), so "the row still says BORDERLESS" holds only for the other lines; after it the row is wrong.
 
 | Task | Do | What must be there |
 |---|---|---|

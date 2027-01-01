@@ -31,6 +31,11 @@ namespace ForestOverlay.Game
     // PARTS: a molotov's bottle goes and its flame comes, a flare burns out.
     // So which of its renderers and lights are seen is kept too, in the
     // order the prefab has them; a replay's copy has the same.
+    //
+    // PIECES (T-2285): a molotov's bottle breaks into pieces that fly metres
+    // apart, some of them burning (live, 2027-01-01). Once one has moved from
+    // its place in the bottle it is a thing of its own, by the kind
+    // "Molotov/SmirBroken/<piece>", and no part of the bottle any more.
     // ------------------------------------------------------------------
     public static class PropWatch
     {
@@ -53,6 +58,8 @@ namespace ForestOverlay.Game
             public int Key;
             public float Born;          // Time.realtimeSinceStartup
             public Part[] Parts;
+            public Transform Broken;    // holds the pieces it breaks into, null = it doesn't
+            public Vector3?[] Whole;    // where its children are while it is whole, null = it was told of
             // This run's:
             public bool Again;          // the same object, thrown another time
             public Vector3 P;           // where it was last seen to move, and when
@@ -175,6 +182,7 @@ namespace ForestOverlay.Game
         {
             if (set == null) return;
             if (!ReferenceEquals(set, _set)) Into(set, t);
+            for (int i = Things.Count - 1; i >= 0; i--) if (Things[i].Broken != null) Pieces(Things[i]);
             // A bomb is read before its blast ends it: one thrown at the
             // feet with no fuse left has a place too.
             for (int i = Things.Count - 1; i >= 0; i--)
@@ -249,6 +257,32 @@ namespace ForestOverlay.Game
                 if (!b.IsBomb && now - b.Born > FreshSeconds) { Things.RemoveAt(i); continue; }
                 b.MovedAt = t;
                 b.Next = b.NextParts = 0f;
+            }
+        }
+
+        private static void Pieces(Thing of)
+        {
+            if (!of.Broken.gameObject.activeInHierarchy || of.Root == null) return;
+            for (int i = 0; i < of.Whole.Length && i < of.Broken.childCount && Things.Count < MaxThings; i++)
+            {
+                Transform piece = of.Broken.GetChild(i);
+                if (of.Whole[i] == null || !piece.gameObject.activeInHierarchy || (piece.localPosition - of.Whole[i].Value).sqrMagnitude < 0.02f * 0.02f) continue;
+                of.Whole[i] = null;
+                bool seen = false;
+                for (int k = 0; k < of.Parts.Length; k++)
+                {
+                    Component c = of.Parts[k].R != null ? (Component)of.Parts[k].R : of.Parts[k].L;
+                    if (c == null || !c.transform.IsChildOf(piece)) continue;
+                    of.Parts[k] = new Part();
+                    seen = true;
+                }
+                if (!seen) continue;
+                string way = piece.name;
+                for (Transform up = piece.parent; up != null && up != of.Root; up = up.parent) way = up.name + "/" + way;
+                string kind = PropSet.PieceKind(of.Kind, way);
+                if (kind.Length == 0) continue;
+                Add(null, piece, piece, piece.gameObject.GetInstanceID(), kind);
+                of.NextParts = 0f;
             }
         }
 
@@ -327,11 +361,11 @@ namespace ForestOverlay.Game
         {
             if (root == null || BodyWatch.Follows(root) || (_bombType != null && root.GetComponentInChildren(_bombType, true) != null)) return;
             Rigidbody body = root.GetComponentInChildren<Rigidbody>(true);
-            Add(null, root, body != null ? body.transform : root, root.gameObject.GetInstanceID());
+            Add(null, root, body != null ? body.transform : root, root.gameObject.GetInstanceID(), PropSet.KindOf(root.name));
             BurnWatch.Bottle(root);
         }
 
-        private static void Add(Component bomb, Transform root, Transform moves, int key)
+        private static void Add(Component bomb, Transform root, Transform moves, int key, string kind)
         {
             float now = Time.realtimeSinceStartup;
             for (int i = Things.Count - 1; i >= 0; i--)
@@ -362,10 +396,13 @@ namespace ForestOverlay.Game
             Quaternion back = Quaternion.Inverse(moves.rotation);
             b.Off = back * (root.position - moves.position);
             b.Turned = back * root.rotation;
-            b.Kind = PropSet.KindOf(root.name);
+            b.Kind = kind;
             b.Key = key;
             b.Born = now;
             b.Parts = PartsOf(root);
+            b.Broken = bomb == null ? BurnWatch.BreaksAt(root) : null;
+            b.Whole = new Vector3?[b.Broken != null ? b.Broken.childCount : 0];
+            for (int i = 0; i < b.Whole.Length; i++) b.Whole[i] = b.Broken.GetChild(i).localPosition;
             Things.Add(b);
         }
 
@@ -381,7 +418,7 @@ namespace ForestOverlay.Game
                 // (MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed, live
                 // 2026-12-22): what is shown is the nearest object made from a prefab.
                 Transform moves = Thrown(bomb) ?? bomb.transform;
-                Add(bomb, moves, moves, bomb.GetInstanceID());
+                Add(bomb, moves, moves, bomb.GetInstanceID(), PropSet.KindOf(moves.name));
             }
             catch (Exception) { }
         }

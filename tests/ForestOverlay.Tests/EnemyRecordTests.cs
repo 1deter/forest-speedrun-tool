@@ -192,6 +192,97 @@ namespace ForestOverlay.Tests
             Assert.Equal(want, f.MoreThan(name, now));
         }
 
+        // T-2284: which live spawner is a captured family's own.
+        private static FamilyRecord Fam(float x, string settings)
+        {
+            FamilyRecord f;
+            Assert.True(FamilyRecord.TryDecode("0|" + x + ",0,0|0|allCaveSpawns|" + settings, out f));
+            return f;
+        }
+
+        private const string Skinny = "amount_skinny_pale=1,amount_pale=0,pale=True", Pale = "amount_skinny_pale=0,amount_pale=2,pale=True";
+
+        [Fact]
+        public void TheSpawnerBesideADestroyedOneIsLeftToItsOwnFamily()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(1.9f, Pale);
+            FamilyRecord[] live = { Fam(1.9f, Pale.Replace("amount_pale=2", "amount_pale=1")) };
+            Assert.Equal(-1, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(0, pale.Pick(live, new[] { skinny }));
+            Assert.Equal(0, pale.Pick(live, new FamilyRecord[0]));
+        }
+
+        [Fact]
+        public void WithBothThereEachGetsItsOwn()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(1.9f, Pale);
+            FamilyRecord[] live = { Fam(1.9f, Pale), Fam(0f, Skinny) };
+            Assert.Equal(1, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(0, pale.Pick(live, new[] { skinny }));
+            Assert.Equal(0, pale.Pick(new[] { live[0], null }, new FamilyRecord[0]));
+        }
+
+        [Fact]
+        public void WithOneToSpareAnotherKindStandsIn()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(1.9f, Pale);
+            FamilyRecord[] live = { Fam(1.9f, Pale), Fam(0f, Pale) };   // the game drew another kind for the skinny one's
+            Assert.Equal(1, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(0, pale.Pick(new[] { live[0], null }, new FamilyRecord[0]));
+        }
+
+        [Fact]
+        public void AtOnePlaceTheSettingsTell()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(0f, Pale);
+            Assert.Equal(-1, skinny.Pick(new[] { Fam(0f, Pale) }, new[] { pale }));
+            FamilyRecord[] live = { Fam(0f, Pale), Fam(0f, Pale) };     // one to spare: its members stand in
+            Assert.Equal(0, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(-1, skinny.Pick(live, new[] { pale, pale }));  // two families, two spawners: none
+        }
+
+        [Theory]
+        [InlineData("amount_pale=1", "amount_pale=2")]
+        [InlineData("amount_skinny=1,amount_baby=3", "amount_pale=1,amount_baby=3")]
+        public void ANeighbourWithAKindInCommonKeepsItsSpawnerToo(string dead, string alive)
+        {
+            FamilyRecord gone = Fam(0f, dead), there = Fam(1.9f, alive);
+            FamilyRecord[] live = { Fam(1.9f, alive) };
+            Assert.Equal(-1, gone.Pick(live, new[] { there }));
+            Assert.Equal(0, there.Pick(live, new[] { gone }));
+        }
+
+        [Fact]
+        public void AThirdFamilysSpawnerIsNotOneToSpare()
+        {
+            FamilyRecord dead = Fam(0f, Skinny), second = Fam(1.5f, Pale), third = Fam(3.3f, Pale);
+            FamilyRecord[] live = { Fam(1.5f, Pale), Fam(3.3f, Pale) };
+            Assert.Equal(-1, dead.Pick(live, new[] { second, third }));
+            Assert.Equal(0, second.Pick(live, new[] { dead, third }));
+            Assert.Equal(1, third.Pick(live, new[] { dead, second }));
+            Assert.Equal(0, second.Pick(live, new[] { third, dead }));
+            FamilyRecord[] more = { live[0], live[1], Fam(1.5f, Pale) };   // nobody's: now there is one
+            Assert.NotEqual(-1, dead.Pick(more, new[] { second, third }));
+        }
+
+        [Fact]
+        public void ADeadNeighbourDoesNotTakeWhatIsItsOwn()
+        {
+            FamilyRecord own = Fam(0f, Skinny), dead = Fam(1.5f, Pale);
+            FamilyRecord[] live = { Fam(0f, Skinny) };
+            Assert.Equal(0, own.Pick(live, new[] { dead }));
+            Assert.Equal(-1, dead.Pick(live, new[] { own }));
+        }
+
+        [Fact]
+        public void ASpawnerOfOtherKindsWillDoWhenNobodyElseClaimsIt()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny);
+            Assert.Equal(0, skinny.Pick(new[] { Fam(0f, Pale) }, new FamilyRecord[0]));
+            Assert.Equal(0, skinny.Pick(new[] { Fam(0f, Pale) }, new[] { Fam(40f, Pale) }));   // its like is elsewhere
+            Assert.Equal(-1, skinny.Pick(new[] { Fam(2.1f, Skinny) }, new FamilyRecord[0]));   // not at its place
+        }
+
         [Fact]
         public void ASettingIsReadByItsName()
         {

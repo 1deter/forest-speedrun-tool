@@ -45,6 +45,26 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void APieceIsToldByTheThingAndItsWayDown()
+        {
+            string way;
+            string kind = PropSet.PieceKind("Molotov", "SmirBroken/cell_015");
+            Assert.Equal("Molotov", PropSet.WholeKind(kind, out way));
+            Assert.Equal("SmirBroken/cell_015", way);
+            Assert.Equal("Molotov", PropSet.WholeKind("Molotov", out way));
+            Assert.Equal("", way);
+            Assert.Equal("", PropSet.PieceKind("Molotov", "Added(Clone)/cell"));   // not in the prefab
+            Assert.Equal("", PropSet.PieceKind("Molotov", "a|b"));                 // could not be written as it is
+
+            PropSet run = new PropSet();
+            run.Read(1f, 7, kind, new Vector3(1f, 2f, 3f), Turn.None);
+            run.Leave(2f, 7, PropTrack.Gone);
+            PropSet back = new PropSet();
+            back.Parse(new[] { "o", "0", "1", run.Props[0].Kind });
+            Assert.Equal(kind, back.Props[0].Kind);
+        }
+
+        [Fact]
         public void TheSeenPartsAreKeptOnChangeAndComeBack()
         {
             Attempt a = Run();

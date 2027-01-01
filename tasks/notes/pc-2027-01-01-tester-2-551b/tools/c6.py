@@ -1,0 +1,2 @@
+[slay(e[0]) for e in enemies(150)]; g.run("wait 8"); show("dead",hp()); mk=r.mark(); g.run("release all","select "+SV); g.run("restart "+SV,timeout=300); r.until("wait",lambda: f.holding(g),60); g.run("wait 0.5"); show("WAIT 0.5 s",hp()); g.run("wait 1.5"); world("WAIT 2 s"); kinds(); show("health",hp())
+g.run("axis Vertical -1 0.1","wait 3"); world("3 s after the move"); kinds(); show("health",hp()); show("   log",re.findall(LOGY,r.said(mk)),"errors",gerr(mk))

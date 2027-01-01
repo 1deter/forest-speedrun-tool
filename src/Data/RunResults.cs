@@ -185,7 +185,7 @@ namespace ForestOverlay.Data
         {
             if (float.IsNaN(final)) return "";
             if (float.IsNaN(previousPb)) return "First finished run - a new personal best.";
-            float d = Ms(final) - Ms(previousPb);
+            float d = SplitTable.Diff(final, previousPb);
             string was = SplitTable.Time(previousPb, Math.Max(decimals, 2));
             if (d < 0f) return "New personal best by " + By(-d, decimals) + "! (was " + was + ")";
             if (d == 0f) return "Tied the personal best (" + was + ").";
@@ -205,7 +205,7 @@ namespace ForestOverlay.Data
             string who = string.IsNullOrEmpty(name) ? "the comparison" : name;
             if (float.IsNaN(final)) return "";
             if (float.IsNaN(compareFinal)) return "vs " + who + ": no time to compare yet.";
-            return "vs " + who + ": " + SplitTable.Delta(final - compareFinal, decimals);
+            return "vs " + who + ": " + SplitTable.Delta(SplitTable.Diff(final, compareFinal), decimals);
         }
 
         /// The run's load-removed time (Data/LoadTimes): "Load-removed time:

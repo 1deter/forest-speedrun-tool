@@ -3567,6 +3567,8 @@ only near the runner. **Build choices of the thread, open to change:**
   Pieces of bodies are bodies.
 - **The fire a molotov leaves is a flame of its own** (T-2282, seen in game 2027-01-01; a jump into it while paused mended by T-2283): the game takes it from the pool its
   burning plants use and hangs it on nothing, so it goes with those (`flame|` marks, `Game/BurnWatch`), not with the bottle.
+- **The bottle's pieces fly by themselves** (T-2285, built 2027-01-01; seen in game): each that moves from its place in the bottle is a thing of its own in the
+  run, by the kind `Molotov/SmirBroken/<piece>`, with its own flame. An older version plays such a run without the pieces.
 - **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
   builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
   For 4 s after a break the recorder looks for new pickups within 15 m, at most ten times a second and only when the roots' number changed.
@@ -4296,6 +4298,12 @@ finish counts as a new best.
   world was loaded, where the bodies come on 1.8 s after the placement and
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
+- **A captured cave family whose last member died comes back without a Full
+  load (T-2284, built 2027-01-01; seen in
+  game).** The game destroys its
+  spawner with it, so another cave spawner is copied to the place with the
+  captured settings (`EnemyKeeper.BuildCaveSpawner`), and one beside it is
+  left to the family it fits (`FamilyRecord.Pick`).
 - **A jump into a fire shows its flames as old as the run's (T-2283, built
   2027-01-01, seen in game, its dying
   seconds too).** Flames of molotovs and plants are worked out
@@ -4311,10 +4319,9 @@ finish counts as a new best.
   same day: right, but for a sleeper that turned on after it was laid down, 8
   of 10 RESTARTs. What turns it is not known, so it is turned back each frame
   while it sleeps, until nothing has turned it for 1 s (20 s at most;
-  `Game/SleepersTurned`), right in game. A cave family one of which died
+  `Game/SleepersTurned`; seen in game 2027-01-01). A cave family one of which died
   came back one short after Quick loads (I-1339): the live spawner's number is raised
-  to the captured one first, never lowered. One that was the only one of its family
-  still takes a neighbour's spawner (I-1340).
+  to the captured one first, never lowered.
 - **Captured cannibals stand on their places from the first frame (T-2280,
   built 2027-01-01, seen in game the same day).** They stood at their camp for 0.7 to
   0.9 s after a load with no wait. The place is written again in LateUpdate

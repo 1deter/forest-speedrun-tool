@@ -69,6 +69,7 @@ namespace ForestOverlay.Modules
             Segment s = SpotNamed(a[0]);
             if (s == null) return CommandOutcome.Not("SPOT NOT LOADED", "it is gone");
             if (!ReferenceEquals(_selected, s)) Select(s);   // the restart key goes with the list's pick
+            else ShowCopyOnline(s);
             return StartSpot(s);
         }
 
