@@ -711,7 +711,7 @@ namespace ForestOverlay.Game
                 if (EnemyRecord.TryDecode(memberEntries[i], out r)) all.Add(r);
             }
             Dictionary<int, MonoBehaviour> built = new Dictionary<int, MonoBehaviour>();
-            int caveFamilies = 0, started = 0;
+            int caveFamilies = 0, started = 0, raised = 0;
             List<int> notStarted = new List<int>();
             for (int i = 0; i < familyEntries.Count; i++)
             {
@@ -727,6 +727,8 @@ namespace ForestOverlay.Game
                 // anew, the old members despawned first.
                 List<EnemyRecord> want = new List<EnemyRecord>();
                 for (int k = 0; k < all.Count; k++) if (all[k].Family == f.Index) want.Add(all[k]);
+                // Also for one that is spawned only later (SpawnTheGone).
+                if (want.Count > 0 && RaiseAmounts(sm, f)) raised++;
                 if (!HasMembers(sm, want) && sm.gameObject.activeInHierarchy)
                 {
                     DespawnMembers(ctrl, sm);
@@ -741,7 +743,8 @@ namespace ForestOverlay.Game
 
             string note = "cave: " + (orphans > 0 ? orphans + " orphaned member(s) despawned, " : "") +
                           built.Count + " of " + caveFamilies + " cave famil" + (caveFamilies == 1 ? "y" : "ies") + " found" +
-                          (started > 0 ? ", " + started + " spawned anew" : "");
+                          (started > 0 ? ", " + started + " spawned anew" : "") +
+                          (raised > 0 ? ", " + raised + " given back the number(s) the dead had taken off" : "");
             if (built.Count == 0) { done(note); yield break; }
             string positions = null;
             IEnumerator place = PlaceBuilt(built, members, maxWait, delegate(string n) { positions = n; }, notStarted, stale);
@@ -1126,6 +1129,7 @@ namespace ForestOverlay.Game
                         drops.Append(drops.Length > 0 ? ", " : "").Append("family ").Append(kv.Key).Append(' ')
                              .Append(drop.ToString("0.0", CultureInfo.InvariantCulture)).Append(" m");
                     }
+                    SleepersTurned.Forget(have[match[i]].Go);
                     if (ClearSleepBlocker(have[match[i]].Go)) unblocked++;
                     Place(kv.Value, have[match[i]], want[i], at);
                     placed++;
@@ -1144,7 +1148,13 @@ namespace ForestOverlay.Game
                         // and runs about (author, v0.24.21). Decide now.
                         InitWakeUp(have[match[i]].Go);
                         kept.Add(have[match[i]].Go, kv.Value, Fsm(have[match[i]].Go, "action_sleepingFSM"), Fsm(have[match[i]].Go, "global_brainFSM"));
-                        if (want[i].Pose != null) down.Add(have[match[i]].Go, Fsm(have[match[i]].Go, "action_sleepingFSM"), want[i].Pose, hung);
+                        if (want[i].Pose != null)
+                        {
+                            Component setup = have[match[i]].Setup, sleep = Fsm(have[match[i]].Go, "action_sleepingFSM");
+                            down.Add(have[match[i]].Go, sleep, want[i].Pose, hung,
+                                     hung ? null : SleepersTurned.Hold(have[match[i]].Go, kv.Value, sleep, want[i].Pose.Yaw, IsMember, IsAsleep,
+                                                                       delegate { int h = ReadHealth(setup); return h <= 0 && h != -1; }));
+                        }
                     }
                 }
                 // Members the capture did not have (killed before it).
@@ -1476,6 +1486,21 @@ namespace ForestOverlay.Game
                 bestAway = away;
             }
             return best;
+        }
+
+        /// See FamilyRecord.MoreThan. True when one was raised.
+        private bool RaiseAmounts(MonoBehaviour sm, FamilyRecord f)
+        {
+            bool any = false;
+            for (int i = 0; i < _settings.Count; i++)
+            {
+                if (_settings[i].FieldType != typeof(int)) continue;
+                int? more = f.MoreThan(_settings[i].Name, (int)_settings[i].GetValue(sm));
+                if (more == null) continue;
+                _settings[i].SetValue(sm, more.Value);
+                any = true;
+            }
+            return any;
         }
 
         private int SameSettings(MonoBehaviour sm, FamilyRecord f)

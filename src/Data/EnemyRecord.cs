@@ -242,6 +242,17 @@ namespace ForestOverlay.Data
             return null;
         }
 
+        /// What a cave spawner's setting is to be before its family is spawned anew: the captured number when the live
+        /// one is lower, null = as it is. A family that had lost one read `amount_pale` 1 for 2 (PC, 2027-01-01;
+        /// likely the game takes one off with each that dies) and came back one short until a Full load.
+        public int? MoreThan(string name, int now)
+        {
+            int captured;
+            if (!name.StartsWith("amount_", StringComparison.Ordinal) ||
+                !int.TryParse(Setting(name), NumberStyles.Integer, CultureInfo.InvariantCulture, out captured)) return null;
+            return captured > now ? (int?)captured : null;
+        }
+
         /// Of two spawners at a family's place, whether the first is rather its own: more settings the same,
         /// then nearer.
         public static bool Closer(int same, float away, int bestSame, float bestAway)
