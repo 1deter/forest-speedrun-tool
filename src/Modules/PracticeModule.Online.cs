@@ -238,6 +238,14 @@ namespace ForestOverlay.Modules
             if (!OnlineSpots.OpensFor(SegmentLibrary.IsCommunity(s), _page == SpotPage.Online, _onId, s.Id)) return;
             OnlinePick(s.Id);
             ShowPage((int)SpotPage.Online);
+            RevealCopy(s);
+        }
+
+        /// A downloaded copy's row comes into view with Find empty: for a typed line also when it is
+        /// the picked one already (a click on a row keeps the letters).
+        private void RevealCopy(Segment s)
+        {
+            if (!SegmentLibrary.IsCommunity(s)) return;
             ClearFind();
             _onReveal = s.Id;
             _onVersion = -1;   // the list is made again, at its row

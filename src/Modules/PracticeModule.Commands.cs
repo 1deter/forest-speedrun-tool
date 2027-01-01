@@ -70,6 +70,7 @@ namespace ForestOverlay.Modules
             if (s == null) return CommandOutcome.Not("SPOT NOT LOADED", "it is gone");
             if (!ReferenceEquals(_selected, s)) Select(s);   // the restart key goes with the list's pick
             else ShowCopyOnline(s);
+            RevealCopy(s);
             return StartSpot(s);
         }
 
