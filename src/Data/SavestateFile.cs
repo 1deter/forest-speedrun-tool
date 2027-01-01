@@ -93,7 +93,9 @@ namespace ForestOverlay.Data
     // Game/FoodKeeper); empty when nothing did, absent before T-2296.
     // `sleepers` how the cannibals asleep in `enemies` lay, by their number
     // there (Data/SleepPose); absent when none slept, and before T-1254 (then
-    // they lie down by themselves, seconds after a restore).
+    // they lie down by themselves, seconds after a restore). `turns` which
+    // way the bodies of the others faced (Data/BodyTurn); absent before T-2278
+    // (then an awake cannibal faces the way its new body was spawned).
     // `animals` each live animal's health, hurt skin and poison (Data/
     // AnimalStates, Game/AnimalKeeper); absent when none, and before T-0425
     // (then animals are left as they are). `animalposes`, `animalzones`,
@@ -388,9 +390,10 @@ namespace ForestOverlay.Data
             if (Panels != null) Line(sb, "panels", string.Join(";", Panels.ToArray()));
             if (Enemies != null)
             {
-                string sleepers;
-                Line(sb, "enemies", string.Join(";", SleepPose.Apart(Enemies, out sleepers)));
+                string sleepers, turns;
+                Line(sb, "enemies", string.Join(";", SleepPose.Apart(BodyTurn.Apart(Enemies, out turns), out sleepers)));
                 if (sleepers.Length > 0) Line(sb, "sleepers", sleepers);
+                if (turns.Length > 0) Line(sb, "turns", turns);
             }
             if (Families != null) Line(sb, "families", string.Join(";", Families.ToArray()));
             if (Areas.Length > 0) Line(sb, "areas", Areas);
@@ -462,7 +465,7 @@ namespace ForestOverlay.Data
             }
 
             SavestateFile s = new SavestateFile();
-            string sleepers = null;
+            string sleepers = null, turns = null;
             for (int i = 1; i < lines.Length; i++)
             {
                 string line = lines[i].TrimEnd('\r');
@@ -591,6 +594,7 @@ namespace ForestOverlay.Data
                             break;
                         }
                     case "sleepers": sleepers = value; break;
+                    case "turns": turns = value; break;
                     case "enemies":
                         {
                             s.Enemies = new List<string>();
@@ -632,6 +636,7 @@ namespace ForestOverlay.Data
             }
 
             SleepPose.Together(s.Enemies, sleepers);
+            BodyTurn.Together(s.Enemies, turns);
             if (s.Data.Length == 0) { error = "no data line"; return null; }
             return s;
         }

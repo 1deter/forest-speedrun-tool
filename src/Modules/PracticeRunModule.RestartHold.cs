@@ -183,6 +183,7 @@ namespace ForestOverlay.Modules
             bool restoring = Time.frameCount - _holdFrom < 2 || NearViewsComing || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || SleepersDown.Laying || (_savestates != null && (_savestates.Busy || _savestates.Settling));
             // Co-op: the others play on, as under the game's own pause and in a replay (Game/WorldPace); he is still held unharmed.
             RestartHold.World step = RestartHold.WorldStep(HoldFreezesWorld && !MenuClose.Multiplayer(), restoring, MenuClose.PauseMenuOpen(), _worldStill, Time.timeScale);
+            if (HoldFreezesWorld && !MenuClose.Multiplayer()) BodyTurns.WaitFrame = Time.frameCount;   // the awake ones are kept turned until it stands (T-2278)
             if (step == RestartHold.World.Release) { ReleaseWorld(); return; }
             if (step != RestartHold.World.Stop) return;
             Time.timeScale = 0f;

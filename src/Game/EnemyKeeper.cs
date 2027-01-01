@@ -329,6 +329,7 @@ namespace ForestOverlay.Game
                     Component sleep = Fsm(c.Go, "action_sleepingFSM");
                     r.Asleep = IsAsleep(sleep);
                     if (r.Asleep) r.Pose = SleepersDown.Read(c.Go, sleep);
+                    if (r.Pose == null) r.Turn = BodyTurns.Read(c.Go);
                     members.Add(r.Encode());
                 }
                 note = live.Count + " cannibal(s) in " + index.Count + " famil" + (index.Count == 1 ? "y" : "ies");
@@ -1048,6 +1049,7 @@ namespace ForestOverlay.Game
             IList babies = cave && _babies != null ? _babies.GetValue(ctrl) as IList : null;
             StringBuilder drops = new StringBuilder();
             List<Cannibal> sleepers = new List<Cannibal>();
+            BodyTurns turns = new BodyTurns(IsMember);   // which way the others faced (T-2278)
             SleepersDown down = new SleepersDown(IsAsleep);   // how they lay (T-1254)
             List<Vector3> sleepAt = new List<Vector3>();
             List<float> sleepYaw = new List<float>();
@@ -1123,6 +1125,8 @@ namespace ForestOverlay.Game
                     if (ClearSleepBlocker(have[match[i]].Go)) unblocked++;
                     Place(kv.Value, have[match[i]], want[i], at);
                     placed++;
+                    // One of a ceiling hangs: its turn says nothing.
+                    if (want[i].Turn != null && !hangs) turns.Add(have[match[i]].Go, kv.Value, want[i].Turn.Value);
                     if (cave) watched.Add(Watch(kv.Value, have[match[i]], want[i], at, hangs));
                     if (want[i].Asleep)
                     {
@@ -1150,6 +1154,7 @@ namespace ForestOverlay.Game
             PlacedAt = Time.realtimeSinceStartup;
             MembersPlaced = true;
             PlacedTime = Time.time;
+            if (turns.Count > 0 && ctrl != null) ctrl.StartCoroutine(turns.Keep());
             // The surface's have none: they can be placed beside a cave's, whose watch goes on (SurfaceFamiliesInCave).
             if (watched.Count > 0) _keeping = KeepPlaces(watched, watch, stale);
 
@@ -1193,6 +1198,7 @@ namespace ForestOverlay.Game
                  ", " + unblocked + " sleep blocker(s) cleared, " + sleepFamilies + " sleeping famil" + (sleepFamilies == 1 ? "y" : "ies") +
                  (sleepers.Count > 0 ? ", " + slept + " of " + sleepers.Count + " asleep on their spot" +
                                        (ordered > 0 ? " (" + ordered + " still awake, sent to sleep)" : "") + down.Note() : "") +
+                 (turns.Count > 0 ? ", " + turns.Count + " turned as captured" : "") +
                  (late > 0 ? ", " + late + " famil" + (late == 1 ? "y" : "ies") + " gone or not there yet, spawned in the wait" : "") +
                  (off > 0 ? ", " + off + " with the spawner's object off" : "") +
                  (standIns > 0 ? ", " + standIns + " of another kind (" + others + ")" : "") +

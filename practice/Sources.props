@@ -86,6 +86,7 @@
     <PracticeSources Include="$(RepoRoot)src/Game/ElevatorRides.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/EnemyKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/SleepersDown.cs" />
+    <PracticeSources Include="$(RepoRoot)src/Game/BodyTurns.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FireKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FoodKeeper.cs" />
     <PracticeSources Include="$(RepoRoot)src/Game/FullCapacityWatch.cs" />
