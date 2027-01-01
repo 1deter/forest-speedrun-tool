@@ -1,0 +1,1 @@
+mk=r.mark(); long_(six.AGAIN,101.3); show("results",res(),results_:=[six.results(r,q) for q in ("_resHeadline.text",)]); pic("b2r"); closeres(); pic("b2p"); p.show(r,six.AGAIN); show("page",table("b2w")); pic("b2g"); show("errs",errs(mk))
