@@ -4296,8 +4296,9 @@ finish counts as a new best.
 - **Awake captured cannibals face as they did (T-2278, built 2027-01-01,
   not yet seen in game):** only the `_BASE` object turns, the root never
   does, and the capture read the root. Its turn is kept in a `turns` line and
-  held for the 1.2 s in which the restore's despawns land, so up to the
-  frame the wait can stop the world; then their AI has it.
+  held for 1.2 s of game time after the placement, and where a wait for the
+  first move is coming until it has stopped the world (5 s at most); then
+  their AI has it.
 - **Second PC look (tester-3 at 15e58245, 13:53 UTC; T-1271):** standing
   still, sounds, first move at 60 and 240 fps, pause menu, RESTARTs and a
   quick load in the wait all pass. Three faults with the option on:

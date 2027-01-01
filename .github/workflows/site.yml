@@ -55,6 +55,7 @@ on:
       - 'src/Data/PlaneSites.cs'
       - 'src/Data/SegmentBundle.cs'
       - 'src/Data/SavestateFile.cs'
+      - 'src/Data/BodyTurn.cs'
       - 'src/Data/SleepPose.cs'
       - 'src/Data/VectorText.cs'
       - 'src/Data/ChoppedTree.cs'
