@@ -1,0 +1,230 @@
+=== piece 1
+site token empty
+key empty
+practice module OverlayPlugin._host._modules[practice]: no item with Id 'practice'; ids: commandline, mainwindow, update, settings, runinfo, inventory, collectibles, dumps, explorer, runtimer, runresults, deaths, bridge, upload, srcsend, problems, runmode, runstab, inputs, gamecontrols, gamefixes, displaymode, optionmenus
+all words ['FOREST OVERLAY', 'V0.24.544', 'EDIT HUD', 'RUNS', '100%', 'SETTINGS', 'UPDATES', 'KEYS', 'KEY REMAPS', 'DEATHS', 'GENERAL', 'RUNNER', 'Name', '—', 'SENDS TO THE WEBSITE', 'Runs', 'Problem reports', 'Personal bests to Discord', 'SPEEDRUN.COM', 'Key', 'PASTE', 'GET KEY', 'Finished runs', 'UPDATES', 'Check for updates at startup', 'Test versions', 'PERFORMANCE', 'Use 4 processor cores', 'Can raise the frame rate on processors with many cores.', 'No freeze when closing the inventory', 'ESC', 'BACK']
+official-runs row []
+setting ['perf.gameloads = off   (Tick, on|off, "Load times as in official runs", not shown now)']
+file []
+
+=== piece 2
+problems -> problems: asked on, send off, pending 0, held 20, offer open, bundle none open, install (id)
+held before 20
+send on False
+problemtest hand check of the kept log -> raised an ERROR line: Problem test: hand check of the kept log
+problems -> problems: asked on, send off, pending 0, held 20, offer open, bundle none open, install (id)
+pending 0
+20270101_021343_000_7cd0088bbc897cff.zip 827158 [('bundle.txt', 212), ('problems/1-7cd0088b/problem.txt', 1017), ('logs/LogOutput-2026-12-31_17-13-13.log', 55208), ('logs/LogOutput-2026-12-31_17-41-26.log', 129648), ('logs/LogOutput-2026-12-31_17-47-14.log', 267275), ('logs/LogOutput-2027-01-01_02-12-32.log', 27322), ('logs/stall.log', 1806), ('logs/unity.log', 290669), ('config/com.deter.forestoverlay.cfg', 52785)] bad: None
+kept logs 4 LogOutput-2027-01-01_02-12-32.log 27322
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\2-title.png
+
+
+=== piece 3
+url local http://127.0.0.1:61584
+running True attempt 1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\3-run.png
+['Kinds(String file) returned "129 kinds"']
+['Cage|RabbitCageBuilt|17|3.95', 'EffigyHead|EffigyHead|7|2.45', 'EffigyLarge|EffigyBigBuilt|41|3.92', 'EffigyRain|EffigyRainBuilt|16|2.8', 'EffigySmall|EffigySmallBuilt|17|2.87', 'Fire|FireBuilt|6|2.16', 'FireRockPit|FireBuiltRockPit|13|3.38', 'FireStand|FireStandBuilt|35|2.02', 'Garden|GardenBuilt|6|8.38', 'HouseBoat|HouseBoat_Small|86|22.4', 'LogCabin|LogCabinBuilt|132|27.78', 'LogCabinMed|LogCabin_Small_Built|38|13.04', 'LogHolder|LogHolderBuilt|25|8.01', 'LogSled|MultiSledBuilt|100|9.13', 'Platform|Ex_PlatformBuilt|10|8.79', 'Raft|RaftBuilt|21|15.89', 'RockHolder|RockHolderBuilt|30|3.36', 'Shelter|ShelterBuilt|23|7.41', 'Staircase|StairCaseBuilt|13|9', 'StickHolder|Stick_HolderBuilt|28|3.34', 'StickMarker|StickMarkerBuilt|10|1.81', 'LeafShelter|LeafHutBuilt|21|8.75', 'TrapDeadfall|Trap_DeadfallBuilt|16|19.91', 'TrapRope|Trap_RopeBuilt|19|13.47', 'TrapSpikedWall|Trap_SpikeWallBuilt|19|16.85', 'TreeHouse|TreeHouse_Built_Rope|74|22.8', 'Wall|WallBuilt|8|7.39', 'WallDefensive|Ex_WallDefensiveChunkBuilt|0|0', 'WallDefensiveGate|Ex_WallDefensiveGateBuilt|0|0', 'WallDoorway|WallBuilt_Doorway|13|7.27', 'WallWindow|WallBuilt_Window|8|7.31', 'WorkBench|WorkBenchBuilt|6|5.85', 'DryingRack|DryingRackBuilt|24|5.38', 'BonFire|BonFireBuilt|99|10.26', 'TreeHouseChatel|TreeHouseChalet_Built_Rope|83|19.57', 'RockPathEx|Ex_RockPathChunkBuilt|0|0', 'RabbitTrap|Trap_RabbitBuilt|3|3.24', 'Gazeebo|GazeboBuilt|126|18.81', 'DefensiveSpikes|SpikeDefenseBuilt|10|7.85', 'Foundation||0|0', 'TreePlatform|TreePlatform_Built_Rope|22|13.76', 'PlatformBridge||0|0', 'WallEx|Ex_WallChunkBuilt|0|0', 'Floor|Ex_FloorBuilt|0|0', 'WeaponRack|WeaponRackBuilt|16|4.8', 'SnackHolder|FoodHolderLarge_Built new|10|5.13', 'ExplosiveHolder|HolderExplosives_Built|22|5.55', 'MedicineCabinet|FoodHolderSmall_Built new|9|4.64', 'Wardrobe|Wardrobe_Built|57|13.6', 'ClimbingRope|RopeBuilt|4|2.1', 'WaterCollector|WaterCollector_Built|8|2.65', 'RoofOLD||0|0', 'Roof||0|0', 'TrapTripWireExplosive|Trap_TripWireExplosiveBuilt|12|4.52', 'SkullLight|SkullLightBuilt|9|3.7', 'Bed|Bed_Built|23|5.01', 'Decoration_deerSkin|Decoration_deerSkinBuilt|1|2.45', 'Target|Target_Built|9|3.81', 'Decoration_skull|Decoration_skullBuilt|3|1.39', 'Stairs|Ex_Stairs2Built|0|0', 'Coaster|Ex_CoasterBuilt|0|0', 'TreeSapCollector|TreesapCollectorBuilt|7|2.06', 'FloorHole||0|0', 'StickFence|Ex_StickFenceChunkBuilt|0|0', 'RockFence|Ex_RockFenceChunkBuilt|0|0', 'WallDefensiveReinforcement||0|0', 'EffigyEx|Ex_EffigyBuilt|6|1.43', 'Decoration_Trophy|Decoration_TrophyMakerBuilt|3|1', 'Decoration_rabbitSkin|Decoration_RabbitSkinBuilt|1|1.15', 'CeilingSkullLight|CeilingSkullLightBuilt|3|0.86', 'TrapTripWireMolotov|Trap_TripWireMolotovBuilt|12|4.52', 'TrapLeafPile|Trap_LeafPileBuilt|1|15.24', 'ArrowBasket|ArrowBasketBuilt|110|2.06', 'TrapSwingingRock|Trap_swingingRockInTreeBuilt|41|14.16', 'Decoration_WallWeaponHolder|Decoration_WallWeaponHolderBuilt|4|1.66', 'BoneFence|Ex_BoneFenceChunkBuilt|0|0', 'Decoration_WallPlantPot|Decoration_WallPlantPotBuilt|26|1.55', 'BoneBasket|BoneBasketBuilt|106|1.79', 'RockThrower|MultiThrowerBuilt|66|8.29', 'RockSidePlatform|RockSidePlatformBuilt|12|8.47', 'Dock|Ex_DockBuilt|0|0', 'RaftEx|LargeRaftBuilt|157|30.02', 'FishTrap|Trap_FishBuilt|30|3.04', 'SkinRack|SkinRack_Built|40|7.42', 'TreePlatformAnchor|TreePlatform_Built_Anchor|18|13.76', 'TreeHouseChatelAnchor|TreeHouseChalet_Built_Anchor|78|19.57', 'TreeHouseAnchor|TreeHouse_Built_Anchor|69|22.8', 'LogHolderLarge|LogHolderLargeBuilt|39|6.12', 'RockHolderLarge|RockHolderLargeBuilt|61|3.39', 'ArmorMannequin|ArmorMannequinBuilt|81|3.56', 'RaftOarEx|Ex_RaftOarBuilt|5|6.29', 'Chair|ChairBuilt|36|2.13', 'Table|TableBuilt|10|7.52', 'WallExH|Ex_WallChunkBuiltH|0|0', 'StickHolderLarge|Stick_HolderLargeBuilt|66|3.7', 'DryingRackLite|DryingRackLiteBuilt|10|5.68', 'Crane|Ex_CraneBuilt|31|24.21', 'Zipline|Ex_ZiplineBuilt|18|11.91', 'ZiplineTree|Ex_ZiplineTreeBuilt|4|0.97', 'Birdhouse|Birdhouse_Built|28|3.08', 'GardenEx|Ex_GardenBuilt|2|5', 'BoneChair|BoneChair_Built|34|2', 'Decoration_BoneFrame|BoneFrame_Built|6|1.61', 'Decoration_BoneChandelier|Chandelier_Built|46|3.42', 'FirePlace|Fireplace_Built|80|6.16', 'TableSmall|SmallTableBuilt|9|4.53', 'Couch|WoodCouch_Built|31|7.01', 'Decoration_StickFrame|WoodFrame_Built|7|1.84', 'WallSmall|Ex_SmallWallChunkBuilt|0|0', 'UndergroundGardenEx|Ex_GardenUndergroundBuilt2|2|5', 'Decoration_GroundWeaponHolder|Decoration_GroundWeaponHolderBuilt|2|1.77', 'Swap_AnimalTrap||0|0', 'Swap_Floor||0|0', 'Swap_Platform||0|0', 'Swap_WeaponHolderDecoration||0|0', 'Walkway|WalkwayStraightBuilt|6|7.02', 'TimmyEffigy|TimmyEffigy_Built|39|2.82', 'TimmyEffigySitting|Timmy_Effigy_Sitting_built|40|2.24', 'MomEffigy|Mom_Effigy_built|39|3.35', 'MomEffigySitting|Mom_effigy_Sitting_built|40|2.13', 'TVeffigy|TV_Built|14|3.14', 'Dogeffigy|Dog_Effigy_built|24|2.4', 'Signal|Sos_Built|34|18.77', 'Church|ChurchBuilt|420|42.17', 'Coffin|Coffin_Built|18|7.44', 'HangGlider|HangGlider_Built|99|11.79', 'Cross|Cross_Built|121|14.53', 'CarEffigy|Car_Built|177|18.94', 'Tower|TowerBuilt|553|50.06']
+['[Info   :ForestOverlay] Replay buildings: ready for a run in 15.5 ms.', '[Info   :ForestOverlay] Replay buildings: ready to read one in 3.0 ms.'] ['[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.']
+
+=== piece 4
+player -> #-5060 'player' at (441.31, 71.95, 643.15), yaw 240.6, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+['Shelter', 'Staircase', 'LeafShelter', 'TrapSpikedWall', 'Wall', 'WallDefensive', 'WallDefensiveGate', 'WallDoorway', 'WallWindow', 'Foundation', 'WallEx', 'Floor', 'Stairs', 'FloorHole', 'WallDefensiveReinforcement', 'Decoration_WallWeaponHolder', 'Decoration_WallPlantPot', 'Dock', 'WallExH', 'WallSmall', 'Swap_Floor']
+player -> #-5060 'player' at (636.01, 95.25, -710.99), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\4-plot.png
+['Heights(Single x, Single z, Single reach, Single step, String file) returned "441 places"']
+shore [(270, 636.0, -441.0, 42.33), (272, 606.0, -441.0, 42.29), (277, 576.0, -441.0, 42.28), (277, 696.0, -441.0, 42.3), (285, 546.0, -441.0, 42.43), (300, 636.0, -411.0, 42.15)]
+[(606.0, -741.0, 105.19), (606.0, -711.0, 96.1), (606.0, -681.0, 92.42), (636.0, -741.0, 98.75), (636.0, -711.0, 92.89), (636.0, -681.0, 92.7), (666.0, -741.0, 98.6), (666.0, -711.0, 92.7), (666.0, -681.0, 92.7)]
+
+=== piece 5
+Shelter ['stands', 'holds Ghost_Shelter(Clone)', 'nothing to aim', 'placed Ghost_Shelter(Clone) at 659.66,-705.25']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\5-left.png
+LeafShelter ['stands', 'holds Ghost_LeafShelter(Clone)', 'nothing to aim', 'placed Ghost_LeafShelter(Clone) at 636.46,-705.34']
+['nothing left to finish']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\5-leaf.png
+WallEx ['stands', 'holds Ghost_Ex_Wall(Clone)', 'aimed: edge WallArchitect 2 points', 'placed Ghost_Ex_Wall(Clone) at 612.03,-694.34']
+[' built Ghost_Ex_WallChunkH(Clone)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\5-wall.png
+Floor ['stands', 'holds Ghost_Ex_Floor(Clone)', 'aimed: FloorArchitect 5 points', 'placed Ghost_Ex_Floor(Clone) at 635.99,-664.37']
+['nothing left to finish']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\5-floor.png
+Dock ['stands', 'holds Ghost_Ex_Dock(Clone)', 'aimed: DockArchitect 2 points', 'placed Ghost_Ex_Dock(Clone) at 635.99,-435.35']
+[' built Ghost_Ex_Dock(Clone)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\5-dock.png
+['Replay: Shelter placed at (659.7, 92.9, -705.3), yaw 360, box (5.4, 4.4, 5.2) from 22 mesh(es).', 'Replay actors: reading fire - cannibals:True animals:True.', 'Replay: LeafShelter placed at (636.5, 94.1, -705.3), yaw 0, box (6.1, 5.7, 8.4) from 20 mesh(es).', 'Replay: Ex_WallChunkH placed at (603.0, 94.5, -700.0), yaw 90, box (4.0, 3.0, 0.6) (its logs are read next).', 'Replay: Ex_WallChunkH placed at (612.0, 93.7, -700.0), yaw 90, box (4.0, 3.0, 0.6) (its logs are read next).', 'Replay: Ex_WallChunkH placed at (603.0, 94.5, -700.0) is (1.3, 6.4, 9.4) by its 5 log(s).', 'Replay: Ex_WallChunkH placed at (612.0, 93.7, -700.0) is (1.3, 6.4, 9.2) by its 5 log(s).', 'Replay: Ex_WallChunkH built at (603.0, 94.5, -700.0), yaw 90, box (1.3, 6.4, 9.4) from 6 mesh(es).', 'Replay: Ex_WallChunkH built at (603.0, 94.5, -700.0) is (2.2, 6.8, 9.4) by its 5 log(s).', 'Replay: Floor placed at (636.0, 97.5, -664.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor placed at (636.0, 97.5, -664.4) is (6.6, 0.4, 6.2) by its 1 log(s).', 'Replay: Floor built at (636.0, 97.5, -664.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor built at (636.0, 97.5, -664.4) is (25.7, 0.8, 25.8) by its 38 log(s).', 'Replay: Dock placed at (630.0, 42.3, -441.0), yaw 90, box (8.8, 1.8, 13.2) from 18 mesh(es).', 'Replay: Dock placed at (630.0, 42.3, -441.0) is (8.8, 1.8, 13.2) by its 18 log(s).', 'Replay: Dock built at (630.0, 42.3, -441.0), yaw 90, box (8.8, 1.8, 13.2) from 18 mesh(es).', 'Replay: Dock built at (630.0, 42.3, -441.0) is (8.8, 2.0, 12.4) by its 15 log(s).']
+[]
+
+=== piece 6
+[' built Ghost_LeafShelter(Clone)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\6-leaf.png
+['nothing left to finish']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\6-floor.png
+['Replay: LeafShelter placed at (636.5, 94.1, -705.3), yaw 0, box (6.1, 5.7, 8.4) from 20 mesh(es).', 'Replay: Floor placed at (636.0, 97.5, -664.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor placed at (636.0, 97.5, -664.4) is (6.6, 0.4, 6.2) by its 1 log(s).', 'Replay: Floor built at (636.0, 97.5, -664.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor built at (636.0, 97.5, -664.4) is (25.7, 0.8, 25.8) by its 38 log(s).', 'Replay: Dock placed at (630.0, 42.3, -441.0), yaw 90, box (8.8, 1.8, 13.2) from 18 mesh(es).', 'Replay: Dock placed at (630.0, 42.3, -441.0) is (8.8, 1.8, 13.2) by its 18 log(s).', 'Replay: Dock built at (630.0, 42.3, -441.0), yaw 90, box (8.8, 1.8, 13.2) from 18 mesh(es).', 'Replay: Dock built at (630.0, 42.3, -441.0) is (8.8, 2.0, 12.4) by its 15 log(s).', 'Replay: LeafShelter built at (636.5, 94.1, -705.3), yaw 0, box (6.1, 5.7, 8.4) from 20 mesh(es).']
+[]
+
+=== piece 7
+['stands', 'holds Ghost_Ex_Floor(Clone)', 'aimed: FloorArchitect 5 points', 'placed Ghost_Ex_Floor(Clone) at 560.02,-634.33']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\7-bigfloor.png
+['Replay: Floor placed at (560.0, 80.3, -634.3), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor placed at (560.0, 80.3, -634.3) is (6.6, 0.4, 6.2) by its 1 log(s).', 'Replay: Floor built at (560.0, 80.3, -634.3), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor built at (560.0, 80.3, -634.3) is (48.6, 1.0, 49.9) by its 72 log(s).'] []
+player -> #-5060 'player' at (598.94, 69.12, 940.89), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\7-door.png
+
+=== piece 8
+['stands', 'holds Ghost_Ex_Floor(Clone)', 'aimed: FloorArchitect 5 points', 'placed Ghost_Ex_Floor(Clone) at 480,-554.36']
+['Replay: Floor placed at (480.0, 64.9, -554.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor placed at (480.0, 64.9, -554.4) is (6.6, 0.4, 6.2) by its 1 log(s).', 'Replay: Floor built at (480.0, 64.9, -554.4), yaw 0, box (6.6, 0.4, 6.2) from 1 mesh(es).', 'Replay: Floor built at (480.0, 64.9, -554.4) is (75.7, 1.0, 75.9) by its 168 log(s).'] []
+yaw 105.3
+axis Vertical 1 2.5 -> axis Vertical = 1 from frame 53796 for 2.5 s
+wait 2.7 -> 
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\8-door.png
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 8", line 38, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\rounds\14_cave_doors.py", line 47, in walking
+    return r.g.get("static:ForestOverlay.Game.CaveDoorWalk", "On") == "True"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\scripts\e2e.py", line 207, in get
+    b = self.run('get %s %s' % (target, quote(path)))[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get static:ForestOverlay.Game.CaveDoorWalk On`: no type 'ForestOverlay.Game.CaveDoorWalk' (try: types ForestOverlay.Game.CaveDoorWalk)
+
+
+=== piece 9
+player -> #-5060 'player' at (611.27, 67.92, 938.24), yaw 88.9, pitch 0 | in caves True, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\9-now.png
+player -> #-5060 'player' at (611.27, 67.92, 938.24), yaw 88.9, pitch 0 | in caves True, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\9-in.png
+
+=== piece 10
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\10-back.png
+player -> #391046 'Caves' at (604.39, 68.58, 939.48), yaw 268.9, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\10-out.png
+[]
+side_by_side []
+
+=== piece 11
+player -> #-5060 'player' at (602.95, 68.28, 939.41), yaw 268.9, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+1 ['0 object(s), nearest first'] []
+['0 object(s), nearest first']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\11-a.png
+
+=== piece 12
+22 [] ['#311406  Hull/GroundElements/PlaneFood 2/prp_airliner_foodprops_food/PlanefoodTrigger  (440.42, 71.29, 645.21)', '#413550  Hull/GroundElements/SodaCan/trigger  (441.46, 72.34, 647.69)  4.6 m', '#371972  Hull/GroundElements/PlaneFood 1/prp_airliner_foodprops_food/PlanefoodTrigger  (443.6, 70.31, 638.95) ', '#314536  Hull/GroundElements/Meds/Trigger  (447.69, 72.26, 646.48)  7.2 m  (EdiblePickUp)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 12", line 28, in <module>
+AttributeError: 'Block' object has no attribute 'ok'
+
+
+=== piece 13
+(636, 97, -720) 2 []
+(636, 45, -430) 3 []
+(560, 84, -600) 6 ['#-159626  Pooling/Pool_Greebles/Stick_High(Clone)003/Trigger  (563.27, 65.91, -594.06)  7.5 m', '#-159572  Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (558.05, 68.23, -608.15)  8.5 m', '#-159532  Pooling/Pool_Greebles/Stick_High(Clone)001/Trigger  (553.07, 69.27, -616.41)  17.9 m']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\13-a.png
+
+=== piece 14
+sticks 0
+player -> #-5060 'player' at (563.28, 68.42, -595.13), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\14-e.png
+#-159626 (563.27, 65.91, -594.06) 0 0
+player -> #-5060 'player' at (558.05, 70.78, -609.21), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\14-e.png
+#-159572 (558.05, 68.23, -608.15) 0 0
+player -> #-5060 'player' at (553.04, 71.83, -617.48), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\14-e.png
+#-159532 (553.07, 69.27, -616.41) 0 0
+player -> #-5060 'player' at (543.02, 64.88, -589.07), yaw 0, pitch 0 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\14-e.png
+#-159666 (543.06, 62.29, -588.01) 0 0
+[] []
+
+=== piece 15
+sticks 0
+[] []
+
+=== piece 16
+[('#-159626', (563.27, 65.91, -594.06)), ('#-159572', (558.05, 68.23, -608.15)), ('#-159532', (553.07, 69.27, -616.41))]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\16-look.png
+player -> #-5060 'player' at (563.28, 68.36, -595.14), yaw 0, pitch 67.5 | in caves False, speed 0.00 m/s, velocity (0, 0, 0)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\16-e.png
+#-159626 (563.27, 65.91, -594.06) E 1
+[] []
+
+=== piece 17
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\17-fin.png
+['Replay buildings: every building near the runner goes into the run.', 'Replay buildings: watching blueprints placed, structures finished, the logs of 20 kinds.', 'Replay buildings: ready for a run in 15.5 ms.', 'Replay buildings: ready to read one in 3.0 ms.', 'Replay buildings: the run recorded 14 building(s), 400 mesh(es), 453 change(s).', 'Replay buildings: 14 placed or finished in the run; reading them took 0.14 ms at the most in a frame.']
+id a-b0268c0ba91ccb1d
+['run-reports\\attempt-20270101_021436.log', 'run-reports\\attempt-20270101_021436.txt', 'uploads\\attempts\\sent.txt']
+LOG attempt-20270101_021436.log ['mark|61947|61962|built-floor|1', 'mark|71499|71491|built-stairs|1', 'mark|92914|92904|built-leaf-shelter|1', 'mark|122746|122762|built-floor|2', 'mark|158883|158899|built-floor|3', 'mark|180419|180434|cave-enter-cave05|1', 'mark|210147|210163|cave-exit-cave05|1', 'mark|370162|370171|crafted-bomb-timed|1']
+site {'ended': True, 'status': None, 'verdict': 'red', 'time': None, 'category': 'zz-two'}
+marks.txt 404 {"error":"no marks for this attempt"}
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 39, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\rounds\run_report.py", line 40, in marks
+    r.stop("the site has no saved run for %s (%s)" % (attempt, code))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the site has no saved run for a-b0268c0ba91ccb1d (200)
+
+
+=== piece 18
+200 {"events":[[61.957,"built","Built: Floor",636,95.053,-674,"building"],[71.491,"built","Built: Dock",635.994,44.971,-444.981,"building"],[92.904,"built","Built: Leaf shelter",636.013,95.482,-713.981,"building"],[122.758,"built","Built: Floor",560.017,77.829,-643.962,"building"],[158.895,"built","Buil
+['  module ready: upload', "Upload: registered on http://127.0.0.1:61584 as '' (r-6af6384283d94876).", 'Upload: runner r-6af6384283d94876 kept outside the game folder, so a reinstall stays the same runner.', 'Finish memory: heap 339.9 of 347.5 MB; end the recording 0.6 ms, header and performance 1.9 ms, save 6.4 ms, queue the upload 1.9 ms, results 7.3 ms, compare and log 0.3 ms, the rest 0.1 ms; heap 343.', 'Upload: 20270101_022046_000_newgame-zz-two.foseg.fpk sent packed, 2130 KB as 67 KB.', 'Upload: 20270101_022046_000_newgame-zz-two.foseg.fpk -> 1 new, 0 already on the site.', 'Upload: 20270101_022046_000_newgame-zz-two.foseg.fpk: begun in frame 104202, the longest step 1.9 ms (frame 104202, read), 0 memory clean-up(s) in its steps.']
+[('20270101_021436_370.171.run.fpk', 69094), ('started.txt', 1)]
+{'id': 'a-b0268c0ba91ccb1d', 'runner': 'r-6af6384283d94876', 'runnerName': '', 'category': 'zz-two', 'categoryId': 'zz-two', 'categoryName': 'ZZ Two', 'spot': 'newgame Normal planecrashPos3', 'plugin': '0.24.544', 'started': '2027-01-01T02:14:36Z', 'startedAt': '2027-01-01 02:14:36', 'mode': 'ZZ Two from a new game (Normal, plane spawn planecrashPos3, start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2), Normal', 'start': 'dict4', 'online': True, 'issued': '2027-01-01T02:14:36Z', 'received': '2027-01-01T02:20:46Z', 'checkpoints': 6, 'ended': True, 'endReason': 'finished', 'durationMs': 370179, 'finalTimerMs': 370171, 'steps': 372, 'flags': 2, 'verdict': 'red', 'why': 'list3', 'recording': 'dict3', 'findings': 'list7', 'offRule': 'list0', 'checks': 'list0', 'rules': 'dict27', 'rulesEnd': 'Crafted timed bomb', 'moves': 'list0', 'rundown': 'list4', 'events': 'list12', 'eventGroups': 'list5', 'report': "[runreport]\nattempt = 1\nstarted = ZZ Two from a new game (Normal, plane spawn planecrashPos3, start state c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2), Normal\nat = 2027-01-01 02:14:36\nplugin = 0.24.544\nid = a-b0268c0ba91ccb1d\ncategory = zz-two v1\ndifficulty = Normal\ncreative = no\nmultiplayer = no\nnewgame = Normal planecrashPos3 c296fb0619086635b9d1926d48b505ab8298398c7b5c916d7165c63db74504a2\ngame = 3fcb3958d5c6a04c16b010a056bc0798ec4e1a4705cdc1e974d70ba2fb5c1c59\nverdict = not valid\nownpatches = 209\npracticepack = not installed\ncheat = GodMode\nflag = the test bridge is on\nflag = a game cheat is on: GodMode\npracticebefore = test bridge: set OverlayPlugin._host._modules[upload]._attemptsOn.Value\n\n# OK  The game's code is the unmodified Steam game.\n# OK  No other mods loaded.\n# OK  Nothing else changes the game's code while it runs.\n# NOT OK  A game cheat is on: GodMode.\n# NOT OK  The test bridge is on.\n# Note  Practice was used before this attempt (test bridge: set OverlayPlugin._host._modules[upload]._attemptsOn.Value); the attempt started clean.\n# OK  Practice pack: not installed.", 'loads': None, 'path': 'list372', 'modApi': False, 'mods': '', 'approved': False, 'held': False, 'heldUntil': None, 'codeLength': 6, 'splits': 'list0', 'board': 'dict7', 'officialRefusal': None}
+
+=== piece 19
+events [[61.957, 'Built: Floor'], [71.491, 'Built: Dock'], [92.904, 'Built: Leaf shelter'], [122.758, 'Built: Floor'], [158.895, 'Built: Floor'], [180.428, 'Cave entered: Cave 5 - Submerged Cave'], [210.158, 'Cave left: Cave 5 - Submerged Cave']]
+['[39.893, "placed", "Shelter", 659.657, 92.851, -705.252, 359.984, 5.363, 4.404, 5.232, 0.162, 1.301, -0.021, 0.512, 356.436, null]', '[45.684, "placed", "Leaf shelter", 636.458, 94.094, -705.336, -0.003, 6.076, 5.695, 8.443, -0.52, 0.436, -0.891, 0.791, 359.543, 92.904]', '[53.728, "placed", "Wall", 603, 94.473, -700, 90.286, 2.154, 6.772, 9.419, -0.029, 2.45, 4.285, 4.727, 0, 55.43]', '[53.728, "placed", "Wall", 611.957, 93.732, -700.045, 89.717, 1.325, 6.398, 9.217, -0.012, 2.506, 4.432, 1.922, 0, null]', '[55.43, "built", "Wall", 603, 94.473, -700, 90.286, 2.154, 6.772, 9.419, -0.029, 2.45, 4.285, 4.727, 0, null]', '[61.758, "placed", "Floor", 635.992, 97.506, -664.373, 0, 25.68, 0.848, 25.811, 0.653, -4.059, -5.596, 0, 0, 61.957]', '[61.957, "built", "Floor", 635.992, 97.506, -664.373, 0, 25.68, 0.848, 25.811, 0.653, -4.059, -5.596, 0, 0, null]', '[69.788, "placed", "Dock", 630, 42.305, -441, 90, 8.805, 2.028, 12.41, -0.008, 0.182, 5.467, 359.187, 0, 71.491]', '[71.491, "built", "Dock", 630, 42.305, -441, 90, 8.805, 2.028, 12.41, -0.008, 0.182, 5.467, 359.187, 0, null]', '[92.904, "built", "Leaf shelter", 636.458, 94.094, -705.336, -0.003, 6.076, 5.695, 8.443, -0.52, 0.436, -0.891, 0.791, 359.543, null]', '[122.557, "placed", "Floor", 560.021, 80.286, -634.332, 0, 48.644, 0.994, 49.854, 0.039, 4.496, -5.607, 0, 0, 122.758]', '[122.758, "built", "Floor", 560.021, 80.286, -634.332, 0, 48.644, 0.994, 49.854, 0.039, 4.496, -5.607, 0, 0, null]', '[158.696, "placed", "Floor", 479.997, 64.872, -554.363, 0, 75.682, 1.012, 75.856, 0.535, -1.1, -5.576, 0, 0, 158.895]', '[158.895, "built", "Floor", 479.997, 64.872, -554.363, 0, 75.682, 1.012, 75.856, 0.535, -1.1, -5.576, 0, 0, null]']
+['step|57|56002|56018|61202|9608|-70396|56017', 'step|58|57001|57016|61202|9608|-70396|57016', 'event|345352|345367|items|56327|6836|-59514|+1 Stick (from 5:43)', 'event|370179|-|items|56327|6836|-59514|+1 CBoard, +1 Coins, +1 Booze, +1 Watch, +1 TapeSticky (from 6:08)']
+
+=== piece 20
+['events', 'buildings']
+[(69.788, 'placed', 'Dock', 8.8), (71.491, 'built', 'Dock', 8.8), (92.904, 'built', 'Leaf shelter', 6.1), (122.557, 'placed', 'Floor', 48.6), (122.758, 'built', 'Floor', 48.6), (158.696, 'placed', 'Floor', 75.7), (158.895, 'built', 'Floor', 75.7)]
+{'verdict': 'red', 'why': ['Run mode flagged the attempt: the test bridge is on.', 'Run mode flagged the attempt: a game cheat is on: GodMode.'], 'judged': True}
+
+=== piece 21
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\21-page.png
+['FOREST OVERLAY', 'V0.24.544', 'EDIT HUD', 'RUNS', '100%', 'SETTINGS', 'UPDATES', '< CATEGORIES', 'ANY%', 'RULES', 'DIFFICULTY', 'NORMAL', 'PLANE SPAWN', 'COMPARE TO', 'BEST', 'Pick a spawn first.', 'BOARD', 'OWN RUNS', 'RECENT', 'TOP TIMES', '#', 'RUNNER', 'TIME', 'DELTA', '1', 'ALPHA', '5:50.000', '2', 'SRCRUNNER', 'SRC', '5:52.500', '3', 'BRAVO', '5:54.321', '4', 'CHARLIE', '5:58.642', '5', 'FOXTROT SRC', 'SRC']
+
+=== piece 22
+22-row-b 'SRCRUNNER' found 1 [(174, 504, 117, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\22-row.png
+['COMPARE TO', 'OPEN ON SPEEDRUN.COM']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\22-page.png
+
+=== piece 23
+23-go-b 'OPEN ON SPEEDRUN.COM' found 1 [(987, 843, 243, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round01-20270101-021211\23-go.png
+True
+['Runs tab: speedrun.com run opened - https://www.speedrun.com/theforest/run/y0000001.'] []
+['BEST', 'Pick a spawn first.', 'BOARD', 'OWN RUNS', 'RECENT', 'TOP TIMES', '#', 'RUNNER', 'TIME', 'DELTA']
+
+=== piece 50
+['Replay camera: the run began surface, the runner is surface - held at its start at (441.3, 72.0, 643.2), surface.', 'Replay actors: reading cannibals:True babies:True boss:True health:True.', 'Replay actors: reading birds:True geese:True.', 'Replay actors: 2 goose flock(s) found in this level.', 'Replay actors: 15 copy(ies) for 24 recorded actor(s) of 9 kind(s), 39 ms.', 'Replay actors: reading animals:True.', 'Replay actors: live enemies 21 hidden and frozen for the replay; live animals 11 not drawn during the replay, nor 0 bodies and pieces of the dead; panel breaks none recorded.', 'Replay sky: as recorded (clock 19.8 deg, weather held, wind held, sway held).', 'Replay world: the run changed 3 pickup(s), 8 bush(es), 0 tree(s); 7 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: bush Pooling/Pool_Greebles/Fern2_Loader(Clone)006', "Replay buildings: 14 of the run's 14 building(s) with 400 mesh(es) made in 22 ms, 0 that stand here are not drawn meanwhile.", 'Replay parts: the run moved 24 part(s) of the world, 24 found here now, 0 of its building(s) stand in, 0 rack(s) and garden(s) changed.', 'Replay prompts: 1 recorded, 6 kind(s) of icon to copy (LabelActionBig text, LabelAction text, SpriteActionBig, SpriteAction, LabelActionAltBig text, LabelActionAlt text).', 'Replay icons: ready, 14 icon(s) over buildings, 3 picture(s), 0 not in the game yet.', 'Replay cards: card 7 with 17 piece(s), by ActionIconCamera; card 9 with 18 piece(s), by ActionIconCamera; card 48 with 5 piece(s), by ActionIconCamera; card 90 with 59 piece(s), by Camera_HUD; 107 ite'] []
+
+=== piece 51
+compare to True
+{'Wall': 12.1, 'Floor': 23.0, 'Stairs': 33.9, 'end': 36.6} {'Wall': '', 'Floor': '', 'Stairs': ''} ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 3 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 1077 look(s), 418 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 7 us a frame, 1.05 ms at the most, over 9306 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 7 sound(s) of 3 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 51 state(s) of 33 piece(s), 87 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 7 icon(s) over buildings in 2 look(s), 195 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 2 actor(s) in 323 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay buildings: the run recorded 15 building(s), 160 mesh(es), 164 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 42 loose stone(s) and stick(s).']
+t 0.8232
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round35-20270101-022507\51-empty.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round35-20270101-022507\51-Wall.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round35-20270101-022507\51-Floor.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round35-20270101-022507\51-Stairs.png
+[] []
+
+=== piece 52
+run going False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round35-20270101-022507\52-rec.png
+wall 
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jovial-moser-dc6405\tests\e2e\reports\round35-20270101-022507\52-live.png
+recordings 2 3 {GUIContent}
+length 12.7112
+['Replay: Wall placed at (590.0, 93.7, -690.6), yaw 360, box (7.4, 6.2, 3.4) from 6 mesh(es).', 'Replay: Wall built at (590.0, 93.7, -690.6), yaw 360, box (7.4, 6.2, 3.4) from 6 mesh(es).', "Replay: 1 building(s), 1 as models (0 copied now, 0 from their logs, 6 parts), 0 as boxes, blueprints in the game's material, 0.0 ms."] []
+newest file C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\recordings\20270101_022917_12.711.run
+

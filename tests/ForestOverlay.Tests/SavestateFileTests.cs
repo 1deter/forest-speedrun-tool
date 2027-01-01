@@ -42,6 +42,7 @@ namespace ForestOverlay.Tests
             s.CutBushes = new List<string> { "b1" };
             s.Chopped = new List<string> { "1:3:1=0" };
             s.Greebles = new List<string> { "g1" };
+            s.CampZones = new List<string> { "z1" };
             s.Broken = new List<string> { "1.0,2.0,3.0" };
             SavestateFile c = s.Copy();
             Assert.Equal(s.Write(), c.Write());
@@ -53,7 +54,7 @@ namespace ForestOverlay.Tests
                 Assert.NotNull(fi.GetValue(s));
                 Assert.False(ReferenceEquals(fi.GetValue(s), fi.GetValue(c)), fi.Name + " is shared");
             }
-            Assert.Equal(10, lists);
+            Assert.Equal(11, lists);
             c.Pickups.Clear();
             Assert.Equal(2, s.Pickups.Count);
         }
@@ -263,6 +264,24 @@ namespace ForestOverlay.Tests
             back = SavestateFile.Parse(s.Write(), out error);
             Assert.Equal("", back.Fires);
             Assert.Equal(s.Data, back.Data);
+        }
+
+        [Fact]
+        public void CampZonesRoundTripAndAreAbsentFromOldFiles()
+        {
+            string error;
+            Assert.Null(SavestateFile.Parse(Sample().Write(), out error).CampZones);
+
+            SavestateFile s = Sample();
+            s.CampZones = new List<string> { "Greeble_Coins (1):-14.73,250.04,-1673.89:47807:fffefd", "Greeble_Meds:-15.08,250.01,-1663.52:47816:fdff" };
+            SavestateFile back = SavestateFile.Parse(s.Write(), out error);
+            Assert.Null(error);
+            Assert.Equal(s.CampZones, back.CampZones);
+            Assert.Equal(s.Data, back.Data);
+
+            // Taken in a cave, where the scenes are away: a line, but no zone.
+            s.CampZones = new List<string>();
+            Assert.Empty(SavestateFile.Parse(s.Write(), out error).CampZones);
         }
 
         [Fact]

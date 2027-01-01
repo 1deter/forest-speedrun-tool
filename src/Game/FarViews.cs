@@ -361,9 +361,22 @@ namespace ForestOverlay.Game
             _index.Clear();
         }
 
+        /// A capture unloads the zones that are there and gives them their marks of now itself: none of
+        /// those are for the ones kept here any more (T-2856). One whose scene is still away is.
+        public static void Captured()
+        {
+            FarViews f = _one;
+            if (f == null || f._lent || f._loan == null) return;
+            int m = f._managers.Count - 1;
+            if (m < 0 || f._managers[m].Loose == null) return;
+            Zones z = f._managers[m];
+            for (int i = 0; i < z.Count; i++) if (z.Loose[i] != null) f._given.Add(z.First + i);
+        }
+
         private void Take()
         {
             Finish();
+            StreamedZones.GiveRest();   // a capture or restore just before: kept as they are about to be
             int count = 0;
             UnityEngine.Object[] found = WakeNotes.All(_all.DeclaringType);
             for (int i = 0; i < found.Length; i++)

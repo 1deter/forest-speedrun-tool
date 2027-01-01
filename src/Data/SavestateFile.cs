@@ -77,7 +77,9 @@ namespace ForestOverlay.Data
     // bush comes back. `cutbushes` the bushes / saplings cut this scene
     // and still cut at capture, "scene path@x,y,z" (the LOD object); a
     // Full load cuts them again, since a load regrows every bush; absent
-    // before v0.24.65. `greebles` the greeble zones on pooled trees near
+    // before v0.24.65. `campzones` what was taken from the small zones no save
+    // holds (ZoneMarks: name, place, seed, one byte a thing); absent before
+    // T-2856, and then all of it stands again. `greebles` the greeble zones on pooled trees near
     // the player (Data/GreebleRecord: place, seed, taken flags), given
     // back by Game/GreebleKeeper; absent before v0.24.70, and then the
     // sticks around trees are whatever the pool draws. `broken` the
@@ -233,6 +235,10 @@ namespace ForestOverlay.Data
         /// GreebleRecord entries.
         public List<string> Greebles;
 
+        /// Null when the file has no campzones line (before T-2856);
+        /// ZoneMarks entries.
+        public List<string> CampZones;
+
         /// Null when nothing breakable was broken at capture (or the file
         /// predates the line); SpotKey entries (Game/BreakableKeeper).
         public List<string> Broken;
@@ -348,6 +354,7 @@ namespace ForestOverlay.Data
             c.CutBushes = CutBushes != null ? new List<string>(CutBushes) : null;
             c.Chopped = Chopped != null ? new List<string>(Chopped) : null;
             c.Greebles = Greebles != null ? new List<string>(Greebles) : null;
+            c.CampZones = CampZones != null ? new List<string>(CampZones) : null;
             c.Broken = Broken != null ? new List<string>(Broken) : null;
             return c;
         }
@@ -406,6 +413,7 @@ namespace ForestOverlay.Data
             if (!string.IsNullOrEmpty(AnimalCounts)) Line(sb, "animalcounts", AnimalCounts);
             if (Chopped != null && Chopped.Count > 0) Line(sb, "chopped", string.Join(";", Chopped.ToArray()));
             if (Greebles != null) Line(sb, "greebles", string.Join(";", Greebles.ToArray()));
+            if (CampZones != null) Line(sb, "campzones", string.Join(";", CampZones.ToArray()));
             if (Broken != null && Broken.Count > 0) Line(sb, "broken", string.Join(";", Broken.ToArray()));
             if (Resume.Length > 0) Line(sb, "resume", Resume);
             Line(sb, "data", Data);
@@ -536,6 +544,13 @@ namespace ForestOverlay.Data
                             s.Greebles = new List<string>();
                             string[] keys = value.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
                             for (int k = 0; k < keys.Length; k++) s.Greebles.Add(keys[k].Trim());
+                            break;
+                        }
+                    case "campzones":
+                        {
+                            s.CampZones = new List<string>();
+                            string[] keys = value.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                            for (int k = 0; k < keys.Length; k++) s.CampZones.Add(keys[k].Trim());
                             break;
                         }
                     case "broken":

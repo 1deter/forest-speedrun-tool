@@ -1,0 +1,16 @@
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\recursing-ishizaka-e6af02\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+pass     38-10a a wall hit with a real axe: meshes, flames and lights that differ from the run at wall3, wall3-1.6-15 (log.txt names them) | want 0 each | read [0, 0]
+look     38-10b leans as in the run (each pair: the run, then the replay in first person) | picture 38-10b-run-wall3, 38-10b-replay-wall3, 38-10b-run-wall3-1.6-15, 38-10b-replay-wall3-1.6-15
+pass     38-10c warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h32a 32 pieces played by hand | read ended
+
+round 35 at v0.24.545: 3 pass, 1 look
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\recursing-ishizaka-e6af02\tests\e2e\reports\round35-20270101-033910\sheet1.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\recursing-ishizaka-e6af02\tests\e2e\reports\round35-20270101-033910\log.txt

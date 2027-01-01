@@ -1,0 +1,1 @@
+k=r.mark(); g.run("tab close"); e2e.to_title(r.context()); r.window(1920,1080); g.run("wait 2"); w.open_runs(r); w.page(r,"zz-any"); g.run("wait 3"); pic("21-page"); show([t for t in texts("21-t")][:40])
