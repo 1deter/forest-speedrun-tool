@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**117 of the plan's 532 checks are open:** 90 a tester can play alone (the sittings below),
+**112 of the plan's 532 checks are open:** 85 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285, T-2879 and T-2881 are not in the plan; their steps are in 13 and 14.
 
 ## The same for every sitting
@@ -28,7 +28,7 @@ lists, not tried in a game: a line that fails is this page's fault. Note it, do 
 6. A task is done when every line of its row was seen. Then record it `--by tester-2` and set it `confirmed` (a second copy's results count: author, 2027-01-01); a row seen in part stays open, its evidence says what is left.
 7. Stop after about ten minutes of game or when something needs working out: the rest goes to the next tester with one line why.
 
-**Order.** G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25 and 28 to 33 use the real
+**Order.** G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25, 28 to 31 and 33 use the real
 mouse and keys and need the PC alone (`--alone`), and so does any row that is played by hand. A round's command and the hands are two starts: play the command first, the hand's rows if there is time.
 
 | Sitting | About | Tasks |
@@ -40,7 +40,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
-| 14 | lists and sizes by the mouse | T-0774 T-2879 T-2881 T-1053 T-0593 |
+| 14 | lists and sizes by the mouse | T-0774 T-2879 T-2881 T-0593 |
 | 15 | ONLINE and the site | T-1101 T-1355 T-2197 T-2310 T-0399 |
 | 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
@@ -58,12 +58,11 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 29 | a gamepad's steps without a gamepad | T-0700 T-1970 T-0996 T-2199 |
 | 30 | a send that goes nowhere, co-op, a long fight | T-1010 T-1613 T-1363 T-1233 |
 | 31 | the lab in replays | T-1211 T-1582 T-1368 |
-| 32 | settings and buttons by the mouse | T-1066 T-1601 T-0954 T-0750 |
 | 33 | buildings hit and mended | T-1589 T-2152 |
 
 ## Read and close (no game)
 
-None left. Ten were closed this way on 1 January by a fresh checker; the seven that had a gap are in 15, 31, 32 and 33.
+None left. Ten were closed this way on 1 January by a fresh checker; the seven that had a gap went to 15, 31, 32 and 33.
 
 ## G: the bag, the book
 
@@ -144,8 +143,7 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 | T-0774 | one step left: Settings > DEATHS > On death (practice file), a letter typed in its list, then ESC. The cave's list is T-2880 | the list narrows, the letter yellow; ESC keeps the pick |
 | T-2879 | T-2879.md 1 and 2 decide: a live session with two steps, the window at each size | the last line whole at each |
 | T-2881 | T-2881.md 1 and 2 decide: Fullbright on N, letters typed in the game's Options | nothing of ours fires |
-| T-1053 | a config of an older version, so that NEW LOOK shows, with a second notice beside it; the window's key on two keys | both notices whole; the title's line whole |
-| T-0593 | `play-round.py 56 --alone --only 1k`, if the PC can show a window of 4K | crisp, nothing cut. Not possible: say so, then only the coordinator can settle it |
+| T-0593 | nothing a tester can do on this PC: a 3840x2160 window stays at 2560x1664, the screen's size (2027-01-01) | the coordinator settles it, or another screen |
 
 ## 15: ONLINE and the site
 
@@ -321,16 +319,6 @@ A save in the endgame, which copy 2 lacks: the main install's slot 1 (`--main`, 
 | T-1211 | 40 step 1, never read; a keycard door and one endgame device in a run. 40 step 1o was played on copy 2 (`pc-2027-01-01-tester-2-8/output.txt`): a crate pair, no suitcase, no verdict: judge its picture or play it again there | each moves or lights at its moment, as before after ESC |
 | T-1582 | a run that opens a shut sliding door of the lab and leaves it open; gate, rack and suitcase are seen | WATCH: shut at 0 s, opens at its moment, shut after a jump back; open after ESC |
 | T-1368 | a Keep loaded spot in the lab, a run that rides a lift, WATCH past the ride, RESTART; the rest is seen | the replay is off and the lift stands as at the start |
-
-## 32: settings and buttons by the mouse
-
-The run file alone for its part of T-0954 (`play-round.py 1 --only 5s`).
-
-| Task | Do | What must be there |
-|---|---|---|
-| T-1066 | FILTER, MOUSE 1, MOUSE 2; both buttons on foot and with the window open; the rows on Settings > KEYS, FLY. The freecam in a run that forbids it can't be reached (T-1066.md) | MOUSE 2 brings the shape back, one log line; nothing on foot or under the window |
-| T-1601 | Views > REPLAY > Auto-hide bar clicked off, WATCH 10 s; clicked on, WATCH again; the rest is seen | the bar stays; the bar goes |
-| T-0954, T-0750 | GENERAL in the run file; then linked: a local site (or a stand-in) that answers `GET /api/runner/src` with a made-up name. Read in the code, never tried: if it does not go, a real account is needed after all | NAME with a grey SPEEDRUN.COM before it, not typed; MY RUNS ON THE WEBSITE OPEN |
 
 ## 33: buildings hit and mended
 

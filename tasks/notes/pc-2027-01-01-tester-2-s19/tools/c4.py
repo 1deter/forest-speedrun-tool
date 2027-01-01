@@ -1,0 +1,6 @@
+q=r.mark(); show("unlink rows",db("DELETE FROM src_links WHERE runner_id=?",RID)); g.run("set %s._linkNext 0"%RU_); gen("c4-un0"); u=time.time()
+while ut("LinkedName")!="" and time.time()-u<20: g.run("wait 0.5")
+gen("c4-unlinked"); show(up_(q))
+q=r.mark(); db("INSERT INTO src_links (runner_id,src_id,src_name,linked) VALUES (?,?,?,datetime('now'))",RID,"madeup01","MadeUpRunner"); g.run("set %s._linkNext 0"%RU_); u=time.time()
+while ut("LinkedName")=="" and time.time()-u<20: g.run("wait 0.5")
+show("again '%s'"%ut("LinkedName"),up_(q)); g.run('set %s._token.Value ""'%RU_,"tab close","wait 0.3",errors_ok=True); show("token empty",ut("_token.Value")=="","linked",ut("LinkedName")); end()

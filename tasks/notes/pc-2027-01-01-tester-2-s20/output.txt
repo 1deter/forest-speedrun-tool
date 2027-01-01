@@ -1,0 +1,43 @@
+=== piece a1
+local site True
+phase Open
+steps Walk to the cave | Say what you see ~ Done -> steps panel: 2 step(s)
+two 1920 1080 got ['1920', '1080']
+hintH 24
+two 1366 768 got ['1366', '768']
+hintH 23.0938
+two 1280 720 got ['1280', '720']
+hintH 24.5
+two 1024 768 got ['1024', '768']
+hintH 23.0938
+two 2560 1440 got ['2560', '1440']
+hintH 23
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round35-20270101-221117\two-a.jpg (1532, 1096)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round35-20270101-221117\two-b.jpg (766, 413)
+[]
+
+=== piece b1
+FULLBRIGHT NO KEY > N
+{'Resolution': 0, 'Preset': 1, 'Eye Adaptation': 2, 'Vsync': 3, 'Fullscreen': 4, 'Max Frame Rate': 5}
+bright False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-bohr-dbdf65\tests\e2e\reports\round35-20270101-221117\b1.png
+
+=== piece b2
+steps Walk along the beach to the second cave, go in, and stop by the pool before the rope | Say what you see ~ Done -> steps panel: 2 step(s)
+start bright False fov 95.0 cmd False
+list ('True', '')
+N ('True', 'n') bright False
+/ ('True', 'n/') bright False cmd False
+ESC ('False', 'n/') options True
+number typing True
+N bright False typing True
+/ cmd False bright False typing True
+ESC typing False fov 95.0 options True
+ENTER typing False fov 95.0 bright False options True
+shut: N bright True
+again False
+list ('True', '')
+F2 list ('False', '') window True
+F2 window False options True
+[] s 72
+
