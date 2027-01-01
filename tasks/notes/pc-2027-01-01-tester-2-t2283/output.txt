@@ -149,3 +149,75 @@ eheld2 at 12.428 fires 2 [['17  (Int32)', '3.474  (Single)', 'False  (Boolean)']
 ['0 object(s), nearest first']
 errs [] 25
 
+=== piece f1
+get player Transform.position -> Transform.position = (652, 95.05, -695)  (Vector3)
+['] Bridge #2341: wait 1 -> done in 1.00 s', '] Bridge #2342: capture e2e-t2283-ql -> done in 1.27 s', '] Bridge #2345: wait 1 -> done in 1.00 s', "] Savestate restore 'e2e-t2283-ql' in place: done in 173 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2),", '] Bridge #2347: restore e2e-t2283-ql -> done in 0.45 s', '] Bridge #2349: wait 1.5 -> done in 1.50 s']
+errs [] 19
+
+=== piece g1
+lit [(2, ['True', 'True']), (2, ['True', 'True'])]
+
+  t0 {'(640.37, 92.85, -687.58)': 11.2} 
+  t1 {'(624.83, 92.75, -681.12)': 35.2}
+errs [] []
+81
+
+=== piece g2
+lit [(2, ['True', 'True']), (2, ['True', 'True'])]
+
+  t0 {'(639.76, 92.79, -687.65)': 11.1} 
+  t1 {'(625.43, 92.87, -680.88)': 34.7}
+errs [] []
+81
+
+=== piece g3
+lit [(4, ['True', 'True']), (2, ['True', 'True'])]
+
+  t0 {'(640.29, 92.86, -687.61)': 17.1} 
+  t1 {'(624.83, 92.75, -681.1)': 41.4}
+errs [] []
+87
+
+=== piece h0
+4 pairs 0
+
+=== piece h1
+(428, -4) 10 pairs 2 [(2.9, (426.3, 76.09, -6.78), (423.59, 76.88, -7.86)), (2.9, (426.3, 76.09, -6.78), (423.59, 76.88, -7.86))]
+(385, 285) 25 pairs 5 [(1.0, (383.07, 75.24, 293.18), (383.61, 75.18, 294.02)), (1.1, (406.06, 71.54, 289.02), (407.16, 71.32, 289.29)), (1.7, (401.75, 73.81, 282.4), (403.4, 73.47, 282.6))]
+(652, -560) 17 pairs 2 [(2.6, (663.3, 56.04, -552.55), (664.66, 52.22, -554.76)), (2.6, (663.3, 56.04, -552.55), (664.66, 52.22, -554.76))]
+(560, -700) 5 pairs 0 []
+(740, -690) 10 pairs 0 []
+
+=== piece h2
+lit [(2, ['True', 'True']), (2, ['True', 'True'])]
+
+  a {'(383.88, 74.79, 300.77)': 14.8} 
+  b {'(403.03, 71.45, 294.71)': 41.2, '(402.69, 71.84, 296.46)': 41.2, '(403.28, 72.7, 296.44)': 43.2}
+errs [] []
+86
+
+=== piece h3
+lit [(2, ['True', 'True'])]
+
+  a {'(383.81, 75.29, 292.39)': 14.5, '(382.8, 75.86, 293.21)': 14.5, '(382.4, 80.07, 295.06)': 14.5, '(383.22, 76.81, 293.26)': 17.2, '(383.56, 82.24, 294.57)': 17.2, '(384.83, 89.51, 291.98)': 17.2}
+errs [] []
+60
+
+=== piece s1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-curie-21230c\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 23", line 103, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-curie-21230c\tests\rounds\17_practice_online.py", line 83, in online
+    r.until("the website's spots", lambda: web(r, "WebBusy") == "False" and all(where(r, s) is not None for s in list(NAMES) + list(also)), 30)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-curie-21230c\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-curie-21230c\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the website's spots: not within 30 s
+
+
+=== piece s2
+site Site ['False'] [('s-00000000ad01', None), ('s-00000000ad02', None), ('s-00000000ad03', None), ('s-00000000ad04', None), ('s-00000000ad05', None)]
+['] Bridge #3818: get BepInEx_Manager OverlayPlugin._host._modules[community].WebBusy -> ok, 1 line(s)', '] Bridge #3820: get BepInEx_Manager OverlayPlugin._host._modules[community].WebSpots.Count -> ok, 1 line(s)', '] Bridge #3822: get BepInEx_Manager OverlayPlugin._host._modules[community].WebSpots.Count -> ok, 1 line(s)', '] Bridge #3824: get BepInEx_Manager OverlayPlugin._host._modules[community].WebSpots.Count -> ok, 1 line(s)', '] Bridge #3826: get BepInEx_Manager OverlayPlugin._host._modules[community].WebSpots.Count -> ok, 1 line(s)', '] Bridge #3828: get BepInEx_Manager OverlayPlugin._host._modules[community].WebSpots.Count -> ok, 1 line(s)']
+
