@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.553 - 2027-01-01
+
+- Fixed: Practice: one click on a spot while typing in Find picks it.
+- Fixed: After a new best the labels on the run line show what you gained, not 0.000.
+- Fixed: The run lines' labels and dots no longer lie over the game's pause menu and Options.
+- Fixed: A letter typed in a list or a number on the game's Options pages no longer fires the hotkey bound to it.
+- Fixed: Live session: the last line of the steps, how to click, is no longer cut off.
+
 ## v0.24.552 - 2027-01-01
 
 - Fixed: Alt+Enter twice from BORDERLESS is BORDERLESS again, and the game's WINDOW MODE row says what is on.
