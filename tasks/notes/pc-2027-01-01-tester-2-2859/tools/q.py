@@ -1,0 +1,1 @@
+b("type mutantScriptSetup all max=7","type mutantFollowerFunctions all max=7","get static:TheForest.Utils.Scene MutantControler.activeCannibals.Count","get static:Cheats NoEnemies","get player Transform.position"); pic("now")
