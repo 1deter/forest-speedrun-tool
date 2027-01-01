@@ -4246,7 +4246,7 @@ finish counts as a new best.
   is game time. Under the pause menu they ran out before; no longer.
 - Known and accepted: a captured sleeper is set back on its spot 4.5 s
   of running time after placement, which is now up to 3.3 s into the
-  run, and it may stand awake during the wait.
+  run; one from a capture before T-1254 may stand awake during the wait.
 - Sounds already playing play on, as under the pause menu. The pause menu
   opened during the wait keeps its own 0 and 1; one frame of time can pass
   when it closes.
