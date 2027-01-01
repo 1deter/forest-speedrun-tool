@@ -1,0 +1,6 @@
+h=thin(); show("lone",h); mk=r.mark(); slay(h); g.run("wait 8"); world("killed, 8 s")
+g.run("release all","select "+SV,"restart "+SV,errors_ok=True,timeout=300); r.until("wait",lambda: f.holding(g),60); g.run("wait 1"); world("in the wait"); kinds(); show(hp(),"holding",f.holding(g)); pic("c3-wait")
+def stt(t): show("  ",t,"holding",f.holding(g),[(a[0],a[1]) for a in quick(enemies(150))],"kinds"); kinds()
+stt("before the noise"); h=thin(); b("call %s PlayMakerFSM[2].SendEvent toNoise"%h); g.run("wait 3"); stt("3 s after the noise, in the wait")
+pic("c3-noise"); g.run("axis Vertical -1 0.1","wait 1.5"); stt("1.5 s after the first move"); g.run("wait 3"); stt("4.5 s"); pic("c3-after")
+show("log",re.findall(LOGY,r.said(mk)),gerr(mk))

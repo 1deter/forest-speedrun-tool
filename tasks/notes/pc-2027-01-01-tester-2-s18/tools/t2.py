@@ -1,0 +1,7 @@
+o4=r.shared("41_game_options"); mk=r.mark()
+six.place(r,six.LIVE); g.run("wait 1"); pic("t2-wait")
+K("01",1.0); pic("t2-esc")
+o4.click(r,o4.PAUSE_MENU+"Panel - Main/Button - Options",0.1); pic("t2-slide"); g.run("wait 1.2"); pic("t2-opt")
+for p_ in ("display","gameplay","controls"): o4.turn(r,p_); g.run("wait 0.4"); pic("t2-"+p_)
+K("01",0.1); pic("t2-slideout"); g.run("wait 1"); pic("t2-back")
+K("01",0.3); pic("t2-closed"); show(errs(mk))

@@ -1,0 +1,290 @@
+=== piece f1
+before the craft none
+recipe ['Inventory._craftingCog._validRecipe._name = "Upgrade : 1 Axe Plane (1 Axe Plane, 1 Feather, 1 TreeSap)"  (String)'] view ['Inventory.CurrentView = World  (PlayerViews)'] after get_Item(Int32 key) returned UpgradeCounterDict (1)   [42] 1
+{'bare': 1.5601, 'feather': 17.1047, 'later': 21.1521} crafted by 16.8896 ['[Info   :ForestOverlay] Bridge #151: call static:TheForest.Utils.LocalPlayer Inventory.ItemsUpgradeCounters.get_Item 80 -> error: get_Item threw KeyNotFoundException: The given key was not present in the dictionary.'] 53
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\run-bare.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\run-feather.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\run-later.png
+
+=== piece f2
+own axe before WATCH none
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-own.png
+in replay, own none
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-bare.png
+bare 1.56
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-before.png
+before 7.89
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-justbefore.png
+justbefore 11.89
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-feather.png
+feather 17.1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-later.png
+later 21.15
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-free.png
+after ESC, own none ['[Info   :ForestOverlay] Bridge #279: call static:TheForest.Utils.LocalPlayer Inventory.ItemsUpgradeCounters.get_Item 80 -> error: get_Item threw KeyNotFoundException: The given key was not present in the dictionary.', '[Info   :ForestOverlay] Bridge #341: call static:TheForest.Utils.LocalPlayer Inventory.ItemsUpgradeCounters.get_Item 80 -> error: get_Item threw KeyNotFoundException: The given key was not present in the dictionary.'] 39
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\f2-after.png
+pass     h2a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\b1-pause.png
+targets: #<handle> (from any listing) | player | camera | static:<Type> | a GameObject name or path
+paths: Component.field.sub[2].x - on a GameObject the first step is a component (GameObject = itself, Comp[1] 
+help | echo <text> | status | player
+wait <s> | waitidle [timeout]  - hold the queue (the game keeps running)
+find <name part|*> [radius] [all] [max=N]  - GameObjects, nearest first; all = inactive too
+type <Type> [radius] [all] [max=N]  - objects carrying that component
+roots [filter] [max=N] | types <text> | members <Type> [filter]
+inspect <target> [depth] | fields <target> [path] | get <target> <path>
+set <target> <path> <value> | call <target> <path.Method> [args] | destroy <target>   (practice)
+  values: numbers, true/false, enum names, x,y,z, null, #handle, @<target>::<path> (the object that stands the
+notice [seconds] <text>   - text on the game screen for the player (1-30 s, 8 by default)
+uploads [on|off|restore]   - website uploads: read, set both sends, or put back what the first on|off of this 
+setting [prefix.] | setting <id> [value|restore] | setting restore   - any declared setting (T-0958): list the
+asked [on|off|restore]   - the one-time send question (Site.AskedToSend): read, set (off shows the dialog agai
+problems [on|off|unasked|restore]   - automatic problem reports (T-0549): read the consent (asked, send, pendi
+problemtest <text>   - logs an ERROR line "Problem test: <text>" so the problem pipeline picks it up (a report
+problemsend   - sends the open problem bundle now (closes it: the zip is built and uploaded within seconds; th
+tab <name|close>   - open the F2 window on a tab (Practice, Runs, ...), or close the window
+shot [name]   - a screenshot into the bridge folder (a live session uploads it)
+log [n] [filter]   - the last n (40, at most 500) lines of BepInEx's LogOutput.log, only those containing filt
+press <action> [frames]   - the game's own input (Jump, Run, Crouch, Take, Fire1, Esc, ...): down next frame, 
+hold <action> [seconds] | release <action|all> | axis <name> <value> [seconds] | axis <name> off   - held unti
+fsm <target> [path] [children]   - PlayMaker FSMs as text (states, transitions, actions' fields) into bridge/f
+dump   - write the game dumps (the dump module) into the dumps folder
+newrun [category] [difficulty] [spawn]   - start an official new-game run of that category (id or name; none =
+srcbox <src source> [seconds] [difficulty]   - open the speedrun.com send box over the game with a made-up fin
+input | input seen [clear]   - what is held; the action / axis names the game has read since the first input c
+anim | anim watch <seconds> | anim reset   - the player's animator: layers, states (tags), clips, parameters; 
+savestates | capture <name> | restore <name> [load]   (capture / restore wait until done)
+spots [filter] | go <id> | select <id> (as a row click) | restart [id] (waits until idle) | tp x y z [yaw]
+mark <target> | mark x y z | mark clear   - a magenta beacon on it for the player to find (max 16)
+steps <a> | <b> ~ Yes,No  - live session: a numbered steps panel under the banner (buttons default Done,Can't,
+newspot [name]   - a timed test spot where the player stands (start and end zones at the feet), selected and c
+addcp | setend   - on the selected spot: a checkpoint / the end zone where the player stands (a running attemp
+delspot <id>   - delete a spot this bridge made in this game session (file and saved runs too); any other spot
+golds   - the selected spot's PB, sum of best, attempts and the gold of every split as text
+
+=== piece b2
+now ['True', 'False', 'False']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\b2-list.png
+options ['False', 'True', 'False']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\b2-options.png
+
+=== piece b3
+HudGui/PauseMenu/ ['False', 'True', 'False']
+find "Button - Back" None
+   #-206434 HudGui/PauseMenu/LeftScreenAnchor/Panel - Options/Option Panel_Graphics(Clone)/Icons/Button - Back (58.23, 103.84, 407.45) 1249.2 m
+   1 object(s), nearest first
+find Back all max=40 None
+   #-40690 player/player_BASE/clothingParent/char_Backpack1 (649.43, 95.05, -693) 0.0 m
+   #-41774 player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/watchParent/Watch_Dynamic/Backface (648.6
+   #-162180 ForestOverlay_ArmsReplica/player_BASE/clothingParent/char_Backpack1 (648.21, 95.05, -693) 1.2 m [inactive]
+   #-163264 ForestOverlay_ArmsReplica/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/char_LeftForeArm/char_LeftHand/watchParent/Watch_Dyn
+   #-23272 INVENTORY/BackPacklVisuals_VR/Renderers (1)/BackpackCraftHolder (651.23, 299.96, -687.65) 205.0 m [inactive]
+   #-23052 INVENTORY/BackPackVisuals/Renderers/BackpackCraftHolder (651.23, 299.96, -687.65) 205.0 m [inactive]
+   #-39184 INVENTORY/BackPackVisOverride (651.19, 300, -688.12) 205.0 m [inactive]
+   #-22852 INVENTORY/BackPackVisuals (651.19, 300, -688.12) 205.0 m [inactive]
+   #-23056 INVENTORY/BackPackVisuals/Renderers/BackpackCraftHolder/BackPackCraft (651.16, 300.13, -687.04) 205.2 m [inactive]
+   #-23276 INVENTORY/BackPacklVisuals_VR/Renderers (1)/BackpackCraftHolder/BackPackCraft (651.16, 300.13, -687.04) 205.2 m [inactive]
+   #-23228 INVENTORY/BackPacklVisuals_VR/Renderers (1)/BackPack (648.78, 300.17, -686.93) 205.2 m [inactive]
+   #-23022 INVENTORY/BackPackVisuals/Renderers/BackPack (648.78, 300.17, -686.93) 205.2 m [inactive]
+   #-23516 INVENTORY/BackPacklVisuals_VR/OptionsBacking (653.41, 300.86, -684.39) 206.0 m [inactive]
+   #-23220 INVENTORY/BackPacklVisuals_VR (648.53, 301, -679.52) 206.4 m [inactive]
+   #325602 cannibalVillages/CannibalVillage/hut/hutMain/roof_back (869.79, 132.67, -839.94) 267.5 m
+   #-84486 mutant_male(Clone)0010/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_Neck/char_Head/char_Jaw/char_TongueBack (586.04, 46.7, -418.71) 285.6 m [inactive]
+   #-85030 mutant_male(Clone)0010/mutant_male_BASE/collisionRig/CollideMidBack (586.35, 42.13, -418.67) 286.4 m [inactive]
+   #382946 cannibalVillages/CannibalVillage/hut/hutMain/roof_back (863.26, 132.51, -883.69) 288.9 m
+   #381798 cannibalVillages/CannibalVillage/hut/hutMain/roof_back (890.33, 131.43, -901.96) 321.0 m
+   #355004 cannibalVillages/CannibalVillage/hut/hutMain/roof_back (946.4, 134.11, -850.85) 338.6 m
+   #396872 cannibalVillages/CannibalVillage/hut/hutMain/roof_back (928.6, 133.79, -883.4) 340.1 m
+   #-116202 male_creepy(Clone)0010/MaleCreepy_BASE3/char_bnd_Spine1_jnt/char_bnd_Spine2_jnt/char_bnd_Spine3_jnt/char_bnd_Spine4_jnt/char_bnd_Spine5_jnt/char_bnd_R_Back_Feeler_1_jnt/char_bnd_R_B
+   #-116198 male_creepy(Clone)0010/MaleCreepy_BASE3/char_bnd_Spine1_jnt/char_bnd_Spine2_jnt/char_bnd_Spine3_jnt/char_bnd_Spine4_jnt/char_bnd_Spine5_jnt/char_bnd_R_Back_Feeler_1_jnt/char_bnd_R_B
+   #-116194 male_creepy(Clone)0010/MaleCreepy_BASE3/char_bnd_Spine1_jnt/char_bnd_Spine2_jnt/char_bnd_Spine3_jnt/char_bnd_Spine4_jnt/char_bnd_Spine5_jnt/char_bnd_R_Back_Feeler_1_jnt/char_bnd_R_B
+   #-116190 male_creepy(Clone)0010/MaleCreepy_BASE3/char_bnd_Spine1_jnt/char_bnd_Spine2_jnt/char_bnd_Spine3_jnt/char_bnd_Spine4_jnt/char_bnd_Spine5_jnt/char_bnd_R_Back_Feeler_1_jnt (98.48, 89.9
+no GameObject named 'HudGui/PauseMenu/Panel - Options' (use a #handle for anything ambiguous)
+
+=== piece b4
+['#-206434 HudGui/PauseMenu/LeftScreenAnchor/Panel - Options/Option Panel_Graphics(Clone)/Icons/Button - Back', "active True, layer 23 Inventory, tag Untagged, scene 'ForestMain_v08'", 'position (58.23, 103.84, 407.45), local (-171.04, -449.8, -12), rotation (0, 0, 0), scale (1, 1, 1)', 'parent #-206394 Icons', 'distance to the player 1249.2 m', 'components (9):', 'UnityEngine.Transform', 'UnityEngine.BoxCollider trigger', 'UIPlaySound', 'UIButton', 'UIPlayTween', 'UIPlayTween', 'UIKeyNavigation', 'TheForest.UI.FirstSelectControl [disabled]', 'TheForest.Utils.ActionTriggerEvent', 'children (2):', '#-206454 UILabel {UILabel, UiTranslationLabel}', '#-206462 ActionIcon gamepad Button {UISprite, ActionIconUISprite}']
+
+=== piece b6
+['#-206434 HudGui/PauseMenu/LeftScreenAnchor/Panel - Options/Option Panel_Graphics(Clone)/Icons/Button - Back', "active True, layer 23 Inventory, tag Untagged, scene 'ForestMain_v08'", 'position (58.23, 103.84, 407.45), local (-171.04, -449.8, -12), rotation (0, 0, 0), scale (1, 1, 1)', 'parent #-206394 Icons', 'distance to the player 1249.2 m', 'components (9):', 'UnityEngine.Transform', 'UnityEngine.BoxCollider trigger', 'UIPlaySound', 'UIButton', 'UIPlayTween', 'UIPlayTween', 'UIKeyNavigation', 'TheForest.UI.FirstSelectControl [disabled]', 'TheForest.Utils.ActionTriggerEvent', 'children (2):', '#-206454 UILabel {UILabel, UiTranslationLabel}', '#-206462 ActionIcon gamepad Button {UISprite, ActionIconUISprite}']
+panels ['False', 'True', 'False'] off [None, None, None, None, None]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\b5-page.png
+BACK's own click, panels ['False', 'True', 'False']
+after Esc, list / options / overlay ['False', 'False', 'False'] paused ['World', '0']
+[Info   :ForestOverlay] PauseEntry: Esc on the game's Options page - clicked its BACK (Option Panel_Graphics(Clone))
+[Warning:ForestOverlay] PauseEntry: Esc on the game's Options page - the BACK click had no effect, the menu closes as the game does
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\b5-after.png
+on again [None, None, None, None, None]
+Esc again ['False', 'True', 'False']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\b5-again.png
+Esc ['True', 'False', 'False']
+[Info   :ForestOverlay] PauseEntry: Esc on the game's Options page - clicked its BACK (Option Panel_Graphics(Clone))
+[Info   :ForestOverlay] PauseEntry: the Options page's BACK took effect (1 frames)
+end ['False', 'False', 'False'] World
+
+=== piece p
+fires 1 lit True
+fire [('#-220080', (640.0, 92.84, -704.11))] before []
+dropped, metres from the fire [(0.3, (639.92, 92.51, -701.71))]
+at the capture [(0.3, (639.92, 92.51, -701.71))] on the fire 1
+51
+RESTART 1 [(0.3, (639.92, 92.51, -701.71))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\p-1.png
+RESTART 2 [(0.3, (639.92, 92.51, -701.71))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\p-2.png
+RESTART 3 [(0.3, (639.92, 92.51, -701.71))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\p-3.png
+90
+
+=== piece p4
+fires 1 lit True
+fire [('#-246264', (640.0, 92.84, -704.11))] before []
+dropped, metres from the fire [(1.63, (641.25, 93.68, -705.16))]
+at the capture [(1.63, (641.25, 93.68, -705.16))] on the fire 1
+46
+
+=== piece p5
+RESTART 1 [(1.63, (641.25, 93.68, -705.16))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot2': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\q-1.png
+RESTART 2 [(1.63, (641.25, 93.68, -705.16))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot2': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\q-2.png
+RESTART 3 [(1.63, (641.25, 93.68, -705.16))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot2': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\q-3.png
+43
+
+=== piece p4
+fires 1 lit True
+fire [('#-263420', (640.0, 92.84, -704.1))] before []
+dropped from 0.7 -706.3 metres from the fire [(2.59, (642.56, 92.54, -704.51))]
+dropped from 0.9 -706.0 metres from the fire [(1.2, (641.12, 93.6, -704.54)), (2.59, (642.56, 92.54, -704.51))]
+at the capture [(1.2, (641.12, 93.6, -704.54)), (2.59, (642.56, 92.54, -704.51))] on the fire 1
+51
+
+=== piece p5
+RESTART 1 [(1.2, (641.12, 93.6, -704.54)), (2.59, (642.56, 92.54, -704.51))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot3': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\q-1.png
+RESTART 2 [(1.2, (641.12, 93.6, -704.54)), (2.59, (642.56, 92.54, -704.51))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot3': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\q-2.png
+RESTART 3 [(1.2, (641.12, 93.6, -704.54)), (2.59, (642.56, 92.54, -704.51))] on the fire 1 ["FoodKeeper: start state of 'e2e-2875-pot3': pots: 1 as long on the fire as at the capture."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\q-3.png
+43
+
+=== piece c1
+day 15 time 41.5786
+#-113308 mutantSpawner(Clone) ('152.7', '77.9', '-742.3') ['False', 'False', '1']
+#-115374 mutantSpawner(Clone) ('82.5', '88.7', '-692.6') ['False', 'False', '2']
+#-117200 mutantSpawner(Clone) ('1241.6', '49.18', '-588.4') ['False', 'False', '4']
+#-119572 mutantSpawner(Clone) ('522.9', '56.74', '-10.7') ['False', 'False', '1']
+#-119582 mutantSpawner(Clone) ('1435.4', '51.9', '-856.4') ['False', 'False', '2']
+
+=== piece c4
+members mutantController Setup -> mutantController : UnityEngine.MonoBehaviour  [Assembly-CSharp] |   field Boolean setupBreak |   field Boolean firstTimeSetup |   method Void setupSpawnDays() |   method Void setupWormSpawn() |   method Void doFirstTimeSetup() |   method Void startSetupFamilies() |   method IEnumerator setupFamilies() |   method Void resetSetupBreak() |   method Void setupSkinnySpawn(spawnMutants spawn) |   method Void setupSkinnyPaleSpawn(spawnMutants spawn) |   method Void setupRegularSpawn(spawnMutants spawn) |   method Void setupPaleSpawn(spawnMutants spawn) |   method Void setupRegularPaintedSpawn(spawnMutants spawn) |   method Void setupSkinnedSpawn(spawnMutants spawn) |   method Void setupCreepySpawn(spawnMutants spawn) |   method Void dawnSetupFamilies() |   method IEnumerator doDawnSetupFamilies()
+call static:TheForest.Utils.Scene MutantControler.startSetupFamilies -> startSetupFamilies(): done
+('#-276826', (1139.2, 90.78, -688.3), 'False', '5')
+('#-276852', (82.5, 88.7, -692.6), 'False', '5')
+('#-276874', (1241.6, 49.18, -588.4), 'False', '4')
+('#-278640', (522.9, 56.74, -10.7), 'False', '2')
+('#-281412', (1435.4, 51.9, -856.4), 'False', '5')
+
+=== piece c6
+0 ['False', 'False', 'False', 'False', 'False']
+1 ['False', 'False', 'False', 'False', 'False']
+2 ['False', 'False', 'False', 'False', 'False']
+3 ['False', 'False', 'False', 'False', 'False']
+4 ['False', 'False', 'False', 'False', 'False']
+5 ['False', 'False', 'False', 'False', 'False']
+6 ['False', 'False', 'False', 'False', 'False']
+7 ['False', 'False', 'False', 'False', 'False']
+type mutantDayCycle 3000 max=1 -> #-113358  girlMutant(Clone)0/girl_base  (381.79, 123.69, -827.36)  286.9 m | (21 more - max=N, a radius or a narrower name) | 22 object(s), nearest first
+fields mutantDayCycle -> ERR no GameObject named 'mutantDayCycle' (use a #handle for anything ambiguous)
+
+=== piece c7
+day 2 dark False most asleep 3
+('#-289066', (1139.2, 90.78, -688.3), 'True', '3')
+('#-289072', (82.5, 88.7, -692.6), 'False', '3')
+('#-289078', (1241.6, 49.18, -588.4), 'True', '2')
+
+=== piece s1
+he stands (1139.25, 91.81, -650.11)
+-- 38 m off 3
+   mutant_female(Clone)00111 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 195.03, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1140.43, 85.37, -688.3)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)005 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 194.44, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1140.54, 85.43, -689.18)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)00400 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 166.65, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1137.86, 85.17, -689.72)  (Vector3)', 'vis': 'True  (Boolean)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\s1.png
+
+=== piece s2
+he stands (1139.0, 87.83, -673.16)
+-- at the capture 3
+   mutant_female(Clone)00111 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 195.03, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1140.43, 85.37, -688.3)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)005 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 194.44, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1140.54, 85.43, -689.18)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)00400 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 166.65, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1137.86, 85.17, -689.72)  (Vector3)', 'vis': 'True  (Boolean)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\s2-cap.png
+11
+
+=== piece s3
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\s3-wait0.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\s3-wait15.png
+the same over 15 s True 3 3 holding True
+('mutant_female(Clone)00', '"sleeping"  ', '(359.99, 195, 0)  (Vecto', '(1140.43, 85.23, -688.3)  (V', 'True')
+('mutant_male(Clone)0010', '"sleeping"  ', '(359.99, 166.7, 0)  (Vec', '(1137.86, 85.04, -689.72)  (', 'True')
+('mutant_male(Clone)0020', '"sleeping"  ', '(0, 194.4, 0)  (Vector3)', '(1140.54, 85.29, -689.18)  (', 'True')
+["[Info   :ForestOverlay] Run 'e2e-1179-camp': the world waits with you (time scale 0) until your first input."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\s3-run.png
+after W: scale 1.0 clock 2.798
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\s3-run4.png
+('mutant_female(Clone)00', '"sleeping"  ', '(0, 195, 0)  (Vector3)', '(1140.43, 85.37, -688.3)  (V', 'True')
+('mutant_male(Clone)0010', '"sleeping"  ', '(0, 166.7, 0)  (Vector3)', '(1137.86, 85.17, -689.72)  (', 'True')
+('mutant_male(Clone)0020', '"sleeping"  ', '(0, 194.4, 0)  (Vector3)', '(1140.54, 85.43, -689.18)  (', 'True')
+[]
+
+=== piece s4
+he stands (1154.33, 89.77, -689.03)
+-- at the capture 3
+   mutant_male(Clone)00200 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 194.4, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1140.54, 85.43, -689.18)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_female(Clone)0041 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 195, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1140.43, 85.37, -688.3)  (Vector3)', 'vis': 'True  (Boolean)'}
+   mutant_male(Clone)001030 {'root': '(0, 0, 0)  (Vector3)', 'base': '(0, 166.7, 0)  (Vector3)', 'fsm': '"sleeping"  (String)', 'anim': 'True  (Boolean)', 'info': '{AnimatorStateInfo}', 'sleepBOOL': 'True', 'rand': '1', 'pos': '(1137.86, 85.17, -689.72)  (Vector3)', 'vis': 'True  (Boolean)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\t2-cap.png
+11
+
+=== piece s5
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\t3-wait0.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\t3-wait15.png
+the same over 15 s True 3 3 holding True
+('mutant_female(Clone)00', '"sleeping"  ', '(0, 195, 0)  (Vector3)', '(1140.43, 85.23, -688.3)  (V', 'True')
+('mutant_male(Clone)0110', '"sleeping"  ', '(0, 166.7, 0)  (Vector3)', '(1137.86, 85.04, -689.72)  (', 'True')
+('mutant_male(Clone)012', '"sleeping"  ', '(0, 194.4, 0)  (Vector3)', '(1140.54, 85.29, -689.18)  (', 'True')
+["[Info   :ForestOverlay] Run 'e2e-1179-camp2': the world waits with you (time scale 0) until your first input."]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\t3-run.png
+after W: scale 1.0 clock 2.7529
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\t3-run4.png
+('mutant_female(Clone)00', '"sleeping"  ', '(0, 195, 0)  (Vector3)', '(1140.43, 85.37, -688.3)  (V', 'True')
+('mutant_male(Clone)0110', '"sleeping"  ', '(0, 166.7, 0)  (Vector3)', '(1137.86, 85.17, -689.72)  (', 'True')
+('mutant_male(Clone)012', '"sleeping"  ', '(0, 194.4, 0)  (Vector3)', '(1140.54, 85.43, -689.18)  (', 'True')
+[]
+
+=== piece fra
+lit [(2, ['True', 'True']), (2, ['True', 'True']), (2, ['True', 'True'])]
+run 1 ['0 frame(s) of 20 ms or more']
+run 2 ['0 frame(s) of 20 ms or more']
+run 3 ['0 frame(s) of 20 ms or more']
+run, nothing thrown ['0 frame(s) of 20 ms or more']
+116
+
+=== piece frb
+no run 1 ['0 frame(s) of 20 ms or more']
+no run 2 ['0 frame(s) of 20 ms or more']
+no run 3 ['0 frame(s) of 20 ms or more']
+no run, nothing thrown ['0 frame(s) of 20 ms or more']
+93
+
+=== piece u1
+[('EDIT HUD', [1725, 44]), ('UPDATES', [1109, 90]), ('DEVELOPER', [1362, 90]), ('DELETE', [1638, 206]), ('DUPLICATE', [1458, 206]), ('TIMED', [1213, 283]), ('E2E', [1064, 389]), ('SAVE HERE', [1023, 433]), ('BEST', [1052, 477]), ('Clock', [1226, 345]), ('KEY', [1288, 347]), ('END', [1688, 389]), ('End', [1226, 389]), ('ZONE', [1274, 391]), ('+  Checkpoint', [1226, 433]), ('Checkpoint states', [1213, 477]), ('Zones', [1213, 520]), ('EDIT IN THE WORLD', [1554, 520]), ('F7', [1684, 1012]), ('RESTART', [1723, 1010])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\u1.png
+[('_caveDd.IsOpen', 'False'), ('_selected.Cave', '')]
+11
+
+=== piece z
+small flames before 0 2.5 s after the throw 8 fires 1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\funny-allen-73408a\tests\e2e\reports\round35-20270101-205711\z-broke.png
+

@@ -39,7 +39,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | J | hands and clothes | T-1080 T-1184 T-0977 T-1296 |
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
-| 13 | small steps left of closed and new checks | T-2875 T-2284 T-2285 T-1179 |
+| 13 | small steps left of closed and new checks | T-2285 T-1179 |
 | 14 | lists and sizes by the mouse | T-0774 T-0512 T-1053 T-0752 T-0593 |
 | 15 | ONLINE and the site | T-1101 T-1355 T-2197 T-2310 T-0399 |
 | 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
@@ -139,10 +139,8 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-2875 | T-1189: a run in which a feather goes on the axe half way (with the bag open: `craft` in `pc-2026-12-25-gate514-c/tools/lab.py`; not `craft(r,(80,104,42))`), WATCH with a bare axe. T-2860: a pot thrown down within 1.5 m of a fire, captured, RESTART three times. T-0894: the Options' BACK made to do nothing, one click on it | the feather from its moment on; the pot lying there each time; the warning in the log and the pause menu closed |
-| T-2284 | its step 4: kill the lone cannibal, RESTART on a spot that waits for the first move | three in the wait, they move on with the first move, the lone one wakes at a noise |
-| T-2285 | its steps 5 (an arrow, a dropped log, a flare; the bomb was seen) and 6 | as before; no frame over 20 ms at the break that the throw without a run has not |
-| T-1179 | a camp that sleeps by itself at night, a spot with a start state 15 m off, RESTART, 15 s, W. Sleepers in the wait are T-1254's: a fault there is its, write it down there | nothing moves before the first key, no sleeper stands |
+| T-2285 | its step 5's last line: a run with a molotov from before v0.24.551. How to get one: `pc-2027-01-01-tester-2-s17/run.md` (two starts) | as before |
+| T-1179 | the wait on a zipline, in the elevator, at a keypad door and in a cutscene; the run file alone. The sleepers were seen (they sleep by themselves only by day, before day 7) | put back as before, the world may stop later; the run file alone never stops it |
 
 ## 14: lists and sizes by the mouse
 
@@ -150,8 +148,8 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0774 | the cave's list (an event checkpoint or start on a cave); one pick by DOWN and ENTER in any list | in place, at most eight rows; the pick taken |
-| T-0512 | the QA tab's reply box, F2 and F7 pressed with a list open | the letters go into the list or box only |
+| T-0774 | the cave's list (EDIT, beside the spawn's coordinates; the row is not on the page as it opens); one pick by DOWN and ENTER in any list | in place, at most eight rows; the pick taken |
+| T-0512 | the reply box of a live session (`LiveLinkModule`; the QA tab has only the tester's name), F2 and F7 pressed with a list open | the letters go into the list or box only |
 | T-1053 | a config of an older version, so that NEW LOOK shows, with a second notice beside it; the window's key on two keys | both notices whole; the title's line whole |
 | T-0752 | a save with nearly all of the 100% list done, an item of it tracked in the timer | tab and held list whole, the item counts in the timer |
 | T-0593 | `play-round.py 56 --alone --only 1k`, if the PC can show a window of 4K | crisp, nothing cut. Not possible: say so, then only the coordinator can settle it |

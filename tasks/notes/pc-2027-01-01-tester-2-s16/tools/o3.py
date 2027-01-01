@@ -1,0 +1,12 @@
+o4=r.shared('41_game_options'); o4.turn(r,'controls')
+o4=r.shared("41_game_options"); t0=time.time(); mk=r.mark()
+def H(x_,y_): r.real("hover",0.05,x_,y_); g.run("wait 0.35")
+H(600,488); pic("o3-c1"); H(600,697); pic("o3-c2")
+o4.open_options(r,"gameplay"); H(556,617); pic("o3-g1"); H(1420,302); pic("o3-g2")
+o4.open_options(r,"display"); fov0=o4.fov(r); show("fov",fov0); H(560,435); pic("o3-d1")
+H(900,980); pass
+r.real("click",0.1,560,435); show("fov",o4.fov(r)); H(1100,980); pic("o3-d2")
+f=find("o3w","WINDOW MODE"); v=[t[0].ink for t in m.take(r,"o3v",10).texts() if t[0].text.strip() in ("WINDOWED","BORDERLESS","FULLSCREEN")]; show(f,v)
+r.real("click",0.1,int(v[0][0]+10),int(v[0][1]+v[0][3]/2)); g.run("wait 0.5"); show("list open",o4.of(r,"_dd.IsOpen")); pic("o3-d3")
+K("01"); H(1100,980); show("list open",o4.of(r,"_dd.IsOpen"),"options",o4.is_open(r)); pic("o3-d4")
+o4.reset_fov(r,fov0); show("fov back",o4.fov(r)); show(errs(mk),round(time.time()-t0))
