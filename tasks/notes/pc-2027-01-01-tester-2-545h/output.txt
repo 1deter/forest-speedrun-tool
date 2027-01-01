@@ -1,0 +1,127 @@
+=== piece 1
+pass     38-1a a cross from before the run, three strokes of a real axe: meshes, flames and lights that differ from the run at cross, cross-hit (log.txt names them) | want 0 each | read [0, 0]
+by hand  38-1b nothing changed in the run from wall to wall-hit: hit a wall from before the run three times with a real axe, WATCH: it leans as in the run, no heap
+look     38-1c what was hit leans as in the run, no heap of copies (each pair: the run, then the replay in first person) | picture 38-1c-run-cross, 38-1c-replay-cross, 38-1c-run-cross-hit, 38-1c-replay-cross-hit, 38-1c-run-wall, 38-1c-replay-wall, 38-1c-run-wall-hit, 38-1c-replay-wall-hit
+pass     38-1d warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 2
+pass     38-2a the foundation from before the run: whole, hit, repaired: meshes, flames and lights that differ from the run at foundation-whole, foundation-hurt, foundation-repaired (log.txt names them) | want 0 each | read [0, 0, 0]
+pass     38-2b the foundation repaired, 26 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+look     38-2c the foundation: the same logs, none missing after the repair (each pair: the run, then the replay in first person) | picture 38-2c-run-foundation-whole, 38-2c-replay-foundation-whole, 38-2c-run-foundation-hurt, 38-2c-replay-foundation-hurt, 38-2c-run-foundation-repaired, 38-2c-replay-foundation-repaired
+FAIL     38-2d the dock from before the run: whole, hit, repaired: meshes, flames and lights that differ from the run at dock-whole, dock-hurt, dock-repaired (log.txt names them) | want 0 each | read [0, 3, 0]
+pass     38-2e the dock repaired, 26 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+look     38-2f the dock: the same logs, none missing after the repair (each pair: the run, then the replay in first person) | picture 38-2f-run-dock-whole, 38-2f-replay-dock-whole, 38-2f-run-dock-hurt, 38-2f-replay-dock-hurt, 38-2f-run-dock-repaired, 38-2f-replay-dock-repaired
+pass     38-2g warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  38-2h not put up or not repaired by a call: cabin. Once by hand in a run (T-1588.md 36), WATCH: every log there before, during and after
+
+=== piece 3
+pass     38-3a a raft's own parts on the water: built, rowed 49 m, hit: meshes, flames and lights that differ from the run at floats, rowed, raft-hit, raft-mended (log.txt names them) | want 0 each | read [0, 0, 0, 0]
+look     38-3b one raft, under the runner while they row; hit it leans, no heap (each pair: the run, then the replay in first person) | picture 38-3b-run-floats, 38-3b-replay-floats, 38-3b-run-rows, 38-3b-replay-rows, 38-3b-run-rowed, 38-3b-replay-rowed, 38-3b-run-raft-hit, 38-3b-replay-raft-hit, 38-3b-run-raft-mended, 38-3b-replay-raft-mended
+pass     38-3c warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  38-3d its health does not tell of a hit and a repair here ([300.0, 299.0, 299.0]): a raft that floats hit and repaired in a run (T-1588.md 36), WATCH: none of its logs is gone
+
+=== piece 4
+pass     38-4a in the run the count over the blueprint: on at blueprint-near-1080 | want True each | read [True]
+look     38-4b 1920x1080: the count over the blueprint, what the log holder shows and the keys: the run's size and place (each pair: the run, then the replay in first person) | picture 38-4b-run-blueprint-5m-1080, 38-4b-cards-blueprint-5m-1080, 38-4b-run-blueprint-near-1080, 38-4b-cards-blueprint-near-1080, 38-4b-run-holder-near-1080, 38-4b-cards-holder-near-1080
+by hand  38-4c 1920x1080: the holder's own card was not on by the script's reading: seen in the picture above it is right, else once at a holder with logs in a run
+pass     38-4d warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     38-4e in the run the count over the blueprint: on at blueprint-near-1440 | want True each | read [True]
+look     38-4f 2560x1440: the count over the blueprint, what the log holder shows and the keys: the run's size and place (each pair: the run, then the replay in first person) | picture 38-4f-run-blueprint-5m-1440, 38-4f-cards-blueprint-5m-1440, 38-4f-run-blueprint-near-1440, 38-4f-cards-blueprint-near-1440, 38-4f-run-holder-near-1440, 38-4f-cards-holder-near-1440
+by hand  38-4g 2560x1440: the holder's own card was not on by the script's reading: seen in the picture above it is right, else once at a holder with logs in a run
+pass     38-4h warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     38-4i the log: 'not found' of the cards' two names | want 0 | read 0
+
+=== piece 7
+built [('#-495222', (690.7, 41.8, -310.3))]
+before the capture [('#-495222', (690.7, 41.8, -310.3))]
+rowed [('#-495222', (716.3, 41.8, -268.1))]
+loaded [('#-495222', (690.7, 41.8, -310.3))]
+[]
+
+=== piece 5
+by hand  38-5a nothing changed in the run from wall to wall-hit: fourteen strokes
+look     38-5b the hit logs lean as in the run, no heap (each pair: the run, then the replay in first person) | picture 38-5b-run-wall, 38-5b-replay-wall, 38-5b-run-wall-hit, 38-5b-replay-wall-hit
+pass     38-5c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 8
+dock2-whole run [('652.33', '93.5636', '-706.9828', '0', '0', '0.7071', '0.7071'), ('652.33', '93.5636', '-715.0172', '0', '0', '0.7071', '0.7071'), ('655.0423', '93.5453', '-706.9828', '0', '0', '0.7071', '0.7071'), ('655.0423', '93.5453', '-715.0172', '0', '0', '0.7071', '0.7071')]
+dock2-whole replay [('652.3299', '93.5637', '-706.983', '-0.0001', '0', '-0.7075', '-0.7067'), ('652.3299', '93.5637', '-715.017', '-0.0001', '0', '-0.7075', '-0.7067'), ('655.0422', '93.5483', '-706.983', '-0.0001', '0', '-0.7075', '-0.7067'), ('655.0422', '93.5483', '-715.017', '-0.0001', '0', '-0.7075', '-0.7067')]
+dock2-1s run [('652.33', '93.5636', '-706.9828', '0', '-0.0082', '0.703', '0.7112'), ('652.33', '93.5636', '-715.0172', '-0.0041', '-0.0122', '0.6946', '0.7193'), ('655.0423', '93.5453', '-706.9828', '-0.0072', '-0.0147', '0.6996', '0.7144'), ('655.0423', '93.5453', '-715.0172', '-0.0073', '-0.0073', '0.7071', '0.7071')]
+dock2-1s replay [('652.324', '93.5238', '-715.019', '-0.0075', '0.0224', '-0.6598', '-0.7511'), ('652.3286', '93.5507', '-706.983', '-0.0118', '0.0202', '-0.6912', '-0.7223'), ('655.0397', '93.5244', '-706.984', '-0.0033', '0.0239', '-0.6798', '-0.733'), ('655.0422', '93.5483', '-715.017', '0.007', '0.007', '-0.7075', '-0.7067')]
+dock2-3s run [('652.33', '93.5636', '-706.9828', '0', '-0.0082', '0.703', '0.7112'), ('652.33', '93.5636', '-715.0172', '-0.0041', '-0.0122', '0.6946', '0.7193'), ('655.0423', '93.5453', '-706.9828', '-0.0072', '-0.0147', '0.6996', '0.7144'), ('655.0423', '93.5453', '-715.0172', '-0.0073', '-0.0073', '0.7071', '0.7071')]
+dock2-3s replay [('652.324', '93.5238', '-715.019', '-0.0075', '0.0224', '-0.6598', '-0.7511'), ('652.3286', '93.5507', '-706.983', '-0.0118', '0.0202', '-0.6912', '-0.7223'), ('655.0397', '93.5244', '-706.984', '-0.0033', '0.0239', '-0.6798', '-0.733'), ('655.0422', '93.5483', '-715.017', '0.007', '0.007', '-0.7075', '-0.7067')]
+dock2-8s run [('652.33', '93.5636', '-706.9828', '0', '-0.0082', '0.703', '0.7112'), ('652.33', '93.5636', '-715.0172', '-0.0041', '-0.0122', '0.6946', '0.7193'), ('655.0423', '93.5453', '-706.9828', '-0.0072', '-0.0147', '0.6996', '0.7144'), ('655.0423', '93.5453', '-715.0172', '-0.0073', '-0.0073', '0.7071', '0.7071')]
+dock2-8s replay [('652.324', '93.5238', '-715.019', '-0.0075', '0.0224', '-0.6598', '-0.7511'), ('652.3286', '93.5507', '-706.983', '-0.0118', '0.0202', '-0.6912', '-0.7223'), ('655.0397', '93.5244', '-706.984', '-0.0033', '0.0239', '-0.6798', '-0.733'), ('655.0422', '93.5483', '-715.017', '0.007', '0.007', '-0.7075', '-0.7067')]
+FAIL     38-8a a dock hit three times, looked at 1, 3 and 8 s later: meshes, flames and lights that differ from the run at dock2-whole, dock2-1s, dock2-3s, dock2-8s (log.txt names them) | want 0 each | read [0, 2, 2, 2]
+pass     38-8b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 9
+holders []
+no card from any side
+look     38-9a the log holder's card, run and replay, 1080 lines (each pair: the run, then the replay in first person) | picture 38-9a-run-holder9-1080, 38-9a-cards-holder9-1080
+pass     38-9b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 10
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 9", line 36, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\buildings.py", line 39, in clean
+    x.calm(r)     # after the way back: a building of an earlier step may cover the ground it looks at
+    ^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (684.02, 94.51, -666.78), expected a height near 95.0
+
+
+=== piece 11
+[> get player PlayerStats.Health
+PlayerStats.Health = 100  (Single), > get static:TheForest.Utils.LocalPlayer FpCharacter.Locked
+FpCharacter.Locked = False  (Boolean), > get static:TheForest.Utils.LocalPlayer AnimControl.enabled
+AnimControl.enabled = True  (Boolean)]
+['Transform.position = (650, 95.05, -693)  (Vector3)']
+
+=== piece 10
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 11", line 37, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\side_by_side.py", line 123, in film
+    y = x.calm(r)
+        ^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (651.74, 95.05, -692.56), expected a height near 95.0
+
+
+=== piece 12
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 12", line 26, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\buildings.py", line 39, in clean
+    x.calm(r)     # after the way back: a building of an earlier step may cover the ground it looks at
+    ^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\agitated-hofstadter-527eaf\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (617.75, 94.80, -668.76), expected a height near 95.0
+
+
