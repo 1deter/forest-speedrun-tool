@@ -26,6 +26,9 @@ namespace ForestOverlay.Game
     // moment before each pause and goes a moment after a silent replay (Data/SoundGate).
     // Not under the pause menu: its buttons click.
     //
+    // A CAVE'S LIGHT fades for some 6 s of the game's time. A replay that stands runs them at x10 (T-2874), once whatever else
+    // the switch asked for has had its moment at x1; Time.maximumDeltaTime goes down with it (gotcha 131).
+    //
     // THE SHINE on pickups goes by real time too: SheenTimeManager.Update
     // writes the shaders' `_SheenTime` = unscaledTime / 20 each frame (IL and
     // live, 2026-12-30). Before a camera draws, Data/ShineHold's number takes
@@ -49,6 +52,7 @@ namespace ForestOverlay.Game
         private static float _wrote = 1f;
         private static float _fixedStep, _wroteStep;   // the game's own step, and what we wrote over it
         private static float _settleUntil;
+        private static float _cap, _keptCap = -1f;     // Time.maximumDeltaTime at x10, and before it; < 0 = not changed
         private static ManualLogSource _log;
 
         private static bool _bound;
@@ -75,8 +79,8 @@ namespace ForestOverlay.Game
         public static void Settle(float seconds) { _settleUntil = Mathf.Max(_settleUntil, Time.realtimeSinceStartup + seconds); }
 
         /// Every frame of a replay. `busy`: a savestate action or one of its late
-        /// jobs is still at work.
-        public static void Hold(bool standing, float speed, bool busy, ManualLogSource log)
+        /// jobs is still at work. `fading`: a cave's light is behind.
+        public static void Hold(bool standing, float speed, bool busy, bool fading, ManualLogSource log)
         {
             // Co-op: the game's own pause leaves time alone there, and so does a replay.
             if (!_on && MenuClose.Multiplayer()) return;
@@ -94,8 +98,11 @@ namespace ForestOverlay.Game
             }
             _heldFrame = Time.frameCount;
             bool menu = MenuClose.PauseMenuOpen();
+            // Our x10 is no scale of the game's own to be left alone.
+            if (_wrote == ReplayPace.Fast && Time.timeScale == _wrote) Time.timeScale = _wrote = 1f;
             bool settling = busy || (EnemyKeeper.Restoring && !EnemyKeeper.MembersPlaced) || EnemyKeeper.Clearing || GameLoading.Now || Time.realtimeSinceStartup < _settleUntil;
-            float want = ReplayPace.Scale(standing, speed, settling, menu, Time.timeScale);
+            float want = ReplayPace.Scale(standing, speed, settling, menu, Time.timeScale, fading);
+            CapFrames(want == ReplayPace.Fast);
             SetSound(ReplayPace.Sounds(standing, menu, want));
             _shineRate = standing ? 0f : speed;
             if (want == ReplayPace.Leave && menu) return;
@@ -110,6 +117,20 @@ namespace ForestOverlay.Game
             if (Time.timeScale != want) Time.timeScale = want;
         }
 
+        private static void CapFrames(bool on)
+        {
+            if (on == _keptCap >= 0f) return;
+            if (on)
+            {
+                _keptCap = Time.maximumDeltaTime;
+                Time.maximumDeltaTime = _fixedStep;   // the least Unity takes (gotcha 131): 0.17 s of the game's time a frame
+                _cap = Time.maximumDeltaTime;   // as Unity keeps it
+                return;
+            }
+            if (Time.maximumDeltaTime == _cap) Time.maximumDeltaTime = _keptCap;   // else a load has set another
+            _keptCap = -1f;
+        }
+
         /// The replay is over, whichever way: time and sounds run again.
         public static void Release()
         {
@@ -122,6 +143,7 @@ namespace ForestOverlay.Game
             Gate.Leave(Time.frameCount);
             SetSound(ReplayPace.Sound.On);
             Core.RanClock.Rate = 1f;
+            CapFrames(false);
             if (Time.fixedDeltaTime == _wroteStep) Time.fixedDeltaTime = _fixedStep;
             if (Time.timeScale == _wrote && !MenuClose.PauseMenuOpen()) Time.timeScale = 1f;
             if (_log != null) _log.LogInfo("Replay world: the game's time is its own again (x" + Time.timeScale.ToString("0.##") + ").");
