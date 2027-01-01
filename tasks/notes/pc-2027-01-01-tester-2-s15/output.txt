@@ -1,0 +1,449 @@
+=== piece a1
+key [WindowsPath('C:/ForestCopies/2/BepInEx/config/BepInEx.cfg'), WindowsPath('C:/ForestCopies/2/BepInEx/config/com.deter.forestoverlay.cfg')]
+on True
+a1-on RGB [177.9, 178.5, 135.2] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '44.4809', 'silent': 'False'}
+W moved 14.4 (650.0, 95.05, -693.0) (635.6, 95.05, -693.0)
+SPACE up 0.0
+a1-up RGB [165.7, 163.5, 126.0] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '51.1572', 'silent': 'False'}
+on False above ground 0.0
+a1-page ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'WORLD', 'RUN LINES', 'REPLAY', 'MOVE', 'KEYPAD *', 'Freecam', 'KEYPAD -', 'Noclip', 'Go to', 'X Y Z', 'SHOW', 'Colliders', 'Triggers', 'Wireframe', 'Fullbright', '60', 'Hide black boxes', 'SHAPES', 'Filter', 'EDIT', 'ESC', 'BACK']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a1-page.png
+errs [] s 33
+
+=== piece a2
+E up 11.99
+a2-up RGB [171.6, 174.7, 140.4] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '64.2484', 'silent': 'False'}
+Q down -6.01
+a2f 'X Y Z' found 1 [(565, 378, 42, 20)]
+typed 
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a2-typed.png
+a2-go-b 'GO' found 1 [(1786, 1010, 31, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a2-go.png
+at (428.0, 78.48, -4.0) view before (0, 270, 0) after (0, 270, 0) cave False open False
+a2-there RGB [96.0, 101.0, 85.2] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '81.1891', 'silent': 'False'}
+errs [] s 52
+
+=== piece a3
+a3-off RGB [73.8, 81.4, 68.9] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '90.3032', 'silent': 'False'}
+a3p 'Fullbright' found 1 [(107, 606, 97, 24)]
+level 60 False
+ticked True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a3-page0.png
+level 2
+a3-cave0 RGB [107.9, 110.4, 90.3] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '94.3748', 'silent': 'False'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a3-page1.png
+level 97
+a3-cave1 RGB [141.6, 137.6, 108.3] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '99.0573', 'silent': 'False'}
+a3q 'Fullbright' found 1 [(107, 606, 97, 24)]
+off False
+errs [] s 41
+
+=== piece a4
+a4 ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'r5z', 'TIMED', 'r5zone', 'TIMED', 'zze', '0:14.157', 'zzf', '0:50.407', 'ESC', 'BACK', 'F6', 'NEW SPOT HERE']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a4.png
+errs [] s 13
+
+=== piece a5
+cave (611.26, 67.92, 938.24) True
+a5-off RGB [4.1, 7.0, 8.0] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '121.5981', 'silent': 'False'}
+a5p 'Fullbright' found 1 [(107, 606, 97, 24)]
+level 2 True
+a5-0 RGB [21.3, 30.5, 31.3] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '125.6755', 'silent': 'False'}
+level 97 True
+a5-1 RGB [96.7, 103.2, 101.4] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '129.9584', 'silent': 'False'}
+a5q 'Fullbright' found 1 [(107, 606, 97, 24)]
+on False
+a5-back RGB [4.0, 7.0, 7.9] {'T': '0', 'behind': 'False', 'scale': '1', 'time': '134.4362', 'silent': 'False'}
+errs [] s 61
+
+=== piece a6
+at (650.0, 95.05, -693.0) False
+a6-pick-b 'zze' found 1 [(110, 882, 31, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a6-pick.png
+a6 ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'r5z', 'TIMED', 'r5zone', 'TIMED', 'zze', '0:14.157', 'zzf', '0:50.407', 'CLEAR TIMES', 'zze', 'TIMES', 'EDIT', 'ALL', 'KEPT', 'SPLIT', 'BEST', 'LAST', 'DELTA', 'End', '0:14.157', '0:14.157', 'ATTEMPT', 'TIME', 'DELTA', '24 DEC 2026', '4', '3 unfinished', '10:44', '0:14.157', '4 attempts, 1 finished', 'ESC', 'BACK', 'F7', 'RESTART']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\a6.png
+errs [] s 24
+
+=== piece b1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 122, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\rounds\29_used_heard.py", line 221, in made
+    c.craft(r, c.CRAFTED_AXE)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\rounds\02_clean_run.py", line 137, in craft
+    return r.stop("the mat does not take %s as a recipe: %s kind(s) on it before, %s with them; in the bag and at most of what it makes: %s" % (items, left, lies, had))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the mat does not take (57, 53, 54) as a recipe: 0 kind(s) on it before, 3 with them; in the bag and at most of what it makes: [1, 1]
+
+
+=== piece b2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 8", line 118, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\rounds\side_by_side.py", line 185, in show
+    x.watch(r, sid)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\rounds\replays.py", line 99, in watch
+    r.until("the replay of %s" % sid, lambda: on(r), seconds)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the replay of mi-marks: not within 60 s
+
+
+=== piece b1
+['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 1 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 381 look(s), 110 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 7 us a frame, 0.14 ms at the most, over 3391 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 11 sound(s) of 10 kinds.']
+errs ["[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!"] s 43
+
+=== piece b2
+1080 labels 1 scale 1 px 13
+  0 Crafted: Timed bomb (648.18, 96.85, -693) 141 16
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b2-1080.png
+cam (648.09, 97.02, -693.04) (0, 270, 0) screen 1080
+errs [] s 21
+
+=== piece b3
+bombs 4
+['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 7 thing(s) that happened.']
+errs ["[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!"] s 55
+
+=== piece b2
+place [None, None]
+1080 labels 2 scale 1 px 13
+  0 'Crafted: Timed bomb Crafted: Crafted axe Pause menu opened Pause menu closed: open 0.7 s' (648.25, 96.85, -693) 211 64
+  1 'Crafted: Timed bomb Pause menu opened Pause menu closed: open 0.7 s' (645.5, 96.85, -693) 211 48
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b2-1080.png
+1440 labels 2 scale 1.3333 px 17
+  0 'Crafted: Timed bomb Crafted: Crafted axe Pause menu opened Pause menu closed: open 0.7 s' (648.25, 96.85, -693) 281.3333 85.3333
+  1 'Crafted: Timed bomb Pause menu opened Pause menu closed: open 0.7 s' (645.5, 96.85, -693) 281.3333 64
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b2-1440.png
+back labels 2 scale 1 px 13
+  0 'Crafted: Timed bomb Crafted: Crafted axe Pause menu opened Pause menu closed: open 0.7 s' (648.25, 96.85, -693) 211 64
+  1 'Crafted: Timed bomb Pause menu opened Pause menu closed: open 0.7 s' (645.5, 96.85, -693) 211 48
+errs [] s 37
+
+=== piece b4
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b4-line.png
+replay on True
+b4w ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'mi-marks', 'TIMED', 'mi-marks2', '0:13.422', 'mi-marks3', '0:25.682', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'CLEAR TIMES', 'mi-marks3', 'TIMES', 'EDIT', 'ALL', 'KEPT', 'SPLIT', 'BEST', 'LAST', 'DELTA', 'End', '0:25.682', '0:25.682', 'ATTEMPT', 'TIME', 'DELTA', 'TODAY', '1', '19:57', '0:25.682', '1 attempt, 1 finished', 'ESC', 'BACK', 'F7', 'RESTART']
+b4-pick-b 'zze' found 0 []
+b4x ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'mi-marks', 'TIMED', 'mi-marks2', '0:13.422', 'mi-marks3', '0:25.682', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'r5in', '0:00.984', 'r5l', 'TIMED', 'r5n', 'TIMED', 'r5s', 'TIMED', 'CLEAR TIMES', 'mi-marks3', 'TIMES', 'EDIT', 'ALL', 'KEPT', 'SPLIT', 'BEST', 'LAST', 'DELTA', 'End', '0:25.682', '0:25.682', 'ATTEMPT', 'TIME', 'DELTA', 'TODAY', '1', '19:57', '0:25.682', '1 attempt, 1 finished', 'ESC', 'BACK', 'F7', 'RESTART']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b4x.png
+errs [] s 28
+
+=== piece b5
+replay on True at (650.0, 95.05, -693.0)
+b5-pick-b 'Test one' found 1 [(110, 591, 75, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b5-pick.png
+['Start', 'SAVE HERE', 'TELEPORT ONLY', 'On the site', 'ESC', 'BACK', 'F7', 'RESTART']
+b5-go-b 'RESTART' found 1 [(1723, 1010, 90, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b5-go.png
+button RESTART replay on False at (650.0, 95.05, -693.0) open False
+["[Info   :ForestOverlay] Replay sky: the clock, the weather and the wind are the game's again.", "[Info   :ForestOverlay] Replay world: the watcher's own stood still for 6.0 s of the game's time, 42 on a fire or rack, 0 effigies, 30 call(s) put off.", "[Info   :ForestOverlay] Replay world: the game's time is its own again (x1).", '[Info   :ForestOverlay] Replay far views: 0 of 1918 plant zone(s) put back as they were, and the sticks around 0 tree(s).', '[Info   :ForestOverlay] Replay actors: the replay ended - 3 live enemies switched back on as they were.', '[Info   :ForestOverlay] Replay actors: the replay ended - 18 live animals, bodies and flames are drawn again.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\b5-after.png
+walks 3.75
+errs [] s 34
+
+=== piece c1
+loaded True
+errs [] s 18
+
+=== piece c2
+spot [-438.67, -417.18, 1114.68, 267.41, 21.65]
+at (-438.66, -417.18, 1114.68)
+lab True
+c2v 'Colliders' found 1 [(131, 474, 86, 24)]
+colliders True
+c2-edit-b 'EDIT' found 1 [(568, 750, 39, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c2-edit.png
+cam True filter True
+to the box 48.3 -133 11
+0 aim  drawn 0
+1 aim  drawn 0
+2 aim  drawn 0
+3 aim  drawn 0
+4 aim  drawn 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c2-aim.png
+errs [] s 33
+
+=== piece c3
+panel False
+0 HellCorridor / Collision
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c3-aim.png
+hit 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c3-hid.png
+hidden 1 =Sections/HellCorridor/Collision/Collision@-473.0 -430.4 1085.5 aims now Cave_Final_Collision / Collision
+['[Info   :ForestOverlay] Views filter: hid HellCorridor / Collision (=Sections/HellCorridor/Collision/Collision@-473.0 -430.4 1085.5), 1 shape(s) hidden.']
+errs [] s 18
+
+=== piece c4
+panel True
+c4w ['FILTER', 'Behind scenery', 'SHOWN', 'HIDDEN', 'Shading', '30', 'Draw distance', '30 m', 'Skip bigger than', '40 m', 'LARGEST DRAWN', 'Cave_Final_Collision /', 'Collision', '39 m', 'HIDE', 'Cave_Final_Collision /', 'Collision', '39 m', 'HIDE', 'Cave_Final_Collision /', 'Collision', '39 m', 'HIDE', 'Cave_Final_Collision /', 'Collision', '35 m', 'HIDE', 'HIDDEN', '1', 'CLEAR ALL', 'HellCorridor /', 'Collision', '16 m', '×', 'FILTER', '1 HIDDEN', 'ESC', 'DONE', 'TAB', 'FLY AND AIM']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c4-panel.png
+c4d 'Draw distance' found 1 [(61, 302, 143, 24)]
+c4m '30 m' found 1 [(464, 304, 44, 20)]
+radius 20
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c4-typed.png
+c4-hide-b 'HIDE' found 4 [(466, 446, 42, 20), (466, 490, 42, 20), (466, 534, 42, 20), (466, 578, 42, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c4-hide.png
+hidden 1 -> 2 ['[Info   :ForestOverlay] Views filter: hid Cave_Final_Collision / Collision (=Sections/EndgameCaves/Cave_Final_Collision/Collision@-437.8 -421.7 1103.8), 2 shape']
+c4x ['FILTER', 'Behind scenery', 'SHOWN', 'HIDDEN', 'Shading', '30', 'Draw distance', '20 m', 'Skip bigger than', '40 m', 'LARGEST DRAWN', 'Cave_Final_Collision /', 'Collision', '35 m', 'HIDE', 'Cave_Final_Collision /', 'Collision', '35 m', 'HIDE', 'HellCorridor /', 'Collision', '33 m', 'HIDE', 'HellCorridor /', 'Collision', '33 m', 'HIDE', 'HIDDEN', '2', 'CLEAR ALL', 'Cave_Final_Collision /', 'Collision', '39 m', '×', 'HellCorridor /', 'Collision', '16 m', '×', 'FILTER', '2 HIDDEN', 'ESC', 'DONE', 'TAB', 'FLY AND AIM']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c4-hid.png
+errs [] s 40
+
+=== piece c5
+c5x '×' found 2 [(498, 674, 10, 24), (498, 718, 10, 24)]
+after the x 1
+c5-clear-b 'CLEAR ALL' found 1 [(437, 642, 71, 16)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c5-clear.png
+after CLEAR ALL 0 ''
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c5-none.png
+filter False cam False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c5-esc.png
+errs [] s 20
+
+=== piece c6
+at (650.0, 95.05, -693.0) False
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 20", line 121, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\rounds\run_report.py", line 55, in spawn
+    r.g.run("set %s spawnMutants.amount_%s 1" % (made, kind), "set %s Transform.position %.2f,%.2f,%.2f" % (made, x - near, y + 1, z + near / 2.0),
+                                                                                                                  ~~^~~~~~
+TypeError: unsupported operand type(s) for -: 'float' and 'tuple'
+
+
+=== piece c7
+colliders True
+['0 object(s), nearest first']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 21", line 121, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
+
+
+=== piece q
+mutantScriptSetup ['#-114194  male_creepy(Clone)00200/MaleCreepy_BASE3  (654.06, 92.69, -689.36)  5.9 m', '1 object(s), nearest first']
+EnemyHealth ['#-114194  male_creepy(Clone)00200/MaleCreepy_BASE3  (654.06, 92.69, -689.36)  5.9 m', '1 object(s), nearest first']
+mutantAI ['#-114194  male_creepy(Clone)00200/MaleCreepy_BASE3  (653.93, 92.69, -689.76)  5.6 m', '1 object(s), nearest first']
+CharacterController ['#-114156  male_creepy(Clone)00200  (653.01, 92.69, -692.06)  3.9 m', '1 object(s), nearest first']
+
+=== piece c7
+colliders True
+['#-114194  male_creepy(Clone)00200/MaleCreepy_BASE3  (646.78, 92.93, -714.28)  21.6 m', '1 object(s), nearest first']
+c7-edit-b 'EDIT' found 1 [(568, 750, 39, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c7-edit.png
+cam True panel False
+1.2  [648.4, 94.1, -727.3]
+0.8  [648.9, 94.4, -729.7]
+1.6  [649.0, 94.7, -731.8]
+1.0  [649.1, 95.1, -734.3]
+1.4  [649.5, 95.5, -736.5]
+0.5  [650.0, 96.0, -738.3]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c7-hid.png
+moved 15.7 hidden 0 0 aim 
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c7-later.png
+errs [] s 34
+
+=== piece c8
+cam True False
+0 male_creepy(Clone)00200
+hidden 1 1
+['[Info   :ForestOverlay] Views filter: hid male_creepy(Clone)00200 (its object, until the game closes: it moves or its path cannot be saved), 1 shape(s) hidden.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c8-hid.png
+moved 13.8
+hidden 1 1 aim 
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\c8-later.png
+errs [] s 25
+
+=== piece d1
+filter False False 0
+type [] ['UserSettings.ShadowLevel = UltraLow  (ShadowLevels)']
+cave (611.27, 67.92, 938.24) (0, 88.85, 0) ['#1203772  Cave_Blockers', "  active True, layer 0 Default, tag Untagged, scene 'CaveProps_Streaming'"]
+errs [] s 34
+
+=== piece d2
+VeryHigh 89 boxes hidden 12 lum [27.3, 27.2, 26.9, 27.2] noise 1.9 hidden vs shown 2.6 back 2.8
+VeryHigh 269 boxes hidden 12 lum [47.9, 48.3, 48.3, 47.9] noise 5.2 hidden vs shown 5.0 back 4.9
+UltraLow 89 boxes hidden 12 lum [27.0, 27.0, 27.3, 27.0] noise 2.4 hidden vs shown 2.2 back 2.7
+UltraLow 269 boxes hidden 12 lum [48.3, 48.2, 48.0, 48.3] noise 5.3 hidden vs shown 4.1 back 5.0
+level now ['UserSettings.ShadowLevel = UltraLow  (ShadowLevels)']
+errs [] s 56
+
+=== piece e1
+['#-41656  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/c', '#-41650  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_LeftArm/c', '2 object(s), nearest first']
+VeryHigh ['None', 'Hard']
+UltraLow ['None', 'None']
+first ['off', 'off', 'off', 'on']
+errs [] s 21
+
+=== piece e2
+on before ['True', '100', '0', '1', 'True'] Health/Blood/clamp: ['100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e2-on.png
+[]
+Game off ['True', '100', '0', '1', 'False']
+off before ['True', '100', '0', '1', 'False'] Health/Blood/clamp: ['100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1', '100', '0', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e2-off.png
+[]
+errs [] s 32
+
+=== piece e3
+on before ['True', '100', '0', '1', 'True']
+   ['94.9306', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e3-on.png
+[]
+off before ['False', '100', '0', '1', 'False']
+   ['95.1278', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e3-off.png
+[]
+errs [] s 35
+
+=== piece e4
+on before ['True', '100', '0', '1', 'True']
+   ['102.2727', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e4-on.png
+[]
+off before ['False', '100', '0', '1', 'False']
+   ['102.2727', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e4-off.png
+[]
+errs [] s 31
+
+=== piece e5
+on before ['True', '100', '0', '1', 'True']
+   ['107.4426', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+   ['95.0528', '100', '0', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e5-on.png
+['[Info   :ForestOverlay] No stagger: hard landing cancelled.']
+off before ['False', '100', '0', '1', 'False']
+   ['107.8832', '100', '0', '1']
+   ['95.0527', '56', '0.8871', '0']
+   ['95.0528', '56', '0.8341', '0']
+   ['95.0528', '56', '0.7836', '0']
+   ['95.0528', '56', '0.7361', '0']
+   ['95.0528', '56', '0.6914', '0']
+   ['95.0528', '56', '0.6492', '0']
+   ['95.0528', '56', '0.6094', '0']
+   ['95.0528', '56', '0.572', '0']
+   ['95.0528', '56', '0.5361', '1']
+   ['95.0528', '56', '0.5024', '1']
+   ['95.0528', '56', '0.4703', '1']
+   ['95.0528', '56', '0.4401', '1']
+   ['95.0528', '56', '0.4116', '1']
+   ['95.0528', '56', '0.385', '1']
+   ['95.0528', '56', '0.3601', '1']
+   ['95.0528', '56', '0.3362', '1']
+   ['95.0528', '56', '0.3136', '1']
+   ['95.0528', '56', '0.2925', '1']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e5-off.png
+[]
+errs [] s 33
+
+=== piece e6
+off before ['False', '100', '0']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\e6-off.png
+at the hit ['False', '60', '0.832']
+off hit True after ['False', '20', '1.207'] ['Game event: hit-by-enemy (regularMale) frame 353783', 'Game event: hit-by-enemy (regularMale) frame 354434']
+on before ['True', '100', '0']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 32", line 124, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\e2e.py", line 192, in run
+    text = self.call("run", args, timeout=(timeout or 600) + 60)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-round.py", line 76, in call
+    text = super().call(tool, args, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\e2e.py", line 182, in call
+    raise Fail("%s: %s" % (tool, text))
+e2e.Fail: run: give `commands` or `file`
+
+
+=== piece e7
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 33", line 118, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\rounds\pages.py", line 68, in typed
+    r.stop("'%s' can't be typed: %s" % (line, t["hint"] or "%d wrong words" % t["faults"]))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: 'open settings game' can't be typed: Nothing after tab
+
+
+=== piece e8
+before ['True', '100', '0'] dead False
+hits 0 lowest health 100 most blood 0 after ['True', '100', '0']
+errs [] s 44
+
+=== piece f1
+f1-on ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'KEYS', 'KEY REMAPS', 'DEATHS', 'GAME', 'PAINT', 'GENERAL', 'PLAYER', 'God mode', 'No blood on the screen', 'No stagger after a hard landing', 'WORLD', 'Fast building', 'Logs in the inventory', '5', 'Killed enemies after a restore', 'STAY DEAD', 'RESPAWN', 'ITEM CAPS', '+  Item', 'ESC', 'BACK']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f1-on.png
+f1-off ['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'KEYS', 'KEY REMAPS', 'DEATHS', 'PAINT', 'GENERAL', 'RESET ALL KEYS', 'PRACTICE AND RUNS', 'Restart', 'F7', 'Abort run', '[', 'Manual split / finish', 'F12', 'Next comparison', 'Finish screen: watch the run', 'F9', 'Hide / show the finish screen', 'F3', 'View the run on the website', 'F4', 'Freecam', 'KEYPAD *', 'Noclip', 'KEYPAD -', 'Fullbright', 'Save spot here', 'F6', 'Finish screen: scroll up', 'UP', 'Finish screen: scroll down', 'DOWN', 'Restart from checkpoint', 'Replay camera', 'Finish screen: send the run to speedrun.com', 'F8', 'HOLD TO RESTART OR ABORT', 'Seconds to hold', '0.5', 'PAINT', 'Paint', 'MOUSE 4', 'Erase', 'MOUSE 5', 'Undo', 'X', 'ZONE EDITOR', 'Place', 'LEFT MOUSE', 'Undo click', 'RIGHT MOUSE', 'Turn grid left', 'SHIFT + R', 'Turn grid right', 'R', 'Next zone', 'TAB', 'Previous zone', 'SHIFT + TAB', 'Grid size', 'G', 'Remove zone', 'BACKSPACE', 'Done', 'ENTER', 'REPLAY', 'Pause', 'SPACE', 'Back 1 s', 'SHIFT + LEFT', 'Forward 1 s', 'SHIFT + RIGHT', 'Back 5 s', 'LEFT', 'ESC', 'BACK']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f1-off.png
+markers True buildings True source null
+Views on labels 0 markers drawn True enabled True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f1-v0.png
+Views off labels 0 markers drawn True enabled True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f1-v1.png
+Views on labels 0 markers drawn True enabled True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f1-v2.png
+errs [] s 37
+
+=== piece f2
+knocked ['False', 'False', 'False'] (655.0, 95.1, -693.0)
+holding True (650.0, 96.55, -693.0)
+Views on labels 2 source {Attempt}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f2-v0.png
+Views off labels 0 source null
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f2-v1.png
+Views on labels 2 source {Attempt}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f2-v2.png
+begun [None, None] True
+freecam False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f2-key.png
+['[Info   :ForestOverlay] Run mode: refused freecam.', '[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.']
+after the run, by its key True
+errs ['[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.'] s 36
+
+=== piece f3
+Views on labels 2
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f3-v0.png
+Views off labels 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f3-v1.png
+Views on labels 2
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f3-v2.png
+stands (657.0, 95.05, -692.0)
+replay True
+f3-pick-b 'Test one' found 1 [(110, 591, 75, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f3-pick.png
+f3-go-b 'RESTART' found 1 [(1723, 1010, 90, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f3-go.png
+replay False at (650.0, 95.05, -693.0) heading (0, 0, 0) ['[Info   :ForestOverlay] Replay camera: off - the player moves on, at 15.04 s; view put right before drawing by 0.12 m at most.', '[Info   :ForestOverlay] Replay camera: put back at (657.0, 95.1, -692.0), surface; their own game next.', '[Info   :ForestOverlay] Replay camera: your own game is back, 0.45 s after the replay.', '[Info   :ForestOverlay] Replay camera: put back at (657.0, 95.1, -692.0), surface.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-chaum-b7838a\tests\e2e\reports\round35-20270101-194752\f3-after.png
+walks 3.75
+errs [] s 49
+
