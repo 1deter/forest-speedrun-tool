@@ -472,6 +472,7 @@ namespace ForestOverlay.Modules
             int rows = SplitRows;
             Stats = rows > 0 ? SplitStats.Build(Attempts, rows - 1) : null;
             StatsFinishedRuns = FinishedRuns;
+            _timesRun = System.DateTime.MinValue;
             _pbSinceStats = false;   // built from every attempt, the last best included
             _cpSoundPending = false;   // a restart just after a split: its checkpoint sound is not played (T-1148 checker)
             _l.StatsBuilt(Stats);   // golds from checkpoint practice
@@ -501,6 +502,7 @@ namespace ForestOverlay.Modules
         {
             if (Times.Length > 0) Times[Times.Length - 1] = done.Duration;
             if (LoadsAt.Length > 0) LoadsAt[LoadsAt.Length - 1] = done.LoadTime;
+            _timesRun = done.RecordedUtc;
             _splitsDirty = true;
             _pbChanceDirty = true;
         }
@@ -621,6 +623,27 @@ namespace ForestOverlay.Modules
         }
 
         public float[] ComparisonSplits() { return CompareOf(Stats, false); }
+
+        // When the run whose times show (Times) was recorded; MinValue while they are no finished run's.
+        private System.DateTime _timesRun = System.DateTime.MinValue;
+
+        /// The run line is the very run whose times show (a new best, or Compare to Last): the times that
+        /// run was up against, as the finish screen's deltas (Stats is the one from before it); null otherwise.
+        /// A line that is the personal best's under another comparison (best segments, LiveSplit, a board run)
+        /// keeps the personal best's times, as its labels do in the run (T-2877).
+        public float[] TimesBeforeLastRun
+        {
+            get
+            {
+                if (ReferenceAttempt == null || Stats == null || _timesRun == System.DateTime.MinValue || ReferenceAttempt.RecordedUtc != _timesRun) return null;
+                switch (ReferenceKind)
+                {
+                    case Reference.Last:
+                    case Reference.Average: return CompareOf(Stats, false);
+                    default: return Stats.PbSplits;
+                }
+            }
+        }
 
         // `view`: another spot's stats shown for a WATCHed attempt (T-1284): the board run, another
         // runner and LiveSplit belong to the timer's own spot, so a view compares to its personal best.

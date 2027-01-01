@@ -105,6 +105,7 @@ namespace ForestOverlay.Modules
 
             // Ahead-only: the last checkpoint you passed stays until the next.
             int lastPassed = windowed && !_camOn ? CheckpointMarks.LastPassed(_markCount, _timer.Times) : -1;
+            float[] before = _timer.TimesBeforeLastRun;   // null: the line is another run than the one whose times show
             for (int i = 0; i < _markCount; i++)
             {
                 // Off: no dots either (and so no labels).
@@ -118,12 +119,12 @@ namespace ForestOverlay.Modules
                 int row = CheckpointMarks.Row(i, _markCount, _timer.Times.Length);
                 if (!_camOn && row >= 0 && !float.IsNaN(_timer.Times[row]))
                 {
-                    delta = SplitTable.Diff(_timer.Times[row], _markT[i]);
+                    delta = SplitTable.Diff(_timer.Times[row], CheckpointMarks.Against(_markT[i], before, row));
                     // This stretch's delta, for the panel's gaining / losing
                     // shade (the first stretch is the delta itself).
                     int prev = i > 0 ? CheckpointMarks.Row(i - 1, _markCount, _timer.Times.Length) : -1;
                     if (prev >= 0 && !float.IsNaN(_timer.Times[prev]))
-                        seg = SplitTable.Diff(delta, SplitTable.Diff(_timer.Times[prev], _markT[i - 1]));
+                        seg = SplitTable.Diff(delta, SplitTable.Diff(_timer.Times[prev], CheckpointMarks.Against(_markT[i - 1], before, prev)));
                 }
 
                 bool same = Same(delta, _markDelta[i]) && Same(seg, _markSeg[i]);

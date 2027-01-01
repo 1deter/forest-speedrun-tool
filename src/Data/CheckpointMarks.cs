@@ -58,6 +58,15 @@ namespace ForestOverlay.Data
             return count == rows && i < rows ? i : -1;
         }
 
+        /// What your run's delta at marker `i` is counted against: the line's own time there, or - the line
+        /// IS the run just finished (a new best) - `before`, the times your run was up against, so the label
+        /// says what was gained and not 0.000 (T-2877). NaN where those had none (a first finish).
+        public static float Against(float lineTime, float[] before, int row)
+        {
+            if (before == null) return lineTime;
+            return row >= 0 && row < before.Length ? before[row] : float.NaN;
+        }
+
         /// "2.333" or, past it in your run, "2.333  +0.120".
         public static string Text(float time, float delta, int timeDecimals, int deltaDecimals)
         {
