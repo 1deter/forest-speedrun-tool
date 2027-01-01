@@ -715,7 +715,8 @@ namespace ForestOverlay.Game
                 if (EnemyRecord.TryDecode(memberEntries[i], out r)) all.Add(r);
             }
             Dictionary<int, MonoBehaviour> built = new Dictionary<int, MonoBehaviour>();
-            int caveFamilies = 0, started = 0, raised = 0, again = 0;
+            int caveFamilies = 0, started = 0, raised = 0, again = 0, bodies = 0;
+            _madeAs.Clear();
             List<int> notStarted = new List<int>();
             List<FamilyRecord> families = new List<FamilyRecord>();
             for (int i = 0; i < familyEntries.Count; i++)
@@ -757,12 +758,18 @@ namespace ForestOverlay.Game
                 else if (want.Count > 0) notStarted.Add(f.Index);
                 built[f.Index] = sm;
             }
+            if (again > 0)
+            {
+                try { bodies = DespawnBodies(ctrl); }
+                catch (Exception ex) { _log.LogWarning("EnemyKeeper: a dead family's bodies were not sent away: " + (ex.InnerException ?? ex).Message); }
+            }
             List<EnemyRecord> members = new List<EnemyRecord>();
             for (int i = 0; i < all.Count; i++) if (built.ContainsKey(all[i].Family)) members.Add(all[i]);
 
             string note = "cave: " + (orphans > 0 ? orphans + " orphaned member(s) despawned, " : "") +
                           built.Count + " of " + caveFamilies + " cave famil" + (caveFamilies == 1 ? "y" : "ies") + " found" +
                           (again > 0 ? " (" + again + " made again, its last member had died)" : "") +
+                          (bodies > 0 ? ", " + bodies + " dead body(ies) despawned" : "") +
                           (started > 0 ? ", " + started + " spawned anew" : "") +
                           (raised > 0 ? ", " + raised + " given back the number(s) the dead had taken off" : "");
             if (built.Count == 0) { done(note); yield break; }
@@ -1049,6 +1056,25 @@ namespace ForestOverlay.Game
             return n;
         }
 
+        /// Dead ones whose spawner went with them: two that died asleep lay on beside the ones that came again (live,
+        /// 2027-01-01), and DespawnOrphans knows an orphan by its spawner. A surface family's are the game's.
+        private int DespawnBodies(MonoBehaviour ctrl)
+        {
+            IList world = _worldCannibals != null ? _worldCannibals.GetValue(ctrl) as IList : null;
+            UnityEngine.Object[] all = UnityEngine.Object.FindObjectsOfType(_typeSetup);
+            int n = 0;
+            for (int i = 0; i < all.Length; i++)
+            {
+                Component setup = all[i] as Component;
+                if (setup == null || (_spawner.GetValue(setup) as MonoBehaviour) != null || world != null && world.Contains(setup.gameObject)) continue;
+                Component h = _health != null ? _health.GetValue(setup) as Component : null;
+                if (h == null || _healthValue == null || (int)_healthValue.GetValue(h) > 0) continue;
+                ctrl.StartCoroutine((IEnumerator)_despawnGo.Invoke(ctrl, new object[] { setup.gameObject }));
+                n++;
+            }
+            return n;
+        }
+
         /// Waits (at most `maxWait` s) until every family in `built` has its
         /// captured members with their kinds, then puts each member back,
         /// despawns members the capture did not have and puts sleepers
@@ -1271,6 +1297,8 @@ namespace ForestOverlay.Game
                 if (sm == null || !sm.gameObject.activeInHierarchy || AnyGrownMember(sm, babies)) continue;
                 notStarted.RemoveAt(i);
                 DespawnMembers(ctrl, sm);   // its babies: they come again with it
+                FamilyRecord f;
+                if (_madeAs.TryGetValue(sm, out f)) ApplySettings(sm, f);   // whatever its Start made of them
                 StartSpawn(sm);
                 late++;
                 any = true;
@@ -1546,22 +1574,36 @@ namespace ForestOverlay.Game
                 nearest = away;
             }
             if (from == null) return null;
-            GameObject made = UnityEngine.Object.Instantiate(from.gameObject, from.transform.parent) as GameObject;
+            // Under an object that is off: nothing on it runs before that number is off.
+            GameObject off = new GameObject("ForestOverlay cave spawner (off)");
+            off.SetActive(false);
+            GameObject made = UnityEngine.Object.Instantiate(from.gameObject, off.transform) as GameObject;
             MonoBehaviour its = made != null ? made.GetComponent(_spawnType) as MonoBehaviour : null;
-            if (its == null) { if (made != null) UnityEngine.Object.Destroy(made); return null; }
+            if (its == null) { UnityEngine.Object.Destroy(off); return null; }
+            // The number the game keeps a spawner's amounts under is the other's: its Start would write those over the
+            // captured ones (SpawnMutantGlobalDataBinding, live 2027-01-01), and two would share one number.
+            Component[] parts = made.GetComponents<Component>();
+            for (int i = 0; i < parts.Length; i++)
+                if (parts[i] != null && parts[i].GetType().Name.EndsWith("GlobalDataBinding", StringComparison.Ordinal)) UnityEngine.Object.DestroyImmediate(parts[i]);
+            made.transform.position = f.Position;
+            made.transform.rotation = Quaternion.Euler(0f, f.Yaw, 0f);
+            made.transform.SetParent(from.transform.parent, true);
+            UnityEngine.Object.Destroy(off);
             _alreadySpawned.SetValue(its, true);   // or its own look for the player would spawn it a second time
             // The other's members are not its own. Put in anew: emptied, the list could still be the other's.
             _members.SetValue(its, Activator.CreateInstance(_members.FieldType));
             if (_leaderGo != null) _leaderGo.SetValue(its, null);
             made.name = from.name + " (again)";
-            made.transform.position = f.Position;
-            made.transform.rotation = Quaternion.Euler(0f, f.Yaw, 0f);
             ApplySettings(its, f);
+            _madeAs[its] = f;
             Bump(ctrl, "numActiveSpawns");         // the game took one off as it destroyed the old one (IL)
             _unlisted.Add(made);
             ctrl.StartCoroutine(ListThem(ctrl));
             return its;
         }
+
+        // The ones this restore made again, and what they are.
+        private readonly Dictionary<MonoBehaviour, FamilyRecord> _madeAs = new Dictionary<MonoBehaviour, FamilyRecord>();
 
         // Cave spawners made again that are not in the game's list yet.
         private readonly List<GameObject> _unlisted = new List<GameObject>();

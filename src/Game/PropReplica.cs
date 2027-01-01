@@ -403,9 +403,10 @@ namespace ForestOverlay.Game
             {
                 Layer l = _layers[i];
                 if (l.Top != top) continue;
-                // Simulate leaves a system's own speed out (live, T-2283); what was seen to be right before is left as it is.
+                // Begun anew Simulate leaves a system's own speed out, playing on it does not (live, 2027-01-01). What was
+                // seen to be right before is left as it is.
                 float speed = _piece ? l.P.main.simulationSpeed : 1f;
-                if (l.Seen) Simulate(l.P, false, move == EffectMove.Jump || l.Since != l.From, move, by * speed, (t - l.From) * speed);
+                if (l.Seen) Simulate(l.P, false, move == EffectMove.Jump || l.Since != l.From, move, by, (t - l.From) * speed);
                 l.Since = l.Seen ? l.From : float.NaN;
             }
         }
@@ -413,6 +414,8 @@ namespace ForestOverlay.Game
         private static void Simulate(ParticleSystem p, bool below, bool afresh, EffectMove move, float by, float age)
         {
             if (!afresh && move == EffectMove.Hold) return;
+            // Begun anew and past its end, Simulate left the particles it had (live, 2027-01-01).
+            if (afresh) p.Clear(below);
             // Not in Unity's fixed steps when it plays on: a slow replay's frame is shorter than one.
             p.Simulate(afresh ? Mathf.Max(0f, age) : by, below, afresh, afresh);
         }
