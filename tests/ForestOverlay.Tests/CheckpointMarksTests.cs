@@ -55,6 +55,23 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void Against_TheLineUnlessItIsTheRunItself()
+        {
+            Assert.Equal(2.565f, CheckpointMarks.Against(2.565f, null, 1));
+            // A new best: the line is the run itself, the delta is the gain on the best before it, as the finish screen's.
+            float[] before = { 2.601f, 3.585f }, times = { 1.5836f, 2.5646f };
+            SplitStats st = new SplitStats { Rows = 2, PbSplits = before, Pb = 3.585f, BestSegments = new[] { 2.601f, 0.984f } };
+            SplitRow[] screen = new SplitRow[2];
+            SplitTable.Fill(st, before, times, false, times[1], screen);
+            for (int i = 0; i < 2; i++)
+                Assert.Equal(screen[i].Delta, SplitTable.Diff(times[i], CheckpointMarks.Against(times[i], before, i)));
+            Assert.Equal(-1.017f, screen[0].Delta);
+            // A first finish had nothing to beat; an unmatched row neither.
+            Assert.True(float.IsNaN(CheckpointMarks.Against(1f, new[] { float.NaN }, 0)));
+            Assert.True(float.IsNaN(CheckpointMarks.Against(1f, before, 2)));
+        }
+
+        [Fact]
         public void Text_TimeAndDelta()
         {
             Assert.Equal("2.333", CheckpointMarks.Text(2.333f, float.NaN, 3, 2));
