@@ -25,3 +25,21 @@ The words typed in the line went in through the line's own methods, Enter with t
 - **The same time at 2 decimals, 0.01 apart**: the finish screen and the panel say YACHT 0.77, KEYCARD DOOR 1.77, the page 0.76, 1.76 (0.765 and 1.765 at 3 decimals). The differences agree. Only the time columns.
 - **SAVED / LOST beside SEGMENT TIME at 3 decimals** can look 0.001 off: 0.982 against a best of 0.985, SAVED 0.004 (it is the difference of the two DELTAs, 0.705 - 0.701).
 - The labels on the spot's line ("line labels" in the task) were not looked at; no step asks for them.
+
+## Sitting 11, in part
+
+| Task | Result | Seen | Left |
+|---|---|---|---|
+| T-1651 | PASS for the labels | Round 49 step 4: letters 13 px at 1080p, 17 px at 2560x1440, none over another, just above their dots; a paused replay with the run line and five checkpoints | one more run's line shown; several markers at one spot; the size changed by hand with labels up |
+| T-1294 | PASS in the pause menu | Round 41 step 2p: FIELD OF VIEW pressed at five places, 70 typed, 80 and ESC. By hand, real mouse: FIELD OF VIEW and SOUND EFFECTS dragged without letting go, the value follows the pointer at each look (76.2 at 550 px is the place on the bar); 40 typed for the sound is taken (`sliders.jpg`) | the drag and the sound at the title (presses there passed in round 41 before) |
+| T-0789 | PASS in the pause menu | Grey line, white thumb, yellow only under the pointer; the typed number yellow, its thumb white | the title |
+| T-1619 | PASS for timer, finish screen, input overlay | Round 49 step 2: right, middle, middle at 1920x1080, 1440x1080, 1024x768, nothing over the edge, and back where they were. Timer at the right edge only | the timer in the middle, a single value, T-1617.md 7 (drag, resize, restart), 8 and 9 (a profile of another shape) |
+| T-0587 | PASS for Alt+Tab and minimise, **a fault after Alt+Enter** | BORDERLESS picked in the pause menu: the window is 2560x1664 at 0,0 with no title bar. Alt+Tab away and back, minimised (stays down for 3 s, is not pulled up) and back: the same, the picture whole. Alt+Enter: full screen, the log says `borderless off`. Alt+Enter again: a plain window with a title bar, 2566x1704, over the screen's edge, and the row still says BORDERLESS (`window.jpg`, bottom middle and right) | a restart with it (passed in round 41 step 2) |
+
+Worth a task: after Alt+Enter, WINDOW MODE says BORDERLESS while it is off. Whether picking BORDERLESS again then does anything was not tried.
+
+The four FAILs `put back after the step` in the output are mine: I had set the decimals and columns, then restarted the game, and the step had nothing to restore. The overlay's folder came back whole at the end.
+
+## The PC afterwards
+
+Two starts between 16:41 and 17:10, both closed by the script. Steam running, not restarted. The saves against `C:\ForestCopies\keep-tester2-0101-551b`: 0 of 48 files had changed. Window 2560x1664. The game's options I moved are back: field of view 95, sound 100, WINDOW MODE windowed as found. Copy 2 holds both Dev files of e3d6d1127. `game-copy.py off` run. The hands ended with exit code 1: the known 1920x1080 line and the four above.

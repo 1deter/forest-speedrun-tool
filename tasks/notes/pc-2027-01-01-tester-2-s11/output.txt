@@ -216,3 +216,84 @@ round17-20270101-164111\j2.png
 j2x 'Hanging cave to the ' found 2 [(110, 820, 296, 18), (609, 204, 707, 35)]
 row [110.5, 819.5, 296.0, 18.0] [] 50
 
+=== piece s1
+[] 59
+pass     49-4a labels at 1920x1080: over each other | want none | read []
+pass     49-4b labels at 2560x1440: over each other | want none | read []
+pass     49-4c checkpoint labels in the world: letters at 1080p, at 1440p | want 13 px, 17 px | read [13, 17]
+look     49-4d the same place at 1080p and 1440p: labels as large against their dots, just above them | picture 49-4d-labels-1920, 49-4d-labels-2560
+FAIL     49-4e put back after the step | want everything | read setting edit.results.col2 restore: nothing to restore for edit.results.col2 (not changed through setting in this game session)
+FAIL     49-4f put back after the step | want everything | read setting edit.results.col1 restore: nothing to restore for edit.results.col1 (not changed through setting in this game session)
+FAIL     49-4g put back after the step | want everything | read setting edit.results.decimals restore: nothing to restore for edit.results.decimals (not changed through setting in this game session)
+FAIL     49-4h put back after the step | want everything | read setting edit.timer.decimals restore: nothing to restore for edit.timer.decimals (not changed through setting in this game session)
+
+=== piece s2
+fov before 95.0
+fov after 95.0
+[] 46
+pass     41-2pa FIELD OF VIEW's bar pressed at the middle | want 77.5, at most 1 off | read 77.431
+pass     41-2pb FIELD OF VIEW's bar pressed at a quarter, 8 px above the line | want 68.8, at most 1 off | read 68.798
+pass     41-2pc FIELD OF VIEW's bar pressed at three quarters, 8 px below it | want 86.2, at most 1 off | read 86.236
+pass     41-2pd FIELD OF VIEW's bar pressed at the left end | want 60.0, at most 1 off | read 60.165
+pass     41-2pe FIELD OF VIEW's bar pressed at the right end | want 95.0, at most 1 off | read 94.869
+look     41-2pf FIELD OF VIEW at its end: the thumb stands there, grey line, no yellow one | picture 41-2pf-slider-end
+pass     41-2pg 70 typed over FIELD OF VIEW's number, ENTER | want 70 | read 70
+pass     41-2ph 80 typed, ESC: it was being typed, the field of view, Options still open | want yes, 70, True | read ['yes', 70, 'True']
+
+=== piece s3
+round17-20270101-164111\v0.png
+[(0, 'Fov'), (1, 'Brightness World And Day'), (2, 'Brightness Caves And Night'), (3, 'Contrast'), (4, 'Sound Effects'), (5, 'VolumeMusic'), (6, 'VolumeMicrophone'), (7, 'Ghost Opacity'), (8, 'Mouse X Sensitivity'), (9, 'Mouse Y Sensitivity'), (10, 'Mouse SMOOTHING')]
+[('Volume', '1'), ('MusicVolume', '0.0945'), ('MouseSensitivityX', '0.0721'), ('Fov', '95')]
+[[1324.4, 301.9, 192.3, 1.4], [460.1, 562.9, 192.4, 1.4], [459.7, 617.1, 192.4, 1.4], [459.7, 669.8, 192.3, 1.4]]
+v1w ['e2e-r6-five', 'VS PB', 'DROP', '+0.011', '0.277', 'YACHT', '+0.011', '0.776', 'CAVE 2 ENTRANCE', '+0.010', '1.275', 'KEYCARD DOOR', '+0.011', '1.776', 'LAB HALL', '+0.012', '2.278', 'END', '+0.012', '2.312', '2', '.', '3', '1', '2', 'FOREST OVERLAY', 'V0.24.550', 'PRACTICE', '128', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', 'English', '100', '9', '50', '0']
+errs [] 24
+
+=== piece s4
+volume before 1
+vd [['mousePosition = (618, 516, 0)  (Vector3)', 'Volume = 0.8307  (Single)'], ['mousePosition = (592, 516, 0)  (Vector3)', 'Volume = 0.6956  (Single)'], ['mousePosition = (553, 516, 0)  (Vector3)', 'Volume = 0.4929  (Single)']] end 0.3213
+round17-20270101-164111\vdend.png
+typed 40: 0.4
+round17-20270101-164111\vt.png
+volume after 1
+
+=== piece s5
+bar 456.0 658.7 435.59999999999997
+fd [['mousePosition = (499, 644, 0)  (Vector3)', 'Fov = 67.4167  (Single)'], ['mousePosition = (550, 644, 0)  (Vector3)', 'Fov = 76.2221  (Single)'], ['mousePosition = (583, 644, 0)  (Vector3)', 'Fov = 81.9197  (Single)']] end 90.5524
+round17-20270101-164111\fdend.png
+fov after 95.0 95.0
+volume 1 fov 95 [] 28
+
+=== piece s6
+[] 80
+pass     49-2a timer: its side at 1920x1080, 1440x1080, 1024x768 | want the same | read ['right', 'right', 'right']
+pass     49-2b timer: thousandths of the screen over its edge | want none | read []
+pass     49-2c finish: its side at 1920x1080, 1440x1080, 1024x768 | want the same | read ['middle', 'middle', 'middle']
+pass     49-2d finish: thousandths of the screen over its edge | want none | read []
+pass     49-2e inputs: its side at 1920x1080, 1440x1080, 1024x768 | want the same | read ['middle', 'middle', 'middle']
+pass     49-2f inputs: thousandths of the screen over its edge | want none | read []
+look     49-2g the HUD at three shapes: each piece at its side | picture 49-2g-shape-1920, 49-2g-shape-1440, 49-2g-shape-1024
+pass     49-2h back at 1920x1080: every piece where it was | want the same | read []
+
+=== piece s7
+before rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode before 1 OFF
+BORDERLESS rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+row BORDERLESS WINDOWED
+round17-20270101-164111\w0.png
+Alt+Tab away rect (0, 0, 2560, 1664) caption False min False front False Screen ['2560', '1664', 'False'] borderless True
+Alt+Tab back rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+round17-20270101-164111\w1.png
+minimised rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'False'] borderless True
+3 s later rect (-32000, -32000, -31840, -31972) caption False min True front False Screen ['2560', '1664', 'False'] borderless True
+restored rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'False'] borderless True
+round17-20270101-164111\w2.png
+Alt+Enter rect (0, 0, 2560, 1664) caption False min False front True Screen ['2560', '1664', 'True'] borderless False
+round17-20270101-164111\w3.png
+Alt+Enter again rect (0, 0, 2566, 1704) caption True min False front True Screen ['2560', '1664', 'False'] borderless False
+round17-20270101-164111\w4.png
+row BORDERLESS WINDOWED
+round17-20270101-164111\w5.png
+put back rect (317, 272, 2243, 1392) caption True min False front True Screen ['1920', '1080', 'False'] borderless False
+mode OFF
+['] Bridge #1527: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #1688: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #1696: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #1704: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #1712: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #1720: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Display mode: the game went fullscreen (Alt+Enter or a resolution change) - borderless off.', '] Bridge #1728: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #1736: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)', '] Bridge #2045: get BepInEx_Manager OverlayPlugin._host._modules[displaymode]._borderless.Value -> ok, 1 line(s)'] [] 81
+
