@@ -4,8 +4,8 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**120 of the plan's 532 checks are open:** 92 a tester can play alone (the sittings below), 1 is seen and waits only for a reader (*Read and close*),
-6 need something a tester has not (*Apart*), 21 have nothing to play. T-2284 and T-2285 are not in the plan; their last steps are in 13.
+**117 of the plan's 532 checks are open:** 90 a tester can play alone (the sittings below),
+6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285, T-2879 and T-2881 are not in the plan; their steps are in 13 and 14.
 
 ## The same for every sitting
 
@@ -28,7 +28,7 @@ lists, not tried in a game: a line that fails is this page's fault. Note it, do 
 6. A task is done when every line of its row was seen. Then record it `--by tester-2` and set it `confirmed` (a second copy's results count: author, 2027-01-01); a row seen in part stays open, its evidence says what is left.
 7. Stop after about ten minutes of game or when something needs working out: the rest goes to the next tester with one line why.
 
-**Order.** *Read and close* first, without a game. Then G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25 and 28 to 33 use the real
+**Order.** G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25 and 28 to 33 use the real
 mouse and keys and need the PC alone (`--alone`), and so does any row that is played by hand. A round's command and the hands are two starts: play the command first, the hand's rows if there is time.
 
 | Sitting | About | Tasks |
@@ -40,7 +40,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
-| 14 | lists and sizes by the mouse | T-0774 T-0512 T-1053 T-0593 |
+| 14 | lists and sizes by the mouse | T-0774 T-2879 T-2881 T-1053 T-0593 |
 | 15 | ONLINE and the site | T-1101 T-1355 T-2197 T-2310 T-0399 |
 | 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
@@ -63,14 +63,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 
 ## Read and close (no game)
 
-Every line of these was seen, in parts and by several testers. Read each task's evidence against its verify lines (`tasks.py show T-n`) and close it, or write down the step that is missing and leave it open.
-
-| Tasks | Beside the evidence |
-|---|---|
-| T-0789 | its step 3 is corrected |
-
-
-Ten more were closed this way on 1 January by a fresh checker; the seven that had a gap are in 15, 31, 32 and 33.
+None left. Ten were closed this way on 1 January by a fresh checker; the seven that had a gap are in 15, 31, 32 and 33.
 
 ## G: the bag, the book
 
@@ -149,7 +142,8 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 | Task | Do | What must be there |
 |---|---|---|
 | T-0774 | one step left: Settings > DEATHS > On death (practice file), a letter typed in its list, then ESC. The cave's list is T-2880 | the list narrows, the letter yellow; ESC keeps the pick |
-| T-0512 | nothing left in game: reply box, lists, F2 and F7 seen 2027-01-01 (F7 restarts the spot by design, T-0986) | its verify step `forest-ux: Review T-0512` has no evidence; a reviewer, not a tester |
+| T-2879 | T-2879.md 1 and 2 decide: a live session with two steps, the window at each size | the last line whole at each |
+| T-2881 | T-2881.md 1 and 2 decide: Fullbright on N, letters typed in the game's Options | nothing of ours fires |
 | T-1053 | a config of an older version, so that NEW LOOK shows, with a second notice beside it; the window's key on two keys | both notices whole; the title's line whole |
 | T-0593 | `play-round.py 56 --alone --only 1k`, if the PC can show a window of 4K | crisp, nothing cut. Not possible: say so, then only the coordinator can settle it |
 
