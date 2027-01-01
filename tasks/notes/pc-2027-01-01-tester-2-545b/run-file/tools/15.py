@@ -1,0 +1,5 @@
+ent=lambda t:(L.open_line(r),L.put(r,t),g.run("call %s %s.Enter false"%(e2e.PLUGIN,g.mod("commandline")),"wait 0.6",errors_ok=True))
+L.close(r); e2e.to_title(r.context()); g.run("wait 1")
+for t in ("unbind x","unalias kit"): ent(t); show(t,L.state(r)["said"]); L.close(r)
+m.typed(r,"open settings keys"); f=fr("15-k"); c=[t[0].ink for t in f.texts() if t[0].text.strip()=="F9"]; show(c); r.real("click",0.1,1688,414) if not c else r.real("click",0.1,int(c[-1][0]+c[-1][2]+24),int(c[-1][1]+c[-1][3]/2)); g.run("wait 0.6"); r.shot("15-reset"); show([t for t in texts("15-k2") if t in ("F9","/","COMMANDS","open settings","X")]); g.run("tab close","wait 0.3")
+K("43",0.8); show("F9 opens:",OPEN()); L.close(r); K("35",0.8); show("/ opens:",OPEN()); L.close(r)

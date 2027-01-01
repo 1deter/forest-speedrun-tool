@@ -35,3 +35,31 @@ The hour was 23.38 before that second WATCH and 24.34 after it. I did not look i
 
 Started, loaded slot 5 by the script. Quick load 170 ms, `problems 0`. Full load in game after 4.9 s, 95.05, Grounded.
 The whole log, 4295 lines as of the Full load: no error and no exception of the plugin's. Warnings: HarmonyX's `isBatchMode`, `FirstPersonCharacter not found yet` at the start, SteamAPI_Init (a start without Steam's launch).
+
+`tasks.py` refused to confirm both (evidence `--by tester-2`), so they stay open with their evidence.
+
+## Sitting 3a, in part: the run file alone, a second start (`run-file/`, picture `run-file/line.jpg`)
+
+The run file alone, at the title, on round 1's local site; site token empty. 15 pieces. No practice module in it.
+
+| Task | Result | Seen |
+|---|---|---|
+| T-1441 | 1 in part, 2 and 4 PASS | **1.** A click on the row, F9 (a real key): the row says F9 with a reset mark; F9 opens the line, `/` does not. Reset by the mark: `/` opens it, F9 does not. NOT seen: the same after a new start of the game. **2.** `open edit hud` without quotes: Edit HUD open. **4.** `goto`, `watch`, `noclip`: `No command "..."`. 3 (AltGr) not tried |
+| T-1442 | 1 and 4 PASS | `bind ` lists the free keys, X among them. **1.** `bind x open settings`; the letter in the open Plane spawn list goes into its filter (`X`, NO MATCH), no page opens. Without a list X opens Settings. **4.** `help` lists the commands; `alias kit open settings`, `kit`: Settings. Unbound and unaliased. NOT played: 2 (in a run), 3 (a practice line with the game closed) |
+| T-1016 | 2 deaths of 3 PASS | The line open, the pointer at the top left: RESTART (the save loads again) and DEFAULT, first death (he wakes in the cave): pointer at its corner, seen, free, the line still open. NOT seen: the swing (the axe did not come to the hand), the death that ends at the title, the log line |
+| T-1068 | NOT played | |
+
+- Piece 3 printed `/ opens: True`: my helper's fault (it toggled a line that was closed already). Piece 5 is right.
+- **The sitting's page is wrong about T-1016:** after the first death he hangs on a rope in the cave, and a hit does nothing (28 health before and after, line open or shut) until the player has lit the lighter, taken the axe and cut himself free. The line must be shut for that, so it can't stay open the whole way. I lit the lighter and stopped there.
+- In the log of the RESTART death: the plugin's `Quick-load: account and achievement listeners not subscribed again`, beside `Steamworks is not initialized`. This start had no Steam.
+
+## Left
+
+T-1441 1 after a new start, and 3; T-1442 2 and 3; T-1016's axe and the death that ends at the title; T-1068 whole.
+
+## The PC afterwards
+
+Both games closed by the script, Steam runs and was not restarted, window 2560x1664 (read again after `back`), saves 0 of 48 changed (backup `C:\ForestCopies\keep-tester2-0101-545b`, kept), `game-copy.py off` run here.
+Copy 2 holds the run file of 619f3f0cb alone now: deploy before the next test with both files.
+`play-hands.py` ended both starts with code 1 for the known line about the saved window size (1920x1080).
+The runs, spots and savestates made here stay in copy 2. No picture of Settings > GENERAL was taken.

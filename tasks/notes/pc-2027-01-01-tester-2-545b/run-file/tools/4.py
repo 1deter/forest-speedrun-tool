@@ -1,0 +1,7 @@
+ent=lambda t:(L.open_line(r),L.put(r,t),g.run("call %s %s.Enter false"%(e2e.PLUGIN,g.mod("commandline")),"wait 0.6",errors_ok=True))
+ent("bind x open settings"); show("bind:",L.state(r)["said"]); shut()
+K("2d",1); show("X at the title: pages",texts("4-x")[:8]); shut()
+w.open_runs(r); w.page(r,"zz-any"); w.click(r,*w.middle(r,"_ddSpawn._rowRect")); g.run("wait 0.4"); K("2d"); r.shot("4-filter"); show("spawn list open",w.tab(r,"_ddSpawn.IsOpen"),"rows",w.tab(r,"_ddSpawn._pick.Count"),[t for t in texts("4-f")][:25]); K("01"); shut()
+ent("open edit hud"); g.run("wait 0.6"); r.shot("4-edithud"); show("edit hud",texts("4-e")[:12]); K("01"); shut()
+ent("help"); r.shot("4-help"); show("help",L.rows(r,12),L.state(r)); shut()
+ent("alias kit open settings"); show(L.state(r)["said"]); ent("kit"); r.shot("4-kit"); show("kit",texts("4-k")[:8]); shut()

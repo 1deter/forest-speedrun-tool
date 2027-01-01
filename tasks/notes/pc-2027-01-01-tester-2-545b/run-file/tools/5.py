@@ -1,0 +1,1 @@
+g.run("tab close","wait 0.3"); L.close(r); show("closed:",OPEN()); k=r.mark(); K("35",0.8); show("/ pressed, open:",OPEN()); r.shot("5-slash"); L.close(r); show("closed:",OPEN()); K("43",0.8); show("F9 pressed, open:",OPEN()); L.close(r); show("closed:",OPEN()); show(r.said(k)[-500:],errs(k))
