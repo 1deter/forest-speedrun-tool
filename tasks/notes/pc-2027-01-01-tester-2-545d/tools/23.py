@@ -1,0 +1,1 @@
+k=r.mark(); show(clk("23-go","OPEN ON SPEEDRUN.COM")); time.sleep(8); show([l.split("] ",1)[-1][:200] for l in r.said(k).splitlines() if "Runs tab" in l],errs(k)); show([t for t in texts("23-t")][14:24])
