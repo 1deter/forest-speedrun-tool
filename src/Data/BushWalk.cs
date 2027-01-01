@@ -58,6 +58,9 @@ namespace ForestOverlay.Data
         public const float Radius = 0.66f, Tall = 4.7f;    // the visitor's: the player's own (live, 2026-12-24)
         private const float Straight = Tall / 2f - Radius;
 
+        /// The player's second collider, on the same object: the head's ball (live, 2026-12-22). A bush bends once for each (T-2859).
+        public const float HeadRadius = 0.6f, HeadUp = 1.76f;
+
         private enum At { Out, Standing, In }
         private At _at;
         private float _t, _now, _leftFixed, _stoodAt, _holdTo;
@@ -209,6 +212,21 @@ namespace ForestOverlay.Data
                 speed = Mathf.Min(l.Speed, most);
             }
             return true;
+        }
+
+        /// The same for the head's ball, which comes into a low trigger a little later: `middle`, `reach` and `tall` as for the body.
+        public static bool HeadCameIn(IList<RunSample> samples, float t, Vector3 middle, float reach, out Vector3 way, out float speed, out float swayed, float tall = 0f, float fps = Physics)
+        {
+            return CameIn(samples, t, new Vector3(middle.x, middle.y - HeadUp, middle.z), reach - Radius + HeadRadius, out way, out speed, out swayed, tall - Straight, fps);
+        }
+
+        /// In which of a bush's two places the collider `of` stands: 1, 2, or 0 = in none. The bush knows them by their
+        /// colliders' numbers, and a number stays written after its collider left (IL, tasks/notes/T-2859.md).
+        public static int Place(int of, bool touched, int first, bool firstLeft, bool twice, int second, bool secondLeft)
+        {
+            if (!touched) return 0;
+            if (twice && second == of && !secondLeft) return 2;
+            return first == of && !firstLeft ? 1 : 0;
         }
 
         /// What the runner's own listener said at `t`, at that many frames a second.
