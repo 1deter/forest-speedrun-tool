@@ -3887,7 +3887,7 @@ finish counts as a new best.
   a free camera that flew over 30 m comes to rest in one; half a second after a shorter jump (1.2 to 10 m) where the
   runner comes to a bush or leaves one, or it would stand upright until the replay plays (T-2848). Nothing is heard meanwhile (T-2808): the sounds are muted there, not paused, so what
   starts then does not come all at once later. A cave's light fades for 6 s
-  of the game's time: a standing replay runs what is left of it at x10 after those 1.5 s, by the code about 2 s in all, not yet seen in game (T-2874; the author, 2027-01-01: the movement is okay
+  of the game's time: a standing replay runs what is left of it at x10 after those 1.5 s, 2.2 to 2.6 s in all, seen in game (T-2874; the author, 2027-01-01: the movement is okay
   "as long as there's not a better way to do it"). The pause menu keeps its own 0
   and 1, and the sounds are on under it so its buttons click. In co-op the
   time scale is not touched, as the game's own pause doesn't.

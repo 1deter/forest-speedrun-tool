@@ -542,7 +542,7 @@ concept before changing its feature. Where the code lives:
   A run whose clock starts in a cave says so in its `began` line, which counts over the start state (T-2267,
   not yet seen in game). A replay switches at the event's time (the Take
   press; the game's own switch is ~2.5 s later). A paused replay lets the game's time run on until a cave's light
-  has faded as far as the run's (6 s at most, `ReplayWorld.LightBehind`, T-2268, seen in game 2026-12-31), at x10 after the first 1.5 s (T-2874, not yet seen in game). When it ends the runner is
+  has faded as far as the run's (6 s at most, `ReplayWorld.LightBehind`, T-2268, seen in game 2026-12-31), at x10 after the first 1.5 s (T-2874, seen in game 2027-01-01). When it ends the runner is
   put back where they stood at WATCH, and a spot that was armed is armed
   again (not after a load, a restart, a Go, practice off or run mode). The
   place goes back, and what the hands held and what was worn at WATCH (the
