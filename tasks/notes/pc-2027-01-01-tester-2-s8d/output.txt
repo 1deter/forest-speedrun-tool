@@ -1,0 +1,207 @@
+=== piece 40
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 110, in <module>
+NameError: name 'enemies' is not defined
+
+
+=== piece 40
+enemies 0
+[(650.41, 92.74, -699.23)] {'bush-in': 14.82, 'bush-later': 21.88} s 57
+
+=== piece 41
+before 1 4
+after ESC 1 4 same True []
+saved True here (656.41, 95.07, -699.23) []
+
+=== piece 42
+loaded, here (656.41, 95.07, -699.23)
+
+=== piece 43
+after the load: own 1 of 1 bushes 4 of 4 missing [] new []
+
+=== piece 44
+BushDamage [('#-262622', (658.1, 92.7, -697.7)), ('#-262600', (650.4, 92.7, -699.2)), ('#-262676', (667.7, 92.7, -691.5))]
+touchBendingCollisionGS [('#-262622', (658.1, 92.7, -697.7)), ('#-262600', (650.4, 92.7, -699.2)), ('#-262676', (667.7, 92.7, -691.5))]
+CutBush2 []
+
+=== piece caps
+capA back 0.8 before 1 after 0
+capB back 0.8 before 1 after 0
+pot back 0.6 before 1 after 0
+{'capA': [1, 0], 'capB': [1, 0], 'pot': [1, 0]} ['[Info   :ForestOverlay] Replay world: the run recorded 4 change(s) and 0 moving part(s) of the world.'] s 110
+{'capA-stands': 24.57, 'capA-gone': 28.83, 'capB-stands': 49.01, 'capB-gone': 53.27, 'pot-stands': 82.61, 'pot-gone': 86.87}
+
+=== piece 45
+own before []
+['Replay world: the run changed 4 pickup(s), 0 bush(es), 0 tree(s); 2 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-435.4, 124.4, 1444.6), pickup 276 at (-399.8, 127.6, 1415.0)']
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam -> OverlayPlugin._host._modules[practicerun]._replayCam = #-132 'ForestOverlay_RunLines' (FreeCamBehaviour)  (FreeCamBehaviour)
+after ESC [] [] s 73
+
+=== piece r33-2
+pass     33-2a a cooked piece, RESTART: how many lie there, its state | want 1, Cooked | read [1, 'Cooked']
+pass     33-2b its age, s (at the capture 26.8, a few seconds on) | want 27 to 42 | read 29.4
+pass     33-2c left until burnt, RESTART: what lies there | want 1 piece, Cooked | read [1, 'Cooked']
+pass     33-2d the fire broken, RESTART: did it stand after the break, does it burn now, food on it | want None, True, 1 | read ['None', 'True', 1]
+look     33-2e the fire and the cooked meat are back | picture 33-2e-food-back
+
+=== piece r33-2c
+pass     33-2ca a fire that is out, a minute later: the piece as it was; after RESTART: how many, its state | want 1 and the state it had at the capture | read [1, 'Cooking']
+by hand  33-2cb T-2296.md 12's rest: a cooked piece on a fire that is out does not burn; light the fire, wait, RESTART: raw again, not cooked at once
+pass     33-2cc 30 s on, still out: its state | want as 30 s after the capture without a RESTART: Cooked | read Cooked
+
+=== piece r33-2r
+pass     33-2ra food on a drying rack 20 s later, RESTART: how many, its state | want as at the capture: [(5.4, 'Cooking')] | read [1, 'Cooking']
+by hand  33-2rb T-2296.md 5's and 9's rest: start states with a cooked and a burnt piece, RESTART after a change (look, age, `stats|cooked` before and after); RESTART after the rack's food was done
+look     33-2rc it hangs on the rack | picture 33-2rc-rack-back
+
+=== piece r33-2w
+look     33-2wa the meat on the fire is cooked from the replay's start, not raw, and burnt when it was (each pair: the run, then the replay in first person) | picture 33-2wa-run-cooked, 33-2wa-replay-cooked, 33-2wa-run-burnt, 33-2wa-replay-burnt
+pass     33-2wb warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     33-2wc the watcher's own piece after the replay: how many, its state | want 1, Burnt, as the run left it | read [1, 'Burnt']
+pass     33-2wd warnings of the food's keeper | want 0 | read 0
+
+=== piece 49
+[(32.0, 'Cooked')] stats ['2', '0'] lit True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\cooked-back.png
+
+=== piece 50
+lit True
+get #-517092 Fire2.waterCleaningItem._itemId -> Fire2.waterCleaningItem._itemId = 142  (Int32)
+get #-517092 Fire2.waterCleaningItem._cookPrefab -> Fire2.waterCleaningItem._cookPrefab = #36154 'Cooking_WaterPot' (Cook)  (Cook)
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> Inventory.RightHand._itemId = 142  (Int32)
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand.ActiveBonus -> Inventory.RightHand.ActiveBonus = -1  (Types)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\pot-held.png
+21
+
+=== piece 51
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand.ActiveBonus -> Inventory.RightHand.ActiveBonus = CleanWater  (Types)
+bag 1
+[] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\pot-on.png
+[]
+
+=== piece 51a
+3 58 grab True pots 1 bag 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\pot-on.png
+[('#-518284', (640.0, 94.09, -704.11))]
+get #-518326 GameObject -> GameObject = #-518326 'stew trigger'  (GameObject)
+get #-518326 CookStew._cookController -> CookStew._cookController = #-518284 'Cooking_WaterPot(Clone)' (Cook)  (Cook)
+get #-518326 CookStew._eatController -> CookStew._eatController = #-518360 'eat stew trigger' (EatStew)  (EatStew)
+get #-518326 CookStew._dryCooking -> CookStew._dryCooking = False  (Boolean)
+['76', '35', '127', '123', '207', '90', '47', '46', '115', '116', '278', '277', '276', '275']
+
+=== piece 54
+pot [('#-518326', '#-518284', 'age', 22.6, 'Cooking', 'children', '4')] bag [0, 1, 4, 3, 7, 10]
+one in [('#-518326', '#-518284', 'age', 26.4, 'Cooking', 'children', '5')] bag [0, 1, 4, 3, 7, 10] new drawn {}
+two in [('#-518326', '#-518284', 'age', 31.1, 'Cooking', 'children', '6')] bag [0, 0, 4, 3, 7, 10] new {}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\two-in.png
+
+=== piece 55
+pots 1
+at the capture [('#-524836', '#-524794', 'age', 3.6, 'Cooking', 'children', '5')]
+after the capture [('#-524836', '#-524794', 'age', 4.8, 'Cooking', 'children', '5')]
+RESTART 0 [('#-524836', '#-524794', 'age', 2.1, 'Cooking', 'children', '5')] lit True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\pot-re0.png
+bag [0, 1, 4]
+one more in [('#-524836', '#-524794', 'age', 9.9, 'Cooking', 'children', '6')]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\pot-more.png
+RESTART 1 [('#-524836', '#-524794', 'age', 2.1, 'Cooking', 'children', '5')] lit True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\pot-re1.png
+[] [] s 63
+
+=== piece 56
+pots 1
+{'st-empty': 6.18, 'st-one': 10.28, 'st-two': 15.0, 'st-off': 19.09} children ['5'] ['6'] s 64
+['[Info   :ForestOverlay] Replay keys: the run recorded 8 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '93 look(s), 721 animation key(s), 21 part(s) of the body, 202 screen change(s); reading them took 8 us a frame, 0.12 ms at the most, over 4993 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 6 sound(s) of 4 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 439 state(s) of 41 piece(s), 653 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 8 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 6 actor(s) in 355 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 0 change(s) and 3 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 10 building(s), 140 mesh(es), 146 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 18 loose stone(s) and stick(s).']
+
+=== piece 57
+own before [('#-538004', '#-537962', 'age', 28.0, 'Cooking', 'doneTime', '3.6688', 'children', '6')]
+own after [] cards left ['0 object(s), nearest first']
+['Replay cards: card 30 with 8 piece(s), by ActionIconCamera; card 47 with 15 piece(s), by ActionIconCamera; card 90 with 18 piece(s), by Camera_HUD; 106 item picture(s), 439 state(s) in 653 change(s).'] [] s 40
+
+=== piece 58
+here (638.0, 95.05, -693.0) pots [] Cook [('#-537962', (640.0, 94.09, -704.1))] fire [('#-537736', (640.0, 92.84, -704.1))] lit True
+near it []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\pot-own-after.png
+type CookStew 5000 all max=6 -> #-538004  FireBuilt(Clone)/Cooking_WaterPot(Clone)/stew trigger  (640, 93.81, -704.1)  1.9 m  [inactive] | 1 object(s), nearest first
+get static:TheForest.Utils.LocalPlayer Inventory.RightHand._itemId -> Inventory.RightHand._itemId = 80  (Int32)
+bag 0
+
+=== piece 59
+WATCH second in ('Cooking', 1258.6, 'CookMe to come', '1238.3', '0')
+game's time: WATCH begins +8.0, paused 5 s +3.4, ESC +2.5
+after ESC ('Cooking', 1273.3, 'CookMe to come', '1270.5', '0') []
+done 52.9 s of the game's time after the second thing Cooked
+s 76
+
+=== piece 59a
+plain second in ('Cooked', 1334.0, 'CookMe to come', '1313.733', '5.3317')
+done 1.0 s of the game's time after the second thing Cooked
+s 22
+
+=== piece 64
+one in [1380.4, 1376.2, 0.0, 30.0, 'Cooking', True]
+two in [1388.7, 1376.2, 0.0, 30.0, 'Cooking', True]
+plain done 29.5 s after the second thing, of it round the replay 0 [1418.2, 1376.2, 0.0, 30.0, 'Cooked', False]
+
+=== piece 65
+one in [1443.3, 1439.3, 0.0, 30.0, 'Cooking', True]
+two in [1451.6, 1439.3, 0.0, 30.0, 'Cooking', True]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 26", line 166, in <module>
+  File "piece 26", line 162, in fresh_
+  File "piece 26", line 159, in rd_
+TypeError: float() argument must be a string or a real number, not 'NoneType'
+
+
+=== piece 66
+replay on True
+in it [('#-627486', '#-627444', 'age', 0.2, 'Cooking', 'doneTime', '0', 'children', '4')] [('#-627444', (640.0, 94.09, -704.1))] [('#-627256', (640.0, 92.84, -704.1))]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\st-in.png
+after [('#-646420', '#-646378', 'age', 5.2, 'Cooking', 'doneTime', '0', 'children', '6')] [('#-646378', (640.0, 94.09, -704.1))] [('#-646190', (640.0, 92.84, -704.1))] here (640.0, 95.06, -705.51)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\st-after.png
+
+=== piece 53
+(640.0, 92.84, -704.1)
+[] s 24
+
+=== piece 60
+lit False
+captured [(31.2, 'Cooked')] stats ['2', '0']
+20 s later [(52.6, 'Cooked')] RESTART [(30.3, 'Cooked')] lit False stats ['2', '0'] s 81
+
+=== piece 67
+none own before [] Cooks 0
+none in it: Cook ['#-701262  FireBuilt(Clone)/Cooking_Lizard(Clone)  (639.99, 93.31, -703.98)  15.0 m', '#-226830  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.21, 131.03, -843.27)  264.9 m', '#-226678  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.56, 131.03, -842.92)  265.0 m', '#-226754  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.89, 131.03, -842.54)  265.1 m', '#-226906  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (866.22, 131.03, -842.16)  265.1 m', '#-226982  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (866.51, 131.03, -841.82)  265.2 m'] CookStew ['0 object(s), nearest first']
+none after [] Cooks 0 []
+pot own before [('#-711868', '#-711826', 'age', 2.7, 'Cooking', 'doneTime', '0', 'children', '4')] Cooks 1
+pot in it: Cook ['#-724938  FireBuilt(Clone)/Cooking_Lizard(Clone)  (639.99, 93.31, -703.98)  15.0 m', '#-226830  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.21, 131.03, -843.27)  264.9 m', '#-226678  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.56, 131.03, -842.92)  265.0 m', '#-226754  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.89, 131.03, -842.54)  265.1 m', '#-226906  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (866.22, 131.03, -842.16)  265.1 m', '#-226982  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (866.51, 131.03, -841.82)  265.2 m'] CookStew ['0 object(s), nearest first']
+pot after [('#-731692', '#-731650', 'age', 4.7, 'Cooking', 'doneTime', '0', 'children', '4')] Cooks 1 []
+
+=== piece 68
+clean ['#-675008 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.34, 93.33, -704.03) 14.8 m [inactive]', '#-533548 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.41, -703.77) 14.9 m [inactive]', '#-614270 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.33, -703.77) 14.9 m [inactive]', '#-519570 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.27, 93.41, -704.33) 15.0 m [inactive]', '#-736998 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.67, 93.41, -704.21) 15.3 m [inactive]', '#-619734 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.75, 93.33, -704.34) 15.4 m [inactive]']
+pot on ['#-675008 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.34, 93.33, -704.03) 14.8 m [inactive]', '#-533548 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.41, -703.77) 14.9 m [inactive]', '#-614270 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.33, -703.77) 14.9 m [inactive]', '#-519570 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.27, 93.41, -704.33) 15.0 m [inactive]', '#-736998 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.67, 93.41, -704.21) 15.3 m [inactive]', '#-619734 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.75, 93.33, -704.34) 15.4 m [inactive]'] 1
+in the replay ['#-675008 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.34, 93.33, -704.03) 14.8 m [inactive]', '#-533548 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.41, -703.77) 14.9 m [inactive]', '#-614270 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.33, -703.77) 14.9 m [inactive]', '#-742432 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.78, 94.13, -703.81) 14.9 m', '#-519570 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.27, 93.41, -704.33) 15.0 m [inactive]', '#-736998 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.67, 93.41, -704.21) 15.3 m [inactive]', '#-619734 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.75, 93.33, -704.34) 15.4 m [inactive]'] find ['#-742394  Pot_1_PickUP_Dynamic(Clone)  (639.83, 93.66, -704.06)  15.1 m', '#964450  WorldStorySpotsLoader  (507.72, 75.59, 352.97)  1055.8 m', '#2312522  WorldStorySpots  (507.72, 75.59, 352.97)  1055.8 m', '#1030754  PickUps/Pot_1_PickUP  (736.33, 76.24, 629.16)  1325.1 m', '#941454  PickUps/Pot_1_PickUP  (263.02, 77.77, 646.11)  1394.0 m', '#928768  PickUps/Pot_1_PickUP  (319.46, 64.51, 945.72)  1672.0 m', '#920562  PickUps/Pot_1_PickUP  (800.41, 42.88, 1073.45)  1773.6 m', '#952412  PickUps/Pot_1_PickUP  (-24.92, 55.67, 1061.29)  1880.1 m']
+after ESC ['#-675008 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.34, 93.33, -704.03) 14.8 m [inactive]', '#-533548 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.41, -703.77) 14.9 m [inactive]', '#-614270 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.33, -703.77) 14.9 m [inactive]', '#-519570 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.27, 93.41, -704.33) 15.0 m [inactive]', '#-736998 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.67, 93.41, -704.21) 15.3 m [inactive]', '#-619734 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.75, 93.33, -704.34) 15.4 m [inactive]'] 1
+RESTART of a spot with no pot ['#-675008 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.34, 93.33, -704.03) 14.8 m [inactive]', '#-533548 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.41, -703.77) 14.9 m [inactive]', '#-614270 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.88, 93.33, -703.77) 14.9 m [inactive]', '#-759754 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.78, 94.13, -703.81) 14.9 m', '#-519570 Pot_1_PickUP_Dynamic(Clone)/Trigger (640.27, 93.41, -704.33) 15.0 m [inactive]', '#-736998 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.67, 93.41, -704.21) 15.3 m [inactive]', '#-619734 Pot_1_PickUP_Dynamic(Clone)/Trigger (639.75, 93.33, -704.34) 15.4 m [inactive]'] 0 bag 1
+
+=== piece 69
+RESTART [(6.0, 'Cooking')] lit False
+lit, 30 s on [(37.8, 'Cooked')] lit True
+RESTART [(6.0, 'Cooking')] lit False
+5 s on [(12.0, 'Cooking')] ["nfo   :ForestOverlay] FoodKeeper: start state of 'e2e-r33-food-cold': food on fires: 0 as old as at the capture, 1 put on anew, 1 taken off."] []
+
+=== piece 62
+captured [(94.3, 'Burnt')] stats ['2', '0']
+fire broken []
+RESTART [(93.2, 'Burnt')] lit True stats ['2', '0'] ["stOverlay] FoodKeeper: start state of 'e2e-r33-food-burnt': food on fires: 0 as old as at the capture, 1 put on anew, 0 taken off."] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\modest-morse-dcc6db\tests\e2e\reports\round35-20270101-100231\burnt-back.png
+s 137
+
+=== piece 63
+on the rack [(1.9, 'Cooking')] ['500', '15000', '1932.15']
+

@@ -1,0 +1,2 @@
+# 12's last: raw meat on a fire that is out; the fire lit, left until cooked, RESTART: raw again and the fire out
+SC="e2e-r33-food-cold"; R33.again(r,SC); show("RESTART",R33.foods(r,FA),"lit",BB.lit(r,*FA)); BB.light(r,*FA); g.run("wait 30"); show("lit, 30 s on",R33.foods(r,FA),"lit",BB.lit(r,*FA)); mk=r.mark(); R33.again(r,SC); show("RESTART",R33.foods(r,FA),"lit",BB.lit(r,*FA)); g.run("wait 5"); show("5 s on",R33.foods(r,FA),[l[-140:] for l in r.said(mk).splitlines() if "FoodKeeper" in l],errs(mk)[:2])
