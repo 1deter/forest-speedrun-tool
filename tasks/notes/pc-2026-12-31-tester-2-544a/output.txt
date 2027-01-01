@@ -1,0 +1,539 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:50697"  (String)
+site token empty
+['[Info   :ForestOverlay] Pool fades: hooked, a mark on each pool.']
+here (650.0, 95.05, -693.0)
+before zone count 8 open: [] Cut 0
+   ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True})
+   ('#-124462', "62 'SuitCaseSpawnBlue(Clone)001'", '(951.76, 66.94, -596.1)', {'LidAnim': True, 'trigger': True, 'Interior': False})
+   ('#-124854', "854 'SuitCaseSpawnRed(Clone)001'", '(974.71, 61.73, -593.73)', {'trigger': True, 'Interior': False, 'LidAnim': True})
+   ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': True, 'Interior': False})
+   ('#-125844', " 'SuitCaseSpawnSpotty(Clone)001'", '(960.51, 67.83, -627.85)', {'trigger': True, 'Interior': False, 'LidAnim': True})
+   ('#-126452', " 'SuitCaseSpawnSpotty(Clone)002'", '(975.94, 61.33, -600.51)', {'trigger': True, 'Interior': False, 'LidAnim': True})
+   ('#-127080', "80 'SuitCaseSpawnDark(Clone)002'", '(942.2, 65.99, -601.88)', {'trigger': True, 'Interior': False, 'LidAnim': True})
+   ('#-127696', "96 'SuitCaseSpawnPink(Clone)002'", '(971.15, 62.68, -618.56)', {'LidAnim': True, 'trigger': True, 'Interior': False})
+captured zone count 8 open: [] Cut 47
+0.85 s 
+load 1 zone count 8 open: [] Cut 88
+['Load timing: UnloadUnusedAssets by MonoMethod.InternalInvoke: 355 ms, 1 frame(s), longest 9 ms', 'Load timing: UnloadUnusedAssets by SceneUnloadInCave.DelayedCleanUp: 358 ms, 2 frame(s), longest 126 ms', 'Load timing: hitch 358 ms', 'Load timing: hitch 333 ms', 'Load timing: hitch 370 ms', "Savestate restore 'e2e-544-q1' in place: starting.", 'Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.2 ms.', "Savestate restore 'e2e-544-q1' in place: done in 176 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, p", "Savestate after restoring 'e2e-544-q1' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game."] []
+n -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #226: get #848772 GreebleZone.InstanceData[5].Destroyed -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #228: get #848772 GreebleZone.instances[6] -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #229: get #848772 GreebleZone.instances[6].transform.position -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #230: get #848772 GreebleZone.InstanceData[6].Destroyed -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #232: get #848772 GreebleZone.instances[7] -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #233: get #848772 GreebleZone.instances[7].transform.position -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #234: get #848772 GreebleZone.InstanceData[7].Destroyed -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #236: inspect #-124262 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #238: inspect #-124462 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #240: inspect #-124854 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #242: inspect #-125228 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #244: inspect #-125844 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #246: inspect #-126452 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #248: inspect #-127080 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #250: inspect #-127696 -> ok, 21 line(s)
+
+[Info   :ForestOverlay] Bridge #252: get static:ForestOverlay.Game.PoolFade Cut -> ok, 1 line(s)
+
+[Info   :ForestOverlay] Bridge #254: shot e2e-r35-1-load1 -> done in 1.00 s
+
+
+
+=== piece 2
+load 1: 0.86 s  at 0.9 s
+   zone count 8 open: [] Cut 129
+load 2: 0.85 s  at 10.6 s
+   zone count 8 open: [] Cut 170
+load 3: 0.73 s  at 20.1 s
+   zone count 8 open: [] Cut 211
+load 4: 0.72 s  at 29.8 s
+   zone count 8 open: [] Cut 252
+load 5: 0.73 s  at 39.5 s
+   zone count 8 open: [] Cut 293
+load 6: 0.73 s  at 49.1 s
+   zone count 8 open: [] Cut 334
+done/hitches [['174', []], ['170', []], ['172', []], ['172', []], ['173', []], ['168', []]] []
+
+=== piece 3
+two loads 1 s apart zone count 8 open: [] Cut 416
+0.73 s 
+one more zone count 8 open: [] Cut 457
+right after a new capture zone count 8 open: [] Cut 498
+[['166', []], ['166', []], ['166', [374, 340, 389]]] []
+
+=== piece 4
+Savestate restore 'e2e-544-q1' in place: starting.
+Load timing: scene 'MainSceneGreebles' unloaded
+Load timing: scene 'MainSceneWorldStorySpots' unloaded
+Deaths: no damage (noclip, a replay, a load or a held start), health 100.
+Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.1 ms.
+SetupHold: a family setup went through (the game's, or a restore's own call).
+Savestate restore 'e2e-544-q1': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.
+Savestate restore 'e2e-544-q1' in place: done in 172 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | fall ended (9.1 s in the air, 0 m/s), ended attack state 'swimming' | swim ended without its re-equip (at its end), view put back (yaw 270, pitch 0) | book: showing 'Index' (of 50) (0 page object(s) switched) | weather: Idle, overcast 0, fog 1294 m (as it was) | to-do list: 21 task(s) set up again | greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn | enemies: off in this game (Peaceful, or Creative with 'Allow enemies' off) - left as they are | bodies: 0 removed | plane: new wreck made with the restore | after the load: 8 ms, 0 scene search(es), 9 kept | the load's steps, ms: streaming unload 251, LoadNow 135, the loader's frames 37, streaming back + hands 8
+Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.
+Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+NatureKeeper: 24 second stump(s) taken away from trees felled before.
+Load timing: scene 'MainSceneGreebles' loaded (additive)
+Deaths: damage back on (noclip, a replay, a load or a held start), health 100.
+Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.
+Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+Rack copies: 1 thing(s) the state doesn't hold, or holds once, taken off racks after the load.
+Savestate: the held map drawn at once (324 cells).
+Savestate restore 'e2e-544-q1': sun: 351.4 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.
+Savestate after restoring 'e2e-544-q1' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.
+Savestate restore 'e2e-544-q1': removed 2 plane wreck pickup(s) taken before the capture (PassengerManifest x1, Axe Plane x1).
+Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)
+Perf (30 s): 228.6 fps, worst 143 ms, 6 over 50 ms, GC x3 (GC frames 142 ms avg, 143 max) | overlay tick 0.06 ms avg, 33.00 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +965 KB/s, overlay +712.7 KB/s
+Frame (30 s, 6859 frames): 4.37 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.31 (0.17 without a physics step, 0.74 with, 26% of frames) + Update to LateUpdate 0.81 + to rendering 0.70 + cameras and OnGUI 2.54
+  cameras: MainCamNew 0.95, Sunshine Cascade Camera 0 0.54, Camera_HUD 0.28, ParticleCam 0.28, AFSGrassDisplacementCameraTest 0.20 +0.05 after, ActionIconCamera 0.23
+(981.5, 64.5, -593.7)
+
+=== piece 5
+start zone count 8 open: [] Cut 498
+(966.99, 64.47, -599.31)
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\laughing-agnesi-285fdf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 186, in <module>
+  File "piece 5", line 182, in pink
+  File "piece 5", line 102, in cases
+  File "piece 5", line 21, in inst
+ValueError: invalid literal for int() with base 10: 'ERR #1011176: unknown handle - list it first (find / type / inspect)'
+
+
+=== piece 5
+captured shut zone count 8 open: [] Cut 583
+5-shut ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+5-open ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+5-taken ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+0.72 s 
+load 1 zone count 8 open: [] Cut 625
+5-back1 ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+0.60 s 
+load 2 zone count 8 open: [] Cut 667
+5-back2 ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+[['170', []], ['169', []]] []
+
+=== piece 6
+=== piece 7
+6-open ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+captured open zone count 8 open: ["#-12522828 'SuitCaseSpawnPink(Clone)001'"] Cut 709
+6-captured ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+0.71 s 
+load 1 zone count 8 open: ["#-12522828 'SuitCaseSpawnPink(Clone)001'"] Cut 751
+6-back1 ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+0.86 s 
+load 2 zone count 8 open: ["#-12522828 'SuitCaseSpawnPink(Clone)001'"] Cut 793
+6-back2 ('#-124262', "62 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near []
+[['167', []], ['172', []]] []
+
+the shut state again zone count 8 open: [] Cut 835
+7-shut ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': True, 'Interior': False}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near ['eSpawnPink(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (964.45, 62.64, -599.35) ']
+7-open ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': False, 'Interior': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near ['CaseSpawnPink(Clone)001/SuitCaseSpawnPos/ChocolateBar2(Clone)/trigger (964.51, 62.77, -599.29) ', 'Greebles/SuitCaseSpawnPink(Clone)001/Interior/ClothPickUp_Big/Trigger (964.71, 62.78, -599.31) ', 'eSpawnPink(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (964.45, 62.64, -599.35) ']
+7-taken ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.4, 62.07, -599.31)', {'LidAnim': True, 'trigger': False, 'Interior': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near ['#-188146 ChocolateBar1_Dynamic(Clone)/trigger (963.77, 62.54, -598.72) ', 'Greebles/SuitCaseSpawnPink(Clone)001/Interior/ClothPickUp_Big/Trigger (964.71, 62.78, -599.31) ', 'eSpawnPink(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (964.46, 62.64, -599.35) ']
+0.72 s 
+load 1 zone count 8 open: [] Cut 877
+7-back1 ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': True, 'Interior': False}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near ['eSpawnPink(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (964.45, 62.64, -599.35) ']
+0.72 s 
+load 2 zone count 8 open: [] Cut 919
+7-back2 ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': True, 'Interior': False}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near ['eSpawnPink(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (964.45, 62.64, -599.35) ']
+[['182', []], ['182', []]] []
+
+=== piece 8
+8-reopened ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': False, 'Interior': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near ['Greebles/SuitCaseSpawnPink(Clone)001/Interior/ClothPickUp_Big/Trigger (964.71, 62.78, -599.31) ', 'SuitCaseSpawnPink(Clone)001/SuitCaseSpawnPos/Tape_Roll(Clone)/Trigger (964.48, 62.72, -599.27) ', 'eSpawnPink(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (964.45, 62.64, -599.35) ']
+captured open zone count 8 open: ["#-12522828 'SuitCaseSpawnPink(Clone)001'"] Cut 961
+0.84 s 
+load 1 zone count 8 open: ["#-12522828 'SuitCaseSpawnPink(Clone)001'"] Cut 1003
+8-back1 ('#-125228', "28 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': False, 'Interior': True}) inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', 'BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', 'BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', 'Trigger {MeshFilter, SphereCollider, PickUp, Rigidbody}']
+    near ['Greebles/SuitCaseSpawnPink(Clone)001/Interior/ClothPickUp_Big/Trigger (964.71, 62.78, -599.31) ', 'SuitCaseSpawnPink(Clone)001/SuitCaseSpawnPos/Tape_Roll(Clone)/Trigger (964.48, 62.72, -599.27) ', 'eSpawnPink(Clone)001/SuitCaseSpawnPos/batteries_PickUp(Clone)/Trigger (964.45, 62.64, -599.35) ']
+0.72 s 
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\laughing-agnesi-285fdf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 9", line 183, in <module>
+  File "piece 9", line 160, in c8
+  File "piece 9", line 102, in cases
+  File "piece 9", line 21, in inst
+ValueError: invalid literal for int() with base 10: 'ERR #1188344: unknown handle - list it first (find / type / inspect)'
+
+
+=== piece 9
+(966.99, 64.48, -599.31)
+
+[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at 
+ [Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).
+ [Info   :ForestOverlay] Savestate: the held map drawn at once (324 cells).
+ [Info   :ForestOverlay] NatureKeeper: 24 second stump(s) taken away from trees felled before.
+ [Info   :ForestOverlay] Load timing: scene 'MainSceneGreebles' loaded (additive)
+ [Info   :ForestOverlay] Deaths: damage back on (noclip, a replay, a load or a held start), health 100.
+ [Info   :ForestOverlay] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+ [Info   :ForestOverlay] Rack copies: 1 thing(s) the state doesn't hold, or holds once, taken off racks after the load.
+ [Info   :ForestOverlay] Savestate restore 'e2e-544-open': sun: 351.3 deg behind the time, catching up - snapped (the game's ForceSunRotationUpdate).
+ [Info   :ForestOverlay] Savestate after restoring 'e2e-544-open' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.
+ [Info   :ForestOverlay] Savestate restore 'e2e-544-open': removed 2 plane wreck pickup(s) taken before the capture (PassengerManifest x1, Axe Plane x1).
+ [Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWor
+ [Info   :ForestOverlay] Frame (30 s, 7143 frames): 4.20 ms/frame = waiting 0.01 (GPU / render thread / present) + start to Update 0.28 (0.15 without a physics step, 0.67 
+ [Info   :ForestOverlay]   cameras: MainCamNew 0.94, Sunshine Cascade Camera 0 0.51, Camera_HUD 0.28, ParticleCam 0.27, ActionIconCamera 0.27, AFSGrassDisplacementCameraTe
+
+{'c': '#1188344', 'b': '#1190260', 'case': '#1189902', 'flare': '#1187490'}
+
+=== piece 10
+second load of the open state zone count 8 open: ["#-12522828 'SuitCaseSpawnPink(Clone)001'"] Cut 1045
+SpikeMs 25
+with (done in, longest frame, all frames of 10 ms and more summed, how many): [('186', 159, 268, 5), ('183', 154, 300, 5), ('182', 155, 299, 5), ('187', 158, 304, 5), ('183', 155, 301, 5), ('184', 155, 301, 5)]
+without (done in, longest frame, all frames of 10 ms and more summed, how many): [('183', 155, 309, 5), ('183', 155, 299, 5), ('182', 155, 299, 5), ('183', 155, 302, 5), ('183', 156, 303, 5), ('183', 156, 300, 5)]
+back: ['False', '25']
+
+=== piece 11
+full load of s0:  (650.0, 95.05, -693.0)
+he (1044.33, 50.85, 522.59) it ('#-369504', (1041.73, 49.2, 522.62))
+opened (1041.73, 49.2, 522.62) {'trigger': False, 'Interior': True, 'LidAnim': True}
+{'shut': 6.9, 'open': 12.47, 'end': 16.31} (638.0, 95.05, -693.0) []
+11-A-after-run zone b count 0 kinds [] OPEN: []
+
+=== piece 12
+(731.5, 77.91, 607.4)
+12-B-before zone case count 8 kinds ['Blue', 'Blue', 'Blue', 'Blue', 'Spotty', 'Spotty', 'Spotty', 'Yellow'] OPEN: []
+   88 'SuitCaseSpawnBlue(Clone)001' (730.82, 75.53, 591.08)
+    'SuitCaseSpawnSpotty(Clone)001' (729.26, 75.48, 595.04)
+    'SuitCaseSpawnSpotty(Clone)002' (719.5, 75.46, 618.98)
+   80 'SuitCaseSpawnBlue(Clone)002' (746.39, 75.93, 594.99)
+    'SuitCaseSpawnYellow(Clone)001' (744.45, 75.8, 614.39)
+   18 'SuitCaseSpawnBlue(Clone)003' (718.71, 75.46, 603.87)
+   58 'SuitCaseSpawnBlue(Clone)004' (729.75, 75.45, 618.64)
+    'SuitCaseSpawnSpotty(Clone)003' (739.5, 75.59, 598.17)
+
+=== piece 13
+13-A-open zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)004'", '(1041.65, 48.6, 522.48)')]
+13-B-before zone c count 8 kinds ['Blue', 'Dark', 'Dark', 'Pink', 'Pink', 'Red', 'Spotty', 'Spotty'] OPEN: []
+13-r-shut T 6.6987
+13-r-open T 13.468
+replay on False (981.5, 64.44, -593.7)
+13-B-after zone c count 8 kinds ['Blue', 'Dark', 'Dark', 'Pink', 'Pink', 'Red', 'Spotty', 'Spotty'] OPEN: []
+13-B-3s zone c count 8 kinds ['Blue', 'Dark', 'Dark', 'Pink', 'Pink', 'Red', 'Spotty', 'Spotty'] OPEN: []
+["Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 302 ms (frame 171099, the camera goes on, scripts 8, physics 210, drawing 84, waiting 0): the arms' copy 24, buildings 22, trees and pickups 21, moving parts found 18, mo"] []
+
+=== piece 14
+14-third zone case count 8 kinds ['Blue', 'Blue', 'Blue', 'Blue', 'Spotty', 'Spotty', 'Spotty', 'Yellow'] OPEN: []
+14-A-back zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+clothing zone [('#-445016', "45016 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': True, 'Interior': False})]
+
+=== piece 15
+15-B-captured zone case count 8 kinds ['Blue', 'Blue', 'Blue', 'Blue', 'Spotty', 'Spotty', 'Spotty', 'Yellow'] OPEN: []
+15-r-open T 13.468
+0.85 s 
+replay on False (731.5, 77.91, 607.4)
+15-B-loaded zone case count 8 kinds ['Blue', 'Blue', 'Blue', 'Blue', 'Spotty', 'Spotty', 'Spotty', 'Yellow'] OPEN: []
+15-third zone c count 8 kinds ['Blue', 'Dark', 'Dark', 'Pink', 'Pink', 'Red', 'Spotty', 'Spotty'] OPEN: []
+15-A-back zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+["Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 256 ms (frame 195967, the camera goes on, scripts 137, physics 0, drawing 119, waiting 0): the arms' copy 23, buildings 17, trees and pickups 17, moving parts 16, moving "] []
+
+=== piece 16
+16-at-A zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+16-j0 zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+16-j1 zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+16-j2 zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+on False
+16-own-zone-after zone case count 8 kinds ['Blue', 'Blue', 'Blue', 'Blue', 'Spotty', 'Spotty', 'Spotty', 'Yellow'] OPEN: []
+16-b-before zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+16-b-after zone b count 8 kinds ['Blue', 'Dark', 'Dark', 'Spotty', 'Spotty', 'Yellow', 'Yellow', 'Yellow'] OPEN: [(" 'SuitCaseSpawnSpotty(Clone)001'", '(1041.65, 48.6, 522.48)')]
+["Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 271 ms (frame 209831, the camera goes on, scripts 7, physics 137, drawing 127, waiting 0): the arms' copy 26, buildings 18, moving parts 18, moving parts found 17, trees ", "Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 370 ms (frame 225546, the camera goes on, scripts 247, physics 0, drawing 122, waiting 0, 1 memory clean-up(s)): the arms' copy 129 (memory clean-up), buildings 19, movin"] []
+
+=== piece 17
+Full load 9.4 s  (650.0, 95.05, -693.0)
+[]
+lines 4376
+{
+ "[Warning:  HarmonyX] AccessTools#Property: Could not find property for type UnityEngine#Application and name isBatchMode": 1,
+ "[Warning:ForestOverlay] Unity: [Error] [Steamworks#NET] SteamAPI_Init() failed# Refer to Valve's documentation or the comment above this line for more information#": 2,
+ "[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying#": 1,
+ "[Warning:ForestOverlay] Unity: [Error] [Steamworks#NET] SteamAPI_Init() failed# Refer to Valve's documentation or the comment above this line for more information# - # more times since the l": 1
+}
+
+=== piece 18
+(-186.8, 53.37, 1011.42)
+['{PracticeRunModule}']
+_replayFly = {ModeKeys}
+ _replayCam = #-132 'ForestOverlay_RunLines' (FreeCamBehaviour)
+ _camOn = False
+ _camView = FirstPerson
+ _orbit = {OrbitView}
+ _camSource = null
+ _camPose = {CamPose}
+ _camSnap = False
+ _ghostYaw = -90
+ _runView = 95
+ _viewOf = {Attempt}
+ _viewFrame = 227046
+ _viewT = 13.468
+ _nextCameraText = 987.4786
+ _camCallerShows = False
+ _farViewsCfg = {ConfigEntry<Boolean>}
+ _farViews = {FarViews}
+ _camTickFrame = 227046
+ _camFailedFor = null
+ _camAskedTake = True
+ _tabViewH = 400
+ _devViewTop = 0
+
+
+=== piece 19
+{'stand': 1.47, 'walked': 4.84, 'late': 6.48} []
+19-empty lum [4.8, 7.4, 8.0] [4.8, 7.4, 8.1] burning False
+#-132 'ForestOverlay_RunLines' (FreeCamBehaviour)  (ForestOverlay.Game.FreeCamBehaviour)
+ Speed = 12
+ _camera = #-547190 'MainCamNew' (Camera)
+ _homeLocalPos = (0, 0, -0.05)
+ _homeLocalRot = euler (0, 0, 0)
+ _standIn = #-796024 'ForestOverlay_CamStandIn' (Transform)
+ _moved = List<Transform> (6)
+ _paused = List<Behaviour> (2)
+ _pos = (-187.33, 55.43, 1011.41)
+ _yaw = -90
+ _pitch = 0
+ _roll = 0
+ LastReport = "the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused"
+ InputEnabled = True
+ LookOff = False
+ Owner = "the replay camera"
+ KeyHeld = delegate Func<Int32,Boolean>
+ _key = delegate Func<Int32,Boolean>
+ Active = True  (property)
+ Camera = #-547190 'MainCamNew' (Camera)  (property)
+ Farthest = 0  (property)
+
+['(-186.79, 53.37, 1011.42)']
+
+=== piece 20
+True [98.5, 53.9, 28.9]
+#-555452  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_Right
+ 1 object(s), nearest first
+
+#-555452 'cloth' (BurnableCloth)  (TheForest.Items.World.BurnableCloth)
+ _player = #-529808 'player' (PlayerInventory)
+ _lightingDuration = 2.5
+ _burnDuration = 50
+ _fuelRatioAttacking = 20
+ _dissolveDuration = 0
+ _fireParticleSize = 0.7
+ _firelightIntensityRatio = 1.3
+ _customFireEffect = null
+ _burningMat = 'ClothWrapingburning' (Material)
+ _weaponFirePrefab = #36432 'WeaponFire'
+ _clothDisolveMat = 'ClothWrapingDisolve' (Material)
+ _weaponFireSpawn = #-555464 'WeaponFireSpawn'
+ _inventoryMirror = #-533408 'cloth'
+ _craftMirror = #-544726 'cloth'
+ _onActivated = UnityEngine.Events.UnityEvent UnityEngine.Events.UnityEvent
+ _onDeactivated = UnityEngine.Events.UnityEvent UnityEngine.Events.UnityEvent
+ _extraBurn = False
+ _attacking = False
+ _putOutFuel = 0
+ _fuel = 44.5498
+ _normalMat = 'ClothWraping' (Material)
+ _weaponFire = #-805176 'WeaponFire(Clone)'
+ _fireParticleScale = null
+ _firelight = #-805224 'Light' (Light)
+ _fireAudioEmitter = #-805176 'WeaponFire(Clone)' (FMOD_StudioEventEmitter)
+ _state = Burning  (property)
+ State = Burning  (property)
+
+
+=== piece 21
+21-axe lum [5.0, 7.6, 8.2] [5.0, 7.6, 8.3] burning True
+21-axe-fly lum [5.1, 7.9, 8.5] ['(-184.3, 55.4, 1011.4)']
+diff to empty hands, player/free [0.25, 0.26, 0.28] [0.25, 0.28, 0.31]
+after ESC True [99.5, 54.4, 29.1] [80.6, 45.4, 25.4] [95.2, 52.2, 28.3]
+[42.0, 26.6, 15.3] [101.1, 55.1, 29.3] [] ['Held lights: 13 parts and 13 changes in the run, all on the copy.', 'Held lights: 13 parts and 13 changes in the run, all on the copy.']
+
+=== piece 22
+{'stand': 1.36, 'walked': 4.72, 'late': 6.36} burning True
+True
+runner cam (-187.89, 55.64, 1011.26)
+22-far lum [75.2, 42.0, 22.7] ['(-182.89, 55.94, 1011.26)']
+own burning True []
+
+=== piece 23
+on False True
+0 T 3.2959 burning True lum [5.0, 7.6, 8.3]
+1 T 6.5391 burning False lum [5.0, 7.7, 8.3]
+2 T 4.5379 burning False lum [5.1, 7.7, 8.3]
+3 T 7.9753 burning False lum [5.0, 7.7, 8.3]
+23-out lum [5.0, 7.7, 8.3] [4.9, 7.7, 8.3] burning False
+23-out-fly lum [5.3, 8.0, 8.6] ['(-184.3, 55.4, 1011.4)']
+after ESC False [34.7, 23.0, 14.9] [33.0, 22.2, 14.6] []
+loose flames: 0 object(s), nearest first
+
+=== piece 24
+[(29, 'NameForId(Int32 id) returned "BombTimed"'), (33, 'NameForId(Int32 id) returned "Cloth"'), (51, 'NameForId(Int32 id) returned "PlasticTorch"'), (56, 'NameForId(Int32 id) returned "Spear"'), (57, 'NameForId(Int32 id) returned "Stick"'), (71, 'NameForId(Int32 id) returned "Molotov"'), (75, 'NameForId(Int32 id) returned "FireStick"'), (101, 'NameForId(Int32 id) returned "HeadBomb"'), (105, 'NameForId(Int32 id) returned "StickUpgraded"'), (177, 'NameForId(Int32 id) returned "SpearUpgraded"'), (215, 'NameForId(Int32 id) returned "StickBag"'), (280, 'NameForId(Int32 id) returned "TapeSticky"'), (283, 'NameForId(Int32 id) returned "PlasticTorch_Bow"'), (287, 'NameForId(Int32 id) returned "PlasticTorch_ModernBow"'), (288, 'NameForId(Int32 id) returned "PlasticTorch_Chainsaw"'), (289, 'NameForId(Int32 id) returned "PlasticTorch_Flintlock"'), (290, 'NameForId(Int32 id) returned "SpearBag"')]
+not lit: the mat does not take (80, 33) as a recipe: 0 kind(s) on it before, 2 with them; in the bag and at most of what it makes: None
+False (-186.72, 53.36, 1011.43)
+
+=== piece 25
+method Void Awake()
+ method Void OnEnable()
+ method Void OnDisable()
+ method Void Update()
+ method Void OnDeserialized()
+ method Void EnableBurnableCloth()
+ method Void EnableBurnableClothExtra()
+ method Void GotClean()
+ method Void GotCleanDisable()
+ method Void OnAttacking()
+ method Void OnAttackEnded()
+ method Void Idle()
+ method Void Light()
+ method Void Burning()
+ method Void Burnt()
+ method Void Dissolving()
+ method Void Dissolved()
+ method Single ExpoEaseIn(Single t, Single b, Single c, Single d)
+ method Boolean IsUnlit()
+
+field Single _fuelRatioAttacking
+ field States _state
+ field Single _fuel
+ method Void Awake()
+ method Void OnEnable()
+ method Void OnDisable()
+ method Void Update()
+ method Void OnProjectileThrown(GameObject projectile)
+ method Void OnAttacking()
+ method Void OnAttackEnded()
+ method Void Idle()
+ method Void Light()
+ method Void Burning()
+ method Void Burnt()
+ method Void Dissolving()
+ method Void Dissolved(Boolean thrown)
+ method Single ExpoEaseIn(Single t, Single b, Single c, Single d)
+
+['#-555452  AxePlaneHeld/cloth  (-187.73, 54.17, 1011.65)  1.3 m  [inactive]', '1 object(s), nearest first']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\laughing-agnesi-285fdf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 26", line 211, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\laughing-agnesi-285fdf\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `call static:TheForest.Utils.LocalPlayer Inventory.Equip 75 false`: Equip threw KeyNotFoundException: The given key was not present in the dictionary.
+
+
+=== piece 26
+None
+lit again True
+26-axe lum [4.7, 7.5, 8.1] [4.8, 7.4, 8.1] burning True
+diff [0.15, 0.1, 0.13] [0.1, 0.09, 0.12]
+[100.0, 53.6, 28.2] [98.7, 53.9, 28.8] [101.2, 55.1, 29.3] []
+BurnableItem #-554484 TennisBallHeld (650.01, 94.89, -692.05) 1898.4 m [inactive]
+ 1 object(s), nearest first
+
+BurnableCloth #-555452 player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_Righ
+ #-549818 stickHeld/sTICK/Cloth (648.68, 94.89, -692.32) 1898.0 m [inactive]
+ #-555234 stickHeldUpgraded/Cloth (648.68, 94.89, -692.33) 1898.0 m [inactive]
+ #-554950 AxeHeld/Cloth (649.5, 94.88, -692.23) 1898.3 m [inactive]
+ #-554892 AxeCraftedHeld/Cloth (650.01, 94.55, -692.05) 1898.4 m [inactive]
+ #-555016 ClubHeld/Cloth (650.33, 94.54, -691.91) 1898.4 m [inactive]
+ #-554822 AxeHeldRusty/cloth (650.25, 94.82, -692.1) 1898.5 m [inactive]
+ #-555072 ClubCraftedHeld/Cloth (650.21, 94.98, -692.15) 1898.5 m [inactive]
+ #-549760 RockHeld/cloth (649.93, 94.8, -692.38) 1898.6 m [inactive]
+ #-550064 RockHeldUpgraded/cloth (649.93, 94.8, -692.38) 1898.6 m [inactive]
+ 10 object(s), nearest first
+
+
+=== piece 27
+in hand ['29']
+27-bomb lum [4.7, 7.5, 8.1] [4.8, 7.4, 8.1] burning False
+lum ('-own', [68.2, 32.3, 27.0]) ('-turn', [4.8, 7.5, 8.1]) ('-esc', [16.4, 12.3, 11.2]) ('-esc1', [59.9, 29.1, 24.1]) []
+diff to empty [0.15, 0.09, 0.12] [0.07, 0.09, 0.11]
+['#2000256 HudGui/Gizmos/RangedWeaponHitGroundTarget/Cylinder (-189.98, 54.16, 1012.47) 3.5 m', '#1931746 HudGui/Gizmos/RangedWeaponHitGroundTarget/Quad (-190, 51.92, 1012.67) 3.8 m', '#1940152 HudGui/Gizmos/RangedWeaponHitGroundTarget/lineAim/line (-190, 59.68, 1012.67) 7.2 m [inactive]', '#2041314 HudGui/Gizmos/RangedWeaponHitGroundTarget/lineAim/line (1) (-190, 59.68, 1012.67) 7.2 m [inactive]']
+
+=== piece 28
+28-b lum [4.7, 7.5, 8.1] [4.8, 7.4, 8.1] burning False
+28-e lum [4.7, 7.5, 8.1] [4.8, 7.5, 8.1] burning False
+[('player', [0.01, 0.06, 0.1]), ('free', [0.03, 0.09, 0.14]), ('t20', [0.01, 0.07, 0.1]), ('t-40', [0.01, 0.11, 0.16]), ('down', [0.18, 0.09, 0.12])] []
+
+=== piece 29
+burning True
+29-x lum [4.8, 7.4, 8.1] [4.8, 7.4, 8.1] burning True
+put away: burning False ['0 object(s), nearest first']
+free cam at ['(-187.05, 55.32, 1011.38)'] runner view ['Free']
+then ['(-187.33, 55.43, 1011.41)']
+free cam at ['(-187.03, 55.31, 1011.39)']
+
+=== piece 30
+[(81, ') returned "Tennis Ball"'), (184, ' returned "TennisRaquet"')]
+['#-549818  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/char_RightArm/char_RightForeArm/char_RightHand/char_RightHandWeapon/rightHandHeld/stickHeld/sTICK/Cloth  (-188.15, 55.06, 1012.04)  2.3 m']
+None
+stick burning True ['0 object(s), nearest first']
+30-stick lum [4.8, 7.4, 8.1] [4.8, 7.4, 8.1] burning True
+30-stick-fly lum [5.1, 7.7, 8.4] ['(-184.3, 55.4, 1011.4)']
+diff [0.06, 0.09, 0.12] [0.07, 0.08, 0.1]
+True [82.9, 49.3, 28.6] [87.7, 51.4, 29.5] []
+
+=== piece 31
+[('#-554484', ['Burning', '59.5905'])]
+[('#-554484', ['Burning', '55.3648'])]
+loose ['0 object(s), nearest first']
+31-ball lum [4.7, 7.4, 8.1] [4.8, 7.4, 8.1] burning True
+31-ball-fly lum [5.1, 7.7, 8.3] ['(-184.3, 55.4, 1011.4)']
+diff [0.15, 0.09, 0.11] [0.1, 0.09, 0.12]
+[('#-554484', ['Burning', '887.1888'])] [63.5, 38.6, 23.5] [37.9, 31.4, 25.6] []
+
+=== piece 32
+ball later [31.2, 21.6, 14.6] True
+3 s after a second ESC [29.7, 20.9, 14.4] []
+32-spear ['56'] mark drawn: []
+32-spear lum [4.7, 7.5, 8.1] [4.8, 7.4, 8.1] burning False
+diff [0.15, 0.11, 0.15] [0.1, 0.09, 0.12]
+32-molotov ['71'] mark drawn: ['#2000256 HudGui/Gizmos/RangedWeaponHitGroundTarget/Cylinder (-191.3, 53.77, 1012.46) 4.6 m', '#1931746 HudGui/Gizmos/RangedWeaponHitGroundTarget/Quad (-191.33, 51.53, 1012.66) 5.0 m']
+32-molotov lum [4.8, 7.4, 8.1] [4.8, 7.4, 8.1] burning False
+diff [0.06, 0.08, 0.1] [0.04, 0.07, 0.09]
+[]
+
+=== piece 33plain
+33-plain-0 [['Burning', '57.7697']] True [64.3, 38.4, 22.9]
+33-plain-1 [['Burning', '44.6238']] True [44.5, 28.3, 17.3]
+33-plain-2 [['Burning', '35.7248']] True [63.6, 38.4, 23.0]
+33-plain-3 [['Burning', '26.6297']] True [5.5, 7.8, 8.6]
+33-plain-4 [['Burning', '17.7408']] True [31.2, 21.6, 14.6]
+
+=== piece 33watch
+33-watch-0 [['Burning', '57.5709']] True [63.4, 37.5, 22.3]
+33-watch lum [4.7, 7.5, 8.1] [4.8, 7.4, 8.1] burning True
+33-watch-esc [['Burning', '46.2768']] True [53.9, 34.1, 21.1]
+33-watch-1 [['Burning', '44.0517']] True [58.9, 35.6, 21.3]
+33-watch-2 [['Burning', '41.8249']] True [53.7, 34.2, 20.7]
+33-watch-3 [['Burning', '36.9758']] True [59.2, 36.1, 21.7]
+33-watch-4 [['Burning', '27.8687']] True [33.6, 22.6, 14.9]
+
