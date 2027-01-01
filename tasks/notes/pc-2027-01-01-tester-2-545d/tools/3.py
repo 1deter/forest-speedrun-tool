@@ -1,0 +1,5 @@
+R2=P.load_file(e2e.ROOT/"tests"/"rounds"/"02_clean_run.py","r2h")
+r.site.category("zz-two","name = ZZ Two\n"+R2._NEW+"end = event crafted-bomb-timed"); P.site_categories(r,{"zz-two":""}); r.shared("run_report").sending(r); show("url local",g.get(e2e.PLUGIN,g.mod("upload")+"._url.Value"))
+b0=g.run("problems",errors_ok=True)[0].lines; k=r.mark(); R2.start(r,"zz-two"); g.run("wait 1"); show("running",R2.running(r),"attempt",R2.attempt(r)); pic("3-run")
+import pathlib; f=pathlib.Path(r.folder)/"kinds.txt"; B=r.shared("buildings"); show(g.run(B.probe("Kinds",str(f).replace("\\","/")),errors_ok=True)[0].lines); show([l.strip() for l in f.read_text("utf-8-sig").splitlines()] if f.exists() else "no file")
+show([l[:230] for l in r.said(k).splitlines() if "Replay buildings" in l],errs(k))

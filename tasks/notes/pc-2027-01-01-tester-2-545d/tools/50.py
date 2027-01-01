@@ -1,0 +1,5 @@
+B=r.shared("buildings"); pr=g.mod("practicerun"); H="%s %s."%(e2e.PLUGIN,pr); f=sorted(__import__("pathlib").Path("C:/ForestCopies/keep-tester2-0101-545d-run/newgame-zz-two").glob("*.fpk"))[0]
+r.cheats(GodMode=True,NoEnemies=True); r.set("practicerun","_barAutoHideCfg.Value","false"); k=r.mark(); n=g.get(e2e.PLUGIN,pr+"._recFiles.Count"); r.undo("call %s_recFiles.RemoveAt %s"%(H,n)); g.run("call %s_recFiles.Add %s"%(H,e2e.quote(str(f).replace("\\","/")))); r.undo("call %sEndReplayCamera round"%H); g.run("call %sWatchRecording %s"%(H,n)); r.until("the replay",lambda: g.get(e2e.PLUGIN,pr+"._camOn")=="True",90)
+def jump(t): g.run("set %s_clock.Paused true"%H,"set %s_camSnap true"%H,"set %s_clock.T %.3f"%(H,t),"wait 1.2")
+for t,nm in ((39.0,"a39"),(43.0,"b43-left"),(51.0,"c51-leafbp"),(54.8,"d54-wallbp"),(59.0,"e59-wall"),(61.5,"f61"),(67.0,"g67-floor"),(75.0,"h75-dock"),(95.6,"i95-leaf"),(127.4,"j127-floor2"),(185.0,"k185-cave"),(214.5,"l214-out")): jump(t); r.shot("50-"+nm)
+show([l.split("] ",1)[-1][:200] for l in r.said(k).splitlines() if "eplay" in l and "Bridge" not in l][:14],errs(k))
