@@ -82,7 +82,8 @@ GATE_PATHS = ("scripts/hooks/", ".githooks/", ".github/workflows/", ".claude/age
               "scripts/session-start.py")
 # Plugin behaviour needs the game (the system layer, docs/harness.md 7e): the checker's
 # accept gates the release, in-game evidence from one of these confirms (author, 2026-10-07).
-IN_GAME_BY = ("forest-tester", "e2e", "author")  # and "qa:<tester>"
+# tester-2 plays the second copy of the game: the same build on the same PC (author, 2027-01-01).
+IN_GAME_BY = ("forest-tester", "tester-2", "e2e", "author")  # and "qa:<tester>"
 # The checker's rubric (docs/harness.md 9d): each 0-2, or n/a.
 RUBRIC = ["correctness", "verification", "scope", "restart", "legible", "handoff"]
 VERDICTS = ["accept", "revise", "block"]
@@ -738,7 +739,7 @@ def confirm_gate(t):
                             "(tag checked out, game closed, `scripts/deploy.ps1`; a release has no bridge, T-0472) "
                             "and record it: "
                             "`tasks.py evidence %s \"<log line / shot>\" --by forest-tester` "
-                            "(also: --by author, --by qa:<tester>). A Dev build of any commit holding the task's "
+                            "(also: --by tester-2, --by author, --by qa:<tester>). A Dev build of any commit holding the task's "
                             "commits counts: write \"Dev build of <sha>\" in the evidence (T-0610)" % tid)
 
 

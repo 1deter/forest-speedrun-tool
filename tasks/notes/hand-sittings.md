@@ -23,7 +23,7 @@ What each task is about stands in its own note; here is only what is still owed.
    Real letter keys don't always reach the game (I opened no bag in 2b): the bag is `call static:TheForest.Utils.LocalPlayer Inventory.ToggleInventory`.
    `x.calm` and most rounds' steps switch God mode on and enemies off. Where health or a death counts: `r.cheats(GodMode=False, NoEnemies=False)` first.
    SURE? lapses after 3 s: its two clicks belong in one piece, with no picture between them. The Dev build's own rows (RECORDINGS, PERFORMANCE) are on the Developer tab.
-6. A task is done when every line of its row was seen. Seen under `--by tester-2`, `tasks.py` may refuse `confirmed`: record the evidence, leave it open, say so.
+6. A task is done when every line of its row was seen. Then record it `--by tester-2` and set it `confirmed` (a second copy's results count: author, 2027-01-01); a row seen in part stays open, its evidence says what is left.
 7. Stop after about ten minutes of game or when something needs working out: the rest goes to the next tester with one line why.
 
 **Order.** 2a, 2b, 4a and 4b are played. 4c, 3a, 3b, 5a, then the others in their number's order. 3a and 3b start with `--run-file`. The real mouse and keys need the PC alone (`--alone`): all but 5a to 5c.
@@ -49,7 +49,7 @@ What each task is about stands in its own note; here is only what is still owed.
 | 11 | the window, the game's Options, other shapes | T-0587 T-0789 T-1294 T-1619 T-1651 |
 | 12 | WORLD, Game off | T-0451 T-1066 T-1072 T-1252 |
 
-T-0774 has nothing left: the LiveSplit file's two lists are made in the code and drawn nowhere since the LiveSplit import went from the pages (T-0762).
+T-0774 has left: the cave's list (an event checkpoint or start on a cave) and one pick by DOWN and Enter in any list. The LiveSplit file's two lists are made in the code and drawn nowhere since the LiveSplit import went from the pages (T-0762).
 All its other lists were seen on 31 December.
 
 ## 2a: keys, ESC, the freecam at the title
@@ -221,6 +221,8 @@ Played in part 1 January 2027 (`pc-2027-01-01-tester-3-s10`: what is left stands
 | T-0922 | Two runs under 0.05 s apart; Edit HUD > Timer > Decimals 1, then 3; ONLINE's list and TOP TIMES. | the same time written alike in both places at each setting |
 
 ## 11: the window, the game's Options, other shapes (the PC alone)
+
+Played in part on 1 January 2027 (`pc-2027-01-01-tester-2-s11`): round 49 steps 4 and 2 and round 41 step 2p play most of it by themselves. What is left stands in the last column of its notes. In T-0587's row: Alt+Enter turns borderless off on purpose (the log says so), so "the row still says BORDERLESS" holds only for the other lines; after it the row is wrong.
 
 | Task | Do | What must be there |
 |---|---|---|

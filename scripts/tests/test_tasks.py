@@ -311,6 +311,20 @@ class Gates(unittest.TestCase):
         ts[0]["evidence"].append({"by": "qa:maks", "what": "lines gone in a run"})
         T.transition(ts, ts[0], "confirmed", by="main")
 
+    def test_the_second_copys_tester_confirms_and_no_other_name_like_it(self):
+        """The same build on the same PC (author, 2027-01-01)."""
+        def make(by, maker="main"):
+            return [task("T-0001", area="plugin", status="released", checker=True, maker=maker, commits=["abc"],
+                         reviews=[{"verdict": "accept", "by": "forest-checker", "commits": ["abc"]}],
+                         evidence=[{"by": by, "what": "steps 1 to 4 seen"}])]
+        ts = make("tester-2")
+        T.transition(ts, ts[0], "confirmed", by="main")
+        self.assertEqual(ts[0]["status"], "confirmed")
+        for ts in (make("tester-1"), make("tester-3"), make("tester-2b"), make("tester-2", maker="tester-2")):
+            with self.assertRaises(T.TaskError) as e:
+                T.transition(ts, ts[0], "confirmed", by="main")
+            self.assertIn("in-game", str(e.exception))
+
     def test_dev_build_of_a_later_commit_confirms_a_built_task_without_a_tag(self):
         """T-0610: evidence naming a Dev build whose commit holds the task's commits passes the gate."""
         def make(what):
