@@ -11,7 +11,7 @@
 | The logs | **PASS**: no error or exception of the plugin; the warnings are the known ones (`SteamAPI_Init() failed` at the exe starts, the dead site address, HarmonyX `isBatchMode`, `FirstPersonCharacter not found yet`) |
 
 Save slot 5 of the anonymous folder, named in `.forest-root` (main folder, `slot=5`).
-What `e2e.py --release` wrote on the released tasks was taken out again; T-2233's own record is not touched.
+What `e2e.py --release` wrote on the released tasks was taken out again; T-2233's record holds the evidence.
 The release's own changes (suitcases, burning weapon and throw mark in replays, 100% headings, SURE?) were not looked at here.
 Seen in passing: the first line of this version's list starts with a small letter ("suitcases near you ..."), as in CHANGELOG.md.
 
