@@ -1,0 +1,386 @@
+=== piece a0
+get player Transform.position -> Transform.position = (650, 95.05, -693)  (Vector3)
+get static:Cheats NoEnemies -> NoEnemies = False  (Boolean)
+get static:TheForest.Utils.Scene MutantControler.activeCannibals.Count -> MutantControler.activeCannibals.Count = 18  (Int32)
+type mutantScriptSetup all max=40 -> #-113212  male_creepy(Clone)0010/MaleCreepy_BASE3  (178.41, 72.75, -827.97)  491.0 m | #-114116  mutant_creepy_fat(Clone)0011/fat_creepy_ANIM_base  (137.27, 76.08, -794.57)  523.0 m | #-83838  mutant_male(Clone)0010/mutant_male_BASE  (560.33, 47.87, -168.58)  534.1 m | #-114568  female_creepy(Clone)0010/female_creepy_BASE  (115.54, 78.55, -762.52)  539.2 m | #-85210  mutant_male(Clone)002/mutant_male_BASE  (558.96, 49.56, -135.81)  566.4 m | #-95690  mutant_female(Clone)002/mutant_female_BASE  (563.87, 49.46, -131.92)  569.5 m | #-86582  mutant_male(Clone)0032/mutant_male_BASE  (564.67, 49.5, -131.26)  570.0 m | #-94814  mutant_female(Clone)0011/mutant_female_BASE  (557.5, 49.7, -116.56)  585.6 m | #-115482  mutant_creepy_fat(Clone)0020/fat_creepy_ANIM_base  (1306.36, 43.65, -554.45)  672.8 m | #-87954  mutant_male(Clone)0040/mutant_male_BASE  (1334.25, 46.48, -727.88)  686.9 m | #-89326  mutant_male(Clone)005/mutant_male_BASE  (1367.19, 44.68, -744.21)  720.8 m | #-90698  mutant_male(Clone)0060/mutant_male_BASE  (591.03, 79.11, 73.25)  768.7 m | #-92070  mutant_male(Clone)007/mutant_male_BASE  (583.12, 81.63, 125.87)  821.7 m | #-93442  mutant_male(Clone)0080/mutant_male_BASE  (1053.84, 91.74, 270.83)  1045.0 m | #-117374  mutant_male(Clone)010/mutant_male_BASE  (1071.91, 93.01, 301.26)  1080.1 m | #-120118  mutant_male(Clone)012/mutant_male_BASE  (1067.23, 88.65, 311.46)  1087.7 m | #-116002  mutant_male(Clone)009/mutant_male_BASE  (1072.31, 87.25, 318.93)  1096.5 m | #-118
+type mutantFollowerFunctions all max=40 -> #-83792  mutant_male(Clone)0010  (560.33, 47.87, -168.58)  534.1 m | #-85164  mutant_male(Clone)002  (558.96, 49.56, -135.81)  566.4 m | #-95644  mutant_female(Clone)002  (563.87, 49.46, -131.92)  569.5 m | #-86536  mutant_male(Clone)0032  (564.67, 49.5, -131.26)  570.0 m | #-94768  mutant_female(Clone)0011  (557.5, 49.7, -116.56)  585.6 m | #-87908  mutant_male(Clone)0040  (1334.25, 46.48, -727.88)  686.9 m | #-89280  mutant_male(Clone)005  (1367.19, 44.68, -744.21)  720.8 m | #-90652  mutant_male(Clone)0060  (591.03, 79.11, 73.25)  768.7 m | #-92024  mutant_male(Clone)007  (583.12, 81.63, 125.87)  821.7 m | #-93396  mutant_male(Clone)0080  (1053.84, 91.74, 270.83)  1045.0 m | #-117328  mutant_male(Clone)010  (1071.91, 93.01, 301.26)  1080.1 m | #-120072  mutant_male(Clone)012  (1067.23, 88.65, 311.46)  1087.7 m | #-115956  mutant_male(Clone)009  (1072.31, 87.25, 318.93)  1096.5 m | #-118700  mutant_male(Clone)011  (1073.08, 86.88, 319.69)  1097.5 m | #-97396  mutant_female(Clone)004  (1029.04, 143.22, 1630.82)  2355.0 m  [inactive] | #-96520  mutant_female(Clone)003  (1029.04, 143.22, 1630.82)  2355.0 m  [inactive] | 16 object(s), nearest first
+
+=== piece a1
+[('mutant_male(Clone)0060', [603, 80, 89]), ('mutant_male(Clone)007', [583, 83, 126]), ('mutant_female(Clone)0011', [556, 44, -196]), ('mutant_male(Clone)0032', [566, 42, -209]), ('mutant_female(Clone)002', [563, 43, -211]), ('mutant_male(Clone)0010', [561, 43, -211]), ('mutant_male(Clone)002', [559, 43, -213]), ('mutant_male(Clone)0080', [1042, 83, 203]), ('mutant_male(Clone)010', [1042, 88, 239]), ('mutant_male(Clone)012', [1039, 91, 252]), ('mutant_male(Clone)011', [1040, 92, 262]), ('mutant_male(Clone)009', [1045, 91, 256]), ('male_creepy(Clone)0010', [201, 75, -795]), ('female_creepy(Clone)0010', [132, 74, -781])]
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\camp.png
+
+=== piece b1
+   to sleep [('male(Clone', '?'), ('female(Clo', '?'), ('male(Clone', '?'), ('female(Clo', '?'), ('male(Clone', '?')]
+   to sleep [('female(Clo', 'runToCave'), ('female(Clo', 'runToCave'), ('male(Clone', 'runToCave'), ('male(Clone', 'runToCave'), ('male(Clone', 'runToCave')]
+   to sleep [('female(Clo', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('female(Clo', 'sleeping'), ('male(Clone', 'sleeping')]
+[('female(Clo', 'sleeping', 285.17, [538.9, 53.42, -19.4]), ('female(Clo', 'sleeping', 303.26, [535.7, 53.89, -13.2]), ('male(Clone', 'sleeping', 289.34, [529.1, 53.18, -8.9]), ('male(Clone', 'sleeping', 285.25, [528.4, 53.31, -14.0]), ('male(Clone', 'sleeping', 282.16, [524.7, 53.51, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\asleep.png
+
+=== piece b2
+before [('female(Clo', 'sleeping', 285.17, [538.9, 53.42, -19.4]), ('female(Clo', 'sleeping', 303.26, [535.7, 53.89, -13.2]), ('male(Clone', 'sleeping', 289.34, [529.1, 53.18, -8.9]), ('male(Clone', 'sleeping', 285.25, [528.4, 53.31, -14.0]), ('male(Clone', 'sleeping', 282.16, [524.7, 53.51, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\s-before.png
+[('#-95690', 2), ('#-94814', 2), ('#-86582', 2), ('#-85210', 2), ('#-83838', 2)]
+   sent at [0.03, 0.31, 0.36] s after the placement; errors 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 135, in <module>
+  File "piece 4", line 125, in go
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-hands.py", line 68, in pic
+    r.shot(name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-round.py", line 141, in shot
+    self.shot_after(name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-round.py", line 155, in shot_after
+    self.stop("the picture %s was not written" % name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the picture n1 first after the slot-wait was not written
+
+
+=== piece b3
+the wait after the first RESTART True [('female(Clo', 'sleeping', 303.3, [536.06, 53.98, -13.42]), ('female(Clo', 'sleeping', 285.2, [538.5, 53.4, -19.4]), ('male(Clone', 'sleeping', 289.3, [529.11, 53.18, -8.9]), ('male(Clone', 'sleeping', 285.3, [528.4, 53.31, -14.0]), ('male(Clone', 'sleeping', 282.2, [524.72, 53.51, -32.6])] ['#-96566', '#-97442', '#-162190', '#-160818', '#-159446']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\n1-wait.png
+run [('female(Clo', 'sleeping', 285.2, [538.9, 53.42, -19.4]), ('female(Clo', 'sleeping', 303.3, [535.7, 53.89, -13.2]), ('male(Clone', 'sleeping', 289.3, [529.1, 53.18, -8.9]), ('male(Clone', 'sleeping', 285.3, [528.4, 53.31, -14.0]), ('male(Clone', 'sleeping', 282.2, [524.7, 53.51, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\n1-run.png
+['aced (3 captured in the air, put on the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 0 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 1.8 s after, 2 time(s) at most, bodies turned by up to 154 degrees), 13 turned as captured, members spawned in 0.22 s.']
+
+=== piece b4
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 6", line 130, in <module>
+  File "piece 6", line 121, in go
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `select e2e-t1254-sleep`: no practice entry 'e2e-t1254-sleep' (spots lists them)
+
+
+=== piece b4
+   toNoise to 10 from 0.68 to 0.78 s after the placement then ['randomWait', 'randomWait', 'randomWait', 'randomWait', 'disabled', 'disabled', 'disabled', 'disabled', 'disabled', 'randomWait'] fsm {'action_sleepingFSM'} errors 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\n2-wait.png
+n2 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log ['.8 m), 5 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 152 degrees), 5 woken as they were placed (first seen in randomWait / setSleeping), put back 5 time(s), 13 turned as captured, members spawned in 0.05 s.'] []
+
+=== piece b5
+   toNoise to 10 from 0.26 to 0.35 s after the placement then ['randomWait', 'randomWait', 'randomWait', 'randomWait', 'disabled', 'disabled', 'disabled', 'disabled', 'disabled', 'randomWait'] fsm {'action_sleepingFSM'} errors 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\n3-wait.png
+n3 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log ['.8 m), 0 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 118 degrees), 5 woken as they were placed (first seen in randomWait / setSleeping), put back 5 time(s), 13 turned as captured, members spawned in 0.05 s.'] []
+full load 6.9 s
+   toNoise to 10 from 0.31 to 0.41 s after the placement then ['randomWait', 'randomWait', 'randomWait', 'randomWait', 'disabled', 'disabled', 'disabled', 'disabled', 'disabled', 'heardPlayerNoise 3'] fsm {'action_sleepingFSM'} errors 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\n4-full-wait.png
+n4-full scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log ['aced (3 captured in the air, put on the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 0 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 0.9 s after, 2 time(s) at most, bodies turned by up to 174 degrees), 13 turned as captured, members spawned in 0.09 s.', '.8 m), 0 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 1.8 s after, 2 time(s) at most, bodies turned by up to 118 degrees), 5 woken as they were placed (first seen in randomWait / setSleeping), put back 5 time(s), 13 turned as captured, members spawned in 0.25 s.'] []
+
+=== piece c1
+h1 wait [('female(Clo', 'sleeping'), ('female(Clo', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping')]
+   run past [('female(Clo', 'sleeping'), ('female(Clo', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping')] ['Transform.position = (539.53, 56.79, -13.17)  (Vector3)']
+   health [None, None, None, None, None] hit mutant_female(Clone)00111 [('female(Clo', '?', 316.24, [540.6, 54.25, -15.62])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\h1-hit.png
+   3.5 s on [('female(Clo', 'disabled', 269), ('male(Clone', '?', 96), ('female(Clo', '?', 328), ('male(Clone', '?', 57), ('male(Clone', '?', 339)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\h1-after.png
+   7 s on [('female(Clo', '?', 272, [540, 55, -13]), ('female(Clo', '?', 320, [538, 54, -15]), ('male(Clone', '?', 57, [517, 54, -27]), ('male(Clone', '?', 339, [543, 53, -41]), ('male(Clone', '?', 245, [578, 57, -15])] at ['Transform.position = (537, 56.35, -12.6)  (Vector3)']
+   log ['t on the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 0 sleep blocker(s) cleared, 1 sleeping family, 0 of 5 asleep on their spot (5 still awake, sent to sleep), 5 of 5 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 148 degrees), 13 turned as captured, members spawned in 0.05 s.'] []
+
+=== piece c1
+type EnemyHealth 60 max=3 -> #-306286  mutant_female(Clone)002/mutant_female_BASE  (529.4, 56.22, 11.72)  25.5 m | #-305410  mutant_female(Clone)00111/mutant_female_BASE  (562.96, 55.64, -13.55)  26.0 m | #-295806  mutant_male(Clone)002/mutant_male_BASE  (564.41, 55.45, -15.77)  27.6 m | (2 more - max=N, a radius or a narrower name) | 5 object(s), nearest first
+type mutantScriptSetup 60 max=3 -> #-306286  mutant_female(Clone)002/mutant_female_BASE  (529.4, 56.22, 11.73)  25.5 m | #-305410  mutant_female(Clone)00111/mutant_female_BASE  (562.97, 55.64, -13.55)  26.0 m | #-295806  mutant_male(Clone)002/mutant_male_BASE  (564.41, 55.45, -15.77)  27.6 m | (2 more - max=N, a radius or a narrower name) | 5 object(s), nearest first
+
+=== piece c2
+h2 wait [('female(Clo', 'sleeping'), ('female(Clo', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping')]
+   health ['115', '15'] hit mutant_female(Clone)00311 [('female(Clo', 'disabled', 85.92, [532.16, 53.41, -14.86])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\h2-hit.png
+   3.5 s on [('female(Clo', '?', 207), ('male(Clone', '?', 347), ('female(Clo', '?', 89), ('male(Clone', '?', 289), ('male(Clone', '?', 205)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\h2-after.png
+   7 s on [('female(Clo', '?', 333, [537, 54, -16]), ('male(Clone', '?', 118, [534, 53, -24]), ('male(Clone', '?', 281, [518, 53, -7]), ('female(Clo', '?', 256, [554, 55, -11]), ('male(Clone', '?', 264, [558, 54, -23])] at ['Transform.position = (536.72, 56.33, -12.98)  (Vector3)']
+   log ['aced (3 captured in the air, put on the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 0 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 0.9 s after, 2 time(s) at most, bodies turned by up to 160 degrees), 13 turned as captured, members spawned in 0.06 s.'] []
+
+=== piece c3
+h3 wait [('female(Clo', 'sleeping'), ('female(Clo', 'sleeping')]
+   health ['115', '15'] hit mutant_female(Clone)001111 [('female(Clo', '?', 315.96, [533.17, 53.45, -12.55])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\h3-hit.png
+   3.5 s on [('female(Clo', '?', 144), ('female(Clo', '?', 316)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\h3-after.png
+   7 s on [('female(Clo', '?', 186, [537, 54, -10]), ('female(Clo', '?', 4, [530, 54, -2])] at ['Transform.position = (537.08, 56.43, -13.06)  (Vector3)']
+   log ['n the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 9 sleep blocker(s) cleared, 1 sleeping family, 2 of 2 asleep on their spot, 2 of 2 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 141 degrees), 13 turned as captured, 3 not spawned, 3 extra despawned, members spawned in 1.50 s.'] []
+
+=== piece d1
+m1 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log ['aced (3 captured in the air, put on the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 2 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 0.9 s after, 2 time(s) at most, bodies turned by up to 148 degrees), 13 turned as captured, members spawned in 0.06 s.'] []
+m2 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 289), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log ['aced (3 captured in the air, put on the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 4 sleep blocker(s) cleared, 1 sleeping family, 5 of 5 asleep on their spot, 5 of 5 laid down as captured (the last 0.9 s after, 2 time(s) at most, bodies turned by up to 118 degrees), 13 turned as captured, members spawned in 0.06 s.'] []
+
+=== piece miss
+e2e-t2279-sleep-src.fosave 1 420011
+e2e-t2279-sleep.fosave 1 420011
+   toNoise to 9 from 4.36 to 4.45 s after the placement then ['None', 'None', 'None', 'randomWait', 'randomWait', 'randomWait', 'randomWait', 'randomWait', 'None'] fsm {'action_sleepingFSM'} errors 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\x1-full-wait.png
+x1-full scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\x1-full-run.png
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log [' 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 0.5 s after, 2 time(s) at most, bodies turned by up to 164 degrees), 3 woken as they were placed (first seen in walkToNoiseSource / wait), put back 3 time(s), 13 turned as captured, 1 not spawned, 1 extra despawned, members spawned in 1.50 s.'] []
+
+=== piece x
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\x2-wait.png
+x2 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log ['n the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 13 sleep blocker(s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 64 degrees), 13 turned as captured, 1 not spawned, 1 extra despawned, members spawned in 1.50 s.'] []
+   toNoise to 9 from 15.76 to 15.84 s after the placement then ['randomWait', 'randomWait', 'randomWait', 'disabled', 'None', 'None', 'None', 'None', 'randomWait'] fsm {'action_sleepingFSM'} errors 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\x3-wait.png
+x3 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log [', 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 0.5 s after, 2 time(s) at most, bodies turned by up to 76 degrees), 4 woken as they were placed (first seen in randomWait / setSleeping), put back 4 time(s), 13 turned as captured, 1 not spawned, 1 extra despawned, members spawned in 1.50 s.'] []
+
+=== piece x45
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\x4-wait.png
+x4 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log [' the ground: family 4 1.5 m, family 4 1.1 m, family 6 0.8 m), 13 sleep blocker(s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 0.2 s after, 1 time(s) at most, bodies turned by up to 167 degrees), 13 turned as captured, 1 not spawned, 1 extra despawned, members spawned in 1.50 s.'] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\x5-wait.png
+x5 scale 0 | wait [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   run [('female(Clo', 'sleeping', 285), ('female(Clo', 'sleeping', 303), ('male(Clone', 'sleeping', 285), ('male(Clone', 'sleeping', 282)]
+   log ['s) cleared, 1 sleeping family, 4 of 4 asleep on their spot, 4 of 4 laid down as captured (the last 0.3 s after, 1 time(s) at most, bodies turned by up to 176 degrees), 1 woken as they were placed (first seen in  / setPassive), put back 1 time(s), 13 turned as captured, 1 not spawned, 1 extra despawned, members spawned in 1.50 s.'] []
+
+=== piece sprint
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 150, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: wait: not within 60 s
+
+
+=== piece w1
+to come [('mutant_male(Clone)026', [933, 43, -422]), ('mutant_male(Clone)005000', [1032, 93, 277]), ('mutant_male(Clone)02500', [905, 44, -455]), ('mutant_male(Clone)0080', [1024, 88, 307])]
+here [('male(Clone', '?', 127.48, [542.85, 54.68, -11.3]), ('male(Clone', '?', 329.78, [542.27, 54.05, -16.03]), ('female(Clo', '?', 106.88, [539.6, 54.57, -13.27]), ('female(Clo', '?', 100.2, [544.55, 53.51, -19.76]), ('male(Clone', '?', 303.02, [556.96, 54.25, -19.75]), ('male(Clone', '?', 107.62, [542.42, 54.46, -13.09]), ('male(Clone', '?', 15.14, [532.23, 53.39, -12.92]), ('male(Clone', '?', 97.34, [529.68, 53.43, -33.02]), ('male(Clone', '?', 118.95, [576.46, 59.75, 2.0]), ('male(Clone', '?', 282.98, [561.05, 56.76, -10.58])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\w-before.png
+frame of the capture [('mutant_male(Clone)026', [0.0, 329.8, 0.0], [542.3, 54.0, -16.0]), ('mutant_male(Clone)005000', [0.0, 303.0, 0.0], [557.0, 54.2, -19.8]), ('mutant_male(Clone)02500', [0.0, 119.0, 0.0], [576.5, 59.8, 2.0]), ('mutant_male(Clone)0080', [0.0, 283.0, 0.0], [561.0, 56.8, -10.6])]
+frame of the capture [('mutant_male(Clone)026', [0.0, 255.7, 0.0], [547.4, 55.0, -10.2]), ('mutant_male(Clone)005000', [0.0, 67.9, 0.0], [540.7, 54.5, -14.2]), ('mutant_male(Clone)02500', [0.0, 74.8, 0.0], [575.6, 59.8, 2.6]), ('mutant_male(Clone)0080', [0.0, 166.4, 0.0], [558.9, 53.7, -25.9])]
+turns = 0=0;1=0;2=0;3=0;4=97.3;5=-173.3;6=-82.6;7=156.5;8=11.2;9=72.3;10=-107.1;11=141.2;12=67.9;13=-152.3;14=-150.4;15=166.2;16=41.9
+file 4 3:mutant_male/0/L@529.76,53.43,-32.94/0/130 ['97.3']
+file 5 3:mutant_male/0@516.16,53.68,-26.84/0/91 ['-173.3']
+file 6 3:mutant_female/1@524.38,54.09,-4.14/0/109 ['-82.6']
+file 7 3:mutant_female/1@554.93,52.59,-42.95/0/115 ['156.5']
+file 8 3:mutant_male/0@542.58,54.33,-14.2/0/46 ['11.2']
+file 9 4:mutant_male/2/p/L@575.6,59.78,2.64/0/52 ['72.3']
+file 10 4:mutant_male/2/p@546.82,54.94,-10.37/0/122 ['-107.1']
+file 11 5:mutant_male/2/p@542.87,54.64,-11.49/0/116 ['141.2']
+file 12 6:mutant_male/2/p/L@540.66,54.46,-14.22/0/40 ['67.9']
+file 15 6:mutant_male/2/p@558.96,53.71,-26.03/0/122 ['166.2']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\w-captured.png
+
+=== piece w2
+a1 wait off the file: [('0 deg', 0.0, '?'), ('0 deg', 0.0, '?'), ('2 deg', 0.1, '?'), ('0 deg', 0.1, '?'), ('0 deg', 0.0, '?'), ('0 deg', 0.1, '?'), ('0 deg', 0.1, '?'), ('2 deg', 0.3, '?'), ('0 deg', 0.0, '?'), ('0 deg', 0.0, '?')] more bodies 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\a1-wait.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\a1-run2.png
+   +2 s [('mal', 82, [542.9, -13.7]), ('mal', 33, [544.5, -15.5]), ('fem', 332, [546.6, -15.4]), ('mal', 11, [542.5, -11.2]), ('fem', 86, [541.3, -13.5]), ('mal', 310, [550.4, -10.3]), ('mal', 227, [558.4, -25.9]), ('mal', 182, [518.4, -26.9]), ('mal', 121, [516.8, -26.7]), ('mal', 72, [575.6, 2.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\a1-run3.png
+   +3 s [('mal', 359, [546.8, -10.2]), ('fem', 268, [547.5, -14.6]), ('mal', 27, [545.1, -15.6]), ('fem', 95, [542.2, -12.9]), ('mal', 43, [544.5, -5.9]), ('mal', 95, [544.0, -27.3]), ('mal', 332, [555.6, -31.8]), ('mal', 50, [531.8, -35.0]), ('mal', 82, [520.9, -25.9]), ('mal', 212, [575.6, 2.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\a1-run5.png
+   +5 s [('mal', 336, [547.0, -16.4]), ('mal', 234, [539.1, -14.0]), ('mal', 357, [535.4, -2.7]), ('fem', 81, [540.9, -19.8]), ('mal', 355, [564.1, -24.3]), ('mal', 350, [535.2, -36.4]), ('mal', 39, [522.6, -23.6]), ('mal', 215, [528.0, -34.6]), ('mal', 212, [575.6, 2.6]), ('fem', 344, [518.6, -60.5])]
+   log ['17 turned as captured'] []
+
+=== piece k1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k-captured.png
+in the run [('male(Clone', '?', 187.01, [545.75, 55.13, -9.77]), ('female(Clo', '?', 295.77, [548.2, 54.24, -14.29]), ('female(Clo', '?', 265.5, [548.31, 54.46, -12.69]), ('male(Clone', '?', 39.29, [542.43, 54.44, -13.32]), ('male(Clone', '?', 288.6, [529.07, 53.18, -8.91]), ('male(Clone', '?', 213.7, [508.11, 55.11, -49.79]), ('male(Clone', '?', 248.96, [524.33, 54.54, 3.24]), ('male(Clone', '?', 36.86, [520.4, 53.92, -43.65])]
+file [([524.7, 53.51, -32.6], -77.8, False), ([528.4, 53.31, -14.0], -74.7, False), ([535.7, 53.89, -13.2], -56.7, False), ([538.9, 53.42, -19.4], -74.8, False), ([529.1, 53.18, -8.9], -70.7, False), ([509.91, 53.48, -9.58], 67.9, False), ([520.95, 53.43, -20.76], -108.2, False)]
+k1-full wait off the file: [('0 deg', 0.0, 'sleeping'), ('0 deg', 0.0, 'sleeping'), ('0 deg', 0.2, 'walkToNoiseSource'), ('0 deg', 0.1, '?'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.0, 'sleeping'), ('0 deg', 0.1, 'sleeping')] more bodies 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-wait.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-run2.png
+   +2 s [('fem', 234, [548.0, -11.7]), ('fem', 100, [536.0, -10.3]), ('mal', 289, [529.0, -8.8]), ('mal', 285, [528.4, -14.0]), ('mal', 252, [520.9, -20.8]), ('mal', 282, [524.7, -32.6]), ('mal', 68, [509.9, -9.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-run3.png
+   +3 s [('fem', 194, [547.7, -12.0]), ('mal', 50, [542.9, -14.0]), ('fem', 243, [549.2, -11.5]), ('mal', 94, [528.2, -9.5]), ('mal', 161, [528.3, -24.3]), ('mal', 252, [521.2, -20.7]), ('mal', 91, [510.4, -9.3])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-run5.png
+   +5 s [('mal', 59, [544.0, -10.7]), ('fem', 229, [547.8, -15.2]), ('mal', 160, [548.2, -8.1]), ('mal', 160, [541.0, -8.9]), ('fem', 264, [564.0, -11.5]), ('mal', 95, [523.0, -10.5]), ('mal', 82, [519.9, -29.9])]
+   log ['16 turned as captured', '1 not spawned'] []
+
+=== piece k1
+   before ['sleeping', 'sleeping', 'sleeping', 'sleeping', 'sleeping']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k-captured.png
+asleep in the file 5 awake [([518.2, 53.53, -5.92], -104.0), ([521.03, 53.44, -20.93], 138.8), ([526.06, 54.74, 3.98], 18.1)]
+k1-full wait off the file: [('asleep', 0.4, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('0 deg', 0.0, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.0, 'sleeping')] more bodies 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-wait.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-run2.png
+   +2 s [('fem', 285, [538.9, -19.4]), ('fem', 303, [535.7, -13.2]), ('mal', 289, [529.2, -8.9]), ('mal', 285, [528.5, -14.0]), ('mal', 18, [526.0, 3.9]), ('mal', 139, [521.0, -21.0]), ('mal', 256, [518.3, -5.9]), ('mal', 282, [524.7, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-run3.png
+   +3 s [('fem', 220, [547.6, -11.6]), ('fem', 17, [539.8, -18.5]), ('mal', 78, [541.8, -13.2]), ('mal', 61, [529.4, -9.1]), ('mal', 160, [543.6, -1.1]), ('mal', 286, [528.4, -14.0]), ('mal', 159, [527.1, -36.1]), ('mal', 266, [508.5, -7.9])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\k1-full-run5.png
+   +5 s [('fem', 70, [545.5, -10.0]), ('mal', 167, [548.8, -12.0]), ('mal', 354, [543.2, -6.6]), ('fem', 175, [548.9, -20.9]), ('mal', 135, [548.2, -6.3]), ('mal', 8, [529.6, -10.3]), ('mal', 130, [533.9, 6.1]), ('mal', 79, [518.9, -26.1])]
+   log ['5 of 5 asleep', '13 turned as captured'] []
+
+=== piece q1
+q1 0.5 s off the file: [('asleep', 0.6, 'stop2'), ('asleep', 1.6, '?'), ('asleep', 6.0, '?'), ('asleep', 0.1, '?'), ('asleep', 0.1, '?'), ('147 deg', 2.5, '?'), ('113 deg', 7.6, '?'), ('129 deg', 8.0, '?')] more bodies 5
+   mind [('fem', [548, -10], 'brain', 'setSleeping', 'lies', ' False', 'setToHome', 90), ('fem', [535, -8], 'brain', 'setSleeping', 'lies', ' False', 'setToHome', 343), ('mal', [527, -23], 'brain', 'setSleeping', 'lies', ' False', 'stop', 292), ('mal', [529, -9], 'brain', 'setSleeping', 'lies', ' False', 'stop', 287), ('mal', [530, 12], 'brain', 'passive', 'lies', ' False', '', 116), ('mal', [542, -13], 'brain', 'aggressive', 'lies', ' False', '', 249), ('mal', [542, -14], 'brain', 'aggressive', 'lies', ' False', '', 70), ('mal', [523, -8], 'brain', 'setSleeping', 'lies', ' False', 'stop', 117)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\q1-4s.png
+   4 s [('mal', [544, -11], 'brain', 'wait', 'lies', ' False', '', 121), ('fem', [548, -10], 'brain', 'setAggressive', 'lies', 'd True', 'gotHit', 268), ('mal', [542, -14], 'brain', 'aggressive', 'lies', ' False', '', 69), ('fem', [535, -7], 'brain', 'wait', 'lies', 'd True', 'sleeping', 343), ('mal', [529, -9], 'brain', 'setSleeping', 'lies', 'd True', 'sleeping', 287), ('mal', [526, -23], 'brain', 'setSleeping', 'lies', 'd True', 'sleeping', 328), ('mal', [523, -8], 'brain', 'setSleeping', 'lies', 'd True', 'sleeping', 123), ('mal', [521, 15], 'brain', 'passive', 'lies', ' False', '', 109)]
+   log ['in place: done in 227 ms'] ['0 of 5 asleep', '13 turned as captured'] ["[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'mutant_male_BASE' is inactive!", "[Warning:ForestOverlay] Unity: [Error] Coroutine 'toTrack' couldn't be started because the the game object 'mutant_male_BASE' is inactive!"]
+
+=== piece q2
+q2 list 0.00 s after the placement 8
+   1st, 0.24 s after: deg, m, state [('asleep -', 5.0, '?'), ('asleep -', 8.1, '?'), ('asleep -', 6.1, '?'), ('asleep -', 2.5, '?'), ('asleep -', 6.2, '?'), ('awake 133', 5.2, '?'), ('awake 88', 8.8, '?'), ('awake 104', 12.4, '?')] bodies 8
+   2nd, 0.65 s after: deg, m, state [('asleep -', 4.9, '?'), ('asleep -', 8.1, '?'), ('asleep -', 8.7, '?'), ('asleep -', 6.9, '?'), ('asleep -', 6.2, '?'), ('awake 133', 5.2, '?'), ('awake 88', 8.9, '?'), ('awake 104', 12.4, '?')] bodies 8
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\q2-early.png
+   later, 6.70 s after: deg, m, state [('asleep -', 4.9, '?'), ('asleep -', 8.1, '?'), ('asleep -', 8.8, '?'), ('asleep -', 9.1, '?'), ('asleep -', 6.2, '?'), ('awake 133', 5.2, '?'), ('awake 88', 8.9, '?'), ('awake 104', 12.4, '?')] bodies 8
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\q2-late.png
+   log ['in place: done in 199 ms'] ['5 of 5 asleep', '13 turned as captured'] []
+q3 list 0.00 s after the placement 8
+   1st, 0.24 s after: deg, m, state [('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping')] bodies 8
+   2nd, 0.64 s after: deg, m, state [('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping')] bodies 8
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\q3-early.png
+   later, 6.68 s after: deg, m, state [('asleep -', 0.0, '?'), ('asleep -', 0.0, '?'), ('asleep -', 0.0, '?'), ('asleep -', 0.0, '?'), ('asleep -', 0.0, '?')] bodies 8
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\q3-late.png
+   log ['in place: done in 196 ms'] ['5 of 5 asleep', '13 turned as captured'] []
+
+=== piece q4
+q4
+   1st, 0.67 s after: deg, m, state [('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('awake 24', 6.3, 'sleeping'), ('awake 146', 10.1, 'sleeping'), ('awake 98', 13.3, 'sleeping')] bodies 10
+   2nd, 1.49 s after: deg, m, state [('asleep -', 0.4, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.4, 'sleeping'), ('asleep -', 0.4, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('awake 55', 1.8, '?'), ('awake 29', 2.9, '?'), ('awake 0', 0.9, '?')] bodies 8
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\q4-early.png
+   later, 7.74 s after: deg, m, state [('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('awake 33', 11.3, 'sleeping'), ('awake 146', 10.1, 'sleeping'), ('awake 89', 13.3, 'sleeping')] bodies 8
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\q4-late.png
+   log ['in place: done in 194 ms'] ['5 of 5 asleep', '13 turned as captured'] []
+q5
+   1st, 0.88 s after: deg, m, state [('asleep -', 0.4, 'sleeping'), ('asleep -', 0.4, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('awake 33', 11.3, 'sleeping'), ('awake 68', 5.2, '?'), ('awake 112', 2.4, '?')] bodies 13
+   2nd, 1.57 s after: deg, m, state [('asleep -', 0.4, 'sleeping'), ('asleep -', 0.4, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('awake 38', 4.4, '?'), ('awake 14', 0.1, '?'), ('awake 0', 2.5, '?')] bodies 8
+   later, 6.40 s after: deg, m, state [('asleep -', 12.0, '?'), ('asleep -', 5.2, 'stop'), ('asleep -', 1.7, 'stop'), ('asleep -', 7.5, 'stop'), ('asleep -', 6.3, 'stop'), ('awake 98', 16.2, '?'), ('awake 145', 2.5, '?'), ('awake 58', 18.5, 'stop')] bodies 8
+   log ['in place: done in 199 ms'] ['0 of 5 asleep', '13 turned as captured'] []
+q6
+   1st, 0.67 s after: deg, m, state [('asleep -', 13.8, '?'), ('asleep -', 5.7, 'sleeping'), ('asleep -', 11.6, '?'), ('asleep -', 7.6, 'sleeping'), ('asleep -', 6.2, 'sleeping')] bodies 13
+   2nd, 1.39 s after: deg, m, state [('asleep -', 0.4, 'sleeping'), ('asleep -', 0.4, 'sleeping'), ('asleep -', 0.4, 'sleeping'), ('asleep -', 0.4, 'sleeping'), ('asleep -', 0.2, 'sleeping')] bodies 5
+   later, 6.21 s after: deg, m, state [('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping'), ('asleep -', 0.0, 'sleeping')] bodies 6
+   log ['in place: done in 199 ms'] ['5 of 5 asleep', '5 woken as they were placed (first seen in randomWait / setSleeping), put back 5 time(s)', '13 turned as captured'] []
+
+=== piece f1
+f1 stopped 0.46 s after the placement
+f1 off the file: [('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('19 deg', 6.5, 'sleeping'), ('31 deg', 9.1, 'sleeping'), ('118 deg', 14.6, 'sleeping')] more bodies 3
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\f1-stopped.png
+   +2 s [('mal', '?', 184, [546.6, -11.0]), ('fem', 'sleeping', 285, [538.9, -19.4]), ('fem', 'sleeping', 303, [535.7, -13.2]), ('mal', 'sleeping', 289, [529.1, -8.9]), ('mal', 'sleeping', 285, [528.4, -14.0]), ('mal', '?', 153, [525.3, -4.5]), ('mal', '?', 344, [520.9, 30.2]), ('mal', 'sleeping', 282, [524.7, -32.6])]
+   +3 s [('mal', '?', 130, [543.0, -11.4]), ('mal', '?', 238, [547.4, -12.1]), ('fem', 'sleeping', 285, [538.9, -19.4]), ('fem', 'sleeping', 303, [535.7, -13.2]), ('mal', 'sleeping', 289, [529.1, -8.9]), ('mal', 'sleeping', 285, [528.4, -14.0]), ('mal', '?', 164, [543.0, 6.4]), ('mal', 'sleeping', 282, [524.7, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\f1-late.png
+   log ['in place: done in 197 ms'] ['5 of 5 asleep', '13 turned as captured'] []
+f2 stopped 0.46 s after the placement
+f2 off the file: [('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('50 deg', 6.0, 'sleeping'), ('19 deg', 9.7, 'sleeping'), ('158 deg', 13.4, 'sleeping')] more bodies 5
+   +2 s [('mal', '?', 104, [542.6, -12.0]), ('mal', '?', 65, [543.5, -15.2]), ('fem', 'walkToNoiseSource', 316, [536.1, -13.4]), ('fem', 'walkToNoiseSource', 285, [538.6, -19.3]), ('mal', 'walkToNoiseSource', 292, [529.5, -9.0]), ('mal', 'walkToNoiseSource', 288, [528.4, -14.0]), ('mal', '?', 139, [539.3, 7.4]), ('mal', 'sleeping', 282, [525.1, -32.6])]
+   +3 s [('mal', '?', 36, [543.8, -15.3]), ('mal', '?', 284, [549.9, -13.8]), ('mal', '?', 107, [541.0, -9.8]), ('fem', '?', 104, [539.2, -16.0]), ('mal', '?', 161, [541.9, 0.4]), ('mal', '?', 216, [519.5, -5.2]), ('fem', 'stop', 40, [521.2, -17.6]), ('mal', 'disabled', 4, [525.1, -29.2])]
+   log ['in place: done in 203 ms'] ['0 of 5 asleep', '13 turned as captured'] []
+f3-full stopped 0.70 s after the placement
+f3-full off the file: [('asleep', 21.1, 'sleeping'), ('asleep', 6.0, 'sleeping'), ('asleep', 11.9, 'sleeping'), ('asleep', 19.1, 'sleeping'), ('asleep', 8.9, 'sleeping'), 'none', 'none', 'none'] more bodies 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\f3-full-stopped.png
+   +2 s [('fem', 'sleeping', 285, [538.5, -19.3]), ('fem', 'sleeping', 303, [535.7, -13.2]), ('mal', 'sleeping', 285, [528.8, -14.1]), ('mal', 'sleeping', 289, [529.1, -8.9]), ('mal', 'sleeping', 139, [521.0, -20.9]), ('mal', 'sleeping', 18, [526.1, 4.0]), ('mal', 'sleeping', 256, [518.2, -5.9]), ('mal', 'sleeping', 282, [524.7, -32.6])]
+   +3 s [('fem', 'stop2', 287, [538.8, -19.4]), ('fem', '?', 304, [535.7, -13.2]), ('mal', '?', 289, [529.2, -8.9]), ('mal', 'stop2', 286, [528.5, -14.0]), ('mal', '?', 65, [526.2, -26.0]), ('mal', '?', 283, [525.9, 3.2]), ('mal', '?', 299, [517.3, -4.9]), ('mal', '?', 285, [524.8, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\f3-full-late.png
+   log [] ['5 of 5 asleep', '13 turned as captured'] []
+
+=== piece tl1
+quick
+   time 983.49, placed 30.85 ago, restoring True, bodies 13, nearest to each awake one's place [5.0, 9.1, 13.2]
+   time 983.94, placed 0.21 ago, restoring True, bodies 13, nearest to each awake one's place [5.0, 9.1, 13.2]
+   time 984.13, placed 0.40 ago, restoring True, bodies 13, nearest to each awake one's place [5.0, 9.1, 13.2]
+   time 984.31, placed 0.58 ago, restoring True, bodies 13, nearest to each awake one's place [5.0, 9.1, 13.2]
+   time 984.51, placed 0.78 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.0, 0.1]
+   time 984.69, placed 0.96 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.0, 0.1]
+   time 984.87, placed 1.14 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.1, 0.1]
+   time 985.05, placed 1.32 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.1, 0.1]
+   time 985.23, placed 1.50 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.1, 0.1]
+   time 985.41, placed 1.68 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.1, 0.1]
+   time 985.59, placed 1.86 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.2, 0.3]
+   time 985.77, placed 2.04 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.4, 0.3]
+   time 985.94, placed 2.21 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.8, 0.2]
+   time 986.12, placed 2.39 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 1.4, 0.1]
+full
+   time 989.82, placed 0.18 ago, restoring True, bodies 5, nearest to each awake one's place [5.6, 9.3, 13.2]
+   time 990.01, placed 0.37 ago, restoring True, bodies 5, nearest to each awake one's place [5.6, 9.3, 13.2]
+   time 990.20, placed 0.55 ago, restoring True, bodies 5, nearest to each awake one's place [5.6, 9.3, 13.2]
+   time 990.37, placed 0.73 ago, restoring True, bodies 5, nearest to each awake one's place [5.6, 9.3, 13.2]
+   time 990.55, placed 0.91 ago, restoring True, bodies 8, nearest to each awake one's place [0.0, 0.0, 0.1]
+   time 990.74, placed 1.10 ago, restoring True, bodies 8, nearest to each awake one's place [0.2, 0.2, 0.1]
+   time 990.92, placed 1.28 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+   time 991.09, placed 1.45 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+   time 991.27, placed 1.63 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+   time 991.44, placed 1.80 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+   time 991.62, placed 1.98 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+   time 991.79, placed 2.15 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+   time 991.97, placed 2.33 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+   time 992.15, placed 2.51 ago, restoring True, bodies 8, nearest to each awake one's place [0.1, 0.1, 0.1]
+
+=== piece g1
+g1 stopped 0.77 s after the placement
+g1 off the file: [('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping')] more bodies 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\g1-stopped.png
+   +2 s [('fem', 'sleeping', 285, [538.9, -19.4]), ('fem', 'sleeping', 303, [535.7, -13.2]), ('mal', 'sleeping', 289, [529.2, -8.9]), ('mal', 'sleeping', 285, [528.5, -14.0]), ('mal', 'sleeping', 139, [521.0, -21.0]), ('mal', 'sleeping', 18, [526.1, 4.0]), ('mal', 'sleeping', 256, [518.3, -5.9]), ('mal', 'sleeping', 282, [525.1, -32.6])]
+   +3 s [('fem', 'sleeping', 285, [538.9, -19.4]), ('fem', 'sleeping', 303, [535.7, -13.2]), ('mal', 'sleeping', 289, [529.1, -8.9]), ('mal', 'sleeping', 285, [528.4, -14.0]), ('mal', '?', 88, [527.9, -10.0]), ('mal', '?', 18, [526.0, 4.0]), ('mal', '?', 141, [520.6, -20.6]), ('mal', 'sleeping', 282, [524.7, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\g1-late.png
+   log ['in place: done in 217 ms'] ['5 of 5 asleep', '13 turned as captured'] []
+g2 stopped 0.92 s after the placement
+g2 off the file: [('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('0 deg', 0.1, '?'), ('0 deg', 0.1, '?'), ('0 deg', 0.1, '?')] more bodies 0
+   +2 s [('fem', '?', 114, [546.4, -10.6]), ('fem', '?', 285, [539.3, -19.5]), ('mal', '?', 284, [528.5, -14.0]), ('mal', '?', 287, [528.9, -8.8]), ('mal', '?', 122, [524.1, -18.2]), ('mal', '?', 84, [524.1, -5.6]), ('mal', '?', 172, [537.0, 11.3]), ('mal', '?', 238, [525.8, -33.7])]
+   +3 s [('fem', 'stop', 251, [549.0, -12.1]), ('fem', 'stop', 238, [531.5, -13.3]), ('mal', 'stop', 354, [534.6, -20.5]), ('mal', 'stop', 287, [529.5, -9.0]), ('mal', 'stop', 284, [528.8, -14.1]), ('mal', '?', 102, [550.8, 8.6]), ('mal', '?', 53, [516.4, -9.0]), ('mal', '?', 87, [504.5, -7.0])]
+   log ['in place: done in 231 ms'] ['0 of 5 asleep', '13 turned as captured'] []
+g3 stopped 0.91 s after the placement
+g3 off the file: [('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('0 deg', 0.1, '?'), ('0 deg', 0.1, '?'), ('0 deg', 0.1, '?')] more bodies 0
+   +2 s [('fem', '?', 285, [539.0, -19.4]), ('fem', 'stop2', 310, [535.8, -13.2]), ('mal', '?', 287, [529.1, -8.9]), ('mal', '?', 283, [528.4, -14.0]), ('mal', '?', 133, [538.9, 6.6]), ('mal', '?', 67, [525.0, -17.8]), ('mal', '?', 154, [518.5, -11.6]), ('mal', 'walkToNoiseSource', 282, [524.8, -32.6])]
+   log ['in place: done in 203 ms'] ['0 of 5 asleep', '13 turned as captured'] []
+
+=== piece g2
+g4-full stopped 1.13 s after the placement
+g4-full off the file: [('asleep', 0.4, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.4, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.0, 'sleeping')] more bodies 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\g4-full-stopped.png
+   +2 s [('fem', 'sleeping', 285, [538.9, -19.4]), ('fem', 'sleeping', 303, [536.0, -13.4]), ('mal', 'sleeping', 289, [529.1, -8.9]), ('mal', 'sleeping', 285, [528.4, -14.0]), ('mal', 'sleeping', 139, [521.0, -20.9]), ('mal', 'sleeping', 18, [526.0, 3.9]), ('mal', 'sleeping', 256, [518.2, -5.9]), ('mal', 'sleeping', 282, [525.1, -32.6])]
+   +3 s [('fem', 'sleeping', 285, [538.9, -19.4]), ('fem', 'sleeping', 303, [535.7, -13.2]), ('mal', 'sleeping', 289, [529.1, -8.9]), ('mal', 'sleeping', 285, [528.4, -14.0]), ('mal', '?', 80, [524.4, -21.8]), ('mal', '?', 43, [520.4, -4.3]), ('mal', '?', 139, [537.4, 9.0]), ('mal', 'sleeping', 282, [524.7, -32.6])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\g4-full-late.png
+   log [] ['5 of 5 asleep', '13 turned as captured'] ["[Warning:ForestOverlay] Unity: [Exception] KeyNotFoundException: A Pool with the name 'Trees' not found.  Pools=[] | at PathologicalGames.SpawnPoolsDict.get_Item (System.String key) - 1 more time since the last line"]
+g5 stopped 0.76 s after the placement
+g5 off the file: [('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping'), ('0 deg', 0.1, 'sleeping')] more bodies 0
+   +2 s [('mal', 'sleeping', 141, [542.8, -11.4]), ('mal', 'sleeping', 11, [542.6, -14.2]), ('mal', 'sleeping', 253, [546.9, -10.3]), ('mal', 'sleeping', 68, [540.7, -14.3]), ('mal', 'sleeping', 166, [558.9, -25.9]), ('fem', 'sleeping', 277, [524.4, -4.2]), ('mal', 'sleeping', 97, [529.8, -33.0]), ('fem', 'sleeping', 156, [554.9, -42.9]), ('mal', 'sleeping', 187, [516.2, -26.8]), ('mal', 'sleeping', 72, [575.5, 2.6])]
+   +3 s [('mal', '?', 222, [547.5, -10.1]), ('mal', '?', 119, [542.8, -11.6]), ('mal', '?', 58, [541.6, -14.5]), ('mal', '?', 82, [539.4, -14.4]), ('mal', '?', 244, [553.4, -31.7]), ('fem', '?', 208, [528.1, -13.4]), ('mal', '?', 64, [529.4, -33.1]), ('fem', '?', 234, [554.3, -42.9]), ('mal', '?', 187, [516.2, -26.8]), ('mal', '?', 154, [576.6, 0.5])]
+   log ['in place: done in 230 ms'] ['17 turned as captured'] []
+
+=== piece v1
+v1 wait off the file: [('asleep', 0.0, 'sleeping'), ('asleep', 0.4, 'sleeping'), ('asleep', 0.1, 'sleeping'), ('asleep', 0.4, 'sleeping'), ('asleep', 0.4, 'sleeping'), ('0 deg', 0.2, '?'), ('0 deg', 0.3, '?'), ('1 deg', 0.5, '?')] more bodies 0
+   asleep 5
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v1-wait.png
+   2 s: ['still', 'still', 'still', 'still', 'still', 'still', 'still', 'still']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v1-2.png
+   5 s: ['0.4 m, 46 deg off', '1.6 m, 175 deg off', 'still', 'still', '1.6 m, 20 deg off', 'still', 'still', 'still']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v1-5.png
+   10 s: ['0.5 m, 86 deg off', '1.7 m, 142 deg off', '1.2 m, 0 deg off', 'still', 'still', 'still', 'still']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v1-10.png
+   log ['5 of 5 asleep', '5 woken as they were placed (first seen in randomWait / setSleeping), put back 5 time(s)', '13 turned as captured'] [] hits taken, health ['Stats.Health = 100  (Single)']
+v2 wait off the file: [('asleep', 0.4, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.0, 'sleeping'), ('asleep', 0.4, 'sleeping'), ('asleep', 0.4, 'sleeping'), ('1 deg', 1.2, '?'), ('0 deg', 0.3, '?'), ('0 deg', 0.4, '?')] more bodies 0
+   asleep 5
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v2-wait.png
+   2 s: ['still', '0.4 m, 126 deg off', 'still', '5.9 m, 38 deg off', '1.8 m, 6 deg off', '4.6 m, 10 deg off', '1.1 m, 6 deg off', 'still']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v2-2.png
+   5 s: ['0.4 m, 135 deg off', 'still', 'still', 'still', 'still', '7.2 m, 3 deg off', '0.3 m, 37 deg off', 'still']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v2-5.png
+   10 s: ['0.7 m, 41 deg off', 'still', '1.3 m, 24 deg off', 'still', 'still', 'still', '8.0 m, 5 deg off', '1.5 m, 5 deg off']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v2-10.png
+   log ['0 of 5 asleep', '13 turned as captured'] [] hits taken, health ['Stats.Health = 100  (Single)']
+
+=== piece v3
+v3 wait off the file: [('0 deg', 1.5, '?'), ('1 deg', 0.1, '?'), ('0 deg', 0.0, 'sleeping'), ('0 deg', 0.0, '?'), ('1 deg', 0.8, '?'), ('0 deg', 0.2, '?'), ('1 deg', 0.0, '?'), ('0 deg', 1.2, '?'), ('0 deg', 1.3, '?'), ('0 deg', 0.0, '?')] more bodies 0
+   asleep 1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v3-wait.png
+   2 s: ['0.6 m, 69 deg off', '0.9 m, 124 deg off', '0.6 m, 168 deg off', 'still', '0.7 m, 5 deg off', '0.6 m, 166 deg off', '2.0 m, 172 deg off', '0.4 m, 165 deg off', '9.5 m, 0 deg off', '9.0 m, 0 deg off']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v3-2.png
+   5 s: ['1.6 m, 145 deg off', '0.8 m, 88 deg off', '0.7 m, 154 deg off', 'still', '7.2 m, 9 deg off', 'still', 'still', 'still', '8.7 m, 3 deg off']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v3-5.png
+   10 s: ['0.7 m, 5 deg off', '3.0 m, 48 deg off', '6.9 m, 31 deg off', '8.8 m, 0 deg off', 'still', '0.5 m, 17 deg off', 'still', 'still', 'still']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v3-10.png
+   log ['17 turned as captured'] [] hits taken, health ['Stats.Health = 100  (Single)']
+v4 wait off the file: [('0 deg', 0.0, '?'), ('1 deg', 0.2, '?'), ('1 deg', 1.2, '?'), ('1 deg', 1.6, '?'), ('0 deg', 0.5, '?'), ('0 deg', 0.1, '?'), ('0 deg', 0.1, '?'), ('0 deg', 1.1, '?'), ('0 deg', 0.8, '?'), ('0 deg', 0.1, '?')] more bodies 0
+   asleep 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v4-wait.png
+   2 s: ['0.3 m, 86 deg off', '1.6 m, 173 deg off', '0.4 m, 13 deg off', '0.7 m, 15 deg off', '5.0 m, 66 deg off', '8.0 m, 2 deg off', 'still', 'still', 'still', '8.7 m, 0 deg off']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-grothendieck-066788\tests\e2e\reports\round35-20270101-104229\v4-2.png
+   log ['17 turned as captured'] [] hits taken, health ['Stats.Health = 100  (Single)']
+
