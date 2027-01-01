@@ -140,6 +140,8 @@ These are round 38's own steps, no note says that they were ever played. Each li
 
 ## 5b: gates, a blueprint, fires and traps
 
+Played to its end on 1 January 2027: `pc-2027-01-01-tester-2-5c/run.md` and `pc-2027-01-01-tester-2-5bc/run.md`.
+
 `B.clean(r)` first, plots from round 36 (`PLOTS`). `B.must(r,"WallDefensiveGate",x,z,back=9)` puts one up, `B.look_at(x,z)` stands before it.
 
 | Task | Do | What must be there |
@@ -150,6 +152,8 @@ These are round 38's own steps, no note says that they were ever played. Each li
 
 ## 5c: a load in a run, on the water
 
+Played to its end on 1 January 2027: `pc-2027-01-01-tester-2-5c/run.md`.
+
 | Task | Do | What must be there |
 |---|---|---|
 | T-1891 | 1. T-1588.md 33, the rest: a building broken in the run, then the save loaded **through the title screen**, if the run is still open afterwards; if the tool ends it there, write that down with its log line, that is the answer. Once with that building alone, once with two that stay. 2. T-1588.md 34: a raft and a log sled, each moved 10 m and then broken in the run (`B.smash`). WATCH, `B.never_missing` as round 38's `2l` does it. | 1. nothing of it stands between break and load, all of it within 0.3 s of the load; the two others never missing. 2. each whole until its break, no log both in it and flying |
@@ -157,14 +161,18 @@ These are round 38's own steps, no note says that they were ever played. Each li
 
 ## 6: the runner's screen and bag
 
+Played on 1 January 2027: `pc-2027-01-01-tester-2-6/run.md`. Left: T-1344.md 9 (a run from before 22 December; none in copy 2).
+
 | Task | Do | What must be there |
 |---|---|---|
 | T-1282, T-1185 | One run of 40 s: two timed bombs, the second 6 m away; a prompt held for over 6 s (a long hold: keep E on a snack holder, or cut one short and hold again); the bag open 5 s; saved. WATCH, both views. | the file ends in `.run.fpk`; both blasts, the prompt with its ring all the time, the bag; the picture shakes after the near blast in first person as the run's did, in FREE CAM not |
-| T-2253 | In a run 3 m from a hut, its door-lock picture in view, the bag opened and closed. 6 is by chance (a cutscene, a sleep), 7 optional. | the replay's picture has the lock at once after the bag |
+| T-2253 | In a run 3 m from a hut, its door-lock picture in view, the bag opened and closed. The lock shows on a built wall with a door (`WallDoorBuilt`), 2 m from it on the side of the bar, not on a hut. 6 is by chance (a cutscene, a sleep), 7 optional. | the replay's picture has the lock at once after the bag |
 | T-1344 | T-1344.md 1 to 9: book 3 s, bow aimed, camcorder up, bag; WATCH at the same moments; then the own setting at 75; ESC with the book open. | bow, hands and book as large as in the run; after ESC `Camera.main.fieldOfView` and `PlayerPreferences.Fov` as before |
-| T-1670 | In a run ESC > OPTIONS, a slider dragged by the mouse, a page changed, back. A new start of the game, WATCH as the first thing. T-1670.md 6 to 9. | the runner's page and the slider moving; no HUD of the watcher's; own values unchanged; log: every `Replay cards:` and `Replay pause menu:` line copied |
+| T-1670 | In a run ESC > OPTIONS, a slider dragged by the mouse, a page changed, back. A new start of the game, WATCH as the first thing. T-1670.md 6 to 9. The game's BACK keeps the dragged value as the author's own: put it back on the page before BACK. | the runner's page and the slider moving; no HUD of the watcher's; own values unchanged; log: every `Replay cards:` and `Replay pause menu:` line copied |
 
 ## 7: spots and loads
+
+Played on 1 January 2027: `pc-2027-01-01-tester-2-7/run.md`. Left: T-2329 6, T-0953, a sleeper in T-1179, RESTART by a click on ONLINE in T-1355.
 
 | Task | Do | What must be there |
 |---|---|---|

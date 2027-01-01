@@ -1,0 +1,10 @@
+# T-1344 7 and 8: a run mostly in the book, watched at 75; the book opening slowly at 75. And the start of a WATCH in ms; WATCH while the own body burns
+L_=R28.LENS; PR=R28.PREFERENCE; RL="get %s._replayCam.Camera.fieldOfView"%S.runner(r); o=R28.options(r)
+out=S.film(r,"e2e-6-book",[(1.5,None,"walks"),(2.5,("call %s Create.OpenBook"%S.ME,"wait 2"),"book"),(15,("call %s Create.CloseTheBook false"%S.ME,"wait 1.5"),"shut")],state={"hands":True},more=(L_,))
+r.undo("set %s Fov 95"%PR,"set %s 95"%L_); g.run("set %s Fov 75"%PR,"set %s 75"%L_,"wait 0.5")
+mk=S.show(r,"e2e-6-book"); S.beside(r,out,("walks","book","shut"),"mostly in the book, own setting 75",tag="bk"); show("7:",{n:S.number(g.run(*S.stand(r,out["at"][n]["t"]),RL)[-1]) for n in ("walks","book","shut")})
+g.run(*S.stand(r,2.4)); b_=g.run("set %s._clock.SpeedIndex 0"%S.runner(r),"get %s._clock.Speed"%S.runner(r),"call %s._clock.TogglePause"%S.runner(r),*(["get %s._clock.T"%S.runner(r),RL,"wait 0.3"]*40),errors_ok=True,timeout=60)
+show("8: speed",b_[1].lines,[(S.number(b_[i]),round(S.number(b_[i+1]) or 0,1)) for i in range(3,123,3)][::2]); S.over(r,mk)
+g.run("set %s Fov 95"%PR,"set %s 95"%L_,"wait 0.5"); show("own",o.fov(r),g.get(*L_.split(" ")))
+S.longest(r); S.lib(r).watch(r,"e2e-6-pause"); show("longest frame at the WATCH's start, ms",S.longest(r)); S.lib(r).leave(r)
+show(g.run("call %s Stats.Burn"%S.ME,"wait 0.6",errors_ok=True)[0].lines); r.shot("burn-own"); S.show(r,"e2e-6-lock2"); g.run(*S.stand(r,8.27)); r.shot("burn-watch"); show([l[:110] for l in g.run("type ParticleSystem 3 max=4",errors_ok=True)[0].lines]); S.lib(r).leave(r)

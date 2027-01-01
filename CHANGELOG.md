@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.547 - 2027-01-01
+
+- Fixed: Replays: a fire no longer burns before the runner lights it, in runs already recorded too.
+- Fixed: Replays: with your own field of view the picture goes straight to the runner's book and back.
+- Fixed: Replays: words in the world, such as Bomb went off, no longer lie over the runner's open bag.
+- Fixed: Replays: no white box as a building breaks in a run recorded with RecordBuildings off.
+
 ## v0.24.546 - 2027-01-01
 
 - Fixed: Savestates: what you took at the snow camp stays taken after you make or load a savestate, after a Quick load and after you leave a replay. Savestates made before this version can still bring it back.

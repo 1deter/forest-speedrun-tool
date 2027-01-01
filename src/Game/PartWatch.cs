@@ -563,8 +563,9 @@ namespace ForestOverlay.Game
                     if (s.Sort == "held") { s.Done = false; s.Track = null; }
                     return true;
                 }
-                // The game draws a building's collider boxes no more once they fly than before (I-1199).
-                if (s.Track == null && s.Off && SceneWatch.Goes && Undrawn(s.At)) { s.LastT = t; return false; }
+                // The game draws a building's collider boxes no more once they fly than before (I-1199); a replay would: it
+                // switches on a copy of which nothing is drawn (PartStage.Lit). With RecordBuildings off too (I-1726).
+                if (s.Track == null && s.Off && Undrawn(s.At)) { s.LastT = t; return false; }
                 changed = s.Track == null;
                 if (changed) { s.P = s.At.position; s.R = s.At.rotation; }
                 if (TrackOf(f, s, set) == null) return false;

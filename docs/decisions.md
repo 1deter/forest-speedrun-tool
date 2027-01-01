@@ -3731,7 +3731,8 @@ a lake's water and the camera's shake and lean, when they change.
 author): in first person a replay zooms as the run did. The watcher's own setting
 stays and the runner's zoom goes on top of it (twice as large there is twice as
 large here); only an open book is shown at the run's own degrees, since the game has one view for
-it and the recorded cursor fits its page nowhere else.
+it and the recorded cursor fits its page nowhere else. The way there and back goes straight from
+the watcher's own, as far as the runner's had gone (T-2276).
 
 **What is stuck on the runner's weapons** (T-1189, the same words of the author's): a
 new run records each feather, tooth, coin and so on with its place, as it comes on, and the
@@ -3922,7 +3923,9 @@ finish counts as a new best.
   table (`Game/PartTable`), not one per feature: the game's own call that
   starts a thing moving tells of it, then its share, place, animation or
   on / off is read 30 times a second until it rests (`wp`, `wk`, `we` lines).
-  Nothing is read before, so a run pays only for what moves. In the replay the
+  Nothing is read before, so a run pays only for what moves. How it was found and
+  the change can have one time (read in that very frame): what rests until then is
+  asked with the replay's own time (T-2858). In the replay the
   live thing is posed with its script asleep, or hidden and shown by a copy
   without scripts, and put back at the end; no method of the game that opens,
   lights, springs or breaks anything is called, bar the door's own placing of
@@ -4012,7 +4015,8 @@ finish counts as a new best.
   was lit, added or taken, so a leaf flew as a whole stand. The game's own piece
   of that number is copied only for its light, flame or bones, or when the run's mesh
   is not found, and only when its mesh is the same. Runs from before this, and ones
-  recorded with `RecordBuildings` off, still go by the number.
+  recorded with `RecordBuildings` off, still go by the number. A collider box
+  (Unity's `Cube`, switched off) is neither recorded nor lit up in a copy (T-2294, T-2857).
 - **What burns or shines on a building ends with it** (T-1630): the game breaks a
   fire without putting it out, so the replay asks whether the run's building still
   stands (`SceneSet.Stands`; one that a load brings back counts), and for one on a raft, or

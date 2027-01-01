@@ -167,6 +167,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_switch_read_in_the_frame_of_its_change_is_as_found_before_it()
+        {
+            PartSet s = new PartSet();   // a fire lit in the frame of a reading (I-1729)
+            PartTrack p = s.Begin(12.3456f, PartTrack.Switch, "Fire2", "FlamesAll", "FireBuilt(Clone)/Trigger", Here, Turn.None);
+            p.AddStep(12.3456f, 0);
+            p.AddStep(12.3456f, 1);
+            Assert.Equal(p.Steps[0].T, p.Steps[1].T);
+            Assert.Equal(0, p.StepAt(5f));
+            Assert.Equal(0f, p.OnFor(5f));
+            Assert.Equal(1, p.StepAt(p.From));
+            Assert.Equal(1, p.StepAt(20f));
+
+            PartSet r = new PartSet();   // the same from a file
+            r.Parse("wp|0|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|12.345|1|2|3".Split('|'));
+            r.Parse("wk|0|12.345|0".Split('|'));
+            r.Parse("wk|0|12.345|1".Split('|'));
+            Assert.Equal(0, r.Parts[0].StepAt(5f));
+            Assert.Equal(1, r.Parts[0].StepAt(13f));
+        }
+
+        [Fact]
         public void A_sort_of_a_later_version_and_a_broken_line_leave_the_rest_whole()
         {
             PartSet s = new PartSet();

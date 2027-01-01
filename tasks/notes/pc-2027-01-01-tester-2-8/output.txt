@@ -1,0 +1,135 @@
+=== piece 1
+log so far 
+e2e-58-f1 u1 run 0
+e2e-58-f1 lit run 3
+e2e-58-f1 lit called at 7.0176 wk [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|7.425|625.001|93.117|-704.110|0.019|0.000|-0.011|1.000', ['wk|1|7.425|0.000', 'wk|1|7.425|1.000'])]
+e2e-58-f1 u1 t=5.70 0 []
+e2e-58-f1 before t=6.92 0 []
+e2e-58-f1 lit t=10.99 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+e2e-58-f2 u1 run 0
+e2e-58-f2 lit run 3
+e2e-58-f2 lit called at 6.8193 wk [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|7.427|625.000|93.117|-704.111|0.019|0.000|-0.011|1.000', ['wk|1|7.427|0.000', 'wk|1|7.437|1.000'])]
+e2e-58-f2 u1 t=5.49 0 []
+e2e-58-f2 before t=6.72 0 []
+e2e-58-f2 lit t=10.98 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+e2e-58-f3 u1 run 0
+e2e-58-f3 lit run 3
+e2e-58-f3 lit called at 7.4999 wk [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|7.904|625.000|93.117|-704.111|0.019|0.000|-0.011|1.000', ['wk|1|7.904|0.000', 'wk|1|7.904|1.000'])]
+e2e-58-f3 u1 t=5.70 0 []
+e2e-58-f3 before t=7.40 0 []
+e2e-58-f3 lit t=11.66 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+pass     1a   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     1b   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     1c   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 2
+own fire unlit before lit True flames drawn ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+unlit played over it (clock, flames) [(6.63, 0), (7.03, 0), (7.43, 3), (7.84, 3), (8.45, 3), (8.86, 3), (9.26, 3), (9.66, 3)]
+jump-unlit back t=6.92 0 []
+jump-unlit behind t=9.43 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+jump-unlit start t=0.10 0 []
+jump-unlit just-before t=7.39 0 []
+jump-unlit just-after t=7.47 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+own fire unlit after ESC lit True flames drawn ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+own fire lit before lit True flames drawn ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+lit played over it (clock, flames) [(6.63, 0), (7.03, 0), (7.43, 3), (7.84, 3), (8.25, 3), (8.66, 3), (9.07, 3), (9.47, 3)]
+jump-lit back t=6.92 0 []
+jump-lit behind t=9.43 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+jump-lit start t=0.10 0 []
+jump-lit just-before t=7.39 0 []
+jump-lit just-after t=7.47 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+own fire lit after ESC lit True flames drawn ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+pass     2a   warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     2b   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 3
+e2e-58-f4 u1 run 0
+e2e-58-f4 lit run 3
+e2e-58-f4 lit called at 7.3634 wk [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|7.971|624.994|93.117|-704.114|0.019|0.000|-0.011|1.000', ['wk|1|7.971|0.000', 'wk|1|8.001|1.000'])]
+e2e-58-f4 u1 t=5.50 0 []
+e2e-58-f4 before t=7.26 0 []
+e2e-58-f4 lit t=11.53 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+pass     3a   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 4
+e2e-58-f5 u1 run 0
+e2e-58-f5 lit run 3
+e2e-58-f5 lit called at 7.8923 wk [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|8.294|624.998|93.117|-704.112|0.019|0.000|-0.011|1.000', ['wk|1|8.294|0.000', 'wk|1|8.300|1.000'])]
+e2e-58-f5 u1 t=5.50 0 []
+e2e-58-f5 before t=7.79 0 []
+e2e-58-f5 lit t=12.05 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+pass     3b   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 5
+e2e-58-f6 u1 run 0
+e2e-58-f6 lit run 3
+e2e-58-f6 lit called at 8.2313 wk [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|8.636|624.997|93.117|-704.112|0.019|0.000|-0.011|1.000', ['wk|1|8.636|0.000', 'wk|1|8.642|1.000'])]
+e2e-58-f6 u1 t=5.50 0 []
+e2e-58-f6 before t=8.13 0 []
+e2e-58-f6 lit t=12.20 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+pass     3c   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 6
+own before lit False []
+own6 behind t=9.40 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+own6 back t=6.90 0 []
+own6 behind2 t=9.40 3 ['Fire_Small+none ForestOverlay_', 'Fire_TopDown+non ForestOverlay_', 'mat_particleSmok ForestOverlay_']
+own after lit False []
+pass     6a   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 7
+e2e-58-old u1 run 3
+e2e-58-old u2 run 3
+wk [('wp|2|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|0.000|624.997|93.117|-704.112|0.019|0.000|-0.011|1.000', ['wk|2|0.000|1.000'])]
+e2e-58-old start t=0.05 3 ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+e2e-58-old u1 t=5.51 3 ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+e2e-58-old u2 t=9.77 3 ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+pass     7a   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 8
+look     40-1oa on land: a crate that breaks, before and after (each pair: the run, then the replay in first person) | picture 40-1oa-run-BreakCrate-before, 40-1oa-replay-BreakCrate-before, 40-1oa-run-BreakCrate-after, 40-1oa-replay-BreakCrate-after
+pass     40-1ob warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  40-1oc none found on land of: SuitCase. Break or open one in a run, WATCH: at its moment
+
+=== piece 9
+cases 8 [('#-578508', (951.88, 67.54, -596.21)), ('#-592388', (964.58, 62.58, -599.6)), ('#-576214', (963.75, 63.27, -597.64))]
+['#-578508', [951.88, 67.54, -596.21]] 8.2026 ['wp|0|on|SuitCase|.|Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)001/trigger|8.405|951.848|67.537|-596.223|0.5', 'wk|0|8.405|0.000', 'wp|1|on|SuitCase|Interior|Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)001/trigger|8.405|951.848|67.537|-596.', 'wk|1|8.405|0.000', 'wk|1|8.434|1.000', 'wp|2|clip|SuitCase|Lid|Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)001/trigger|8.405|951.848|67.537|-596.223', 'wk|2|8.434|SuitcaseLid|0.029|1.00000', 'wk|2|9.443|SuitcaseLid|1.000|0.00000', 'wp|3|piece|SuitCase|WorldItem*Cash:0|Pooling/Pool_Greebles/SuitCaseSpawnBlue(Clone)001/trigger|8.434|951.848|6', 'wk|3|8.434|952.007|67.559|-596.618|-0.110|-0.545|0.825|-0.099']
+look     9a   shut, then open (each pair: the run, then the replay in first person) | picture 9a-run-shut, 9a-w9-shut, 9a-run-open, 9a-w9-open
+pass     9b   warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 10
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-yonath-3be2c1\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 10", line 96, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-yonath-3be2c1\scripts\e2e.py", line 207, in get
+    b = self.run('get %s %s' % (target, quote(path)))[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-yonath-3be2c1\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get BepInEx_Manager OverlayPlugin._host._modules[runtimer]._recordBuildings.Value`: no field or property 'Value' on System.Boolean
+
+
+=== piece 10
+RecordBuildings True
+e2e-58-out1 u1 run 3
+off None
+e2e-58-out1 out run 0
+e2e-58-out1 6.8877 [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|7.294|625.000|93.116|-704.111|0.019|0.000|-0.011|1.000', ['wk|1|7.294|1.000', 'wk|1|7.303|0.000'])]
+e2e-58-out2 u1 run 3
+off None
+e2e-58-out2 out run 0
+e2e-58-out2 7.2394 [('wp|1|on|Fire2|FlamesAll|FireBuilt(Clone)/Trigger|7.645|624.999|93.116|-704.111|0.019|0.000|-0.011|1.000', ['wk|1|7.645|1.000', 'wk|1|7.645|0.000'])]
+own lit False
+e2e-58-out2 start t=0.05 3 ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+e2e-58-out2 u1 t=5.48 3 ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+e2e-58-out2 before t=7.14 3 ['Fire_Small+none FireBuilt(Clon', 'Fire_TopDown+non FireBuilt(Clon', 'mat_particleSmok FireBuilt(Clon']
+e2e-58-out2 out t=10.50 0 []
+put back True
+pass     10a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 11
+quick 2.2 s; asked [650.0, 95.05, -693.0] stands [650.0, 95.05, -693.0] []
+full 8.3 s; asked [650.0, 95.05, -693.0] stands [650.0, 95.05, -693.0] []
+["[Info   :ForestOverlay] Savestate after the load: book: showing 'Index' (of 50) (0 page object(s) switched).", "[Info   :ForestOverlay] SetupHold: a family setup went through (the game's, or a restore's own call).", '[Info   :ForestOverlay] Savestate after the load: held the player at the captured spot for 1.0 s until the captured scenes were loaded.', '[Info   :ForestOverlay] Savestate after the load: pickups - none back that were taken before the capture. Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] Savestate after the load: greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn (0 set as they spawned in the load).', '[Info   :ForestOverlay] Savestate after the load: weather: Idle, overcast 0, fog 1294 m (as it was).', '[Info   :ForestOverlay] Bridge #3334: restore e2e-7-load-src load -> done in 6.17 s', 'estate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)', '[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, SnowShoes (worn), Warmsuit (worn).', "ForestOverlay] Savestate after the load: player 3 s after in game - locked no, movement locked no, grounded yes, kinematic no, speed 0.0, view World, Menu input no, timeScale 1, action 'waitForInput'."]
+

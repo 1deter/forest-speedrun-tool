@@ -1437,7 +1437,7 @@ namespace ForestOverlay.Game
                     PoseClip(a, a.Track.Clips[0].State, a.Track.Clips[0].At < 0.5f ? 0f : 1f);
                     return;
                 }
-                Pose(a, Mathf.Max(t, a.Track.From));
+                Pose(a, Mathf.Max(t, a.Track.From), t);
             }
             catch (Exception e)
             {
@@ -1657,7 +1657,8 @@ namespace ForestOverlay.Game
             return false;
         }
 
-        private void Pose(Actor a, float t)
+        // `t` never before its first moment, where it rests as the run found it; `now` the replay's own.
+        private void Pose(Actor a, float t, float now)
         {
             Vector3 p;
             Turn q;
@@ -1714,7 +1715,8 @@ namespace ForestOverlay.Game
             }
             else if (a.Track.Sort == PartTrack.Switch)
             {
-                int step = a.Track.StepAt(t);
+                // By `now`: read in the frame of the change, how it was found and what it became have one time (I-1729).
+                int step = a.Track.StepAt(now);
                 if (a.Model != null && a.Kind.Owner == PartTable.Blueprint)
                 {
                     // Finished pieces among the blueprint's; the model goes on as the finished building.
@@ -1763,7 +1765,7 @@ namespace ForestOverlay.Game
                 if (a.Copy != null && a.Copy.activeSelf != copy) a.Copy.SetActive(copy);
                 if (copy && a.Kind.Burns != null) BareCopy(a, Broken(a, t, false));
                 // Never the watcher's own thing: its flames are the game's.
-                Burn(a, copy ? a.Copy : live && want && a.By != null ? a.Target : null, t);
+                Burn(a, copy ? a.Copy : live && want && a.By != null ? a.Target : null, now);
                 if (step < 2 || a.Skins == null) return;
                 if (a.Skins[0].EndsWith("[]", StringComparison.Ordinal)) Wear(a, SlideOf(a, step - 2), copy);
                 else if (step - 2 < a.Skins.Length) Wear(a, a.Skins[step - 2], copy);
@@ -1940,7 +1942,15 @@ namespace ForestOverlay.Game
                 if (!b[i].enabled) b[i].enabled = HiddenHere(a[i]);
                 any |= b[i].enabled;
             }
-            for (int i = 0; i < b.Length && piece && !any; i++) b[i].enabled = true;
+            for (int i = 0; i < b.Length && piece && !any; i++) b[i].enabled = !ColliderBox(b[i]);
+        }
+
+        // Unity's own plain cube, switched off: a building's collider box, which the game never draws (I-1199). A run without
+        // the building list names a piece by its number, which can be such a box in the prefab (I-1726).
+        private static bool ColliderBox(Renderer r)
+        {
+            MeshFilter f = r.GetComponent<MeshFilter>();
+            return f != null && f.sharedMesh != null && HungState.Name(f.sharedMesh.name) == "Cube";
         }
 
         private bool HiddenHere(Renderer r)

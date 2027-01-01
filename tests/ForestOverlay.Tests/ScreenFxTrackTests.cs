@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using ForestOverlay.Data;
 using UnityEngine;
@@ -140,16 +141,62 @@ namespace ForestOverlay.Tests
             Assert.Equal(70f, all.NormalView(5f, open));
         }
 
+        /// The view a watcher with `own` gets over the book of Zoom().
+        private static List<float> OverTheBook(ScreenFxTrack t, MenuTrack m, float own, float from, float to)
+        {
+            List<float> views = new List<float>();
+            float normal = t.NormalView(20f, m);
+            for (float at = from; at <= to; at += 0.02f) views.Add(ScreenFxTrack.ViewFor(own, normal, t.At(at).View, t.AboutBook(at, normal, m), 0f));
+            return views;
+        }
+
+        [Theory]
+        [InlineData(75f)]
+        [InlineData(95f)]
+        [InlineData(62f)]
+        public void TheWayToTheBookAndBackNeverTurnsRound(float own)
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(4.7f, MenuTrack.View, "Book");
+            m.Set(8.9f, MenuTrack.View, "");
+            ScreenFxTrack t = Zoom();
+            List<float> there = OverTheBook(t, m, own, 4.5f, 6f), back = OverTheBook(t, m, own, 8.5f, 10f);
+            float way = own > 70f ? -1f : 1f;
+            for (int i = 1; i < there.Count; i++) Assert.True((there[i] - there[i - 1]) * way > -0.01f, "opening at " + i);
+            for (int i = 1; i < back.Count; i++) Assert.True((back[i] - back[i - 1]) * -way > -0.01f, "closing at " + i);
+            Assert.Equal(own, there[0], 1);
+            Assert.Equal(70f, there[there.Count - 1], 1);
+            Assert.Equal(70f, back[0], 1);
+            Assert.Equal(own, back[back.Count - 1], 1);
+            if (own == 95f) for (int i = 0; i < there.Count; i++) Assert.Equal(t.At(4.5f + i * 0.02f).View, there[i], 0.3f);
+        }
+
+        [Fact]
+        public void TheBookIsOverOnceTheViewIsBack()
+        {
+            MenuTrack m = new MenuTrack();
+            m.Set(4.7f, MenuTrack.View, "Book");
+            m.Set(8.9f, MenuTrack.View, "Inventory");   // the bag out of the book
+            m.Set(9.1f, MenuTrack.View, "");
+            ScreenFxTrack t = Zoom();
+            Assert.False(t.AboutBook(4.6f, 95f, m));
+            Assert.True(t.AboutBook(4.8f, 95f, m));
+            Assert.True(t.AboutBook(9.15f, 95f, m));
+            Assert.False(t.AboutBook(9.5f, 95f, m));
+            Assert.False(t.AboutBook(15f, 95f, m));
+            Assert.False(t.AboutBook(5f, 95f, null));
+        }
+
         [Fact]
         public void TheWatchersOwnFieldOfViewStays()
         {
-            Assert.Equal(80f, ScreenFxTrack.ViewFor(80f, 95f, 95f, 0f));       // the runner's normal one
-            Assert.Equal(70f, ScreenFxTrack.ViewFor(95f, 95f, 70f, 0f), 2);    // the same setting: as it was
-            Assert.InRange(ScreenFxTrack.ViewFor(80f, 95f, 70f, 0f), 56f, 58f);   // the same zoom
-            Assert.Equal(70f, ScreenFxTrack.ViewFor(80f, 95f, 70f, 1f), 2);    // the book at the game's own
-            Assert.Equal(70f, ScreenFxTrack.ViewFor(95f, 70f, 70f, 1f), 2);
-            Assert.Equal(0f, ScreenFxTrack.ViewFor(80f, 0f, 0f, 1f));
-            Assert.Equal(0f, ScreenFxTrack.ViewFor(0f, 95f, 70f, 0f));
+            Assert.Equal(80f, ScreenFxTrack.ViewFor(80f, 95f, 95f, false, 0f));       // the runner's normal one
+            Assert.Equal(70f, ScreenFxTrack.ViewFor(95f, 95f, 70f, false, 0f), 2);    // the same setting: as it was
+            Assert.InRange(ScreenFxTrack.ViewFor(80f, 95f, 70f, false, 0f), 56f, 58f);   // the same zoom
+            Assert.Equal(70f, ScreenFxTrack.ViewFor(80f, 95f, 70f, true, 1f), 2);    // the book at the game's own
+            Assert.Equal(70f, ScreenFxTrack.ViewFor(95f, 70f, 70f, false, 1f), 2);
+            Assert.Equal(0f, ScreenFxTrack.ViewFor(80f, 0f, 0f, false, 1f));
+            Assert.Equal(0f, ScreenFxTrack.ViewFor(0f, 95f, 70f, false, 0f));
         }
 
         [Fact]

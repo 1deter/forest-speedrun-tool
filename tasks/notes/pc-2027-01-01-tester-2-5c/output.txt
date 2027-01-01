@@ -1,0 +1,257 @@
+=== piece 15
+TrapSpikedWall ['placed Ghost_TrapSpikedWall(Clone) at 636.23,-705.05'] lies at (635.68, -711.38) wanted (636, -711)  built Ghost_TrapSpikedWall(Clone) left 0
+{'at': (635.68, -711.38)} [('#-124014', (635.81, 93.85, -713.04))]
+sprung ['trapTrigger.sprung = True  (Boolean)'] cannibals [('#-139856', (635.81, 94.15, -710.04))]
+changed 8
+FAIL     5b-4a a spike wall a cannibal walked into: meshes, flames and lights that differ from the run at spikes-set, spikes-sprung (log.txt names them) | want 0 each | read [1, 2]
+look     5b-4b the spikes at their moment, the victim with them (each pair: the run, then the replay in first person) | picture 5b-4b-run-spikes-set, 5b-4b-replay-spikes-set, 5b-4b-run-spikes-hit, 5b-4b-replay-spikes-hit, 5b-4b-run-spikes-after, 5b-4b-replay-spikes-after
+pass     5b-4c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 14
+LogSled ['placed Ghost_LogSled(Clone) at 634.78,-706.35'] lies at (635.32, -710.46) wanted (636, -711)  built Ghost_LogSled(Clone) left 0
+sled moved 12.5
+sled has no BuildingHealth
+raft moved 25.1
+NOT READ 5c-2a sled and raft moved, then broken: meshes, flames and lights that differ from the run at sled-moved, raft-moved, raft-gone (log.txt names them) | want 0 each | read nothing came back
+FAIL     5c-2b the raft while it breaks, 32 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 19
+look     5c-2c whole until the break, no log twice (each pair: the run, then the replay in first person) | picture 5c-2c-run-sled-moved, 5c-2c-replay-sled-moved, 5c-2c-run-raft-moved, 5c-2c-replay-raft-moved, 5c-2c-run-raft-flies, 5c-2c-replay-raft-flies, 5c-2c-run-raft-gone, 5c-2c-replay-raft-gone
+pass     5c-2d warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 19
+TrapSpikedWall ['placed Ghost_TrapSpikedWall(Clone) at 636.23,-705.04'] lies at (635.68, -711.38) wanted (636, -711)  built Ghost_TrapSpikedWall(Clone) left 0
+{'at': (635.68, -711.38)} [('#-253076', (635.81, 93.85, -713.03))]
+sprung ['trapTrigger.sprung = True  (Boolean)'] cannibals [('#-139856', (632.8, 94.19, -710.03))]
+[('spikes-set', 3.53), ('hit0', 15.95), ('hit1', 17.39), ('hit2', 18.82), ('hit3', 20.25), ('hit4', 21.69), ('hit5', 23.12), ('hit6', 26.77), ('end', 29.12)]
+look     5b-5a where the victim hangs (each pair: the run, then the replay in first person) | picture 5b-5a-run-hit0, 5b-5a-replay-hit0, 5b-5a-run-hit1, 5b-5a-replay-hit1, 5b-5a-run-hit2, 5b-5a-replay-hit2, 5b-5a-run-hit3, 5b-5a-replay-hit3, 5b-5a-run-hit4, 5b-5a-replay-hit4, 5b-5a-run-hit5, 5b-5a-replay-hit5, 5b-5a-run-hit6, 5b-5a-replay-hit6
+pass     5b-5b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 20
+LogSled ['placed Ghost_LogSled(Clone) at 616.8,-706.3'] lies at (617.48, -710.15) wanted (618, -711)  built Ghost_LogSled(Clone) left 0
+[('#-305790', (618.42, 97.59, -712.87))]
+[]
+transform ["activateSledPush.transform = #-305790 'sledPushTrigger' (Transform)  (Transform)", "  [0] #-305804 'BillBoardPickUp' (Transform)"]
+transform.parent ["activateSledPush.transform.parent = #-305606 'MultiSledBuilt(Clone)' (Transform)  (Transform)", "  [0] #-305626 'Trigger' (Transform)"]
+transform.root ["activateSledPush.transform.root = #-305606 'MultiSledBuilt(Clone)' (Transform)  (Transform)", "  [0] #-305626 'Trigger' (Transform)"]
+['#-305790  MultiSledBuilt(Clone)/sledPushTrigger', "  active True, layer 28 PickUp, tag Untagged, scene 'ForestMain_v08'", '  position (618.42, 97.59, -712.87), local (1.31, 2.58, -2.21), rotation (12.83, 358.67, 354.05), scale (1, 1, 1)', '  parent #-305606 MultiSledBuilt(Clone)', '  distance to the player 7.3 m', '  components (6):', '    UnityEngine.Transform', '    UnityEngine.CapsuleCollider  trigger', '    activateSledPush  [disabled]', '    UnityEngine.Rigidbody', '    TheForest.UI.DelayedActionSheenBillboard', '    hideSledPushTrigger', '  children (4):', '    #-305804 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}', '    #-305814 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}', '    #-305824 HomeIcon  {HomeIcon, OnEnableProxy}', '    #-305832 LastBuiltLocation  {GUITexture, OverlayIcon}  +1 children']
+BuildingHealth [('#-73140', (622.16, 96.98, -721.36))]
+BuildingHealthHitRelay [('#-73276', (622.48, 98.74, -721.3)), ('#-73288', (622.77, 99.94, -718.54)), ('#-73264', (622.37, 97.6, -716.9))]
+destroyStructure []
+BuildingHealthChunk []
+LogHolder []
+MultiHolder [('#-305626', (618.13, 95.48, -708.67))]
+
+=== piece 22
+['  components (8):', '    UnityEngine.Transform', '    UnityEngine.Rigidbody', '    UnityEngine.BoxCollider', '    PrefabIdentifier', '    BoltEntity', '    TheForest.Buildings.Creation.DynamicBuilding', '    limitSledBlur', '    DisableSlideSFX', '  children (22):', '    #-305626 Trigger  {MeshFilter, SphereCollider, MultiHolder, StoreInformation, Rigidbody}  +6 children', '    #-305700 logSledRig  +4 children', '    #-305790 sledPushTrigger  {CapsuleCollider, activateSledPush, Rigidbody, DelayedActionSheenBillboard, hideSledPushTrigger}  +4 children', '    #-305846 1 [inactive]  {StoreInformation}  +1 children', '    #-305860 2 [inactive]  {StoreInformation}  +1 children', '    #-305874 3 [inactive]  {StoreInformation}  +1 children', '    #-305888 4 [inactive]  {StoreInformation}  +1 children', '    #-305902 5 [inactive]  {StoreInformation}  +1 children', '    #-305916 6 [inactive]  {StoreInformation}  +1 children', '    #-305930 7 [inactive]  {StoreInformation}  +1 children', '    #-305944 8 [inactive]  {StoreInformation}  +1 children', '    #-305958 MutantBodySlots1', '    #-305962 MutantBodySlots2', '    #-305966 MutantBodySlots3', '    #-305970 Rocks  +26 children', '    #-306182 GrassDisplacementLod  {LOD_SimpleToggleGO}  +1 children']
+
+=== piece 21
+LogSled ['placed Ghost_LogSled(Clone) at 616.8,-706.3'] lies at (617.49, -710.15) wanted (618, -711)  built Ghost_LogSled(Clone) left 0
+sled moved 12.7
+sled has no BuildingHealth
+raft moved 25.1
+NOT READ 5c-3a sled and raft moved, then broken: meshes, flames and lights that differ from the run at sled-moved, raft-moved, raft-gone (log.txt names them) | want 0 each | read nothing came back
+pass     5c-3b the raft while it breaks, 32 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+look     5c-3c whole until the break, no log twice (each pair: the run, then the replay in first person) | picture 5c-3c-run-sled-moved, 5c-3c-replay-sled-moved, 5c-3c-run-raft-moved, 5c-3c-replay-raft-moved, 5c-3c-run-raft-flies, 5c-3c-replay-raft-flies, 5c-3c-run-raft-gone, 5c-3c-replay-raft-gone
+pass     5c-3d warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 23
+['holds Ghost_Ex_Dock(Clone)', 'aimed: DockArchitect 2 points', 'placed Ghost_Ex_Dock(Clone) at 690,-310.36']
+blueprint [('#-373868', 'Ghost_Ex_Dock(Clone)/Trigger', 686.0, -320.0)]
+ built Ghost_Ex_Dock(Clone)
+dock [('#-386044', (686.0, 28.99, -320.0))]
+he (690, 39.27, -320)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hungry-dhawan-a92faa\tests\e2e\reports\round35-20270101-050212\dock-there.png
+0 ['(Vector3 worldPosition) returned 28.9858'] ['(Vector3 worldPosition) returned 28.9858']
+10 ['(Vector3 worldPosition) returned 28.9858'] ['(Vector3 worldPosition) returned 28.9858']
+20 ['(Vector3 worldPosition) returned 28.9858'] ['(Vector3 worldPosition) returned 29.4828']
+30 ['(Vector3 worldPosition) returned 28.9858'] ['(Vector3 worldPosition) returned 31.8514']
+40 ['(Vector3 worldPosition) returned 28.9858'] ['(Vector3 worldPosition) returned 34.1603']
+50 ['(Vector3 worldPosition) returned 28.9801'] ['(Vector3 worldPosition) returned 35.1097']
+60 ['(Vector3 worldPosition) returned 28.9786'] ['(Vector3 worldPosition) returned 37.2851']
+
+=== piece 25
+650 [(-380, 36.7), (-388, 38.2), (-396, 40.3), (-404, 42.0), (-412, 42.2), (-420, 42.2), (-428, 42.3), (-436, 42.3), (-444, 43.6), (-452, 44.9)]
+670 [(-380, 37.3), (-388, 38.5), (-396, 39.4), (-404, 41.5), (-412, 42.2), (-420, 42.2), (-428, 42.3), (-436, 43.2), (-444, 43.8), (-452, 44.7)]
+690 [(-380, 37.3), (-388, 38.5), (-396, 39.2), (-404, 41.0), (-412, 42.2), (-420, 42.2), (-428, 42.3), (-436, 42.4), (-444, 43.1), (-452, 43.5)]
+710 [(-380, 37.4), (-388, 38.6), (-396, 39.6), (-404, 40.5), (-412, 41.6), (-420, 42.3), (-428, 42.3), (-436, 42.3), (-444, 42.3), (-452, 43.2)]
+
+=== piece 24
+LogSled ['placed Ghost_LogSled(Clone) at 652.76,-706.37'] lies at (653.3, -710.43) wanted (654, -711)  built Ghost_LogSled(Clone) left 0
+sled moved 12.7
+sled lies (654.2, 95.75, -701.02)
+in the replay ['#-61078  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/sledHingeJoint  (649.14, 95.72, -693.02)  1.1 m', '#-39452  player/sledLookat  (649.08, 95.8, -693)  1.2 m', '#-39448  player/sledPivot  (644.4, 95.05, -693)  5.6 m', '#-425208  ForestOverlay_StandIn/MultiSledBuilt(Clone)(Clone)/logSledRig/sled_jnt1  (654.18, 93.58, -700.99)  9.1 m', '#-425190  ForestOverlay_StandIn/MultiSledBuilt(Clone)(Clone)/logSledRig  (654.18, 92.86, -701.01)  9.3 m', '#-425194  ForestOverlay_StandIn/MultiSledBuilt(Clone)(Clone)/logSledRig/logSled_geo1  (654.18, 92.86, -701.01)  9.3 m', '#-425040  ForestOverlay_Building/logSled_geo1  (652.87, 93.06, -703.07)  10.7 m', '#-425098  ForestOverlay_StandIn/MultiSledBuilt(Clone)(Clone)  (652.87, 93.06, -703.07)  10.7 m', '#-417800  ForestOverlay_ArmsReplica/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/sledHingeJoint  (657.35, 95.76, -701.03)  ', '#-425212  ForestOverlay_StandIn/MultiSledBuilt(Clone)(Clone)/logSledRig/sled_jnt1/sled_jnt2  (654.18, 93.75, -703.03)  10.9 m', '#-425216  ForestOverlay_StandIn/MultiSledBuilt(Clone)(Clone)/logSledRig/sled_jnt1/sled_jnt2/sled_jnt3  (654.19, 94.32, -704.32)  12.1 m', '#-425260  ForestOverlay_StandIn/MultiSledBuilt(Clone)(Clone)/logSledRig/sled_jnt1/sled_jnt2/sled_jnt3/sled_jnt4  (654.2, 95.81, -705.05)  12.8 m', '(9 more - max=N, a radius or a narrower name)', '21 object(s), nearest first']
+look     5c-5a the sled where it was left, whole (each pair: the run, then the replay in first person) | picture 5c-5a-run-sled-behind, 5c-5a-replay-sled-behind, 5c-5a-run-sled-moved, 5c-5a-replay-sled-moved, 5c-5a-run-sled-side, 5c-5a-replay-sled-side
+pass     5c-5b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 26
+['holds Ghost_Ex_Dock(Clone)', 'aimed: DockArchitect 2 points', 'placed Ghost_Ex_Dock(Clone) at 680,-402.37'] [('#-447498', 'Ghost_Ex_Dock(Clone)/Trigger', 676.0, -400.0)]
+ built Ghost_Ex_Dock(Clone)
+on  4.106 ms a frame 0 frame(s) of 20 ms or more ['17, 43.82, -407.08)  (Vector3)']
+off 3.990 ms a frame 0 frame(s) of 20 ms or more ['17, 43.82, -407.08)  (Vector3)']
+off 3.974 ms a frame 0 frame(s) of 20 ms or more ['54, 43.82, -407.08)  (Vector3)']
+on  4.005 ms a frame 0 frame(s) of 20 ms or more ['08, 43.82, -407.09)  (Vector3)']
+on  4.052 ms a frame 0 frame(s) of 20 ms or more ['13, 43.82, -407.08)  (Vector3)']
+off 4.035 ms a frame 0 frame(s) of 20 ms or more ['97, 43.82, -407.08)  (Vector3)']
+off 3.932 ms a frame 0 frame(s) of 20 ms or more ['26, 43.82, -407.06)  (Vector3)']
+on  3.956 ms a frame 0 frame(s) of 20 ms or more ['17, 43.82, -407.08)  (Vector3)']
+mean on 4.030 off 3.983 9 buildings, 216 meshes; 5526 readings, 0.051 ms each, worst 0.267 ms, 0 over 0.5 ms; sweep 50 m
+clock at the end 69.2921
+
+=== piece 27
+look     33-1pa ReplayBuildingScene off: the fire burns, breaks, is gone; no whole fire among the flying logs (each pair: the run, then the replay in first person) | picture 33-1pa-run-plain-burns, 33-1pa-off-plain-burns, 33-1pa-run-plain-breaks, 33-1pa-off-plain-breaks, 33-1pa-run-plain-gone, 33-1pa-off-plain-gone
+pass     33-1pb warnings of the replay in the log | want a start line and no warning | read ['on']
+look     33-1pc a run recorded with RecordBuildings off: no exception, the fire is not worse than a missing one (each pair: the run, then the replay in first person) | picture 33-1pc-run-bare-burns, 33-1pc-bare-bare-burns, 33-1pc-run-bare-breaks, 33-1pc-bare-bare-breaks, 33-1pc-run-bare-gone, 33-1pc-bare-bare-gone
+pass     33-1pd warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 28
+[('s-17a000000002', '.run', 202300), ('s-20a000000001', '.run', 198434), ('s-17a000000002', '.run', 148008), ('s-20a000000001', '.run', 126951), ('s-17a000000002', '.run', 122292), ('zzn', '.fpk', 107546)]
+['Sizes(String run, String file) returned "27 kinds of line, 202300 bytes kept, 202300 as text"']
+???anchor|1|25|46
+recorded|1|38|61
+duration|1|16|36
+route|1|15|39
+loads|1|14|32
+runner|1|32|56
+flags|1|35|59
+plane|1|37|45
+channels|1|1129|939
+s|370|14517|425
+v|62|34239|673
+i|1|58|78
+l|369|8943|269
+anim|1|405|377
+ak|51|3696|449
+af|57|2492|608
+ay|5|95|60
+ah|1|24|36
+keys|1|455|444
+qs|1|18|36
+xs|2|210|145
+x|8|496|162
+xp|227|11971|1725
+xk|569|32448|2202
+xf|1931|85871|7446
+xy|187|4230|660
+xe|38|791|196
+
+
+=== piece 29
+['holds Ghost_Ex_Dock(Clone)', 'aimed: DockArchitect 2 points', 'placed Ghost_Ex_Dock(Clone) at 680,-402.37'] [('#-577928', 'Ghost_Ex_Dock(Clone)/Trigger', 676.0, -400.0)]
+ built Ghost_Ex_Dock(Clone)
+on  4.235 ms a frame 0 frame(s) of 20 ms or more ['86, 42.82, -399.83)  (Vector3)']
+off 3.972 ms a frame 0 frame(s) of 20 ms or more ['91, 42.83, -399.83)  (Vector3)']
+off 3.868 ms a frame 0 frame(s) of 20 ms or more ['86, 42.82, -399.83)  (Vector3)']
+on  3.834 ms a frame 0 frame(s) of 20 ms or more ['91, 42.83, -399.83)  (Vector3)']
+on  3.818 ms a frame 0 frame(s) of 20 ms or more ['.62, 42.6, -399.98)  (Vector3)']
+off 3.813 ms a frame 0 frame(s) of 20 ms or more ['.7, 42.46, -401.57)  (Vector3)']
+off 3.869 ms a frame 0 frame(s) of 20 ms or more ['86, 42.82, -399.83)  (Vector3)']
+on  4.008 ms a frame 0 frame(s) of 20 ms or more ['.96, 42.77, -403.4)  (Vector3)']
+mean on 3.974 off 3.880 10 buildings, 223 meshes; 1816 readings, 0.031 ms each, worst 0.209 ms, 0 over 0.5 ms; sweep 50 m
+clock at the end 69.0457
+
+=== piece 30
+[]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hungry-dhawan-a92faa\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 43, in <module>
+IndexError: list index out of range
+
+
+=== piece 13
+buildings of the save [('#-71434', (630.37, 93.45, -693.0)), ('#-71456', (639.98, 92.99, -713.78)), ('#-72060', (662.06, 95.04, -713.68)), ('#-72036', (674.37, 92.7, -697.0)), ('#-71684', (651.99, 92.95, -719.63)), ('#-72884', (630.12, 93.82, -713.82)), ('#-490190', (622.16, 96.98, -721.36)), ('#-73442', (602.23, 92.86, -688.45))]
+broken True
+clock before the title 16.6476 after the load 0.0
+['Bridge #4105: get BepInEx_Manager OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed -> ok, 1 line(s)', "Run 'e2e-5c-title': aborted - left the level, the game went back to the title screen (not saved).", 'Run memory: 16.8 s, heap 376.0 to 326.1 of 459.5 MB, GC x1 at 16.8 s.', "Run 'e2e-5c-title': unfinished after 00:16.849 (left the level, 0 split(s) reached) - kept for PB chance and playtime.", 'Replay runner: ready to record this player and 160 item(s), listed before a run in 174.2 ms, 144.14 ms at the most in one frame (a memory clean-up fell in it).', 'Bridge #4129: get BepInEx_Manager OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed -> ok, 1 line(s)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hungry-dhawan-a92faa\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 15", line 49, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hungry-dhawan-a92faa\tests\rounds\side_by_side.py", line 158, in film
+    r.until("the finish of " + sid, lambda: f.card(g), 15)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hungry-dhawan-a92faa\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\hungry-dhawan-a92faa\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the finish of e2e-5c-title: not within 15 s
+
+
+=== piece 30
+[('e2e-5c-dock', 52197), ('e2e-5c-rides2', 30553), ('e2e-5b-spikes2', 24068)]
+['Sizes(String run, String file) returned "75 kinds of line, 52197 bytes kept, 677220 as text"']
+anchor|1|19|43
+recorded|1|38|61
+duration|1|16|36
+ends|1|7|30
+route|1|15|39
+loads|1|14|32
+runner|1|27|51
+plane|1|37|44
+began|1|14|37
+channels|1|1226|999
+s|2013|78225|2953
+v|336|208945|1261
+i|1|2006|1617
+e|7|316|109
+l|2012|49840|1432
+anim|1|405|377
+ak|308|22988|1805
+af|922|31071|4325
+ay|5|97|61
+ah|1|26|39
+keys|1|455|444
+kc|18|263|89
+qs|1|19|38
+xs|2|282|277
+x|24|1959|767
+xp|1268|67854|8829
+xk|607|44426|4175
+xf|996|33894|4731
+xy|566|13626|2215
+xe|37|681|169
+xl|56|7295|1017
+yn|28|1517|712
+y|405|11933|1735
+yp|48|1466|299
+ye|12|157|76
+ul|2|48|70
+uw|27|464|265
+us|39|1774|553
+u|63|826|131
+mv|1|5|28
+ml|2|168|145
+mk|6|209|104
+mp|2|68|51
+me|1|11|31
+hp|16|294|191
+hs|1|79|83
+la|30|627|409
+lp|21|1188|698
+lk|1|175|153
+ls|7|325|102
+hc|1|22|41
+sx|320|21388|578
+wc|126|2740|551
+ww|1|19|38
+wm|1|71|78
+bl|1268|37866|2911
+nm|31|1261|586
+nl|21|527|286
+nt|10|793|327
+ng|3|93|57
+nv|3|39|41
+np|150|2324|147
+nk|206|16069|3108
+ns|65|4441|1022
+nx|54|665|140
+nf|10|70|40
+ne|1|11|31
+qm|1|191|109
+q|2|206|100
+qi|2|141|69
+qp|4|144|70
+qe|2|24|36
+b|2|199|93
+bp|3|492|329
+end|1|4|27
+
+
