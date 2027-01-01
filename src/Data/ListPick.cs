@@ -183,6 +183,9 @@ namespace ForestOverlay.Data
             if (r >= 0 && !_rowHeader[r]) { Cursor = r; _userLit = true; }
         }
 
+        /// The pointer left the rows for the bar: no row is the runner's any more (a FreeText list's Enter keeps the letters).
+        public void Leave() { _userLit = false; }
+
         /// A click on slot k: the item it chose, -1 for a heading or nothing.
         public int Click(int slot)
         {

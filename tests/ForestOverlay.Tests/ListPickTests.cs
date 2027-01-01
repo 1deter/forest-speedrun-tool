@@ -225,6 +225,11 @@ namespace ForestOverlay.Tests
             p.Key(ListKey.Enter, '\0');
             Assert.Equal(-1, p.TakeChosen());
             Assert.Equal("ch", p.TakeTyped());
+            p.Hover(3);                           // lit on the way to the bar, which was then taken
+            p.Leave();
+            p.Key(ListKey.Enter, '\0');
+            Assert.Equal(-1, p.TakeChosen());
+            Assert.Equal("ch", p.TakeTyped());
         }
 
         [Fact]

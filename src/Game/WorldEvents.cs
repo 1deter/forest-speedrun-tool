@@ -615,6 +615,14 @@ namespace ForestOverlay.Game
             return all.ToArray();
         }
 
+        // A cave's name in the event picker: an underwater one's "(blueprint cave)" has no room there (T-2884).
+        private static string CaveWords(int i)
+        {
+            string name = EventNames.CaveLabels[i];
+            int at = name.IndexOf(" (blueprint cave)", StringComparison.Ordinal);
+            return at < 0 ? name : name.Substring(0, at);
+        }
+
         public static string LabelFor(string evt)
         {
             if (evt == null) return null;
@@ -624,8 +632,8 @@ namespace ForestOverlay.Game
             if (e == CaveExit) return "Left any cave";
             for (int i = 0; i < CaveIds.Length; i++)
             {
-                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + EventNames.CaveLabels[i];
-                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + EventNames.CaveLabels[i];
+                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + CaveWords(i);
+                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + CaveWords(i);
             }
 
             if (e == Passenger) return "Found a passenger (any)";
@@ -633,7 +641,7 @@ namespace ForestOverlay.Game
             {
                 int n;
                 if (int.TryParse(e.Substring(Passenger.Length + 1), out n) && n > 0)
-                    return "Found passenger number " + n;
+                    return "Passengers found: " + n;
             }
 
             if (e.StartsWith(Clothing + "-"))

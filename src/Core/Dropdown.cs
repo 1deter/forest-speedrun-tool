@@ -54,7 +54,7 @@ namespace ForestOverlay.Core
     public sealed class Dropdown
     {
         private static Dropdown _open;
-        private static bool _clickSeen, _wasOpen;
+        private static bool _clickSeen, _clickLeft, _wasOpen;
         private static Vector2 _clickScreen;
 
         private DropdownItem[] _items = new DropdownItem[0];
@@ -274,6 +274,7 @@ namespace ForestOverlay.Core
                 // kept in screen points: read where the list is drawn (ClickHere), inside a scroll view too (T-0583)
                 _clickScreen = GUIUtility.GUIToScreenPoint(e.mousePosition);
                 _clickSeen = true;
+                _clickLeft = e.button == 0;
                 e.Use();
             }
             else if (e.type == EventType.ScrollWheel)
@@ -478,15 +479,16 @@ namespace ForestOverlay.Core
             // the press: kept by BeginFrame, or this event's own (a page that does not call BeginFrame)
             bool pressed = false;
             Vector2 click = Vector2.zero;
-            if (_clickSeen) { _clickSeen = false; pressed = true; click = ClickHere(); }
-            else if (e != null && e.type == EventType.MouseDown && !Beside.Contains(WinPx.Mouse)) { pressed = true; click = WinPx.Mouse; }
+            bool left = true;
+            if (_clickSeen) { _clickSeen = false; pressed = true; left = _clickLeft; click = ClickHere(); }
+            else if (e != null && e.type == EventType.MouseDown && !Beside.Contains(WinPx.Mouse)) { pressed = true; left = e.button == 0; click = WinPx.Mouse; }
             else if (e != null && e.rawType == EventType.MouseDown && e.type == EventType.Used) { CloseAll(); return -1; }   // taken by a control above: outside
             if (pressed)
             {
                 if (e != null && e.type == EventType.MouseDown) e.Use();
                 if (scrolls && list.Contains(click) && click.x >= list.xMax - barRoom)
                 {
-                    TakeBar(click.y - listTop, slots * h);
+                    if (left) TakeBar(click.y - listTop, slots * h);
                     return -1;
                 }
                 int slot = list.Contains(click) ? (int)((click.y - listTop) / h) : -1;
@@ -522,7 +524,7 @@ namespace ForestOverlay.Core
             // the mouse lights the row it moves over; the arrows light theirs
             Vector2 m = WinPx.Mouse;
             Vector2 ms = ScreenMouse();
-            if (list.Contains(m) && !_barHeld)
+            if (list.Contains(m) && m.x < list.xMax - barRoom && !_barHeld)   // the bar lights no row
             {
                 int slot = (int)((m.y - listTop) / h);
                 // moved on the screen, or the wheel moved the list under it; not the page scrolled under it: the runner lit this row
@@ -583,6 +585,7 @@ namespace ForestOverlay.Core
             RowScroll.Thumb(trackH, _pick.Count, _pick.ShownRows, _pick.Window.First, FlatBar.MinThumb, out off, out len);
             _barGrab = at >= off && at < off + len ? at - off : len * 0.5f;
             _barHeld = true;
+            _pick.Leave();
             DragBar(at, trackH);
         }
 
