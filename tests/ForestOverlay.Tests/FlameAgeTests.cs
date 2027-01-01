@@ -71,11 +71,42 @@ namespace ForestOverlay.Tests
         [Theory]
         [InlineData(1.7f, 2f, 4f, 3.4f)]     // a flame at twice the clock, its particles live 4 of its own seconds
         [InlineData(1.7f, 1f, 4f, 1.7f)]
-        [InlineData(5f, 2f, 4f, 5f)]         // no more than until the first have died
+        [InlineData(5f, 2f, 4f, 5f)]         // it loops: no more than until the first have died
         [InlineData(0.5f, 0f, 4f, 0.5f)]
         public void AFlameIsWorkedOutInItsOwnSeconds(float lit, float speed, float life, float want)
         {
-            Assert.Equal(want, FlameAge.Own(lit, speed, life), 3);
+            Assert.Equal(want, FlameAge.Own(lit, speed, life, 0f), 3);
+        }
+
+        [Theory]
+        [InlineData(1.7f, 3.4f)]
+        [InlineData(5.1f, 10.2f)]            // it makes none any more, and has some
+        [InlineData(6.1f, 12.2f)]
+        [InlineData(8.5f, 15f)]              // the last have died
+        public void AFlameThatEndsIsWorkedOutToItsEnd(float lit, float want)
+        {
+            // A molotov's (live): twice the clock, 4 s of life, makes particles for 10 and then no more.
+            Assert.Equal(want, FlameAge.Own(lit, 2f, 4f, 10f), 3);
+        }
+
+        [Fact]
+        public void AJumpIntoItsLastSecondsIsToldAsItIs()
+        {
+            float settled = FlameAge.Settled(2f, 4f, 10f);
+            Assert.Equal(7.5f, settled, 3);
+            Assert.Equal(FlameAge.Grown, FlameAge.Settled(2f, 4f, 0f));
+            Assert.Equal(FlameAge.Grown, FlameAge.Settled(1f, 1f, 0.5f));
+            FlameAge a = new FlameAge();
+            float lit = 6.1f;
+            Assert.True(a.Wrong(ref lit, 0f, settled));
+            Assert.Equal(6.1f, lit, 3);
+            lit = 9.5f;
+            Assert.True(a.Wrong(ref lit, 0f, settled));
+            Assert.Equal(settled, lit, 3);
+            lit = 2f;
+            Assert.True(a.Wrong(ref lit, 0f, settled));
+            lit = 2.02f;
+            Assert.False(a.Wrong(ref lit, 0.02f, settled));
         }
 
         [Fact]

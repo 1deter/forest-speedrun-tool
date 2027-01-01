@@ -4297,8 +4297,8 @@ finish counts as a new best.
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
 - **A jump into a fire shows its flames as old as the run's (T-2283, built
-  2027-01-01, seen in game; from 5 s after the light a jump
-  still shows a full flame, I-1741).** Flames of molotovs and plants are worked out
+  2027-01-01, seen in game; its dying seconds, I-1741, mended
+  after that and not seen yet).** Flames of molotovs and plants are worked out
   again with each jump, in the particles' own seconds. For 20 s after a
   thrown fire the game's flame pool is looked through for flames no hook told
   of: once two and a burning plant were missing in a run, cause not known.
