@@ -18,7 +18,8 @@ namespace ForestOverlay.Data
     //
     // `kind` is Game/EnemyKeeper's (prefab, mutantTypeSetup flags, /L for
     // the family's leader); a trailing /s: asleep at capture (v0.24.19).
-    // Behind it, in memory only, how it lay (Data/SleepPose, T-1254).
+    // Behind it, in memory only, how it lay (Data/SleepPose, T-1254) or
+    // which way its body faced (Data/BodyTurn, T-2278).
     // v0.24.16 files used enemyType names ("regularMale").
     //
     // `family` numbers the cannibals' spawners at capture (one family =
@@ -39,12 +40,15 @@ namespace ForestOverlay.Data
         public bool Asleep;
         /// How it lay; null when awake, not read, or from a capture before T-1254.
         public SleepPose Pose;
+        /// Degrees its body stood turned from its root; null with a pose, and from a capture before it was read.
+        public float? Turn;
 
         public string Encode()
         {
             return Family.ToString(CultureInfo.InvariantCulture) + ":" + Type + "@" +
                    F(Position.x) + "," + F(Position.y) + "," + F(Position.z) + "/" +
-                   F(Yaw) + "/" + Health.ToString(CultureInfo.InvariantCulture) + (Asleep ? "/s" + (Pose != null ? "/" + Pose.Encode() : "") : "");
+                   F(Yaw) + "/" + Health.ToString(CultureInfo.InvariantCulture) + (Asleep ? "/s" + (Pose != null ? "/" + Pose.Encode() : "") : "") +
+                   (Turn != null ? BodyTurn.Encode(Turn.Value) : "");
         }
 
         private static string F(float f)
@@ -56,6 +60,7 @@ namespace ForestOverlay.Data
         {
             r = new EnemyRecord();
             if (string.IsNullOrEmpty(text)) return false;
+            text = BodyTurn.Cut(text, out r.Turn);
             int colon = text.IndexOf(':');
             int at = text.IndexOf('@');
             if (colon <= 0 || at <= colon + 1) return false;
