@@ -530,15 +530,7 @@ namespace ForestOverlay.Game
             {
                 UnityEngine.Object stats = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Stats") as UnityEngine.Object;
                 if (stats == null) return "";
-                if (!_ignoreTerrainResolved)
-                {
-                    _ignoreTerrainResolved = true;
-                    _ignoreTerrain = stats.GetType().GetMethod("IgnoreCollisionWithTerrain", Inst, null, new[] { typeof(bool) }, null);
-                    if (_ignoreTerrain == null)
-                        bridge.Log.LogWarning("PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.");
-                }
-                if (_ignoreTerrain == null) return "";
-                _ignoreTerrain.Invoke(stats, new object[] { false });
+                if (!CloseTerrain(bridge, stats)) return "";
 
                 Component fpc = bridge.Fpc;
                 if (fpc == null) return "";
@@ -549,6 +541,38 @@ namespace ForestOverlay.Game
             {
                 bridge.Log.LogWarning("Making the ground solid failed: " + (ex.InnerException ?? ex).Message);
                 return "";
+            }
+        }
+
+        // At once, for the body and the head; one of them that is switched off just then is skipped (IL).
+        private static bool CloseTerrain(GameBridge bridge, UnityEngine.Object stats)
+        {
+            if (!_ignoreTerrainResolved)
+            {
+                _ignoreTerrainResolved = true;
+                _ignoreTerrain = stats.GetType().GetMethod("IgnoreCollisionWithTerrain", Inst, null, new[] { typeof(bool) }, null);
+                if (_ignoreTerrain == null)
+                    bridge.Log.LogWarning("PlayerStats.IgnoreCollisionWithTerrain not found - a teleport out of the sinkhole falls through the ground.");
+            }
+            if (_ignoreTerrain == null) return false;
+            _ignoreTerrain.Invoke(stats, new object[] { false });
+            return true;
+        }
+
+        /// Before a surface state is loaded over a player in a cave, or a replay's cave: the load puts them in
+        /// place some frames before the surface state is sent, and they dropped into the open ground
+        /// meanwhile (T-2855). False when it could not be done.
+        public static bool GroundForLoad(this GameBridge bridge)
+        {
+            try
+            {
+                UnityEngine.Object stats = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Stats") as UnityEngine.Object;
+                return stats != null && CloseTerrain(bridge, stats);
+            }
+            catch (Exception ex)
+            {
+                bridge.Log.LogWarning("Making the ground solid failed: " + (ex.InnerException ?? ex).Message);
+                return false;
             }
         }
 

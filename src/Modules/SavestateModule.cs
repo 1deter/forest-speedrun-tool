@@ -1211,6 +1211,8 @@ namespace ForestOverlay.Modules
                 SetupHold.Release();
                 _keeper.ForgetSearch();
             };
+            bool outOfCave = savedInCave == 0 && Ctx.Bridge.IsInCaves(), solid = false;
+            _bridge.BeforeLoad = savedInCave != 0 ? (Action)null : delegate { solid = Ctx.Bridge.GroundForLoad(); };
             RestoreGarbage.Mark("before the restore");
             Ctx.Runner.StartCoroutine(_bridge.RestoreInPlace(data, unloadStreaming, keep, delegate(SavestateBridge.Result r)
             {
@@ -1278,6 +1280,7 @@ namespace ForestOverlay.Modules
                         // NotInACave (sent for a surface state) restarts the
                         // enemy families itself - see RespawnEnemies.
                         surfaceSent = savedInCave == 0 && cave == "surface state set";
+                        if (outOfCave) cave += solid ? ", the ground solid before the load" : ", the ground NOT solid before the load";
                     }
                     catch (Exception) { }
                 }
@@ -1418,7 +1421,7 @@ namespace ForestOverlay.Modules
                 // Saved relative to a parent (a keycard cutscene holds the
                 // player under the card reader): the restore put the
                 // player at those numbers in the world.
-                string placeNote = r.Ok && file != null ? PutPlayerBack(file, false) : "";
+                string placeNote = r.Ok && file != null ? PutPlayerBack(file, false, outOfCave) : "";
                 // A restore from the water: the game's swim exit re-equips
                 // what swimming put away beside the restored hands (T-0572:
                 // the axe beside the blueprint). Quiet since Arm; a swim
@@ -1571,13 +1574,17 @@ namespace ForestOverlay.Modules
             return "view put back (yaw " + f.Yaw.ToString("F0") + ", pitch " + f.Pitch.ToString("F0") + ")";
         }
 
-        private string PutPlayerBack(SavestateFile f, bool caveToo)
+        private string PutPlayerBack(SavestateFile f, bool caveToo) { return PutPlayerBack(f, caveToo, false); }
+
+        /// `outOfCave`: a surface state loaded in a cave, whose ground may have been open for a moment all the same.
+        private string PutPlayerBack(SavestateFile f, bool caveToo, bool outOfCave)
         {
             if (!Ctx.Player.Found) return "";
             Vector3 at = new Vector3(f.X, f.Y, f.Z);
             if (at == Vector3.zero) return "";
             Vector3 was = Ctx.Player.Transform.position;
-            if ((was - at).sqrMagnitude < MisplacedDistance * MisplacedDistance) return "";
+            bool dropped = outOfCave && CaveRules.Dropped(at, was);
+            if (!dropped && (was - at).sqrMagnitude < MisplacedDistance * MisplacedDistance) return "";
             string cave = "";
             if (caveToo)
             {
@@ -1586,6 +1593,7 @@ namespace ForestOverlay.Modules
             }
             Ctx.Player.MoveTo(at, Ctx.Player.Transform.rotation);
             Ctx.Bridge.EndFall();
+            if (dropped) return "player put back at the captured spot (dropped " + (at.y - was.y).ToString("F1") + " m into the open ground)";
             return "player put back at the captured spot (restored " + (was - at).magnitude.ToString("F0") +
                    " m away - saved relative to a parent)" + (cave.Length > 0 ? ", " + cave : "");
         }

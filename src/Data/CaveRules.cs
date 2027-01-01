@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace ForestOverlay.Data
 {
     /// What a teleport's destination asks of the player's cave state, from the terrain's height
@@ -22,6 +24,13 @@ namespace ForestOverlay.Data
         public static bool InCave(float terrainHeight, float y, bool inCaves)
         {
             return terrainHeight - y > (inCaves ? DepthInCaves : DepthFromSurface);
+        }
+
+        /// A player loaded onto the surface at `at` dropped through the open terrain meanwhile: below it, hardly to the side.
+        public static bool Dropped(Vector3 at, Vector3 now)
+        {
+            float dx = now.x - at.x, dz = now.z - at.z;
+            return at.y - now.y > 0.3f && dx * dx + dz * dz < 4f;
         }
 
         /// A place on the surface needs the terrain solid. In the sinkhole it is left as it is:
