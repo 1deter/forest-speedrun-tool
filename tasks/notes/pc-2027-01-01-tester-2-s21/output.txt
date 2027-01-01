@@ -1,0 +1,302 @@
+=== piece a1
+a1v 'Rope' found 1 [(1226, 389, 45, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\a1-edit.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\a1-open.png
+a1w ['FOREST OVERLAY', 'V0.24.553', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r16-bare', 'TIMED', 'e2e-r16-deep', 'TIMED', 'e2e-r16-golds', 'TIMED', 'e2e-r16-gone', 'TIMED', 'e2e-r16-many', 'TIMED', 'e2e-r16-other', 'TIMED', 'e2e-r16-plain', 'e2e-r16-rows', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-r16-rows', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r16-rows', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope', 'ZONE', 'Kind', 'EVENT', 'ITEM', 'Zone', 'EDIT IN THE WORLD', 'Split name', 'Rope', 'Hidden in runs', 'Order', 'DOWN', 'UP', '×', 'Water', 'ZONE', 'END', 'Keycard', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Zones', 'EDIT IN THE WORLD', 'Autosplit', 'item-53', 'ESC']
+[]
+
+=== piece a2
+a2-kind-b 'EVENT' found 1 [(1646, 433, 57, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\a2-kind.png
+a2-list-b 'pick an event' found 0 []
+open {'First': None, 'Count': None, 'Cursor': None, 'UserLit': None, '_barHeld': None, '_listScreen': None, 'Query': None, 'open': 'False'}
+a2w ['FOREST OVERLAY', 'V0.24.553', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-r16-bare', 'TIMED', 'e2e-r16-deep', 'TIMED', 'e2e-r16-golds', 'TIMED', 'e2e-r16-gone', 'TIMED', 'e2e-r16-many', 'TIMED', 'e2e-r16-other', 'TIMED', 'e2e-r16-plain', 'e2e-r16-rows', 'TIMED', 'SEGMENTS', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-r16-rows', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r16-rows', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope', 'ZONE', 'Kind', 'EVENT', 'ITEM', 'Zone', 'EDIT IN THE WORLD', 'Split name', 'Rope', 'Hidden in runs', 'Order', 'DOWN', 'UP', '×', 'Water', 'ZONE', 'END', 'Keycard', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Zones', 'EDIT IN THE WORLD', 'Autosplit', 'item-53', 'Replace this zone?', "Checkpoint 1's zone goes."]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 150, in <module>
+  File "piece 2", line 147, in cr
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\site-packages\PIL\Image.py", line 3654, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\Documents\\Claude\\forest-speedrun-tool\\.claude\\worktrees\\jolly-jepsen-ea1457\\tests\\e2e\\reports\\round35-20270101-230020\\a2-list.png'
+
+
+=== piece a3
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\a3-box.png
+a3-list-b 'PICK AN EVENT' found 1 [(1550, 474, 133, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\a3-list.png
+open {'First': '0', 'Count': '780', 'Cursor': '1', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\a3c.jpg (900, 834)
+['r5air', 'TIMED', 'r5c', 'TIMED', 'DELETE', 'DUPLICATE', 'e2e-r16-rows', 'TIMES', 'EDIT', 'TIMED', 'Name', 'e2e-r16-rows', 'Group', 'E2E', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', '×', 'Rope', 'EVENT', 'Kind', 'EVENT', 'ITEM', 'PICK AN EVENT', 'ENDGAME', 'VAULT DOOR (KEYCARD)', 'FINDING TIMMY (ARTIFACT)', 'APPROACHING MEGAN (SHE TRANSFORMS)', 'PICKING MEGAN UP AFTER THE FIGHT', 'PUTTING MEGAN IN THE ARTIFACT', 'GOLD KEYCARD: AUTOMATIC DOOR', 'GOLD KEYCARD: RED ELEVATOR', 'Split name', 'Rope', 'Hidden in runs', 'Order', 'DOWN', 'UP', '×', 'Water', 'ZONE', 'ESC', 'BACK', 'F7', 'RESTART']
+
+=== piece a4
+groups [(0, 'ENDGAME'), (21, 'STARTS'), (24, 'CAVES'), (57, 'CLOTHING'), (91, 'PASSENGERS'), (137, 'AUTOSPLIT'), (139, 'RIDES, ROPE'), (152, 'BUILDING'), (294, 'CRAFTING'), (527, 'EAT, DRINK'), (760, 'FIGHTS'), (772, 'STORY, SLEEP')]
+group 0 row 0 first 0
+group 1 row 21 first 21
+group 2 row 24 first 24
+group 3 row 57 first 57
+group 4 row 91 first 91
+group 5 row 137 first 137
+group 6 row 139 first 139
+group 7 row 152 first 152
+group 8 row 294 first 294
+group 9 row 527 first 527
+group 10 row 760 first 760
+group 11 row 772 first 772
+end {'First': '772', 'Count': '780', 'Cursor': '776', 'UserLit': 'True', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\groups.jpg
+ever cut 1 [(15, 'KEYCARD DOOR (VAULT, GOLD AUTOMATIC DOO...', 'KEYCARD DOOR (VAULT, GOLD AUTOMATIC DOOR)')]
+
+=== piece a5
+at 12 {'First': '12', 'Count': '780', 'Cursor': '16', 'UserLit': 'True', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\a5c.jpg (700, 434)
+
+=== piece a6
+bar x 1706.4 y 499.73 758.9300000000001 ['[practice]._selected.Checkpoints[0].EventName = ""  (String)']
+d1 held {'First': '437', 'Count': '780', 'Cursor': '438', 'UserLit': 'False', '_barHeld': 'True', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+d1 let go {'First': '618', 'Count': '780', 'Cursor': '619', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d1-hc.jpg (500, 310)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d1-rc.jpg (500, 310)
+d2 held {'First': '284', 'Count': '780', 'Cursor': '291', 'UserLit': 'False', '_barHeld': 'True', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+d2 let go {'First': '141', 'Count': '780', 'Cursor': '148', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d2-hc.jpg (500, 310)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d2-rc.jpg (500, 310)
+track below {'First': '759', 'Count': '780', 'Cursor': '761', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d3c.jpg (500, 310)
+track above {'First': '116', 'Count': '780', 'Cursor': '123', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d4c.jpg (500, 310)
+picked so far ['[practice]._selected.Checkpoints[0].EventName = ""  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\drag.jpg (1518, 632)
+row 4 is ItemAt(Int32 slot) returned 120 PASSENGERS FOUND: 28
+after row click open False ['selected.Checkpoints[0].EventName = "passenger-28"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d5.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\d5c.jpg (600, 556)
+
+=== piece a7
+e0-b 'PASSENGERS FOUND: 28' found 1 [(1468, 474, 214, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e0.png
+moved on {'First': '0', 'Count': '779', 'Cursor': '3', 'UserLit': 'True', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+lit APPROACHING MEGAN (SHE TRANSFORMS)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e1c.jpg (500, 310)
+one notch {'First': '1', 'Count': '779', 'Cursor': '4', 'UserLit': 'True', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+lit PICKING MEGAN UP AFTER THE FIGHT row under the pointer 1 +3 = 4 cursor 4
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e2c.jpg (500, 310)
+three more {'First': '4', 'Count': '779', 'Cursor': '7', 'UserLit': 'True', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+lit GOLD KEYCARD: RED ELEVATOR
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e3c.jpg (500, 310)
+ENTER picked ['selected.Checkpoints[0].EventName = "red-elevator"  (String)'] open False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e4c.jpg (500, 310)
+[]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 172, in <module>
+IndexError: list index out of range
+
+
+=== piece a8
+e5-b 'GOLD KEYCARD: RED ELEVATOR' found 1 [(1402, 474, 281, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e5.png
+down twice {'First': '0', 'Count': '779', 'Cursor': '3', 'UserLit': 'True', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+lit APPROACHING MEGAN (SHE TRANSFORMS)
+e6 held {'First': '659', 'Count': '779', 'Cursor': '660', 'UserLit': 'False', '_barHeld': 'True', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+e6 let go {'First': '771', 'Count': '779', 'Cursor': '772', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e6-hc.jpg (500, 310)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e6-rc.jpg (500, 310)
+at the end {'First': '771', 'Count': '779', 'Cursor': '772', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:1237.30, y:499.73, width:474.10, height:259.20)', 'Query': '', 'open': 'True'}
+lit STORY PROGRESS (ANY)
+ENTER picked ['tice]._selected.Checkpoints[0].EventName = "story"  (String)'] open False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e7.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e7c.jpg (500, 310)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\step34.jpg (1518, 632)
+value STORY PROGRESS (ANY)
+e8-b 'STORY PROGRESS (ANY)' found 1 [(1470, 474, 213, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e8.png
+open True
+e9 'Order' found 1 [(1245, 875, 50, 20)]
+beside: open False ['tice]._selected.Checkpoints[0].EventName = "story"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e9p.png
+e10-b 'STORY PROGRESS (ANY)' found 1 [(1470, 474, 213, 20)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e10.png
+open True
+ESC: open False ['tice]._selected.Checkpoints[0].EventName = "story"  (String)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e11.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\e11c.jpg (600, 556)
+
+=== piece a9
+window open still ['FOREST OVERLAY', 'V0.24.553', 'PRACTICE']
+f1v 'Group' found 1 [(609, 387, 62, 24)]
+[('E2E', [1064, 389, 32, 20]), ('×', [1684, 389, 8, 20]), ('Rope', [1226, 389, 45, 20]), ('EVENT', [1285, 391, 41, 15])]
+group {'First': None, 'Count': None, 'Cursor': None, 'UserLit': None, '_barHeld': None, '_listScreen': None, 'Query': None, 'open': 'False'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f1c.jpg (700, 532)
+
+=== piece b1
+36 ['Segments', 'Website', 'e2e', 'zz'] rows e2e
+renamed 7 now ['GROUPA0', 'GROUPA1', 'GROUPA2', 'GROUPA3', 'GROUPA4', 'GROUPA5', 'GROUPA6', 'e2e', 'Segments', 'Segments', 'Segments', 'Segments']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 10", line 170, in <module>
+  File "piece 10", line 7, in find
+  File "piece 10", line 5, in fr
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\rounds\pages.py", line 33, in take
+    r.stop("no frame was written for %s: is this a Dev build, is the page open?" % name)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: no frame was written for f2v: is this a Dev build, is the page open?
+
+
+=== piece b1
+36 ['GROUPA0', 'GROUPA1', 'GROUPA2', 'GROUPA3', 'GROUPA4', 'GROUPA5', 'GROUPA6', 'Segments', 'Website', 'e2e', 'zz'] rows e2e
+renamed 7 now ['GROUPA0', 'GROUPA1', 'GROUPA2', 'GROUPA3', 'GROUPA4', 'GROUPA5', 'GROUPA6', 'e2e', 'Segments', 'Segments', 'Segments', 'Segments']
+f2v 'Group' found 1 [(609, 387, 62, 24)]
+group {'First': '0', 'Count': '9', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f2c.jpg (500, 648)
+A typed {'First': '0', 'Count': '7', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:226.80)', 'Query': 'a', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f3c.jpg (500, 648)
+
+=== piece b1
+36 ['Segments', 'Website', 'e2e', 'zz'] rows e2e
+renamed 7 now ['GROUPE0', 'GROUPE1', 'GROUPE2', 'GROUPE3', 'GROUPE4', 'GROUPE5', 'GROUPE6', 'e2e', 'Segments', 'Segments', 'Segments', 'Segments']
+f2v 'Group' found 1 [(609, 387, 62, 24)]
+group {'First': '0', 'Count': '9', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f2c.jpg (500, 648)
+E typed {'First': '0', 'Count': '8', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': 'e', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f3c.jpg (500, 648)
+
+=== piece b1
+36 ['Segments', 'Website', 'e2e', 'zz'] rows e2e
+renamed 7 now ['GROUPE0', 'GROUPE1', 'GROUPE2', 'GROUPE3', 'GROUPE4', 'GROUPE5', 'GROUPE6', 'e2e', 'Segments', 'Segments', 'Segments', 'Segments']
+f2v 'Group' found 1 [(609, 387, 62, 24)]
+group {'First': '0', 'Count': '10', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f2c.jpg (500, 648)
+E typed {'First': '0', 'Count': '9', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': 'e', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f3c.jpg (500, 648)
+f4 held {'First': '1', 'Count': '9', 'Cursor': '1', 'UserLit': 'False', '_barHeld': 'True', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': 'e', 'open': 'True'}
+f4 let go {'First': '1', 'Count': '9', 'Cursor': '1', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': 'e', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f4-hc.jpg (500, 648)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f4-rc.jpg (500, 648)
+bar hovered {'First': '1', 'Count': '9', 'Cursor': '1', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:609.00, y:420.75, width:520.00, height:259.20)', 'Query': 'e', 'open': 'True'}
+ENTER: group e open False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f5.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\f5c.jpg (500, 648)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\group.jpg (2024, 654)
+
+=== piece b2
+{'Resolution': 0, 'Preset': 1, 'Eye Adaptation': 2, 'Vsync': 3, 'Fullscreen': 4, 'Max Frame Rate': 5}
+{'Resolution': '1920x1080', 'Preset': 'CUSTOM', 'Eye Adaptation': 'DX11', 'Vsync': 'OFF', 'Fullscreen': 'OFF', 'Max Frame Rate': 'NO LIMIT'} fov 95.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\o0c.jpg (1000, 562)
+o1v '1920x1080' found 1 [(597, 267, 97, 22)]
+resolution {'First': '0', 'Count': '3', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:90.74, y:303.63, width:638.22, height:125.55)', 'Query': '', 'open': 'True'}
+box 90.74 303.63 638.22 125.55
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\o1c.jpg (700, 169)
+o2 held {'First': None, 'Count': None, 'Cursor': None, 'UserLit': None, '_barHeld': None, '_listScreen': None, 'Query': None, 'open': 'False'}
+o2 let go {'First': None, 'Count': None, 'Cursor': None, 'UserLit': None, '_barHeld': None, '_listScreen': None, 'Query': None, 'open': 'False'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\o2-hc.jpg (500, 121)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\o2-rc.jpg (500, 121)
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 169, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get static:ForestOverlay.Core.Dropdown _open._pick.Window.First`: _open is null
+
+
+=== piece b3
+options True size ['1920', '1080', 'False']
+value 2560x1440 items {'1920x1080': 0, '2560x1664': 2, '3840x2160': 3} fov 95.0
+display {'Resolution': ('2560x1440', 3), 'Preset': ('CUSTOM', 5), 'Eye Adaptation': ('DX11', 1), 'Vsync': ('OFF', 1), 'Fullscreen': ('OFF', 2), 'Max Frame Rate': ('NO LIMIT', 1)}
+graphics {'Antialiasing': ('DISABLED', 2), 'Shadows': ('ULTRA LOW', 5), 'FarShadows': ('OFF', 1), 'DrawDistance': ('MEDIUM', 4), 'Sunshine Occlusion': ('OFF', 1), 'Scatter': ('ULTRA LOW', 4), 'Terrain': ('SIMPLE', 2), 'TextureQuality': ('QUARTER RESOLUTION', 2), 'Grass Distance': ('VERY NEAR', 4), 'GrassDensity': ('VERY LOW', 4), 'OceanQuality': ('FLAT', 2), 'SSAO Type': ('UNITY', 1), 'SSAO': ('OFF', 3), 'Motion Blur': ('DISABLED', 4), 'ChromaticAbberation': ('ON', 1), 'Bloom': ('OFF', 1), 'FilmGrain': ('ON', 1), 'Color Grading': ('M131', 12), 'Screen Space Reflection': ('OFF', 1), 'Volumetric Clouds': ('OFF', 1)}
+gameplay {'Voice Count': ('128', 3), 'Regrow mode': ('OFF', 1), 'Allow Cheats': ('OFF', 1), 'Allow Destruction Mode': ('ON', 1), 'Realistic Player Damage': ('OFF', 1), 'Ghost Tint': ('0', 1), 'Show Hud': ('ON', 1), 'OverlayIcons': ('ON', 1), 'OverlayIconsGrouping': ('ON', 1), 'Show Projectile Reticle': ('ON', 1), 'Show Player Names': ('ON', 1), 'Show StealthMeter': ('ON', 1), 'Language': ('English', 15)}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\o4c.jpg (1100, 618)
+
+=== piece b4
+size ['1920', '1080']
+[1512.2, 633.1, 42.0, 22.0]
+color grading {'First': '0', 'Count': '12', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:950.70, y:669.64, width:638.43, height:334.80)', 'Query': '', 'open': 'True'}
+box 950.7 669.64 638.43 334.8
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\h1c.jpg (500, 312)
+h2 held {'First': '4', 'Count': '12', 'Cursor': '4', 'UserLit': 'False', '_barHeld': 'True', '_listScreen': '(x:950.70, y:669.64, width:638.43, height:334.80)', 'Query': '', 'open': 'True'}
+h2 let go {'First': '4', 'Count': '12', 'Cursor': '4', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:950.70, y:669.64, width:638.43, height:334.80)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\h2-hc.jpg (500, 312)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\h2-rc.jpg (500, 312)
+h3 held {'First': '0', 'Count': '12', 'Cursor': '4', 'UserLit': 'False', '_barHeld': 'True', '_listScreen': '(x:950.70, y:669.64, width:638.43, height:334.80)', 'Query': '', 'open': 'True'}
+h3 let go {'First': '0', 'Count': '12', 'Cursor': '4', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:950.70, y:669.64, width:638.43, height:334.80)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\h3-hc.jpg (500, 312)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\h3-rc.jpg (500, 312)
+track below {'First': '4', 'Count': '12', 'Cursor': '4', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:950.70, y:669.64, width:638.43, height:334.80)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\h4c.jpg (500, 312)
+still on the page True same values True fov True
+ESC list open False options True same True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\grading.jpg (1518, 636)
+
+=== piece c1
+size [1920, 1080]
+['FOREST OVERLAY', 'V0.24.553', 'PRACTICE', 'TOGGLE', 'HOLD', 'TOGGLE', 'HOLD', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', '7.2', '6.6', '0', 'SENSITIVITY UNIT', 'IN', 'CM', 'GAME', 'SEPARATE X AND Y']
+size [2560, 1440]
+size at the end [2560, 1440] [(1920, 1080), (2560, 1440), (2560, 1440), (2560, 1440), (2560, 1440)]
+back [2560, 1440]
+
+=== piece c1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 18", line 168, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\rounds\41_game_options.py", line 355, in own_size
+    return r.stop("RESOLUTION's list has no %s: %s" % (want if want not in found else old or "value", ", ".join(found) or "nothing")) or (lambda: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: RESOLUTION's list has no 2560x1440: 1920x1080, 2560x1664, 3840x2160
+
+
+=== piece c2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 19", line 168, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\rounds\41_game_options.py", line 355, in own_size
+    return r.stop("RESOLUTION's list has no %s: %s" % (want if want not in found else old or "value", ", ".join(found) or "nothing")) or (lambda: None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: RESOLUTION's list has no 2560x1440: 1920x1080, 2560x1664, 3840x2160
+
+
+=== piece c3
+size [2560, 1440]
+['FOREST OVERLAY', 'V0.24.553', 'PRACTICE', 'TOGGLE', 'HOLD', 'TOGGLE', 'HOLD', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', '7.2', '6.6', '0', 'SENSITIVITY UNIT', 'IN', 'CM', 'GAME', 'SEPARATE X AND Y']
+size [2560, 1440]
+size at the end [2560, 1440] [(2560, 1440), (2560, 1440), (2560, 1440), (2560, 1440), (2560, 1440)]
+back [2560, 1440]
+
+=== piece c2
+size [2560, 1664]
+['FOREST OVERLAY', 'V0.24.553', 'PRACTICE', 'TOGGLE', 'HOLD', 'TOGGLE', 'HOLD', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', '7.2', '6.6', '0', 'SENSITIVITY UNIT', 'IN', 'CM', 'GAME', 'SEPARATE X AND Y']
+size [2560, 1664]
+size at the end [2560, 1664] [(2560, 1664), (2560, 1664), (2560, 1664), (2560, 1664), (2560, 1664)]
+back [2560, 1664]
+
+=== piece c1
+size [1920, 1080]
+['FOREST OVERLAY', 'V0.24.553', 'PRACTICE', 'TOGGLE', 'HOLD', 'TOGGLE', 'HOLD', 'ON', 'OFF', 'ON', 'OFF', 'ON', 'OFF', '7.2', '6.6', '0', 'SENSITIVITY UNIT', 'IN', 'CM', 'GAME', 'SEPARATE X AND Y']
+size [1920, 1080]
+size at the end [1920, 1080] [(1920, 1080), (1920, 1080), (1920, 1080), (1920, 1080), (1920, 1080)]
+back [1920, 1080]
+
+=== piece g1
+[831.0, 442.2, 72.0, 16.0]
+j1 'Item' found 2 [(831, 442, 72, 16), (831, 474, 67, 24)]
+items {'First': '0', 'Count': '230', 'Cursor': '0', 'UserLit': 'False', '_barHeld': 'False', '_listScreen': '(x:822.90, y:508.26, width:648.14, height:291.60)', 'Query': '', 'open': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\j2.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\j3.png
+['God mode', 'No blood on the screen', 'No stagger after a hard landing', 'WORLD', 'Fast building', 'Logs in the inventory', '5', 'Killed enemies after a restore', 'STAY DEAD', 'RESPAWN', 'ITEM CAPS', 'Arm', '+  Item', 'ESC', 'BACK']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\j3c.jpg (800, 320)
+
+=== piece g2
+(1920, 1080)
+(2560, 1440)
+(2560, 1664)
+

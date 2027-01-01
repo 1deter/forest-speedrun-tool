@@ -105,7 +105,7 @@ namespace ForestOverlay.Game
         // the two swapped.
         public static readonly Hook[] Hooks =
         {
-            new Hook(KeycardDoor, "Keycard door (vault, gold automatic door)",
+            new Hook(KeycardDoor, "Keycard door (vault or gold)",
                      "playerOpenKeypadDoorAction", "openDoorRoutine", false),
             new Hook("timmy-pickup", "Finding Timmy (artifact)",
                      "TheForest.Player.Actions.PlayerPickupTimmyAction", "pickupTimmyRoutine", false),
