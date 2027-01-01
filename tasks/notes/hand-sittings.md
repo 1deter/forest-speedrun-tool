@@ -140,6 +140,8 @@ These are round 38's own steps, no note says that they were ever played. Each li
 
 ## 5b: gates, a blueprint, fires and traps
 
+Played to its end on 1 January 2027: `pc-2027-01-01-tester-2-5c/run.md` and `pc-2027-01-01-tester-2-5bc/run.md`.
+
 `B.clean(r)` first, plots from round 36 (`PLOTS`). `B.must(r,"WallDefensiveGate",x,z,back=9)` puts one up, `B.look_at(x,z)` stands before it.
 
 | Task | Do | What must be there |
@@ -149,6 +151,8 @@ These are round 38's own steps, no note says that they were ever played. Each li
 | T-1213 | T-1210.md 4 and 5: before the run a fire, a noose, a deadfall, a log holder, a hut; in it the fire lit, the traps sprung, two logs taken, the hut hit twice and blown up; a blueprint filled log by log, a finished wall hit. Round 33's `1` and 38's `1t` and `2l` were right for fire, trap and hut: play what they lack (noose, holder, wall log by log). | each change at its moment; each log solid when it went in; ESC: all as before the WATCH |
 
 ## 5c: a load in a run, on the water
+
+Played to its end on 1 January 2027: `pc-2027-01-01-tester-2-5c/run.md`.
 
 | Task | Do | What must be there |
 |---|---|---|
