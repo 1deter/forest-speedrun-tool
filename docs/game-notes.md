@@ -5684,7 +5684,10 @@ tasks/notes/pc-2026-12-23-T-1419 on claude/project-thread-k08in9; `~` = `HudGui.
   (IL). None but the last two hand the object out, so the recorder makes an
   empty object before the call and takes the scene roots with a lower instance
   id after it (the ids and the roots are live, *Dropped copies and instance
-  ids*; the way to find them is not proved live yet).
+  ids*; proved live for a flare gun's flare, PC 2027-01-01).
+- **Two shots do not go by the bag** (PC 2027-01-01): `slingShotController.fireProjectile` makes the slingshot's stone with
+  `Instantiate` (IL); a multi-thrower's is `TheForest.Items.World.MultiThrowerProjectile`,
+  `InitProjectile(Int32 itemId, Transform rendererTr)` (bridge).
 - **A broken weapon rack's weapon** is a new pickup at the scene's root: a flare gun came as `FlareGunEmpty(Clone)`
   with a `BillBoardFlareGunSheen` on it (live, PC 2026-12-26, two plays); which method makes it is not known (T-2607).
 - A multi-thrower's shot is `MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed`

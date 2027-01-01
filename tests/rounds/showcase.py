@@ -576,7 +576,8 @@ def prompts(r):
 def throws(r):
     h, s = r.shared("29_used_heard"), side(r)
     out = film(r, "e2e-show-throws", keys(*s.tilt(8)),       # a little down: what lands stays in the picture
-               say("An arrow"), mark("arrow"), trying("the arrow", h.shoot), say("A spear"), mark("spear"), trying("the spear", h.spear),
+               say("An arrow"), mark("arrow"), trying("the arrow", h.shoot),
+               say("A slingshot's stone"), mark("stone"), trying("the stone", h.sling), say("A spear"), mark("spear"), trying("the spear", h.spear),
                say("A molotov"), mark("molotov"), trying("the molotov", h.molotov), keys("wait 1"), say("A flare"), mark("flare"), trying("the flare", h.flare),
                say("A bomb"), mark("bomb"), trying("the bomb", h.bomb), mark("lands"), keys("wait 6"), state={"hands": True})
 
@@ -585,7 +586,7 @@ def throws(r):
         third(r, 3)
         speed(r, HALF)
         back_to(r, at(out, "lands", -1))
-    replay(r, "e2e-show-throws", (at(out, "arrow"), "Each flies and lands where it did in the run"), (at(out, "molotov"), "The molotov and the flare, each lit, then thrown"),
+    replay(r, "e2e-show-throws", (at(out, "arrow"), "Each flies and lands where it did in the run"), (at(out, "molotov"), "The molotov and the flare, each lit, then thrown; the molotov's fire burns where it broke"),
            (at(out, "bomb"), "The bomb goes off at the same moment"), (at(out, "lands", 4.8), blast))
 
 
