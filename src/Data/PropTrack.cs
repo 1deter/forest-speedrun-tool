@@ -253,7 +253,7 @@ namespace ForestOverlay.Data
     // *Replays: bombs, bodies, prompts and menus*). Own lines in the .run,
     // which older readers and the site skip:
     //
-    //   o|<id>|<t>|<kind>                              a prop from t on
+    //   o|<id>|<t>|<kind>                              a prop from t on; <kind>/<way> = a piece of it (T-2285)
     //   op|<id>|<t>|<x>|<y>|<z>|<qx>|<qy>|<qz>|<qw>    its way, key to key
     //   os|<id>|<t>|<parts>|<hex>                      which of its parts are seen from t on (T-1195)
     //   oe|<id>|<t>|<blew / gone>                      it left
@@ -284,6 +284,22 @@ namespace ForestOverlay.Data
         {
             int at = name != null ? name.IndexOf("(Clone)", StringComparison.Ordinal) : -1;
             return ActorSet.CleanName(at > 0 ? name.Substring(0, at) : name);
+        }
+
+        /// A piece of a thing that broke, which flies by itself (T-2285): the thing's kind, '/', its way down from the
+        /// thing. "" when it can't be told by that.
+        public static string PieceKind(string whole, string way)
+        {
+            if (string.IsNullOrEmpty(whole) || string.IsNullOrEmpty(way) || ActorSet.CleanName(way) != way || way.IndexOf("(Clone)", StringComparison.Ordinal) >= 0) return "";
+            return whole + "/" + way;
+        }
+
+        /// The thing's kind, and the piece's way down from it ("" = the thing itself).
+        public static string WholeKind(string kind, out string way)
+        {
+            int at = kind.IndexOf('/');
+            way = at > 0 ? kind.Substring(at + 1) : "";
+            return at > 0 ? kind.Substring(0, at) : kind;
         }
 
         // --- recording -------------------------------------------------------

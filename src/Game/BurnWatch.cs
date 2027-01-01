@@ -303,6 +303,14 @@ namespace ForestOverlay.Game
             }
         }
 
+        /// The part of a thrown thing that sets the ground on fire as it breaks, and holds its pieces (`SmirBroken`); null
+        /// when it has none.
+        public static Transform BreaksAt(Transform root)
+        {
+            Component c = _spread != null ? root.GetComponentInChildren(_spread, true) : null;
+            return c != null && c.transform != root ? c.transform : null;
+        }
+
         // False: nothing more is to come from it.
         private static bool Spreading(Spread s, float now, bool told)
         {

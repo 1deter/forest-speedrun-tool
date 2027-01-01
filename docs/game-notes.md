@@ -2853,7 +2853,7 @@ asleep one keeps it asleep there** (bridge, 10 s watched).
 
 **Cave families (IL + bridge, v0.24.49-50).** Cave spawners
 (`allCaveSpawns`, e.g. `mutantCaveSpawnerCave6 (11)`) are scene objects
-that stay. `PlayerStats.InACave` starts `mutantController.updateCaveSpawns`
+that stay. Not for good: the game destroys one with its last member's death (IL; PC 2027-01-01). `PlayerStats.InACave` starts `mutantController.updateCaveSpawns`
 (enables the spawners, nearest first, `invokeSpawn`; `checkSpawn` spawns
 a family within 130 m unless `alreadySpawned`) and invokes
 `doRemoveWorldMutants` 30 s later. `doSpawn` clears `allMembers` and
