@@ -24,7 +24,7 @@ namespace ForestOverlay.Game
     // not in the notes, so they are asked for what they hold: an object that
     // is on, is no part of the bottle and is named as a fire (right in game,
     // 2027-01-01). Once the run showed two more flames and a burning plant
-    // beside it that were not recorded, cause not known (I-1739 of that play):
+    // beside it that were not recorded, cause not known (tasks/notes/T-2283.md, B):
     // so for a while after one the pool is looked through for flames nobody
     // told of, and the log says whose they were (Missed).
     //
@@ -94,10 +94,10 @@ namespace ForestOverlay.Game
         private static Func<object, object> _parent;
         private static Type _tree;
         private static bool _said;
-        // From Burn's prefix to the Ignite it calls.
-        private static object _letGo;
-        private static string _letGoName;
-        private static Vector3 _letGoAt;
+        // What Burn is about to let go of, for the Ignite it calls, or for Missed if that went past us. The latest last.
+        private struct Left { public object Fire; public string Name; public Vector3 P; }
+        private const int MostLeft = 64;
+        private static readonly List<Left> LetGo = new List<Left>();
 
         public static void Install(ManualLogSource log, string harmonyId)
         {
@@ -172,6 +172,7 @@ namespace ForestOverlay.Game
             Flames.Clear();
             Spreads.Clear();
             Names.Clear();
+            LetGo.Clear();
             _pool = null;
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
@@ -194,7 +195,7 @@ namespace ForestOverlay.Game
         /// Each frame. `told`: a run records (or is about to), else only what has ended is forgotten.
         public static void Tick(bool told)
         {
-            if (Plants.Count == 0 && Flames.Count == 0 && Spreads.Count == 0) { if (Names.Count > 0) Names.Clear(); return; }
+            if (Plants.Count == 0 && Flames.Count == 0 && Spreads.Count == 0 && _pool == null) { if (Names.Count > 0) Names.Clear(); return; }
             try { Look(told); }
             catch (Exception e)
             {
@@ -357,7 +358,13 @@ namespace ForestOverlay.Game
                 bool plant = of != null && _damage.IsInstanceOfType(of);
                 if (of != null && !plant) continue;   // some other thing's fire, which is recorded as its own
                 if (plant && !_burning(of)) plant = false;   // the one it was lent to before
-                if (plant) Follow(of, told ? now : -1f);
+                if (plant)
+                {
+                    // Not followed = its flames alone, as nobody's; an error here must not end the others' watch.
+                    try { Follow(of, told ? now : -1f); }
+                    catch (Exception e) { NotFollowed(e); }
+                    plant = Of(of) != null;
+                }
                 else
                 {
                     Flame f;
@@ -409,15 +416,19 @@ namespace ForestOverlay.Game
         // Read-only; none of these throws into the game.
         private static void BurnPrefix(object __instance)
         {
-            _letGo = null;
             try
             {
+                int old = LeftBy(__instance);
+                if (old >= 0) LetGo.RemoveAt(old);
                 Component lod = _lodBase != null ? _lodBase.GetValue(__instance) as Component : null;
                 if (lod == null) return;
                 bool tree;
-                _letGoName = WorldWatch.SceneName(lod, out tree);
-                _letGoAt = lod.transform.position;
-                _letGo = __instance;
+                Left l;
+                l.Fire = __instance;
+                l.Name = WorldWatch.SceneName(lod, out tree);
+                l.P = lod.transform.position;
+                if (LetGo.Count >= MostLeft) LetGo.RemoveAt(0);
+                LetGo.Add(l);
             }
             catch (Exception) { }
         }
@@ -429,12 +440,20 @@ namespace ForestOverlay.Game
                 Component fire = __instance as Component;
                 if (fire != null && _burning(fire) && Of(fire) == null) Follow(fire, WorldWatch.Recording ? Time.unscaledTime : -1f);
             }
-            catch (Exception e)
-            {
-                if (!_hookSaid && _log != null) _log.LogWarning("Replay fires: a plant that was lit could not be followed, " + e.GetType().Name + ": " + e.Message);
-                _hookSaid = true;
-            }
-            _letGo = null;
+            catch (Exception e) { NotFollowed(e); }
+        }
+
+        private static void NotFollowed(Exception e)
+        {
+            if (!_hookSaid && _log != null) _log.LogWarning("Replay fires: a plant that was lit could not be followed, " + e.GetType().Name + ": " + e.Message);
+            _hookSaid = true;
+        }
+
+        // Its place in LetGo, or -1.
+        private static int LeftBy(object fire)
+        {
+            for (int i = LetGo.Count - 1; i >= 0; i--) if (ReferenceEquals(LetGo[i].Fire, fire)) return i;
+            return -1;
         }
 
         // A burning plant not known yet. `at` below 0: nothing is told, only kept.
@@ -453,13 +472,18 @@ namespace ForestOverlay.Game
                 p.Name = WorldWatch.SceneName(lod, out p.Tree);
                 p.P = lod.transform.position;
             }
-            else if (ReferenceEquals(_letGo, fire))
+            else
             {
-                p.Name = _letGoName;
-                p.P = _letGoAt;
+                int left = LeftBy(fire);
+                if (left >= 0)
+                {
+                    p.Name = LetGo[left].Name;
+                    p.P = LetGo[left].P;
+                    LetGo.RemoveAt(left);
+                }
             }
-            Plants.Add(p);
             Say(p, _used(fire), 1f, at);
+            Plants.Add(p);   // last: one that can't be read is not asked each frame
         }
 
         private static void PointPostfix(object __instance)
