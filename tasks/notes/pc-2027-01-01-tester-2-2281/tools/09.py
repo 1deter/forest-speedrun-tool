@@ -1,0 +1,2 @@
+b("get player Transform.position","get static:TheForest.Utils.LocalPlayer IsInCaves","get static:UnityEngine.Time timeScale")
+mk=r.mark(); b("release all","restore %s-src"%SV,"wait 3","get static:UnityEngine.Time time","get %s PlacedTime"%SP); show([l[-260:] for l in r.said(mk).splitlines() if "ForestOverlay" in l and "Bridge #" not in l][-8:]); show([(h,n[:22],p) for h,n,p in enemies(90)]); pic("q-look")
