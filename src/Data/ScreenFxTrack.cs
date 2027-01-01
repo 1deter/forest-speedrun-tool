@@ -182,13 +182,47 @@ namespace ForestOverlay.Data
             return Math.Min(1f, Math.Max(0f, clear + b * (full - clear)));
         }
 
+        /// The game's one view for its open book, whatever the setting (live: 70 at 95 and at 75).
+        public const float BookView = 70f;
+        private const float BookCloses = 2f;   // s: long past its way back
+
+        private static bool AsTheBook(float normal) { return Math.Abs(normal - BookView) < 1f; }
+
+        /// The book is open at `t`, or was just closed and the view not yet back at `normal`.
+        public bool AboutBook(float t, float normal, MenuTrack menus)
+        {
+            if (menus == null) return false;
+            KeyList<MenuTrack.Change> views = menus.Of(MenuTrack.View);
+            int at = menus.At(MenuTrack.View, t);
+            if (at >= 0 && views[at].Value == "Book") return true;
+            while (at > 0 && t - views[at].T < BookCloses && views[at - 1].Value != "Book") at--;
+            if (at <= 0 || t - views[at].T >= BookCloses) return false;
+            float closed = views[at].T;
+            if (Math.Abs(At(closed).View - normal) < ViewThreshold) return false;
+            for (int i = Keys.Count - 1; i >= 0 && Keys[i].T > closed; i--)
+                if (Keys[i].T <= t && Math.Abs(Keys[i].S.View - normal) < ViewThreshold) return false;
+            return true;
+        }
+
         /// The field of view for a watcher whose own is `own`, where the runner's was `view` and
         /// normally `normal`. The runner's zoom is kept, not their setting: twice as large there is
-        /// twice as large here. `menu` 0..1: the book is open, which the game shows at a view of its
-        /// own, and the recorded cursor fits its page only there. 0 = leave it as it is.
-        public static float ViewFor(float own, float normal, float view, float menu)
+        /// twice as large here. The open book is the exception: the game shows it at a view of its own
+        /// (BookView), and the recorded cursor fits its page only there. `book` (AboutBook): it is open, opens or
+        /// closes, so the way from the watcher's own to that view is as far gone as the runner's was, and
+        /// never past either end (I-1727). `menu` 0..1, eased by the clock, stands in for it where the
+        /// runner's own view was the book's, which then shows no way. 0 = leave it as it is.
+        public static float ViewFor(float own, float normal, float view, bool book, float menu)
         {
             if (view <= 0f || normal <= 0f || own <= 0f) return 0f;
+            if (!AsTheBook(normal))
+            {
+                menu = 0f;
+                if (book)
+                {
+                    float gone = (normal - view) / (normal - BookView);
+                    return gone >= 1f ? view : own + (BookView - own) * Math.Max(0f, gone);
+                }
+            }
             const float Half = (float)(Math.PI / 360.0);
             float v = Math.Abs(view - normal) < ViewThreshold ? own
                     : (float)(Math.Atan(Math.Tan(own * Half) * Math.Tan(view * Half) / Math.Tan(normal * Half)) / Half);

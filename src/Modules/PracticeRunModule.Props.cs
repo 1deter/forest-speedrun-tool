@@ -207,6 +207,7 @@ namespace ForestOverlay.Modules
                 _screenFx.BagBlood = _bag.Blood;
                 try { _bag.Show(t, _camView == ReplayView.FirstPerson); }
                 catch (System.Exception e) { StopReplayBag("a frame failed", e); }
+                if (_bag.Up) DrawTarget.CoveredFrame = Time.frameCount;   // no words or dots of ours at places in the world over it (I-1728)
             }
             WatchCost.Lap("inventory shown");
             if (!ReferenceEquals(_soundsFor, src)) return;
