@@ -1,0 +1,1 @@
+w.click(r,*w.middle(r,"_ddSpawn._rowRect")); g.run("wait 0.4"); pic("4b-list"); K("1c"); show(w.tab(r,"_ddSpawn.IsOpen")); pic("4b-after"); show([t for t in texts("4b-t") if "pawn" in t or "PAWN" in t][:5], texts("4b-t2")[10:18])
