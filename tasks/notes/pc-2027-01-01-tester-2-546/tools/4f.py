@@ -1,0 +1,2 @@
+# no start state: taken, 400 m away, capture, WATCH within 2 s, ESC, 5 s, the camp
+go(); a=R("as found"); take("Meds",first1("Meds",a)); g.run("wait 1"); a=R("taken"); far(3); m=r.mark(); g.run("capture t546-d",timeout=120); t=time.time(); x.watch(r,"e2e-t546-n"); show("WATCH on %.1f s after the capture"%(time.time()-t),x.on(r)); g.run("wait 2"); end(); g.run("wait 5"); show("replay on:",x.on(r)); go(); cmp(a,R("after ESC"),"step 4, no start, capture just before"); show(cz(m),times(m),errs(m))
