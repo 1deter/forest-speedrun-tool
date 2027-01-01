@@ -272,7 +272,7 @@ namespace ForestOverlay.Game
                 // A point keeps the flame that ran out, and the pool may have given that to another plant.
                 if (c == null || !c.gameObject.activeInHierarchy || !ReferenceEquals(_parent(c), p.Fire)) continue;
                 bool known = false;
-                for (int k = 0; k < Flames.Count && !known; k++) known = ReferenceEquals(Flames[k].Fire, c);
+                for (int k = 0; k < Flames.Count && !known; k++) known = ReferenceEquals(Flames[k].At, c.transform);
                 if (known) continue;
                 Flame f;
                 f.Fire = c;

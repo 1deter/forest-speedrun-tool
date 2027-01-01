@@ -14,6 +14,7 @@ namespace ForestOverlay.Data
         public const float Grown = 5f;     // seconds: it looks the same from then on
         private const float Apart = 0.5f;
         private const float Newly = 0.1f;  // lit just now: it grows by itself
+        private const float Frame = 0.05f; // it is first seen up to a frame after it was lit
 
         /// What a particle system is to be worked out to, in the seconds it counts itself (Unity's Simulate leaves its
         /// simulationSpeed out), to look as after `lit` seconds of the run. Once its first particles have died (`life`, in
@@ -38,7 +39,7 @@ namespace ForestOverlay.Data
             _on = true;
             float off = Math.Abs(lit - _age);
             // One that has hardly any is told at once: nobody waits half a second in a pause for it.
-            if (off <= Apart && !(_age < Newly && lit >= Newly)) return false;
+            if (off <= Apart && !(_age < Newly && lit >= Newly && off > Frame)) return false;
             _age = lit;
             return true;
         }

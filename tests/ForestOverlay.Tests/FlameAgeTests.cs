@@ -23,6 +23,17 @@ namespace ForestOverlay.Tests
             for (int i = 0; i < 900; i++) Assert.False(Told(ref a, i * Dt, Dt, out by));
         }
 
+        [Theory]
+        [InlineData(0.004f)]
+        [InlineData(0.012f)]
+        [InlineData(0.03f)]
+        public void FirstSeenAFrameAfterItWasLitItGrowsByItselfToo(float first)
+        {
+            FlameAge a = new FlameAge();
+            float by;
+            for (int i = 0; i < 300; i++) Assert.False(Told(ref a, first + i * Dt, Dt, out by));
+        }
+
         [Fact]
         public void AfterAPausedJumpItIsToldOnceAndHoldsStill()
         {
