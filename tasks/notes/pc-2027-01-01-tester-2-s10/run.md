@@ -27,6 +27,35 @@ From the code, not tried: `BurnStage.Light` returns at once while the flame is t
 
 `e2e-s10-hand3`, the first throw: at 14.3 and 16.2 s the run's pictures show three fires and the plant behind them turning red; the file has one `flame` and no `burn`, and WATCH one fire and a green plant (`fire-by-hand.jpg`, row 1: 1, 2 the run; 3 the replay). At 19.0 all were out and the plant stood. The same throw again (`16.py`) lit one fire, with one in the file. Aimed at a bush (`17.py`): all in the file. What burnt in the first was not read from the game: unknown.
 
+## T-1195, what was left
+
+| Step | Result | Seen |
+|---|---|---|
+| 3, a molotov by hand | PASS | `e2e-s10-hand3`: one `o\|` line each, 53 and 59 `op\|` lines, three `os\|` lines each (lit, broken, burnt out) |
+| 5, over a molotov | PASS for the bottle | 9 jumps, see step 4 above; its fire: Fault A |
+| 8, the cost | NO FAULT SEEN, the recorder's own share not measured | 20 arrows recorded; the game itself takes each away 90 s after the shot. `Perf (30 s)`, the second window of each (the first holds the bridge's own work): |
+
+| Standing at the same place, arrows in view | Overlay's tick, all of it | fps |
+|---|---|---|
+| a run on, 16 arrows falling to 9 | 0.07 ms average, 0.69 the most | 243.9 |
+| no run, 3 arrows | 0.03 ms average, 0.38 the most | 247.7 |
+| the same spot's second run, no arrow shot | 0.30 ms average, 1.06 the most | 243.4 |
+
+So a whole run's recording with the arrows is 0.04 ms a frame over no run: above 0.02 as a sum, but that is everything a run does, not the thrown things alone. The third line was meant to take the rest away and can't: without arrows it is dearer. It is the first with an earlier run of the spot to compare with, which may be the reason; not looked into. One frame of 151 ms in its first window was a garbage collection.
+
+## Start and Quick load
+
+- One clean start: the only error line is Steam's `SteamAPI_Init() failed`, known for copies. None of the plugin's.
+- One Quick load (`restore e2e-s10-ql`, 43 m away): `done in 175 ms`, `problems 0`, back at the place of the capture to the centimetre.
+
+## Left
+
+After a fix of Fault A: T-2282.md 3 and 4 again, paused jumps to 0.5, 1.7 and 4 s into the fire. Fault B: more molotovs by hand near plants, `type FireParticle` and `FireDamage.isBurning` read while it burns (`17.py`). T-2282.md 7. The thrown things' own share of the cost.
+
+## The PC afterwards
+
+Game closed by the script, 14:16, about 30 minutes after its start. Steam running, not restarted. The saves against `C:\ForestCopies\keep-tester2-0101-s10`: 0 of 48 files differ (kept). Window size 2560x1664. None of the game's options were touched. Copy 2 holds both Dev files of ea7d57306 (the same checksums as the build). Exit code 1: the 1920x1080 line that is known, and one building that was gone already at the clean-up.
+
 ## For the next piece
 
 - A molotov by hand is lit by holding the lighter's key for over 0.5 s (`hold Lighter 1.5`), often only at the second hold: `14.py` repeats it until `LightableItemController.fire` is on. A short press brings out the lighter and the bottle flies unlit (`Molotov_unlit`): also in round 29's step 2 and the showcase, which press it.

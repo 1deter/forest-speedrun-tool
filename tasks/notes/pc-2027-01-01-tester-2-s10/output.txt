@@ -181,3 +181,31 @@ find Fire(Clone) -> #-534966  Fire(Clone)  (635.77, 97.41, -681.21)  18.6 m | #-
 ['] Replay fires: 1 plant(s) burn, 1 found here now, with 3 flame(s).']
 87
 
+=== piece 18
+bridge answered after 0.72
+get player Transform.position -> Transform.position = (652, 95.05, -695)  (Vector3)
+["[Info   :ForestOverlay] Savestate restore 'e2e-s10-ql' in place: starting.", "[Info   :ForestOverlay] SetupHold: a family setup went through (the game's, or a restore's own call).", "[Info   :ForestOverlay] Savestate restore 'e2e-s10-ql': held at capture: Molotov (kept), Lighter (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the ba", "[Info   :ForestOverlay] Savestate restore 'e2e-s10-ql' in place: done in 175 ms, identifiers 268 -> 268, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, st", "[Info   :ForestOverlay] Plane wreck: the restore's new wreck cleared its crash path's plants as the game does (0 LOD(s)) but skipped the grass cut - the wreck already at (361, 83, 1076) cut it.", "[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).", '[Info   :ForestOverlay] Bridge #3198: restore e2e-s10-ql -> done in 0.46 s', "[Info   :ForestOverlay] Performance: plane wreck - the restore's new wreck skipped its navmesh update; the wreck at (356, 66, 1055) already cut the same place.", "[Info   :ForestOverlay] Savestate after restoring 'e2e-s10-ql' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", '[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)']
+errs [] 19
+
+=== piece 19
+arrows 50 46 11 clock 39.0124 53
+
+=== piece 20
+arrows 20 clock 74.3597
+24
+
+=== piece 21
+in the run ['] Perf (30 s): 240.9 fps, worst 29 ms, 0 over 50 ms, GC x0 | overlay tick 0.10 ms avg, 22.57 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap +205 KB/s, overlay +123.6 KB/s (most: bridge 120.0, runtimer 2.7 KB/s)', '] Perf (30 s): 243.9 fps, worst 12 ms, 0 over 50 ms, GC x0 | overlay tick 0.07 ms avg, 0.69 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap +89 KB/s, overlay +11.5 KB/s (most: runtimer 10.1, problems 0.3 KB/s)']
+arrows 7 clock 147.2881
+['] Replay props: the run recorded 20 thrown thing(s) in 212 key(s) and 0 explosion(s).']
+
+=== piece 22
+arrows 3
+no run ['] Perf (30 s): 239.9 fps, worst 27 ms, 0 over 50 ms, GC x0 | overlay tick 0.05 ms avg, 21.59 max | GL 0.01 ms/frame, 1.9 passes (7.8 skipped), 47 verts/frame | heap +892 KB/s, overlay +160.1 KB/s (most: practicerun 81.6, bridge 59.6, runtimer 16.9 KB/s)', '] Perf (30 s): 247.7 fps, worst 6 ms, 0 over 50 ms, GC x0 | overlay tick 0.03 ms avg, 0.38 max | GL 0.02 ms/frame, 2.0 passes (8.0 skipped), 66 verts/frame | heap +92 KB/s, overlay +1.9 KB/s (most: gamefixes 0.3 KB/s)']
+errs []
+
+=== piece 23
+arrows 0
+run, no arrows ['] Perf (30 s): 236.4 fps, worst 151 ms, 2 over 50 ms, GC x1 (GC frames 151 ms avg, 151 max) | overlay tick 0.29 ms avg, 21.85 max | GL 0.02 ms/frame, 2.0 passes (8.0 skipped), 30 verts/frame | heap +195 KB/s, overlay +74.4 KB/s (most: bridge 61.6, savestates 5.7, runtimer 5.6 KB/s)', '] Perf (30 s): 243.4 fps, worst 5 ms, 0 over 50 ms, GC x0 | overlay tick 0.30 ms avg, 1.06 max | GL 0.02 ms/frame, 2.0 passes (8.0 skipped), 30 verts/frame | heap +97 KB/s, overlay +3.1 KB/s (most: runtimer 2.8, problems 0.1 KB/s)']
+errs []
+
