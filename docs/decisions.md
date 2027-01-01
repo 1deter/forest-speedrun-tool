@@ -4128,7 +4128,7 @@ finish counts as a new best.
   the run is written down (a `wm` line) and goes in the replay at that moment. What hangs under a cut sapling comes back with a
   Quick load and has its whole minute again: the capture does not know its age, and a run and its replay should begin alike. Builders' call.
 - **Bushes give way to the replay's runner through the game's own code** (T-2153,
-  I-1193): nothing is recorded, so old runs have it too. An object with a small trigger
+  I-1193): nothing is recorded, so old runs have it too. An object with the player's two colliders as triggers
   and the game's `touchBendingPlayerListener` goes where the runner went
   (`Game/BushVisitor`, `Data/BushWalk`), on the one layer that meets the bushes and hardly
   anything else. A bush takes strength and direction once, as somebody comes in: after a

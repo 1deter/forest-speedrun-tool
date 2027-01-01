@@ -4175,7 +4175,7 @@ and `Player_Direction` once, at the entry, and lets go only on its exit; one tag
 `Target`, `Multisled`, `SLTier1` to `3` or `structure` cuts it down (IL,
 2026-12-24, tasks/notes/T-2153-answers.md). It keeps two places, known by the
 COLLIDER's instance id: the player's capsule and head ball sit on one object with the
-listener and fill both, so a player bends a bush twice (live, 2027-01-01: `doubletouched`
+listener and by the code fill both; a player does bend a bush twice (live, 2027-01-01: `doubletouched`
 True, about 0.3 m after `touched`; tasks/notes/T-2859.md). Layer 1 `TransparentFX` meets only
 layers 3, 6, 7 and 11 to 13.
 
