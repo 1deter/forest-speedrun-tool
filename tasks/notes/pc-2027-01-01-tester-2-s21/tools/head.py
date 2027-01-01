@@ -162,3 +162,14 @@ def sheet(out,names,cols=3,ext=".jpg"):
 CB=(1210,455,1725,775)
 def nm(i): return S.value(g.run("get "+DD+"_text[%s].text"%i)[0])
 def lit(o): return None if o["Cursor"] is None else nm(S.value(g.run("call "+DD+"_pick.ItemOfRow "+o["Cursor"])[0]).split("returned ")[-1])
+KEEP=True
+def priv():
+    import subprocess; from game_root import game_pids
+    q=subprocess.run(["powershell","-NoProfile","-Command","(Get-Process TheForest | Where-Object {$_.Path -like 'C:\\ForestCopies\\2\\*'}).PrivateMemorySize64"],capture_output=True,text=True).stdout.split(); return [round(int(v)/1048576) for v in q]
+SW="static:ForestOverlay.Game.PerfPatches"; FT="static:ForestOverlay.Game.FrameTimer"
+def trip(n,hold=7):
+    mk=r.mark(); g.run("tab close",*w14.AT_DOOR,timeout=60); g.run("call %s Spikes"%FT); q=g.run("press Take","wait %g"%hold,"call %s Spikes"%FT,timeout=60); i_=w14.in_cave(r); a=" ".join(q[-1].lines)
+    g.run("axis Vertical -1 1.5","wait 1.7"); g.run("call %s Spikes"%FT); q=g.run("press Take","wait %g"%hold,"call %s Spikes"%FT,timeout=60); o_=not w14.in_cave(r); c=" ".join(q[-1].lines)
+    ms=lambda s_: re.findall(r"(\d+(?:\.\d+)?) ms",s_)
+    show("trip",n,"in",i_,ms(a)[:8],"out",o_,ms(c)[:8],"private MB",priv(),"skipped lines",r.said(mk).count("skipped a cave entry"),"clean-ups",len(re.findall(r"Load timing: UnloadUnused",r.said(mk))),errs(mk))
+w14=P.load_file(e2e.ROOT/"tests"/"rounds"/"14_cave_doors.py","r14h")
