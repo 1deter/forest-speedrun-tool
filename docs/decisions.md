@@ -4128,7 +4128,7 @@ finish counts as a new best.
   the run is written down (a `wm` line) and goes in the replay at that moment. What hangs under a cut sapling comes back with a
   Quick load and has its whole minute again: the capture does not know its age, and a run and its replay should begin alike. Builders' call.
 - **Bushes give way to the replay's runner through the game's own code** (T-2153,
-  I-1193): nothing is recorded, so old runs have it too. An object with a small trigger
+  I-1193): nothing is recorded, so old runs have it too. An object with the player's two colliders as triggers
   and the game's `touchBendingPlayerListener` goes where the runner went
   (`Game/BushVisitor`, `Data/BushWalk`), on the one layer that meets the bushes and hardly
   anything else. A bush takes strength and direction once, as somebody comes in: after a
@@ -4142,7 +4142,8 @@ finish counts as a new best.
   say it: one who stops before a bush and one who stops inside it leave the same one. Shown in a model of the listener
   and the bush (`BushWalkTests`), not measured in game. The visitor goes by the steps of the physics, as the player's own body does:
   a smooth one is heard about a third slower at 255 frames (T-2859, I-1322; worked out, not yet seen in game). At another pace
-  the steps stay as many a second of the watcher's. The run's frame rate is not recorded, the watcher's stands for it.
+  the steps stay as many a second of the watcher's. The run's frame rate is not recorded, the watcher's stands for it. The visitor has the player's two colliders, the
+  body's and the head's: a plant bends once for each (T-2859; read from the code and seen in the run, the replay not yet).
 - **The flames of a fire's or an effigy's stand-in are as old as the run's** (T-2601, I-1564): switched on after
   a jump they grow by the game's time, and paused none passes (read from the code, not measured). `Data/FlameAge` compares the
   two and has them made that old at once. The watcher's own fires are never touched.

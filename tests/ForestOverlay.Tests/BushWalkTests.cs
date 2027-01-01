@@ -590,6 +590,163 @@ namespace ForestOverlay.Tests
             Assert.InRange(1f / usual, 17.9f, 18.1f);
         }
 
+        // The head's ball: over a low bush it comes in later than the body, and on a tall trunk at nearly the same place.
+        [Theory]
+        [InlineData(0f, 0f, 1.5f, 0.05f)]      // the bush's middle as high as the body's
+        [InlineData(-1.5f, 0f, 3f, 0.2f)]       // low on the ground
+        [InlineData(0f, 3f, 0.6f, 0.005f)]     // a sapling's trunk
+        public void TheHeadComesInAfterTheBody(float up, float tall, float radius, float later)
+        {
+            List<RunSample> s = new Path(0f).Wait(5f).Walk(8f, 4f).Wait(5f).S;
+            Vector3 way, middle = new Vector3(8f, up, 0f);
+            float force, swayed, head, headSwayed, body = 0f, ball = 0f;
+            for (float t = 5f; t < 8f; t += 0.005f)
+            {
+                if (body == 0f && BushWalk.CameIn(s, t, middle, radius + BushWalk.Radius, out way, out force, out swayed, tall)) body = t;
+                if (ball == 0f && BushWalk.HeadCameIn(s, t, middle, radius + BushWalk.Radius, out way, out force, out swayed, tall)) ball = t;
+            }
+            Assert.True(body > 5f && ball >= body + later && ball < body + 1f, body + " and " + ball);
+            Assert.True(BushWalk.CameIn(s, 8f, middle, radius + BushWalk.Radius, out way, out force, out swayed, tall));
+            Assert.True(BushWalk.HeadCameIn(s, 8f, middle, radius + BushWalk.Radius, out way, out head, out headSwayed, tall));
+            Assert.True(head >= force && headSwayed <= swayed, "it still gains speed, and sways later");
+        }
+
+        [Fact]
+        public void TheHeadStaysOutOfWhatIsFarBelowIt()
+        {
+            List<RunSample> s = new Path(0f).Wait(5f).Walk(8f, 4f).Wait(5f).S;
+            Vector3 way, middle = new Vector3(8f, -2.5f, 0f);
+            float force, swayed;
+            Assert.True(BushWalk.CameIn(s, 10f, middle, 1f + BushWalk.Radius, out way, out force, out swayed));
+            Assert.False(BushWalk.HeadCameIn(s, 10f, middle, 1f + BushWalk.Radius, out way, out force, out swayed));
+        }
+
+        // The game's bush with its two places (IL, 2026-12-24): who comes in second, who leaves, when it forgets them.
+        private sealed class TwoPlaces
+        {
+            public bool Touched, Twice;
+            private bool _left, _left1, _finished, _finished1;
+            private int _first, _second;
+            public float Timer, Timer1, Force, Force1;
+            private float _ease, _ease1, _bend, _bend1, _to, _to1;
+
+            public float Angle { get { return !Touched ? 0f : 10f * (Force * _ease + (Twice ? Force1 * _ease1 : 0f)); } }
+
+            public int Place(int of) { return BushWalk.Place(of, Touched, _first, _left, Twice, _second, _left1); }
+
+            public void Enter(int of, float speed)
+            {
+                if (!Touched)
+                {
+                    _first = of; Force = speed; Timer = 0f; Touched = true; _left = _finished = false; _to = _bend = 1f;
+                    return;
+                }
+                if (Twice) Swap();
+                _second = of; Force1 = speed; Timer1 = 0f; _left1 = _finished1 = false; _to1 = _bend1 = 1f; Twice = true;
+            }
+
+            public void Exit(int of)
+            {
+                bool one = _first == _second;
+                if (one || of == _first) { _left = true; _to = 0f; }
+                if (one || of != _first) { _left1 = true; _to1 = 0f; }
+            }
+
+            // Game/BushVisitor.Settle.
+            public void Settle()
+            {
+                if (_left) Timer = 5f;
+                if (Twice && _left1) Timer1 = 5f;
+            }
+
+            private static float Lerp(float a, float b, float f) { return a + (b - a) * System.Math.Max(0f, System.Math.Min(1f, f)); }
+
+            private void Swap()
+            {
+                _first = _second; Force = Force1; Timer = Timer1; _left = _left1; _finished = _finished1; _ease = _ease1; _bend = _bend1; _to = _to1;
+            }
+
+            private static float Bounce(float timer, float ease, float bend, float to, bool left, ref bool finished)
+            {
+                if (timer < 5f) return Lerp((float)System.Math.Sin(timer * 2f) / (timer + 1.25f) * 8f, bend, (float)System.Math.Sqrt(timer / 5f));
+                if (ease == 0f && left) finished = true;
+                return to;
+            }
+
+            public void Update(float dt, float speed)
+            {
+                if (!Touched) return;
+                First();
+                if (Twice && _finished && _to == 0f) { Swap(); Twice = false; First(); }
+                if (!Twice)
+                {
+                    if (_finished && _to == 0f) { Touched = false; return; }
+                }
+                else
+                {
+                    _bend1 = Lerp(_bend1, _to1, Timer1 / 5f);
+                    _ease1 = Bounce(Timer1, _ease1, _bend1, _to1, _left1, ref _finished1);
+                    if (_finished1 && _to1 == 0f) { Twice = false; return; }
+                    Timer1 += dt * (_left1 ? 1f : speed);
+                }
+                Timer += dt * (_left ? 1f : speed);
+            }
+
+            private void First()
+            {
+                _bend = Lerp(_bend, _to, Timer / 5f);
+                _ease = Bounce(Timer, _ease, _bend, _to, _left, ref _finished);
+            }
+        }
+
+        // A jump within one bush: both leave, both are told, both come in again in either order, and each gets its own numbers.
+        [Theory]
+        [InlineData(1, 2)]
+        [InlineData(2, 1)]
+        public void AfterAJumpBodyAndHeadBendItAsBefore(int one, int other)
+        {
+            TwoPlaces b = new TwoPlaces();
+            b.Enter(1, 0.479f);
+            for (int i = 0; i < 12; i++) b.Update(1f / 240f, 0.5f);
+            b.Enter(2, 0.507f);
+            for (int i = 0; i < 480; i++) b.Update(1f / 240f, 0.5f);
+            float was = b.Angle, timer = b.Timer, timer1 = b.Timer1;
+            Assert.Equal(1, b.Place(1));
+            Assert.Equal(2, b.Place(2));
+            b.Exit(other);
+            b.Exit(one);
+            Assert.Equal(0, b.Place(1) + b.Place(2));
+            for (int i = 0; i < 5; i++) { b.Settle(); b.Update(1f / 240f, 0f); }
+            Assert.False(b.Touched);
+            b.Enter(one, 9f);
+            b.Enter(other, 9f);
+            for (int of = 1; of <= 2; of++)
+            {
+                float force = of == 1 ? 0.479f : 0.507f, swayed = of == 1 ? timer : timer1;
+                if (b.Place(of) == 1) { b.Force = force; b.Timer = swayed; }
+                else { Assert.Equal(2, b.Place(of)); b.Force1 = force; b.Timer1 = swayed; }
+            }
+            b.Update(1f / 240f, 0f);
+            Assert.InRange(b.Angle, was * 0.95f, was * 1.05f);
+            Assert.True(was > 7f, "two bends, not one: " + was);
+        }
+
+        // The watcher stands in it, both places theirs: the runner's two come in and the watcher's are pushed out.
+        [Fact]
+        public void InTheWatchersOwnBushTheRunnerHasBothPlaces()
+        {
+            TwoPlaces b = new TwoPlaces();
+            b.Enter(7, 0.4f);
+            b.Enter(8, 0.4f);
+            b.Enter(1, 0.5f);
+            Assert.Equal(2, b.Place(1));
+            Assert.Equal(1, b.Place(8));
+            b.Enter(2, 0.5f);
+            Assert.Equal(1, b.Place(1));
+            Assert.Equal(2, b.Place(2));
+            Assert.Equal(0, b.Place(7) + b.Place(8));
+        }
+
         [Fact]
         public void PastTheRunsEndTheListenerStands()
         {
