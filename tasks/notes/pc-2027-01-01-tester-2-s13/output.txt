@@ -414,3 +414,15 @@ C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pay
 ["] Practice: selected 'e2e-mg-quick' (0 unsaved).", "] Restart 'e2e-mg-quick': restoring its start state in place.", "] Savestate restore start state of 'e2e-mg-quick' in place: starting.", "] Load timing: scene 'MainSceneGreebles' unloaded", "] Load timing: scene 'MainSceneWorldStorySpots' unloaded", '] Deaths: no damage (noclip, a replay, a load or a held start), health 100.', '] Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2), 0.2 ms.', "] Savestate restore start state of 'e2e-mg-quick': held at capture: SnowShoes (kept), Warmsuit (equipped past its cap), 1 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.", "] Savestate restore start state of 'e2e-mg-quick' in place: done in 193 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' ", '] Loaded 0 attempt(s) for e2e-mg-quick, files read in 0 ms']
 errs [] 24
 
+=== piece tt
+bar 456.0 658.7 435.59999999999997 fov 95.0 in game False
+left end 0.01 60.3384
+middle 0.5 77.4309
+top of row 0.3 70.3522
+bottom 0.7 84.337
+right end 0.99 94.5234
+tf [['mousePosition = (516, 644, 0)  (Vector3)', 'Fov = 70.3522  (Single)'], ['mousePosition = (575, 644, 0)  (Vector3)', 'Fov = 80.5386  (Single)'], ['mousePosition = (625, 644, 0)  (Vector3)', 'Fov = 89.1712  (Single)']] end 90.5524
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-payne-d45601\tests\e2e\reports\round17-20270101-180339\tfend.png
+fov after 95.0 95.0
+['[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.'] 37
+
