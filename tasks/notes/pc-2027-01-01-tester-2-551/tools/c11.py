@@ -1,0 +1,2 @@
+for h,n,p in enemies(150): show(n,[round(c,1) for c in p],[(k,S.value(x_) if not x_.error else x_.error[:40]) for k,x_ in zip(("Health","dead","active","anim"),g.run(*["get %s %s"%(h,k) for k in ("EnemyHealth.Health","EnemyHealth.alreadyDying","GameObject.activeInHierarchy","Animator.enabled")],errors_ok=True))])
+g.run("tp -556.5 -3.8 848.5 155",*S.tilt(25),errors_ok=True); g.run("set %s %s.Fullbright true"%(e2e.PLUGIN,g.mod("views")),"wait 1",errors_ok=True); pic("c11")
