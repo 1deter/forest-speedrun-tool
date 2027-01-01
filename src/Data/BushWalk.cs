@@ -32,11 +32,23 @@ namespace ForestOverlay.Data
 
         /// The player's body goes on only in the steps of the physics, with nothing between them (game-notes *Player physics
         /// numbers*). Above 60 frames a second their listener so sees frames with a whole step and frames with none, and as it
-        /// falls half as fast as it rises it says more than they walk: 1.6 times at 255 frames (I-1322, T-2859).
+        /// falls half as fast as it rises it says more than they walk: 1.6 times at 255 frames (I-1322, T-2859: worked out, and it
+        /// fits what was read in game; the steps themselves were not watched).
         public const float Physics = 60f;
 
-        /// The time of the run's last step of the physics by `t`: where the player's own listener saw them.
-        public static float Stepped(float t) { return (float)(System.Math.Floor(t * (double)Physics + 0.001) / Physics); }
+        /// The run's time at the last step of the physics by `t`, where the player's own listener saw them. Shown at another pace
+        /// the steps are as many a second of the watcher's, so that a step takes as many frames as in the run.
+        public static float Stepped(float t, float pace = 1f)
+        {
+            double steps = Physics / (double)pace;
+            return (float)(System.Math.Floor(t * steps + 0.001) / steps);
+        }
+
+        /// The usual length of a frame, from the last one's: a hitch moves it no further than any other frame.
+        public static float Usual(float usual, float frame)
+        {
+            return frame <= 0f ? usual : Mathf.Clamp(frame, usual / 1.05f, usual * 1.05f);
+        }
 
         // Frames for one step of the physics.
         private static float Share(float fps) { return Mathf.Max(1f, fps / Physics); }

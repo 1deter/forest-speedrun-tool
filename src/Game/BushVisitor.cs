@@ -79,6 +79,7 @@ namespace ForestOverlay.Game
         private Vector3 _way;
         private IList<RunSample> _samples;
         private float _t;                       // of the run's last step of the physics (BushWalk.Stepped)
+        private float _wasT, _pace = 1f;        // the replay's time in the last frame, and its pace while it goes on
         private float _frame = 1f / BushWalk.Physics;   // the watcher's frames, seconds: the run's own are not recorded
         private bool _looked, _off, _failed;
         private const float RestsFor = 0.3f;    // seconds: the playhead has stopped
@@ -108,11 +109,11 @@ namespace ForestOverlay.Game
         private void Go(IList<RunSample> samples, float t, bool held)
         {
             _samples = samples;
-            _t = BushWalk.Stepped(t);
-            float frame = Time.unscaledDeltaTime;
-            if (frame > 0f && frame < 0.05f) _frame += (frame - _frame) * 0.05f;
-            // The bush hears of the runner by steps, as in the run: the game's listener takes more from those.
-            Vector3 p = ReplayCamera.PositionAt(samples, _t);
+            if (t > _wasT && Time.timeScale > 0f) _pace = Time.timeScale;   // WorldPace's; paused it stays, so nothing moves
+            _wasT = t;
+            _t = BushWalk.Stepped(t, _pace);
+            _frame = BushWalk.Usual(_frame, Time.unscaledDeltaTime);
+            Vector3 p = ReplayCamera.PositionAt(samples, t);
             BushWalk.Step step = _walk.Next(t, p, Time.time, Time.fixedTime);
             AskForTime(t, p, held);
             switch (step)
@@ -142,7 +143,8 @@ namespace ForestOverlay.Game
                     _metKind.Clear();
                     break;
             }
-            _at.position = p;
+            // The bush hears of the runner by steps, as in the run: the game's listener takes more from those.
+            _at.position = ReplayCamera.PositionAt(samples, _t);
         }
 
         private void AskForTime(float t, Vector3 p, bool held)
