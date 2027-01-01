@@ -3567,7 +3567,7 @@ only near the runner. **Build choices of the thread, open to change:**
   Pieces of bodies are bodies.
 - **The fire a molotov leaves is a flame of its own** (T-2282, seen in game 2027-01-01; a jump into it while paused mended by T-2283): the game takes it from the pool its
   burning plants use and hangs it on nothing, so it goes with those (`flame|` marks, `Game/BurnWatch`), not with the bottle.
-- **The bottle's pieces fly by themselves** (T-2285, built 2027-01-01, not seen in game): each that moves from its place in the bottle is a thing of its own in the
+- **The bottle's pieces fly by themselves** (T-2285, built 2027-01-01; places right in game, the flames' pace mended after that): each that moves from its place in the bottle is a thing of its own in the
   run, by the kind `Molotov/SmirBroken/<piece>`, with its own flame. An older version plays such a run without the pieces.
 - **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
   builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
@@ -4299,7 +4299,8 @@ finish counts as a new best.
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
 - **A captured cave family whose last member died comes back without a Full
-  load (T-2284, built 2027-01-01, not seen in game).** The game destroys its
+  load (T-2284, built 2027-01-01; in game all came back, one as the
+  neighbours' kind, mended after that).** The game destroys its
   spawner with it, so another cave spawner is copied to the place with the
   captured settings (`EnemyKeeper.BuildCaveSpawner`), and one beside it is
   left to the family it fits (`FamilyRecord.Pick`).

@@ -116,7 +116,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   a cannibal captured over 1 m above the ground counts as hanging and is not turned
   (`KeptPlace.Hung`, T-2281), and a family's dead are added to its spawner's number again
   (`FamilyRecord.MoreThan`, seen in game 2027-01-01); a spawner the game destroyed with its last member is made
-  again (`BuildCaveSpawner`, T-2284, not yet seen in game). Open: does
+  again (`BuildCaveSpawner`, T-2284; without the number the game keeps its amounts under, `_dataKey`, or its `Start` writes the copied one's over them: a game saved afterwards still counts the family as dead). Open: does
   `updateSpawns` top up a random family; weapons are whatever the spawn
   gives (game-notes *Cannibal kinds and families*). **From the title
   screen** a restore is a Full load through the menu's own load

@@ -447,6 +447,7 @@ namespace ForestOverlay.Game
             {
                 ParticleSystem.MainModule main = all[i].main;
                 float until = Until(main), own = FlameAge.Own(lit, main.simulationSpeed, main.startLifetime.constantMax, until);
+                all[i].Clear(false);   // past its end, Simulate left the ones it had (live, T-2285)
                 all[i].Simulate(own, false, true);
                 all[i].Play(false);
                 // Its last particles live on, and Play must not begin it again.
