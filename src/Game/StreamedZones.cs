@@ -46,7 +46,7 @@ namespace ForestOverlay.Game
 
         private static List<ZoneMarks> _pending = new List<ZoneMarks>();
         private static SceneReturn _greebles, _story;   // null: their scenes are not waited for
-        private static bool _inLoad;                    // a Full load brings the zones: no wait until it has landed, and another load ends it only after that
+        private static bool _inLoad;                    // a Full load is bringing the zones: the title and the loading are its own, no reason to forget
         private static int _given;
 
         public static string Status { get; private set; }
@@ -114,7 +114,8 @@ namespace ForestOverlay.Game
             if (_harmony == null) return null;
             try
             {
-                _greebles = _story = null;   // until Release
+                _greebles = _story = null;   // until Landed
+                FarViews.Captured();
                 List<ZoneMarks> all = new List<ZoneMarks>();
                 List<Component> zones = Zones();
                 for (int i = 0; i < zones.Count; i++)
@@ -138,7 +139,7 @@ namespace ForestOverlay.Game
                     lines.Add(all[i].Format());
                     gone += all[i].Gone;
                 }
-                // The scene may yet come back before Release: they are what it gets.
+                // Until Landed, and after it: one that is filled meanwhile gets them too.
                 for (int i = 0; i < all.Count; i++) all[i].GivenTo = 0;
                 _pending = all;
                 if (all.Count > 0) _log.LogInfo("Camp zones: " + all.Count + " read before their scene goes, " + gone + " thing(s) of them not there.");
@@ -152,7 +153,7 @@ namespace ForestOverlay.Game
             }
         }
 
-        /// The scenes may come back: their zones get these. Null (an older file, or not read): none.
+        /// A restore lets the scenes come back: their zones get these. Null (an older file, or not read): none.
         public static void Release(List<string> lines)
         {
             Forget();
@@ -170,7 +171,7 @@ namespace ForestOverlay.Game
             _inLoad = _pending.Count > 0;
         }
 
-        /// The scenes are on their way, or there.
+        /// The scenes are on their way, or there: after a capture what Take read is given back.
         public static void Landed()
         {
             if (_pending.Count == 0) return;
@@ -192,22 +193,29 @@ namespace ForestOverlay.Game
             float now = RanClock.Now;
             SceneReturn.Is a = _greebles.Step(now, Loaded(StreamedScenes.Greebles)), b = _story.Step(now, Loaded(StreamedScenes.StorySpots));
             if (a == SceneReturn.Is.Waiting || b == SceneReturn.Is.Waiting) return;
+            int filled = _given;
+            GiveRest();
+            _log.LogInfo("Camp zones: " + _given + " zone(s) have what was taken from them again, " + filled + " as the game filled them.");
+            Forget();
+        }
+
+        /// The zones that are there and were not filled yet, far off: as they are asked to show they have their marks.
+        /// Also as a replay begins, which keeps what each zone is like (Game/FarViews).
+        public static void GiveRest()
+        {
+            if (_pending.Count == 0) return;
             try
             {
-                // The rest, far off: as they are asked to show they have them.
-                int late = 0;
                 List<Component> zones = Zones();
                 for (int i = 0; i < zones.Count; i++)
                 {
                     ZoneMarks m = Waiting(zones[i]);
                     if (m == null || m.GivenTo == zones[i].GetInstanceID()) continue;
                     if ((bool)_shows.GetValue(zones[i])) Hide(zones[i]);
-                    if (Give(zones[i], m)) late++;
+                    if (Give(zones[i], m)) _given++;
                 }
-                _log.LogInfo("Camp zones: " + (_given + late) + " zone(s) have what was taken from them again, " + _given + " as the game filled them.");
             }
             catch (Exception e) { Say(e); }
-            Forget();
         }
 
         // --- one zone ------------------------------------------------------------------
@@ -234,8 +242,6 @@ namespace ForestOverlay.Game
         {
             object data = _data.GetValue(zone, null);
             if (data == null) return false;
-            byte[] has = _states.GetValue(data) as byte[];
-            if (has != null && has.Length != m.At.States.Length) return false;   // another build's zone
             _seed.SetValue(data, m.At.Seed);
             _states.SetValue(data, (byte[])m.At.States.Clone());
             _plants.SetValue(zone, null);   // made anew from the marks

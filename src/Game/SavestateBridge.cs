@@ -758,7 +758,7 @@ namespace ForestOverlay.Game
             r.StreamingUnloaded = unloaded;
 
             // Undo, in the game's order.
-            StreamedZones.Release(r.CampZones);
+            StreamedZones.Landed();
             if (unloaded)
             {
                 ForceUnloadStreaming(false, false);

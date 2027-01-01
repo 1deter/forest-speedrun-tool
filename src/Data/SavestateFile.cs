@@ -77,7 +77,9 @@ namespace ForestOverlay.Data
     // bush comes back. `cutbushes` the bushes / saplings cut this scene
     // and still cut at capture, "scene path@x,y,z" (the LOD object); a
     // Full load cuts them again, since a load regrows every bush; absent
-    // before v0.24.65. `greebles` the greeble zones on pooled trees near
+    // before v0.24.65. `campzones` what was taken from the small zones no save
+    // holds (ZoneMarks: name, place, seed, one byte a thing); absent before
+    // T-2856, and then all of it stands again. `greebles` the greeble zones on pooled trees near
     // the player (Data/GreebleRecord: place, seed, taken flags), given
     // back by Game/GreebleKeeper; absent before v0.24.70, and then the
     // sticks around trees are whatever the pool draws. `broken` the

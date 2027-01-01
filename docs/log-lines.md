@@ -215,9 +215,9 @@ Written by BridgeModule.cs, PracticeBridgeModule.cs, PracticeModule.cs; info.
 Meaning: what was taken from the small zones no save holds (the snow camp) is read before a capture and given back as they come in after it, after a Quick load and after a Full load (T-2856).
 Written by StreamedZones.cs; info / warning.
 
-- info `Camp zones: <..> zone(s) have what was taken from them again, <_given> as the game filled them.`
 - warning `Camp zones: <..>: <e.Message>`
 - warning `Camp zones: <Status>.`
+- info `Camp zones: <_given> zone(s) have what was taken from them again, <filled> as the game filled them.`
 - info `Camp zones: <all.Count> read before their scene goes, <gone> thing(s) of them not there.`
 - warning `Camp zones: the game's zone members not found, what was taken at the snow camp stands again after a capture or Quick load.`
 
