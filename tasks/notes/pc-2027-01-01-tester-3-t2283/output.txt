@@ -1,0 +1,126 @@
+=== piece 01
+['] Replay things: watching ThrowProjectile, FireRangedWeapon, FakeDrop, fireProjectile, PutDown, Explosion, goBurntRagdoll, dieExplode, CutDown, InventoryItemView.OnItemDropped, Molotov.Start, FlareWeapon.Awake, logChecker.enableSpawnedfromTree, BuildingHealth.Collapse, BuildingHealthChunk.CollapseReal, FoundationHealth.Collapse, MultiThrowerProjectile.InitProjectile.', '] Replay fires: watching what burns (4 hook(s)).', '] Replay things: ready for a run in 6.8 ms.']
+errors at the start ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."]
+warnings ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.", '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\tests\e2e\reports\round35-20270101-152557
+
+=== piece b1
+file []
+moments {'lit': 9.62, 'g0': 12.69, 'g1': 14.32, 'g2': 15.96, 'g3': 17.6, 'r5': 23.06, 'r6': 25.51, 'r7': 27.66, 'r8': 30.71, 'out': 34.76} lit [(2, ['True', 'True'])]
+read [count,time,paused,speed,life max,life min,duration,loop] {'a': (19.2177, [['0  (Int32)', '10  (Single)', 'False  (Boolean)', '2  (Single)', '4  (Single)', '4  (Single)', '10  (Single)', 'False  (Boolean)']])}
+errs [] []
+69
+
+=== piece m1
+lit [(2, ['True', 'True'])] moments {'p6': 18.485, 'p8': 20.73}
+
+  (10.2, []) 
+  (11.2, [['10  (Int32)', '2.1205  (Single)']]) 
+  (12.61, [['20  (Int32)', '4.9406  (Single)']]) 
+  (13.82, [['20  (Int32)', '7.368  (Single)']]) 
+  (15.24, [['19  (Int32)', '10  (Single)']]) 
+  (16.25, [['8  (Int32)', '10  (Single)']]) 
+  (17.46, [['0  (Int32)', '10  (Single)']]) 
+  (20.11, [['0  (Int32)', '10  (Single)']])
+file []
+errs []
+55
+
+=== piece b2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 103, in <module>
+StopIteration
+
+
+=== piece b2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vigorous-booth-2603df\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "piece 5", line 103
+    t0=time.time(); sid="e2e-t2283-m"; out=S.known(r,sid); mk=S.show(r,sid); S.view(r,"FirstPerson"); RC=S.runner(r); L0=
+                                                                                                                         ^
+SyntaxError: invalid syntax
+
+
+=== piece b2
+speed 1
+played 
+  ('10.550', []) 
+  ('11.381', [['8  (Int32)', '1.6854  (Single)']]) 
+  ('12.597', [['20  (Int32)', '4.1138  (Single)']]) 
+  ('13.612', [['20  (Int32)', '6.1456  (Single)']]) 
+  ('14.824', [['20  (Int32)', '8.5643  (Single)']]) 
+  ('16.236', [['13  (Int32)', '10  (Single)']]) 
+  ('17.246', [['3  (Int32)', '10  (Single)']]) 
+  ('18.455', [['0  (Int32)', '10  (Single)']]) 
+  ('19.872', [['0  (Int32)', '10  (Single)']]) 
+  ('21.365', []) 
+  ('22.379', []) 
+  ('23.188', [])
+x51 at 15.844 fires 1 [['19  (Int32)', '10  (Single)', 'False  (Boolean)']]
+x61 at 16.844 fires 1 [['9  (Int32)', '10  (Single)', 'False  (Boolean)']]
+x68 at 17.544 fires 1 [['2  (Int32)', '10  (Single)', 'False  (Boolean)']]
+x85 at 19.244 fires 1 [['0  (Int32)', '0  (Single)', 'False  (Boolean)']]
+in0 at 19.244 fires 1 [['0  (Int32)', '0  (Single)', 'False  (Boolean)']]
+in1 at 13.744 fires 1 [['20  (Int32)', '6  (Single)', 'False  (Boolean)']]
+in2 at 16.844 fires 1 [['9  (Int32)', '10  (Single)', 'False  (Boolean)']]
+p6 at 18.4847 fires 1 [['0  (Int32)', '0  (Single)', 'False  (Boolean)']]
+p8 at 20.7299 fires 1 [['0  (Int32)', '0  (Single)', 'False  (Boolean)']]
+errs [] 58
+
+=== piece b3
+s61 at 16.844 fires 1 [['9  (Int32)', '10  (Single)', 'False  (Boolean)']]
+s61-later at 16.844 fires 1 [['9  (Int32)', '10  (Single)', 'False  (Boolean)']]
+L2 on from 6.1 
+  (6.5, ['#-228302'], ['5', '10']) 
+  (7.11, ['#-228302'], ['0', '10']) 
+  (7.92, ['#-228302'], ['0', '10']) 
+  (8.73, ['#-228302'], ['0', '10']) 
+  (9.54, ['#-228302'], ['0', '10']) 
+  (9.95, ['#-228302'], ['0', '10']) 
+  (10.56, [], []) 
+  (10.96, [], [])
+s85 at 19.244 fires 1 [['0  (Int32)', '0  (Single)', 'False  (Boolean)']]
+L3 from before the light 
+  (-0.1, [], []) 
+  (0.51, ['#-228302'], ['5', '1.0629']) 
+  (1.32, ['#-228302'], ['13', '2.6663']) 
+  (2.13, ['#-228302'], ['20', '4.2805']) 
+  (2.94, ['#-228302'], ['20', '5.8964']) 
+  (3.75, ['#-228302'], ['20', '7.5179']) 
+  (4.56, ['#-228302'], ['20', '9.1334']) 
+  (5.37, ['#-228302'], ['16', '10']) 
+  (5.98, ['#-228302'], ['10', '10']) 
+  (6.59, ['#-228302'], ['4', '10']) 
+  (7.19, ['#-228302'], ['0', '10']) 
+  (8.01, ['#-228302'], ['0', '10']) 
+  (8.82, ['#-228302'], ['0', '10'])
+s17 at 12.444 fires 1 [['17  (Int32)', '3.4  (Single)', 'False  (Boolean)']]
+errs [] 45
+
+=== piece d1
+lit [(3, ['True', 'True'])] moments {'n6': 20.53}
+
+  (13.64, []) 
+  (14.24, ['2', '2']) 
+  (15.05, ['10', '10']) 
+  (15.86, ['18', '18']) 
+  (16.66, ['20', '20']) 
+  (17.28, ['2', '20', '20']) 
+  (18.08, ['10', '20', '20']) 
+  (18.69, ['16', '20', '20']) 
+  (19.5, ['20', '15', '15']) 
+  (20.31, ['20', '6', '6'])
+errs [] 56
+
+=== piece d2
+b51 at 19.115 fires 3 [['20  (Int32)', '4.2167  (Single)', 'False  (Boolean)'], ['19  (Int32)', '10  (Single)', 'False  (Boolean)'], ['19  (Int32)', '10  (Single)', 'False  (Boolean)']]
+b60 at 20.015 fires 3 [['20  (Int32)', '6.0167  (Single)', 'False  (Boolean)'], ['10  (Int32)', '10  (Single)', 'False  (Boolean)'], ['11  (Int32)', '10  (Single)', 'False  (Boolean)']]
+bn6 at 20.5302 fires 3 [['20  (Int32)', '7.0334  (Single)', 'False  (Boolean)'], ['5  (Int32)', '10  (Single)', 'False  (Boolean)'], ['5  (Int32)', '10  (Single)', 'False  (Boolean)']]
+bon at 22.6619 fires 1 [['0  (Int32)', '10  (Single)', 'False  (Boolean)']]
+left 0
+errs [] 29
+
