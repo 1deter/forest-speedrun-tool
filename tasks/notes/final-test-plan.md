@@ -776,6 +776,8 @@ The site's tests prove no open task here alone. They cover the site's half of T-
 
 ## For denis, a gamepad, a second player or a real long run (11)
 
+(1 January 2027: most of these a tester can play alone after all; who settles what now is in hand-sittings.md, sittings 29 and 30, *Read and close* and *Apart*.)
+
 - Gamepad (T-0700.md; Options rows; the bar's arrows; also T-2199.md step 9): T-0700 T-0996 T-1970
 - Their own look at the replay bar that hides itself: T-1601
 - A real speedrun.com account: sign in, NAME row, one real send, SEND's colour: T-0750 T-1010 T-1613
