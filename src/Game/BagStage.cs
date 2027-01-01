@@ -412,10 +412,10 @@ namespace ForestOverlay.Game
             return _meshes.TryGetValue(name, out m) ? m : null;
         }
 
-        /// The inventory at t; `shown` false = another view than first person.
         /// It fills the picture now.
         public bool Up { get { return _root != null && _root.activeSelf; } }
 
+        /// The inventory at t; `shown` false = another view than first person.
         public void Show(float t, bool shown)
         {
             if (_set == null || _root == null) return;
