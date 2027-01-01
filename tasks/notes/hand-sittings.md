@@ -1,11 +1,11 @@
 # The sittings that are left, each of 2 to 5 tasks
 
-Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are played; their rows, and how each was played, stand in this file at 3d9da184b
-(`git show 3d9da184b:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
+Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are played; their rows, and how each was played, stand in this file at 8477b9a17
+(`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**131 of the plan's 532 checks are open:** 81 a tester can play alone (the sittings below), 18 are seen and wait only for a reader (*Read and close*),
-11 need something a tester has not (*Apart*), 21 have nothing to play. T-2284 and T-2285 are not in the plan; their last steps are in 13.
+**121 of the plan's 532 checks are open:** 93 a tester can play alone (the sittings below), 1 is seen and waits only for a reader (*Read and close*),
+6 need something a tester has not (*Apart*), 21 have nothing to play. T-2284 and T-2285 are not in the plan; their last steps are in 13.
 
 ## The same for every sitting
 
@@ -28,7 +28,7 @@ lists, not tried in a game: a line that fails is this page's fault. Note it, do 
 6. A task is done when every line of its row was seen. Then record it `--by tester-2` and set it `confirmed` (a second copy's results count: author, 2027-01-01); a row seen in part stays open, its evidence says what is left.
 7. Stop after about ten minutes of game or when something needs working out: the rest goes to the next tester with one line why.
 
-**Order.** *Read and close* first, without a game. Then G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25 and 28 to 30 use the real
+**Order.** *Read and close* first, without a game. Then G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25 and 28 to 33 use the real
 mouse and keys and need the PC alone (`--alone`), and so does any row that is played by hand. A round's command and the hands are two starts: play the command first, the hand's rows if there is time.
 
 | Sitting | About | Tasks |
@@ -36,15 +36,15 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | G | the bag, the book | T-1193 T-1523 T-2290 |
 | H | the map, the pause menu, the dial | T-1225 T-1671 T-1224 |
 | I | under water, the bag by the mouse | T-1219 T-1194 T-1281 T-1291 T-1282 |
-| J | hands and clothes | T-1080 T-1184 T-0977 |
+| J | hands and clothes | T-1080 T-1184 T-0977 T-1296 |
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2875 T-2284 T-2285 T-1179 |
 | 14 | lists and sizes by the mouse | T-0774 T-0512 T-1053 T-0752 T-0593 |
-| 15 | ONLINE and the site | T-1101 T-1355 T-2197 T-2310 |
-| 16 | what a run measures | T-0953 T-1603 T-1358 |
+| 15 | ONLINE and the site | T-1101 T-1355 T-2197 T-2310 T-0399 |
+| 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
-| 18 | the lab and the smaller things | T-1210 T-1220 T-1213 T-1211 |
+| 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
 | 20 | far from the watcher | T-1226 T-2010 |
 | 21 | water and birds | T-1255 T-1214 T-1598 T-1258 T-2331 |
@@ -57,6 +57,9 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 28 | updates and the switch | T-0990 T-2198 T-1387 |
 | 29 | a gamepad's steps without a gamepad | T-0700 T-1970 T-0996 T-2199 |
 | 30 | a send that goes nowhere, co-op, a long fight | T-1010 T-1613 T-1363 T-1233 |
+| 31 | the lab in replays | T-1211 T-1582 T-1368 |
+| 32 | settings and buttons by the mouse | T-1066 T-1601 T-0954 T-0750 |
+| 33 | buildings hit and mended | T-1589 T-2152 |
 
 ## Read and close (no game)
 
@@ -65,22 +68,9 @@ Every line of these was seen, in parts and by several testers. Read each task's 
 | Tasks | Beside the evidence |
 |---|---|
 | T-0789 | its step 3 is corrected |
-| T-1066 T-1072 | the freecam's line can't be played, below |
-| T-0922 | the evidence alone |
-| T-1172 | its one fault, under the ground after a savestate, is T-2855, seen 14 of 14 |
-| T-1183 | its last fault is T-2273 |
-| T-1582 T-1585 T-1589 T-2152 T-2254 | the evidence alone |
-| T-1368 | the paused comparison: round 25 step 4c, `pc-2026-12-25d-tester2/run.md` |
-| T-1187 | own axe and bomb mended and seen in Cave 2: `pc-2026-12-31-tester-2-544a/run.md` A 1, 2, 6 |
-| T-0244 | its moves were seen on the run's page; the log boost is T-0268's own line |
-| T-0399 | its verify line allows a local site: the site's test takes 5 MB there, 21 MB refused |
-| T-1601 | steps 1 to 9 passed on 23 December; what denis wants otherwise is a new task |
-| T-2195 | REMOVE is not on the page by design |
-| T-2253 | 6 is by chance, 7 optional |
 
-**The freecam in a run whose category forbids it (T-1066, T-1072) can't be played by a runner**, read in the code 1 January 2027: the freecam is in the practice file alone (`practice/Sources.props`: `DebugViewModule.cs`,
-`DebugViews.cs`), and each way an official run begins (a run spot, a new game, a co-op invite) stops while that file is loaded (`RunModeModule.OfficialRunsAllowed`). Files are loaded at the game's start only. The lock
-stays as a second guard; on 1 January it refused the key with its words when run mode was switched on over the bridge. That is all there is to see of it.
+
+Ten more were closed this way on 1 January by a fresh checker; the seven that had a gap are in 15, 31, 32 and 33.
 
 ## G: the bag, the book
 
@@ -114,13 +104,14 @@ stays as a second guard; on 1 January it refused the key with its words when run
 
 ## J: hands and clothes
 
-`play-round.py 27 --only 1 2`.
+`play-round.py 27 --only 1 2 4`.
 
 | Task | Do | What must be there |
 |---|---|---|
 | T-1080 | step 1 | a swing as far on in the replay as in the run |
 | T-1184 | steps 1 and 2 | clothes, armour, blood, mud and the wash |
 | T-0977 | a run on the andromeda bridge spot with the lighter in the left hand, WATCH with an empty left hand. If that spot is not to be had on the local site, say so: then it waits for its file | the lighter shows, the swings are whole |
+| T-1296 | 27 step 4 with the own torch burning in the hand, judged by FMOD's list as the axe and the molotov were (`pc-2026-12-23-tester3q/run.md` part 4) | its loop is gone while the replay plays and back after it |
 
 ## K: night, the ghost, the preview
 
@@ -175,6 +166,7 @@ A local site with a category and a spot of its own on it: round 1's site (`srcbo
 | T-1355 | a spot of the site finished, RESTART clicked on ONLINE | the first picture is the start, no finish card |
 | T-2197 | T-2197.md 4 and 10 with a full run's spot; 7: one of two spots of one name deleted; 9: Name typed by hand, DUPLICATE on ONLINE, the yes in SAVE HERE's box | as the note says |
 | T-2310 | an attempt with a craft, a kill and a building; its page on the local site | its timeline says plain names |
+| T-0399 | no game: a valid run bundle of over 4 MB sent to the local site (the site's test sends 5 MB that is no run and is refused). The plugin's own limits have grown since: `src/Data/RunPack.cs` | taken (200), and read back whole |
 
 ## 16: what a run measures
 
@@ -185,6 +177,8 @@ The website's parts on the local site.
 | T-0953 | a run from a new game with a cave entry, a death and a reload; the overlay's tick in the Perf line | the summary's loads and rows are the log's `Load timing` and `Spikes` lines |
 | T-1603 | T-1603.md 9: 60 s with two lines up at the bottom left, 60 s with none | `item cards` in the frame's share, the two files' sizes |
 | T-1358 | a passenger found and a drawing taken in a run | both ticked on the 100% list as they happen |
+| T-1424 | a fight recorded (`play-round.py 35`), the log's `Replay sounds:` line, the number of sounds and kinds against one of the older fights' (`git grep "Replay sounds" -- tasks/notes`), its WATCH | no method left to reflection or which; as many sounds and kinds; running sounds end. Whether it sounds the same needs an ear: say what is left |
+| T-1712 | T-1710.md part 3 with `CaveEntrySkipSweep` on: memory over five trips, an exit at once, a Quick load, a game save (`pc-2026-12-23-tester-1cn/run.md`, *Not tested*). Whether runs ever get it is the moderators' word, not this task | nothing breaks; the numbers written down; off again after |
 
 ## 17: plants taken and cut
 
@@ -199,17 +193,16 @@ The website's parts on the local site.
 
 ## 18: the lab and the smaller things
 
-T-1210.md 8. The lab needs a save in the endgame, which copy 2 lacks: the main install's slot 1 (`--main`, its own rules). In two starts if it gets long.
+T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 | Task | Do | What must be there |
 |---|---|---|
 | T-1210, T-1220 | one run: a trip wire, water from a collector, sap, a crane, a zipline, a rock thrower, the lab's card reader, button door and slide show | each in the replay at its moment |
 | T-1213 | T-1210.md 5: a rabbit put into a cage and taken out in a run; the rest is seen | in and out at its moment |
-| T-1211 | `play-round.py 40 --main --only 1 1o`, never read; then a keycard door and one endgame device in a run | each moves or lights at its moment, as before after ESC |
 
 ## 19: sky, pictures, a cutscene
 
-`play-round.py 29 --only 5 5d` first; `40 --main --only 2` for T-1215 (the save of 18).
+`play-round.py 29 --only 5 5d` first; `40 --main --only 2` for T-1215 (the save of 31).
 
 | Task | Do | What must be there |
 |---|---|---|
@@ -273,7 +266,7 @@ God mode off and cannibals on: `r.cheats(GodMode=False, NoEnemies=False)`. `play
 | Task | Do | What must be there |
 |---|---|---|
 | T-1384 | `bug-hunt-in-game.md`, bcb11fab (a downloaded run spot whose start arrives later) and fc712b53 (two spots around Megan's transformation) | the log lines named there |
-| T-1422 | a save in the endgame (the one of 18), a load left half way; Edit HUD: a value dragged and F2 pressed with the button held, a new start | nothing lost; the value where it was dropped |
+| T-1422 | a save in the endgame (the one of 31), a load left half way; Edit HUD: a value dragged and F2 pressed with the button held, a new start | nothing lost; the value where it was dropped |
 | T-1626 | T-1626-in-game.md 5 (a rope, a raft), 6, 7, 9, 11, 12; `27 --only 3r 3o` has 6 and 11 | the view where it was, no shaking |
 
 ## 26: old runs
@@ -319,24 +312,51 @@ Sent over the bridge: `axis Vertical -1 0.2`, `press Take`, `press Back`. That a
 
 ## 30: a send that goes nowhere, co-op, a long fight
 
-`srcbox` with `fake-src.py` only: never a real key, never speedrun.com.
+The stand-in only, never a real key, never speedrun.com: `python scripts/fake-src.py`, in the test config `[Network] DevSrcApiUrl = http://127.0.0.1:8767` and `[Site] SpeedrunKey = standin1234` (docs/bridge.md). Without the log line `SrcSend: Dev override` send nothing: `srcbox` would send for real.
 
 | Task | Do | What must be there |
 |---|---|---|
 | T-1010 | each state of `docs/mocks/T-1010.html` at 1080p; the one real send was done on 20 December | as the mock |
-| T-1613 | SEND shown the same way, at rest and under the mouse | white, then the menu's gold |
+| T-1613 | SEND TO SPEEDRUN.COM on the Runs tab (not `srcbox`, that is another box): a finished run picked there, its category with a speedrun.com source, key and Finished runs tick set | white at rest, the menu's gold under the mouse |
 | T-1363 | a co-op game hosted alone: a run that recorded cannibals, WATCH with live ones near; wait, hit and replay are seen | the live ones stay and go on |
-| T-1233 | a fight of over ten minutes: round 35 step 3 made longer (God mode on) | its enemies are there to the end in WATCH; the log names no cap |
+| T-1233 | a fight of over ten minutes: round 35 step 3; its 90 s stand in the script, so a longer one needs the script changed first (God mode on) | its enemies are there to the end in WATCH; the log names no cap |
 
-## Apart: what a tester alone can't settle (11)
+## 31: the lab in replays
+
+A save in the endgame, which copy 2 lacks: the main install's slot 1 (`--main`, its own rules). `play-round.py 40 --main --only 1` first.
+
+| Task | Do | What must be there |
+|---|---|---|
+| T-1211 | 40 step 1, never read; a keycard door and one endgame device in a run. 40 step 1o was played on copy 2 (`pc-2027-01-01-tester-2-8/output.txt`): a crate pair, no suitcase, no verdict: judge its picture or play it again there | each moves or lights at its moment, as before after ESC |
+| T-1582 | a run that opens a shut sliding door of the lab and leaves it open; gate, rack and suitcase are seen | WATCH: shut at 0 s, opens at its moment, shut after a jump back; open after ESC |
+| T-1368 | a Keep loaded spot in the lab, a run that rides a lift, WATCH past the ride, RESTART; the rest is seen | the replay is off and the lift stands as at the start |
+
+## 32: settings and buttons by the mouse
+
+The run file alone for its part of T-0954 (`play-round.py 1 --only 5s`).
+
+| Task | Do | What must be there |
+|---|---|---|
+| T-1066 | FILTER, MOUSE 1, MOUSE 2; both buttons on foot and with the window open; the rows on Settings > KEYS, FLY. The freecam in a run that forbids it can't be reached (T-1066.md) | MOUSE 2 brings the shape back, one log line; nothing on foot or under the window |
+| T-1601 | Views > REPLAY > Auto-hide bar clicked off, WATCH 10 s; clicked on, WATCH again; the rest is seen | the bar stays; the bar goes |
+| T-0954, T-0750 | GENERAL in the run file; then linked: a local site (or a stand-in) that answers `GET /api/runner/src` with a made-up name. Read in the code, never tried: if it does not go, a real account is needed after all | NAME with a grey SPEEDRUN.COM before it, not typed; MY RUNS ON THE WEBSITE OPEN |
+
+## 33: buildings hit and mended
+
+Loads over the bridge, hits by hand. Done already: cross, wall, a raft rowed and then hit, a houseboat on land.
+
+| Task | Do | What must be there |
+|---|---|---|
+| T-1589 | a lit fire, hit; an axe run watched again after the save from before it is loaded; a raft hit, left still, then steered; a weapon rack hit, a weapon hung on it, hit again | as T-1588.md step 23 says |
+| T-2152 | T-1588.md 36: a cabin on a raft that floats, a part knocked off, the game's own `Repair()`, 26 looks | no mesh missing |
+
+## Apart: what a tester alone can't settle (6)
 
 | Needs | What | Tasks |
 |---|---|---|
 | denis's eyes or word | COMPARE by eye; the mock's thin rule between the last split and the clock (the timer has none); bare split names with every column off: keep? | T-0037 T-0742 T-1273 |
 | a practised hand | a real log boost at Cave 6, named in the log and on the run's page | T-0268 |
-| an ear | 27 step 4: the own torch is silent in a replay; 29 step 3: a run's own sounds once each; 34 step 1: the crackle; the long run's WATCH | T-1296 T-1196 T-2292 T-1424 |
-| a real speedrun.com account | signing in; GENERAL with a linked account (the run file's GENERAL is round 1 step 5s) | T-0750 T-0954 |
-| the moderators | the cave entry's freeze | T-1712 |
+| an ear | 29 step 3: a run's own sounds once each; 34 step 1: the crackle | T-1196 T-2292 |
 
 ## Nothing to play (21)
 
