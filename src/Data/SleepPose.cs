@@ -148,4 +148,46 @@ namespace ForestOverlay.Data
             return true;
         }
     }
+
+    // ------------------------------------------------------------------
+    // How long a captured sleeper is turned back to the way it faced
+    // (T-2281, Game/SleepersTurned): as long as something turns it, and
+    // until that has been still for Quiet, but never one that woke for good.
+    // ------------------------------------------------------------------
+    public sealed class SleepTurnHold
+    {
+        public const float For = 1.2f;       // s of game time since the placement, as the place and the noises are kept
+        public const float Quiet = 1f;       // s of game time in which nothing turned it
+        public const float Late = 4.5f;      // s of game time since the placement: not asleep by then, the restore sends it to sleep and it lies as it likes
+        public const float Longest = 20f;    // s of game time since the placement
+        public const float Off = 0.1f;       // degrees
+
+        public bool Over { get; private set; }
+        public int Times { get; private set; }     // turned back
+        public float Last { get; private set; }    // s after the placement, the last time
+        private bool _slept;
+
+        /// Each frame; true when it is to be turned back now. `waits`: a wait for the first move is about to stop the
+        /// world, or it stands. One that woke before For is put back to sleep by SleepersKept, so it is waited for.
+        public bool Step(float since, float off, bool asleep, bool waits, bool dead)
+        {
+            if (Over) return false;
+            if (dead || since < 0f || since >= Longest) { Over = true; return false; }
+            bool early = since < For || waits;
+            if (asleep) _slept = true;
+            else if (_slept)
+            {
+                if (!early) Over = true;
+                return false;
+            }
+            else if (!early)   // not asleep yet: where it goes is its own
+            {
+                if (since >= Late) Over = true;
+                return false;
+            }
+            if (off > Off) { Times++; Last = since; return true; }
+            if (!early && since - Last >= Quiet) Over = true;
+            return false;
+        }
+    }
 }

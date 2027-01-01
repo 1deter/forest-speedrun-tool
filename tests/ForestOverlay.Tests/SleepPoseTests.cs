@@ -126,5 +126,77 @@ namespace ForestOverlay.Tests
             Assert.True(h.Done);
             Assert.False(h.Held);
         }
+
+        // T-2281, second mend: turned on after it lay.
+        [Fact]
+        public void ASleeperIsTurnedBackForAsLongAsSomethingTurnsIt()
+        {
+            SleepTurnHold h = new SleepTurnHold();
+            for (float t = 0f; t < 3f; t += 0.1f) Assert.True(h.Step(t, 7f, true, false, false));
+            Assert.False(h.Step(3.1f, 0f, true, false, false));
+            Assert.False(h.Over);
+            Assert.True(h.Step(3.5f, 2f, true, false, false));   // it went on
+            Assert.False(h.Step(4.4f, 0f, true, false, false));
+            Assert.False(h.Over);
+            h.Step(4.6f, 0f, true, false, false);
+            Assert.True(h.Over);
+            Assert.False(h.Step(4.7f, 90f, true, false, false));
+            Assert.Equal(3.5f, h.Last);
+        }
+
+        [Fact]
+        public void OneThatNobodyTurnsIsLetGoAfterTheFirstMoment()
+        {
+            SleepTurnHold h = new SleepTurnHold();
+            Assert.False(h.Step(1.1f, 0f, true, false, false));
+            Assert.False(h.Over);
+            h.Step(1.2f, 0f, true, false, false);
+            Assert.True(h.Over);
+        }
+
+        [Fact]
+        public void BeforeAWaitStandsItIsKeptThoughNothingTurnsIt()
+        {
+            SleepTurnHold h = new SleepTurnHold();
+            h.Step(2.4f, 0f, true, true, false);
+            Assert.False(h.Over);
+            Assert.True(h.Step(2.4f, 5f, true, true, false));
+        }
+
+        [Fact]
+        public void OneWokenEarlyIsWaitedForAndOneWokenLaterIsLetGo()
+        {
+            SleepTurnHold h = new SleepTurnHold();
+            Assert.True(h.Step(0.1f, 90f, true, false, false));
+            Assert.False(h.Step(0.4f, 90f, false, false, false));
+            Assert.False(h.Over);
+            Assert.True(h.Step(0.7f, 90f, true, false, false));
+            Assert.False(h.Step(1.3f, 30f, false, false, false));
+            Assert.True(h.Over);
+        }
+
+        [Fact]
+        public void OneNotAsleepYetIsTurnedInTheFirstMomentOnly()
+        {
+            SleepTurnHold h = new SleepTurnHold();
+            Assert.True(h.Step(0.1f, 90f, false, false, false));
+            Assert.False(h.Step(1.3f, 90f, false, false, false));
+            Assert.False(h.Over);
+            Assert.True(h.Step(1.8f, 90f, true, false, false));   // the body of a world just loaded
+            SleepTurnHold late = new SleepTurnHold();
+            late.Step(SleepTurnHold.Late, 90f, false, false, false);
+            Assert.True(late.Over);
+        }
+
+        [Fact]
+        public void ADeadOneIsLetGoAndNoneIsHeldForever()
+        {
+            SleepTurnHold h = new SleepTurnHold();
+            Assert.False(h.Step(0.2f, 90f, true, false, true));
+            Assert.True(h.Over);
+            SleepTurnHold l = new SleepTurnHold();
+            Assert.False(l.Step(SleepTurnHold.Longest, 90f, true, false, false));
+            Assert.True(l.Over);
+        }
     }
 }

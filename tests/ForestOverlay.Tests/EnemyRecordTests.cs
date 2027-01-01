@@ -176,6 +176,22 @@ namespace ForestOverlay.Tests
             Assert.False(FamilyRecord.Closer(5, 1f, 5, 1f));
         }
 
+        // I-1339: a family that had lost one came back one short.
+        [Theory]
+        [InlineData("amount_pale", 1, 2)]
+        [InlineData("amount_pale", 0, 2)]
+        [InlineData("amount_pale", 2, null)]
+        [InlineData("amount_pale", 3, null)]
+        [InlineData("amount_male", 0, null)]
+        [InlineData("amount_gone", 0, null)]
+        [InlineData("range", 0, null)]
+        public void ACaveFamilysNumberIsGivenBackNeverLowered(string name, int now, int? want)
+        {
+            FamilyRecord f;
+            Assert.True(FamilyRecord.TryDecode("0|1,2,3|0|allCaveSpawns|amount_pale=2,amount_male=0,range=5", out f));
+            Assert.Equal(want, f.MoreThan(name, now));
+        }
+
         [Fact]
         public void ASettingIsReadByItsName()
         {
