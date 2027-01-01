@@ -45,3 +45,18 @@ A clean start without an error of the plugin's own. Quick load from 17 m away: a
 In the log: the known `ArgumentOutOfRangeException` as Cave 5 loads, SteamAPI's line of a copy, and once `stats not kept - player: no health to keep` at a WATCH begun while the runner lay dead (my clean-up had switched god mode off).
 
 Left open: T-2870 itself: the labels on the spot's line were not looked at.
+
+## Sitting 11, two more
+
+| Task | Result | Seen |
+|---|---|---|
+| T-1294 | closed | Title, real mouse: FIELD OF VIEW pressed at both ends, the middle, 7 px above and below the line: the value is the place on the bar; a held drag follows the pointer (`title-slider.jpg`) |
+| T-0587 | closed | T-2873's steps above, with the restarts of round 41 step 2. The mend is in v0.24.552, not in v0.24.551 |
+| T-0789 | open | Right at the title too; its step 4 and the arrow keys (T-1039) are left |
+
+Left of sitting 11: T-1619 (a single value, T-1617.md 7 to 9), T-1651 (one more run's line; several markers at one spot). Sitting 12: not begun.
+
+## The PC afterwards
+
+One start, 18:06 to 18:37, closed by the script. Steam running, not restarted. Saves against `C:\ForestCopies\keep-mg-start`: 0 of 48 files had changed. Window 2560x1664, field of view 95, WINDOW MODE windowed as found.
+Copy 2 holds both Dev files of 798bab607. Locks free, `game-copy.py off` run. The round's PROBLEM line is the known 1920x1080 one.
