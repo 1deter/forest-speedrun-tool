@@ -260,6 +260,55 @@ namespace ForestOverlay.Data
             return same != bestSame ? same > bestSame : away < bestAway;
         }
 
+        private int Amount(int i)
+        {
+            int n;
+            return Settings[i].Key.StartsWith("amount_", StringComparison.Ordinal) &&
+                   int.TryParse(Settings[i].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? n : 0;
+        }
+
+        /// Both have members of one kind.
+        public bool SharesAKind(FamilyRecord other)
+        {
+            for (int i = 0; i < Settings.Count; i++)
+            {
+                if (Amount(i) <= 0) continue;
+                for (int k = 0; k < other.Settings.Count; k++)
+                    if (other.Settings[k].Key == Settings[i].Key && other.Amount(k) > 0) return true;
+            }
+            return false;
+        }
+
+        /// Which of the live spawners at this captured family's place is its own, or -1. `live`: as they are now, null =
+        /// not to be had. `others`: the captured families still without one. A spawner of wholly other kinds that one of
+        /// those fits is left to it (T-2284): the game destroys a spawner with its last member, and the one beside it was
+        /// taken for it. With nobody else to claim it, it will do: its members stand in.
+        public int Pick(IList<FamilyRecord> live, IList<FamilyRecord> others)
+        {
+            int best = -1, bestSame = -1;
+            float bestAway = 0f;
+            for (int i = 0; i < live.Count; i++)
+            {
+                FamilyRecord l = live[i];
+                if (l == null) continue;
+                float away = (l.Position - Position).sqrMagnitude;
+                if (away > AtPlace) continue;
+                bool its = false;
+                for (int k = 0; k < others.Count && !its; k++)
+                    its = !ReferenceEquals(others[k], this) && (l.Position - others[k].Position).sqrMagnitude <= AtPlace && others[k].SharesAKind(l);
+                if (its && !SharesAKind(l)) continue;
+                int same = 0;
+                for (int k = 0; k < l.Settings.Count; k++) if (Setting(l.Settings[k].Key) == l.Settings[k].Value) same++;
+                if (best >= 0 && !Closer(same, away, bestSame, bestAway)) continue;
+                best = i;
+                bestSame = same;
+                bestAway = away;
+            }
+            return best;
+        }
+
+        private const float AtPlace = 4f;   // m, squared
+
         public string Encode()
         {
             string[] kv = new string[Settings.Count];

@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2079 log calls.
+373 prefixes from 2080 log calls.
 
 ## `ActionRecorder`
 
@@ -773,6 +773,7 @@ Written by EnemyKeeper.cs, PlacesHeld.cs; info / warning.
 - warning `EnemyKeeper: <leaving> cannibal(s) of the setup before are still there after <waited> ms - this setup runs anyway, and its new cannibals may be despawned with them a second later.`
 - info `EnemyKeeper: <leftOver> member(s) of the rebuild before this one that the game's setup leaves (babies) despawned.`
 - info `EnemyKeeper: <moved> of <all.Count> cave cannibal(s) were off their captured places and set back: <s>.`
+- warning `EnemyKeeper: a cave family's spawner could not be made again: <..>`
 - warning `EnemyKeeper: cave cannibals are no longer kept on their places, <..>: <e.Message>`
 - warning `EnemyKeeper: cave families not let in again: <..>`
 - warning `EnemyKeeper: family <f.Index> not built: <..>`

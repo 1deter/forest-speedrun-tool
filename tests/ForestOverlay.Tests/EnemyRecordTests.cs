@@ -192,6 +192,45 @@ namespace ForestOverlay.Tests
             Assert.Equal(want, f.MoreThan(name, now));
         }
 
+        // T-2284: which live spawner is a captured family's own.
+        private static FamilyRecord Fam(float x, string settings)
+        {
+            FamilyRecord f;
+            Assert.True(FamilyRecord.TryDecode("0|" + x + ",0,0|0|allCaveSpawns|" + settings, out f));
+            return f;
+        }
+
+        private const string Skinny = "amount_skinny_pale=1,amount_pale=0,pale=True", Pale = "amount_skinny_pale=0,amount_pale=2,pale=True";
+
+        [Fact]
+        public void TheSpawnerBesideADestroyedOneIsLeftToItsOwnFamily()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(1.9f, Pale);
+            FamilyRecord[] live = { Fam(1.9f, Pale.Replace("amount_pale=2", "amount_pale=1")) };
+            Assert.Equal(-1, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(0, pale.Pick(live, new[] { skinny }));
+            Assert.Equal(0, pale.Pick(live, new FamilyRecord[0]));
+        }
+
+        [Fact]
+        public void WithBothThereEachGetsItsOwn()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(1.9f, Pale);
+            FamilyRecord[] live = { Fam(1.9f, Pale), Fam(0f, Skinny) };
+            Assert.Equal(1, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(0, pale.Pick(live, new[] { skinny }));
+            Assert.Equal(0, pale.Pick(new[] { live[0], null }, new FamilyRecord[0]));
+        }
+
+        [Fact]
+        public void ASpawnerOfOtherKindsWillDoWhenNobodyElseClaimsIt()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny);
+            Assert.Equal(0, skinny.Pick(new[] { Fam(0f, Pale) }, new FamilyRecord[0]));
+            Assert.Equal(0, skinny.Pick(new[] { Fam(0f, Pale) }, new[] { Fam(40f, Pale) }));   // its like is elsewhere
+            Assert.Equal(-1, skinny.Pick(new[] { Fam(2.1f, Skinny) }, new FamilyRecord[0]));   // not at its place
+        }
+
         [Fact]
         public void ASettingIsReadByItsName()
         {
