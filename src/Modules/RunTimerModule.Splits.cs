@@ -627,7 +627,7 @@ namespace ForestOverlay.Modules
         // When the run whose times show (Times) was recorded; MinValue while they are no finished run's.
         private System.DateTime _timesRun = System.DateTime.MinValue;
 
-        /// The run line is the very run whose times show (a new best, or Compare to Last): the times that
+        /// The run line is the very run whose times show (a new best, Compare to Last, or the one nearest the average): the times that
         /// run was up against, as the finish screen's deltas (Stats is the one from before it); null otherwise.
         /// A line that is the personal best's under another comparison (best segments, LiveSplit, a board run)
         /// keeps the personal best's times, as its labels do in the run (T-2877).
