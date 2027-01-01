@@ -234,8 +234,10 @@ Played in part on 1 January 2027 (`pc-2027-01-01-tester-2-s11`): round 49 steps 
 
 ## 12: WORLD, Game off
 
+Played 2027-01-01 (`pc-2027-01-01-tester-2-s15`): T-0451 and T-1252 pass; T-1066 and T-1072 have only the freecam in a real run left, which the practice file doesn't allow.
+
 | Task | Do | What must be there |
 |---|---|---|
-| T-0451 | Views > WORLD: noclip by its key, W, SPACE; Go to typed `428 79 -4`, GO; Fullbright's slider dragged; Go to on the Practice tab (qa 23). | flown; there, same view; the cave brighter with the slider; the tab's own Go to |
+| T-0451 | Views > WORLD: noclip by its key, W, E up, Q down; Go to typed `428 79 -4` (on the surface), GO; Fullbright's slider dragged in a cave; Go to on the Practice tab (qa 23). | flown; there, same view; the cave brighter with the slider; the tab's own Go to |
 | T-1066, T-1072 | Freecam at the Labskip spot, Filter: aim at a lab box, MOUSE 1, then a creepy's shape; TAB, a row typed and clicked. Shadow quality higher with the black boxes hidden. A run whose category forbids the freecam. | that box alone gone, the rock stays; moving shapes coming back is known; no light change; the freecam refused with its reason |
-| T-1252 | T-1250.md 5: god mode, no blood and no stagger on, Game unticked; a cannibal's hit, a fall of 6 m. A comparison run's markers with Views off, on. | the hit hurts, bleeds and staggers; no tick for them; markers gone, then back |
+| T-1252 | T-1250.md 5: god mode, no blood and no stagger on, Game unticked; a cannibal's hit, a fall of 26 m (the game hurts nobody below a landing speed of 28). A comparison run's markers with Views off, on. | the hit hurts, bleeds and staggers; no tick for them; markers gone, then back |
