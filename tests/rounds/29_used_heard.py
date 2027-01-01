@@ -117,7 +117,13 @@ def spear(r, out):
 def molotov(r, out):
     s = side(r)
     r.g.run(*s.STASH)
-    r.g.run(s.add(s.MOLOTOV, 2), s.equip(s.MOLOTOV), "wait 1.8", "press Lighter", "wait 2.4")
+    r.g.run(s.add(s.MOLOTOV, 2), s.equip(s.MOLOTOV), "wait 1.8")
+    # A press only brings the lighter out and the bottle flies unlit; often the second hold lights it (sitting 10, 2027-01-01).
+    for _ in range(4):
+        r.g.run("hold Lighter 1.5", "wait 2.2")
+        held = s.nearest(r, "LightableItemController", 5)
+        if held and s.value(r.g.run("get %s LightableItemController.isLit" % held[0][0], errors_ok=True)[0]) == "True":
+            break
     fewer(s.MOLOTOV, "molotov", "press Fire1", "wait 1")(r, out)
 
 
@@ -157,8 +163,8 @@ def throws(r):
     s = side(r)
     s.named(r, s.ARROW, s.SPEAR, s.MOLOTOV, s.FLARE, s.BOMB)
     out = s.film(r, THROW, [
-        (1.5, shoot, "arrow"), (10, spear, "spear"), (22, molotov, "molotov"), (32, flare, "flare"), (42, bomb, "bomb-flies"),
-        (47, None, "bomb-later"), (52, ("wait 0.5",), "all-lie"),
+        (1.5, shoot, "arrow"), (10, spear, "spear"), (22, molotov, "molotov"), (42, flare, "flare"), (52, bomb, "bomb-flies"),
+        (57, None, "bomb-later"), (62, ("wait 0.5",), "all-lie"),
     ], state={"hands": True}, day=30)
     thrown = out.get("thrown", {})
     r.read("owned before and after each throw (%s; the bomb by %s)" % (", ".join(thrown), out.get("how", {}).get("bomb", "nothing")), "one less each time, 5 throws", list(thrown.values()),
