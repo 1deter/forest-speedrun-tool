@@ -228,9 +228,9 @@ Played in part on 1 January 2027 (`pc-2027-01-01-tester-2-s11`): round 49 steps 
 | Task | Do | What must be there |
 |---|---|---|
 | T-0587 | **Done 1 January** (`pc-2027-01-01-tester-2-s13`, a build with T-2873). | - |
-| T-0789 | T-1294 is done; the sliders were right at the title and in the pause menu (1 January). **Left:** T-0789.md 4 (the freecam over the title's Options); the arrow keys are known (T-1039). | nothing typed while the freecam flies; typed again after it |
-| T-1619 | T-1617.md 6 to 9, for a single value and a profile of another shape (the pieces were round 49's). | each keeps its middle or side, nothing cut; log `positions and sizes converted` |
-| T-1651 | T-1651.md 3 at 2560x1440: a run line with markers, one more run compared, a replay. | each name just above its dot, as large against it as at 1080 |
+| T-0789 | **Step 4 done 1 January** (`pc-2027-01-01-tester-2-s14`). Open only for the arrow keys, known (T-1039). | - |
+| T-1619 | **Done 1 January** (`pc-2027-01-01-tester-2-s14`). Popping the timer out of the panel is not offered any more. | - |
+| T-1651 | One more run's line is right (1 January, `s14`: `_extraCfg` `last`). **Left:** a replay with several markers at one spot, at 2560x1440. Taking a tool in hand leaves no marker: pick up, eat or craft things at one place, in a spot's best run (`x.watch` plays the best). | each name just above its dot, as large against it as at 1080 |
 
 ## 12: WORLD, Game off
 
