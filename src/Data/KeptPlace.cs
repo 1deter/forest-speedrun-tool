@@ -25,6 +25,12 @@ namespace ForestOverlay.Data
         private const float Beside = 8f;   // m beside it at most, and
         private const float Jump = 3f;     // m up since the frame before: lifted, asleep or not
 
+        private const float Floor = 1f;    // m: this far over the ground at the most, it stood or lay there
+
+        /// Whether one captured hung from the ceiling. Its spawner's word alone is no answer: such a family walks about
+        /// and sleeps on the floor too (T-2281). `over`: m from its place down to the ground, null = none found.
+        public static bool Hung(bool ceilingFamily, float? over) { return ceilingFamily && (over == null || over.Value > Floor); }
+
         private readonly bool _sleeper;
         private bool _rested, _left;
         private float _up;

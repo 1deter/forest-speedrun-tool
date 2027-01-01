@@ -73,5 +73,16 @@ namespace ForestOverlay.Tests
             Assert.True(new KeptPlace(true).Step(19.9f, true, 0f, 27f));
             Assert.False(new KeptPlace(true).Step(20.1f, true, 0f, 27f));
         }
+
+        [Fact]
+        public void One_of_a_ceiling_family_on_the_floor_did_not_hang()
+        {
+            Assert.False(KeptPlace.Hung(true, 0f));
+            Assert.False(KeptPlace.Hung(true, 0.6f));
+            Assert.True(KeptPlace.Hung(true, 1.3f));
+            Assert.True(KeptPlace.Hung(true, null));    // the floor is further down than we look
+            Assert.False(KeptPlace.Hung(false, 26f));
+            Assert.False(KeptPlace.Hung(false, null));
+        }
     }
 }
