@@ -1,0 +1,278 @@
+=== piece 1
+{'walks': {'t': 1.93}, 'book': {'t': 5.29}, 'shut': {'t': 9.36}, 'blast': {'t': 20.5}, 'bag': {'t': 23.02}, 'out': {'t': 26.29}}
+own 95 ['[Info   :ForestOverlay] Replay keys: the run recorded 4 key change(s), 1 quick slot change(s), 2 thing(s) that happened.', '705 look(s), 393 animation key(s), 34 part(s) of the body, 63 screen change(s); reading them took 6 us a frame, 1.09 ms at the most, over 7229 frames.', '[Info   :ForestOverlay] Replay props: the run recorded 6 thrown thing(s) in 268 key(s) and 1 explosion(s).', '[Info   :ForestOverlay] Replay sounds: the run recorded 17 sound(s) of 15 kinds.', '[Info   :ForestOverlay] Replay prompts: the run recorded 1 key prompt(s) and picture(s) without a key, and 0 hold(s).', '[Info   :ForestOverlay] Replay menus: the run recorded 133 change(s): 5 of the view, 0 under the cursor, 0 on the mat, 3 in the book.']
+
+=== piece 2
+run open (3.981, 4.678) [(3.981, 95.0), (4.034, 90.98), (4.092, 84.05), (4.145, 78.96), (4.197, 75.43), (4.25, 73.18), (4.301, 71.84), (4.355, 71.02), (4.409, 70.56), (4.462, 70.31), (4.515, 70.17), (4.567, 70.09), (4.621, 70.05)]
+run close (7.428, 8.246) [(7.428, 70.22), (7.491, 76.32), (7.55, 83.08), (7.61, 88.14), (7.67, 91.19), (7.73, 92.99), (7.792, 93.97), (7.851, 94.47), (7.912, 94.74), (7.972, 94.87), (8.03, 94.93), (8.09, 94.97), (8.246, 95.0)]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 89, in <module>
+TypeError: Game.get() missing 1 required positional argument: 'path'
+
+
+=== piece 2
+run open (3.981, 4.678) [[3.981, 95.0], [4.034, 90.98], [4.092, 84.05], [4.145, 78.96], [4.197, 75.43], [4.25, 73.18], [4.301, 71.84], [4.355, 71.02], [4.409, 70.56], [4.462, 70.31], [4.515, 70.17], [4.567, 70.09], [4.621, 70.05]]
+run close (7.428, 8.246) [[7.428, 70.22], [7.491, 76.32], [7.55, 83.08], [7.61, 88.14], [7.67, 91.19], [7.73, 92.99], [7.792, 93.97], [7.851, 94.47], [7.912, 94.74], [7.972, 94.87], [8.03, 94.93], [8.09, 94.97], [8.246, 95.0]]
+75 open reads 720 clock 3.852 4.94 speed 0.1 min 70.01 max 75.0 rises 0 falls 218 moves (3.976, 4.64) [(3.976, 75.0), (4.007, 74.78), (4.079, 73.2), (4.111, 72.49), (4.163, 71.57), (4.195, 71.16), (4.225, 70.85), (4.278, 70.5), (4.31, 70.35), (4.384, 70.16), (4.634, 70.02)]
+75 close reads 840 clock 7.3 8.582 speed 0.1 min 70.01 max 75.0 rises 226 falls 0 moves (7.414, 8.119) [(7.414, 70.01), (7.459, 70.41), (7.512, 71.64), (7.543, 72.38), (7.597, 73.36), (7.629, 73.81), (7.682, 74.29), (7.714, 74.49), (7.748, 74.65), (7.83, 74.86), (8.118, 74.99)]
+4 stepped open [74.97, 73.48, 71.69, 70.73, 70.28, 70.13, 70.06, 70.06, 70.01] jump to the middle 70.2836
+4 stepped close [70.1, 72.06, 73.85, 74.6, 74.87, 74.94, 74.94, 75.0, 75.0] jump to the middle 74.8677
+95 open reads 780 clock 3.852 4.994 speed 0.1 min 70.04 max 95.0 rises 0 falls 320 moves (3.977, 4.658) [(3.977, 95.0), (4.034, 91.35), (4.072, 86.92), (4.13, 80.56), (4.168, 77.52), (4.227, 74.21), (4.264, 72.88), (4.32, 71.56), (4.356, 71.06), (4.446, 70.53), (4.633, 70.13)]
+95 close reads 780 clock 7.299 8.493 speed 0.1 min 70.04 max 95.0 rises 336 falls 0 moves (7.417, 8.119) [(7.417, 70.04), (7.458, 71.96), (7.52, 79.22), (7.561, 83.85), (7.624, 88.69), (7.686, 91.59), (7.727, 92.79), (7.788, 93.86), (7.829, 94.27), (7.904, 94.66), (8.118, 94.97)]
+own 95 95.0
+look     h3a  own 95 (each pair: the run, then the replay in first person) | picture h3a-run-book, h3a-own95-book, h3a-run-shut, h3a-own95-shut
+
+=== piece 3
+before w-before
+bag w-bag
+bag2 w-bag2
+out w-out
+ThirdPerson w-ThirdPerson
+Free w-Free
+[]
+pass     h4a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 4
+{'blast': 12.8337, 'bag': 15.5076, 'out': 18.4016}
+view []
+pass     h5a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece 5
+quick 2.3 s; asked [650.0, 95.05, -693.0] stands [650.0, 95.05, -693.0] []
+full 8.4 s; asked [650.0, 95.05, -693.0] stands [650.0, 95.05, -693.0] []
+['[Info   :ForestOverlay] Savestate after the load: held the player at the captured spot for 1.0 s until the captured scenes were loaded.', '[Info   :ForestOverlay] Savestate after the load: pickups - none back that were taken before the capture. Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] Savestate after the load: re-made 1 copy(ies) the load cleared (Feather x1).', '[Info   :ForestOverlay] Savestate after the load: bushes: 1 cut again (cut at capture).', '[Info   :ForestOverlay] Savestate after the load: greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn (0 set as they spawned in the load).', '[Info   :ForestOverlay] Savestate after the load: weather: Idle, overcast 0, fog 1294 m put back (was Idle, overcast 0, fog 1287 m).', '[Info   :ForestOverlay] Bridge #9525: restore e2e-7-load-src load -> done in 6.17 s', 'estate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)', '[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: BombTimed, SnowShoes (worn), Warmsuit (worn).', "ForestOverlay] Savestate after the load: player 3 s after in game - locked no, movement locked no, grounded yes, kinematic no, speed 0.0, view World, Menu input no, timeScale 1, action 'waitForInput'."]
+
+=== piece 6
+pass     04-7ra RESTART to a start on a rope: the runner to the capture's place, camera to the runner, on the rope | want 0.5 m, 0.3 m, True | read [0.0, 0.14, 'True']
+look     04-7rb the wait on the rope: both hands on it | picture 04-7rb-rope
+pass     04-7rc after the first move: metres climbed | want above 0.3 | read 4.24
+
+=== piece 7
+pass     05-3ca RESTART clicked on LOCAL, nothing touched: camera, body, player from the spawn, time scale | want 0.3 m at the most, 0 | read [0.1, 0.0, 0.0, 0.0]
+pass     05-3cb RESTART clicked on LOCAL: the finish card | want gone | read gone
+look     05-3cc RESTART clicked on LOCAL: the picture 1 s later | picture 05-3cc-after-Local
+pass     05-3cd F7 with ONLINE open, nothing touched: camera, body, player from the spawn, time scale | want 0.3 m at the most, 0 | read [0.11, 0.0, 0.0, 0.0]
+pass     05-3ce F7 with ONLINE open: the finish card | want gone | read gone
+look     05-3cf F7 with ONLINE open: the picture 1 s later | picture 05-3cf-after-Online
+pass     05-3cg W, a real key: the clock | want runs | read 1.422
+pass     05-3ch ESC, a real key: the replay | want over | read over
+look     05-3ci after ESC out of WATCH: he stands where he was before it, the finish card as it was | picture 05-3ci-watch-esc
+
+=== piece 8
+finished camera, body, player from the spawn [0.1, 0.0, 0.0] scale 0.0 waits True card gone
+wait camera, body, player from the spawn [0.1, 0.0, 0.0] scale 0.0 waits True card gone
+play camera, body, player from the spawn [0.12, 0.0, 0.0] scale 0.0 waits True card gone
+
+=== piece 9
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 10", line 69, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: three cannibals: not within 40 s
+
+
+=== piece 10
+[0, 0] ['NoEnemies = False  (Boolean)'] ['MutantControler.enabled = True  (Boolean)']
+[20, 2] (522.98, 57.18, 9.97)
+['0 object(s), nearest first']
+
+=== piece 9
+0 []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 12", line 75, in <module>
+IndexError: list index out of range
+
+
+=== piece 10
+[20, 2] (522.98, 57.18, 9.96)
+type mutantDayCycle 300 max=5 ['0 object(s), nearest first']
+type mutantDayCycle 60 max=6 ['0 object(s), nearest first']
+find mutant_ 300 ['0 object(s), nearest first']
+get static:TheForest.Utils.Scene MutantControler.activeCannibals ['MutantControler.activeCannibals = List<GameObject> (20)  (List<GameObject>)', "  [0] #-621746 'female_creepy(Clone)0010'", "  [1] #-622654 'mutant_creepy_fat(Clone)0011'", "  [2] #-478320 'mutant_male(Clone)0010'", "  [3] #-489296 'mutant_female(Clone)0011'"]
+inspect static:TheForest.Utils.Scene MutantControler.activeCannibals ['static members of TheForest.Utils.Scene', "  ActiveMB = #1247368 'LoadSave' (Scene)", '  GameStats = null', "  SceneTracker = #1210948 'AiMaster' (sceneTracker)", "  MutantControler = #1173792 '_mutantSetup' (mutantController)"]
+
+=== piece 10
+(522.98, 57.18, 9.96)
+584 ('"mutant_male(Clone)0090"  (String)', [912.04, 44.44, -425.77], ' = True  (Boolean)')
+613 (' "mutant_male(Clone)011"  (String)', [944.88, 43.48, -434.2], ' = True  (Boolean)')
+614 (' "mutant_male(Clone)012"  (String)', [945.46, 43.76, -435.63], ' = True  (Boolean)')
+621 (' "mutant_male(Clone)010"  (String)', [948.09, 45.02, -442.4], ' = True  (Boolean)')
+624 (' "mutant_male(Clone)013"  (String)', [949.46, 45.58, -445.24], ' = True  (Boolean)')
+633 ('"mutant_male(Clone)0060"  (String)', [135.89, 96.95, 508.92], ' = True  (Boolean)')
+661 ('utant_female(Clone)0051"  (String)', [132.86, 98.09, 542.34], ' = True  (Boolean)')
+663 ('"mutant_male(Clone)0083"  (String)', [117.01, 99.73, 533.02], ' = True  (Boolean)')
+665 ('"mutant_male(Clone)0072"  (String)', [126.63, 98.57, 541.75], ' = True  (Boolean)')
+714 ('t_creepy_fat(Clone)0011"  (String)', [202.34, 80.47, 647.45], ' = True  (Boolean)')
+
+=== piece 9
+near the camp 0 []
+
+=== piece 10
+[20, 2]
+(912.0, 46.55, -411.0)
+220 (' "mutant_male(Clone)010"  (String)', [697.81, 44.29, -461.46], ' = True  (Boolean)')
+238 (' "mutant_male(Clone)013"  (String)', [683.76, 46.68, -477.3], ' = True  (Boolean)')
+238 (' "mutant_male(Clone)012"  (String)', [683.0, 46.27, -475.2], ' = True  (Boolean)')
+247 (' "mutant_male(Clone)011"  (String)', [672.32, 46.25, -470.19], ' = True  (Boolean)')
+
+=== piece 9
+try 0 (281.9, '#-626068', [635.01, 47.04, -463.39]) []
+try 1 (53.7, '#-626068', [586.28, 47.79, -470.93]) [3.2, 31.6, 36.2, 36.3, 36.6]
+he stands (586.29, 46.77, -455.69)
+after the capture [3.1, 4.1, 4.6, 26.6, 33.5]
+waits True count 5 5 the same over 15 s True [3.3, 7.3, 9.1, 29.2, 33.3] [3.3, 7.3, 9.1, 29.2, 33.3]
+[['Transform.position = (583.78, 44.71, -456.39)  (Vector3)', 'Transform.eulerAngles = (0, 0, 0)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)'], ['Transform.position = (583.04, 46.36, -462.21)  (Vector3)', 'Transform.eulerAngles = (0, 0, 0)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)'], ['Transform.position = (586.77, 47.03, -464.76)  (Vector3)', 'Transform.eulerAngles = (0, 0, 0)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)']]
+['ily 2 4.6 m, family 2 0.9 m, family 2 0.7 m, family 2 25.9 m, family 2 27.8 m, family 3 0.8 m), 0 sleep blocker(s) cleared, 0 sleeping families, 2 extra despawned, members spawned in 0.30 s.', "[Info   :ForestOverlay] Run 'e2e-7-camp': the world waits with you (time scale 0) until your first input."]
+after W: scale 1.0 changed 5 of 5 clock 6.3029
+[]
+
+=== piece 11
+new files set() ['[Info   :ForestOverlay] Wrote 5 segment(s) to my-segments.txt', '[Info   :ForestOverlay] Bridge #11221: wait 1.2 -> done in 1.20 s']
+f6-page 'EDIT' found 1 [(703, 283, 50, 25)]
+['FOREST OVERLAY', 'V0.24.546', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'LOCAL', 'ONLINE', 'Find or create', 'E2E', 'e2e-7-book', '0:10.866', 'e2e-7-camp', 'TIMED', 'e2e-7-view', '0:28.231', 'e2e-7-words', '0:20.330', 'e2e-r4-rope', 'TIMED', 'e2e-r5-click', '0:00.919', 'SEGMENTS', 'spot 06:47:31', 'spot 06:50:21', 'T57 run', '0:02.362', 'test', 'TIMED', 'Test one', 'ZZ', 'r5a', '0:00.131', 'r5air', 'TIMED', 'r5c', 'TIMED', 'r5far', 'TIMED', 'DELETE', 'DUPLICATE', 'spot 06:47:31', 'TIMES', 'EDIT', 'TIMED', 'Name', 'spot 06:47:31', 'Group', 'SEGMENTS', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'On the site', 'ESC', 'BACK']
+
+=== piece 12
+['r5c', 'TIMED', 'r5far', 'TIMED', 'DELETE', 'DUPLICATE', 'spot 06:47:31', 'TIMES', 'EDIT', 'TIMED', 'Name', 'spot 06:47:31', 'Group', 'SEGMENTS', 'Start', 'SAVE HERE', 'TELEPORT ONLY', 'Compare to', 'BEST', 'Auto-restart', 'On the site', 'Clock', 'STARTS ON FIRST INPUT', 'END', 'End', 'ZONE', '+  Checkpoint', 'Checkpoint states', 'Zones', 'EDIT IN THE WORLD', 'ESC', 'BACK', 'F7', 'RESTART']
+
+=== piece 13
+
+
+=== piece 13
+
+
+=== piece 13
+
+
+=== piece 13
+
+
+=== piece 13
+end-row 'End' found 2 [(1688, 670, 37, 20), (1226, 670, 34, 20)]
+[1226.5, 670.3, 34.0, 20.0]
+
+=== piece 13
+['END', 'spot 06:47:31', 'FIRST CORNER', 'ESC', 'DONE', 'CLICK', 'PLACE', 'RIGHT CLICK', 'UNDO', 'SCROLL / R / SHIFT + R', 'TURN', '0°', 'TAB', 'NEXT ZONE', 'SHIFT + TAB', 'PREVIOUS', 'G', 'GRID', '1 M', 'BACKSPACE', 'REMOVE', 'W A S D', 'FLY', 'Q E', 'DOWN / UP', 'SHIFT', 'FAST']
+
+=== piece 13
+['OPPOSITE CORNER', 'ESC']
+['HEIGHT', 'ESC']
+
+=== piece 13
+['END', 'spot 06:47:31', 'FIRST CORNER', 'ESC']
+
+=== piece 13
+sticks 20
+0 []
+
+=== piece 13
+sticks 20
+['#-790584  Stick_Dynamic(Clone)/Trigger  (649.14, 92.62, -688.63)  2.9 m', '#-681556  Pooling/Pool_PickUps/SmallRock_High(Clone)002/Trigger  (648.9, 92.82, -697.19)  7.6 m', '2 object(s), nearest first']
+
+=== piece 14
+sticks 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 30", line 72, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the wait: not within 8 s
+
+
+=== piece 13
+((655.01, 95.12, -700.0), (655.01, 92.78, -700.0), (654.91, 97.09, -700.05), 1.0) False running
+
+
+=== piece 14
+God True
+sticks 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 32", line 72, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the wait: not within 8 s
+
+
+=== piece 13
+open True
+open False
+open True
+['[Info   :ForestOverlay] Command line: opened.', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 259465', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 259941', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 260373']
+
+=== piece 14
+open False ['#-844860  Stick_Dynamic(Clone)/Trigger  (650.05, 93.34, -688.93)  2.0 m', '#-843430  TeethPickup_Dynamic(Clone)/Trigger  (646.41, 92.8, -691.7)  4.6 m', '2 object(s), nearest first']
+sticks 0
+waits ['ed - the clock waits for the first move"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 20
+chosen (650.0, 95.05, -693.0)
+A pressed ['s[practicerun]._timer.Status = "running"  (String)', 'un]._timer.Run.Recorder.Elapsed = 0.7453  (Single)'] sticks 20
+E, had 20 ['s[practicerun]._timer.Status = "running"  (String)', 'un]._timer.Run.Recorder.Elapsed = 6.2306  (Single)'] sticks 20
+equipped ['s[practicerun]._timer.Status = "running"  (String)', 'un]._timer.Run.Recorder.Elapsed = 9.7742  (Single)'] sticks 20
+before the zone ['s[practicerun]._timer.Status = "running"  (String)', 'n]._timer.Run.Recorder.Elapsed = 12.4314  (Single)'] sticks 20
+walked in ['s[practicerun]._timer.Status = "running"  (String)', 'n]._timer.Run.Recorder.Elapsed = 15.4688  (Single)'] sticks 20
+now (645.87, 95.05, -691.0)
+
+=== piece 14
+cannibals away 20
+open False ['#-872804  Stick_Dynamic(Clone)/Trigger  (647.1, 94.39, -689.37)  3.0 m', '1 object(s), nearest first']
+sticks 19
+pick-b 'spot 06:47:31' found 3 [(110, 591, 114, 22), (609, 201, 208, 40), (990, 343, 131, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\tests\e2e\reports\round35-20270101-063157\pick.png
+waits ['ed - the clock waits for the first move"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 19
+chosen (650.0, 95.05, -693.0)
+A pressed ['s[practicerun]._timer.Status = "running"  (String)', 'run]._timer.Run.Recorder.Elapsed = 0.825  (Single)'] sticks 19
+E, had 19 ['Status = "finished 00:04.015   NEW BEST"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 20
+equipped ['Status = "finished 00:04.015   NEW BEST"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 20
+before the zone ['Status = "finished 00:04.015   NEW BEST"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 20
+walked in ['Status = "finished 00:04.015   NEW BEST"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 20
+now (645.97, 95.05, -691.0)
+
+=== piece 14
+cannibals away 0
+open False ['#-884104  Stick_Dynamic(Clone)/Trigger  (653.16, 94.4, -683.39)  3.0 m', '#-512354  Pooling/Pool_PickUps/Rock_High(Clone)002/Trigger  (664.17, 92.91, -681.09)  8.9 m', '2 object(s), nearest first']
+sticks 19
+pick-b 'spot 06:47:31' found 3 [(110, 591, 114, 22), (609, 201, 208, 40), (990, 343, 131, 24)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\tests\e2e\reports\round35-20270101-063157\pick.png
+waits ['ed - the clock waits for the first move"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 19
+chosen (650.0, 95.05, -693.0)
+A pressed ['s[practicerun]._timer.Status = "running"  (String)', 'un]._timer.Run.Recorder.Elapsed = 0.8309  (Single)'] sticks 19
+stick [653.14, 94.4, -683.39]
+stands (654.75, 95.05, -683.39)
+E, had 19 [']._timer.Status = "split 1/1  00:04.444"  (String)', 'un]._timer.Run.Recorder.Elapsed = 6.4988  (Single)'] sticks 20
+equipped [']._timer.Status = "split 1/1  00:04.444"  (String)', 'n]._timer.Run.Recorder.Elapsed = 10.0312  (Single)'] sticks 20
+before the zone [']._timer.Status = "split 1/1  00:04.444"  (String)', 'n]._timer.Run.Recorder.Elapsed = 12.6758  (Single)'] sticks 20
+walked in ['un]._timer.Status = "finished 00:13.124"  (String)', 'ticerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] sticks 20
+now (645.87, 95.05, -691.0)
+
+=== piece 15
+at the spawn (650.0, 95.05, -693.0) ['es[practicerun]._timer.Status = "armed: e2e-7-old"  (String)', 'dules[practicerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] waits False
+walked a little, outside (648.13, 95.05, -693.0) ['es[practicerun]._timer.Status = "armed: e2e-7-old"  (String)', 'dules[practicerun]._timer.Run.Recorder.Elapsed = 0  (Single)'] waits False
+walked into it (641.87, 95.05, -693.0) ['st._modules[practicerun]._timer.Status = "running"  (String)', '[practicerun]._timer.Run.Recorder.Elapsed = 2.2059  (Single)'] waits False
+pick-b 'spot 06:47:31' found 1 [(110, 627, 114, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\tests\e2e\reports\round35-20270101-063157\pick.png
+del-b 'DELETE' found 1 [(1638, 206, 95, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\happy-engelbart-62efa2\tests\e2e\reports\round35-20270101-063157\del.png
+
+=== piece 16
+left ['spot 06:50:21']
+no cannibal hit him and stayed in three tries (metres away: [22.7, 24.2, 24.9, 25.9, 35.6]) reads 1920 gap 0.0114 falls []
+['e-7-hits\\20270101_065551_130.176.run.fpk']
+
+=== piece 17
+armour ['PlayerStats.Armor = 0  (Int32)'] reads 2250 gap 0.0114 falls []
+hit lines 0
+['ForestOverlay\\runs\\e2e-7-camp\\20270101_065825_37.339.run.fpk']
+
