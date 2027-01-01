@@ -183,15 +183,14 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
   I-1533, T-2524. Owed: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1, 7; T-2331's motion
   blur; T-2255.md 2, 4 to 8; T-2299.md; T-0816.md list 5; T-2297.md 4, 6, 8, 9; T-2254.md
   5; T-2329-in-game.md 8; T-2292.md 5, 6, 8, 9, 11; T-2296.md 5, 6, 8 to 12; T-2330.md 5
-  to 8; T-2253.md 5 to 7; T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5;
+  to 8; T-2253.md 6, 7; T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5;
   T-2194.md 6; T-2198.md 7, 8; T-2197.md 7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8;
   T-2094.md 10 to 12, T-1588.md 36; T-2092.md 7, 9, 10; T-1551.md 6, 9, 10; T-1710.md part
   2's sounds; T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's
   colour, T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to 12;
-  T-1588.md 14, 4 on water, 22, the rest of 33; a load in an official run; T-1603.9; a
-  stew in T-1552, most of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408,
-  T-1412, T-1417, the rest of T-1210, T-1281, T-1344, ModAPI in T-1387. Parked:
-  docs/tasks.md.
+  T-1588.md, the rest of 33; a load in an official run; T-1603.9; a stew in T-1552, most
+  of T-1443, T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412, T-1417, the rest of
+  T-1210, T-1281, T-1344, ModAPI in T-1387. Parked: docs/tasks.md.
 
 - **Standing:** v1.0 scope in decisions.md *What v1.0 is* - group 3
   (plugin correctness, savestate gaps, perf; `tasks.py next`) is next; the
