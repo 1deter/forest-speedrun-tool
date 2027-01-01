@@ -3565,7 +3565,7 @@ only near the runner. **Build choices of the thread, open to change:**
   start on. Which of its parts are seen is kept as well, so a molotov breaks
   and a flare burns out. Its sounds come from the sound recording alone.
   Pieces of bodies are bodies.
-- **The fire a molotov leaves is a flame of its own** (T-2282, seen in game 2027-01-01; a jump into it while paused shows it too small, I-1738): the game takes it from the pool its
+- **The fire a molotov leaves is a flame of its own** (T-2282, seen in game 2027-01-01; a jump into it while paused mended by T-2283, not seen in game): the game takes it from the pool its
   burning plants use and hangs it on nothing, so it goes with those (`flame|` marks, `Game/BurnWatch`), not with the bottle.
 - **What falls as a building breaks is followed by when and where it comes, not by who made it** (T-2607,
   builders' call): the weapon of a broken rack is a new pickup at the scene's root and the method that makes it is not known.
@@ -4296,6 +4296,11 @@ finish counts as a new best.
   world was loaded, where the bodies come on 1.8 s after the placement and
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
+- **A jump into a fire shows its flames as old as the run's (T-2283, built
+  2027-01-01, not seen in game).** Flames of molotovs and plants are worked out
+  again with each jump, in the particles' own seconds. For 20 s after a
+  thrown fire the game's flame pool is looked through for flames no hook told
+  of: once two and a burning plant were missing in a run, cause not known.
 - **Cave cannibals captured on the floor get their turn back (T-2281, built
   2027-01-01, not seen in game).** A spawner's `paleOnCeiling` covers the whole
   family, but its members walk and sleep on the floor too: only one captured

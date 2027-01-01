@@ -61,7 +61,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | What | Replay | Quick load | Full load | Missing, and whose |
 |---|---|---|---|---|
 | Timed and sticky bombs, dynamite, their blast | yes; a worm's, barrel's or trip wire's blast not seen in game yet (T-1195) | removed, blast cancelled | removed | *Bombs* (T-1190). One in the air at the capture does not come back (**nobody**) |
-| Molotov, flare, flare gun | flare gun yes; molotov and the fire it leaves too (T-2282, seen in game 2027-01-01; too small after a jump into it while paused, I-1738) | removed | removed | *Bombs* (T-1195) |
+| Molotov, flare, flare gun | flare gun yes; molotov and the fire it leaves too (T-2282, seen in game 2027-01-01; its flame after a jump into it while paused since T-2283, not seen in game yet) | removed | removed | *Bombs* (T-1195) |
 | Arrows, bolts, slingshot stones, flintlock shot, a multi-thrower's rock | stones and the thrower's since T-2282, seen in game 2027-01-01; the flintlock and the crossbow not yet | ? | removed | *Bombs* (T-1195) |
 | Spear, rock, stick, any dropped item, logs put down or from a felled tree | yes, not seen in game yet | yes | yes | *Bombs* (T-1195); a broken rack's weapons since T-2607, not seen in game yet; one that is only pushed is not followed (**nobody**) |
 
