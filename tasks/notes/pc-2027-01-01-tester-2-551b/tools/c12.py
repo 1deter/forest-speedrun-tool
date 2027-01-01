@@ -1,0 +1,3 @@
+mk=r.mark(); far=[tuple(float(v) for v in S.PLACE.search(l).groups()) for l in g.run("type spawnMutants 400 max=40")[0].lines if "ave" in l and S.PLACE.search(l)]; t_=[p for p in far if 170<e2e.dist(p,CV)<330][0]
+g.run("tp %.1f %.1f %.1f"%(t_[0],t_[1]+1,t_[2]),"wait 20",errors_ok=True,timeout=60); es=enemies(5000); show("gone to",t_,round(e2e.dist(t_,CV)),"m; IsInCaves",S.value(g.run("get static:TheForest.Utils.LocalPlayer IsInCaves")[0]),"near the old place",[(n[-10:],[round(c,1) for c in p]) for h,n,p in es if e2e.dist(p,CV)<60],caves())
+g.run("tp -553 -2.6 844","wait 8",errors_ok=True,timeout=60); world("step 5: back"); kinds(); show(hp(),"errors",gerr(mk))
