@@ -2,6 +2,8 @@
 
 Dev build of fe845f6b4 (calls itself v0.24.550), both files in test copy 2, slot 5 (the list looked at: ANONYMOUS), `alone` held, local site, sends off. Game started 17:16. All printed: `output.txt`; pieces: `tools/` (`do.sh <piece>`, they borrow the last plays' helpers).
 
+Stopped at 17:39.
+
 **All deciding steps PASS: M1, M2, M3, N1, N2; M4, M5 and N3 pass too.** One reading of N2 is not what the sheet asks for, see there.
 
 ## T-2284, a lone cave cannibal
@@ -34,3 +36,24 @@ No warning or error in any replay's log.
 ## The clean start and a Quick load
 
 PASS. No plugin error at the start (the one of Steam's, `SteamAPI_Init() failed`, is known for copies). Quick loads 153 to 167 ms by the log: 155 without a kill, 156 to 161 with one.
+
+## The left-over steps
+
+| Step | Result | Seen |
+|---|---|---|
+| T-2284, 5 | PASS | After a kill and a load by `tp` 208 m off in the cave for 20 s (nobody left at the old place), and back: three, two not skinny and one skinny, each spawner with its own number, no family twice. Two hang at the ceiling, newly spawned |
+| T-2284, 6 | PASS | A state saved after the kill and load: Quick load and Full load, three each, right kinds. Full load of the first state: three, no `(again)` left |
+| T-2284, 7 | PASS | Out of the cave by `tp`, 15 s: 13 bodies on the surface in several groups, no error of the game's |
+| T-2284, 4 | the waking by a noise in the wait: NOT PLAYED | |
+| T-2285, 4 | PASS, nothing small to compare | The multi-thrower's molotov (bomb and rock shot too): the run recorded 7 things, among them four pieces of this bottle, all copied. Its small flames are off in the replay (none of them in the list 0.5 and 2 s after it lands) and none was found in the run 2 s and more after the landing. Nearer to the landing the run was not read. The big fire burns in the replay; the bomb and the rock are copied, no warning |
+| T-2285, 5 | bomb PASS (N3), **the rest NOT PLAYED** | an arrow, a dropped log, a flare, a run from before this version |
+| T-2285, 6 | NOT PLAYED | frame time at the break |
+| Sitting 11 | NOT PLAYED | as `pc-2027-01-01-tester-2-s11/run.md` left it |
+
+Quick loads after several Full loads in the same game: 209 to 212 ms, with and without a kill alike.
+
+For the next piece: the replay pieces switch `NoEnemies` on (`x.calm`), so a cave looks empty after them until it is set false and the state loaded in full (pieces c8, c9).
+
+## The PC afterwards
+
+Game closed by the script, Steam running, not restarted. Saves against `C:\ForestCopies\keep-tester2-0101-551c` (kept): 0 of 48 files had changed. Window size 2560x1664, as it was; the game's options not touched. Sends off, key and token empty. Copy 2 holds both Dev files of fe845f6b4; no recording or state of mine is left. `game-copy.py off` run. The hands' exit code 1 is the known 1920x1080 line and an object that was already gone when it was to be removed.

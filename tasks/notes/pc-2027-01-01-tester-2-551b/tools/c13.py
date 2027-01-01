@@ -1,0 +1,1 @@
+mk=r.mark(); g.run("tp 545 56 -13 270","wait 15",errors_ok=True,timeout=60); es=enemies(5000); show("step 7: outside; IsInCaves",S.value(g.run("get static:TheForest.Utils.LocalPlayer IsInCaves")[0]),"bodies",len(es),sorted(set(tuple(round(c,-1) for c in p) for h,n,p in es))[:12],caves(),"errors",gerr(mk))

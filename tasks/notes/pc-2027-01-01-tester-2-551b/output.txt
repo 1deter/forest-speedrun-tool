@@ -243,3 +243,127 @@ molotov half speed from (11.2, [('FlamesParticleEffect', '0', '0'), ('FlamesPart
     1.5 s on (12.73, [('FlamesParticleEffect', '0', '0'), ('FlamesParticleEffect', '0', '0'), ('FlamesParticleEffect', '6.492', '32'), ('FlamesParticleEffect', '6.492', '32'), ('FlamesParticleEffect', '0', '0'), ('FlamesParticleEffect', '6.492', '32'), ('FlamesParticleEffect', '6.492', '32'), ('FlamesParticleEffect', '0', '0')])
 errs [] 35
 
+=== piece c8
+   Full load of the first state [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '0', 'False'], ['mutantCaveSpawnerSkinny', '1', '0', '0', 'False']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies []
+   kinds []
+['0 object(s), nearest first']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-kepler-eea0a6\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 411, in <module>
+  File "piece 17", line 408, in thin
+IndexError: list index out of range
+
+
+=== piece c9
+get static:Cheats NoEnemies -> NoEnemies = True  (Boolean)
+get static:TheForest.Utils.LocalPlayer IsInCaves -> IsInCaves = True  (Boolean)
+   now [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '0', 'False'], ['mutantCaveSpawnerSkinny', '1', '0', '0', 'False']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies []
+   Full load again [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies [('#-763400', '(Clone)003', [-552.2, -4.5, 846.6]), ('#-762028', 'Clone)0020', [-554.6, -4.9, 839.3]), ('#-760656', 'Clone)0010', [-556.8, -5.5, 840.1])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('skinny', [-556.8, -5.5, 840.1])]
+get static:Cheats NoEnemies -> NoEnemies = False  (Boolean)
+
+=== piece c10
+   hit 1 times: #-760656 Health -65
+   step1 again [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-763400', '(Clone)003', [-552.2, -4.5, 846.6]), ('#-762028', 'Clone)0020', [-554.6, -4.9, 839.3]), ('#-764772', 'Clone)0040', [-556.8, -5.5, 840.1])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('skinny', [-556.8, -5.5, 840.1])]
+   health [('70', [-552.2, -4.5, 846.6]), ('70', [-554.6, -4.9, 839.3]), ('35', [-556.8, -5.5, 840.1])] binding [('_mutantSetup/mutantCaveSpawner', '9')]
+   log ['in place: done in 209 ms', '2 of 2 cave families found (1 made again, its last member had died) | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid ', '1 family gone or not there yet, spawned in the wait, '] errors []
+   step 6: the state saved after, Quick load [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-763400', '(Clone)003', [-552.2, -4.5, 846.6]), ('#-762028', 'Clone)0020', [-554.6, -4.9, 839.3]), ('#-764772', 'Clone)0040', [-556.8, -5.5, 840.1])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('skinny', [-556.8, -5.5, 840.1])]
+   log ['in place: done in 212 ms', '2 of 2 cave families found | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid down as captured (the last 0.0 s after, 1'] []
+   step 6: the same, Full load [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies [('#-897728', '(Clone)002', [-552.2, -4.5, 846.6]), ('#-896356', 'Clone)0010', [-554.6, -4.9, 839.3]), ('#-899100', 'Clone)0030', [-556.8, -5.5, 840.1])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('skinny', [-556.8, -5.5, 840.1])]
+errors []
+
+=== piece c11
+   step 6: Full load of the first state [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'False'} bodies [('#-1026202', '(Clone)003', [-552.2, -4.5, 846.6]), ('#-1024830', 'Clone)0020', [-554.6, -4.9, 839.3]), ('#-1023458', 'Clone)0010', [-556.8, -5.5, 840.1])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('skinny', [-556.8, -5.5, 840.1])]
+   hit 1 times: #-1023458 Health -65
+   step1 for 5 [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-1026202', '(Clone)003', [-552.2, -4.5, 846.6]), ('#-1024830', 'Clone)0020', [-554.6, -4.9, 839.3]), ('#-1027574', 'Clone)0040', [-556.8, -5.5, 840.1])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('not skinny', [-554.6, -4.9, 839.3]), ('skinny', [-556.8, -5.5, 840.1])]
+   health [('70', [-552.2, -4.5, 846.6]), ('70', [-554.6, -4.9, 839.3]), ('35', [-556.8, -5.5, 840.1])] binding [('_mutantSetup/mutantCaveSpawner', '9')]
+   log ['in place: done in 212 ms', '2 of 2 cave families found (1 made again, its last member had died) | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid ', '1 family gone or not there yet, spawned in the wait, '] errors []
+errors []
+
+=== piece c12
+gone to (-748.11, -14.51, 774.11) 208 m; IsInCaves True near the old place [] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'}
+   step 5: back [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-1033062', 'Clone)0081', [-549.1, -3.9, 843.7]), ('#-1023458', 'lone)00101', [-548.9, 18.8, 841.2]), ('#-1027574', 'Clone)0040', [-557.8, 19.1, 839.2])]
+   kinds [('skinny', [-549.1, -3.9, 843.7]), ('not skinny', [-548.9, 18.8, 841.2]), ('not skinny', [-557.8, 19.1, 839.2])]
+[('35', [-549.1, -3.9, 843.7]), ('70', [-548.9, 18.8, 841.2]), ('70', [-557.8, 19.1, 839.2])] errors []
+
+=== piece c13
+step 7: outside; IsInCaves False bodies 13 [(80.0, 90.0, -690.0), (140.0, 80.0, -790.0), (140.0, 80.0, 660.0), (150.0, 80.0, -780.0), (150.0, 80.0, 670.0), (160.0, 80.0, -810.0), (860.0, 130.0, -870.0), (1140.0, 90.0, -690.0), (1240.0, 50.0, -590.0)] {'numActiveSpawns': '6', 'allCaveSpawns': '87', 'updatingCaves': 'False'} errors []
+
+=== piece n9
+left [(648.0, 95.05, -707.0)]
+loaded ['71', '53', '29']
+shot [] ['#-1147870  MultiThrowerProjectile(Clone)  (647.99, 109.42, -698.58)  23.5 m', '1 object(s), nearest first', '#-1144852  MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed  (648.13, 109.84, -698.34)  23.6 m', '1 object(s), nearest first']
+shot [] ['#-1153608  MultiThrowerProjectile(Clone)  (648.62, 109.32, -697.9)  22.8 m', '1 object(s), nearest first', '0 object(s), nearest first']
+shot [] ['#-1157526  MultiThrowerProjectile(Clone)  (648.45, 109.01, -696.77)  22.6 m', '#-1153608  MultiThrowerProjectile(Clone)  (649.58, 92.96, -669.74)  29.4 m', '2 object(s), nearest first', '0 object(s), nearest first']
+moments {'ready': 13.3, 'bomb-flies': 16.83, 'bomb-down': 19.98, 'bomb-after': 22.63, 'rock-flies': 27.58, 'rock-lies': 31.63, 'fire-flies': 34.96, 'fire-lands': 37.82, 'fire-burns': 44.19}
+['[Info   :ForestOverlay] Replay props: the run recorded 7 thrown thing(s) in 4405 key(s) and 1 explosion(s).']
+errs []
+s 93
+
+  (39.65, '') 
+  (40.37, '') 
+  (41.09, '') 
+  (41.81, '') 
+  (42.53, '') 
+  (43.25, '') 
+  []
+
+=== piece n10
+{'ready': 13.3, 'bomb-flies': 16.8, 'bomb-down': 20.0, 'bomb-after': 22.6, 'rock-flies': 27.6, 'rock-lies': 31.6, 'fire-flies': 35.0, 'fire-lands': 37.8, 'fire-burns': 44.2}
+0
+37.82 [] big ['12  (Int32)']
+38.82 [] big ['20  (Int32)']
+39.82 [] big ['20  (Int32)']
+44.19 [] big []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-kepler-eea0a6\tests\e2e\reports\round35-20270101-171447\n10-fire.png
+bomb after {}
+rock, 8 s after the blast {}
+errs [] ["] Replay props: copy made, 'MTP_BombTimed': 7 renderer(s), 0 particle system(s), 1 light(s), 3 component(s) removed, 0 animator(", "] Replay props: copy made, 'RockHeld': 2 renderer(s), 0 particle system(s), 0 light(s), 11 component(s) removed, 0 animator(s), ", "] Replay props: copy made, 'MTP_Molotov': 16 renderer(s), 8 particle system(s), 2 light(s), 21 component(s) removed, 1 animator(", "] Replay props: copy made, 'MTP_Molotov/Molotov/SmirBroken/ZBrush_defualt_group_cell_060': 3 renderer(s), 2 particle system(s), ", "] Replay props: copy made, 'MTP_Molotov/Molotov/SmirBroken/ZBrush_defualt_group_cell_033': 3 renderer(s), 2 particle system(s), ", "] Replay props: copy made, 'MTP_Molotov/Molotov/SmirBroken/ZBrush_defualt_group_cell_022': 3 renderer(s), 2 particle system(s), ", "] Replay props: copy made, 'MTP_Molotov/Molotov/SmirBroken/ZBrush_defualt_group_cell_015': 3 renderer(s), 2 particle system(s), ", "] Replay props: copy made, explosion of 'MTP_BombTimed': 5 renderer(s), 5 particle system(s), 0 light(s), 3 component(s) removed"] 26
+
+=== piece n9
+left [(648.0, 96.55, -707.0)]
+loaded ['71', '53', '29']
+shot [] ['#-1198720  MultiThrowerProjectile(Clone)  (647.82, 110.72, -697.03)  24.2 m', '1 object(s), nearest first', '#-1195702  MultiThrowerProjectile(Clone)/MTP_BombTimed(Clone)/Bomb_Timed  (647.94, 111.14, -696.72)  24.3 m', '1 object(s), nearest first']
+shot [] ['#-1204510  MultiThrowerProjectile(Clone)  (648.13, 111.54, -697.35)  24.5 m', '1 object(s), nearest first', '0 object(s), nearest first']
+shot [] ['#-1208480  MultiThrowerProjectile(Clone)  (648.05, 110.52, -697.76)  24.0 m', '#-1204510  MultiThrowerProjectile(Clone)  (649.41, 92.96, -666.38)  32.3 m', '2 object(s), nearest first', '0 object(s), nearest first']
+moments {'ready': 13.28, 'bomb-flies': 16.61, 'bomb-down': 19.76, 'bomb-after': 22.41, 'rock-flies': 27.57, 'rock-lies': 31.62, 'fire-flies': 35.16, 'fire-lands': 38.01, 'fire-burns': 44.39}
+['[Info   :ForestOverlay] Replay props: the run recorded 7 thrown thing(s) in 4351 key(s) and 1 explosion(s).']
+errs []
+s 93
+
+  (39.84, '') 
+  (40.56, '') 
+  (41.29, '') 
+  (42.01, '') 
+  (42.73, '') 
+  (43.45, '') 
+  []
+
+=== piece n10
+played 
+  36.22  
+  36.95  
+  37.67  
+  38.39  
+  39.12  
+  39.84  
+  40.57  
+  41.29  
+  42.02 
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-kepler-eea0a6\tests\e2e\reports\round35-20270101-171447\n10-fire.png
+errs [] 22
+
+=== piece n11
+37.5 {'SmokeEffect': [1], 'Fire(Clone)': [6], 'FireEmbers': [12]}
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-kepler-eea0a6\tests\e2e\reports\round35-20270101-171447\n11-37.5.png
+39.0 {'SmokeEffect': [6], 'Fire(Clone)': [20], 'FireEmbers': [28]}
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\festive-kepler-eea0a6\tests\e2e\reports\round35-20270101-171447\n11-39.png
+

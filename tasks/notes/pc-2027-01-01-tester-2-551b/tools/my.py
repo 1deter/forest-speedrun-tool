@@ -10,3 +10,5 @@ def allps(near=40):
         if q[2*i].error or S.value(q[2*i]) in ("0",None) or (not q[2*i+1].error and S.value(q[2*i+1])=="False"): continue
         o.setdefault(c,[]).append(int(S.number(q[2*i])))
     return o
+def hs(near=60):
+    return [(m_.group(1),m_.group(2)) for l in g.run("type ParticleSystem %d max=120"%near,errors_ok=True)[0].lines for m_ in [re.match(r"\s*(#-?\d+)\s+\S*cell_(\d+)/FlamesParticleEffect",l)] if m_]

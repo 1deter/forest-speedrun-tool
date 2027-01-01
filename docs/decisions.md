@@ -3886,7 +3886,9 @@ finish counts as a new best.
   enemies and streams areas on its own time. The same after a far jump on the bar in a pause, and once
   a free camera that flew over 30 m comes to rest in one; half a second after a shorter jump (1.2 to 10 m) where the
   runner comes to a bush or leaves one, or it would stand upright until the replay plays (T-2848). Nothing is heard meanwhile (T-2808): the sounds are muted there, not paused, so what
-  starts then does not come all at once later. The pause menu keeps its own 0
+  starts then does not come all at once later. A cave's light fades for 6 s
+  of the game's time: a standing replay runs what is left of it at x10 after those 1.5 s, 2.2 to 2.6 s in all, seen in game (T-2874; the author, 2027-01-01: the movement is okay
+  "as long as there's not a better way to do it"). The pause menu keeps its own 0
   and 1, and the sounds are on under it so its buttons click. In co-op the
   time scale is not touched, as the game's own pause doesn't.
 - **Clock, weather and wind as recorded** (T-1212; thread's choices). A run
@@ -5118,3 +5120,10 @@ means settled between the author and the admin.
 - Official runs: it writes only the game's own two values inside the
   slider's range, so the thread reads it as allowed; not yet put to the
   moderators.
+
+## The second game copy's results count (author, 2027-01-01, project chat)
+
+- "Yes of course", asked whether results from the second copy of the game may
+  close checks of the 1.0 plan: it is the same build on the same PC. `tasks.py`
+  takes `--by tester-2` for `confirmed` as it takes `forest-tester`; a task
+  with a step nobody saw stays open all the same.

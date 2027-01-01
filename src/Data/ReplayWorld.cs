@@ -246,7 +246,7 @@ namespace ForestOverlay.Data
         }
 
         /// Every frame after At, with the frame's game time: the light is behind where the run had it, by what
-        /// the run itself had had since it went in. A replay that stands lets the game's time run on for it (T-2268).
+        /// the run itself had had since it went in. A replay that stands lets the game's time run on for it (T-2268), fast (T-2874).
         public bool LightBehind(float gameTime)
         {
             bool was = _dark;

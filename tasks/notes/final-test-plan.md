@@ -447,7 +447,7 @@ A run that changes clothes and armour, washes, climbs, jumps, swings an upgraded
 1. **First person**
    See: hands and animations right, swings on the live player's beat, no hitch while recording. Closes T-0977 T-1080 T-1184.
 2. **Third person beside FREE CAM**
-   See: model, clothes, blood, mud, the upgrade on the runner's axe only, night as bright as the run's. Closes T-0979 T-1189 T-1221.
+   See: model, clothes, blood, mud, the upgrade on the runner's axe only, night as bright as the run's. Closes T-0979 T-1189 T-2875 (an upgrade put on in mid-run) T-1221.
 3. **T-1626-in-game.md 5 to 7, 9 to 12**
    See: camera and figure where the body was. Closes T-1626.
 4. **Lighter, torch, fire in third person; your own weapon burning before WATCH, your own torch lit**
@@ -627,7 +627,7 @@ Title, then pause menu; no save needed until the pause step.
 4. **Freecam at the title, click a slider's number; rebind the window key**
    See: typing starts; the hint names the new key. Closes T-1650 T-1018.
 5. **Pause menu: OPTIONS, F2, F2 again, ESC, BACK, quickly**
-   See: no list over the page, no live page left behind, the warning if BACK fails. Closes T-0744 T-0894.
+   See: no list over the page, no live page left behind, the warning if BACK fails. Closes T-0744 T-0894 T-2875 (BACK without effect).
 
 ### Round 42. Updates and switching the tool
 

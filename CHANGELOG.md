@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.552 - 2027-01-01
+
+- Fixed: Alt+Enter twice from BORDERLESS is BORDERLESS again, and the game's WINDOW MODE row says what is on.
+- Fixed: Replays: a paused replay stands still about 2.5 seconds after a jump into a cave, no longer 6.
+- Fixed: Practice: letters left in Find no longer come back and hide a downloaded spot picked by name.
+- Fixed: Practice: an own spot picked by name while ONLINE shows opens on LOCAL.
+
 ## v0.24.551 - 2027-01-01
 
 - Fixed: A captured cave cannibal that was the only one of its family comes back with a quick load, and the family beside it stays whole.

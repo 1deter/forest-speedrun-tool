@@ -23,7 +23,7 @@ What each task is about stands in its own note; here is only what is still owed.
    Real letter keys don't always reach the game (I opened no bag in 2b): the bag is `call static:TheForest.Utils.LocalPlayer Inventory.ToggleInventory`.
    `x.calm` and most rounds' steps switch God mode on and enemies off. Where health or a death counts: `r.cheats(GodMode=False, NoEnemies=False)` first.
    SURE? lapses after 3 s: its two clicks belong in one piece, with no picture between them. The Dev build's own rows (RECORDINGS, PERFORMANCE) are on the Developer tab.
-6. A task is done when every line of its row was seen. Seen under `--by tester-2`, `tasks.py` may refuse `confirmed`: record the evidence, leave it open, say so.
+6. A task is done when every line of its row was seen. Then record it `--by tester-2` and set it `confirmed` (a second copy's results count: author, 2027-01-01); a row seen in part stays open, its evidence says what is left.
 7. Stop after about ten minutes of game or when something needs working out: the rest goes to the next tester with one line why.
 
 **Order.** 2a, 2b, 4a and 4b are played. 4c, 3a, 3b, 5a, then the others in their number's order. 3a and 3b start with `--run-file`. The real mouse and keys need the PC alone (`--alone`): all but 5a to 5c.
@@ -49,7 +49,7 @@ What each task is about stands in its own note; here is only what is still owed.
 | 11 | the window, the game's Options, other shapes | T-0587 T-0789 T-1294 T-1619 T-1651 |
 | 12 | WORLD, Game off | T-0451 T-1066 T-1072 T-1252 |
 
-T-0774 has nothing left: the LiveSplit file's two lists are made in the code and drawn nowhere since the LiveSplit import went from the pages (T-0762).
+T-0774 has left: the cave's list (an event checkpoint or start on a cave) and one pick by DOWN and Enter in any list. The LiveSplit file's two lists are made in the code and drawn nowhere since the LiveSplit import went from the pages (T-0762).
 All its other lists were seen on 31 December.
 
 ## 2a: keys, ESC, the freecam at the title
@@ -104,6 +104,7 @@ Set-up: `x.calm(r); x.run_of(r,"hand4-plain")` makes a spot with a start state a
 | Task | Do | What must be there |
 |---|---|---|
 | T-1354 | WATCH was right both ways (31 December: 10 / 10 and 5 / 5 rocks, most / held). **Left:** save, load, read. Slot 5's save owns both rock bags already, so the mat takes no recipe: take them away by `call static:TheForest.Utils.LocalPlayer Inventory.RemoveItem 282 1 true false` and the same with 214 (the rocks stay: take those above 5 away too), give them back by `b(add(282))`, `b(add(214))`. With both bags `b(add(53,60))`, read `Inventory.GetMaxAmountOf 53` and `Inventory.AmountOf 53 false`; save, load that save, read. The same once without them. | the two numbers the same before the save and after the load, each time |
+| T-2875 | Three steps left of closed checks. T-1189: a run in which a feather goes on the axe half way (the way in the next row), WATCH with a bare axe. T-2860: a pot thrown down within 1.5 m of a fire, captured, RESTART three times. T-0894: the Options' BACK made to do nothing, one click on it. | the feather from its moment on; the pot lying there each time; the warning in the log and the pause menu closed |
 | T-1189 | Played, right both ways (31 December). For another time: `craft(r,(80,104,42))` puts no feather on, and neither does round 27's `sharpen`; with the bag open it works (`craft` in `pc-2026-12-25-gate514-c/tools/lab.py`). | nothing left |
 | T-1183 | By hand played, right: the flame goes out under water and is back on land, own lighter away and lit. **Left:** the round's own step, in 4c. | see 4c |
 | T-1187 | Played in Cave 2, two faults: an own burning axe (I-1718) and an own timed bomb (I-1719) light the replay; the lighter is right. **Left:** the recordings, in 4c; axe and bomb again from a build that says it mends them. | see 4c |
@@ -226,7 +227,7 @@ Played in part on 1 January 2027 (`pc-2027-01-01-tester-2-s11`): round 49 steps 
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0587 | Options > DISPLAY > BORDERLESS; Alt+Tab and back; minimise and back; Alt+Enter; a restart. `python scripts/window-size.py back` only when the game has closed. | the picture whole after each; the row still says BORDERLESS |
+| T-0587 | Alt+Tab, minimise and Alt+Enter once were right (1 January); a restart with it was round 41 step 2. **Left:** Alt+Enter twice, from a build with T-2873: the steps in `tasks/notes/T-2873.md`. | as there |
 | T-0789, T-1294 | FIELD OF VIEW: press on the line and drag on without letting go; type a number; the same on GAMEPLAY's volume, at the title and in the pause menu. The arrow keys are known (T-1039). | the thumb under the pointer all the way; yellow only while pointed at; the typed number taken |
 | T-1619 | T-1617.md 6 to 9, for a single value and a profile of another shape (the pieces were round 49's). | each keeps its middle or side, nothing cut; log `positions and sizes converted` |
 | T-1651 | T-1651.md 3 at 2560x1440: a run line with markers, one more run compared, a replay. | each name just above its dot, as large against it as at 1080 |

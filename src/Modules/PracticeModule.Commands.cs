@@ -68,8 +68,14 @@ namespace ForestOverlay.Modules
         {
             Segment s = SpotNamed(a[0]);
             if (s == null) return CommandOutcome.Not("SPOT NOT LOADED", "it is gone");
-            if (!ReferenceEquals(_selected, s)) Select(s);   // the restart key goes with the list's pick
-            else ShowCopyOnline(s);
+            // the restart key goes with the list's pick: LOCAL opens on an own spot, ONLINE on a downloaded one
+            if (!SegmentLibrary.IsCommunity(s)) ShowOwn(s);
+            else
+            {
+                if (!ReferenceEquals(_selected, s)) Select(s);
+                else ShowCopyOnline(s);
+                RevealCopy(s);
+            }
             return StartSpot(s);
         }
 

@@ -129,7 +129,7 @@ namespace ForestOverlay.Game
         private void Go(IList<RunSample> samples, float t, bool held)
         {
             _samples = samples;
-            if (t > _wasT && Time.timeScale > 0f) _pace = Time.timeScale;   // WorldPace's; paused it stays, so nothing moves
+            if (t > _wasT && Time.timeScale > 0f && Time.timeScale != ReplayPace.Fast) _pace = Time.timeScale;   // WorldPace's; paused it stays, so nothing moves
             _wasT = t;
             _t = BushWalk.Stepped(t, _pace);
             _frame = BushWalk.Usual(_frame, Time.unscaledDeltaTime);

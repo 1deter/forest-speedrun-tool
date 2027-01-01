@@ -62,6 +62,25 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AltEnterTwiceIsBorderlessAgain()
+        {
+            // the module's own order (Modules/DisplayModeModule): in force, Alt+Enter, Alt+Enter again
+            Assert.Equal(DisplayStep.GiveUp, DisplayModes.Next(true, true, false, true, false, false, false));
+            Assert.False(DisplayModes.ComesBack(true, true, false, false));    // still full screen
+            Assert.True(DisplayModes.ComesBack(true, false, false, true));     // the plain window with its title bar
+            Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, true, true, false, false));
+            Assert.Equal(DisplayStep.GiveUp, DisplayModes.Next(true, true, false, true, false, false, false));   // and once more
+        }
+
+        [Fact]
+        public void BorderlessComesBackOnlyFromAltEnter()
+        {
+            Assert.False(DisplayModes.ComesBack(false, false, false, true));   // Windowed or Fullscreen was picked, or it never was on
+            Assert.False(DisplayModes.ComesBack(true, false, true, true));     // minimised
+            Assert.False(DisplayModes.ComesBack(true, false, false, false));   // full screen left by Alt+Tab: no frame
+        }
+
+        [Fact]
         public void AFrameBackOrAWindowOffItsMonitorIsAppliedAgain()
         {
             Assert.Equal(DisplayStep.Apply, DisplayModes.Next(true, false, false, false, true, false, false));

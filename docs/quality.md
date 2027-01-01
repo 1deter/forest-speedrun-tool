@@ -33,7 +33,7 @@ Four dimensions, each A-D; **the area's grade is the worst of the four**
 | Savestates | C | A | C | A | C | T-0046, T-0424, T-0426, T-0429, T-0450 | 2026-12-20 |
 | Timed runs | B | B | B | A | B | - | 2026-12-20 |
 | Practice | C | A | C | A | B | T-0046, T-0432 | 2026-12-28 |
-| Run mode | B | A | B | A | B | T-0243, T-0533, T-0644, T-0645, T-0646 | 2026-12-20 |
+| Run mode | B | A | B | A | B | T-0243, T-0533, T-0645, T-0646 | 2026-12-20 |
 | Information tabs | B | B | B | A | B | | 2026-12-20 |
 | Plugin core and UI | B | B | B | A | B | T-0593 | 2026-12-31 |
 | Performance and loads | B | B | B | A | B | T-0534 | 2026-12-20 |
@@ -165,6 +165,7 @@ Paths: `src/Modules/RunModeModule*.cs` `src/Modules/RunsTabModule*.cs` `src/Modu
 - Re-graded 2026-12-03 (T-0533 round 3): grades held. First T vs V: the tool side starts from a preset run spot (P1 x3, P2 x2, P3, P4 x2, P6 vs same-day vanilla); one real difference found (T-0551: an in-game reset keeps the old game's event subscriptions), one to check (T-0550: user id / slot after a run start); random systems wait for the campaign's n.
 - Re-graded 2026-12-08 (weekly cleanup): T-0474 (no official run while the practice file is loaded, the report's practicepack line), T-0554 (Race: Reset run on death), T-0551 and T-0552 (in-game reload fixes), T-0469 (run spot through the game's own load, confirmed) and T-0533 round 3's fixtures and parity scripts; `RunModeModule.cs` 548 lines. T-0474 awaits forest-tester. Grades unchanged.
 - Re-graded 2026-12-20 (weekly cleanup): T-0947 / T-0949 (the new-game cover), T-0953 / T-0967 (the performance summary a run carries, CPU / graphics split), T-0791 / T-0792 closed (the opening's fast-forward stays); released, the post-release smokes pass. Grades unchanged.
+- 2027-01-01 (T-0644 closed, no wide review, so Reviewed stays): run marks seen in game on version 545, by the bridge through a cave and by real keys with the run file alone, the site returning them. Grades unchanged.
 
 ### Information tabs
 
