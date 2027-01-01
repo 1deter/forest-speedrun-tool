@@ -133,3 +133,137 @@ quick 2.2 s; asked [650.0, 95.05, -693.0] stands [650.0, 95.05, -693.0] []
 full 8.3 s; asked [650.0, 95.05, -693.0] stands [650.0, 95.05, -693.0] []
 ["[Info   :ForestOverlay] Savestate after the load: book: showing 'Index' (of 50) (0 page object(s) switched).", "[Info   :ForestOverlay] SetupHold: a family setup went through (the game's, or a restore's own call).", '[Info   :ForestOverlay] Savestate after the load: held the player at the captured spot for 1.0 s until the captured scenes were loaded.', '[Info   :ForestOverlay] Savestate after the load: pickups - none back that were taken before the capture. Not at capture but kept: 57 with an identifier, 2 clone(s), 0 in scenes not loaded at capture.', '[Info   :ForestOverlay] Savestate after the load: greebles: 0 tree zone(s) re-drawn as captured, 0 already matched, 0 waiting to spawn (0 set as they spawned in the load).', '[Info   :ForestOverlay] Savestate after the load: weather: Idle, overcast 0, fog 1294 m (as it was).', '[Info   :ForestOverlay] Bridge #3334: restore e2e-7-load-src load -> done in 6.17 s', 'estate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)', '[Info   :ForestOverlay] Savestate after the load: held at capture, equipped again for the animator: Axe Plane, SnowShoes (worn), Warmsuit (worn).', "ForestOverlay] Savestate after the load: player 3 s after in game - locked no, movement locked no, grounded yes, kinematic no, speed 0.0, view World, Menu input no, timeScale 1, action 'waitForInput'."]
 
+=== piece 12
+OnDeath ['OnDeath = GameDeath\n', 'SendPerformance = false\n'] SpikeMs 25
+{'in': 18.1834, 'die': 21.2093, 'fell': [['Fell(): done'], []], 'woke': 38.491, 'incave': True}
+
+hitch rows 0
+
+=== piece 13
+address http://127.0.0.1:53553
+{'in': 18.1768, 'die': 21.1975, 'fell': [['Fell(): done'], []], 'woke': 38.6709, 'incave': True}
+
+hitch rows 0
+["[Info   :ForestOverlay] Upload: performance summary of 'e2e-58-perf2': 23 hitch(es) (over 2.5x the median, 4.0 ms or more above it), 2 load(s), GC x0.", "[Info   :ForestOverlay] Upload: registered on http://127.0.0.1:53553 as '' (r-6af6384283d94876).", '[Info   :ForestOverlay] Upload: runner r-6af6384283d94876 kept outside the game folder, so a reinstall stays the same runner.', '[Info   :ForestOverlay] Upload: 20270101_072638_000_e2e-58-perf2.foseg.fpk sent packed, 308 KB as 24 KB.', '[Info   :ForestOverlay] Upload: 20270101_072638_000_e2e-58-perf2.foseg.fpk -> 1 new, 0 already on the site.', '[Info   :ForestOverlay] Upload: 20270101_072638_000_e2e-58-perf2.foseg.fpk: begun in frame 289349, the longest step 2.5 ms (frame 289349, read), 0 memory clean-up(s) in its steps.']
+site ((23,), [('perf_summaries',), ('perf_summaries_ref',), ('perf_summaries_runner',), ('perf_areas',), ('perf_areas_summary',), ('perf_splits',), ('perf_splits_summary',), ('perf_hitches',), ('perf_hitches_summary',), ('perf_bursts',), ('perf_bursts_summary',), ('perf_loads',), ('perf_loads_summary',), ('perf_phases',), ('perf_phases_summary',)])
+
+=== piece 14
+perf_areas ['summary_id', 'area', 'frames', 'ms_total', 'p50', 'p99', 'worst', 'hitches', 'hist']
+  surface 2524 10472.400390625 4.0 6.0 181.0 6 z3,1453,1040,14,8,2,1,1,z2,1,z6,1,z39,1,z16,1,z23,1
+  cave02 4706 19610.099609375 4.0 6.0 229.60000610351562 13 z3,2656,1857,171,4,2,1,2,3,1,1,2,z2,1,z5,1,z4,1,1,z71,2
+  cave05 2879 11936.400390625 4.0 6.0 487.5 4 z3,1791,1055,22,4,3,z6,1,z2,1,z3,1,z78,1
+perf_loads ['summary_id', 'kind', 'run_ms', 'length_ms']
+  cave 10477 4.800000190734863
+  cave 22900 492.0
+perf_hitches ['summary_id', 'run_ms', 'length_ms', 'median_ms', 'area', 'x', 'y', 'z', 'cause', 'phase']
+  1931 12.399999618530273 3.799999952316284 surface 648.2000122070312 95.0999984741211 -693.0  scripts
+  2562 19.100000381469727 3.799999952316284 surface 598.9000244140625 69.0999984741211 940.9000244140625  render
+  2638 76.19999694824219 3.799999952316284 surface 598.9000244140625 69.0999984741211 940.9000244140625  render
+  2819 181.0 3.799999952316284 surface 598.9000244140625 69.0999984741211 940.9000244140625  render
+  2879 59.900001525878906 3.799999952316284 surface 598.9000244140625 69.0999984741211 940.9000244140625  render
+  6353 10.0 4.0 surface 598.9000244140625 69.0999984741211 940.9000244140625  scripts
+  11991 14.100000381469727 4.099999904632568 cave05 605.5 68.5 939.4000244140625 scene-unload physics
+  12108 17.5 4.099999904632568 cave05 605.7000122070312 68.5 939.4000244140625 scene-load+scene-unload+unload-assets physics
+  12596 487.5 4.099999904632568 cave05 605.7000122070312 68.5 939.4000244140625 scene-unload physics
+  12617 21.299999237060547 4.099999904632568 cave05 606.5999755859375 68.5 939.2999877929688  physics
+  22443 27.899999618530273 3.799999952316284 cave02 -692.2999877929688 110.4000015258789 1110.9000244140625 scene-unload render
+  22603 159.6999969482422 3.799999952316284 cave02 -692.2999877929688 110.0 1110.9000244140625  render
+  22833 229.60000610351562 3.799999952316284 cave02 -692.2999877929688 108.0999984741211 1110.9000244140625  render
+  22855 22.5 3.799999952316284 cave02 -692.2999877929688 107.9000015258789 1110.9000244140625  render
+  22900 29.0 3.799999952316284 cave02 -692.2999877929688 107.80000305175781 1110.9000244140625 scene-load scripts
+  23018 10.100000381469727 3.799999952316284 cave02 -692.2999877929688 107.80000305175781 1110.9000244140625  physics
+  23029 11.399999618530273 3.799999952316284 cave02 -692.2999877929688 107.80000305175781 1110.9000244140625  scripts
+  23170 10.800000190734863 3.9000000953674316 cave02 -692.2999877929688 107.80000305175781 1110.9000244140625  physics
+  23180 10.100000381469727 3.9000000953674316 cave02 -692.2999877929688 107.80000305175781 1110.9000244140625  scripts
+  25456 16.899999618530273 4.599999904632568 cave02 -692.2999877929688 107.80000305175781 1110.9000244140625  render
+  26481 13.399999618530273 4.599999904632568 cave02 -692.2999877929688 107.80000305175781 1110.9000244140625  render
+  26934 13.600000381469727 4.599999904632568 cave02 -682.2999877929688 104.30000305175781 1100.9000244140625  render
+  27485 12.699999809265137 4.5 cave02 -682.2999877929688 104.30000305175781 1100.9000244140625  render
+Load timing: scene 'MainSceneGreebles' unloaded
+Load timing: scene 'MainSceneWorldStorySpots' unloaded
+Load timing: UnloadUnusedAssets by MonoMethod.InternalInvoke: 474 ms, 1 frame(s), longest 9 ms
+Load timing: UnloadUnusedAssets by SceneUnloadInCave.DelayedCleanUp: 477 ms, 2 frame(s), longest 157 ms
+Load timing: hitch 477 ms
+Load timing: GC.Collect by MonoMethod.InternalInvoke: 124 ms
+Load timing: hitch 425 ms
+Savestate captured 'e2e-58-perf2-src' -> e2e-58-perf2-src.fosave: serialized in 418 ms (objects listed + 1st component 155.0 ms, 329 components 10.8 ms (largest 5.0 ms), packed 252.5 ms, GC x3, total 1546 ms, frames' work 549 ms), 389 KB, streaming force-unloaded, 265 identifiers, 102 world pickups listed
+Load timing: hitch 484 ms
+Load timing: scene 'MainSceneGreebles' loaded (additive)
+Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+Perf (30 s): 249.6 fps, worst 484 ms, 9 over 50 ms, GC x5 (GC frames 264 ms avg, 484 max) | overlay tick 0.07 ms avg, 149.04 max | GL 0.00 ms/frame, 1.2 passes (4.8 skipped), 4 verts/frame | heap +797 KB/s, overlay +580.8 KB/s
+Load timing: scene 'MainSceneGreebles' unloaded
+Load timing: scene 'MainSceneWorldStorySpots' unloaded
+Deaths: no damage (noclip, a replay, a load or a held start), health 100.
+Load timing: scene 'MainSceneGreebles' loaded (additive)
+Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+Deaths: damage back on (noclip, a replay, a load or a held start), health 100.
+Spikes: 21 frame(s) of 30 ms or more: 127 ms (frame 266589), 35 ms (frame 266590), 46 ms (frame 266649), 35 ms (frame 266650), 71 ms (frame 271757), 167 ms (frame 271804, memory clean-up), 40 ms (frame 271805), 106 ms (frame 271806), 58 ms (frame 271808), 157 ms (frame 277906), 477 ms (frame 277908), 140 
+Load timing: scene 'MainSceneGreebles' unloaded
+Load timing: scene 'CaveProps_Streaming' loaded (additive)
+Load timing: scene 'Cave_05_Props_Streaming' loaded (additive)
+Load timing: scene 'MainSceneWorldStorySpots' unloaded
+Load timing: UnloadUnusedAssets by SceneUnloadInCave.DelayedCleanUp: 484 ms, 2 frame(s), longest 17 ms
+Load timing: hitch 488 ms
+Load timing: scene 'Cave_05_Props_Streaming' unloaded
+Load timing: hitch 230 ms
+Load timing: scene 'Cave_02_Props_Streaming' loaded (additive)
+Perf (30 s): 232.8 fps, worst 488 ms, 8 over 50 ms, GC x1 (GC frames 165 ms avg, 165 max) | overlay tick 0.08 ms avg, 31.33 max | GL 0.00 ms/frame, 0.9 passes (3.9 skipped), 0 verts/frame | heap +683 KB/s, overlay +576.9 KB/s
+Spikes: 6 frame(s) of 30 ms or more: 76 ms (frame 279683), 181 ms (frame 279684), 60 ms (frame 279685), 488 ms (frame 281937), 160 ms (frame 284433), 230 ms (frame 284434)
+Load timing: scene 'CaveProps_Streaming' unloaded
+Load timing: scene 'Cave_02_Props_Streaming' unloaded
+Run memory: 42.0 s, heap 459.5 to 472.6 of 568.7 MB, GC x0.
+Upload: performance summary of 'e2e-58-perf2': 23 hitch(es) (over 2.5x the median, 4.0 ms or more above it), 2 load(s), GC x0.
+Load timing: scene 'MainSceneGreebles' loaded (additive)
+Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)
+
+=== piece 15
+came {'male': 0, 'female': 1, 'pale': 1, 'armsy': 0, 'vags': 0} armour ['PlayerStats.Armor = 0  (Int32)'] reads 1900 falls [(3.995, -36.0), (5.075, -36.0), (7.381, -36.0)]
+log ['[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 314061', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 314544']
+marks []
+
+=== piece 16
+['#-1001674  male_creepy(Clone)00300/MaleCreepy_BASE3  (642.57, 96.05, -693.75)  7.5 m', '1 object(s), nearest first']
+came [7.5] armour ['PlayerStats.Armor = 0  (Int32)'] reads 2250 falls [(4.035, -45.0), (5.783, -45.0), (5.922, -45.0), (7.856, -45.0), (8.187, -54.0), (9.101, -16.0)]
+log ['[Info   :ForestOverlay] Game event: hit-by-enemy (creepyArmsy) frame 343433', '[Info   :ForestOverlay] Game event: hit-by-enemy (creepySpiderLady) frame 344160']
+marks []
+
+=== piece 17
+reads 2640 changes [(4.052, 100.0, 16.0), (6.6, 100.0, 16.0), (7.549, 100.0, 58.0), (8.744, 100.0, 58.0), (9.153, 100.0, 58.0), (9.164, 58.0, 16.0), (10.083, 100.0, 58.0), (10.262, 100.0, 58.0), (10.3, 58.0, 16.0), (12.649, 100.0, 58.0), (12.678, 58.0, 16.0), (17.102, 100.0, 16.0), (18.05, 100.0, 16.0), (20.602, 100.0, 16.0), (20.668, 16.0, 1.0), (23.166, 100.0, 58.0), (24.761, 100.0, 58.0), (24.82, 58.0, 16.0), (24.849, 16.0, 1.0), (26.511, 100.0, 58.0), (28.315, 100.0, 16.0), (28.345, 16.0, 1.0), (28.48, 1.0, -41.0), (32.485, 100.0, 28.0)]
+
+=== piece 18
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-yonath-3be2c1\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 19", line 111, in <module>
+  File "piece 19", line 99, in men
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-yonath-3be2c1\scripts\e2e.py", line 192, in run
+    text = self.call("run", args, timeout=(timeout or 600) + 60)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-yonath-3be2c1\scripts\play-round.py", line 76, in call
+    text = super().call(tool, args, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\competent-yonath-3be2c1\scripts\e2e.py", line 182, in call
+    raise Fail("%s: %s" % (tool, text))
+e2e.Fail: run: give `commands` or `file`
+
+
+=== piece 18
+made [28.1]
+#-812958 base None sleep None ["no GameObject named 'None' (use a #handle for anything ambiguous)", "mutant_male_BASE has no component 'mutantFollowerFunctions' (inspect lists them; GameObject = the object itself)"]
+8 s later [(28, None), (39, None), (48, None)]
+
+=== piece 19
+[(23, '#-812958', 'ActiveStateName = ""  (String)'), (28, '#-815702', 'ActiveStateName = ""  (String)')]
+#-812958 #-812912 [['mutantScriptSetup.pmSleep.FsmVariables.Vector3Variables[1].Value: (627.83, 96.05, -675.72) -> (639.39, 95.95, -713.72)'], ['switchToSleep(): done']]
+#-815702 #-815656 [['mutantScriptSetup.pmSleep.FsmVariables.Vector3Variables[1].Value: (630.75, 96.05, -683.08) -> (631, 92.83, -685.3)'], ['switchToSleep(): done']]
+8 s later [(8, '#-812958', 'ateName = "sleeping"  (String)'), (16, '#-815702', 'ateName = "sleeping"  (String)')]
+
+=== piece 20
+he stands (650.0, 95.05, -693.0) [(7.5, 'ateName = "sleeping"  (String)'), (15.9, 'ateName = "sleeping"  (String)')]
+the nearest lies to -112
+waits True count 2 2 the same over 15 s True [7.3, 15.9]
+[['Transform.position = (643.57, 92.83, -695.73)  (Vector3)', 'Transform.eulerAngles = (0, 262, 0)  (Vector3)', 'ateName = "sleeping"  (String)'], ['Transform.position = (636.47, 92.83, -684.91)  (Vector3)', 'Transform.eulerAngles = (0, 44, 0)  (Vector3)', 'ateName = "sleeping"  (String)']]
+["[Info   :ForestOverlay] Run 'e2e-58-sleep': the world waits with you (time scale 0) until your first input."]
+after W: scale 1.0 [['Transform.position = (643.37, 92.83, -695.76)  (Vector3)', 'Transform.eulerAngles = (0, 262, 0)  (Vector3)', 'ateName = "sleeping"  (String)'], ['Transform.position = (636.56, 92.83, -684.82)  (Vector3)', 'Transform.eulerAngles = (0, 44, 0)  (Vector3)', 'ateName = "sleeping"  (String)']] clock 4.4795
+[]
+
