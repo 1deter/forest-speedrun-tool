@@ -28,11 +28,6 @@ namespace ForestOverlay.Data
 
         /// A fade's pace: as fast as a new game's start goes, where faster was seen to end otherwise (game-notes *Above x10*).
         public const float Fast = 10f;
-        private const float FastFrame = 0.1f;   // the game's seconds a frame of it may move
-
-        /// Time.maximumDeltaTime meanwhile: Unity takes it times the scale, so a long frame would be seconds of the game's
-        /// time. Never below a step of the physics, or Unity makes it that.
-        public static float FastCap(float fixedStep) { return System.Math.Max(fixedStep, FastFrame / Fast); }
 
         public enum Sound { On, Muted, Paused }
 

@@ -123,7 +123,7 @@ namespace ForestOverlay.Game
             if (on)
             {
                 _keptCap = Time.maximumDeltaTime;
-                Time.maximumDeltaTime = ReplayPace.FastCap(_fixedStep);
+                Time.maximumDeltaTime = _fixedStep;   // the least Unity takes (gotcha 131): 0.17 s of the game's time a frame
                 _cap = Time.maximumDeltaTime;   // as Unity keeps it
                 return;
             }

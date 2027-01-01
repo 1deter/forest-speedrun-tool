@@ -61,12 +61,6 @@ namespace ForestOverlay.Tests
             Assert.Equal(ReplayPace.Sound.Muted, ReplayPace.Sounds(true, false, 10f));
         }
 
-        [Theory]
-        [InlineData(1f / 60f, 1f / 60f)]
-        [InlineData(1f / 30f, 1f / 30f)]
-        [InlineData(0.005f, 0.01f)]
-        public void A_long_frame_moves_little_of_a_fast_fade(float step, float cap) { Assert.Equal(cap, ReplayPace.FastCap(step), 5); }
-
         [Fact]
         public void The_physics_step_is_finer_in_slow_motion_only()
         {
