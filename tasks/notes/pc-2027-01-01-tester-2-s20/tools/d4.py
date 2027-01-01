@@ -1,0 +1,5 @@
+t0=time.time(); mk=r.mark(); f=r.load("08_first_move"); six.place(r,w17.MINE); g.run("release all"); r.until("holding",lambda:f.holding(g),10); six.finish(r,w17.MINE); r.shot("e0"); show("card",six.first(r).card(g),"where",f.where(g))
+w17.online(r,w17.MINE); g.run("wait 1"); w17.pick(r,w17.MINE); show("sel on",p.field(r,"_onId")); c=m.take(r,"e1",1); i=[t[0].ink for t in c.texts() if t[0].text.strip()=="RESTART"][-1]
+r.real("click",0,int(i[0]+i[2]/2),int(i[1]+i[3]/2)); r.shot("e2"); show("first picture: card",six.first(r).card(g),"holding",f.holding(g),"window",G("mainwindow","PanelOpen")); g.run("wait 1"); r.shot("e3"); show(f.where(g),b("get static:UnityEngine.Camera main.transform.position"))
+f.move(g); g.run("wait 0.3"); show("after the move",f.holding(g),f.where(g)); g.run("release all"); crop_=[Image.open(r.folder/(n+".png")).convert("RGB").resize((640,360),Image.LANCZOS) for n in ("e0","e1","e2","e3")]
+s_=Image.new("RGB",(1286,726),"white"); [s_.paste(q,(k%2*646,k//2*366)) for k,q in enumerate(crop_)]; s_.save(str(r.folder/"online-restart.jpg"),quality=85); show(errs(mk),round(time.time()-t0))

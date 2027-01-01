@@ -1,0 +1,1 @@
+mk=r.mark(); show(o4.is_open(r)); o4.shut(r); show(L.do(r,"rebind fullbright default")); m.typed(r,"open settings deaths"); g.run("wait 0.6"); show("window",G("mainwindow","PanelOpen"),"pick",G("deaths","_choiceCfg.Value")); words_=texts("c1"); show(words_[:60]); show(r.folder/"c1.png")

@@ -1,0 +1,6 @@
+mk=r.mark(); g.run("call %s %s.SetSpawn planecrashPos3"%(e2e.PLUGIN,g.mod("runmode")),"wait 0.6",errors_ok=True); f0=m.take(r,"u1",1); show([t[0].text.strip() for t in f0.texts() if "after this" in t[0].text.lower() or "spawn" in t[0].text.lower()]); i=Image.open(r.folder/"u1.png").convert("RGB"); i.crop((80,290,1840,880)).resize((1056,354),Image.LANCZOS).save(str(r.folder/"u1.jpg"),quality=85)
+g.run("tab close","wait 0.3",errors_ok=True); g.run("call static:ForestOverlay.Game.MenuClose IfOpen","wait 1",errors_ok=True); at=C.mode(r,"_attemptId"); v=S.nearest(r,"EnemyHealth",80); show("enemies",v[:2],"running",C.running(r)); 
+g.run("set static:Cheats NoEnemies false"); sh.spawn(r,"male"); g.run("wait 5"); v=S.nearest(r,"EnemyHealth",80); show(v[:3])
+for h,_ in v[:1]: g.run("call %s EnemyHealth.Hit 5000"%h,"wait 3",errors_ok=True)
+show([l.split("] ",1)[-1][:150] for l in r.said(mk).splitlines() if re.search("illed|Game event|nemy",l) and "Bridge" not in l][:8])
+g.run("call %s %s.AbortRun"%(e2e.PLUGIN,g.mod("runtimer")),"wait 1"); pg=sh.on_site(r,at); show("site",r.site.base,"attempt",at,str(pg)[:300]); c_,tx=r.site.http("GET","/api/attempts/%s/log"%at,admin=True); show(c_,[l for l in tx.splitlines() if re.search(r"(?i)axe|kill|shelter|built|craft",l)][:14]); show(errs(mk))
