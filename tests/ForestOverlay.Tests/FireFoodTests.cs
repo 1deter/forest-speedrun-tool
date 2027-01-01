@@ -90,5 +90,48 @@ namespace ForestOverlay.Tests
             Assert.Equal("food on fires: 1 as old as at the capture, 2 put on anew, 1 taken off", FireFood.Describe(1, 2, 1, 0));
             Assert.EndsWith("1 not put back (no such fire or food here)", FireFood.Describe(0, 0, 0, 1));
         }
+
+        // T-2860: a pot has its two times behind the name; food beside it reads as before.
+        [Fact]
+        public void APotKeepsWhenItIsDone()
+        {
+            FireFood.Piece pot = At(3f, "Cooking_WaterPot");
+            pot.Pot = true;
+            pot.Age = 11.5f;
+            pot.CookFor = 30f;
+            pot.BurnFor = 600f;
+            string line = FireFood.Write(new List<FireFood.Piece> { At(1f), pot });
+            Assert.EndsWith("|Cooking_WaterPot|30|600", line);
+            List<FireFood.Piece> back = FireFood.Parse(line), pots = FireFood.TakePots(back);
+            Assert.Equal("MeatCook", Assert.Single(back).Name);
+            Assert.False(back[0].Pot);
+            FireFood.Piece one = Assert.Single(pots);
+            Assert.True(one.Pot);
+            Assert.Equal(18.5f, FireFood.Left(one.CookFor, one.Age), 3);
+            Assert.Equal(588.5f, FireFood.Left(one.BurnFor, one.Age), 3);
+        }
+
+        [Theory]
+        [InlineData("1,2,3|0,0,0|0|r|1|3|Pot|30")]
+        [InlineData("1,2,3|0,0,0|0|r|1|3|Pot|30|x")]
+        [InlineData("1,2,3|0,0,0|0|r|1|3|Pot|0|600")]
+        public void APotWithoutItsTimesIsLeftOut(string line) { Assert.Empty(FireFood.Parse(line)); }
+
+        [Fact]
+        public void TheLogSaysWhatBecameOfThePots()
+        {
+            Assert.Equal("pots: 1 as long on the fire as at the capture", FireFood.DescribePots(1, 0, 0));
+            Assert.Equal("pots: 0 as long on the fire as at the capture, 2 further on already and left, 1 not there", FireFood.DescribePots(0, 2, 1));
+        }
+
+        // The load cooks at 25 or 30 s and burns at 60 or 600 s, by its own count.
+        [Theory]
+        [InlineData('r', 45f, 0f)]
+        [InlineData('c', 12f, 31f)]
+        [InlineData('c', 40f, 31f)]
+        [InlineData('c', 300f, 31f)]
+        [InlineData('b', 70f, 600f)]
+        [InlineData('b', 900f, 900f)]
+        public void ASavedPotTimeChangesNoLook(char state, float age, float want) { Assert.Equal(want, FireFood.SavedPotTime(state, age)); }
     }
 }

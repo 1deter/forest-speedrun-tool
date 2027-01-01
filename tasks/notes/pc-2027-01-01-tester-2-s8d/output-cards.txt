@@ -1,0 +1,10 @@
+[Info   :ForestOverlay] Replay cards: HudGui's fields on no card: StomachOutline, Stomach, StomachStarvation, ThirstOutline, Hydration, ThirstDamageTimer, TimmyStomachOutline, TimmyStomach, ArmorBar, ColdArmorBar, ArmorNibbles, HealthBar, HealthBarTarget, StaminaBar, EnergyBar, EnergyFlash, HealthBarOutline, StaminaBarOutline, EnergyBarOutline, AirReserve, AirReserveOutline, FuelReserve, FuelReserveEmpty, MpRespawnLabel, MpRespawnMaxTimer, PlayerOverlay, MpPlayerListCamGo, MpPlayerList, MpBannedPlayerList, LoadingCavesInfo, LoadingCavesFill, bookUICam, GuiCam, PedCam, GuiCamC, VRGuiCamC, BookCam, ActionIconCams, EndgameScreen, ToggleableHud, VRIconCam, Tut_Shelter, Tut_ColdDamage, Tut_MolotovTutorial, Tut_Sledding, VR_Tut_Backing, ManualUpgradingInfo, StorageFill, StoryMapIcons, SupportPlacementGizmo, MultipointShapeGizmo, UpgradePlacementGizmo, RangedWeaponTrajectory, RangedWeaponHitTarget, RangedWeaponHitGroundTarget, _receipeList, _receipeListSize, _receipeProductViews, _upgradesDistributionBacking, FpsLabel, HealthHudWidget.
+[Info   :ForestOverlay] Replay cards: card 30 with 8 piece(s), by ActionIconCamera; card 47 with 15 piece(s), by ActionIconCamera; card 90 with 18 piece(s), by Camera_HUD; 106 item picture(s), 439 state(s) in 653 change(s).
+[Info   :ForestOverlay] Replay cards: card 90 with 10 piece(s), by Camera_HUD; 106 item picture(s), 8 state(s) in 10 change(s).
+[Info   :ForestOverlay] Replay cards: card 90 with 13 piece(s), by Camera_HUD; 106 item picture(s), 28 state(s) in 35 change(s).
+[Info   :ForestOverlay] Replay cards: card 90 with 18 piece(s), by Camera_HUD; 106 item picture(s), 50 state(s) in 63 change(s).
+[Info   :ForestOverlay] Replay cards: the run recorded 28 state(s) of 13 piece(s), 35 change(s).
+[Info   :ForestOverlay] Replay cards: the run recorded 439 state(s) of 41 piece(s), 653 change(s).
+[Info   :ForestOverlay] Replay cards: the run recorded 50 state(s) of 18 piece(s), 63 change(s).
+[Info   :ForestOverlay] Replay cards: the run recorded 8 state(s) of 10 piece(s), 10 change(s).
+[Info   :ForestOverlay] Replay cards: watching 993 piece(s), 23 part(s) of the HUD found by what they stand on.

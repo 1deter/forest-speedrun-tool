@@ -108,7 +108,8 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   `Game/SleepersDown`, seen in game 2027-01-01 on the
   surface; an awake one faces as it did since T-2278: only the `_BASE` object
   turns, a `turns` line holds it, `Game/BodyTurns` keeps it (and `Game/SleepersKept` the sleepers asleep, T-2279) for the first 1.2 s or until a wait stands,
-  seen in game 2027-01-01); a cave capture's
+  seen in game 2027-01-01; for the first second `Game/PlacesHeld` keeps each on its
+  place against the spawn's own routine, T-2280, seen in game 2027-01-01); a cave capture's
   cave families are kept and moved back (`RestoreCave`). Open: does
   `updateSpawns` top up a random family; weapons are whatever the spawn
   gives (game-notes *Cannibal kinds and families*). **From the title
@@ -660,7 +661,18 @@ after a Full load:
 A file with no `food` line leaves it all alone. The log says `FoodKeeper:
 <what>: food on fires: N as old as at the capture, N put on anew, N taken off`.
 Not in it: food on a drying rack (in the save, the game's own load sets its
-age; one whose look changed since is not checked) and pots of stew.
+age; one whose look changed since is not checked).
+
+Pots (T-2860): the pot and what is in it are in the save, its time is not, and a pot a load makes
+anew begins again (its `Start` zeroes both times). The game's own saved time counts from the pot and not from the
+last thing put in, so its load would finish a stew in a pot older than 30 s at once: for the moment of our save
+each pot is given a time that changes nothing (`FireFood.SavedPotTime`, `FoodKeeper.LendPots`), then its own again. The same `food` line has each pot with two more
+fields, when it is done and when it burns, counted from the last thing put in (`CookStew.UpdateCookController`
+sets both calls anew then; Game/StandStill notes when). Set back a few frames after the load. A pot that is further
+than at the capture and still the same object stays as it is, and so does one without water. Older files: left alone.
+A pot whose fire a load in place deletes is thrown down there as `Pot_1_PickUP_Dynamic` (seen, I-1732; by which
+method is not read): what comes up of that item within 1.5 m of a pot's place from the delete step to
+a second after the load is taken away.
 
 A kept animal's health, hurt skin and poison (T-0425; game-notes *An
 animal's health, hurt skin and poison*; `animalHealth` is not in the save).

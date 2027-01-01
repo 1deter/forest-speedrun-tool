@@ -722,6 +722,7 @@ namespace ForestOverlay.Game
                     // GameStats.OnSerializing would rewrite the slot's info (T-0214).
                     SlotInfoGuard.Capturing = true;
                     int gcs = GC.CollectionCount(0);
+                    FoodKeeper.LendPots();
                     TimingOn(serialize);
                     try
                     {
@@ -731,6 +732,7 @@ namespace ForestOverlay.Game
                     finally
                     {
                         SlotInfoGuard.Capturing = false;
+                        FoodKeeper.TakeBackPots();
                         r.SerializeParts = TimingOff(serialize);
                         r.SerializeGcs = GC.CollectionCount(0) - gcs;
                     }
@@ -894,6 +896,7 @@ namespace ForestOverlay.Game
             List<string> deletedNames = new List<string>();
             int keptReceivers = 0, keptHeld = 0;
             _keptInventoryViews = 0;
+            FoodKeeper.LoadBegins();
             int deleted = stored != null ? DeleteUnsaved(stored, keepRoot, deletedNames, ref keptReceivers, ref keptHeld) : 0;
             // A blueprint given logs / sticks since the capture: deleted too,
             // so LoadNow builds it from the save (Game/BlueprintKeeper).
@@ -932,6 +935,7 @@ namespace ForestOverlay.Game
             // An effigy's pending self-destroy (T-0419): the load invokes it
             // again for the ones lit at the capture.
             FireKeeper.BeforeLoad();
+            FoodKeeper.SweepPots();
 
             _loadDone = false;
             _logNotFound = 0;

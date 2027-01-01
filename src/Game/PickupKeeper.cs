@@ -998,6 +998,34 @@ namespace ForestOverlay.Game
             return null;
         }
 
+        /// Takes away what lies at the scene's root since `mark` (SpawnMark), is of this item and within `reach` of one of these places.
+        public static int RemoveSince(int mark, int item, List<Vector3> places, float reach)
+        {
+            if (_destroyTarget == null || _itemId == null || _uniqueIdType == null || places.Count == 0) return 0;
+            Type pickUp = GameBridge.FindGameType("TheForest.Items.World.PickUp");
+            if (pickUp == null) return 0;
+            int n = 0;
+            for (int s = 0; s < SceneManager.sceneCount; s++)
+            {
+                Scene scene = SceneManager.GetSceneAt(s);
+                if (!scene.isLoaded) continue;
+                GameObject[] roots = scene.GetRootGameObjects();
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    GameObject r = roots[i];
+                    if (r == null || !SpawnMark.IsAfter(r.GetInstanceID(), mark) || RemadeFrom.ContainsKey(r.GetInstanceID()) || !IsRootCandidate(r, null)) continue;
+                    bool near = false;
+                    for (int k = 0; !near && k < places.Count; k++) near = (r.transform.position - places[k]).sqrMagnitude < reach * reach;
+                    if (!near) continue;
+                    Component hit = RootPickup(r, pickUp, null);
+                    if (hit == null || (int)_itemId.GetValue(hit) != item) continue;
+                    UnityEngine.Object.Destroy(r);
+                    n++;
+                }
+            }
+            return n;
+        }
+
         private static bool IsRootCandidate(GameObject r, Transform player)
         {
             if (r == null || !r.activeInHierarchy) return false;
