@@ -18,7 +18,7 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
     walls as walking in / out does. A surface state closes the ground before
     the load too (`GroundForLoad`, T-2855): loaded in a cave, or a replay's, the
     player stood over open terrain for some frames, fell 0.2 to 0.3 s each time
-    and was at times left hanging in it by the head. Cave panels broken since come back
+    and, seen over a replay only, was at times left in the ground. Cave panels broken since come back
     from one intact copy each (`Game/PanelKeeper`, v0.24.123: a swing
     ran `CutDown` twice and the second, piece-less copy was rebuilt).
     The buildings' lists of points are cut back to their saved length
