@@ -4012,7 +4012,8 @@ finish counts as a new best.
   was lit, added or taken, so a leaf flew as a whole stand. The game's own piece
   of that number is copied only for its light, flame or bones, or when the run's mesh
   is not found, and only when its mesh is the same. Runs from before this, and ones
-  recorded with `RecordBuildings` off, still go by the number.
+  recorded with `RecordBuildings` off, still go by the number. A collider box
+  (Unity's `Cube`, switched off) is neither recorded nor lit up in a copy (T-2294, T-2857).
 - **What burns or shines on a building ends with it** (T-1630): the game breaks a
   fire without putting it out, so the replay asks whether the run's building still
   stands (`SceneSet.Stands`; one that a load brings back counts), and for one on a raft, or
