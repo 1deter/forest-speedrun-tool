@@ -1,0 +1,5 @@
+M="%s %s"%(e2e.PLUGIN,g.mod("srcsend")); g.run("tab close")
+b('set %s._key.Value ""'%M,"set %s._send.Value false"%M,"set static:ForestOverlay.Data.SrcSend _api https://www.speedrun.com/api/v1","call %s._sent.Clear"%M); show("key",repr(g.get(e2e.PLUGIN,g.mod("srcsend")+"._key.Value")))
+b("call %s.SaveSent"%M); p=e2e.CONFIG/"speedrun-sent.txt"; show("file",p.exists() and p.read_text("utf-8-sig")[:200])
+r.set("deaths","_choiceCfg.Value","ReloadSave"); e2e.load_slot(r.context(),e2e.SLOT); g.run("wait 3"); r.cheats(GodMode=False)
+b(r.shared("side_by_side").equip(80)); g.run("wait 2.5"); b("get %s Inventory.RightHand._itemId"%LP); pic("16-axe")

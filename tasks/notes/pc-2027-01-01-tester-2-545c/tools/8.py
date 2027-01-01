@@ -1,0 +1,7 @@
+g.run("tab close"); w.undo_all(r); e2e.to_title(r.context()); r.window(1920,1080); r.shared("run_report").sending(r)
+S=lambda f: g.get(e2e.PLUGIN,g.mod("srcsend")+"."+f).strip('"'); API="static:ForestOverlay.Data.SrcSend"; Q="set %s %s."%(e2e.PLUGIN,g.mod("srcsend"))
+if S("_key.Value"): r.stop("a key is set")
+show("api before",g.get(API,"Api")); r.undo("set %s _api https://www.speedrun.com/api/v1"%API); g.run("set %s _api http://127.0.0.1:8767"%API); show("api",g.get(API,"Api"))
+if g.get(API,"Api").strip('"')!="http://127.0.0.1:8767": r.stop("not the stand-in")
+was=S("_send.Value"); r.undo(Q+"_send.Value "+was.lower(),Q+'_key.Value ""'); g.run(Q+"_key.Value standin1234",Q+"_send.Value true"); show("send was",was)
+g.run("newrun zz-any",timeout=240)
