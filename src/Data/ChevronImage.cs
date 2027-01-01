@@ -45,11 +45,12 @@ namespace ForestOverlay.Data
         }
 
         /// Side of the square a chevron is drawn in, for a row `height` high (device pixels): a whole
-        /// pixel count, which Core/Icons draws at a whole pixel position (one texel per screen pixel).
+        /// pixel count, which Core/Icons draws at a whole pixel position (one texel per screen pixel). It grows
+        /// with the screen like the row's text: a top of 22 px made it a third too small at 4K (T-0593).
         public static float Side(float height)
         {
             float s = (float)Math.Round(height * 0.45f);
-            return s < 10f ? 10f : s > 22f ? 22f : s;
+            return s < 10f ? 10f : s;
         }
 
         public static float Segment(float x, float y, float ax, float ay, float bx, float by)

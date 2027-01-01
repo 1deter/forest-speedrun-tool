@@ -1,0 +1,1 @@
+h=r.shared("47_edit_hud"); show([q for q in dir(h) if not q.startswith("_")][:60]); hl=h.lib(r); show([S.value(q) for q in g.run(*["get %s"%hl.path(r,hl.HUD+"._names[%d]"%i) for i in range(6)],errors_ok=True) if not q.error], hl.hud(r,"_activeCfg.Value"))

@@ -105,13 +105,13 @@ namespace ForestOverlay.Game
         // the two swapped.
         public static readonly Hook[] Hooks =
         {
-            new Hook(KeycardDoor, "Keycard door (vault, gold automatic door)",
+            new Hook(KeycardDoor, "Keycard door (vault or gold)",
                      "playerOpenKeypadDoorAction", "openDoorRoutine", false),
             new Hook("timmy-pickup", "Finding Timmy (artifact)",
                      "TheForest.Player.Actions.PlayerPickupTimmyAction", "pickupTimmyRoutine", false),
             new Hook("megan-transform", "Approaching Megan (she transforms)",
                      "TheForest.Player.Actions.PlayerGirlTransformAction", "doGirlTransformRoutine", false),
-            new Hook("megan-pickup", "Picking Megan up after the fight (no cutscene flag)",
+            new Hook("megan-pickup", "Picking Megan up after the fight",
                      "TheForest.Player.Actions.PlayerGirlPickupAction", "pickupGirlRoutine", true),
             new Hook("megan-to-machine", "Putting Megan in the artifact",
                      "TheForest.Player.Actions.PlayerGirlPickupAction", "girlToMachineRoutine", false),
@@ -126,7 +126,7 @@ namespace ForestOverlay.Game
             // Shark% ends when the shark ragdolls: Fish.Die invokes doRagDoll
             // 3.3 s after the kill, for a shark only (IL + bridge, T-0536 s7).
             // No cutscene flag: fires in the call.
-            new Hook(EndgameEvents.SharkRagdoll, "Shark ragdolls (3.3 s after the kill)",
+            new Hook(EndgameEvents.SharkRagdoll, "Shark ragdolls",
                      "Fish", "doRagDoll", true),
         };
 

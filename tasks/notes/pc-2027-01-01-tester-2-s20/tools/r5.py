@@ -1,0 +1,5 @@
+t0=time.time(); mk=r.mark(); g.run("axis Vertical 1 0.4","wait 0.8"); r.until("running",lambda: C.running(r),15); at=C.mode(r,"_attemptId")
+C.craft(r,C.CRAFTED_AXE); r.cheats(GodMode=False,NoEnemies=True); g.run(*R3.OPEN); g.run("axis Vertical -1 1.2","wait 1.4","call %s Create.CreateBuilding LeafShelter"%sh.ME,"wait 0.8","press Build","wait 1"); R3.build(r)
+g.run("set static:Cheats NoEnemies false"); sh.spawn(r,"male"); g.run("wait 2"); v=S.nearest(r,"EnemyHealth",45); show("enemies",v[:3])
+if v: g.run("call %s EnemyHealth.Hit 5000"%v[0][0],"wait 2",errors_ok=True)
+g.run("set static:Cheats NoEnemies true"); show([l.split("] ",1)[-1][:150] for l in r.said(mk).splitlines() if re.search(r"Game event|crafted|built at",l)][:12]); show(errs(mk),round(time.time()-t0))

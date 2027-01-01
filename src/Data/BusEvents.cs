@@ -219,7 +219,7 @@ namespace ForestOverlay.Data
 
         // --- labels -------------------------------------------------------------
 
-        /// What the editor shows under a name; null when it is not one of these.
+        /// An event's words in the editor's list, short enough for its row (T-2884); null when it is not one of these.
         public static string LabelFor(string evt)
         {
             if (string.IsNullOrEmpty(evt)) return null;
@@ -228,18 +228,18 @@ namespace ForestOverlay.Data
             {
                 case Built: return "Built anything (a blueprint finished)";
                 case Crafted: return "Crafted anything (the crafting cog)";
-                case Used: return "Ate or drank anything (from the inventory or the world)";
+                case Used: return "Ate or drank anything";
                 case KillEnemy: return "Killed an enemy (cannibal or mutant)";
                 case KillAnimal: return "Killed any animal";
                 case HitByEnemy: return "Hit by an enemy";
                 case TreeCut: return "A tree came down (chopped or blown up)";
                 case Bomb: return "A bomb went off";
                 case Slept: return "Slept";
-                case Story: return "Story progress (any: the hanging, the yacht, the climbing wall, Timmy, Megan)";
-                case EndgameEnter: return "Entered the endgame area (the game's own event)";
-                case EndgameLeave: return "Left the endgame area (the game's own event)";
-                case RideStart: return "Got on any ride (zipline, sled, glider, cliff climb)";
-                case RideEnd: return "Got off any ride (zipline, sled, glider, cliff climb)";
+                case Story: return "Story progress (any)";
+                case EndgameEnter: return "Entered the endgame area";
+                case EndgameLeave: return "Left the endgame area";
+                case RideStart: return "Got on any ride";
+                case RideEnd: return "Got off any ride";
             }
 
             string rest;

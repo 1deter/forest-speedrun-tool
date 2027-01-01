@@ -615,6 +615,14 @@ namespace ForestOverlay.Game
             return all.ToArray();
         }
 
+        // A cave's name in the event picker: an underwater one's "(blueprint cave)" has no room there (T-2884).
+        private static string CaveWords(int i)
+        {
+            string name = EventNames.CaveLabels[i];
+            int at = name.IndexOf(" (blueprint cave)", StringComparison.Ordinal);
+            return at < 0 ? name : name.Substring(0, at);
+        }
+
         public static string LabelFor(string evt)
         {
             if (evt == null) return null;
@@ -624,8 +632,8 @@ namespace ForestOverlay.Game
             if (e == CaveExit) return "Left any cave";
             for (int i = 0; i < CaveIds.Length; i++)
             {
-                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + EventNames.CaveLabels[i];
-                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + EventNames.CaveLabels[i];
+                if (e == CaveEnter + "-" + CaveIds[i]) return "Entered " + CaveWords(i);
+                if (e == CaveExit + "-" + CaveIds[i]) return "Left " + CaveWords(i);
             }
 
             if (e == Passenger) return "Found a passenger (any)";
@@ -633,7 +641,7 @@ namespace ForestOverlay.Game
             {
                 int n;
                 if (int.TryParse(e.Substring(Passenger.Length + 1), out n) && n > 0)
-                    return "Found passenger number " + n + " (the found count reaching " + n + ")";
+                    return "Passengers found: " + n;
             }
 
             if (e.StartsWith(Clothing + "-"))
@@ -646,9 +654,9 @@ namespace ForestOverlay.Game
                 }
             }
 
-            if (e == "autosplit") return "The next autosplit: whichever event in the segment's Autosplit list comes next (a LiveSplit import)";
-            if (e == HoldInteract) return "Hold-to-interact pressed (the autosplitter's plane meal start)";
-            if (e == FirstInput) return "First input - any key, button or movement, not the camera or Esc (the rules' \"takes control\")";   // author 2026-10-10
+            if (e == "autosplit") return "Next autosplit (LiveSplit import)";
+            if (e == HoldInteract) return "Hold to interact (plane meal)";
+            if (e == FirstInput) return "First input (not the camera or Esc)";   // any key, button or movement (author 2026-10-10)
             if (e == RopeGrab) return "Grabbed a cave rope";
             if (e == RopeLeave) return "Let go of a cave rope";
             return BusEvents.LabelFor(e);

@@ -1,0 +1,1 @@
+show("open",C.is_open(r),"covered",C.covered(r),"state",g.get(e2e.PLUGIN,g.mod("runtimer")+".Run.Recorder.State"),"id",C.mode(r,"_attemptId"),e2e.in_game(g)); r.shot("s0"); Image.open(r.folder/"s0.png").convert("RGB").resize((800,450)).save(str(r.folder/"s0.jpg")); show(r.folder/"s0.jpg")

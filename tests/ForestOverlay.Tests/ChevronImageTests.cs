@@ -43,10 +43,10 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
-        public void TheDrawnSideIsAWholePixelCountInRange()
+        public void TheDrawnSideIsAWholePixelCountThatFollowsTheRow()
         {
             Assert.Equal(10f, ChevronImage.Side(10f));
-            Assert.Equal(22f, ChevronImage.Side(200f));
+            Assert.Equal(90f, ChevronImage.Side(200f));
             Assert.Equal(Math_Round(40f * 0.45f), ChevronImage.Side(40f));
             Assert.Equal(64 * 64, ChevronImage.Alpha(64, ChevronDir.Down).Length);
         }
@@ -78,6 +78,23 @@ namespace ForestOverlay.Tests
                 byte[] a = ChevronImage.Alpha(size, ChevronDir.Right);
                 Assert.Contains(a, b => b == 255);
                 Assert.Contains(a, b => b > 20 && b < 235);
+            }
+        }
+
+        // The game's option rows are 38.5 units high, the menu's 24 to 32.5 (Core/Dropdown.ChevronSide: 0.7 of the
+        // row): a chevron is the same share of its row at 1080p, 1440p, 2560x1664 and 4K, to the pixel.
+        [Theory]
+        [InlineData(24f)]
+        [InlineData(27f)]
+        [InlineData(32.5f)]
+        [InlineData(38.5f)]
+        public void TheChevronKeepsItsShareOfTheRowUpToFourK(float row)
+        {
+            float want = row * 0.7f * 0.45f;
+            foreach (int h in new[] { 1080, 1440, 1664, 2160 })
+            {
+                float k = MenuFrame.Scale(h);
+                Assert.InRange(ChevronImage.Side(row * k * 0.7f), want * k - 0.51f, want * k + 0.51f);
             }
         }
 

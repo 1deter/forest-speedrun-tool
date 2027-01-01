@@ -1,0 +1,1 @@
+t0=time.time(); mk=r.mark(); show("running",C.running(r)); w.page(r,"zz-any"); f0=m.take(r,"q0",1); show([t[0].text.strip() for t in f0.texts() if t[0].text.strip()][:90]); show(errs(mk),round(time.time()-t0)); Image.open(r.folder/"q0.png").convert("RGB").resize((1200,675)).save(str(r.folder/"q0.jpg"),quality=82)

@@ -1,0 +1,1 @@
+mk=r.mark(); w17.online(r,w17.MINE); g.run("wait 1.5"); w17.pick(r,w17.MINE); words("d2w"); r.shot("d2"); Image.open(r.folder/"d2.png").convert("RGB").resize((1000,562)).save(str(r.folder/"d2.jpg")); show(errs(mk))

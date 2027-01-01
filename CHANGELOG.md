@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.554 - 2027-01-01
+
+- Fixed: An open list's scroll bar can be dragged, it no longer closes the list.
+- Fixed: In an open list a row in view is always lit after the mouse wheel, so ENTER picks what you see.
+- Changed: Long event names are shorter, so they fit their row.
+- Fixed: The arrow on a closed list grows with the screen above 1920x1080, as its text does.
+
 ## v0.24.553 - 2027-01-01
 
 - Fixed: Practice: one click on a spot while typing in Find picks it.
