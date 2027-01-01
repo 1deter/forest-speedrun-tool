@@ -296,6 +296,7 @@ namespace ForestOverlay.Game
                 IList list = f != null ? f.GetValue(ctrl) as IList : null;
                 if (list != null && list.Contains(spawner)) names.Add(KindLists[i]);
             }
+            if (names.Count == 0 && _unlisted.Contains(spawner)) names.Add("allCaveSpawns");
             return string.Join("+", names.ToArray());
         }
 
@@ -733,12 +734,6 @@ namespace ForestOverlay.Game
                 if (sm == null)
                 {
                     if (want.Count == 0) continue;
-                    float from = Time.realtimeSinceStartup;
-                    while (CavesComingOn(ctrl) && Time.realtimeSinceStartup - from < 1.5f)
-                    {
-                        yield return null;
-                        if (stale != null && stale()) yield break;
-                    }
                     try { sm = BuildCaveSpawner(ctrl, f); }
                     catch (Exception ex) { _log.LogWarning("EnemyKeeper: a cave family's spawner could not be made again: " + (ex.InnerException ?? ex).Message); }
                     if (sm == null) continue;
@@ -1510,8 +1505,11 @@ namespace ForestOverlay.Game
         /// the captured ones still without one.
         private MonoBehaviour FindCaveSpawner(MonoBehaviour ctrl, FamilyRecord f, Dictionary<int, MonoBehaviour> taken, List<FamilyRecord> others)
         {
-            IList list = CaveSpawners(ctrl);
-            if (list == null) return null;
+            IList known = CaveSpawners(ctrl);
+            if (known == null) return null;
+            List<object> list = new List<object>();
+            foreach (object o in known) list.Add(o);
+            for (int i = 0; i < _unlisted.Count; i++) if (!list.Contains(_unlisted[i])) list.Add(_unlisted[i]);
             List<MonoBehaviour> at = new List<MonoBehaviour>();
             List<FamilyRecord> live = new List<FamilyRecord>();
             for (int i = 0; i < list.Count; i++)
@@ -1530,23 +1528,20 @@ namespace ForestOverlay.Game
         /// A captured cave family whose spawner is gone: the game destroys it with its last member (IL), and only a load of
         /// the world brings it back. So another cave spawner is copied to its place and given its settings. It is not
         /// spawned here: SpawnTheGone does that a frame later, once its own Start ran. Null when there is none to copy.
-        /// Not while the game goes on through its list (CavesComingOn): it takes the nearest first by number, and one more
-        /// that is on, put in before it or ahead of it, would stop it there. Standing already, as it mostly does after a
-        /// restore's InACave, it loses nothing: the one that died was on too.
         private MonoBehaviour BuildCaveSpawner(MonoBehaviour ctrl, FamilyRecord f)
         {
             IList list = CaveSpawners(ctrl);
-            if (list == null || _alreadySpawned == null || CavesComingOn(ctrl)) return null;
+            if (list == null || _alreadySpawned == null) return null;
             MonoBehaviour from = null;
             float nearest = 0f;
             for (int i = 0; i < list.Count; i++)
             {
                 GameObject go = list[i] as GameObject;
                 MonoBehaviour sm = go != null && go.activeInHierarchy ? go.GetComponent(_spawnType) as MonoBehaviour : null;
-                // One the game has not switched on yet makes a copy that is off too.
-                if (sm == null || !sm.enabled) continue;
+                if (sm == null) continue;
                 float away = (go.transform.position - f.Position).sqrMagnitude;
-                if (from != null && away >= nearest) continue;
+                // Rather one that is on: it has run already. A copy of one that is off is off too, and spawns all the same.
+                if (from != null && (from.enabled != sm.enabled ? from.enabled : away >= nearest)) continue;
                 from = sm;
                 nearest = away;
             }
@@ -1562,9 +1557,25 @@ namespace ForestOverlay.Game
             made.transform.position = f.Position;
             made.transform.rotation = Quaternion.Euler(0f, f.Yaw, 0f);
             ApplySettings(its, f);
-            list.Add(made);
             Bump(ctrl, "numActiveSpawns");         // the game took one off as it destroyed the old one (IL)
+            _unlisted.Add(made);
+            ctrl.StartCoroutine(ListThem(ctrl));
             return its;
+        }
+
+        // Cave spawners made again that are not in the game's list yet.
+        private readonly List<GameObject> _unlisted = new List<GameObject>();
+
+        // Not while the game goes on through its list (CavesComingOn; over a second after the player came into the cave): it
+        // takes the nearest first, by number, and one more that is on would stop it there, the rest of the caves empty.
+        // Standing already, it loses nothing: the one that died was on too.
+        private IEnumerator ListThem(MonoBehaviour ctrl)
+        {
+            while (CavesComingOn(ctrl)) yield return null;
+            IList list = CaveSpawners(ctrl);
+            for (int i = 0; list != null && i < _unlisted.Count; i++)
+                if (_unlisted[i] != null && !list.Contains(_unlisted[i])) list.Add(_unlisted[i]);
+            _unlisted.Clear();
         }
 
         /// See FamilyRecord.MoreThan. True when one was raised.

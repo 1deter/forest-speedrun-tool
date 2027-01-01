@@ -260,42 +260,19 @@ namespace ForestOverlay.Data
             return same != bestSame ? same > bestSame : away < bestAway;
         }
 
-        private int Amount(int i)
-        {
-            int n;
-            return Settings[i].Key.StartsWith("amount_", StringComparison.Ordinal) &&
-                   int.TryParse(Settings[i].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) ? n : 0;
-        }
-
-        /// Both have members of one kind.
-        public bool SharesAKind(FamilyRecord other)
-        {
-            for (int i = 0; i < Settings.Count; i++)
-            {
-                if (Amount(i) <= 0) continue;
-                for (int k = 0; k < other.Settings.Count; k++)
-                    if (other.Settings[k].Key == Settings[i].Key && other.Amount(k) > 0) return true;
-            }
-            return false;
-        }
-
         /// Which of the live spawners at this captured family's place is its own, or -1. `live`: as they are now, null =
-        /// not to be had. `others`: the captured families still without one. A spawner of wholly other kinds is left to
-        /// those of them it fits, when there are not enough such for them without it (T-2284): the game destroys a spawner
-        /// with its last member, and the one beside it was taken for it. With one to spare it will do: its members stand in.
+        /// not to be had. `others`: the captured families still without one. One that others of them have a better claim to
+        /// is left to them, when there are not enough such without it (T-2284): the game destroys a spawner with its last
+        /// member, and the one beside it was taken for it. With nobody to claim it, it will do: its members stand in.
         public int Pick(IList<FamilyRecord> live, IList<FamilyRecord> others)
         {
             int best = -1, bestSame = -1;
             float bestAway = 0f;
             for (int i = 0; i < live.Count; i++)
             {
-                FamilyRecord l = live[i];
-                if (l == null) continue;
-                float away = (l.Position - Position).sqrMagnitude;
-                if (away > AtPlace) continue;
-                if (!SharesAKind(l) && Needed(i, live, others)) continue;
-                int same = 0;
-                for (int k = 0; k < l.Settings.Count; k++) if (Setting(l.Settings[k].Key) == l.Settings[k].Value) same++;
+                if (live[i] == null || Away(live[i]) > AtPlace || Needed(i, live, others)) continue;
+                int same = Same(live[i]);
+                float away = Away(live[i]);
                 if (best >= 0 && !Closer(same, away, bestSame, bestAway)) continue;
                 best = i;
                 bestSame = same;
@@ -304,27 +281,41 @@ namespace ForestOverlay.Data
             return best;
         }
 
-        private bool Fits(FamilyRecord live)
+        private float Away(FamilyRecord live) { return (live.Position - Position).magnitude; }
+
+        private int Same(FamilyRecord live)
         {
-            return live != null && (live.Position - Position).sqrMagnitude <= AtPlace && SharesAKind(live);
+            int same = 0;
+            for (int i = 0; i < live.Settings.Count; i++) if (Setting(live.Settings[i].Key) == live.Settings[i].Value) same++;
+            return same;
         }
 
-        // The families the i-th spawner fits are more than the other spawners that would do for them.
-        private static bool Needed(int i, IList<FamilyRecord> live, IList<FamilyRecord> others)
+        // It is rather this one's than the other's: a cave's spawner never moves, so the place tells first, and of several
+        // at one place the settings.
+        private bool Claims(FamilyRecord live, FamilyRecord other)
+        {
+            if (live == null || Away(live) > AtPlace) return false;
+            float nearer = other.Away(live) - Away(live);
+            return nearer > OnePlace || nearer >= -OnePlace && Same(live) > other.Same(live);
+        }
+
+        // More others claim the i-th than there are other spawners they claim as well.
+        private bool Needed(int i, IList<FamilyRecord> live, IList<FamilyRecord> others)
         {
             int families = 0, spawners = 0;
-            for (int k = 0; k < others.Count; k++) if (others[k].Fits(live[i])) families++;
+            for (int k = 0; k < others.Count; k++) if (others[k].Claims(live[i], this)) families++;
             for (int j = 0; j < live.Count; j++)
             {
                 if (j == i) continue;
-                bool fits = false;
-                for (int k = 0; k < others.Count && !fits; k++) fits = others[k].Fits(live[i]) && others[k].Fits(live[j]);
-                if (fits) spawners++;
+                bool too = false;
+                for (int k = 0; k < others.Count && !too; k++) too = others[k].Claims(live[i], this) && others[k].Claims(live[j], this);
+                if (too) spawners++;
             }
             return families > spawners;
         }
 
-        private const float AtPlace = 4f;   // m, squared
+        private const float OnePlace = 0.1f;   // m: an entry keeps two decimals
+        private const float AtPlace = 2f;   // m
 
         public string Encode()
         {

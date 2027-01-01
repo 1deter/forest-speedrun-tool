@@ -229,8 +229,27 @@ namespace ForestOverlay.Tests
             FamilyRecord[] live = { Fam(1.9f, Pale), Fam(0f, Pale) };   // the game drew another kind for the skinny one's
             Assert.Equal(1, skinny.Pick(live, new[] { pale }));
             Assert.Equal(0, pale.Pick(new[] { live[0], null }, new FamilyRecord[0]));
-            FamilyRecord[] two = { pale, Fam(1f, Pale) };
-            Assert.Equal(-1, skinny.Pick(live, two));                   // two families, two spawners: none to spare
+        }
+
+        [Fact]
+        public void AtOnePlaceTheSettingsTell()
+        {
+            FamilyRecord skinny = Fam(0f, Skinny), pale = Fam(0f, Pale);
+            Assert.Equal(-1, skinny.Pick(new[] { Fam(0f, Pale) }, new[] { pale }));
+            FamilyRecord[] live = { Fam(0f, Pale), Fam(0f, Pale) };     // one to spare: its members stand in
+            Assert.Equal(0, skinny.Pick(live, new[] { pale }));
+            Assert.Equal(-1, skinny.Pick(live, new[] { pale, pale }));  // two families, two spawners: none
+        }
+
+        [Theory]
+        [InlineData("amount_pale=1", "amount_pale=2")]
+        [InlineData("amount_skinny=1,amount_baby=3", "amount_pale=1,amount_baby=3")]
+        public void ANeighbourWithAKindInCommonKeepsItsSpawnerToo(string dead, string alive)
+        {
+            FamilyRecord gone = Fam(0f, dead), there = Fam(1.9f, alive);
+            FamilyRecord[] live = { Fam(1.9f, alive) };
+            Assert.Equal(-1, gone.Pick(live, new[] { there }));
+            Assert.Equal(0, there.Pick(live, new[] { gone }));
         }
 
         [Fact]
