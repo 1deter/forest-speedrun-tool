@@ -200,6 +200,8 @@ Played on 1 January 2027: `pc-2027-01-01-tester-2-7/run.md`. Left: T-2329 6, T-0
 
 ## 9: throwables, marks
 
+Played on 1 January 2027 but for T-1195.md 8, a molotov by hand (3 and 5), T-1603.md 9 and an attempt's timeline (T-2310 step 3): `pc-2027-01-01-tester-2-s9/run.md`. Its `tools/07.py` shoots the thrower; the rock, the molotov and the slingshot's stone fail (I-1736, I-1737).
+
 | Task | Do | What must be there |
 |---|---|---|
 | T-1190, T-1195 | One run: a multi-thrower (`RockThrower`) shot with a bomb, a rock and a molotov; the flare gun and the slingshot fired; then T-1195.md 3, 5, 7, 8. | `MTP_` in the `o\|` lines; bomb lit, its blast at its moment; flare and stone fly as in the run; after ESC `find ForestOverlay_Prop` finds nothing; T-1195.md 8's cost |

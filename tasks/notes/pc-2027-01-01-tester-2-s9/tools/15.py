@@ -1,0 +1,6 @@
+t0=time.time(); R6=r.shared("06_timer"); A=R6.AGAIN; run=g.mod("practicerun"); E0="get %s %s._timer.Run.Recorder.Current.Events"%(e2e.PLUGIN,run)
+ev=lambda tag: show(tag,[(a.error or " ".join(a.lines))[-120:] for a in g.run(E0+".Count",E0+"[0].Kind",E0+"[0].T",E0+"[1].Kind",errors_ok=True)])
+R6.place(r,A); R6.west(r,639); time.sleep(2); ev("before")
+r.cheats(GodMode=False,NoEnemies=True); g.run("call player PlayerStats.Hit 1000 true Physical","wait 0.6",errors_ok=True); r.cheats(GodMode=True,NoEnemies=True); ev("dead")
+g.run("call %s %s.RestartFromCheckpointKey"%(e2e.PLUGIN,run),"wait 1"); r.until("the restart",lambda: g.get(e2e.PLUGIN,run+"._cpRestoring")=="False",60); ev("resumed"); g.run("axis Vertical 1 0.5","wait 1"); ev("moving"); R6.finish(r,A); ev("finished"); show(round(time.time()-t0))
+b("fields %s %s._timer.Run.Recorder"%(e2e.PLUGIN,run))
