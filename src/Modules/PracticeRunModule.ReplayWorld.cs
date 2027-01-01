@@ -800,6 +800,8 @@ namespace ForestOverlay.Modules
         {
             _ear.Return();
             PutBack("far cells", _farCells.Return);
+            // A replay this restore ends: its parts first, as in EndReplayCamera (T-2275).
+            if (_camOn && !_ownRestore && _partStage != null) PutBack("moving parts", _partStage.Clear);
             PutBack("far views", _farViews.Return);   // before the restore touches the world
             if (GivingBack) return;   // the replay's own (T-2511)
             // Also while WATCH waits for its cave's walls: its end would put back the place and stats from before the load (I-0494).

@@ -189,7 +189,9 @@ namespace ForestOverlay.Game
                 if (fix == 0) continue;
                 // Despawn hands every instance to the pool, the empty ones
                 // too; they are killed before the zone draws again.
-                _despawn.Invoke(z, null);
+                PoolFade.Begin();
+                try { _despawn.Invoke(z, null); }
+                finally { PoolFade.End(); }
                 respawn.Add(z);
                 whole += fix;
             }

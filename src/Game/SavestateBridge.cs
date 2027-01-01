@@ -3232,6 +3232,9 @@ namespace ForestOverlay.Game
         {
             if (unload) _sweepsSkipped = 0;
             if (_greebleForcedUnload == null || _caveForcedUnload == null) return false;
+            // What goes now is put up again before its fade is over (T-2274). A scene can go a few frames after it was told to.
+            if (unload) PoolFade.CutFor(30f);
+            else PoolFade.CutUntil(1f);
             try
             {
                 object greeble = _greebleManager != null ? _greebleManager.GetValue(null) : null;

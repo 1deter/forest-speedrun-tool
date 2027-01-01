@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-371 prefixes from 2058 log calls.
+372 prefixes from 2063 log calls.
 
 ## `ActionRecorder`
 
@@ -2139,6 +2139,17 @@ Written by PointLists.cs; info / warning.
 - info `Point lists: <lists> list(s) cut <when>, <gone> extra entries gone (<sb><..>), <..> ms.`
 - warning `Point lists: off, saved states can grow with each Quick load, <..>: <e.Message>`
 - warning `Point lists: the game's members were not found; saved states can grow with each Quick load.`
+
+## `Pool fades`
+
+Meaning: during a load or a replay's jump, things the game puts away go at once instead of fading, so suitcases come back (T-2274); a warning = they can be missing after a Quick load
+Written by PoolFade.cs; info / warning.
+
+- warning `Pool fades: SpawnPool.DelayNextDisable not found, suitcases near you can be missing after a Quick load.`
+- info `Pool fades: hooked, <..>`
+- warning `Pool fades: not found:<missing>. Things near you can be missing after a Quick load.`
+- warning `Pool fades: not hooked, suitcases near you can be missing after a Quick load, <..>: <ex.Message>`
+- warning `Pool fades: off, <..>: <ex.Message>`
 
 ## `Practice`
 

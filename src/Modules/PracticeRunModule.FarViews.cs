@@ -24,6 +24,7 @@ namespace ForestOverlay.Modules
         private const float NearFrom = 10f;     // and the runner, in a paused replay that looks at them: small bushes have theirs within 10 m, trees 15 (T-2848)
         private const float ComeIn = 1.5f;      // seconds for them to come in
         private const float RestsFor = 0.3f;    // seconds: the camera has stopped
+        private const float NoFades = 3f;       // seconds after a jump: a jump back soon after finds nothing old lying about (T-2274)
 
         private BepInEx.Configuration.ConfigEntry<bool> _farViewsCfg;
         private FarViews _farViews;
@@ -58,11 +59,12 @@ namespace ForestOverlay.Modules
             _farViews.Lend(at);
             if (!_farViews.Lent) return;
             _farCells.Lend(at);
-            if (!on) { _nearAt = _restsAt = at; _nearRunner = runner; _farStood = Ctx.Bridge.StandsOnGround(); }
+            if (!on) { _nearAt = _restsAt = at; _nearRunner = runner; _farStood = Ctx.Bridge.StandsOnGround(); PoolFade.CutFor(NoFades); }
             if ((at - _restsAt).sqrMagnitude > 0.25f) { _restsAt = at; _restsFrom = Time.unscaledTime; }
             // While it plays the views follow the camera, and only a jump is further than that in one frame.
             bool far = (at - _nearAt).sqrMagnitude > FarFrom * FarFrom ||
                        _clock.Paused && _camView != ReplayView.Free && (runner - _nearRunner).sqrMagnitude > NearFrom * NearFrom;
+            if (far) PoolFade.CutFor(NoFades);
             if (!_barScrub && (!_clock.Paused || far && Time.unscaledTime - _restsFrom > RestsFor))
             {
                 _nearAt = at;
@@ -80,6 +82,7 @@ namespace ForestOverlay.Modules
             // Put back where they stood at WATCH, not where the start had them.
             if (_placeKept) _farStood = _stoodBefore;
             if (_farHeld) _comingUntil = Time.time + ComeIn;
+            if (_farViews.Lent) PoolFade.CutFor(NoFades);
             _ear.Return();
             PutBack("far cells", _farCells.Return);
             _farViews.Return();

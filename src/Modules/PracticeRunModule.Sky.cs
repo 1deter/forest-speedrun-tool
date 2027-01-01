@@ -159,7 +159,7 @@ namespace ForestOverlay.Modules
             if (_skyStage != null) PutBack("sky", _skyStage.Release);
             if (_burnStage != null) PutBack("burning plants", _burnStage.Clear);
             if (_worldStage != null) PutBack("world", _worldStage.Clear);
-            if (_partStage != null) PutBack("moving parts", _partStage.Clear);
+            if (_partStage != null) PutBack("moving parts", _partStage.Clear);   // nothing left at a replay's end: done before the far views
             if (_sceneStage != null) PutBack("buildings", _sceneStage.Clear);
             if (_bushes != null) PutBack("bushes", _bushes.Clear);
             if (_stand != null) PutBack("own fires and food", _stand.End);   // once the watcher's own weather is back
