@@ -78,7 +78,9 @@ namespace ForestOverlay.Game
         private float _lentAt, _speed;
         private Vector3 _way;
         private IList<RunSample> _samples;
-        private float _t;
+        private float _t;                       // of the run's last step of the physics (BushWalk.Stepped)
+        private float _wasT, _pace = 1f;        // the replay's time in the last frame, and its pace while it goes on
+        private float _frame = 1f / BushWalk.Physics;   // the watcher's frames, seconds: the run's own are not recorded
         private bool _looked, _off, _failed;
         private const float RestsFor = 0.3f;    // seconds: the playhead has stopped
         private float _restT, _restFrom;        // the replay's time it waits at, and since when; unscaled
@@ -90,11 +92,11 @@ namespace ForestOverlay.Game
 
         public BushVisitor(ManualLogSource log) { _log = log; }
 
-        /// The runner is at `p` at the replay's `t`; `held`: the playhead is being dragged.
-        public void Show(IList<RunSample> samples, float t, Vector3 p, bool held)
+        /// `t`: the replay's time; `held`: the playhead is being dragged.
+        public void Show(IList<RunSample> samples, float t, bool held)
         {
             if (_off || _failed) return;
-            try { if (_on != null || Make()) Go(samples, t, p, held); }
+            try { if (_on != null || Make()) Go(samples, t, held); }
             catch (Exception e)
             {
                 // The rest of the replay's world goes on; the next replay tries again.
@@ -104,10 +106,14 @@ namespace ForestOverlay.Game
             }
         }
 
-        private void Go(IList<RunSample> samples, float t, Vector3 p, bool held)
+        private void Go(IList<RunSample> samples, float t, bool held)
         {
             _samples = samples;
-            _t = t;
+            if (t > _wasT && Time.timeScale > 0f) _pace = Time.timeScale;   // WorldPace's; paused it stays, so nothing moves
+            _wasT = t;
+            _t = BushWalk.Stepped(t, _pace);
+            _frame = BushWalk.Usual(_frame, Time.unscaledDeltaTime);
+            Vector3 p = ReplayCamera.PositionAt(samples, t);
             BushWalk.Step step = _walk.Next(t, p, Time.time, Time.fixedTime);
             AskForTime(t, p, held);
             switch (step)
@@ -127,17 +133,18 @@ namespace ForestOverlay.Game
                     _setSpeed(_listener, 0f);
                     break;
                 case BushWalk.Step.GoOn:
-                    _setSpeed(_listener, BushWalk.Listened(samples, t));
+                    _setSpeed(_listener, BushWalk.Listened(samples, _t, 1f / _frame));
                     break;
                 case BushWalk.Step.Enter:
                     // How it walks now; how it came into a bush is lent for that bush (BeforeStep).
-                    _setSpeed(_listener, BushWalk.Listened(samples, t));
+                    _setSpeed(_listener, BushWalk.Listened(samples, _t, 1f / _frame));
                     _body.enabled = true;
                     _met.Clear();
                     _metKind.Clear();
                     break;
             }
-            _at.position = p;
+            // The bush hears of the runner by steps, as in the run: the game's listener takes more from those.
+            _at.position = ReplayCamera.PositionAt(samples, _t);
         }
 
         private void AskForTime(float t, Vector3 p, bool held)
@@ -273,7 +280,7 @@ namespace ForestOverlay.Game
                     Vector3 middle;
                     float reach, tall, swayed;
                     Trigger(_near[k], out middle, out reach, out tall);
-                    if (!BushWalk.CameIn(_samples, _t, middle, reach, out _way, out _speed, out swayed, tall)) { _lentAt = _t; _never.Add(of); continue; }
+                    if (!BushWalk.CameIn(_samples, _t, middle, reach, out _way, out _speed, out swayed, tall, 1f / _frame)) { _lentAt = _t; _never.Add(of); continue; }
                     _lentFor = of;
                     _lentAt = _t;
                 }
@@ -360,7 +367,7 @@ namespace ForestOverlay.Game
             Trigger(trigger, out middle, out reach, out tall);
             // Somebody else is in it (the watcher themselves): it takes a second one, whose numbers have other names.
             if (kind.SetTimer == null || kind.SetForce == null || _taken.Contains(c)) _walk.Meet();
-            else if (_samples != null && BushWalk.CameIn(_samples, _t, middle, reach, out way, out speed, out swayed, tall)) _fresh.Add(new Fresh { Bush = c, Kind = kind, Force = speed, Swayed = swayed });
+            else if (_samples != null && BushWalk.CameIn(_samples, _t, middle, reach, out way, out speed, out swayed, tall, 1f / _frame)) _fresh.Add(new Fresh { Bush = c, Kind = kind, Force = speed, Swayed = swayed });
         }
 
         private void Remember(Component c, Bush kind)

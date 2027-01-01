@@ -4140,7 +4140,9 @@ finish counts as a new best.
   into right after a jump, the bush's own trigger says when the run came into it, and the game's listener worked out over
   the recorded way from then on says which way, how fast, and how far the bush has settled since (T-2600, I-1565). The way alone cannot
   say it: one who stops before a bush and one who stops inside it leave the same one. Shown in a model of the listener
-  and the bush (`BushWalkTests`), not measured in game.
+  and the bush (`BushWalkTests`), not measured in game. The visitor goes by the steps of the physics, as the player's own body does:
+  a smooth one is heard about a third slower at 255 frames (T-2859, I-1322; worked out, not yet seen in game). At another pace
+  the steps stay as many a second of the watcher's. The run's frame rate is not recorded, the watcher's stands for it.
 - **The flames of a fire's or an effigy's stand-in are as old as the run's** (T-2601, I-1564): switched on after
   a jump they grow by the game's time, and paused none passes (read from the code, not measured). `Data/FlameAge` compares the
   two and has them made that old at once. The watcher's own fires are never touched.
