@@ -14,6 +14,10 @@ namespace ForestOverlay.Data
     // b = burnt; age = seconds on the fire; calls = which the game had still to
     // make (1 cooked, 2 burnt). A piece has no id that outlives it, so what
     // lies there after a load is told by name and place.
+    //
+    // A pot (T-2860) has |cooked after|burnt after behind its name, its age
+    // counts from the last thing put in: the game sets both anew with each. A
+    // version before that leaves such a piece out, and so the pot as it is.
     // ------------------------------------------------------------------
     public static class FireFood
     {
@@ -29,6 +33,8 @@ namespace ForestOverlay.Data
             public char State = Raw;
             public float Age;
             public string Name = "";
+            public bool Pot;
+            public float CookFor, BurnFor;      // a pot's: seconds from Age 0
         }
 
         public static string Write(List<Piece> all)
@@ -45,6 +51,7 @@ namespace ForestOverlay.Data
                 sb.Append('|').Append(p.Decay.ToString(CultureInfo.InvariantCulture)).Append('|').Append(p.State).Append('|');
                 sb.Append(p.Age.ToString("0.###", CultureInfo.InvariantCulture)).Append('|');
                 sb.Append(p.Calls.ToString(CultureInfo.InvariantCulture)).Append('|').Append(p.Name);
+                if (p.Pot) sb.Append('|').Append(p.CookFor.ToString("0.###", CultureInfo.InvariantCulture)).Append('|').Append(p.BurnFor.ToString("0.###", CultureInfo.InvariantCulture));
             }
             return sb.ToString();
         }
@@ -68,13 +75,15 @@ namespace ForestOverlay.Data
             {
                 string[] f = parts[i].Trim().Split('|');
                 Piece p = new Piece();
-                if (f.Length != 7 || !Place(f[0], out p.Place) || !Place(f[1], out p.Turn)) continue;
+                if ((f.Length != 7 && f.Length != 9) || !Place(f[0], out p.Place) || !Place(f[1], out p.Turn)) continue;
                 if (!int.TryParse(f[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Decay)) continue;
                 if (f[3] != "r" && f[3] != "s" && f[3] != "c" && f[3] != "b") continue;
                 p.State = f[3][0];
                 if (!Number(f[4], out p.Age) || p.Age < 0f) continue;
                 if (!int.TryParse(f[5], NumberStyles.Integer, CultureInfo.InvariantCulture, out p.Calls)) continue;
                 p.Name = f[6].Trim();
+                p.Pot = f.Length == 9;
+                if (p.Pot && (!Number(f[7], out p.CookFor) || !Number(f[8], out p.BurnFor) || p.CookFor <= 0f || p.BurnFor <= 0f)) continue;
                 if (p.Name.Length > 0) all.Add(p);
             }
             return all;
@@ -118,11 +127,27 @@ namespace ForestOverlay.Data
             }
         }
 
+        /// Takes the pots out of `all`.
+        public static List<Piece> TakePots(List<Piece> all)
+        {
+            List<Piece> pots = new List<Piece>();
+            for (int i = all.Count - 1; i >= 0; i--)
+                if (all[i].Pot) { pots.Insert(0, all[i]); all.RemoveAt(i); }
+            return pots;
+        }
+
         /// Raw can be stopped or cooked, and cooked can be burnt, by the game's own calls; there is no way back but a new piece.
         public static bool CanBecome(char now, char wanted) { return now == wanted || now == Raw || (now == Cooked && wanted == Burnt); }
 
         /// Seconds until a call that comes at `due` of its age; never 0 (Unity calls that one at once).
         public static float Left(float due, float age) { return Math.Max(0.01f, due - age); }
+
+        public static string DescribePots(int set, int further, int none)
+        {
+            string s = "pots: " + set + " as long on the fire as at the capture";
+            if (further > 0) s += ", " + further + " further on already and left";
+            return none > 0 ? s + ", " + none + " not there" : s;
+        }
 
         /// "" when there was nothing to do.
         public static string Describe(int set, int made, int removed, int noFire)

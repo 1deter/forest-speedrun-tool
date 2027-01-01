@@ -42,6 +42,18 @@ namespace ForestOverlay.Game
         private static ManualLogSource _log;
         private static bool _said, _noted;
 
+        // A pot's calls are set anew with each thing put in, and nothing keeps when that was (IL): noted here, T-2860.
+        private sealed class Stew
+        {
+            public MonoBehaviour Cook;
+            public float From, BurnFor;
+        }
+
+        private static readonly List<Stew> Stews = new List<Stew>();
+        private static readonly Predicate<Stew> StewGone = delegate(Stew s) { return s.Cook == null; };
+        private static FieldInfo _dry;
+        private const float StewBurns = 600f, DryStewBurns = 60f;      // the game's own (IL, tasks/notes/T-2151-callers.md)
+
         // A moment kept in a field, moved without garbage: this runs every frame.
         private sealed class Stamp
         {
@@ -126,6 +138,7 @@ namespace ForestOverlay.Game
             SceneManager.sceneUnloaded -= OnUnloaded;
             Calls.Clear();
             Food.Clear();
+            Stews.Clear();
             _noted = false;
             Effigies.Clear();
             Spawners.Clear();
@@ -229,6 +242,7 @@ namespace ForestOverlay.Game
             float now = Time.time, by = now - _last;
             _last = now;
             if (by <= 0f) return;
+            for (int i = 0; i < Stews.Count; i++) Stews[i].From += by;
             // Each by itself: one that fails is left out from then on, not the others.
             try { for (int i = 0; _foodFrom != null && i < _foods.Count; i++) if (_foods[i] != null) _foodFrom.Later(_foods[i], by); }
             catch (Exception e) { _foodFrom = null; Say(e); }
@@ -339,6 +353,26 @@ namespace ForestOverlay.Game
         /// Its calls are about to be set anew: what a replay put off counts no more.
         public static void ForgetCalls(MonoBehaviour one) { Calls.Forget(one); }
 
+        /// Seconds since the last thing went into this pot, and when it burns from then on. False = none since it stands or was put back.
+        public static bool StewAge(MonoBehaviour cook, out float age, out float burnFor)
+        {
+            age = burnFor = 0f;
+            for (int i = 0; i < Stews.Count; i++)
+            {
+                if (!ReferenceEquals(Stews[i].Cook, cook)) continue;
+                age = Time.time - Stews[i].From;
+                burnFor = Stews[i].BurnFor;
+                return true;
+            }
+            return false;
+        }
+
+        /// Its time is in its own fields again.
+        public static void ForgetStew(MonoBehaviour cook)
+        {
+            for (int i = Stews.Count - 1; i >= 0; i--) if (ReferenceEquals(Stews[i].Cook, cook)) Stews.RemoveAt(i);
+        }
+
         // --- the game's own moments --------------------------------------------------------
 
         private static void OnLoaded(Scene scene, LoadSceneMode mode) { PruneAll(); }
@@ -350,12 +384,21 @@ namespace ForestOverlay.Game
             Effigies.Prune(NotThere);
             Spawners.Prune(NotThere);
             Calls.Prune(Gone);
+            Stews.RemoveAll(StewGone);
         }
 
         // Food whose Start comes only now, a frame after WATCH put it back, stands still too.
         private static void NoteFood(MonoBehaviour __instance)
         {
             if (Food.Add(__instance.GetInstanceID(), __instance) && _playing != null && _playing._foodNoted) _playing._foods.Add(__instance);
+        }
+
+        private static void NoteStew(MonoBehaviour pot, MonoBehaviour cook)
+        {
+            ForgetStew(cook);
+            if (_dry == null) _dry = Field(pot.GetType(), "_dryCooking");
+            bool dry = _dry != null && _dry.FieldType == typeof(bool) && (bool)_dry.GetValue(pot);
+            Stews.Add(new Stew { Cook = cook, From = Time.time, BurnFor = dry ? DryStewBurns : StewBurns });
         }
 
         private static void NoteEffigy(MonoBehaviour __instance) { Effigies.Add(__instance.GetInstanceID(), __instance); }
@@ -393,6 +436,7 @@ namespace ForestOverlay.Game
                         if (held == null || held.GetType().Name != "Cook") continue;
                         Calls.Forget(held);
                         NoteFood(held);   // a pot's own Start need not have run
+                        if (own[i].Name == "_cookController") NoteStew(__instance, held);
                     }
                 }
                 MonoBehaviour beside = __instance.GetComponent("Cook") as MonoBehaviour;

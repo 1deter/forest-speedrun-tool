@@ -1376,6 +1376,7 @@ namespace ForestOverlay.Modules
                 string fireNote = r.Ok ? _fire.Restore(file != null ? file.Bushes : "", file != null ? file.Fires : null) : "";
                 // How long the food on them had cooked is not in the save.
                 if (r.Ok && file != null) Ctx.Runner.StartCoroutine(Late(_food.Restore(file.Food, what)));
+                Ctx.Runner.StartCoroutine(_food.SweepLate());
                 RestoreGarbage.Mark("fire");
                 // A kept animal's health, hurt skin and poison (T-0425);
                 // after the fire put-out, same world and launch only.
@@ -2579,6 +2580,7 @@ namespace ForestOverlay.Modules
                 Ctx.Log.LogInfo("Savestate after the load: " + (stalagmites.Length > 0 ? stalagmites : "stalagmites: nothing to do") + " (" + late + " broken as they spawned in the load).");
             }
             // The save has none of the food on fires (FoodKeeper).
+            FoodKeeper.NoPots();
             Ctx.Runner.StartCoroutine(Late(_food.Restore(f.Food, "after the load")));
             // A load builds the weather afresh (clear); the capture's back.
             string weatherNote = _weather.Restore(f.Weather);

@@ -22,8 +22,18 @@ namespace ForestOverlay.Game
     // burnt or gone since is put on again through Fire2.SpawnFoodPrefab; one
     // put on since is taken off.
     //
-    // NOT HERE: food on a rack (in the save, the game's own load does it) and
-    // pots of stew (left as they are; a CookStew holds its Cook in a field).
+    // NOT HERE: food on a rack (in the save, the game's own load does it).
+    //
+    // POTS (T-2860). A pot and what is in it are in the save, how long it has
+    // cooked is not: one a load makes anew began again (PC, 2027-01-01, I-1733:
+    // its Start sets both times to 0). So the capture writes that too, and a
+    // load sets it back; only a pot that is further than then, and the same
+    // object still, stays as it is: the game has no way back for it.
+    // A pot whose fire a load takes away is thrown down beside it as a pickup
+    // (I-1732, seen; which of the game's methods does it is not read, nor the
+    // moment: it lay there a second later). It is in no start: what of that item
+    // comes up there from the load's first step to a second after it is taken
+    // away again.
     // ------------------------------------------------------------------
     public sealed class FoodKeeper
     {
@@ -39,8 +49,19 @@ namespace ForestOverlay.Game
         private Func<object, object> _status;
         private int _turn;       // a newer restore ends an older one's waiting
         private readonly List<MonoBehaviour> _known = new List<MonoBehaviour>();
+        private FieldInfo _potItem;
 
-        public FoodKeeper(ManualLogSource log) { _log = log; }
+        private static FoodKeeper _one;
+        private static readonly List<Vector3> PotPlaces = new List<Vector3>();   // as the load began
+        private static int _potMark, _potId = -1;
+        private const float PotFalls = 1.5f;        // metres; seen 0.6
+        private static readonly float[] SweepAt = { 0f, 0.1f, 0.4f, 1f };     // seconds
+
+        public FoodKeeper(ManualLogSource log)
+        {
+            _log = log;
+            _one = this;
+        }
 
         private bool Bind()
         {
@@ -66,6 +87,7 @@ namespace ForestOverlay.Game
             _spawn = _fire != null ? _fire.GetMethod("SpawnFoodPrefab", Inst) : null;
             if (_spawn == null || _spawn.GetParameters().Length != 3) missing += " Fire2.SpawnFoodPrefab";
             if (_prefab == null) missing += " Fire2.foodItems";
+            _potItem = _fire != null ? _fire.GetField("waterCleaningItem", Inst) : null;   // without it only the pots thrown down stay
             _ok = missing.Length == 0;
             if (!_ok) _log.LogWarning("FoodKeeper: not found:" + missing + " - the food on fires is not put back.");
             return _ok;
@@ -80,7 +102,8 @@ namespace ForestOverlay.Game
 
         // --- what lies on fires now ---------------------------------------------------
 
-        private void Read(List<MonoBehaviour> food, List<FireFood.Piece> pieces)
+        // `pots`: these alone, else the rest. `dry`: also those without water.
+        private void Read(List<MonoBehaviour> food, List<FireFood.Piece> pieces, bool pots, bool dry = false)
         {
             food.Clear();
             pieces.Clear();
@@ -90,9 +113,11 @@ namespace ForestOverlay.Game
                 MonoBehaviour m = _known[i];
                 Transform parent = m != null ? m.transform.parent : null;
                 if (parent == null || !m.gameObject.activeInHierarchy) continue;
-                if (parent.GetComponentInChildren(_fire) == null || IsPot(m, parent)) continue;
+                if (parent.GetComponentInChildren(_fire) == null || IsPot(m, parent) != pots) continue;
+                FireFood.Piece p = Of(m);
+                if (pots && !AsPot(m, p) && !dry) continue;
                 food.Add(m);
-                pieces.Add(Of(m));
+                pieces.Add(p);
             }
             _known.Clear();
         }
@@ -120,6 +145,20 @@ namespace ForestOverlay.Game
             return p;
         }
 
+        // A pot without water (the game's fourth state) is none of these: left as it is.
+        private bool AsPot(MonoBehaviour m, FireFood.Piece p)
+        {
+            string s = Convert.ToString(_status(m));
+            if (s != "Cooking" && s != "Cooked" && s != "Burnt") return false;
+            if (s == "Cooking") p.State = FireFood.Raw;
+            p.Pot = true;
+            p.CookFor = (float)_cookTime.GetValue(m);
+            float age, burns;
+            if (StandStill.StewAge(m, out age, out burns)) { p.Age = Math.Max(0f, age); p.BurnFor = burns; }
+            else p.BurnFor = (float)_burnTime.GetValue(m);
+            return true;
+        }
+
         private char StateOf(MonoBehaviour m)
         {
             string s = Convert.ToString(_status(m));
@@ -137,7 +176,10 @@ namespace ForestOverlay.Game
             {
                 if (!Bind()) return null;
                 List<FireFood.Piece> pieces = new List<FireFood.Piece>();
-                Read(new List<MonoBehaviour>(), pieces);
+                Read(new List<MonoBehaviour>(), pieces, false);
+                List<FireFood.Piece> pots = new List<FireFood.Piece>();
+                Read(new List<MonoBehaviour>(), pots, true);
+                pieces.AddRange(pots);
                 return FireFood.Write(pieces);
             }
             catch (Exception ex)
@@ -156,12 +198,13 @@ namespace ForestOverlay.Game
             if (line == null || !Bind()) yield break;
             yield return null;     // what the load destroyed is gone by then, what it made has woken
             if (turn != _turn) yield break;
+            List<FireFood.Piece> wanted = FireFood.Parse(line), pots = FireFood.TakePots(wanted);
             List<FireFood.Piece> made = new List<FireFood.Piece>();
             List<MonoBehaviour> anew = new List<MonoBehaviour>();
             string note = null;
-            try { note = Put(FireFood.Parse(line), made, anew); }
+            try { note = Put(wanted, made, anew); }
             catch (Exception ex) { _log.LogWarning("FoodKeeper: " + what + ": food not put back: " + ex.Message); }
-            if (anew.Count > 0)
+            if (anew.Count > 0 || pots.Count > 0)
             {
                 yield return null;
                 yield return null;
@@ -175,6 +218,11 @@ namespace ForestOverlay.Game
                     }
                     catch (Exception ex) { _log.LogWarning("FoodKeeper: " + what + ": the age of " + made[i].Name + " not set: " + ex.Message); }
                 }
+                if (turn != _turn) yield break;
+                string potNote = "";
+                try { potNote = PutPots(pots); }
+                catch (Exception ex) { _log.LogWarning("FoodKeeper: " + what + ": pots not put back: " + ex.Message); }
+                if (potNote.Length > 0) note = string.IsNullOrEmpty(note) ? potNote : note + "; " + potNote;
             }
             if (!string.IsNullOrEmpty(note)) _log.LogInfo("FoodKeeper: " + what + ": " + note + ".");
         }
@@ -183,7 +231,7 @@ namespace ForestOverlay.Game
         {
             List<MonoBehaviour> food = new List<MonoBehaviour>();
             List<FireFood.Piece> live = new List<FireFood.Piece>();
-            Read(food, live);
+            Read(food, live, false);
             if (wanted.Count == 0 && food.Count == 0) return "";
             int[] of = FireFood.Match(wanted, live);
             bool[] stays = new bool[food.Count];
@@ -213,6 +261,87 @@ namespace ForestOverlay.Game
                 anew.Add(one);
             }
             return FireFood.Describe(set, anew.Count, removed, noFire);
+        }
+
+        private string PutPots(List<FireFood.Piece> wanted)
+        {
+            if (wanted.Count == 0) return "";
+            List<MonoBehaviour> there = new List<MonoBehaviour>();
+            List<FireFood.Piece> live = new List<FireFood.Piece>();
+            Read(there, live, true);
+            int[] of = FireFood.Match(wanted, live);
+            int set = 0, further = 0, none = 0;
+            for (int i = 0; i < of.Length; i++)
+            {
+                if (of[i] < 0) { none++; continue; }
+                if (!FireFood.CanBecome(live[of[i]].State, wanted[i].State)) { further++; continue; }
+                MonoBehaviour pot = there[of[i]];
+                _cookTime.SetValue(pot, wanted[i].CookFor);
+                _burnTime.SetValue(pot, wanted[i].BurnFor);
+                StandStill.ForgetStew(pot);
+                Times(pot, wanted[i], live[of[i]].State);
+                set++;
+            }
+            return FireFood.DescribePots(set, further, none);
+        }
+
+        // --- a pot the load throws down ----------------------------------------------------
+
+        /// Before a load in place deletes anything.
+        public static void LoadBegins()
+        {
+            PotPlaces.Clear();
+            if (_one == null) return;
+            try { _one.NotePots(); }
+            catch (Exception ex) { PotPlaces.Clear(); _one._log.LogWarning("FoodKeeper: pots not noted before the load: " + ex.Message); }
+        }
+
+        private void NotePots()
+        {
+            if (!Bind() || _potItem == null) return;
+            List<MonoBehaviour> pots = new List<MonoBehaviour>();
+            Read(pots, new List<FireFood.Piece>(), true, true);
+            if (pots.Count == 0) return;
+            object item = _potItem.GetValue(pots[0].transform.parent.GetComponentInChildren(_fire));
+            FieldInfo id = item != null ? item.GetType().GetField("_itemId", Inst) : null;
+            if (id == null || id.FieldType != typeof(int)) return;
+            _potId = (int)id.GetValue(item);
+            GameObject probe = new GameObject("ForestOverlay pot mark");
+            _potMark = probe.GetInstanceID();
+            UnityEngine.Object.Destroy(probe);
+            for (int i = 0; i < pots.Count; i++) PotPlaces.Add(pots[i].transform.position);
+        }
+
+        /// Run once a load in place is through: a few looks within a second of real time, for a replay may stand still.
+        public IEnumerator SweepLate()
+        {
+            int mark = _potMark;
+            float from = Time.realtimeSinceStartup;
+            for (int i = 0; i < SweepAt.Length; i++)
+            {
+                do
+                {
+                    yield return null;
+                    if (PotPlaces.Count == 0 || mark != _potMark) yield break;      // another load has begun
+                } while (Time.realtimeSinceStartup - from < SweepAt[i]);
+                SweepPots();
+            }
+            PotPlaces.Clear();
+        }
+
+        /// Another world is loaded: none of them is there.
+        public static void NoPots() { PotPlaces.Clear(); }
+
+        /// What the load threw down of them so far.
+        public static void SweepPots()
+        {
+            if (_one == null || PotPlaces.Count == 0) return;
+            try
+            {
+                int n = PickupKeeper.RemoveSince(_potMark, _potId, PotPlaces, PotFalls);
+                if (n > 0) _one._log.LogInfo("FoodKeeper: " + n + " pot(s) thrown down by the load at their fire, taken away.");
+            }
+            catch (Exception ex) { PotPlaces.Clear(); _one._log.LogWarning("FoodKeeper: a pot the load threw down stays: " + ex.Message); }
         }
 
         private MonoBehaviour Make(FireFood.Piece p, UnityEngine.Object[] fires)
@@ -262,6 +391,11 @@ namespace ForestOverlay.Game
         {
             char now = StateOf(food);
             if (p.State == FireFood.Stopped && now != FireFood.Stopped) food.SendMessage(StopCall, SendMessageOptions.DontRequireReceiver);
+            Times(food, p, now);
+        }
+
+        private void Times(MonoBehaviour food, FireFood.Piece p, char now)
+        {
             StandStill.ForgetCalls(food);
             food.CancelInvoke(CookCall);
             food.CancelInvoke(BurnCall);

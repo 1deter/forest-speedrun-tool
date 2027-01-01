@@ -660,7 +660,16 @@ after a Full load:
 A file with no `food` line leaves it all alone. The log says `FoodKeeper:
 <what>: food on fires: N as old as at the capture, N put on anew, N taken off`.
 Not in it: food on a drying rack (in the save, the game's own load sets its
-age; one whose look changed since is not checked) and pots of stew.
+age; one whose look changed since is not checked).
+
+Pots (T-2860): the pot and what is in it are in the save, its time is not, and a pot a load makes
+anew begins again (its `Start` zeroes both times). The same `food` line has each pot with two more
+fields, when it is done and when it burns, counted from the last thing put in (`CookStew.UpdateCookController`
+sets both calls anew then; Game/StandStill notes when). Set back a few frames after the load. A pot that is further
+than at the capture and still the same object stays as it is, and so does one without water. Older files: left alone.
+A pot whose fire a load in place deletes is thrown down there as `Pot_1_PickUP_Dynamic` (seen, I-1732; by which
+method is not read): what comes up of that item within 1.5 m of a pot's place from the delete step to
+a second after the load is taken away.
 
 A kept animal's health, hurt skin and poison (T-0425; game-notes *An
 animal's health, hurt skin and poison*; `animalHealth` is not in the save).

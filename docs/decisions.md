@@ -4101,7 +4101,7 @@ finish counts as a new best.
   RESTART. The capture writes it down itself (`Game/FoodKeeper`, header line `food`).
   A piece told by name and place, as it has no id in the save. What has cooked too far
   is put on anew by the game's own method: its look has no way back. A Full load does the
-  same, or the first attempt would differ from the next. Left out: pots of stew, racks
+  same, or the first attempt would differ from the next. Left out: racks
   (their food is in the save). Builders' call, not the author's word.
 - **The watcher's own fires, food and collectors stand still under a replay**
   (T-2150, T-2151, I-1190, I-1210): the game's time runs on, and a replay's rain is the

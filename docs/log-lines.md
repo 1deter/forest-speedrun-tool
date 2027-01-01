@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2069 log calls.
+373 prefixes from 2073 log calls.
 
 ## `ActionRecorder`
 
@@ -882,11 +882,15 @@ Written by GameBridge.cs; warning.
 Meaning: The food on fires after a RESTART, Quick load or Full load (T-2296): how many pieces got the age they had at the capture, were put on anew (cooked, burnt or eaten since) or taken off (put on since); a warning when the game's names were not found or a step failed.
 Written by FoodKeeper.cs; info / warning.
 
+- info `FoodKeeper: <n> pot(s) thrown down by the load at their fire, taken away.`
 - info `FoodKeeper: <what>: <note>.`
 - warning `FoodKeeper: <what>: food not put back: <ex.Message>`
+- warning `FoodKeeper: <what>: pots not put back: <ex.Message>`
 - warning `FoodKeeper: <what>: the age of <..> not set: <ex.Message>`
+- warning `FoodKeeper: a pot the load threw down stays: <ex.Message>`
 - warning `FoodKeeper: capture failed: <ex.Message>`
 - warning `FoodKeeper: not found:<missing> - the food on fires is not put back.`
+- warning `FoodKeeper: pots not noted before the load: <ex.Message>`
 
 ## `ForestOverlay`
 
