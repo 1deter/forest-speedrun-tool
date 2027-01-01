@@ -382,7 +382,7 @@ namespace ForestOverlay.Modules
             float played = _barScrub ? 0f : _clock.Advance(dt);
             // The world stands with the replay and runs at its speed (T-1216).
             bool stands = _clock.Paused || _barScrub;
-            WorldPace.Hold(stands, _clock.Speed, stands && _lightBehind || _savestates != null && (_savestates.Busy || _savestates.Settling), Ctx.Log);
+            WorldPace.Hold(stands, _clock.Speed, _savestates != null && (_savestates.Busy || _savestates.Settling), _lightBehind, Ctx.Log);
             if (src.Keys != null)
             {
                 if (GameActions.ReplayHeld == null) StartReplayKeys(src);   // the actions were not read yet

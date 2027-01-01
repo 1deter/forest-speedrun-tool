@@ -16,13 +16,23 @@ namespace ForestOverlay.Data
         /// time is still under way (the start's enemies being placed, a cave
         /// streaming in): it gets its time, or it would never be done, and a
         /// faster scale (`now`) is its own, a cutscene's fast-forward.
+        /// `fading`: a standing replay lacks only a cave's light, which fades in
+        /// game time (Data/ReplayWorld.LightBehind): that goes fast, after the rest.
         /// `pauseMenu`: the game's pause menu is up and stops time itself.
-        public static float Scale(bool standing, float speed, bool settling, bool pauseMenu, float now)
+        public static float Scale(bool standing, float speed, bool settling, bool pauseMenu, float now, bool fading = false)
         {
             if (pauseMenu) return Leave;
             if (settling) return now < 1f ? 1f : Leave;
-            return standing ? 0f : speed;
+            return !standing ? speed : fading ? Fast : 0f;
         }
+
+        /// A fade's pace: as fast as a new game's start goes, where faster was seen to end otherwise (game-notes *Above x10*).
+        public const float Fast = 10f;
+        private const float FastFrame = 0.1f;   // the game's seconds a frame of it may move
+
+        /// Time.maximumDeltaTime meanwhile: Unity takes it times the scale, so a long frame would be seconds of the game's
+        /// time. Never below a step of the physics, or Unity makes it that.
+        public static float FastCap(float fixedStep) { return System.Math.Max(fixedStep, FastFrame / Fast); }
 
         public enum Sound { On, Muted, Paused }
 

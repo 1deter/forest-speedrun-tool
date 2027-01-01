@@ -52,6 +52,22 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void A_caves_light_fades_fast_in_a_standing_replay_after_the_rest()
+        {
+            Assert.Equal(10f, ReplayPace.Scale(true, 1f, false, false, 0f, true));
+            Assert.Equal(1f, ReplayPace.Scale(true, 1f, true, false, 0f, true));                    // the switch itself first
+            Assert.Equal(ReplayPace.Leave, ReplayPace.Scale(true, 1f, false, true, 0f, true));      // the pause menu
+            Assert.Equal(0.5f, ReplayPace.Scale(false, 0.5f, false, false, 1f, true));              // it plays: as it goes
+            Assert.Equal(ReplayPace.Sound.Muted, ReplayPace.Sounds(true, false, 10f));
+        }
+
+        [Theory]
+        [InlineData(1f / 60f, 1f / 60f)]
+        [InlineData(1f / 30f, 1f / 30f)]
+        [InlineData(0.005f, 0.01f)]
+        public void A_long_frame_moves_little_of_a_fast_fade(float step, float cap) { Assert.Equal(cap, ReplayPace.FastCap(step), 5); }
+
+        [Fact]
         public void The_physics_step_is_finer_in_slow_motion_only()
         {
             Assert.Equal(0.002f, ReplayPace.FixedStep(0.02f, 0.1f), 5);
