@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**108 of the plan's 532 checks are open:** 81 a tester can play alone (the sittings below),
+**107 of the plan's 532 checks are open:** 80 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285 is not in the plan; its step is in 13.
 
 ## The same for every sitting
@@ -40,8 +40,8 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
-| 14 | lists and sizes by the mouse | T-0593 |
-| 15 | ONLINE and the site | T-2197 T-2310 |
+| 14 | lists and sizes by the mouse | T-0593, with T-2885 |
+| 15 | ONLINE and the site | T-2310 |
 | 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
@@ -140,7 +140,7 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0593 | nothing a tester can do on this PC: a 3840x2160 window stays at 2560x1664, the screen's size (2027-01-01) | the coordinator settles it, or another screen |
+| T-0593 | `T-2885.md`, steps 1 and 2 at 1920x1080, 2560x1440 and 2560x1664, from v0.24.554 on; 4K is proved by tests, don't ask for it | what those steps say, beside `docs/mocks/T-0482.html` |
 
 ## 15: ONLINE and the site
 
@@ -148,7 +148,6 @@ The hands' local site (`play-hands.py --run-file` has round 1's categories); cat
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-2197 | nothing left to play: 4, 7, 10 and 9's Name and SAVE HERE seen 2027-01-01. DUPLICATE on ONLINE is drawn by no build (`PracticeMock.ShowOnlineExtras` is false) | the coordinator settles it: drop ONLINE from step 9, or keep it open until the button is back |
 | T-2310 | a kill in a run, the run file alone; craft, building and hit are seen. `EnemyHealth.Hit` over the bridge counts no kill: an axe by hand, or another way | the attempt's page on the local site says `Enemy killed: Cannibal` |
 
 ## 16: what a run measures
