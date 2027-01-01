@@ -186,8 +186,8 @@ Played on 1 January 2027: `pc-2027-01-01-tester-2-7/run.md`. Left: T-2329 6, T-0
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1223 | **In part, 1 January.** One cap and a stick seen; owed: a second mushroom (liberty caps at (-399.9, 128, 1415.1) and (-435.4, 124.8, 1444.7), a real E of 1.2 s) and a pot. WATCH from 17 m, 60 m and beside. | each there until its moment, gone after it, from every distance; there again after ESC |
-| T-2153 | **4 to 6 seen 1 January**, but for a Quick load during the replay. Owed: that, 3's rest, 8; an eye on how the branches spread. | the bush lies as in the run, stands upright after ESC; the own trap doesn't fall |
+| T-1223 | **Done 1 January** (`pc-2027-01-01-tester-2-s8d`). Both liberty caps seen by the free camera, a pot seen before. Left open only because `tasks.py` wants a checker's evidence. | - |
+| T-2153 | **3 to 6 and 8 seen 1 January.** Owed: how far the branches spread, once it is mended. | the bush lies as in the run |
 | T-1369 | **Done 1 January.** A spot that starts with an ITEM (a stick lying there); take it, finish, WATCH. A tree chopped before the run, seen from 5 m. | the stick is gone from the replay's first moment; the notch as in the run |
 | T-1630 | **Done 1 January.** `step("33_fires_food","1g")` for the head effigy and the skull lamp. By hand: a raft with a fire on it, lit, broken with `B.smash` in the run. | the step's lines; the raft's fire and light go when the run's do (about 1.05 s after the break, not in its frame) |
 
@@ -195,8 +195,8 @@ Played on 1 January 2027: `pc-2027-01-01-tester-2-7/run.md`. Left: T-2329 6, T-0
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-2296 | T-2296.md 5, 6, 8 to 12 in its order; round 33's `2`, `2c`, `2r`, `2w` play parts of 6, 9, 11 and 12 first. | the numbers the note names, written down; no warning in the log |
-| T-1552 | T-1552.md A, then B2 with a stew of two things in its pot, run and replay, first person. | the `Replay cards:` lines copied; the pot's card with both things, as in the run |
+| T-2296 | **1 January: 6, 8, 10 to 12 seen, 5 and 9 as `pc-2027-01-01-tester-2-s8d/run.md` says.** Round 33's pictures of `2` and `2w` don't show the fire (he looks level, it lies at his feet): `S.tilt(40)` from 2.6 m, or the free camera. | the numbers the note names; no warning in the log |
+| T-1552 | **Done 1 January.** A pot of water: item 142 in the hand, `RightHand.ActiveBonus CleanWater`, 3 m off with the view 58 degrees down, `press Craft 5`; the same again puts a thing in, `press Rotate 5` changes which. | - |
 
 ## 9: throwables, marks
 

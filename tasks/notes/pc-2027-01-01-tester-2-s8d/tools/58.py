@@ -1,0 +1,1 @@
+show("here",x.here(r),"pots",potinfo(),"Cook",BB.of(r,"Cook",*FA)[:3],"fire",BB.of(r,"Fire2",*FA)[:2],"lit",BB.lit(r,*FA)); view_(); show("near it",potinfo()); pic("pot-own-after"); b("type CookStew 5000 all max=6","get %s Inventory.RightHand._itemId"%LP); show("bag",S.many(r,142))
