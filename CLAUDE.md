@@ -169,15 +169,15 @@ Folder `CLAUDE.md` files load by themselves when work touches the folder:
 
 ## Where we are (replaced at each handoff)
 
-- **2027-01-01 (merge thread, batch 94; v0.24.550 pre-release, .442-.550 unpromoted):**
-  released T-2281, T-2282, T-2283. Open: round 36's 300 ms (T-1551), T-2608.md 2, I-1611,
-  I-1284, I-0383, I-1296 to 1298, I-1326, I-1328, I-1331 to 1334, I-1336, I-1337, I-1340,
-  I-1742, I-1734, I-1720 to 1722, I-1724, I-1730. Not played: T-2177.md 4; T-2841.md 3, 9
-  to 11; T-2842.md 12 to 14; T-2609.md 7 (I-1278); T-2262.md 4 and 7, T-2164.md, T-2167.md
-  session 2, T-2170.md, T-2172.md session 3, T-2160.md, T-2156.md session 4; T-2131.md,
-  T-2129.md, T-2127.md, T-2125.md, T-2122.md, T-2120.md sessions 2, 3; T-2510.md 1, 3 to
-  6, 8, 13 to 15. Known: cave cannibals (I-1539, I-1601, I-1603); arrow keys and a gamepad
-  on the sliders (T-1039); I-1261, I-1262, I-1265, I-1268, I-1269, I-1520, I-1530, I-1531,
+- **2027-01-01 (merge thread, batch 95; v0.24.551 pre-release, .442-.551 unpromoted):**
+  released T-2284, T-2285, T-2870. Open: round 36's 300 ms (T-1551), T-2608.md 2, I-1611,
+  I-1284, I-0383, I-1296 to 1298, I-1326, I-1328, I-1331 to 1334, I-1336, I-1337, I-1734,
+  I-1720 to 1722, I-1724, I-1730. Not played: T-2177.md 4; T-2841.md 3, 9 to 11; T-2842.md
+  12 to 14; T-2609.md 7 (I-1278); T-2262.md 4 and 7, T-2164.md, T-2167.md session 2,
+  T-2170.md, T-2172.md session 3, T-2160.md, T-2156.md session 4; T-2131.md, T-2129.md,
+  T-2127.md, T-2125.md, T-2122.md, T-2120.md sessions 2, 3; T-2510.md 1, 3 to 6, 8, 13 to
+  15. Known: cave cannibals (I-1539, I-1601, I-1603); arrow keys and a gamepad on the
+  sliders (T-1039); I-1261, I-1262, I-1265, I-1268, I-1269, I-1520, I-1530, I-1531,
   I-1535, I-1538; I-1236, I-1240 to 1244, I-1246, I-1351, I-1352, I-1233, I-0427, I-1204,
   I-0850, I-0875, I-0971. For the author: I-1247, I-1270 to 1272, I-1504, I-1506 to 1508,
   I-1532, I-1533, T-2524. Owed: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1, 7; T-2331's

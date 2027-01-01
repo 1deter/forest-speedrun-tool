@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.551 - 2027-01-01
+
+- Fixed: A captured cave cannibal that was the only one of its family comes back with a quick load, and the family beside it stays whole.
+- Fixed: In a replay the pieces of a broken molotov lie and burn where they flew (new runs).
+- Fixed: The timer's panel, the results and the line labels show the same differences as the Practice page, also at 3 decimals.
+- Fixed: Practice: a downloaded spot picked by name or on the map opens on ONLINE, where the right side used to stay empty.
+
 ## v0.24.550 - 2027-01-01
 
 - Fixed: In a cave, cannibals face the way they did when you made the savestate, sleeping ones too, and awake ones no longer run off in the moment before a start waits for your first move.
