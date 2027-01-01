@@ -46,7 +46,7 @@ So a whole run's recording with the arrows is 0.04 ms a frame over no run: above
 ## Start and Quick load
 
 - One clean start: the only error line is Steam's `SteamAPI_Init() failed`, known for copies. None of the plugin's.
-- One Quick load (`restore e2e-s10-ql`, 43 m away): `done in 175 ms`, `problems 0`, back at the place of the capture to the centimetre.
+- One Quick load (`restore e2e-s10-ql`, 43 m away): `done in 175 ms`, `problems 0`, back at (652, 95.05, -695), where it was captured.
 
 ## Left
 
@@ -54,7 +54,7 @@ After a fix of Fault A: T-2282.md 3 and 4 again, paused jumps to 0.5, 1.7 and 4 
 
 ## The PC afterwards
 
-Game closed by the script, 14:16, about 30 minutes after its start. Steam running, not restarted. The saves against `C:\ForestCopies\keep-tester2-0101-s10`: 0 of 48 files differ (kept). Window size 2560x1664. None of the game's options were touched. Copy 2 holds both Dev files of ea7d57306 (the same checksums as the build). Exit code 1: the 1920x1080 line that is known, and one building that was gone already at the clean-up.
+Game closed by the script by 14:14, started 13:46. Steam running, not restarted. The saves against `C:\ForestCopies\keep-tester2-0101-s10`: 0 of 48 files differ (kept). Window size 2560x1664. None of the game's options were touched. Copy 2 holds both Dev files of ea7d57306 (the same checksums as the build). Exit code 1: the 1920x1080 line that is known, and one building that was gone already at the clean-up.
 
 ## For the next piece
 
