@@ -1,0 +1,5 @@
+B="e2e-544-burn"; fuel(900); m=r.mark()
+out=s.film(r,B,[(1,None,"stand"),(1.5,("axis Vertical 0.5 1","wait 1.5"),"walked"),(5,None,"late")],at=CP); show({k:round(v["t"],2) for k,v in out["at"].items()},"burning",burns()); cave(); show(burns())
+wc(B,"late"); r.shot("22-player"); s.view(r,"ThirdPerson"); g.run("wait 1"); r.shot("22-third"); s.view(r,"Free"); g.run("wait 0.6"); r.shot("22-free")
+p=e2e.parse_vec(vals("get %s._replayCam.Camera.transform.position"%RU)[0]); show("runner cam",p); flyto("22-far",p[0]+5,p[1]+0.3,p[2],-90,8)
+show("own burning",burns(),errs(m))

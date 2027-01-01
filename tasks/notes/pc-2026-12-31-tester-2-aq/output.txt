@@ -1,0 +1,96 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:55241"  (String)
+site token empty
+here (650.0, 95.05, -693.0)
+(981.5, 64.41, -593.7)
+before t 86.8235 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #804378 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+  loaded, 1.0 s 
+first load t 99.2837 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #834008 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+
+=== piece 2
+  loaded, 0.7 s 
+start t 112.1444 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #848772 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+call static:ForestOverlay.Game.ZoneProbe Begin 100 -> Begin(String reach) returned "1 zone(s), 8 thing(s) standing"
+  loaded, 0.8 s 
+load 1 t 121.1386 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #868816 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+  loaded, 0.7 s 
+load 2 t 128.5091 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #883580 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+  loaded, 0.7 s 
+load 3 t 135.872 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #898344 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+call static:ForestOverlay.Game.ZoneProbe End "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/heuristic-cohen-6ebef5/tests/e2e/reports/round35-20261231-220729/probe1.txt" -> End(String file) returned "214205 letters, 8 thing(s) seen"
+[]
+
+=== piece 3
+step 2, start t 151.6245 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #898344 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+call static:ForestOverlay.Game.ZoneProbe Begin 100 -> Begin(String reach) returned "1 zone(s), 0 thing(s) standing"
+call static:ForestOverlay.Game.ZoneProbe Fill -> Fill() returned "1 zone(s)"
+call static:ForestOverlay.Game.ZoneProbe End "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/heuristic-cohen-6ebef5/tests/e2e/reports/round35-20261231-220729/probe2.txt" -> End(String file) returned "22200 letters, 7 thing(s) seen"
+after Fill t 158.8882 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #898344 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11011111 | destr/spawned FT FT FF FT FT FT FT FT
+    filled ('#-121896', "96 'SuitCaseSpawnDark(Clone)001'", '(963.56, 62.81, -597.27)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(963.56, 62.81, -597.27)', '(336.23, 323.12, 271.95)', 'False', 'True', 'True']
+    filled ('#-122094', "94 'SuitCaseSpawnBlue(Clone)001'", '(951.76, 66.94, -596.1)', {'LidAnim': True, 'trigger': True, 'Interior': False}) ['(951.76, 66.94, -596.1)', '(32.42, 139.93, 266.29)', 'False', 'True', 'True']
+    filled ('#-122676', "76 'SuitCaseSpawnPink(Clone)001'", '(964.39, 62.07, -599.31)', {'LidAnim': True, 'trigger': True, 'Interior': False}) ['(964.39, 62.07, -599.31)', '(343.71, 314.02, 272.21)', 'False', 'True', 'True']
+    filled ('#-123122', " 'SuitCaseSpawnSpotty(Clone)001'", '(960.51, 67.83, -627.85)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(960.51, 67.83, -627.85)', '(359.93, 344.54, 269.62)', 'False', 'True', 'True']
+    filled ('#-123716', " 'SuitCaseSpawnSpotty(Clone)002'", '(975.94, 61.33, -600.51)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(975.94, 61.33, -600.51)', '(0, 49.97, 270)', 'False', 'True', 'True']
+    filled ('#-124352', "52 'SuitCaseSpawnDark(Clone)002'", '(942.2, 65.99, -601.88)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(942.2, 65.99, -601.88)', '(332.19, 304.28, 296.01)', 'False', 'True', 'True']
+    filled ('#-124926', "26 'SuitCaseSpawnPink(Clone)002'", '(971.15, 62.68, -618.56)', {'LidAnim': True, 'trigger': True, 'Interior': False}) ['(971.15, 62.68, -618.56)', '(343.25, 217.86, 280.61)', 'False', 'True', 'True']
+  loaded, 0.7 s 
+Quick load after Fill t 172.4186 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #907828 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00100000 | destr/spawned FF FF FT FF FF FF FF FF
+    loaded ('#-122320', "320 'SuitCaseSpawnRed(Clone)001'", '(974.71, 61.73, -593.73)', {'trigger': True, 'Interior': False, 'LidAnim': True}) ['(974.71, 61.73, -593.73)', '(9.33, 97.38, 264.45)', 'False', 'True', 'True']
+call static:ForestOverlay.Game.ZoneProbe Begin 100 -> Begin(String reach) returned "1 zone(s), 1 thing(s) standing"
+call static:ForestOverlay.Game.ZoneProbe Hide -> Hide() returned "1 zone(s)"
+step 3, hidden t 180.2939 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #907828 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11011111 | destr/spawned FT FT FF FT FT FT FT FT
+  loaded, 0.6 s 
+call static:ForestOverlay.Game.ZoneProbe End "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/heuristic-cohen-6ebef5/tests/e2e/reports/round35-20261231-220729/probe3.txt" -> End(String file) returned "84775 letters, 8 thing(s) seen"
+Quick load after Hide t 187.8687 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #927872 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00100000 | destr/spawned FF FF FT FF FF FF FF FF
+[]
+
+=== piece 4
+full load 
+after a full load t 230.0986 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #1425384 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+call static:ForestOverlay.Game.ZoneProbe Begin 100 -> Begin(String reach) returned "1 zone(s), 8 thing(s) standing"
+call static:ForestOverlay.Game.ZoneProbe Hide -> Hide() returned "1 zone(s)"
+hidden, from 8 t 234.5433 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #1425384 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+  loaded, 0.7 s 
+call static:ForestOverlay.Game.ZoneProbe End "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/heuristic-cohen-6ebef5/tests/e2e/reports/round35-20261231-220729/probe4.txt" -> End(String file) returned "95212 letters, 8 thing(s) seen"
+Quick load after Hide t 242.415 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #1445428 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11111111 | destr/spawned FT FT FT FT FT FT FT FT
+  loaded, 0.9 s 
+Quick load t 251.0165 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #1454912 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00000000 | destr/spawned FF FF FF FF FF FF FF FF
+call static:ForestOverlay.Game.ZoneProbe Begin 100 -> Begin(String reach) returned "1 zone(s), 0 thing(s) standing"
+call static:ForestOverlay.Game.ZoneProbe Fill -> Fill() returned "1 zone(s)"
+call static:ForestOverlay.Game.ZoneProbe End "C:/Users/user/Documents/Claude/forest-speedrun-tool/.claude/worktrees/heuristic-cohen-6ebef5/tests/e2e/reports/round35-20261231-220729/probe5.txt" -> End(String file) returned "22544 letters, 7 thing(s) seen"
+Fill again t 255.2618 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #1454912 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11011111 | destr/spawned FT FT FF FT FT FT FT FT
+  loaded, 0.6 s 
+load after t 262.6253 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #1474956 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 00100000 | destr/spawned FF FF FT FF FF FF FF FF
+[]
+
+=== piece 5
+he stands (981.5, 64.42, -593.7)
+a load t 281.8419 MGR 252,252,252,252,252,252,252,252 49674
+    ZONE #1489720 vis True next True sched 8 seed 49674 id 735 | marks 252,252,252,252,252,252,252,252 | there 11011111 | destr/spawned FT FT FF FT FT FT FT FT
+he stands (981.5, 64.42, -593.7)
+from the red one's spot 6.8 m
+   #-188252 player/player_BASE/LookObject/MainCamNew/Grabber (977.71, 65.89, -593.71) 4.1 m (BoxCollider)
+   #-254092 Pooling/Pool_PickUps/marigold_high(Clone)001/Trigger (974.87, 62.49, -593.04) 6.9 m (SphereCollider)
+   #-254048 Pooling/Pool_PickUps/marigold_high(Clone)001 (974.78, 61.91, -592.95) 7.2 m (SphereCollider)
+
+=== piece 6
+#-254048 ['12', '0.42', '(-0.05, 0.15, -0.01)', '(2, 2, 2)', 'True']
+#-254092 ['28', '0.5', '(0, 0, 0)', '(3, 3, 3)', 'True']
+

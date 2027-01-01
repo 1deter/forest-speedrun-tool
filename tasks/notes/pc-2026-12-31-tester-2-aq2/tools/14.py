@@ -1,0 +1,4 @@
+def full(h): c=zcases(h)[0]; return (zmarks(h),c,solid(c[0]),[z for z in inside(c[0]) if not z.startswith("  ")])
+h=keep()["zh"]; k=zcases(h)[0]; p=e2e.parse_vec(k[2]); LOOK=("tp %.2f %.2f %.2f 270"%(p[0]+3,p[1]+2,p[2]),"wait 2.5",*s.tilt(40)); g.run(*LOOK); g.run("wait 0.5"); r.shot("14-own"); show("own",full(h))
+g.run("tp 1047 51.3 522.6 270","wait 6"); a=zmarks(h); show("far, before WATCH",a); A=s.known(r,"e2e-tap-r2")["at"]; m=s.show(r,"e2e-tap-r2"); s.view(r,"FirstPerson"); g.run(*s.stand(r,A["there"]["t"]-0.1)); g.run("wait 3"); r.shot("14-replay-there"); show("in it, there",zmarks(h),zcases(h)); g.run(TOG,"wait 6.5"); show("in it, end",st()["T"],zmarks(h)); end(); g.run("wait 5"); b_=zmarks(h); show("5 s after ESC","ALIKE" if a==b_ else ("DIFFERS",b_))
+show(rel(m,"plant zone")[:1],errs(m)); g.run("tp %.2f %.2f %.2f 270"%(ZC[0]+3,ZC[1]+2.2,ZC[2]),"wait 3",*s.tilt(40)); g.run("wait 1"); r.shot("14-back"); show("there again",full(h))

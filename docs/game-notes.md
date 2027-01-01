@@ -2072,7 +2072,12 @@ the live player wears, unless the run holds the runner's own look (T-1184).
   - Burning weapon: `BurnableCloth.State` 5 or `BurnableItem._state` 2. The fire is
     instantiated from `_weaponFirePrefab` under `_weaponFireSpawn` (else the
     cloth), then `weaponFireParticleController` unparents its particles and
-    follows the weapon: a copy of the hand has none. Its light: particle
+    follows the weapon: a copy of the hand has none. The loose object (`Fire`, at
+    the scene's root) has a `Light` child of its own besides `_firelight`, which stays on the
+    weapon; only its `weaponFollowTr` / `weaponFireGo` lead back to the body (live, 2026-12-31, axe).
+    The mark for where a held bomb would land is `HudGui.RangedWeaponHitGroundTarget` (a `Cylinder` and a `Quad`; beside it
+    `RangedWeaponHitTarget`, `RangedWeaponTrajectory`): aimed with the camera that draws, a replay's too; `SetActive false` on it
+    is undone at once, its renderers stay off (live, same day). The fire's light: particle
     size 1.2 (x 0.75 swinging) x 3/7 (cloth, x 0.8 swinging) or 6/7 (item). It does not
     shrink with the fuel.
   - Molotov, flare: `LightableItemController.fire` / `LightableFlareController.fire`
@@ -3720,6 +3725,23 @@ on; `PickupKeeper` passed such a one over until T-2634. Live (v0.24.531,
 (`IsSpawned` true, `_despawned` empty) while the player is away, and the game
 puts up another at the place (T-2263).
 
+**What fades out blocks its own place for a second (IL + live, 2026-12-31,
+T-2274).** The pool (`PathologicalGames.SpawnPool`) tells a thing it takes
+back `OnDespawned`, then reads `SpawnPool.DelayNextDisable`: set, the thing is
+switched off 1 s later (a fixed wait), else at once. Only `OnDespawned` of
+`TimedStippling` and `TimedStippling_Pool` (the fade-out) sets it. A
+suitcase (layer 28, `TimedStippling_Pool` on its `Base`) lies on, solid, for
+that second. `GreebleUtility.Spawn` casts down on `SurfaceMask | KillMask`
+and gives up when the first hit is on `KillMask`; a suitcase zone's is layer
+28 alone, and `ScheduledSpawn` never tries a place twice. The seed is the
+same, so a zone filled again within the second meets its own old things: 0 of
+8 put up. A Quick load leaves some 0.55 s. A marigold's trigger (layer 28)
+can block a place too, once the flower is up. As it is switched off, a
+suitcase or crate writes its mark, shuts its lid, hides the inside and shows
+the trigger (`CustomActiveValueGreebleCrate.OnDisable`, IL, session 1u; the
+suitcase's own class: not read). Switched on, it replays the mark; whether
+that shuts a lid somebody left open meanwhile is not read (T-2275).
+
 **The ground sticks and small rocks are random per spawn (IL + bridge,
 2026-10-01).** Most loose sticks (`Stick_Greeble_0N`) and small rocks
 (`Rock`, `SmallRock`) on open ground do not come from a `GreebleZone` but from
@@ -3738,7 +3760,9 @@ A greeble prefab can itself be an LOD placeholder (`Cave_SpikesSmall` ->
 
 **Why sticks move (bridge + IL, 2026-09-25, fix list 3).** Many zones sit
 on **pooled trees** (`Pooling/Pool_Trees/PineTreeMoss_High(Clone)00N/Greeb`),
-not in `GreebleZonesManager`'s arrays. Such a zone has no manager `GZData`:
+not in `GreebleZonesManager`'s arrays. (Nor are at least 45 scene zones of
+suitcases, mostly clothing and cave ones: their `Data.GZMid` reads 0, which is
+another zone's number, so `GZData.GZ` names a wrong zone; live, 2026-12-31.) Such a zone has no manager `GZData`:
 `OnEnable` makes its own (`_seed = -1`) once, and the first `GetRandomSeed`
 fixes `_seed` from the position the pool object stood at **then**
 (`(int)x + (int)y + (int)z + RandomSeed`). It is never reset, so the pool

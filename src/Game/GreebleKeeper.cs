@@ -273,7 +273,9 @@ namespace ForestOverlay.Game
 
             // Despawn while InstanceData is intact, so the old instances go
             // back to the pool; it marks missing ones taken - overwritten.
-            _despawn.Invoke(z, null);
+            PoolFade.Begin();   // it spawns again right after
+            try { _despawn.Invoke(z, null); }
+            finally { PoolFade.End(); }
             _seed.SetValue(data, r.Seed);
             _states.SetValue(data, (byte[])r.States.Clone());
             // Spawn rebuilds InstanceData (the Destroyed flags) from the

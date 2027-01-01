@@ -1,0 +1,273 @@
+=== piece 1
+get BepInEx_Manager OverlayPlugin._host._modules[upload]._url.Value -> OverlayPlugin._host._modules[upload]._url.Value = "http://127.0.0.1:51695"  (String)
+site token empty
+here (650.0, 95.05, -693.0)
+full load of s0:  (650.0, 95.05, -693.0)
+he (1044.28, 50.89, 522.59) it ('#-240922', (1041.73, 49.2, 522.62))
+opened (1041.73, 49.2, 522.62) {'trigger': False, 'Interior': True, 'LidAnim': True}
+  pos: active True, layer 28 PickUp, tag Untagged, scene 'ForestMain_v08'
+  pos: position (1041.52, 49.22, 522.3), local (-1.81, 0.33, 0.4), rotation (4.53, 185.38, 0.98), scale (5, 5, 5)
+  pos: parent #-240900 SuitCaseSpawnSpotty(Clone)001
+  pos: distance to the player 3.2 m
+  pos: components (1):
+  pos: UnityEngine.Transform
+  pos: children (1):
+  pos: #-251700 ChocolateBar1(Clone)  {MeshFilter, MeshRenderer, CoopAutoAttach, BoltEntity}  +3 children
+      active True, layer 28 PickUp, tag Untagged, scene 'ForestMain_v08'
+      position (1041.52, 49.22, 522.3), local (0, 0, 0), rotation (4.53, 185.38, 0.98), scale (0.03, 0.03, 0.03)
+      parent #-240918 SuitCaseSpawnPos
+      distance to the player 3.2 m
+      components (5):
+      UnityEngine.Transform
+      UnityEngine.MeshFilter
+      UnityEngine.MeshRenderer
+      CoopAutoAttach
+      BoltEntity
+      children (3):
+      #-251712 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}
+      #-251722 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}
+      #-251732 trigger  {MeshFilter, SphereCollider, PickUp, Rigidbody}
+inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+['eebles/SuitCaseSpawnSpotty(Clone)001/Interior/ClothPickUp_Big/Trigger (1041.41, 49.35, 522.47) ', 'seSpawnSpotty(Clone)001/SuitCaseSpawnPos/ChocolateBar1(Clone)/trigger (1041.52, 49.28, 522.31) ']
+one ['seSpawnSpotty(Clone)001/SuitCaseSpawnPos/ChocolateBar1(Clone)/trigger (1041.52, 49.28, 522.31) ']
+two ['#-259540 ChocolateBar1_Dynamic(Clone)/trigger (1042.49, 48.81, 523.35) ']
+three ['#-259540 ChocolateBar1_Dynamic(Clone)/trigger (1042.49, 48.81, 523.35) ']
+{'shut': 6.59, 'open': 14.38, 'one': 19.17, 'two': 24.15, 'three': 28.93, 'flare': 33.71, 'end': 36.56}
+[]
+
+=== piece 2
+full load of s0:  (650.0, 95.05, -693.0)
+watcher (650.0, 95.05, -693.0)
+  play0 17.0246
+  play1 19.7547
+  play2 22.4866
+  play3 25.0241
+  play4 27.5544
+  play5 30.0843
+['Replay camera: playing in the world as it is - the spot has no start state.', "Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 267 ms (frame 27829, the camera goes on, scripts 9, physics 244, drawing 14, waiting 0): enemies and animals 36, the arms' copy 24, before the click 23, buildings 2"] []
+after ESC (650.0, 95.05, -693.0) on False
+
+=== piece 3
+full load of s0:  (650.0, 95.05, -693.0)
+he (1044.09, 50.83, 522.59)
+3a-before ['(1041.65, 48.6, 522.48)'] {'trigger': True, 'Interior': False, 'LidAnim': True} []
+    inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+ESC; replay on: False
+3a-after ['(1041.65, 48.6, 522.48)'] {'trigger': True, 'Interior': False, 'LidAnim': True} []
+    inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+3a-opened ['(1041.65, 48.6, 522.48)'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['aseSpawnSpotty(Clone)001/SuitCaseSpawnPos/PlaneBoozeSmir(Clone)/trigger (1041.51, 49.2, 522.4) ', 'eebles/SuitCaseSpawnSpotty(Clone)001/Interior/ClothPickUp_Big/Trigger (1041.41, 49.35, 522.47) ']
+    inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+[]
+
+=== piece 4
+ESC; replay on: False
+3c-after-shut ['(1041.65, 48.6, 522.48)'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['aseSpawnSpotty(Clone)001/SuitCaseSpawnPos/PlaneBoozeSmir(Clone)/trigger (1041.51, 49.2, 522.4) ', 'eebles/SuitCaseSpawnSpotty(Clone)001/Interior/ClothPickUp_Big/Trigger (1041.41, 49.35, 522.47) ']
+    inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+ESC; replay on: False
+3c2-after-two ['(1041.65, 48.6, 522.48)'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['aseSpawnSpotty(Clone)001/SuitCaseSpawnPos/PlaneBoozeSmir(Clone)/trigger (1041.51, 49.2, 522.4) ', 'eebles/SuitCaseSpawnSpotty(Clone)001/Interior/ClothPickUp_Big/Trigger (1041.41, 49.35, 522.47) ']
+    inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+ESC; replay on: False
+3c3-after ['(1041.65, 48.6, 522.48)'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['aseSpawnSpotty(Clone)001/SuitCaseSpawnPos/PlaneBoozeSmir(Clone)/trigger (1041.51, 49.2, 522.4) ', 'eebles/SuitCaseSpawnSpotty(Clone)001/Interior/ClothPickUp_Big/Trigger (1041.41, 49.35, 522.47) ']
+    inside ['ClothPickUp_Big {MeshFilter, MeshRenderer} +3 children', '  BillBoardPickUp {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+[]
+
+=== piece 5
+3b-taken ['(1041.65, 48.6, 522.48)'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['aseSpawnSpotty(Clone)001/SuitCaseSpawnPos/PlaneBoozeSmir(Clone)/trigger (1041.51, 49.2, 522.4) ']
+    inside ['ClothPickUp_Big [inactive] {MeshFilter, MeshRenderer} +3 chi', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+ESC; replay on: False
+3b-after ['(1041.65, 48.6, 522.48)'] {'trigger': False, 'Interior': True, 'LidAnim': True} ['aseSpawnSpotty(Clone)001/SuitCaseSpawnPos/PlaneBoozeSmir(Clone)/trigger (1041.51, 49.2, 522.4) ']
+    inside ['ClothPickUp_Big [inactive] {MeshFilter, MeshRenderer} +3 chi', '  BillBoardPickUp [inactive] {SheenBillboard, MeshRenderer, MeshFilter}', '  BillBoardSheen {SheenBillboard, MeshRenderer, MeshFilter}', '  Trigger {MeshFilter, SphereCollider, PickUp}']
+[]
+
+=== piece 6
+(739.98, 78.02, 614.0)
+zones 1839
+iece 6", line 8, in vals
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-cohen-6ebef5\scripts\e2e.py", line 192, in run
+    text = self.call("run", args, timeout=(timeout or 600) + 60)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-cohen-6ebef5\scripts\play-round.py", line 76, in call
+    text = super().call(tool, args, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\heuristic-cohen-6ebef5\scripts\e2e.py", line 172, in call
+    r = subprocess.run(["dotnet", str(CLI_DLL), "--call", tool, json.dumps(args or {})],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 206] The filename or extension is too long
+
+
+=== piece 6
+(739.99, 78.02, 614.0)
+zones 1839
+number 0: 273 no Data: 17
+not below Pooling: 269 of them switched off: 0
+[(('PondGreeble', 'ForestMain_v08', 'True'), 53), (('beachhouse_one', 'ForestMain_v08', 'True'), 33), (('Cave_SH_Streaming', 'ForestMain_v08', 'True'), 26), (('Greeble_mutantEncounter', 'ForestMain_v08', 'True'), 21), (('Greeble_SuitcaseClothing', 'ForestMain_v08', 'True'), 16), (('Greeble_UnderLake', 'MainSceneGreebles', 'True'), 14), (('GreebleZone_TopStash', 'ForestMain_v08', 'True'), 12), (('Greeble_SuitcaseReal_Caves', 'ForestMain_v08', 'True'), 10), (('Greeble_SuitcaseClothing_Caves', 'ForestMain_v08', 'True'), 10), (('Greeble_HorseTail', 'MainSceneGreebles', 'True'), 9), (('Greeble_Weeds', 'ForestMain_v08', 'True'), 6), (('GreebleZone_PlaneDebrisSmall', 'ForestMain_v08', 'True'), 4), (('GreebleZone_PlaneDebris', 'ForestMain_v08', 'True'), 4), (('Greeble_SuitcaseReal_floating', 'ForestMain_v08', 'True'), 4), (('Greeble_FireWeed', 'MainSceneGreebles', 'True'), 4), (('Greeble_CaverCot', 'ForestMain_v08', 'True'), 3), (('Greeble_Sticks', 'ForestMain_v08', 'True'), 3), (('Greeble_Thistle', 'MainSceneGreebles', 'True'), 3), (('Greeble_Rocks', 'ForestMain_v08', 'True'), 3), (('GreebleZone_PlaneSeats', 'ForestMain_v08', 'True'), 2), (('Greeble_CaverTent', 'ForestMain_v08', 'True'), 2), (('Greeble_Skulls', 'ForestMain_v08', 'True'), 2), (('Greeble_Coins', 'MainSceneWorldStorySpots', 'True'), 2), (('Greeble_FrozenMan', 'MainSceneWorldStorySpots', 'True'), 2), (('Greeble_ExplodingRocks', 'ForestMain_v08', 'True'), 2), (('Pond', 'ForestMain_v08', 'True'), 1), (('Greeble_SuitcaseClothing_Bathrobe_Caves', 'ForestMain_v08', 'True'), 1), (('Greeble_SuitcaseReal', 'ForestMain_v08', 'True'), 1), (('#1935502 Greeble_SuitcaseClothing_Host', 'ForestMain_v08', 'True'), 1), (('Greeble_Meds', 'ForestMain_v08', 'True'), 1), (('Greeble_Alcohol', 'ForestMain_v08', 'True'), 1), (('Greeble_Newspapers', 'ForestMain_v08', 'True'), 1), (('Greeble_Skulls_beachHouse', 'ForestMain_v08', 'True'), 1), (('Greeble_Cannibalvillage_beachhouse', 'ForestMain_v08', 'True'), 1), (('Greeble_Cannibalvillage_MidProps_beachhouse', 'ForestMain_v08', 'True'), 1), (('Lake 3 NEW', 'ForestMain_v08', 'True'), 1), (('Greeble_Gasoline', 'MainSceneGreebles', 'True'), 1), (('Greeble_SuitcaseClothing_Tennis_Caves', 'ForestMain_v08', 'True'), 1), (('Greeble_SuitcaseClothing_oldtimey', 'ForestMain_v08', 'True'), 1), (('Greeble_SuitcaseClothing_Pilot', 'MainSceneWorldStorySpots', 'True'), 1), (('Greeble_OrangeTentSnow', 'MainSceneWorldStorySpots', 'True'), 1), (('Greeble_Meds', 'MainSceneWorldStorySpots', 'True'), 1), (('Greeble_FrozenManAlt', 'MainSceneWorldStorySpots', 'True'), 1), (('Greeble_FlareCase', 'MainSceneWorldStorySpots', 'True'), 1)]
+   #1890042 #1890042 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (835.21, 19.77, 878.35) 287.0 m (835.21, 19.77, 878.35) ['True', 'ForestMain_v08', 'False']
+   #1936788 788 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (1031.36, -17.11, 740.85) 331.7 m (1031.36, -17.11, 740.85) ['True', 'ForestMain_v08', 'False']
+   #1851692 #1851692 PickUps/Greeble_SuitcaseClothing (6) (423.22, 51.38, 791.12) 363.9 m (423.22, 51.38, 791.12) ['True', 'ForestMain_v08', 'False']
+   #1908624 624 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (664.37, -192.42, 308.73) 414.8 m (664.37, -192.42, 308.73) ['True', 'ForestMain_v08', 'False']
+   #1920492 aves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (5) (1051.99, -101.12, 365.38) 437.3 m (1051.99, -101.12, 365.38) ['True', 'ForestMain_v08', 'False']
+   #1875876 1875876 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (1185.76, -63.14, 491.17) 483.5 m (1185.76, -63.14, 491.17) ['True', 'ForestMain_v08', 'False']
+   #1925124 es/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Bathrobe_Caves (1236.79, -8.8, 328.36) 579.6 m (1236.79, -8.8, 328.36) ['True', 'ForestMain_v08', 'False']
+   #-544690 #-544690 Hull(Clone)/Greeble_SuitcaseClothing (364.79, 76.43, 1076.29) 595.4 m (364.79, 76.43, 1076.29) ['True', 'ForestMain_v08', 'False']
+   #1859418 #1859418 PlaneGreebles/Greeble_SuitcaseClothing (366.67, 70.08, 1084.73) 600.8 m (366.67, 70.08, 1084.73) ['True', 'ForestMain_v08', 'False']
+   #-544696 #-544696 Hull(Clone)/Greeble_SuitcaseClothing (1) (347.75, 76.18, 1074.32) 604.8 m (347.75, 76.18, 1074.32) ['True', 'ForestMain_v08', 'False']
+   #1868316 #1868316 PlaneGreebles/Greeble_SuitcaseReal (369.39, 85.31, 1099.48) 610.8 m (369.39, 85.31, 1099.48) ['True', 'ForestMain_v08', 'False']
+   #1948876 #1948876 PlaneGreebles/Greeble_SuitcaseClothing (1) (331.19, 72.31, 1077.65) 618.2 m (331.19, 72.31, 1077.65) ['True', 'ForestMain_v08', 'False']
+   #1887520 #1887520 PickUps/Greeble_SuitcaseClothing (7) (529.42, 52.58, -28.18) 676.3 m (529.42, 52.58, -28.18) ['True', 'ForestMain_v08', 'False']
+   #1873534 873534 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating (-37.71, 25.32, 456.74) 795.2 m (-37.71, 25.32, 456.74) ['True', 'ForestMain_v08', 'False']
+   #1921960 #1921960 PickUps/Greeble_SuitcaseClothing (5) (763.49, 100.6, 1507.69) 894.3 m (763.49, 100.6, 1507.69) ['True', 'ForestMain_v08', 'False']
+   #1926560 #1926560 PickUps/Greeble_SuitcaseClothing (9) (-32.16, 57.8, 1073.67) 898.8 m (-32.16, 57.8, 1073.67) ['True', 'ForestMain_v08', 'False']
+   #1948388 48388 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (2) (139.92, 4.07, 1298.61) 913.4 m (139.92, 4.07, 1298.61) ['True', 'ForestMain_v08', 'False']
+   #1903644 #1903644 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (137.25, 1.88, 1296.67) 913.9 m (137.25, 1.88, 1296.67) ['True', 'ForestMain_v08', 'False']
+   #1935502 #1935502 Greeble_SuitcaseClothing_Host (67.14, -299.96, 44.6) 959.1 m (67.14, -299.96, 44.6) ['True', 'ForestMain_v08', 'False']
+   #1915896 915896 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (-308.19, -26.62, 602.47) 1053.5 m (-308.19, -26.62, 602.47) ['True', 'ForestMain_v08', 'False']
+   #1840802 2 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (1) (-255.37, -61.05, 1015.98) 1082.4 m (-255.37, -61.05, 1015.98) ['True', 'ForestMain_v08', 'False']
+   #1955228 1955228 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (-327.89, 70.77, 831.98) 1089.9 m (-327.89, 70.77, 831.98) ['True', 'ForestMain_v08', 'False']
+   #1855260  Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (2) (-326.9, 68.97, 852.96) 1093.4 m (-326.9, 68.97, 852.96) ['True', 'ForestMain_v08', 'False']
+   #1856972 ves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (4) (-266.87, -70.57, 1035.67) 1101.7 m (-266.87, -70.57, 1035.67) ['True', 'ForestMain_v08', 'False']
+   #1962926 ves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (1) (716.52, -266.86, -497.18) 1163.7 m (716.52, -266.86, -497.18) ['True', 'ForestMain_v08', 'False']
+   #1904600 aves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (1) (-431.67, -12.78, 645.06) 1175.6 m (-431.67, -12.78, 645.06) ['True', 'ForestMain_v08', 'False']
+   #1936828 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (2) (-126.89, -179.28, -201) 1217.3 m (-126.89, -179.28, -201.0) ['True', 'ForestMain_v08', 'False']
+   #1845180 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (3) (-483.37, 35.81, 726.61) 1229.3 m (-483.37, 35.81, 726.61) ['True', 'ForestMain_v08', 'False']
+   #1880574 4 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating (-166.94, -189.09, -217.23) 1258.9 m (-166.94, -189.09, -217.23) ['True', 'ForestMain_v08', 'False']
+   #1884324 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating (1) (-513.86, -46.45, 129.75) 1349.9 m (-513.86, -46.45, 129.75) ['True', 'ForestMain_v08', 'False']
+   #1916946 46 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Caves (191.17, -281.73, -571.7) 1355.2 m (191.17, -281.73, -571.7) ['True', 'ForestMain_v08', 'False']
+   #1895912 5912 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_floating (-513.86, -46.45, 71.77) 1371.7 m (-513.86, -46.45, 71.77) ['True', 'ForestMain_v08', 'False']
+   #1848946 #1848946 PickUps/Greeble_SuitcaseClothing (2) (-502.08, 81.58, 26.92) 1373.8 m (-502.08, 81.58, 26.92) ['True', 'ForestMain_v08', 'False']
+   #1892446 #1892446 PickUps/Greeble_SuitcaseClothing (1) (122.48, 78.59, -690.63) 1443.4 m (122.48, 78.59, -690.63) ['True', 'ForestMain_v08', 'False']
+   #1919192 19192 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (-654.66, 107.25, 1073.24) 1468.6 m (-654.66, 107.25, 1073.24) ['True', 'ForestMain_v08', 'False']
+   #1928092 #1928092 PickUps/Greeble_SuitcaseClothing (933.89, 129.79, -876.7) 1504.2 m (933.89, 129.79, -876.7) ['True', 'ForestMain_v08', 'False']
+   #1921156 #1921156 PickUps/Greeble_SuitcaseClothing (8) (-709.78, 134.35, 1176.39) 1556.0 m (-709.78, 134.35, 1176.39) ['True', 'ForestMain_v08', 'False']
+   #1921640 921640 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (173.41, -90.57, -838.87) 1568.5 m (173.41, -90.57, -838.87) ['True', 'ForestMain_v08', 'False']
+   #1885056 #1885056 PickUps/Greeble_SuitcaseClothing (3) (-825.28, 64.19, 195.3) 1620.4 m (-825.28, 64.19, 195.3) ['True', 'ForestMain_v08', 'False']
+   #1862808 #1862808 PickUps/Greeble_SuitcaseClothing (1) (-845.17, 123, 968.37) 1624.9 m (-845.17, 123.0, 968.37) ['True', 'ForestMain_v08', 'False']
+   #1926244 #1926244 PickUps/Greeble_SuitcaseClothing (-850.06, 123, 959.64) 1627.8 m (-850.06, 123.0, 959.64) ['True', 'ForestMain_v08', 'False']
+   #1866274 6274 Caves/CaveSuitCaseGreebles/Greeble_SuitcaseReal_Caves (1) (160.1, -88.5, -929.48) 1657.2 m (160.1, -88.5, -929.48) ['True', 'ForestMain_v08', 'False']
+   #1903520 s/CaveSuitCaseGreebles/Greeble_SuitcaseClothing_Tennis_Caves (109.47, -80.63, -951.96) 1695.6 m (109.47, -80.63, -951.96) ['True', 'ForestMain_v08', 'False']
+   #1840110 #1840110 PickUps/Greeble_SuitcaseClothing (4) (-895.63, 133.15, 1331.65) 1787.0 m (-895.63, 133.15, 1331.65) ['True', 'ForestMain_v08', 'False']
+   #1894868 #1894868 PickUps/Greeble_SuitcaseClothing_oldtimey (-1308.89, -181.01, 1218.29) 2151.8 m (-1308.89, -181.01, 1218.29) ['True', 'ForestMain_v08', 'False']
+   #2336806 #2336806 WorldStorySpots/Greeble_SuitcaseClothing_Pilot (-387.39, 240.4, -1416.81) 2328.4 m (-387.39, 240.4, -1416.81) ['True', 'MainSceneWorldStorySpots', 'False']
+   #2337966 #2337966 WorldStorySpots/Greeble_FlareCase (-21.57, 250, -1671.66) 2415.3 m (-21.57, 250.0, -1671.66) ['True', 'MainSceneWorldStorySpots', 'False']
+
+=== piece 7
+full load of s0:  (650.0, 95.05, -693.0)
+(423.28, 50.99, 791.11)
+#2354964 {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}
+   ('#-797254', "97254 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': True, 'Interior': False})
+[('#-797292', (428.39, 49.44, 793.59)), ('#-798630', (431.55, 49.04, 787.89)), ('#-803806', (434.54, 49.27, 786.8)), ('#-800224', (435.06, 50.74, 794.35)), ('#-797152', (437.73, 49.82, 780.79)), ('#-802420', (423.6, 43.7, 770.43)), ('#-797684', (407.6, 46.71, 775.82)), ('#-801168', (417.92, 41.03, 766.62))]
+
+=== piece 8
+run at (430.34, 51.44, 793.39)
+{'there': 8.33, 'away': 12.19, 'end': 15.04} []
+
+=== piece 9
+full load of s0:  (650.0, 95.05, -693.0)
+9-shut (430.4, 51.45, 793.39) {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}
+    [('#-954608', "54608 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': True, 'Interior': False})]
+    inside ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+    near []
+9-opened (430.4, 51.45, 793.39) {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}
+    [('#-954608', "54608 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': False, 'Interior': True})]
+    inside ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+    near []
+9-taken (430.4, 51.45, 793.39) {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}
+    [('#-954608', "54608 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': False, 'Interior': True})]
+    inside ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+    near []
+far (1047.0, 51.06, 522.59)
+before WATCH {'id': '0', 'seed': '50507', 'vis': 'False', 'marks': '1', 'destroyed': 'F', 'spawned': 'F'}
+
+=== piece 10
+in the replay, there {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '1', 'destroyed': 'F', 'spawned': 'T'} [('#-954608', "54608 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': False, 'Interior': True})]
+played on 15.1455 {'id': '0', 'seed': '50507', 'vis': 'False', 'marks': '1', 'destroyed': 'F', 'spawned': 'F'}
+5 s after ESC (1047.0, 51.06, 522.59) {'id': '0', 'seed': '50507', 'vis': 'False', 'marks': '1', 'destroyed': 'F', 'spawned': 'F'} ALIKE
+['Replay far views: 7 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).'] ["Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 267 ms (frame 138058, the camera goes on, scripts 8, physics 131, drawing 127, waiting 0): enemies and animals 31, the arms' copy 24, buildings 16, before the click"] []
+10-back (430.4, 51.44, 793.34) {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '1', 'destroyed': 'F', 'spawned': 'T'}
+    [('#-954608', "54608 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': False, 'Interior': True})]
+    inside ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+    near []
+
+=== piece 11
+#-954680 WearClothing
+     active True, layer 28 PickUp, tag Untagged, scene 'ForestMain_v08'
+     position (427.6, 49.23, 793.48), local (-0.75, 0.07, 0.53), rotation (356.28, 358.85, 8.02), scale (0, 0, 0)
+     parent #-954676 Interior
+     distance to the player 3.6 m
+     components (1):
+     UnityEngine.Transform
+#-954684 Pants_Pile_low  {MeshFilter, MeshRenderer}  +3 children
+     active True, layer 0 Default, tag Untagged, scene 'ForestMain_v08'
+     position (428.34, 49.32, 793.42), local (-0.24, 0.01, -0.01), rotation (6.89, 179.42, 354.62), scale (0.52, 0.52, 0.52)
+     parent #-954676 Interior
+     distance to the player 3.0 m
+     components (3):
+     UnityEngine.Transform
+     UnityEngine.MeshFilter
+     UnityEngine.MeshRenderer
+     children (3):
+     #-954692 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}
+     #-954702 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}
+     #-954712 Trigger  {MeshFilter, SphereCollider, ClothingPickup, Rigidbody, DelayedActionSheenBillboard}
+['wait <s> | waitidle [timeout]  - hold the queue (the game keeps running)', "press <action> [frames]   - the game's own input (Jump, Run, Crouch, Take, Fire1, Esc, ...): down next frame, held N frames (1), waits until", 'hold <action> [seconds] | release <action|all> | axis <name> <value> [seconds] | axis <name> off   - held until released / timed, no wait']
+
+=== piece 12
+full load of s0:  (650.0, 95.05, -693.0)
+try 0 (429.3, 51.3, 793.36) ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+try 1 (428.28, 51.2, 793.34) ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+try 2 (427.29, 51.13, 793.32) ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+try 3 (426.29, 51.07, 793.31) ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children']
+he (433.34, 52.0, 793.43) ({'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}, ('#-1143694', "43694 'ClothingSuitCase(Clone)001'", '(424.27, 48.6, 793.42)', {'LidAnim': True, 'trigger': False, 'Interior': False}), ['(424.27, 48.6, 793.42)', '(0.74, 179.67, 268.52)', 'False', 'True', 'True'], ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children'])
+in it {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}
+in it 37.8286 {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}
+5 s after ESC (433.33, 51.99, 793.41) ALIKE
+['Replay far views: 11 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).'] []
+
+=== piece 13
+(433.33, 51.99, 793.41)
+   14.2847 [("y(Clone)003'", {'trigger': True, 'Interior': False, 'LidAnim': True}), ("y(Clone)004'", {'trigger': False, 'Interior': False, 'LidAnim': True})]
+   14.2847 [("y(Clone)003'", {'trigger': True, 'Interior': False, 'LidAnim': True}), ("y(Clone)004'", {'trigger': False, 'Interior': False, 'LidAnim': True})]
+   14.2847 [("y(Clone)003'", {'trigger': True, 'Interior': False, 'LidAnim': True}), ("y(Clone)004'", {'trigger': False, 'Interior': False, 'LidAnim': True})]
+   14.2847 [("y(Clone)003'", {'trigger': True, 'Interior': False, 'LidAnim': True}), ("y(Clone)004'", {'trigger': False, 'Interior': False, 'LidAnim': True})]
+[] []
+
+=== piece 14
+own ({'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '252', 'destroyed': 'F', 'spawned': 'T'}, ('#-1143694', "43694 'ClothingSuitCase(Clone)001'", '(424.27, 48.6, 793.42)', {'LidAnim': True, 'trigger': False, 'Interior': False}), ['(424.27, 48.6, 793.42)', '(0.74, 179.67, 268.52)', 'False', 'True', 'True'], ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children'])
+far, before WATCH {'id': '0', 'seed': '50507', 'vis': 'False', 'marks': '2', 'destroyed': 'F', 'spawned': 'F'}
+in it, there {'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '2', 'destroyed': 'F', 'spawned': 'T'} [('#-1143694', "43694 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': False, 'Interior': False})]
+in it, end 14.9533 {'id': '0', 'seed': '50507', 'vis': 'False', 'marks': '2', 'destroyed': 'F', 'spawned': 'F'}
+5 s after ESC ALIKE
+['Replay far views: 9 of 1955 plant zone(s) put back as they were, and the sticks around 0 tree(s).'] []
+there again ({'id': '0', 'seed': '50507', 'vis': 'True', 'marks': '2', 'destroyed': 'F', 'spawned': 'T'}, ('#-1143694', "43694 'ClothingSuitCase(Clone)001'", '(428.39, 48.83, 793.48)', {'LidAnim': True, 'trigger': False, 'Interior': False}), ['(428.39, 48.83, 793.48)', '(6.89, 179.42, 264.62)', 'False', 'True', 'True'], ['WearClothing', 'Pants_Pile_low {MeshFilter, MeshRenderer} +3 children'])
+
+=== piece 15
+full load of s0:  (650.0, 95.05, -693.0)
+  1.4 s after the jump [('#-1413640', "y(Clone)003'", True), ('#-1414528', "y(Clone)004'", True)]
+  7.4 s after the jump 
+  9.3 s after the jump 
+  11.2 s after the jump 
+  13.2 s after the jump 
+  15.1 s after the jump 
+  17.1 s after the jump 
+  19.0 s after the jump [('#-1413640', "y(Clone)003'", True), ('#-1414528', "y(Clone)004'", True)]
+["Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 331 ms (frame 219443, the camera goes on, scripts 8, physics 199, drawing 124, waiting 0): enemies and animals 31, the arms' copy 23, buildings 18, moving parts 17,"] []
+
+=== piece 16
+run in (1284.0, -70.59, 612.87)
+before 269 of 1835
+14.389
+after 269 of 1835 gone objects 40 new objects 40
+['(-16.47, 250, -1660.77)', '(-836.5, 62.2, 719.8)', '(-13.64, 250, -1660.58)', '(-1344.1, 135.3, -51.7)', '(-515.4, 88, 595.6)', '(-644.6, 25.5, 238.6)', '(-865.23, 53.8, 157.34)', '(-887.9, 62.2, 772.6)']
+["Replay start: 3 frame(s) of 50 ms or more, the longest first, ms: 121 ms (frame 239738, the camera goes on, scripts 109, physics 0, drawing 11, waiting 0): the arms' copy 24, buildings 19, trees and pickups 15, enemies and animals"] ['Replay far views: a save during or right after a replay, 4 plant zone(s) written as they were before it.'] []
+
+=== piece 17
+full load of s0:  (650.0, 95.05, -693.0)
+["Replay start: 1 frame(s) of 50 ms or more, the longest first, ms: 332 ms (frame 259172, the camera goes on, scripts 207, physics 0, drawing 125, waiting 0): enemies and animals 32, the arms' copy 24, buildings 19, moving parts 16,"] []
+
