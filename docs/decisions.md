@@ -4302,7 +4302,7 @@ finish counts as a new best.
   thrown fire the game's flame pool is looked through for flames no hook told
   of: once two and a burning plant were missing in a run, cause not known.
 - **Cave cannibals captured on the floor get their turn back (T-2281, built
-  2027-01-01, not seen in game).** A spawner's `paleOnCeiling` covers the whole
+  2027-01-01, seen in game).** A spawner's `paleOnCeiling` covers the whole
   family, but its members walk and sleep on the floor too: only one captured
   more than 1 m over the ground counts as hanging. And where a wait for the
   first move is coming, the place is held until the world stands, like the
@@ -4310,9 +4310,10 @@ finish counts as a new best.
   same day: right, but for a sleeper that turned on after it was laid down, 8
   of 10 RESTARTs. What turns it is not known, so it is turned back each frame
   while it sleeps, until nothing has turned it for 1 s (20 s at most;
-  `Game/SleepersTurned`), not seen in game. A cave family one of which died
+  `Game/SleepersTurned`), right in game. A cave family one of which died
   came back one short after Quick loads (I-1339): the live spawner's number is raised
-  to the captured one first, never lowered.
+  to the captured one first, never lowered. One that was the only one of its family
+  still takes a neighbour's spawner (I-1340).
 - **Captured cannibals stand on their places from the first frame (T-2280,
   built 2027-01-01, seen in game the same day).** They stood at their camp for 0.7 to
   0.9 s after a load with no wait. The place is written again in LateUpdate
