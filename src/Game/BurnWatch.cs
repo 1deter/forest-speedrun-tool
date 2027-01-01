@@ -365,7 +365,7 @@ namespace ForestOverlay.Game
                     catch (Exception e) { NotFollowed(e); }
                     plant = Of(of) != null;
                 }
-                else
+                if (!plant)
                 {
                     Flame f;
                     f.Fire = null;
