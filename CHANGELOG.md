@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.549 - 2027-01-01
+
+- Fixed: Cannibals stand where they were captured right after a load, no longer at their camp for the first moment.
+- Fixed: Your own pot of stew on a fire is no longer thrown down beside it by a restart, a replay or a load, and the stew goes on cooking from where it was (savestates made from this version on).
+
 ## v0.24.548 - 2027-01-01
 
 - Fixed: Cannibals asleep when you made a savestate lie asleep right after a restart or a load, also while a spot waits for your first move. None of them stands awake now and then any more. Savestates made before this version still show them on their feet at first.
