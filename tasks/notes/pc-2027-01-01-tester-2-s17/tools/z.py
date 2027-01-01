@@ -1,0 +1,1 @@
+g.run("tab close","wait 0.3"); y=x.calm(r); lit((F.X+2,F.Z-2),300,30)(r,{}); a=len(hs()); g.run("press Fire1","wait 2.5"); show("small flames before",a,"2.5 s after the throw",len(hs()),"fires",len(fires())); pic("z-broke")

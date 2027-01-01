@@ -156,3 +156,197 @@ C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious
 C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\D1-panel.png
 [] 47
 
+=== piece o1
+['1', '1b', '3', '3b', '4', '5', '2', '2k', '4k', '2p', '3m', '1m', '5k']
+['ENTER', 'ESC', 'FILES', 'LEFT', 'NAME', 'O', 'PAGES', 'PAUSE_MENU', 'PREFS', 'RIGHT', 'ROOM', 'ROWS', 'SITE', 'START', 'STEPS', 'TABS', 'TITLE_MENU', 'bars', 'beside', 'choices', 'click', 'e2e', 'f2', 'fov', 'hint', 'is_open', 'items', 'letters', 'list_clicks', 'lists', 'mod', 'mode_row', 'names', 'number', 'number_at', 'of', 'opacity', 'open_list', 'open_options', 'own_size', 'pages', 'panels', 'pause_esc', 'pause_options', 'pick', 're', 'reset_fov', 'root', 'row', 'seen', 'shut', 'slider', 'sliders', 'sliders_paused', 'sliders_title', 'tint', 'title', 'title_flying', 'title_key', 'tracks', 'turn', 'typing', 'under', 'value', 'window_mode']
+['CURSOR', 'ESC', 'ME', 'OPENED', 'RUN', 'ask', 'calm', 'clock', 'e2e', 'ending', 'ends_with_step', 'files', 'first', 'flat', 'free', 'get', 'here', 'leave', 'on', 'paused_menu', 're', 'run_of', 'running', 'watch']
+
+=== piece o2
+display [[456, 435, 203, 1], [456, 643, 203, 1], [456, 695, 203, 1], [456, 748, 203, 1]]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o2-display.png
+gameplay [[1324, 302, 192, 1], [460, 563, 192, 1], [460, 617, 192, 1], [460, 670, 192, 1]]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o2-gameplay.png
+controls [[456, 488, 203, 1], [456, 541, 203, 1], [456, 697, 203, 1]]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o2-controls.png
+aim [456, 488, 203, 1]
+[] 36
+
+=== piece o3
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-c1.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-c2.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-g1.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-g2.png
+fov 95.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-d1.png
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 12", line 147, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\rounds\41_game_options.py", line 119, in row
+    r.stop("%d rows are called %s" % (len(found), " ".join(words)))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: 0 rows are called WINDOW MODE
+
+
+=== piece o3
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-c1.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-c2.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-g1.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-g2.png
+fov 95.0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-d1.png
+fov 77.9486
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-d2.png
+o3w 'WINDOW MODE' found 0 []
+None [[580.1, 528.7, 114.0, 22.0]]
+list open True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-d3.png
+list open False options True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\o3-d4.png
+fov back 95.0
+[] 45
+
+=== piece o4
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 140, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\rounds\pages.py", line 68, in typed
+    r.stop("'%s' can't be typed: %s" % (line, t["hint"] or "%d wrong words" % t["faults"]))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: 'open settings timer' can't be typed: Nothing after tab
+
+
+=== piece o4
+o4-timer-b 'TIMER' found 0 []
+
+=== piece c1
+start errors ["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information."]
+   cave after a Full load of ql26 [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '0', 'False'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '10', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-298774', 'Clone)0110', [-551.8, -4.6, 848.6])]
+
+=== piece c2
+ceiling [('#-340192', 'mutant_male(Clone)0120', (-555.79, 22.82, 842.46)), ('#-341564', 'mutant_male(Clone)013', (-547.76, 22.34, 848.12))]
+   spawned [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '10', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-298774', 'Clone)0110', [-551.8, -4.6, 848.6]), ('#-340192', 'Clone)0120', [-555.8, 22.8, 842.5]), ('#-341564', '(Clone)013', [-547.8, 22.3, 848.1])]
+before [([-552.2, -4.5, 846.6], [0, 0, 0], [0, 0, 0], 'sleeping', 'True'), ([-551.75, -4.59, 848.61], [0, 136, 0], [0, 0, 0], 'sleeping', 'True'), ([-554.61, -4.9, 839.3], [0, 3, 0], [0, 0, 0], 'sleeping', 'True')]
+   before [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-340192', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-298774', 'Clone)0110', [-551.8, -4.6, 848.6]), ('#-341564', '(Clone)013', [-554.6, -4.9, 839.3])]
+file [([-551.75, -4.59, 848.62], 136.0, True), ([-552.2, -4.5, 846.6], 0.0, True), ([-554.6, -4.9, 839.3], 1.5, True)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\cave-captured.png
+   captured [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawnerSkinny', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-340192', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-298774', 'Clone)0110', [-551.8, -4.6, 848.6]), ('#-341564', '(Clone)013', [-554.6, -4.9, 839.3])]
+
+=== piece c3
+lone #-298774
+   hit 1 times: #-298774 Health -64
+   killed, 8 s [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True']] {'numActiveSpawns': '-1', 'allCaveSpawns': '86', 'updatingCaves': 'True'} bodies [('#-340192', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-341564', '(Clone)013', [-554.6, -4.9, 839.3])]
+   in the wait [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-340192', 'Clone)0120', [-552.2, -4.5, 846.6]), ('#-261718', 'lone)00100', [-551.8, -4.7, 848.6]), ('#-341564', '(Clone)013', [-554.6, -4.9, 839.3])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.8, -4.7, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+[('70', [-552.2, -4.5, 846.6]), ('35', [-551.8, -4.7, 848.6]), ('70', [-554.6, -4.9, 839.3])] holding True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\c3-wait.png
+   before the noise holding True [('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping')] kinds
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.8, -4.7, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+call #-261718 PlayMakerFSM[2].SendEvent toNoise -> SendEvent(String eventName): done
+   3 s after the noise, in the wait holding True [('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping')] kinds
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.7, -4.6, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\c3-noise.png
+   1.5 s after the first move holding False [('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping')] kinds
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.7, -4.6, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+   4.5 s holding False [('male(Clone', 'sleeping'), ('male(Clone', 'sleeping'), ('male(Clone', 'sleeping')] kinds
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.8, -4.6, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\c3-after.png
+log ['in place: done in 194 ms', '2 of 2 cave families found (1 made again, its last member had died) | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid ', '1 family gone or not there yet, spawned in the wait, '] []
+
+=== piece c4
+fsm [('#-340192', 2), ('#-261718', 2), ('#-341564', 2)]
+call #-261718 PlayMakerFSM[2].SendEvent toNoise -> SendEvent(String eventName): done
+   lone one, a noise 3 s ago, in play holding False scale 1 [('male', 'sleeping', 'False'), ('male', '?', 'True'), ('male', 'sleeping', 'False')] [(-552.2, -4.5, 846.6), (-553.45, -4.93, 847.63), (-554.6, -4.9, 839.3)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\c4-lone.png
+   wait holding True scale 0 [('male', 'sleeping', 'False'), ('male', 'sleeping', 'True'), ('male', 'sleeping', 'False')] [(-552.2, -4.5, 846.6), (-551.75, -4.73, 848.62), (-554.6, -4.9, 839.3)]
+   noise to all in the wait holding True scale 0 [('male', 'sleeping', 'False'), ('male', 'sleeping', 'True'), ('male', 'sleeping', 'False')] [(-552.2, -4.5, 846.6), (-551.74, -4.59, 848.62), (-554.6, -4.9, 839.3)]
+   3 s after the move holding False scale 1 [('male', 'sleeping', 'False'), ('male', 'sleeping', 'True'), ('male', 'sleeping', 'False')] [(-552.2, -4.5, 846.6), (-551.75, -4.59, 848.62), (-554.6, -4.9, 839.3)]
+
+=== piece c5
+  surface bodies 0
+   out and back without a kill [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '1', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-267206', 'lone)00501', [-552.2, -4.5, 846.6]), ('#-265834', 'Clone)0041', [-551.8, -4.6, 848.6]), ('#-268578', 'Clone)0060', [-554.6, -4.9, 839.3])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.8, -4.6, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+   health [('70', [-552.2, -4.5, 846.6]), ('35', [-551.8, -4.6, 848.6]), ('70', [-554.6, -4.9, 839.3])] log ['in place: done in 177 ms', '2 of 2 cave families found, 2 spawned anew | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their spot, 3 of 3 laid down as captured (the las'] times ['] Perf (30 s): 235.4 fps, worst 179 ms, 2 over 50 ms, GC x0 | overlay tick 0.09 ms avg, 23.47 max | GL 0.00 ms/frame, 1.0 passes (4.0 skipped), 0 verts/frame | heap +11', '] Frame (30 s, 7064 frames): 4.25 ms/frame = waiting 0.03 (GPU / render thread / present) + start to Update 0.37 (0.21 without a physics step, 0.84 with, 25% of frames)', '] Load timing: hitch 241 ms', "] Savestate restore 'e2e-t2280-cave-src': held at capture: nothing, 0 ms after the load.", "] Savestate restore 'e2e-t2280-cave-src' in place: done in 177 ms, identifiers 167 -> 167, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not fou"] []
+   hit 1 times: #-265834 Health -65
+  surface bodies 0
+   killed, out, Quick load [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '1', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-269950', 'Clone)0072', [-552.2, -4.5, 846.6]), ('#-295820', 'Clone)0090', [-551.8, -4.6, 848.6]), ('#-271322', 'Clone)0080', [-554.6, -4.9, 839.3])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.8, -4.6, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+   health [('70', [-552.2, -4.5, 846.6]), ('35', [-551.8, -4.6, 848.6]), ('70', [-554.6, -4.9, 839.3])] log ['in place: done in 178 ms', '2 of 2 cave families found (1 made again, its last member had died), 1 spawned anew | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their sp', '3 of 3 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 0 degrees), 3 turned back to it (until 4.5 s after), 1 family gone or not there yet, spawned in the wait, members spawned in 0.08 s.\r'] times ['] Load timing: hitch 238 ms', "] Savestate restore 'e2e-t2280-cave-src': held at capture: nothing, 0 ms after the load.", "] Savestate restore 'e2e-t2280-cave-src' in place: done in 178 ms, identifiers 167 -> 167, deleted 0 not in the save, removed 0 item(s) made since the capture, removed "] []
+   hit 1 times: #-295820 Health -65
+  surface bodies 0
+   killed, out, RESTART [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '1', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-297192', 'lone)01003', [-552.2, -4.5, 846.6]), ('#-340192', 'lone)01200', [-551.8, -4.7, 848.6]), ('#-298774', 'Clone)0110', [-554.6, -4.9, 839.3])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.8, -4.7, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+   health [('70', [-552.2, -4.5, 846.6]), ('35', [-551.8, -4.7, 848.6]), ('70', [-554.6, -4.9, 839.3])] log ['in place: done in 181 ms'] times ['] Load timing: hitch 248 ms', "] Savestate restore start state of 'e2e-t2280-cave': held at capture: nothing, 0 ms after the load.", "] Savestate restore start state of 'e2e-t2280-cave' in place: done in 181 ms, identifiers 167 -> 167, deleted 0 not in the save, removed 0 item(s) made since the captur"] []
+[] 111
+
+=== piece c6
+   hit 1 times: #-340192 Health -65
+  out 10 s, bodies in 900 m 3 ['#-272694  mutant_female(Clone)00101/mutant_female_BASE  (81.98, 88.7, -691.38)  821.9 m', '#-264462  mutant_male(Clone)0030/mutant_male_BASE  (83.12, 88.7, -693.8)  823.2 m']
+  out 20 s, bodies in 900 m 3 ['#-272694  mutant_female(Clone)00101/mutant_female_BASE  (81.98, 88.7, -691.38)  821.9 m', '#-264462  mutant_male(Clone)0030/mutant_male_BASE  (83.12, 88.7, -693.8)  823.2 m']
+  out 30 s, bodies in 900 m 3 ['#-272694  mutant_female(Clone)00101/mutant_female_BASE  (81.98, 88.7, -691.38)  821.9 m', '#-264462  mutant_male(Clone)0030/mutant_male_BASE  (83.12, 88.7, -693.8)  823.2 m']
+  out 40 s, bodies in 900 m 3 ['#-272694  mutant_female(Clone)00101/mutant_female_BASE  (81.98, 88.7, -691.38)  821.9 m', '#-264462  mutant_male(Clone)0030/mutant_male_BASE  (83.12, 88.7, -693.8)  823.2 m']
+  out 50 s, bodies in 900 m 3 ['#-272694  mutant_female(Clone)00101/mutant_female_BASE  (81.98, 88.7, -691.38)  821.9 m', '#-264462  mutant_male(Clone)0030/mutant_male_BASE  (83.12, 88.7, -693.8)  823.2 m']
+   killed, the surface families there, Quick load [name, skinny, pale, members, enabled] [['mutantCaveSpawner', '0', '2', '2', 'True'], ['mutantCaveSpawner (again)', '1', '0', '1', 'True']] {'numActiveSpawns': '1', 'allCaveSpawns': '87', 'updatingCaves': 'True'} bodies [('#-341564', 'Clone)0134', [-552.2, -4.5, 846.6]), ('#-265834', 'lone)00410', [-551.8, -4.6, 848.6]), ('#-261718', 'lone)00100', [-554.6, -4.9, 839.3])]
+   kinds [('not skinny', [-552.2, -4.5, 846.6]), ('skinny', [-551.8, -4.6, 848.6]), ('not skinny', [-554.6, -4.9, 839.3])]
+   health [('70', [-552.2, -4.5, 846.6]), ('35', [-551.8, -4.6, 848.6]), ('70', [-554.6, -4.9, 839.3])] log ['in place: done in 184 ms', '2 of 2 cave families found (1 made again, its last member had died), 1 spawned anew | positions: 3 of 3 placed, 0 sleep blocker(s) cleared, 2 sleeping families, 3 of 3 asleep on their sp', '3 of 3 laid down as captured (the last 1.0 s after, 2 time(s) at most, bodies turned by up to 0 degrees), 3 turned back to it (until 4.5 s after), 1 family gone or not there yet, spawned in the wait, members spawned in 0.06 s.\r'] times ['] Load timing: hitch 240 ms', "] Savestate restore 'e2e-t2280-cave-src': held at capture: nothing, 0 ms after the load.", "] Savestate restore 'e2e-t2280-cave-src' in place: done in 184 ms, identifiers 167 -> 167, deleted 0 not in the save, removed 0 item(s) made since the capture, removed ", '] Perf (30 s): 227.6 fps, worst 240 ms, 6 over 50 ms, GC x1 (GC frames 240 ms avg, 240 max) | overlay tick 0.10 ms avg, 54.60 max | GL 0.02 ms/frame, 2.0 passes (8.0 sk', '] Frame (30 s, 6829 frames): 4.39 ms/frame = waiting 0.04 (GPU / render thread / present) + start to Update 0.44 (0.22 without a physics step, 1.06 with, 26% of frames)'] []
+bodies 3
+cave spawners by distance [(2, '_mutantSetup/mutantCaveSpa', (-553.0, -0.3, 843.8)), (3, '_mutantSetup/mutantCaveSpa', (-553.83, -0.3, 842.08)), (208, '_mutantSetup/mutantCaveSpa', (-748.11, -14.51, 774.11)), (259, '_mutantSetup/mutantCaveSpa', (-458.28, 56.53, 1077.6)), (272, '_mutantSetup/mutantCaveSpa', (-345.78, -26.73, 668.92)), (294, '_mutantSetup/mutantCaveSpa', (-340.19, -24.8, 642.46)), (310, '_mutantSetup/mutantCaveSpa', (-314.06, 45.02, 1035.23)), (426, '_mutantSetup/mutantCaveSpa', (-336.21, -362.65, 774.53)), (439, '_mutantSetup/mutantCaveSpa', (-308.73, -362.65, 782.3)), (468, '_mutantSetup/mutantCaveSpa', (-263.95, -362.65, 922.98)), (471, '_mutantSetup/mutantCaveSpa', (-255.4, -362.65, 907.1)), (489, '_mutantSetup/mutantCaveSpa', (-188.93, 67.25, 524.54)), (495, '_mutantSetup/mutantCaveSpa', (-246.0, -362.65, 988.0)), (602, '_mutantSetup/mutantCaveSpa', (-206.6, 19.18, 352.21))]
+[] 84
+
+=== piece c7
+at (-746, -12, 774) bodies within 90 m [('Clone)0060', [-743, -19, 772]), ('Clone)0090', [-740, -19, 765]), ('one)005010', [-758, -19, 773])] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\c7-746.png
+at (-344, -24, 668) bodies within 90 m [('lone)00100', [-331, -28, 671]), ('lone)01200', [-344, 10, 647]), ('lone)00720', [-339, 16, 640]), ('Clone)0080', [-341, 19, 633])] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\c7-344.png
+at (-206, 21, 352) bodies within 90 m [('one)010030', [-210, 16, 350]), ('Clone)0110', [-209, 16, 356]), ('Clone)0020', [-213, 14, 334])] {'numActiveSpawns': '0', 'allCaveSpawns': '87', 'updatingCaves': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\c7-206.png
+[] 36
+
+=== piece m1
+[]
+{'Flare': '43', 'FlareGun': '44', 'Lighter': '48', 'PlasticTorch_Bow': '283', 'PlasticTorch_ModernBow': '287', 'Molotov': '71', 'Log': '78', 'Bow': '79', 'RecurveBow': '279', 'Arrows': '83', 'FlareGunAmmo': '107'}
+10
+['bridge', 'fsm', 'collectibles', 'hud', 'hud-before-fresh-slate', 'hud-before-fresh-slate-2', 'hud-before-fresh-slate-3', 'hud-before-fresh-slate-4', 'locations', 'logs', 'paint', 'problems', 'held', 'pending', 'qa', 'run-reports', 'run-starts', 'runs', 'coop-check', 'coopwait']
+['ARROW', 'ATMOSPHERE', 'AXE', 'BOMB', 'BOOZE', 'CLOTH', 'FEATHER', 'FLARE', 'FLASHLIGHT', 'LIGHTER', 'MAP', 'ME', 'MEAT', 'MOLOTOV', 'NAMES', 'PLACE', 'ROCK', 'ROPE', 'SAP', 'SPEAR', 'SPIKED', 'SPIKES', 'STASH', 'STICK', 'add', 'before_it', 'beside', 'camera', 'e2e', 'elapsed', 'equip', 'eyes', 'faded', 'film', 'go_to', 'held', 'hold', 'holds', 'json', 'known', 'lib', 'longest', 'many', 'moment', 'named', 'nearest', 'note', 'number', 'off', 'over', 'played', 'raised', 're', 'recorded', 'runner', 'show', 'stand', 'stutter', 'tilt', 'time', 'trace', 'value', 'view', 'warned']
+
+=== piece m2
+144
+pass     29-2a owned before and after each throw (arrow, spear, molotov, flare, bomb; the bomb by the key, try 1) | want one less each time, 5 throws | read [[5, 4], [1, 0], [2, 1], [2, 1], [2, 1]]
+pass     29-2b the molotov as it was thrown | want lit | read lit
+pass     29-2c the run's record: thrown things | want 5 or more (an arrow, a spear, a molotov, a flare, a bomb) | read [8]
+look     29-2d each flies or lies where it did in the run, the molotov's fire and the flare's light too (each pair: the run, then the replay in first person) | picture 29-2d-run-arrow, 29-2d-replay-arrow, 29-2d-run-spear, 29-2d-replay-spear, 29-2d-run-molotov, 29-2d-replay-molotov, 29-2d-run-flare, 29-2d-replay-flare
+look     29-2e the bomb at the same place, its blast at the same moment, then what lies on the ground (each pair: the run, then the replay in first person) | picture 29-2e-run-bomb-flies, 29-2e-replay-bomb-flies, 29-2e-run-bomb-later, 29-2e-replay-bomb-later, 29-2e-run-all-lie, 29-2e-replay-all-lie
+pass     29-2f over the blast at normal speed: a replay on, the watcher's health | want True, above 90 | read ['True', 100.0]
+pass     29-2g warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     29-2h after it: copies of thrown things left in the world | want 0 object(s) | read 0 object(s), nearest first
+by hand  29-2i a multi-thrower with a timed bomb, a rock and a molotov used in a run; a stick dropped and picked up again; a log put down: each in the replay as in the run
+
+=== piece m3
+logs in hand 1 after the key 0
+lit [(2, ['True', 'True']), (2, ['True', 'True'])]
+record [11] []
+["] Replay props: copy made, 'Log': 3 renderer(s), 0 particle system(s), 0 light(s), 19 component(s) removed, 0 animator(s), sound none.", "] Replay props: copy made, 'Molotov': 16 renderer(s), 8 particle system(s), 1 light(s), 25 component(s) removed, 1 animator(s), sound none, speeds: ", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_060': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) remov", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_033': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) remov", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_022': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) remov", "] Replay props: copy made, 'Molotov/SmirBroken/ZBrush_defualt_group_cell_015': 3 renderer(s), 2 particle system(s), 0 light(s), 3 component(s) remov"]
+longest frame, ms {'run 1': 0.0, 'run 2': 0.0, 'no run 1': 0.0, 'no run 2': 0.0} 126
+look     h25a log and fire as in the run (each pair: the run, then the replay in first person) | picture h25a-run-log, h25a-replay-log, h25a-run-fire, h25a-replay-fire
+pass     h25b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece z1
+call static:ForestOverlay.Game.FrameTimer Spikes -> Spikes() returned "0 frame(s) of 25 ms or more"
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\z1-gameplay.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\z1-controls.png
+fov  errors ['[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/lighter_on" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[2]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[2]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[2]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/ambient/fauna/songbirds" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.']
+
+=== piece z2
+['FOREST OVERLAY', 'V0.24.552', 'PRACTICE', 'EDIT HUD', 'PRACTICE', 'VIEWS', '100%', 'SETTINGS', 'QA', 'UPDATES', 'DEVELOPER', 'KEYS', 'KEY REMAPS', 'DEATHS', 'GAME', 'PAINT', 'GENERAL', 'RESET ALL KEYS', 'PRACTICE AND RUNS', 'Restart', 'F7', 'Abort run', '[', 'Manual split / finish', 'F12', 'Next comparison', 'Finish screen: watch the run', 'F9']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\z2-page.png
+[] ['6:41.000', 'SINKHOLE', '8:59.400', 'END', '11:20.900', '4', '2', '.', '9', '0', '2', 'SAMPLE', 'DRAG', 'MOVE', 'DRAG AN EDGE', 'SIZE', 'RIGHT-CLICK', 'BACK TO THE COLUMN', 'ALT', 'NO SNAPPING', 'Edit HUD', 'Timer', 'PANEL', 'Finish screen', 'Values', 'Inputs', 'ESC', 'DONE', 'PROFILE', 'Default']
+
+=== piece z3
+z3-b 'Timer' found 1 [(94, 142, 52, 22)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\z3.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\suspicious-kepler-8704b2\tests\e2e\reports\round17-20270101-202402\z3-page.png
+[[160, 298, 145, 1]]
+
