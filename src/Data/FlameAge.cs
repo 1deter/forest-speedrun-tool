@@ -15,6 +15,14 @@ namespace ForestOverlay.Data
         private const float Apart = 0.5f;
         private const float Newly = 0.1f;  // lit just now: it grows by itself
 
+        /// What a particle system is to be worked out to, in the seconds it counts itself (Unity's Simulate leaves its
+        /// simulationSpeed out), to look as after `lit` seconds of the run. Once its first particles have died (`life`, in
+        /// its own seconds) it looks the same from then on.
+        public static float Own(float lit, float speed, float life)
+        {
+            return Math.Min(Math.Max(0f, lit) * (speed > 0.01f ? speed : 1f), Math.Max(0f, life) + 1f);
+        }
+
         private bool _on;
         private float _age;
 

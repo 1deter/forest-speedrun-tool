@@ -22,7 +22,11 @@ namespace ForestOverlay.Game
     // same pool, parents it to nothing and gives it back as it is destroyed
     // (live, tasks/notes/T-0416.md). Which of its fields holds the flame is
     // not in the notes, so they are asked for what they hold: an object that
-    // is on, is no part of the bottle and is named as a fire.
+    // is on, is no part of the bottle and is named as a fire (right in game,
+    // 2027-01-01). Once the run showed two more flames and a burning plant
+    // beside it that were not recorded, cause not known (I-1739 of that play):
+    // so for a while after one the pool is looked through for flames nobody
+    // told of, and the log says whose they were (Missed).
     //
     // IL (docs/game-notes.md *Fire, and what a Quick load leaves of it* and
     // *Burning plants, flame by flame*): Ignite sets a plant alight, BurnPoint takes one
@@ -70,11 +74,15 @@ namespace ForestOverlay.Game
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private const int MostPlants = 200, MostFlames = 800, MostSpreads = 32;
         private const float SpreadFor = 60f;      // s a bottle that is not broken is asked
+        private const float MissedFor = 20f, MissedEvery = 0.25f;   // s
 
         private static readonly List<Plant> Plants = new List<Plant>();
         private static readonly List<Flame> Flames = new List<Flame>();
         private static readonly List<Spread> Spreads = new List<Spread>();
-        private static Type _spread;
+        private static Type _spread, _damage, _particle;
+        private static Transform _pool;           // where the game's flames lie, known from a bottle's
+        private static float _poolUntil, _poolNext;
+        private static bool _missedSaid, _hookSaid;
         private static readonly List<FieldInfo> SpreadHolds = new List<FieldInfo>();
         private static readonly Dictionary<GameObject, string> Names = new Dictionary<GameObject, string>();
 
@@ -106,6 +114,8 @@ namespace ForestOverlay.Game
                 if (SpreadHolds.Count == 0) missing += " MasterFireSpread's flame";
                 Type fire = PartTable.FindType("FireDamage"), flame = PartTable.FindType("FireParticle");
                 _tree = PartTable.FindType("FireDamageTree");
+                _damage = fire;
+                _particle = flame;
                 if (fire != null)
                 {
                     _lodBase = fire.GetField("LodBase", Inst);
@@ -162,6 +172,7 @@ namespace ForestOverlay.Game
             Flames.Clear();
             Spreads.Clear();
             Names.Clear();
+            _pool = null;
             try { if (_harmony != null) _harmony.UnpatchSelf(); }
             catch (Exception) { }
             _harmony = null;
@@ -205,6 +216,7 @@ namespace ForestOverlay.Game
                 Flames.RemoveAt(i);
             }
             for (int i = Spreads.Count - 1; i >= 0; i--) if (!Spreading(Spreads[i], now, told)) Spreads.RemoveAt(i);
+            if (_pool != null && now >= _poolNext) Missed(now, told);
             for (int i = Plants.Count - 1; i >= 0; i--)
             {
                 Plant p = Plants[i];
@@ -316,8 +328,51 @@ namespace ForestOverlay.Game
                 f.Name = name;
                 Flames.Add(f);
                 if (told) Tell(f, WorldMark.Lit, now);
+                _pool = f.At.parent;
+                _poolUntil = now + MissedFor;
+                _poolNext = now + MissedEvery;
             }
             return true;
+        }
+
+        // Flames in the game's pool that burn and were not told of: a plant's, whose lighting went past the hooks, or
+        // nobody's. What lies under another parent than the pool is not looked at.
+        private static void Missed(float now, bool told)
+        {
+            _poolNext = now + MissedEvery;
+            if (now >= _poolUntil || _particle == null || _parent == null) { _pool = null; return; }
+            for (int i = 0; i < _pool.childCount && Flames.Count < MostFlames; i++)
+            {
+                Transform at = _pool.GetChild(i);
+                if (!at.gameObject.activeInHierarchy) continue;
+                bool known = false;
+                for (int k = 0; k < Flames.Count && !known; k++) known = ReferenceEquals(Flames[k].At, at);
+                if (known) continue;
+                Component c = at.GetComponent(_particle);
+                if (c == null) continue;
+                Component of = _parent(c) as Component;
+                Plant p = of != null ? Of(of) : null;
+                // A plant we know: its new flames are looked for in this same frame.
+                if (p != null) { p.Look = true; continue; }
+                bool plant = of != null && _damage.IsInstanceOfType(of);
+                if (of != null && !plant) continue;   // some other thing's fire, which is recorded as its own
+                if (plant && !_burning(of)) plant = false;   // the one it was lent to before
+                if (plant) Follow(of, told ? now : -1f);
+                else
+                {
+                    Flame f;
+                    f.Fire = null;
+                    f.Of = null;
+                    f.At = at;
+                    f.P = at.position;
+                    f.Name = NameOf(at.gameObject);
+                    Flames.Add(f);
+                    if (told) Tell(f, WorldMark.Lit, now);
+                }
+                if (_missedSaid || _log == null) continue;
+                _missedSaid = true;
+                _log.LogInfo("Replay fires: a flame beside a thrown fire that no hook told of, " + (plant ? "of " + of.name + " (" + of.GetType().Name + ")" : "of nobody") + "; recorded from now on.");
+            }
         }
 
         // Each name read is a new string; the pool's flames are the same few.
@@ -372,29 +427,39 @@ namespace ForestOverlay.Game
             try
             {
                 Component fire = __instance as Component;
-                if (fire == null || Plants.Count >= MostPlants || !_burning(fire) || Of(fire) != null) return;
-                Plant p = new Plant();
-                p.Fire = fire;
-                p.P = fire.transform.position;
-                p.Tree = _tree != null && _tree.IsInstanceOfType(fire);
-                p.Look = true;
-                Component lod = _lodBase != null ? _lodBase.GetValue(fire) as Component : null;
-                if (lod == null && p.Tree) lod = WorldWatch.TreeLod(fire);
-                if (lod != null)
-                {
-                    p.Name = WorldWatch.SceneName(lod, out p.Tree);
-                    p.P = lod.transform.position;
-                }
-                else if (ReferenceEquals(_letGo, fire))
-                {
-                    p.Name = _letGoName;
-                    p.P = _letGoAt;
-                }
-                Plants.Add(p);
-                Say(p, _used(fire), 1f, WorldWatch.Recording ? Time.unscaledTime : -1f);
+                if (fire != null && _burning(fire) && Of(fire) == null) Follow(fire, WorldWatch.Recording ? Time.unscaledTime : -1f);
             }
-            catch (Exception) { }
+            catch (Exception e)
+            {
+                if (!_hookSaid && _log != null) _log.LogWarning("Replay fires: a plant that was lit could not be followed, " + e.GetType().Name + ": " + e.Message);
+                _hookSaid = true;
+            }
             _letGo = null;
+        }
+
+        // A burning plant not known yet. `at` below 0: nothing is told, only kept.
+        private static void Follow(Component fire, float at)
+        {
+            if (Plants.Count >= MostPlants) return;
+            Plant p = new Plant();
+            p.Fire = fire;
+            p.P = fire.transform.position;
+            p.Tree = _tree != null && _tree.IsInstanceOfType(fire);
+            p.Look = true;
+            Component lod = _lodBase != null ? _lodBase.GetValue(fire) as Component : null;
+            if (lod == null && p.Tree) lod = WorldWatch.TreeLod(fire);
+            if (lod != null)
+            {
+                p.Name = WorldWatch.SceneName(lod, out p.Tree);
+                p.P = lod.transform.position;
+            }
+            else if (ReferenceEquals(_letGo, fire))
+            {
+                p.Name = _letGoName;
+                p.P = _letGoAt;
+            }
+            Plants.Add(p);
+            Say(p, _used(fire), 1f, at);
         }
 
         private static void PointPostfix(object __instance)

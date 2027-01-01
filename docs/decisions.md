@@ -4296,6 +4296,11 @@ finish counts as a new best.
   world was loaded, where the bodies come on 1.8 s after the placement and
   the world stood by then. Now the world stops once the sleepers within
   170 m lie, at most 3 s after the placement; without one as before.
+- **A jump into a fire shows its flames as old as the run's (T-2283, built
+  2027-01-01, not seen in game).** Flames of molotovs and plants are worked out
+  again with each jump, in the particles' own seconds. For 20 s after a
+  thrown fire the game's flame pool is looked through for flames no hook told
+  of: once two and a burning plant were missing in a run, cause not known.
 - **Cave cannibals captured on the floor get their turn back (T-2281, built
   2027-01-01, not seen in game).** A spawner's `paleOnCeiling` covers the whole
   family, but its members walk and sleep on the floor too: only one captured

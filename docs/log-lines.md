@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2077 log calls.
+373 prefixes from 2079 log calls.
 
 ## `ActionRecorder`
 
@@ -2665,7 +2665,9 @@ Written by BurnStage.cs, BurnWatch.cs; info / warning.
 
 - info `Replay fires: <plants> plant(s) burn, <found> found here now, with <flames> flame(s)<..>.`
 - warning `Replay fires: <what>.`
+- info `Replay fires: a flame beside a thrown fire that no hook told of, <..>; recorded from now on.`
 - warning `Replay fires: a look at what burns failed, <..>: <e.Message>`
+- warning `Replay fires: a plant that was lit could not be followed, <..>: <e.Message>`
 - info `Replay fires: watching what burns (<hooks> hook(s))<..>.`
 
 ## `Replay icons`

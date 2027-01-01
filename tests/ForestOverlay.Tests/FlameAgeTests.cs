@@ -57,6 +57,26 @@ namespace ForestOverlay.Tests
             Assert.InRange(told.Count, 5, 7);              // not in every frame: each makes them anew
         }
 
+        [Theory]
+        [InlineData(1.7f, 2f, 4f, 3.4f)]     // a flame at twice the clock, its particles live 4 of its own seconds
+        [InlineData(1.7f, 1f, 4f, 1.7f)]
+        [InlineData(5f, 2f, 4f, 5f)]         // no more than until the first have died
+        [InlineData(0.5f, 0f, 4f, 0.5f)]
+        public void AFlameIsWorkedOutInItsOwnSeconds(float lit, float speed, float life, float want)
+        {
+            Assert.Equal(want, FlameAge.Own(lit, speed, life), 3);
+        }
+
+        [Fact]
+        public void AJumpOnInsideTheFireIsToldAgain()
+        {
+            FlameAge a = new FlameAge();
+            float by;
+            Assert.True(Told(ref a, 1.73f, 0f, out by));
+            Assert.True(Told(ref a, 4.8f, 0f, out by));
+            Assert.Equal(4.8f, by, 3);
+        }
+
         [Fact]
         public void GoneAndBackItBeginsAnew()
         {
