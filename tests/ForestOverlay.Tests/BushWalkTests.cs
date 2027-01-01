@@ -74,6 +74,8 @@ namespace ForestOverlay.Tests
             public int Entries;
             public float Reach = 1.5f;        // of the bush and the visitor
             public float Fps = 60f;
+            public bool Smooth;               // as the visitor went before T-2859
+            public float Said { get { return Speed; } }
             public bool Uneven;               // every frame up to a tenth longer or shorter
             private int _frames;
             public bool Player;               // the run itself: the player with their own listener, no visitor
@@ -109,7 +111,7 @@ namespace ForestOverlay.Tests
                     Fixed += 0.02f;
                     Vector3 way;
                     float came, swayed = -1f, over;
-                    if (!Player && Walk.Lend(Speed) && BushWalk.CameIn(Samples, T, X(8f), Reach, out way, out came, out over)) { Speed = came; swayed = over; }
+                    if (!Player && Walk.Lend(Speed) && BushWalk.CameIn(Samples, BushWalk.Stepped(T), X(8f), Reach, out way, out came, out over, 0f, Fps)) { Speed = came; swayed = over; }
                     bool there = _body && Now >= BushFrom && System.Math.Abs(_at - 8f) < Reach, meets = there && !_inside && _listens;
                     if (meets)
                     {
@@ -139,7 +141,8 @@ namespace ForestOverlay.Tests
 
                 T += plays ? real : stepped;
                 _scale = plays || runs ? 1f : 0f;
-                Vector3 p = ReplayCamera.PositionAt(Samples, T);
+                // Both by steps: the player's body has nothing between two steps of the physics, and the visitor goes as it did.
+                Vector3 p = ReplayCamera.PositionAt(Samples, Smooth ? T : BushWalk.Stepped(T));
                 // Their own listener was at work long before the run: no leap from far away in it.
                 if (Player) { if (!_listens) _old = p.x; _listens = true; _at = p.x; }
                 else switch (Walk.Next(T, p, Now, Fixed))
@@ -148,8 +151,8 @@ namespace ForestOverlay.Tests
                     case BushWalk.Step.Leave: _listens = false; _at = -5000f; break;
                     case BushWalk.Step.Stand: _body = false; _listens = true; _at = p.x; if (Told && _left) _timer = Lasts; break;
                     case BushWalk.Step.Halt: _at = p.x; Speed = 0f; break;
-                    case BushWalk.Step.GoOn: _at = p.x; Speed = BushWalk.Listened(Samples, T); break;
-                    case BushWalk.Step.Enter: _body = true; _at = p.x; Speed = BushWalk.Listened(Samples, T); break;
+                    case BushWalk.Step.GoOn: _at = p.x; Speed = BushWalk.Listened(Samples, BushWalk.Stepped(T), Fps); break;
+                    case BushWalk.Step.Enter: _body = true; _at = p.x; Speed = BushWalk.Listened(Samples, BushWalk.Stepped(T), Fps); break;
                     default: _at = p.x; break;
                 }
 
@@ -334,6 +337,13 @@ namespace ForestOverlay.Tests
             public Path Leap(float x) { _x = x; return this; }
         }
 
+        // The game's listener goes by its own frames, ours by steps of the physics: a little apart. Uneven frames at about the rate
+        // of the physics have no step, one or two of them by chance, and two runs of the same walk differ as much.
+        private static float Off(float run, float fps, bool uneven)
+        {
+            return System.Math.Max(0.6f, run * (uneven && fps <= BushWalk.Physics ? 0.3f : 0.12f));
+        }
+
         // The replay jumped while paused to 1.5 s before the end and played, against the run played through.
         private static void LiesAsInTheRun(List<RunSample> s, float reach, float fps = 60f, bool uneven = false)
         {
@@ -349,8 +359,7 @@ namespace ForestOverlay.Tests
             jumped.Pause(0.5f, 0f);
             jumped.Play(1.5f);
             Assert.Equal(run.Entries, jumped.Entries);
-            // The game's listener smooths by frames, ours by 60 a second: at other rates they differ a little.
-            float off = System.Math.Max(0.6f, run.Angle * 0.12f);
+            float off = Off(run.Angle, fps, uneven);
             Assert.InRange(jumped.Angle, run.Angle - off, run.Angle + off);
         }
 
@@ -419,7 +428,7 @@ namespace ForestOverlay.Tests
                         g.Pause(1f, 0f);
                         g.Play(4f + before);
                         Assert.Equal(1, g.Entries);
-                        float off = System.Math.Max(0.6f, run.Angle * 0.12f);
+                        float off = Off(run.Angle, fps, uneven);
                         Assert.True(System.Math.Abs(g.Angle - run.Angle) <= off, speed + " m/s, " + into + " m in, paused " + before + " s before: " + g.Angle + ", the run " + run.Angle);
                     }
                 }
@@ -465,11 +474,76 @@ namespace ForestOverlay.Tests
                         g.Pause(0.5f, 0f);
                         g.Play(4f - after);
                         Assert.Equal(1, g.Entries);
-                        float off = System.Math.Max(0.6f, run.Angle * 0.12f);
+                        float off = Off(run.Angle, fps, uneven);
                         Assert.True(System.Math.Abs(g.Angle - run.Angle) <= off, speed + " m/s, " + into + " m in, put there " + after + " s after: " + g.Angle + ", the run " + run.Angle);
                     }
                 }
             }
+        }
+
+        // Session AO (2026-12-31), 255 frames: walking at 6.2 m/s the game's listener went from 0.41 to 0.99 in 0.52 s; the run's sapling
+        // had 0.946 and the replay's 0.665.
+        [Fact]
+        public void TheListenerSaysMoreThanTheWalkAboveSixtyFrames()
+        {
+            List<RunSample> s = new Path(0f).Walk(40f, 6.2f).S;
+            Game g = new Game { Fps = 255f, Player = true, Smooth = false };
+            g.Samples.Clear();
+            g.Samples.AddRange(s);
+            while (g.Said < 0.41f) g.Frame(true, 0f);
+            g.Play(0.52f);
+            Assert.InRange(g.Said, 0.94f, 1.06f);
+            g.Play(3f);
+            Assert.InRange(g.Said, 1.2f, 1.35f);
+            Assert.InRange(BushWalk.Listened(s, g.T, 255f), g.Said * 0.95f, g.Said * 1.05f);
+
+            Game before = new Game { Fps = 255f, Player = true, Smooth = true };
+            before.Samples.Clear();
+            before.Samples.AddRange(s);
+            before.Play(4f);
+            Assert.InRange(before.Said, 0.7f, 0.8f);
+        }
+
+        [Theory]
+        [InlineData(30f)]
+        [InlineData(60f)]
+        [InlineData(75f)]
+        [InlineData(100f)]
+        [InlineData(144f)]
+        [InlineData(255f)]
+        [InlineData(400f)]
+        public void ItIsWorkedOutAsTheGameSaysItAtAnyFrameRate(float fps)
+        {
+            foreach (float speed in new[] { 2.5f, 6.5f })
+            {
+                List<RunSample> s = new Path(0f).Wait(1f).Walk(speed * 4f, speed).S;
+                Game g = new Game { Fps = fps, Player = true };
+                g.Samples.Clear();
+                g.Samples.AddRange(s);
+                g.Play(1f);
+                for (int i = 0; i < 8; i++)
+                {
+                    g.Play(0.35f);
+                    float off = System.Math.Max(0.04f, g.Said * 0.12f);
+                    Assert.InRange(BushWalk.Listened(s, g.T, fps), g.Said - off, g.Said + off);
+                }
+            }
+        }
+
+        // Watched from the start to the bush, and jumped to: both as the run at 255 frames.
+        [Fact]
+        public void AtAHighFrameRateItLiesAsInTheRun()
+        {
+            foreach (float speed in new[] { 2.5f, 6.5f })
+                foreach (float into in new[] { 0.6f, 1.3f })
+                {
+                    List<RunSample> s = new Path(1.5f).Wait(5f).Walk(5f + into, speed).Wait(5f).S;
+                    LiesAsInTheRun(s, 1.5f, 255f);
+                    Game run = new Game { Player = true, Fps = 255f }, played = new Game { Fps = 255f };
+                    foreach (Game g in new[] { run, played }) { g.Samples.Clear(); g.Samples.AddRange(s); g.Play(s[s.Count - 1].T - 0.5f); }
+                    float off = Off(run.Angle, 255f, false);
+                    Assert.InRange(played.Angle, run.Angle - off, run.Angle + off);
+                }
         }
 
         [Fact]

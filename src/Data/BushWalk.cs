@@ -29,6 +29,20 @@ namespace ForestOverlay.Data
         public const float FullSpeed = 8f;     // the game's own: m/s that count as 1
         public const float MostSpeed = 1.5f;
         private const float Stride = 0.1f;
+
+        /// The player's body goes on only in the steps of the physics, with nothing between them (game-notes *Player physics
+        /// numbers*). Above 60 frames a second their listener so sees frames with a whole step and frames with none, and as it
+        /// falls half as fast as it rises it says more than they walk: 1.6 times at 255 frames (I-1322, T-2859).
+        public const float Physics = 60f;
+
+        /// The time of the run's last step of the physics by `t`: where the player's own listener saw them.
+        public static float Stepped(float t) { return (float)(System.Math.Floor(t * (double)Physics + 0.001) / Physics); }
+
+        // Frames for one step of the physics.
+        private static float Share(float fps) { return Mathf.Max(1f, fps / Physics); }
+
+        // MostSpeed as the listener says it at that frame rate: walking evenly it comes to this times the speed.
+        private static float Most(float fps) { return MostSpeed * 2f * Share(fps) / (Share(fps) + 1f); }
         public const float Radius = 0.66f, Tall = 4.7f;    // the visitor's: the player's own (live, 2026-12-24)
         private const float Straight = Tall / 2f - Radius;
 
@@ -151,7 +165,7 @@ namespace ForestOverlay.Data
         /// How the run came into a bush it stands in at `t`, by the game's measure: which way and how fast its own listener
         /// said (I-1565), and `swayed`, how far the bush's time has gone since (by that speed, so one who stands holds it).
         /// The bush's trigger is round `middle`; `reach` = its radius and the visitor's, `tall` = how far its straight part goes up and down (a sapling's trunk). False = it is not in there, or was all along.
-        public static bool CameIn(IList<RunSample> samples, float t, Vector3 middle, float reach, out Vector3 way, out float speed, out float swayed, float tall = 0f)
+        public static bool CameIn(IList<RunSample> samples, float t, Vector3 middle, float reach, out Vector3 way, out float speed, out float swayed, float tall = 0f, float fps = Physics)
         {
             way = Vector3.zero;
             speed = swayed = 0f;
@@ -165,7 +179,8 @@ namespace ForestOverlay.Data
                 if (Within(ReplayCamera.PositionAt(samples, came), middle, reach, tall)) return false;
             }
             // It was outside at `came`. The listener is followed from earlier on; an earlier visit is not this one.
-            Listener l = new Listener(samples, came);
+            Listener l = new Listener(samples, came, fps);
+            float most = Most(fps);
             bool inside = false;
             while (l.Next(t))
             {
@@ -173,24 +188,24 @@ namespace ForestOverlay.Data
                 if (l.T <= came || !Within(l.At, middle, reach, tall)) continue;
                 inside = true;
                 way = l.Way;
-                speed = Mathf.Min(l.Speed, MostSpeed);
+                speed = Mathf.Min(l.Speed, most);
             }
             if (!inside)
             {
                 // It came in since the last of these steps.
                 way = l.Way;
-                speed = Mathf.Min(l.Speed, MostSpeed);
+                speed = Mathf.Min(l.Speed, most);
             }
             return true;
         }
 
-        /// What the runner's own listener said at `t`.
-        public static float Listened(IList<RunSample> samples, float t)
+        /// What the runner's own listener said at `t`, at that many frames a second.
+        public static float Listened(IList<RunSample> samples, float t, float fps = Physics)
         {
             if (samples == null || samples.Count == 0) return 0f;
-            Listener l = new Listener(samples, t);
+            Listener l = new Listener(samples, t, fps);
             while (l.Next(t)) { }
-            return Mathf.Min(l.Speed, MostSpeed);
+            return Mathf.Min(l.Speed, Most(fps));
         }
 
         // The visitor stands upright, and a tall trigger too: only what is beyond their straight parts counts of the height.
@@ -208,18 +223,23 @@ namespace ForestOverlay.Data
         }
 
         // The game's touchBendingPlayerListener along the run's way (IL, tasks/notes/T-2153-answers.md): its speed trails
-        // the runner's, up twice as fast as down, and a leap stays in it for seconds.
+        // the runner's, up twice as fast as down, and a leap stays in it for seconds. One step here is one of the physics: a frame
+        // in which the runner goes all of it, and the frames after it in which they stand.
         private struct Listener
         {
-            private static readonly float Share = (1f - (float)System.Math.Exp(-20f * Frame)) * 0.75f;
+            private readonly float _frames, _up, _stands;
             private readonly IList<RunSample> _samples;
             private int _i;
             public float T;
             public Vector3 At, Way;
             public float Speed;
 
-            public Listener(IList<RunSample> samples, float from)
+            public Listener(IList<RunSample> samples, float from, float fps)
             {
+                _frames = Share(fps);
+                float share = (1f - (float)System.Math.Exp(-20f * Frame / _frames)) * 0.75f;
+                _up = share * 0.25f;
+                _stands = (float)System.Math.Pow(1f - share * 0.125f, _frames - 1f);
                 _samples = samples;
                 T = Mathf.Max(samples[0].T, from - Trails);
                 _i = Mathf.Min(ReplayCamera.SampleIndex(samples, T), samples.Count - 1);
@@ -241,9 +261,9 @@ namespace ForestOverlay.Data
                     At = a.P + (At - a.P) * ((T - a.T) / (_samples[_i].T - a.T));
                 }
                 Vector3 step = At - was;
-                float far = step.magnitude, now = far / Frame / FullSpeed;
+                float far = step.magnitude, now = far / Frame * _frames / FullSpeed;
                 if (far > 0.0001f) Way = step * (1f / far);
-                Speed += (now - Speed) * Share * (now < Speed ? 0.125f : 0.25f);
+                Speed = (Speed + (now - Speed) * (now < Speed ? _up * 0.5f : _up)) * _stands;
                 return true;
             }
         }
