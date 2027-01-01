@@ -415,3 +415,51 @@ near [('male(Clone', '?', 17.09, [543.4, 54.11, -15.15])]
 [('runToCave', [573, 42, -215]), ('runToCave', [195, 81, 512]), ('runToCave', [-17, 52, -317]), ('runToCave', [779, 120, -812]), ('runToCave', [182, 74, -827])]
 near [('male(Clone', 'runToCave', 168.72, [547.74, 53.01, -71.55])]
 
+=== piece 21
+stick {'Stick': '57'} counting True
+    RemoveItem 1 Item(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious)
+round35-20270101-141828\ch-RemoveItem.png
+    AddItem 1 nt32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties)
+round35-20270101-141828\ch-AddItem.png
+    RemoveItem 3 Item(Int32 itemId, Int32 amount, Boolean allowAmountOverflow, Boolean shouldEquipPrevious)
+round35-20270101-141828\ch-RemoveItem.png
+    AddItem 1 nt32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties)
+round35-20270101-141828\ch-AddItem.png
+    AddItem 1 nt32 amount, Boolean preventAutoEquip, Boolean fromCraftingCog, ItemProperties properties)
+round35-20270101-141828\ch-AddItem.png
+e2e-t1603-change file C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\e2e-t1603-change\20270101_144023_30.772.run.fpk
+['[Info   :ForestOverlay] Run memory: 216.8 s, heap 380.9 to 384.1 of 606.0 MB, GC x4 at 212.7 s, 212.9 s.', '[Info   :ForestOverlay] Perf (30 s): 203.1 fps, worst 420 ms, 8 over 50 ms, GC x5 (GC frames 264 ms avg, 420 max) | overlay tick 0.14 ms avg, 126.77 max | GL 0.01 ms/frame, 1.6 passes (6.4 skipped), 0 verts/frame | heap +1389 KB/s, overlay +1048.1 KB/s (most: bridge 1105.3, runtimer 11.6, savestates 11.5 KB/s)', '[Info   :ForestOverlay] Run memory: 30.7 s, heap 378.3 to 383.2 of 606.0 MB, GC x0; 243 KB/s, 7.3 MB: the game and the rest 6.9, packing 0.1, the runner 0.1, buildings 0.1, 17 small.'] []
+
+=== piece 22
+stick {'Stick': '57'} counting True
+    -1 owAmountOverflow, Boolean shouldEquipPrevious) returned True
+round35-20270101-141828\c04.png
+    1 an fromCraftingCog, ItemProperties properties) returned True
+round35-20270101-141828\c08.png
+    -3 owAmountOverflow, Boolean shouldEquipPrevious) returned True
+round35-20270101-141828\c12.png
+    2 an fromCraftingCog, ItemProperties properties) returned True
+round35-20270101-141828\c16.png
+    1 an fromCraftingCog, ItemProperties properties) returned True
+round35-20270101-141828\c20.png
+e2e-t1603-change2 file C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\e2e-t1603-change2\20270101_144134_35.765.run.fpk
+['[Info   :ForestOverlay] Perf (30 s): 215.5 fps, worst 417 ms, 4 over 50 ms, GC x4 (GC frames 135 ms avg, 135 max) | overlay tick 0.08 ms avg, 128.75 max | GL 0.01 ms/frame, 3.0 passes (12.0 skipped), 10 verts/frame | heap +817 KB/s, overlay +568.0 KB/s (most: bridge 659.2, debugview 0.3 KB/s)', '[Info   :ForestOverlay] Perf (30 s): 219.1 fps, worst 420 ms, 3 over 50 ms, GC x1 (GC frames 163 ms avg, 163 max) | overlay tick 0.09 ms avg, 34.45 max | GL 0.00 ms/frame, 0.9 passes (3.7 skipped), 0 verts/frame | heap +626 KB/s, overlay +569.7 KB/s (most: bridge 525.6, savestates 11.5, runtimer 5.6 KB/s)', '[Info   :ForestOverlay] Run memory: 35.8 s, heap 378.3 to 385.0 of 606.0 MB, GC x0; 261 KB/s, 9.1 MB: the game and the rest 8.5, packing 0.2, the runner 0.1, item cards 0.1, buildings 0.1, enemies, read 0.1, 15 small.'] []
+
+=== piece 23
+stick {'Stick': '57'} counting True
+grid False
+round35-20270101-141828\none03.png
+e2e-t1603-nolines file C:\ForestCopies\2\BepInEx\config\ForestOverlay\runs\e2e-t1603-nolines\20270101_144243_35.963.run.fpk
+['[Info   :ForestOverlay] Perf (30 s): 225.6 fps, worst 11 ms, 0 over 50 ms, GC x0 | overlay tick 0.08 ms avg, 5.45 max | GL 0.01 ms/frame, 2.3 passes (9.1 skipped), 75 verts/frame | heap +705 KB/s, overlay +670.4 KB/s (most: bridge 607.7, practicerun 9.6, runtimer 9.3 KB/s)', '[Info   :ForestOverlay] Perf (30 s): 213.4 fps, worst 422 ms, 7 over 50 ms, GC x5 (GC frames 241 ms avg, 422 max) | overlay tick 0.09 ms avg, 123.84 max | GL 0.00 ms/frame, 1.4 passes (5.6 skipped), 29 verts/frame | heap +757 KB/s, overlay +561.4 KB/s (most: bridge 516.9, savestates 11.5, runtimer 2.5 KB/s)', '[Info   :ForestOverlay] Run memory: 36.0 s, heap 378.6 to 382.5 of 606.0 MB, GC x0; 194 KB/s, 6.8 MB: the game and the rest 6.2, the runner 0.2, packing 0.1, enemies, read 0.1, buildings 0.1, 16 small.'] []
+grid True
+
+=== piece 24
+round35-20270101-141828\rp-nge2-02.png
+round35-20270101-141828\rp-nge2-06.png
+round35-20270101-141828\rp-nge2-10.png
+round35-20270101-141828\rp-nge2-14.png
+round35-20270101-141828\rp-nge2-18.png
+round35-20270101-141828\rp-nge2-23.png
+round35-20270101-141828\rp-ines-03.png
+round35-20270101-141828\rp-ines-20.png
+
