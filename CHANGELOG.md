@@ -9,6 +9,14 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.544 - 2027-01-01
+
+- Fixed: suitcases near you no longer vanish at every second Quick load.
+- Fixed: Replays: what the runner takes out of a suitcase or flare case goes in the replay too.
+- Fixed: Replays: your own burning weapon no longer lights the picture, and the mark for where your own throw lands is not in it.
+- Fixed: 100%: every group keeps its heading while a long own list scrolls.
+- Fixed: Edit HUD > Inputs: SURE? stands level with ADD KEY.
+
 ## v0.24.543 - 2026-12-31
 
 - Fixed: Replays: suitcases and flare cases stand where the run was, also when you are far away from it.
