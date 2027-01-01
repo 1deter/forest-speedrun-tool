@@ -1156,6 +1156,7 @@ namespace ForestOverlay.Modules
             Segment s = _library.ById(id);
             if (s == null) return "no practice entry '" + id + "' (spots lists them)";
             if (!ReferenceEquals(s, _selected)) Select(s);
+            else ShowCopyOnline(s);
             return null;
         }
 
@@ -1258,8 +1259,9 @@ namespace ForestOverlay.Modules
         /// it in the list does.
         public void SelectFromMap(Segment s)
         {
-            if (s == null || ReferenceEquals(s, _selected)) return;
-            Select(s);
+            if (s == null) return;
+            if (!ReferenceEquals(s, _selected)) Select(s);
+            else ShowCopyOnline(s);
         }
 
         /// The Map tab's Go: this tab's own Go (refused in run mode the same
@@ -2599,6 +2601,7 @@ namespace ForestOverlay.Modules
             FlushAutosave();
             bool leftUnsaved = left != null && _unsaved.Contains(left);
 
+            ShowCopyOnline(entry);
             _selected = entry;
             _status = "";
 

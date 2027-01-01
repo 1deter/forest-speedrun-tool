@@ -33,6 +33,13 @@ namespace ForestOverlay.Data
             return fetched != null && picked != null && string.Equals(fetched, picked, System.StringComparison.OrdinalIgnoreCase);
         }
 
+        /// A picked spot that is a downloaded copy needs ONLINE opened on it: LOCAL shows, or
+        /// another shared spot is the one picked there (T-2870).
+        public static bool OpensFor(bool copy, bool online, string picked, string id)
+        {
+            return copy && (!online || !FollowsCopy(id, picked));
+        }
+
         /// The shared spots by name (case ignored), the site's order kept for equal names: indices into `names`.
         public static void ByName(IList<string> names, List<int> into)
         {
