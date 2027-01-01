@@ -42,4 +42,4 @@ The four FAILs `put back after the step` in the output are mine: I had set the d
 
 ## The PC afterwards
 
-Two starts, 16:41 to about 17:33, closed by the script. Steam running, not restarted. The saves against `C:\ForestCopies\keep-tester2-0101-551b`: 0 of 48 files had changed. Window 2560x1664. The game's options I moved are back: field of view 95, sound 100, WINDOW MODE windowed as found. Copy 2 holds both Dev files of e3d6d1127. `game-copy.py off` run. The hands ended with exit code 1: the known 1920x1080 line and the four above.
+Two starts between 16:41 and 17:10, both closed by the script. Steam running, not restarted. The saves against `C:\ForestCopies\keep-tester2-0101-551b`: 0 of 48 files had changed. Window 2560x1664. The game's options I moved are back: field of view 95, sound 100, WINDOW MODE windowed as found. Copy 2 holds both Dev files of e3d6d1127. `game-copy.py off` run. The hands ended with exit code 1: the known 1920x1080 line and the four above.
