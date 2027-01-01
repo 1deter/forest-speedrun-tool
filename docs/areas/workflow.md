@@ -214,8 +214,8 @@ files, the suites to re-run), re-runs those suites, scores the rubric
 (correctness, verification, scope, restart, legible, handoff: 0-2 or
 n/a) and records `tasks.py review`:
 - **accept** - the release / push may go. A plugin task still needs
-  in-game evidence to be `confirmed` (`--by forest-tester`, `e2e`,
-  `author` or `qa:<tester>`); a site / bot task is confirmed by the
+  in-game evidence to be `confirmed` (`--by forest-tester`, `tester-2`
+  for the second copy of the game, `e2e`, `author` or `qa:<tester>`); a site / bot task is confirmed by the
   accept plus deploy-watch's live check.
 - **revise** - the task goes back to its maker (`in-progress`; `todo` if
   the maker is busy) with the faults; fix them, commit, and check again.

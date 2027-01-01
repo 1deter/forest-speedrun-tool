@@ -5118,3 +5118,10 @@ means settled between the author and the admin.
 - Official runs: it writes only the game's own two values inside the
   slider's range, so the thread reads it as allowed; not yet put to the
   moderators.
+
+## The second game copy's results count (author, 2027-01-01, project chat)
+
+- "Yes of course", asked whether results from the second copy of the game may
+  close checks of the 1.0 plan: it is the same build on the same PC. `tasks.py`
+  takes `--by tester-2` for `confirmed` as it takes `forest-tester`; a task
+  with a step nobody saw stays open all the same.
