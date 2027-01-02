@@ -186,10 +186,10 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1255 | the row is seen whole (`pc-2027-01-02-tester-2-s22b/run.md`) | its own list still has: a deer beside ten fish, a fish killed, the cost, the keys after 5 min |
+| T-1255 | fish, shark and no harm are seen; what is left is one run with T-1258: `T-1255.md`, steps 1 to 8 | a killed fish sinks, the mesh names, the cost |
 | T-1214 | raft, houseboat, the sled left and the glider dropped are seen; the six looks left are the last part of `T-1210.md` | all six, 1 and 2 first |
 | T-1598 | a real shark's kill in a run from a new game: a start with `--run-file` (the practice file refuses such a run) | the run's time ends at the death |
-| T-1258 | birds and geese are seen (`pc-2027-01-02-tester-2-s22b/run.md`) | its own list still has: a bird killed, the cost, the worst frame, a second level |
+| T-1258 | birds, geese and a second level are seen; the same run, steps 3, 6 and 8 | a killed bird's copy goes. Then only the worst reading beside the flock (I-1284) |
 | T-2331 | motion blur on, and shown to be at work; a hidden own bird shown to be in view: how is in `T-2331.md`, last part | no smear or hole where an own one is hidden |
 
 ## 22: fire on animals, food
