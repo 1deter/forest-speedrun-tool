@@ -54,6 +54,13 @@ namespace ForestOverlay.Game
     //   seat     PlayerSitAction.lockPlayerToBench holds the place every frame
     //            while sitting. Left by UpFromBench, as Take does; it puts them
     //            where they stood before, so before anything else moves them.
+    //            The chair's own script (activateBench) is not told and keeps
+    //            `Sitting`: the next E only cleared it (T-2890, live).
+    //   crane    playerCraneClimbAction sets x, z and the turn every frame.
+    //            Left by ForceCraneReset, which has the crane let go (T-2890).
+    //   thrower  playerEnterRockThrowerAction.doThrower holds the body at the
+    //            seat every frame. Left by exitThrower, as Take does; it asks
+    //            nothing, so only while AnimControl.onRockThrower.
     // ------------------------------------------------------------------
     public static class RideTools
     {
@@ -70,9 +77,9 @@ namespace ForestOverlay.Game
         private static MethodInfo _resetCliff, _resetSled, _stopGlider, _dropGlider, _flyGlider, _exitZip, _enterZip;
         private static MethodInfo _enableSled, _pickupGlider, _setClimbPos, _enterCliff;
         private static Type _gliderAction, _zipAction, _sledAction, _cliffAction;
-        private static FieldInfo _oarOf, _sitting;
-        private static MethodInfo _letGoOfOar, _upFromSeat, _forceUp;
-        private static Type _raftPush, _sitAction;
+        private static FieldInfo _oarOf, _sitting, _chair, _chairTaken, _onCrane, _atThrower;
+        private static MethodInfo _letGoOfOar, _upFromSeat, _forceUp, _offCrane, _offThrower;
+        private static Type _raftPush, _sitAction, _bench, _craneAction, _throwerAction;
         private static Type _zipTrigger, _sledTrigger, _gliderPickup, _cliffAxe;
 
         private static void Resolve()
@@ -96,7 +103,18 @@ namespace ForestOverlay.Game
             {
                 _upFromSeat = _sitAction.GetMethod("UpFromBench", Any, null, Type.EmptyTypes, null);
                 _forceUp = _sitAction.GetMethod("forceDisableBench", Any, null, Type.EmptyTypes, null);
+                _chair = _sitAction.GetField("currentChair", Any);
             }
+            _bench = GameBridge.FindGameType("activateBench");
+            if (_bench != null) _chairTaken = _bench.GetField("Sitting", Any);
+            _craneAction = GameBridge.FindGameType("playerCraneClimbAction");
+            if (_craneAction != null)
+            {
+                _onCrane = _craneAction.GetField("_onCrane", Any);
+                _offCrane = _craneAction.GetMethod("ForceCraneReset", Any, null, Type.EmptyTypes, null);
+            }
+            _throwerAction = GameBridge.FindGameType("playerEnterRockThrowerAction");
+            if (_throwerAction != null) _offThrower = _throwerAction.GetMethod("exitThrower", Any, null, Type.EmptyTypes, null);
             if (local != null)
             {
                 _animControl = local.GetField("AnimControl", Any);
@@ -112,6 +130,7 @@ namespace ForestOverlay.Game
                 _holding = anim.GetField("holdingGlider", Any);
                 _oarOf = anim.GetField("currRaft", Any);
                 _sitting = anim.GetField("sitting", Any);
+                _atThrower = anim.GetField("onRockThrower", Any);
                 _cliffNormal = anim.GetField("cliffEnterNormal", Any);
                 _cliffPos = anim.GetField("cliffEnterPos", Any);
                 _resetCliff = anim.GetMethod("resetCliffClimb", Any, null, Type.EmptyTypes, null);
@@ -205,7 +224,7 @@ namespace ForestOverlay.Game
             return "";
         }
 
-        /// Off the oar of a raft, or up from a bench or chair, the game's own way; "" when at neither.
+        /// Off the oar of a raft, the crane, the rock thrower, or up from a bench or chair, the game's own way; "" when at none.
         /// Before the animation reset and the ropes, and before anything moves the player or asks for their root.
         public static string LeaveSeat()
         {
@@ -220,6 +239,20 @@ namespace ForestOverlay.Game
                     _letGoOfOar.Invoke(raft, null);
                     return "let go of the oar";
                 }
+                Component crane = Action(_craneAction);
+                if (Flag(_onCrane, crane))
+                {
+                    if (_offCrane == null) return "on the crane, the game's way off not found";
+                    _offCrane.Invoke(crane, null);
+                    return Flag(_onCrane, crane) ? "still on the crane: the game's way off did nothing" : "let go of the crane";
+                }
+                if (Flag(_atThrower, anim))
+                {
+                    Component thrower = Action(_throwerAction);
+                    if (thrower == null || _offThrower == null) return "at the rock thrower, the game's way off not found";
+                    _offThrower.Invoke(thrower, null);
+                    return Flag(_atThrower, anim) ? "still at the rock thrower: the game's way off did nothing" : "left the rock thrower";
+                }
                 if (!Flag(_sitting, anim)) return "";
                 Component sit = Action(_sitAction);
                 if (sit == null || _upFromSeat == null) return "sitting, the game's way up not found";
@@ -230,7 +263,12 @@ namespace ForestOverlay.Game
                     _forceUp.Invoke(sit, null);
                     Loosen();      // after a load that deleted the chair the body read kinematic still (live, once)
                 }
-                return Flag(_sitting, anim) ? "still sitting: the game's way up did nothing" : "up from the seat";
+                if (Flag(_sitting, anim)) return "still sitting: the game's way up did nothing";
+                // Never cleared by the game, so only one that thinks it is taken.
+                Transform chair = _chair != null ? _chair.GetValue(sit) as Transform : null;
+                Component bench = chair != null && _bench != null ? chair.GetComponent(_bench) : null;
+                if (bench != null && Flag(_chairTaken, bench)) _chairTaken.SetValue(bench, false);
+                return "up from the seat";
             }
             catch (Exception ex) { return "leaving the oar / seat failed: " + (ex.InnerException ?? ex).Message; }
         }

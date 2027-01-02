@@ -1180,7 +1180,7 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
             string book = BookClose.IfOpen();
             if (book.Length > 0) fall += (fall.Length > 0 ? ", " : "") + book;
-            // At an oar or in a chair: not the player's own any more (T-2889). Once a replay has let go of them (RestoreBegins).
+            // At an oar, a crane, a rock thrower or in a chair: held there every frame (T-2889, T-2890). Once a replay has let go of them (RestoreBegins).
             string seat = RideTools.LeaveSeat();
             if (seat.Length == 0 && Ctx.Player.Found) seat = RideTools.FreeFromRaft(Ctx.Player.Transform, Ctx.Bridge.Fpc);   // a load that failed
             if (seat.Length > 0) fall += (fall.Length > 0 ? ", " : "") + seat;

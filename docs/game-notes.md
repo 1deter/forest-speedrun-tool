@@ -4875,6 +4875,14 @@ header, `Data/RideState`).
   stood before; it does nothing unless the FSM's `seatedBool` is true.
   `forceDisableBench()` (from `disconnectFromObject`) does not ask and does not
   move them (IL; a load that deleted the chair left the body kinematic, one reading). `GoToSleep` sets no parent and no hold (IL, its own code).
+  The chair's trigger (`activateBench`) has its own `Sitting`, written by its `Update` alone; `UpFromBench` from outside leaves it True
+  and E then only clears it. After an ordinary E to get up the script is off, and E does nothing until the player steps away and
+  back: the game's own way (live, tester-2, 2027-01-02). `PlayerSitAction.currentChair` is that trigger, never cleared.
+- **The crane** (IL + live, the same): `playerCraneClimbAction._onCrane`; `StickToCrane` sets x, z and the turn every frame, no parent, not
+  kinematic. `ForceCraneReset()` asks only for `_triggerTr` (null when nobody is on) and has `CraneTrigger.UnlockPlayer` let go:
+  `ExitCraneClimb`, `_state` Idle, `Grabber.Filter` null.
+- **The rock thrower** (the same): held while `AnimControl.onRockThrower`. `exitThrower()` has no check; it undoes the hold, `doThrower` then ends
+  by itself, the trigger is back after 1 s. `currentTriggerGo` is never cleared.
 
 ## Saving and loading
 
