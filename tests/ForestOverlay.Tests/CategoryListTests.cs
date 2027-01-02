@@ -221,5 +221,90 @@ namespace ForestOverlay.Tests
             Assert.Equal(1, CategoryList.FirstToShow(3, 38f, 38f, 200f));
             Assert.Equal(2, CategoryList.FirstToShow(0, 230f, 38f, 200f));
         }
+
+        [Fact]
+        public void OneRowIsLitAndItIsTheOneEnterOpens()
+        {
+            RunsPageNav n = new RunsPageNav();
+            Assert.Equal(-1, n.Lit);
+            n.Point(1, 100f, 100f, 1f);          // the mouse rests on the second row
+            Assert.Equal(1, n.Lit);
+            n.Step(1, 4);                        // the arrows go on from it
+            Assert.Equal(2, n.Lit);
+            n.Point(1, 100f, 100f, 1.1f);
+            Assert.Equal(2, n.Lit);              // alone, the mouse still on the second
+            n.Point(1, 101f, 101f, 3f);          // a bump of the desk
+            Assert.Equal(2, n.Lit);
+            n.Point(0, 100f, 60f, 4f);           // the mouse moved: its row alone
+            Assert.Equal(0, n.Lit);
+            n.Point(-1, 900f, 60f, 5f);          // off the rows: where the keys were
+            Assert.Equal(2, n.Lit);
+        }
+
+        [Fact]
+        public void AStepAtTheListsEndTakesTheLightFromThePointerToo()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Focus = 3;
+            n.Point(3, 100f, 100f, 1f);
+            n.Step(1, 4);
+            n.Point(2, 100f, 100f, 1.1f);        // the list scrolled under the resting mouse
+            Assert.Equal(3, n.Lit);
+        }
+
+        [Fact]
+        public void APointerTheGameMovesRightAfterAStepLightsNothing()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Point(1, 100f, 100f, 1f);
+            n.Step(1, 4);
+            n.Point(0, 500f, 400f, 1.05f);
+            Assert.Equal(2, n.Lit);
+            n.Point(0, 500f, 400f, 3f);
+            Assert.Equal(2, n.Lit);
+        }
+
+        [Fact]
+        public void BackOnTheListTheRestingMouseDoesNotTakeThePadsRow()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Point(0, 100f, 100f, 1f);
+            n.Step(1, 4);
+            n.Step(1, 4);
+            n.Point(0, 100f, 100f, 1.1f);
+            n.OpenPage();
+            n.Back(2);
+            n.Point(0, 100f, 100f, 9f);
+            Assert.Equal(2, n.Lit);
+            n.OpenPage();
+            Assert.Equal(-1, n.Lit);             // no row of a list that is not up
+        }
+
+        [Fact]
+        public void BackOnTheListTheCategoryLeftIsLitWhereverTheMouseWentMeanwhile()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Point(2, 100f, 100f, 1f);
+            n.OpenPage();
+            n.Back(2);
+            n.Point(1, 300f, 160f, 9f);          // moved while the page was up
+            Assert.Equal(2, n.Lit);
+            n.Point(1, 300f, 160f, 11f);
+            Assert.Equal(2, n.Lit);
+            n.Point(1, 320f, 160f, 12f);         // and moved again on the list
+            Assert.Equal(1, n.Lit);
+        }
+
+        [Fact]
+        public void OpenedAgainOnTheListTheRowUnderTheRestingMouseIsLit()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Point(0, 100f, 100f, 1f);
+            n.Step(1, 4);
+            n.Point(0, 100f, 100f, 1.1f);
+            n.Opened(false);
+            n.Point(0, 100f, 100f, 9f);
+            Assert.Equal(0, n.Lit);
+        }
     }
 }
