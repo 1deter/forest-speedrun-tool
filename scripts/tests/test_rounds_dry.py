@@ -886,6 +886,43 @@ class Racks(unittest.TestCase):
         self.assertEqual(self.play([])[0], [None, None, None])
 
 
+class LyingNear(unittest.TestCase):
+    """Round 31 steps 1t and 2: the pickups before and after a replay, as the meadow's were read in sitting 20 (T-1226)."""
+    ROCK = "#%d  Pooling/Pool_PickUps/Rock_High(Clone)00%d/Trigger  (829.96, 99.22, -709.73)  3.3 m  (PickUp)"
+    BERRY = "#%d  Pooling/Pool_Bushes/TwinBerry_High(Clone)00%d/Twinberries_0%d  (843.56, 100.91, -719.09)  19.8 m  (PickUp)"
+    FEATHER = "#%d  Feather_High/Trigger  (%s)  38.7 m  (PickUp)"
+
+    def setUp(self):
+        self.h = P.load_file(P.ROUNDS / "31_far_things.py", "rounds_31_lying")
+        side = P.load_file(P.ROUNDS / "side_by_side.py", "rounds_31_side")
+        self.r = mock.Mock(shared=lambda name: side)
+
+    def read(self, *lists):
+        left = list(lists)
+        self.r.g.run.side_effect = lambda *a, **k: [mock.Mock(lines=left.pop(0) if a[0].startswith("type") else [])]
+
+    def lying(self, lines):
+        self.read(lines)
+        return self.h.lying(self.r, 40)
+
+    def test_another_copy_at_the_place_is_not_missing_and_a_feather_is_left_out(self):
+        before = self.lying([self.ROCK % (1, 1), self.BERRY % (2, 5, 1), self.BERRY % (3, 5, 2), self.FEATHER % (4, "837.4, 106.2, -744.5")])
+        after = self.lying([self.ROCK % (9, 3), self.BERRY % (8, 2, 1), self.BERRY % (7, 2, 2), self.FEATHER % (4, "854.1, 104.9, -722.5")])
+        self.assertEqual((len(before), self.h.gone(before, after)), (3, []))
+
+    def test_one_berry_of_a_bush_and_a_rock_that_moved_are_missing(self):
+        before = self.lying([self.ROCK % (1, 1), self.BERRY % (2, 5, 1), self.BERRY % (3, 5, 2)])
+        after = self.lying([(self.ROCK % (1, 1)).replace("829.96", "832.00"), self.BERRY % (2, 5, 1)])
+        self.assertEqual([name.split("/")[-2:] for name, _ in self.h.gone(before, after)], [["TwinBerry_High", "Twinberries_02"], ["Rock_High", "Trigger"]])
+        self.assertTrue(self.h.back((829.9, 99.2, -709.7), before))
+        self.assertFalse(self.h.back((829.9, 99.2, -709.7), after))
+
+    def test_the_list_is_read_until_it_stands(self):
+        one, two = [self.ROCK % (1, 1)], [self.ROCK % (1, 1), self.BERRY % (2, 5, 1)]
+        self.read([], one, two, two)
+        self.assertEqual(len(self.h.settled(self.r, 40)), 2)
+
+
 class Frames(unittest.TestCase):
     """side_by_side.longest: the bridge cuts a reply at 160 characters, the log has it whole."""
 
