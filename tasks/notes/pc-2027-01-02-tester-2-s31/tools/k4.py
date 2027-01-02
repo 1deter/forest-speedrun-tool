@@ -1,0 +1,1 @@
+fr_("now"); show(g.get(LP,"IsInCaves"),w14.walking(r),[S.value(z) for z in g.run("get static:TheForest.Utils.LocalPlayer Stats.Dead","get %s ActiveAreaInfo._currentCave"%LP,errors_ok=True)]); r.shot("k4"); show([l[21:230] for l in r.said(mk0).splitlines() if "Bridge" not in l][-14:]); crop(["run-begins","run-woken","run-at-the-door","k4"],"k4",(0,0,1,1),480)

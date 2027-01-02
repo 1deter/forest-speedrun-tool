@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**94 of the plan's 532 checks are open:** 66 a tester can play alone (the sittings below),
+**92 of the plan's 532 checks are open:** 64 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
 
 ## The same for every sitting
@@ -28,7 +28,7 @@ lists, not tried in a game: a line that fails is this page's fault. Note it, do 
 6. A task is done when every line of its row was seen. Then record it `--by tester-2` and set it `confirmed` (a second copy's results count: author, 2027-01-01); a row seen in part stays open, its evidence says what is left.
 7. Stop after about ten minutes of game or when something needs working out: the rest goes to the next tester with one line why.
 
-**Order.** G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 23, 24, 25, 28 to 31 and 33 use the real
+**Order.** G to L (filmed beside the run; denis need not be there nor be told before), 13, then by number. L, 14, 15, 17, 18, 19, 21, 22, 24, 25, 28 to 31 and 33 use the real
 mouse and keys and need the PC alone (`--alone`), and so does any row that is played by hand. A round's command and the hands are two starts: play the command first, the hand's rows if there is time.
 
 | Sitting | About | Tasks |
@@ -46,7 +46,6 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
 | 21 | water and birds | T-1598 T-1258 |
 | 22 | fire on animals, food | T-2270 T-2296 |
-| 23 | hit by a cannibal | T-2252 T-2297 |
 | 24 | every building | T-1586 T-1588 |
 | 25 | loads and the camera | T-1384 T-1422 T-1626 |
 | 26 | old runs | T-1344 T-2329 T-1551 T-1626 |
@@ -199,23 +198,14 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | T-2296 | 5 is seen. 9: finished food comes back; raw food that dried meanwhile stays dried after RESTART (`pc-2027-01-02-tester-2-s22b/run.md`) | raw again, once mended |
 | T-2292 (not closed here) | T-2292.md 5, 6, 8, 9; `34 --only 1 1e` has most of it | as the note says. 11 is for an ear |
 
-## 23: hit by a cannibal
-
-God mode off and cannibals on: `r.cheats(GodMode=False, NoEnemies=False)`. T-2251 is closed (`pc-2027-01-02-tester-2-s30/run.md`). `come()` and `angry` in that folder's `tools/e6.py` bring one to him in about 3 s.
-
-| Task | Do | What must be there |
-|---|---|---|
-| T-2252 | a run in which one hits him, paused at the hit | the red edge as in the run, nothing of the own one |
-| T-2297 | a run that begins in Cave 2 on a save with no death yet and holds the first death | in Cave 2 from its start on, and after the wake-up |
-
 ## 24: every building
 
-`play-round.py 37 --only 1`, a long one; in another start `37 --only 2 2b`.
+Sitting 23 is played (`pc-2027-01-02-tester-2-s31/run.md`: T-2252, T-2297). Here 37's steps 2 and 2b passed there; step 1's script builds none of its four kinds.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1586 | step 1 | each kind from its moment, once |
-| T-1588 | steps 2 and 2b. WATCH's longest frame was 424 and 550 ms on 27 December, the limit is 300: a fail stays a fail. T-1588.md 8 and 33 beside it | under 300 ms; the unlit stick gone under the fire (T-2611); five stones stay |
+| T-1586 | by hand in a run: a drying rack, a hole in a floor, a bridge between two platforms, sticks on a defensive wall; WATCH | each kind from its moment, once |
+| T-1588 | T-1588.md 33 and 11; 37 step 2 once more if the Church is put up (216 ms without it) | as written; under 300 ms |
 
 ## 25: loads and the camera
 
