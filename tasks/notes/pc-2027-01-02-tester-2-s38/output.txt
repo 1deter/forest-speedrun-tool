@@ -1,0 +1,173 @@
+=== piece a1
+Wall ['placed Ghost_Wall(Clone) at 618.05,-705.55'] lies at (618.42, -709.92) wanted (618, -711)  built Ghost_Wall(Clone) left 0
+Cross ['placed Ghost_Cross(Clone) at 635.68,-705.1'] lies at (636.17, -710.37) wanted (636, -711)  built Ghost_Cross(Clone) left 0
+BonFire ['placed Ghost_BonFire(Clone) at 654.01,-705.21'] lies at (654.19, -710.42) wanted (654, -711)  built Ghost_BonFire(Clone) left 0
+lit True True
+cross strokes 2 that changed it 2 meshes changed 30 health [['BuildingHealth.Hp = 42.6382  (Single)']]
+fire strokes 10 that changed it 1 meshes changed 0 health []
+wall strokes 7 that changed it 2 meshes changed 5 health [['BuildingHealth.Hp = 199.1625  (Single)']]
+[]
+[] C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-benz-e1ac2a\tests\e2e\reports\round35-20270102-150022
+NOT READ s38a1a cross and bonfire of the run, wall of before, hit by the axe: meshes, flames and lights that differ from the run at cross, fire, wall, cross-hit, fire-hit, wall-hit (log.txt names them) | want 0 each | read nothing came back
+look     s38a1b one building each, crooked from the blow on (each pair: the run, then the replay in first person) | picture s38a1b-run-cross, s38a1b-replay-cross, s38a1b-run-fire, s38a1b-replay-fire, s38a1b-run-wall, s38a1b-replay-wall, s38a1b-run-cross-hit, s38a1b-replay-cross-hit, s38a1b-run-fire-hit, s38a1b-replay-fire-hit, s38a1b-run-wall-hit, s38a1b-replay-wall-hit
+pass     s38a1c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece a2
+standing after the load [('wall', []), ('cross', []), ('fire', [])]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-benz-e1ac2a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 274, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-benz-e1ac2a\scripts\all-blueprints.py", line 139, in differences
+    for i, t in enumerate(replay):
+                ^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+
+NOT READ s38a2a the same after the save is loaded anew: meshes, flames and lights that differ from the run at cross, fire, wall, cross-hit, fire-hit, wall-hit (log.txt names them) | want 0 each | read nothing came back
+look     s38a2b as before the load (each pair: the run, then the replay in first person) | picture s38a2b-run-cross, s38a2b-again-cross, s38a2b-run-fire, s38a2b-again-fire, s38a2b-run-wall, s38a2b-again-wall, s38a2b-run-cross-hit, s38a2b-again-cross-hit, s38a2b-run-fire-hit, s38a2b-again-fire-hit, s38a2b-run-wall-hit, s38a2b-again-wall-hit
+pass     s38a2c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece r0
+no overload of Kinds takes these 0 argum
+(690.0, 44.0, -320.0) [('#-279668', (606.1, 41.8, -178.7))]
+
+=== piece r1
+raft [('#-385614', (690.7, 41.8, -310.3)), ('#-279668', (606.1, 41.8, -178.7))]
+raft hit by the script's hit health 300.0 -> 299.0
+[('floats', (690.7, 41.8, -310.3)), ('hit', (690.7, 41.8, -310.3)), ('still', (690.7, 41.8, -310.3)), ('steered', (716.3, 41.8, -268.1)), ('left', (716.3, 41.8, -268.1))]
+lean in the run [('floats', 'hit', 0), ('hit', 'still', 0), ('still', 'steered', 40), ('steered', 'left', 2)]
+['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.']
+pass     s38r1a a raft hit, left still, then steered: meshes, flames and lights that differ from the run at floats, hit, still, steered, left (log.txt names them) | want 0 each | read [0, 0, 0, 0, 0]
+look     s38r1b one raft, under the runner (each pair: the run, then the replay in first person) | picture s38r1b-run-floats, s38r1b-replay-floats, s38r1b-run-hit, s38r1b-replay-hit, s38r1b-run-still, s38r1b-replay-still, s38r1b-run-steers, s38r1b-replay-steers, s38r1b-run-steered, s38r1b-replay-steered, s38r1b-run-left, s38r1b-replay-left
+pass     s38r1c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece r2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-benz-e1ac2a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 270, in <module>
+IndexError: list index out of range
+
+
+=== piece r2
+raft [('#-447120', (690.7, 41.9, -310.0)), ('#-440332', (716.3, 41.8, -268.1)), ('#-279668', (606.5, 41.8, -179.2))]
+['TheForest.Buildings.World.BuildingHealth : Bolt.EntityEventListener`1[[IBuildingDestructibleState, bolt.user, ', '  field Int32 _maxRepaitHit', '  field Single _lastHit', '  method Void LocalizedHit(LocalizedHitData data)', '  method Void LocalizedHitReal(LocalizedHitData data)', '  method Void CheckBuildingHits()', '-- from Bolt.EntityEventListener`1[[IBuildingDestructibleState, bolt.user, Version=0.0.0.0, Culture=neutral, P', '-- from BoltInternal.EntityEventListenerBase`1[[IBuildingDestructibleState, bolt.user, Version=0.0.0.0, Cultur', '-- from BoltInternal.EntityEventListenerBase', '-- from Bolt.EntityBehaviour'] ['TheForest.Buildings.World.BuildingHealth : Bolt.EntityEventListener`1[[IBuildingDestructibleState, bolt.user, ', '  method Void DamageOnly(LocalizedHitData data, Int32 collapsedLogs)', '  method Void CopyDamageFrom(BuildingHealth other)', '-- from Bolt.EntityEventListener`1[[IBuildingDestructibleState, bolt.user, Version=0.0.0.0, Culture=neutral, P', '-- from BoltInternal.EntityEventListenerBase`1[[IBuildingDestructibleState, bolt.user, Version=0.0.0.0, Cultur', '-- from BoltInternal.EntityEventListenerBase', '-- from Bolt.EntityBehaviour']
+raft (690.6, 41.7, -310.3) seat [691.35, 42.33, -312.3] hp 300.0
+(0, 0, 0, 70) [691.35, 44.7, -312.28] 300.0
+(0, 0, 180, 40) [691.35, 44.7, -312.29] 300.0
+(0, 0, 90, 55) [691.35, 44.7, -312.29] 300.0
+(0, 0, 270, 55) [691.35, 44.7, -312.29] 300.0
+(0, 1, 0, 85) [691.35, 44.69, -311.29] 300.0
+
+=== piece r3
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-benz-e1ac2a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 270, in <module>
+IndexError: list index out of range
+
+
+=== piece r3
+[('#-447120', (690.6, 41.8, -310.3)), ('#-440332', (716.3, 41.8, -268.1)), ('#-279668', (606.5, 41.8, -179.2))]
+jump stroke 300.0
+crouched 300.0
+changed 0
+six script hits 294.0 changed 13
+
+=== piece r4
+raft [('#-460932', (690.7, 41.8, -310.3)), ('#-279668', (606.1, 41.8, -178.7))]
+the script's hits 4 health 300.0 -> 296.0
+[('floats', (690.7, 41.8, -310.3)), ('hit', (690.7, 41.8, -310.3)), ('still', (690.7, 41.8, -310.3)), ('steered', (716.7, 41.8, -268.4)), ('left', (716.7, 41.8, -268.4))]
+lean in the run [('floats', 'hit', 10), ('hit', 'still', 0), ('still', 'steered', 40), ('steered', 'left', 2)]
+['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.']
+pass     s38r4a a raft hit, left still, then steered: meshes, flames and lights that differ from the run at floats, hit, still, steered, left (log.txt names them) | want 0 each | read [0, 0, 0, 0, 0]
+look     s38r4b one raft, under the runner (each pair: the run, then the replay in first person) | picture s38r4b-run-floats, s38r4b-replay-floats, s38r4b-run-hit, s38r4b-replay-hit, s38r4b-run-still, s38r4b-replay-still, s38r4b-run-steers, s38r4b-replay-steers, s38r4b-run-steered, s38r4b-replay-steered, s38r4b-run-left, s38r4b-replay-left
+pass     s38r4c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece f1
+BonFire ['placed Ghost_BonFire(Clone) at 636.02,-705.18'] lies at (636.2, -710.41) wanted (636, -711)  built Ghost_BonFire(Clone) left 0
+bon lit True True
+FirePlace ['placed Ghost_Fireplace(Clone) at 654.13,-705.38'] lies at (654.08, -710.31) wanted (654, -711)  built Ghost_Fireplace(Clone) left 0
+place lit False None
+bon health [['BuildingHealth.Hp = 50  (Single)']] after the axe (0, [['BuildingHealth.Hp = 50  (Single)']]) script hits 3 [['BuildingHealth.Hp = 47  (Single)']] changed 8 still lit True
+place health [['BuildingHealth.Hp = 250  (Single)']] after the axe (0, [['BuildingHealth.Hp = 226.0492  (Single)']]) script hits 2 [['BuildingHealth.Hp = 224.0492  (Single)']] changed 8 still lit None
+[]
+FAIL     s38f1a two lit fires hit, standing and burning: meshes, flames and lights that differ from the run at bon, place, bon-hit, place-hit (log.txt names them) | want 0 each | read [0, 0, 1, 0]
+look     s38f1b burns on, crooked (each pair: the run, then the replay in first person) | picture s38f1b-run-bon, s38f1b-replay-bon, s38f1b-run-place, s38f1b-replay-place, s38f1b-run-bon-hit, s38f1b-replay-bon-hit, s38f1b-run-place-hit, s38f1b-replay-place-hit
+pass     s38f1c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece h1
+['placed Ghost_HouseBoat(Clone) at 689.72,-300.94', ' built Ghost_HouseBoat(Clone)']
+boat #-601762 (689.72, 41.59, -300.94) all [('#-601762', (689.72, 41.6, -300.94))] rafts [('#-602132', (689.7, 41.6, -300.9)), ('#-279668', (606.1, 41.8, -178.7))]
+bobs / floats: height now (689.72, 41.6, -300.94)
+did {'boat': ['repaired']} now ('#-601762', (689.72, 41.6, -300.94))
+health ['BuildingHealth.Hp = 497  (Single)']
+changed 2 2 whole against repaired 0 {'boat-whole': 75, 'boat-hurt': 75, 'boat-repaired': 75}
+looks in the run [72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72]
+[]
+FAIL     s38h1a a floating cabin: whole, hurt, repaired: meshes, flames and lights that differ from the run at boat-whole, boat-hurt, boat-repaired (log.txt names them) | want 0 each | read [1, 1, 1]
+pass     s38h1b the floating cabin repaired, 26 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+look     s38h1c whole, a part off, whole (each pair: the run, then the replay in first person) | picture s38h1c-run-boat-whole, s38h1c-replay-boat-whole, s38h1c-run-boat-hurt, s38h1c-replay-boat-hurt, s38h1c-run-boat-repaired, s38h1c-replay-boat-repaired
+pass     s38h1d warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece h2
+boat ('#-659970', (689.72, 41.6, -300.94)) health 500.0 chunks [] floats as a raft: [('#-660340', (689.7, 41.6, -300.9))]
+hits 5 health 500.0 -> 495.0 a part off False
+Repair() [None] health 500.0
+changed 11 11 whole against mended 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-benz-e1ac2a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 12", line 288, in <module>
+TypeError: object of type 'int' has no len()
+
+pass     s38h2a a floating cabin: whole, hurt, mended: meshes, flames and lights that differ from the run at boat-whole, boat-hurt, boat-mended (log.txt names them) | want 0 each | read [0, 0, 0]
+
+=== piece h3
+looks in the run [72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72, 72]
+[]
+pass     h13a the floating cabin repaired, 26 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+look     h13b whole, crooked, whole (each pair: the run, then the replay in first person) | picture h13b-run-boat-whole, h13b-replay-boat-whole, h13b-run-boat-hurt, h13b-replay-boat-hurt, h13b-run-boat-mended, h13b-replay-boat-mended
+pass     h13c warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece h4
+['{ReplayClock}  (ForestOverlay.Data.ReplayClock)', '  _t = 22.5899', '  Duration = 34.606', '  SpeedIndex = 3', '  Paused = True', '  T = 22.5899  (property)', '  Speed = 1  (property)', '  AtEnd = False  (property)']
+clock 23.5899 26.6808
+(r, t, lead=1.5):
+    """The replay played for `lead` seconds up to a time of the run, then paused there: for what needs the world to move."""
+    g = r.g
+    g.run(*stand(r, max(0.0, t - lead)))
+    toggle = "call %s._clock.TogglePause" % runner(r)
+    g.run(toggle, "wait %.2f" % min(lead, t), toggle, "wait 0.3")
+    if lib(r).get(r, "_clock.Paused") != "True":
+        r.stop("the replay would not pause")
+
+
+=== piece h5
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\compassionate-benz-e1ac2a\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 15", line 273, in <module>
+TypeError: type NoneType doesn't define __round__ method
+
+
+=== piece h6
+t and meshes at 1x [(-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72), (-1.0, 72)]
+pass     h16a warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece h7
+repair in the run from 23.5899 at 1x from (23.1, 72) to (26.24, 72) counts [72] longest gap 0.073
+pass     s38h7a warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece c1
+Cage ['placed Ghost_Cage(Clone) at 637.68,-711.97'] lies at (636.4, -716.35) wanted (636, -711)  built Ghost_Cage(Clone) left 0
+cage [('#-769804', (636.29, 95.39, -715.84))]
+item 77 cage, hand ['0  (Int32)', '77  (Int32)']
+after Craft [(1.6, ['1  (Int32)', '80  (Int32)'])]
+after Take 1.6 ['0  (Int32)', '77  (Int32)']
+changed 1 1
+[]
+FAIL     s38c1a a cage: empty, a rabbit in, out: meshes, flames and lights that differ from the run at empty0, rabbit-in, rabbit-out (log.txt names them) | want 0 each | read [0, 2, 0]
+look     s38c1b in and out at its moment (each pair: the run, then the replay in first person) | picture s38c1b-run-empty0, s38c1b-replay-empty0, s38c1b-run-rabbit-in, s38c1b-replay-rabbit-in, s38c1b-run-rabbit-out, s38c1b-replay-rabbit-out
+pass     s38c1c warnings of the replay in the log | want a start line and no warning | read ['on']
+
