@@ -45,6 +45,15 @@ namespace ForestOverlay.Game
     //            setEnterClimbPos(hit) + enterClimbCliff(axe) and sets
     //            AnimControl.cliffEnterNormal / cliffEnterPos. Put back the
     //            same way, once the axe is back in the hands.
+    //   oar      (T-2889; IL + bridge, 2027-01-02) at it the player is a child
+    //            of the raft, kinematic, and RaftPush.Update puts them at its
+    //            seat every frame: a load took the raft for the player. Left by
+    //            RaftPush.offRaft, as Take does. Not put back: a state captured
+    //            at the oar has the player under the raft, FreeFromRaft takes
+    //            them off it.
+    //   seat     PlayerSitAction.lockPlayerToBench holds the place every frame
+    //            while sitting. Left by UpFromBench, as Take does; it puts them
+    //            where they stood before, so before anything else moves them.
     // ------------------------------------------------------------------
     public static class RideTools
     {
@@ -61,6 +70,9 @@ namespace ForestOverlay.Game
         private static MethodInfo _resetCliff, _resetSled, _stopGlider, _dropGlider, _flyGlider, _exitZip, _enterZip;
         private static MethodInfo _enableSled, _pickupGlider, _setClimbPos, _enterCliff;
         private static Type _gliderAction, _zipAction, _sledAction, _cliffAction;
+        private static FieldInfo _oarOf, _sitting;
+        private static MethodInfo _letGoOfOar, _upFromSeat, _forceUp;
+        private static Type _raftPush, _sitAction;
         private static Type _zipTrigger, _sledTrigger, _gliderPickup, _cliffAxe;
 
         private static void Resolve()
@@ -77,6 +89,14 @@ namespace ForestOverlay.Game
             _sledTrigger = GameBridge.FindGameType("activateSledPush");
             _gliderPickup = GameBridge.FindGameType("activateHangGlider");
             _cliffAxe = GameBridge.FindGameType("activateCliffClimb");
+            _raftPush = GameBridge.FindGameType("RaftPush");
+            _sitAction = GameBridge.FindGameType("TheForest.Player.Actions.PlayerSitAction");
+            if (_raftPush != null) _letGoOfOar = _raftPush.GetMethod("offRaft", Any, null, Type.EmptyTypes, null);
+            if (_sitAction != null)
+            {
+                _upFromSeat = _sitAction.GetMethod("UpFromBench", Any, null, Type.EmptyTypes, null);
+                _forceUp = _sitAction.GetMethod("forceDisableBench", Any, null, Type.EmptyTypes, null);
+            }
             if (local != null)
             {
                 _animControl = local.GetField("AnimControl", Any);
@@ -90,6 +110,8 @@ namespace ForestOverlay.Game
                 _sled = anim.GetField("doSledPushMode", Any);
                 _glider = anim.GetField("flyingGlider", Any);
                 _holding = anim.GetField("holdingGlider", Any);
+                _oarOf = anim.GetField("currRaft", Any);
+                _sitting = anim.GetField("sitting", Any);
                 _cliffNormal = anim.GetField("cliffEnterNormal", Any);
                 _cliffPos = anim.GetField("cliffEnterPos", Any);
                 _resetCliff = anim.GetMethod("resetCliffClimb", Any, null, Type.EmptyTypes, null);
@@ -183,12 +205,60 @@ namespace ForestOverlay.Game
             return "";
         }
 
+        /// Off the oar of a raft, or up from a bench or chair, the game's own way; "" when at neither.
+        /// Before the animation reset and the ropes, and before anything moves the player or asks for their root.
+        public static string LeaveSeat()
+        {
+            try
+            {
+                Resolve();
+                object anim = Anim();
+                Component raft = anim != null && _oarOf != null ? _oarOf.GetValue(anim) as Component : null;
+                if (raft != null)
+                {
+                    if (_letGoOfOar == null) return "at the oar, the game's way off not found";
+                    _letGoOfOar.Invoke(raft, null);
+                    return "let go of the oar";
+                }
+                if (!Flag(_sitting, anim)) return "";
+                Component sit = Action(_sitAction);
+                if (sit == null || _upFromSeat == null) return "sitting, the game's way up not found";
+                _upFromSeat.Invoke(sit, null);
+                // It does nothing while they are still sitting down; the game's other way up does not ask.
+                if (Flag(_sitting, anim) && _forceUp != null) _forceUp.Invoke(sit, null);
+                return Flag(_sitting, anim) ? "still sitting: the game's way up did nothing" : "up from the seat";
+            }
+            catch (Exception ex) { return "leaving the oar / seat failed: " + (ex.InnerException ?? ex).Message; }
+        }
+
+        /// After a load: a state captured at the oar holds the player as a child of the raft, and nobody rows
+        /// then. Off it where they are, upright. "" = they were not.
+        public static string FreeFromRaft(Transform player, object fpc)
+        {
+            try
+            {
+                Resolve();
+                if (player == null || player.parent == null || _raftPush == null || _oarOf == null) return "";
+                object anim = Anim();
+                if (anim == null || (_oarOf.GetValue(anim) as Component) != null) return "";
+                if (player.root.GetComponentInChildren(_raftPush, true) == null) return "";
+                player.SetParent(null, true);
+                player.rotation = Quaternion.Euler(0f, player.eulerAngles.y, 0f);
+                MethodInfo off = fpc != null ? fpc.GetType().GetMethod("OffRaft", Any, null, Type.EmptyTypes, null) : null;
+                if (off != null) off.Invoke(fpc, null);
+                return "captured at the oar: taken off the raft";
+            }
+            catch (Exception ex) { return "taking the player off the raft failed: " + (ex.InnerException ?? ex).Message; }
+        }
+
         /// Ends the mode in flight with the game's own exit. Says what it
         /// did; "" when the player was in none. `dropGlider` (before a
         /// restore): a glider in the hands goes into the world, as the
         /// game's save does - the restore then gives back the capture's.
         public static string Leave(bool dropGlider = false)
         {
+            string seat = LeaveSeat();
+            if (seat.Length > 0) return seat;
             try
             {
                 Resolve();

@@ -4862,6 +4862,20 @@ header, `Data/RideState`).
   every climb that way; a steep wall is needed for a long one (Cave 10's
   climb entrance is near, ~(480, 48, -80), not tried).
 
+- **The oar** (IL + live, tester-2, 2027-01-02, T-2889): `RaftPush.onRaft` makes
+  the player a child of `_raft`; while `stickToRaft` its `Update` sets the body
+  kinematic, `FpCharacter` off and place and turn to `_driverPos` every frame.
+  Take calls `offRaft()` (single player; in co-op by `RaftGrab`): oar hidden,
+  `AnimControl.currRaft` null, `EquipPreviousWeaponDelayed`, then `ShutDown()`:
+  `FpCharacter.OffRaft()`, `_state` Idle, parent null, gravity on, kinematic off.
+  No timer or network role stops it; called at no oar it skips `ShutDown` only.
+- **Bench and chair** (the same reading): `PlayerSitAction.lockPlayerToBench` sets
+  `lockGravity`, kinematic and place every frame while `Sitting`, no parent.
+  `UpFromBench()` ends it and puts the player at `entryPosition`, where they
+  stood before; it does nothing unless the FSM's `seatedBool` is true.
+  `forceDisableBench()` (from `disconnectFromObject`) does not ask and does not
+  move them (IL alone). `GoToSleep` sets no parent and no hold (IL, its own code).
+
 ## Saving and loading
 
 The game uses **UnitySerializer** (`LevelSerializer`, `LevelLoader`,

@@ -1061,6 +1061,7 @@ namespace ForestOverlay.Game
                     if (carriedNote.Length > 0) sb.Append(", carried before the load: ").Append(carriedNote);
                     if (armour > 0) sb.Append(", ").Append(armour).Append(" armour piece(s) of before the load taken off");
                     if (rebuilt > 0) sb.Append(", ").Append(rebuilt).Append(" blueprint(s) filled since rebuilt from the save");
+                    if (redried > 0) sb.Append(", ").Append(redried).Append(" piece(s) of food dried since made anew from the save");
                     if (spawnedChecked)
                     {
                         sb.Append(", removed ").Append(spawned).Append(" item(s) made since the capture");

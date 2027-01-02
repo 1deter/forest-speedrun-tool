@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2087 log calls.
+373 prefixes from 2089 log calls.
 
 ## `ActionRecorder`
 
@@ -3349,6 +3349,7 @@ Written by LogStore.cs, SavestateModule.cs; info / warning.
 - info `Savestate after the load: <greebles> (<late> set as they spawned in the load).`
 - info `Savestate after the load: <logs> carried log(s) left out, the hands are the cutscene's.`
 - info `Savestate after the load: <note>.` (x2)
+- info `Savestate after the load: <off>.`
 - info `Savestate after the load: <placed>.`
 - info `Savestate after the load: <weatherNote>.`
 - warning `Savestate after the load: chopping trees again failed: <ex.Message>`
@@ -3445,6 +3446,7 @@ Written by LogStore.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `Savestate restore <what>: <n> world pickup(s) not at capture (<sb>) - moved, or new since the capture.`
 - info `Savestate restore <what>: <note>.`
 - info `Savestate restore <what>: <slotNote>.`
+- info `Savestate restore <what>: <up>.`
 - info `Savestate restore <what>: body candidates after the restore: <bodies>`
 - info `Savestate restore <what>: every world pickup matches the capture.`
 - info `Savestate restore <what>: removed <limbs> limb / head pickup(s) left since the capture.`
