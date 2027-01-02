@@ -1228,6 +1228,9 @@ meshes are never replaced, only blueprints change materials.
   on the zipline). `Craft_Structure.Build` is the only way to finish, except
   a repair (`BuildingHealth.RespawnBuilding`).
 - Far away, plain walls switch to `WallChunkLods` meshes.
+- **A reinforcement on a defensive wall**, placed and unfinished (live, 2027-01-02): the blueprint `Ghost_Ex_WallDefensiveChunkReinforcement(Clone)`
+  hangs on the wall's `Ex_WallDefensiveChunkBuilt(Clone)` with its own renderer off. What is drawn is under a root of the scene, `WallChunkGhost`
+  (a Transform alone): five `Ghost_ExLog_WallDefensiveReinforcement(Clone)` of five meshes each, `GhostClear`. A plain wall's `WallChunkGhost` is under its blueprint.
 
 ### Nature guide — `TheForest.Player.TickOffSystem`
 

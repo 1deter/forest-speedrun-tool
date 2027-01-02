@@ -26,7 +26,7 @@ namespace ForestOverlay.Game
         private const float SamePlace = 0.3f, AnyKind = 0.05f;   // from the run's building to the watcher's
         private const float Afloat = 3f;                         // one that sailed, from any place it was at
         private const float FoamFor = 3f, Jump = 0.5f;           // seconds: of foam made up after a jump; a jump on the bar, no slow frame
-        private const float LookEvery = 0.2f, Slid = 6f, ZiplineLong = 150f;
+        private const float LookEvery = 0.2f, Slid = 6f, ZiplineLong = 150f, OutlineOff = 15f;
 
         private struct Shown
         {
@@ -240,7 +240,10 @@ namespace ForestOverlay.Game
                 if (!n.New || n.From < b.T - 0.5f || n.From > b.T + 2f) continue;
                 bool end = SceneWatch.IsZiplineEnd(n.Name);
                 if (!end && SceneWatch.IsBlueprint(n.Name) == (b.State == RunBuilding.Built)) continue;
-                float d = (n.P - b.P).sqrMagnitude, reach = end ? ZiplineLong : Slid;
+                // It was told where the runner held it, metres before the wall.
+                bool outline = SceneWatch.IsOutline(n.Name);
+                if (outline && (b.Kind == null || b.Kind.IndexOf("Reinforcement", StringComparison.OrdinalIgnoreCase) < 0)) continue;
+                float d = (n.P - b.P).sqrMagnitude, reach = end ? ZiplineLong : outline ? OutlineOff : Slid;
                 if (d >= near || d > reach * reach || end && (b.Kind == null || b.Kind.IndexOf("zipline", StringComparison.OrdinalIgnoreCase) < 0)) continue;
                 near = d;
                 best = i;
@@ -547,6 +550,8 @@ namespace ForestOverlay.Game
             {
                 if (_things[i] == null) continue;
                 SceneThing n = _things[i].Of;
+                // A reinforcement's outline stands exactly where its wall does, which says nothing of it.
+                if (n.Name != name && SceneWatch.IsOutline(name)) continue;
                 float reach = n.Name == name ? SamePlace : AnyKind;
                 if ((n.P - p).sqrMagnitude <= reach * reach) return true;
                 if (n.Name != name) continue;
