@@ -922,6 +922,21 @@ class LyingNear(unittest.TestCase):
         self.read([], one, two, two)
         self.assertEqual(len(self.h.settled(self.r, 40)), 2)
 
+    def test_a_list_that_never_stands_is_not_judged(self):
+        self.r.stop.side_effect = P.NotRead
+        self.read(*([], [self.ROCK % (1, 1)]) * 4)
+        with self.assertRaises(P.NotRead):
+            self.h.settled(self.r, 40)
+
+    def test_strewn_stones_and_sticks_are_named_not_counted(self):
+        stick = "#5  Pooling/Pool_Greebles/Stick_High(Clone)004/Trigger  (446.29, 74.35, 106.94)  3.7 m  (PickUp)"
+        before = self.lying([self.ROCK % (1, 1), stick, self.BERRY % (2, 5, 1)])
+        with contextlib.redirect_stdout(io.StringIO()):
+            firm = self.h.lost(self.r, "after", before, [])
+        self.assertEqual([name.split("/")[-1] for name, _ in firm], ["Twinberries_01"])
+        told = self.r.by_hand.call_args[0][0]
+        self.assertTrue("Rock_High" in told and "Stick_High" in told and "Twinberries" not in told, told)
+
 
 class Frames(unittest.TestCase):
     """side_by_side.longest: the bridge cuts a reply at 160 characters, the log has it whole."""

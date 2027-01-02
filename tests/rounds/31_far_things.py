@@ -76,7 +76,8 @@ def far(r):
 # counts as missing after any wait (most likely the 3 and 4 missing of T-1226, sitting 20).
 DRIFTS = re.compile(r"\bFeather_")
 # The stones and sticks the game strews round the player land somewhere else each time (docs/game-notes.md, random per spawn).
-STREWN = re.compile(r"\b(Small)?Rock_|\bStick_Greeble")
+# A tree's own sticks have the same name and pool: one of these gone is told apart by hand, never a FAIL.
+STREWN = re.compile(r"Pool_PickUps/(Small)?Rock_|Pool_Greebles/Stick_")
 
 
 def named(r, lines):
@@ -101,21 +102,31 @@ def gone(before, after):
     return missing
 
 
-def lying(r, metres, kind="PickUp", but=DRIFTS):
-    return [t for t in named(r, r.g.run("type %s %g max=200" % (kind, metres), errors_ok=True)[0].lines) if not but.search(t[0])]
+def lying(r, metres, kind="PickUp"):
+    return [t for t in named(r, r.g.run("type %s %g max=200" % (kind, metres), errors_ok=True)[0].lines) if not DRIFTS.search(t[0])]
 
 
-def settled(r, metres):
-    """The pickups near once two readings 3 s apart are the same: after a walk the game puts plants up one a frame."""
-    was = lying(r, metres)
+def settled(r, metres, look=lying):
+    """What lies near once two readings 3 s apart are the same: after a walk the game puts plants up one a frame."""
+    was = look(r, metres)
     for _ in range(7):
         r.g.run("wait 3")
-        now = lying(r, metres)
+        now = look(r, metres)
         if not gone(was, now) and not gone(now, was):
             return now
         was = now
-    print("the pickups within %g m still change after 21 s" % metres)
-    return was
+    r.stop("what lies within %g m still changed after 21 s: no list to compare" % metres)
+
+
+def lost(r, when, before, after):
+    """What is gone but for strewn stones and sticks; those are named and left to a look."""
+    missing = gone(before, after)
+    firm, strewn = [t for t in missing if not STREWN.search(t[0])], [t for t in missing if STREWN.search(t[0])]
+    if missing:
+        print("%s, gone: %s; new: %s" % (when, firm, gone(after, before)))
+    if strewn:
+        r.by_hand("%s: stones or sticks gone: %s. Strewn round the player they land anew, a tree's own stick must stand" % (when, strewn))
+    return firm
 
 
 def back(place, things):
@@ -138,16 +149,14 @@ def taken(r):
             g.run(*s.before_it(place, 1, 60), "wait 1.5", "call %s PickUp.GrabEnter" % handle, "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
             g.run(at(home), "wait 4")
             before, key = settled(r, 40), place
-            if before and not back(key, before):
+            if not all(STREWN.search(name) for name, _ in before) and not back(key, before):
                 break
             key = None
         if key:
             break
     if not key:
-        return r.stop("no stick, marigold or mushroom could be taken within 40 m of the rounds' place or at the meadow")
+        return r.stop("no stick, marigold or mushroom could be taken within 40 m of the rounds' place or at the meadow with more than strewn stones and sticks left there")
     print("taken at", home, key)
-    if not before:
-        return r.stop("nothing else to pick up lies within 40 m, so nothing says that the list can be read")
     print("pickups within 40 m before WATCH:", before)
     for way, seconds in (("ESC after 5 s", 5), ("WATCH again at once, ESC at the far end", None)):
         mark = s.show(r, BARE)
@@ -159,13 +168,11 @@ def taken(r):
             g.run("wait 2")
         s.over(r, mark)
         g.run("wait 15")
-        after = lying(r, 45)   # a little further: what was at the edge is still looked for
-        missing = gone(before, after)
-        if missing:
-            print("missing:", missing, "new:", gone(after, before))
-        r.read("%s, 15 s later: is the taken thing back; pickups of before that are missing (feathers in the air left out)" % way, "False, 0", [back(key, after), len(missing)] if after else None, lambda v: v == [False, 0])
+        after = settled(r, 45)   # a little further: what was at the edge is still looked for
+        missing = lost(r, way, before, after)
+        r.read("%s, 15 s later: is the taken thing back; pickups of before that are missing (feathers, strewn stones and sticks left out)" % way, "False, 0", [back(key, after), len(missing)] if after else None, lambda v: v == [False, 0])
     g.run(at((home[0] - 110, home[1], home[2])), "wait 5", at(home), "wait 6")
-    after = lying(r, 45)
+    after = settled(r, 45)
     r.read("walked 110 m off and back: is the taken thing back", "False", back(key, after) if after else None, lambda v: v is False)
 
 
@@ -232,12 +239,11 @@ def into_cave(r):
     s.film(r, BARE, STOPS)
     outside = (d.DOOR[0], d.DOOR[1], d.DOOR[2] - 6)
     kinds = ("PickUp", "LOD_Bush", "CutBush2")
-    strewn = re.compile(DRIFTS.pattern + "|" + STREWN.pattern)
-    look = lambda metres=35: [(k + " " + name, place) for k in kinds for name, place in lying(r, metres, k, strewn)]
+    look = lambda r, metres: [(k + " " + name, place) for k in kinds for name, place in lying(r, metres, k)]
     g.run(*d.AT_DOOR, "wait 6")
-    before = look()
-    if not before:
-        return r.stop("no plant and no pickup was found round the cave's door")
+    before = settled(r, 35, look)
+    if all(STREWN.search(name) for name, _ in before):
+        return r.stop("no plant and no pickup but strewn stones and sticks was found round the cave's door")
     print("round the door before WATCH:", {k: sum(1 for p in before if p[0].startswith(k + " ")) for k in kinds}, outside)
     mark = s.show(r, BARE)
     g.run(*s.stand(r, s.known(r, BARE)["at"]["830-m"]["t"]))
@@ -250,10 +256,9 @@ def into_cave(r):
     g.run("wait 3", "axis Vertical -1 1", "wait 1.2", "press Take", "wait 0.6")
     d.through(r, inside=False)
     g.run("wait 10")
-    after = look(50)   # he stands some metres off now: what was at the edge is still looked for
-    missing = gone(before, after)
-    print("gone:", missing, "new:", gone(after, before))
-    r.read("plants and pickups round the door that are gone after it", "0 of %d" % len(before), len(missing), lambda v: v == 0)
+    after = settled(r, 50, look)   # he stands some metres off now: what was at the edge is still looked for
+    missing = lost(r, "through the cave's door and back", before, after)
+    r.read("plants and pickups round the door that are gone after it (strewn stones and sticks left out)", "0 of %d" % sum(1 for t in before if not STREWN.search(t[0])), len(missing), lambda v: v == 0)
     s.warned(r, mark)
     r.look("the entrance after it: its plants stand", r.shot("door-after"))
 
