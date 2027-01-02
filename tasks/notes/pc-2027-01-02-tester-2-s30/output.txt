@@ -1,0 +1,250 @@
+=== piece a1
+orestOverlay.Game.BuildProbe Make RaftEx Make(String kind) returned "holds Ghost_LargeRaft(Clone)"
+erlay.Game.BuildProbe Aim 690.0 -320.0 3 Aim(Single x, Single z, Single half) returned "nothing to aim"
+ Create._currentGhost.transform.position Create._currentGhost.transform.position = (690.1, 41.75, -309.74)  (Vector3)
+atic:ForestOverlay.Game.BuildProbe Place Place() returned "placed Ghost_LargeRaft(Clone) at 690.1,-309.74"
+ay.Game.BuildProbe Build 690.0 -320.0 24 Build(Single x, Single z, Single radius) returned " built Ghost_LargeRaft(Clone)"
+me [690.0, 39.31, -320.0] pushes [('#-130024', (683.6, 41.8, -312.9)), ('#-129944', (697.5, 41.5, -312.9)), ('#-69422', (606.1, 41.8, -178.7))] architect []
+0 object(s), nearest first
+
+=== piece a2
+#-130024 (683.6, 41.8, -312.9) ['RaftPush._oarId = 1  (Int32)', "RaftPush._raft = #-129958 'Ex_RaftOarBuilt (1)'  (GameObject)", "RaftPush._rb = #-129788 'LargeRaftBuilt(Clone)' (Rigidbody)  (Rigidbody)", "31328 'BuildContainer' (Transform)   [9] #-131426 'LimitRotation' (Transform)   [10] #-131432 'CenterOfMass' (Transform)", 'RaftPush._driverPos.position = (682.72, 42.36, -310.93)  (Vector3)']
+#-129944 (697.5, 41.5, -312.9) ['RaftPush._oarId = 0  (Int32)', "RaftPush._raft = #-129878 'Ex_RaftOarBuilt'  (GameObject)", "RaftPush._rb = #-129788 'LargeRaftBuilt(Clone)' (Rigidbody)  (Rigidbody)", "31328 'BuildContainer' (Transform)   [9] #-131426 'LimitRotation' (Transform)   [10] #-131432 'CenterOfMass' (Transform)", 'RaftPush._driverPos.position = (696.57, 42.04, -310.93)  (Vector3)']
+#-69422 (606.1, 41.8, -178.7) ['RaftPush._oarId = 0  (Int32)', "RaftPush._raft = #-69328 'RaftBuilt(Clone)'  (GameObject)", "RaftPush._rb = #-69328 'RaftBuilt(Clone)' (Rigidbody)  (Rigidbody)", "9664 'BuildContainer' (Transform)   [11] #-69672 'LimitRotation' (Transform)   [12] #-69678 'proxyCollision' (Transform)", 'RaftPush._driverPos.position = (606.52, 42.34, -176.64)  (Vector3)']
+
+=== piece a3
+70 s {'oar0': 11.74, 'rest0': 22.82, 'oar1': 32.65, 'rest1': 43.91, 'end': 46.66}
+('start', ([('#-129944', 0, [696.57, 42.04, -310.93]), ('#-130024', 1, [682.72, 42.36, -310.93])], '#-129788', ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])))
+('oar0', ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7]))
+('rest0', ([690.15, 41.69, -309.57], [359.8, 359.6, 358.7]))
+('oar1', ([690.15, 41.69, -309.57], [359.9, 359.6, 358.7]))
+('rest1', ([690.15, 41.69, -309.57], [359.9, 359.6, 358.7]))
+['[Info   :ForestOverlay] Replay keys: the run recorded 18 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 1395 look(s), 519 animation key(s), 21 part(s) of the body, 3 screen change(s); reading them took 7 us a frame, 1.08 ms at the most, over 12594 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 10 sound(s) of 7 kinds.', '[Info   :ForestOverlay] Replay prompts: the run recorded 1 key prompt(s) and picture(s) without a key, and 0 hold(s).', '[Info   :ForestOverlay] Replay cards: the run recorded 32 state(s) of 19 piece(s), 49 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 5 icon(s) over buildings in 2 look(s), 8 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 1 actor(s) in 15 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay buildings: the run recorded 10 building(s), 290 mesh(es), 552 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 15 loose stone(s) and stick(s).']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\tests\e2e\reports\round35-20270102-102239\a3.jpg (3852, 2172)
+
+=== piece a4
+#-175932 'RaftController' (RaftPush)  (RaftPush)   _oarId = 0   _rb = #-175776 'LargeRaftBuilt(Clone)' (Rigidbody)   _raftOnLand = #-175776 'LargeRaftBuilt(Clone)' (raftOnLand)   _buoyancy = #-175776 'LargeRaftBuilt(Clone)' (Buoyancy)   _raft = #-175866 'Ex_RaftOarBuilt'   _oar = #-175908 'oar'   _driverPos = #-175942 'RaftSeat' (Transform)   _canLockIcon = #-175870 'Billboard_CanLock' (SheenBillboard)   _distanceFromOceanCenter = 2750   _speed = 500000   _paddlingDelay = 1.5   _maxVelocity = 12   _dampSpeed = 0.2   _rotateForce = 600000   _torqueDamp = 0.16   _relativeForce = True   _forceMode = Force   _photoId = 0   _state = Idle   _direction = (0, 0, 0)   _driver = null   _floor = null   _prevMass = 0   _shouldUnlock = False   _isGrabbed = False   stickToRaft = False   _doingOutOfWorld = False   allowDirection = False   allowAxis = False   flip = False   axisDirection = 0   moveDirection = None   InWater = True  (property)   -- from Bolt.EntityBehaviour`1[[IRaftState, bolt.user, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null   state = <threw BoltException>  (property)   -- from Bolt.EntityBehaviour   _entity = #-175776 'LargeRaftBuilt(Clone)' (BoltEntity)   entity = #-175776 'LargeRaftBuilt(Clone)' (BoltEntity)  (property)
+me [696.57, 43.64, -310.93] oar's driver [696.57, 42.04, -310.93]
+stood ['Idle', 'False', 'False', 'False', 'False', 'null']
+entered ['Idle', 'False', 'False', 'False', 'False', 'null']
+E ['Idle', 'False', 'False', 'False', 'False', 'null']
+moved ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7]) ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])
+off ['Idle', 'False', 'False', 'False', 'False', 'null']
+me [682.72, 43.96, -310.93] oar's driver [682.72, 42.36, -310.93]
+stood ['Idle', 'False', 'False', 'False', 'False', 'null']
+entered ['Idle', 'False', 'False', 'False', 'False', 'null']
+E ['Idle', 'False', 'False', 'False', 'False', 'null']
+moved ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7]) ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])
+off ['Idle', 'False', 'False', 'False', 'False', 'null']
+
+=== piece a5
+#-175932  LargeRaftBuilt(Clone)/Ex_RaftOarBuilt/RaftController   active True, layer 28 PickUp, tag Raft, scene 'ForestMain_v08'   position (697.23, 42.04, -314.72), local (-0.28, 0.52, -1.87), rotation (359.91, 2.5, 358.67), scale (1, 1, 1)   parent #-175866 Ex_RaftOarBuilt   distance to the player 15.1 m   components (4):     UnityEngine.Transform     RaftPush  [disabled]     UnityEngine.SphereCollider  trigger     UnityEngine.Rigidbody
+#-175866  LargeRaftBuilt(Clone)/Ex_RaftOarBuilt   active True, layer 0 Default, tag UnderfootWood, scene 'ForestMain_v08'   position (697.5, 41.52, -312.85), local (7.39, 0.01, -3.11), rotation (359.85, 0, 358.67), scale (1, 1, 1)   parent #-175776 LargeRaftBuilt(Clone)   distance to the player 15.1 m   components (1):     UnityEngine.Transform   children (4):     #-175870 Billboard_CanLock [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}     #-175880 drivingGrp  +4 children     #-175932 RaftController  {RaftPush, SphereCollider, Rigidbody}     #-175942 RaftSeat
+
+=== piece a6
+0 0.55 radius 2 me [696.87, 43.54, -312.64]
+stood ['Idle', 'False', 'True', 'False', 'null']
+0 0.3 radius 2 me [697.03, 43.54, -313.58]
+stood ['Idle', 'False', 'True', 'False', 'null']
+0 0.1 radius 2 me [697.16, 43.54, -314.34]
+stood ['Idle', 'False', 'True', 'False', 'null']
+E ['Idle', 'False', 'True', 'False', 'null']
+moved ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7]) ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])
+off ['Idle', 'False', 'True', 'False', 'null']
+1 0.55 radius 2 me [683.02, 43.86, -312.64]
+stood ['Idle', 'False', 'True', 'False', 'null']
+1 0.3 radius 2 me [683.18, 43.86, -313.58]
+stood ['Idle', 'False', 'True', 'False', 'null']
+1 0.1 radius 2 me [683.31, 43.86, -314.34]
+stood ['Idle', 'False', 'True', 'False', 'null']
+E ['Idle', 'False', 'True', 'False', 'null']
+moved ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7]) ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])
+off ['Idle', 'False', 'True', 'False', 'null']
+
+=== piece a7
+0 0.55 radius 2 me [696.89, 44.38, -312.64]
+stood ['Idle', 'False', 'True', 'False', 'null']
+0 0.3 radius 2 me [697.06, 44.38, -313.58]
+stood ['Idle', 'False', 'True', 'False', 'null']
+0 0.1 radius 2 me [697.16, 39.23, -314.57]
+stood ['Idle', 'False', 'True', 'False', 'null']
+E ['Idle', 'False', 'True', 'False', 'null']
+moved ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7]) ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])
+off ['Idle', 'False', 'True', 'False', 'null']
+1 0.55 radius 2 me [683.05, 44.7, -312.64]
+stood ['Idle', 'False', 'True', 'False', 'null']
+1 0.3 radius 2 me [683.21, 44.7, -313.58]
+stood ['Idle', 'False', 'True', 'False', 'null']
+1 0.1 radius 2 me [683.31, 39.33, -314.57]
+stood ['Idle', 'False', 'True', 'False', 'null']
+E ['Idle', 'False', 'True', 'False', 'null']
+moved ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7]) ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])
+off ['Idle', 'False', 'True', 'False', 'null']
+
+=== piece a8
+#-176012 (683.6, 41.8, -312.9) ['(0, 2, 5.31)', '2', 'True', 'Center: (683.7, 44.4, -309.4), Extents: (2.0, 2.0, 2.0)', '28', '(683.38, 42.36, -314.72)', '(682.72, 42.36, -310.93)']
+#-175932 (697.5, 41.5, -312.9) ['(0, 2, 5.31)', '2', 'True', 'Center: (697.5, 44.0, -309.4), Extents: (2.0, 2.0, 2.0)', '28', '(697.23, 42.04, -314.72)', '(696.57, 42.04, -310.93)']
+#-69422 (606.1, 41.8, -178.7) ["RaftController has no component 'SphereCollider' (inspect li", "RaftController has no component 'SphereCollider' (inspect li", "RaftController has no component 'SphereCollider' (inspect li", "RaftController has no component 'SphereCollider' (inspect li", '28', '(604.27, 43.29, -177.12)', '(606.52, 42.34, -176.64)']
+from [697.53, 44.38, -305.42] centre [697.51, 44.04, -309.42]
+0 [697.54, 44.38, -306.8] ['True', 'DriverStanding']
+1 [697.55, 44.38, -308.18] ['True', 'DriverStanding']
+2 [697.56, 44.37, -309.56] ['True', 'DriverStanding']
+3 [697.57, 44.37, -310.94] ['False', 'Idle']
+4 [697.59, 44.37, -312.41] ['False', 'Idle']
+5 [697.6, 44.36, -313.79] ['False', 'Idle']
+6 [697.6, 39.84, -315.69] ['False', 'Idle']
+7 [697.6, 38.98, -316.59] ['False', 'Idle']
+8 [697.6, 38.64, -317.53] ['False', 'Idle']
+
+=== piece b1
+oar 0 [696.57, 44.39, -310.93] {'parent': "#-175866 'Ex_RaftOarBuilt' (Transf", 'currRaft': "#-175932 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+oar 1 [686.64, 44.71, -293.87] {'parent': "#-175946 'Ex_RaftOarBuilt (1)' (Tr", 'currRaft': "#-176012 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+{'oar0': 12.46, 'rest0': 24.21, 'oar1': 34.55, 'rest1': 46.52, 'end': 49.28}
+('start', ([('#-175932', 0, [696.57, 42.04, -310.93]), ('#-176012', 1, [682.72, 42.36, -310.93])], '#-175776', ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])))
+('state', 'DriverLocked', {'parent': "#-175866 'Ex_RaftOarBuilt' (Transf", 'currRaft': "#-175932 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'})
+('oar0', ([684.79, 41.7, -286.76], [360.0, 263.2, 358.7]))
+('rest0', ([684.52, 41.69, -286.69], [359.8, 262.7, 358.7]))
+('state', 'DriverLocked', {'parent': "#-175946 'Ex_RaftOarBuilt (1)' (Tr", 'currRaft': "#-176012 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'})
+('oar1', ([662.44, 41.7, -284.39], [359.9, 340.4, 358.7]))
+('rest1', ([662.35, 41.69, -284.25], [359.9, 340.5, 358.7]))
+[' icons: the run recorded 5 icon(s) over buildings in 2 look(s), 34 place(s) on their way.', ' buildings: the run recorded 10 building(s), 290 mesh(es), 298 change(s).']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\tests\e2e\reports\round35-20270102-102239\a3.jpg (3852, 2172)
+
+=== piece b2
+rest0 differ 14 14 turned (default x14) (logs, oars, all) run (97, 0, 144) replay (97, 0, 144)
+rest1 differ 14 14 turned (default x14) (logs, oars, all) run (97, 0, 144) replay (97, 0, 144)
+own raft in the replay ([690.11, 41.69, -309.74], [359.9, 0.0, 358.7])
+own raft before WATCH ([662.35, 41.69, -284.25], [359.9, 340.5, 358.7]) after ESC ([662.35, 41.69, -284.25], [359.9, 340.5, 358.7]) []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\tests\e2e\reports\round35-20270102-102239\b2.jpg (7704, 3258)
+
+=== piece c1
+rest0 [('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [683.7, 49.2, -282.2], '8 degrees off'), ('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [681.3, 49.2, -286.8], '10 degrees off'), ('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [684.8, 49.4, -290.6], '8 degrees off'), ('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [681.5, 49.4, -289.2], '9 degrees off')]
+rest1 [('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [666.1, 49.2, -286.0], '9 degrees off'), ('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [663.7, 49.2, -286.8], '8 degrees off'), ('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [661.5, 49.3, -281.1], '9 degrees off'), ('turned', 'default', 376, 'LargeRaftBuilt(Clone)', [659.2, 49.3, -281.8], '8 degrees off')]
+before ['-1  (Int32)', 'None  (MotionBlurQuality)', '250  (Single)']
+live birds in the run [[('#-108570', [698, 106, -636]), ('#-110444', [670, 98, -678]), ('#-108996', [692, 110, -683])], [('#-109426', [585, 92, 358]), ('#-110444', [666, 100, -669]), ('#-108996', [686, 109, -700])], [('#-109426', [590, 95, 368]), ('#-110444', [662, 103, -661])], [('#-110444', [658, 105, -653])], [('#-111462', [650, 84, 333]), ('#-110444', [654, 108, -645])], [('#-111462', [642, 84, 326]), ('#-110444', [650, 110, -636])], [('#-111462', [636, 85, 319]), ('#-110444', [642, 110, -629])]] {'sea': 12.93, 'end': 15.28}
+[' actors: the run recorded 1 actor(s) in 21 key(s) and 0 break(s).']
+actor lines ['anim|6|hSpeed|vSpeed|overallSpeed|weaponHit|normCamX|normCamY|pedIdleBlend|breatheFloat|ti', 'ak|0.000|0|-178524345|1.699|0.1128|1.000|0.000', 'ak|0.000|1|1388274476|0.716|0.0949|1.000|0.000', 'ak|0.000|2|-', 'ak|0.000|3|-', 'ak|0.000|4|-1011858988|711.981|1.7291|1.000|0.000', 'ak|0.000|5|-', 'ak|0.009|0|-178524345|1.700|0.1128|1.000|0.000|-83301679|0.000|1.3200|0.000|0.000']
+
+=== piece c2
+c-live #-111032 [' = (647, 61.9, 404.2)  (Vector3)', ' = (647, 61.9, 404.2)  (Vector3)', 'iveInHierarchy = True  (Boolean)'] after ['(647, 61.9, 404.2)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+["y] Savestate restore start state of 'e2e-s30-shore' in place: done in 588 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not fou", 'y] Replay actors: 1 copy(ies) for 1 recorded actor(s) of 1 kind(s), 1 ms.', 'y] Replay actors: live enemies 20 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 15 not drawn during the replay, nor 0 bodies', 'y] Replay start: 34 frame(s) of 50 ms or more, the longest first, ms: 515 ms (frame 156295, the start loads, scripts 133, physics 430, drawing 5, waiting 0, 1 memory clean-up(s)):']
+t 5 copies []
+t 8 copies []
+t 11 copies []
+   clock ['8.4969  (Single)', 'False  (Boolean)']
+c-re1 #-111462 ['648.58, 62.6, 402.31)  (Vector3)', '50.24, 63.39, 400.79)  (Vector3)', 'iveInHierarchy = True  (Boolean)'] after ['(661.51, 68.68, 391.32)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+   clock ['11.5942  (Single)', 'False  (Boolean)']
+c-re2 #-108740 ['on = (647, 61.9, 403)  (Vector3)', ' = (647, 61.9, 402.1)  (Vector3)', 'iveInHierarchy = True  (Boolean)'] after ['(647, 61.9, 396.7)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+   clock ['11.0953  (Single)', 'False  (Boolean)']
+c-re3 #-108570 [' = (647, 61.9, 404.2)  (Vector3)', ' = (647, 61.9, 404.2)  (Vector3)', 'iveInHierarchy = True  (Boolean)'] after ['(647, 61.9, 404.2)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+   clock ['11.4951  (Single)', 'False  (Boolean)']
+c-reN #-111624 ['47.14, 62.98, 400.16)  (Vector3)', '647.3, 64.05, 396.61)  (Vector3)', 'iveInHierarchy = True  (Boolean)'] after ['(647.87, 70.55, 375.32)  (Vector3)', 'False  (Boolean)', 'False  (Boolean)', 'False  (Boolean)']
+   clock ['11.4945  (Single)', 'False  (Boolean)']
+   clock ['8.4969  (Single)', 'False  (Boolean)']
+put back ['-1  (Int32)', 'None  (MotionBlurQuality)', '250  (Single)']
+
+=== piece c3
+['0 object(s), nearest first']
+
+=== piece c4
+d-live no live bird
+d-re1 no live bird
+d-empty1 no live bird
+d-re2 no live bird
+d-empty2 #-111462 active True at ['(647, 300, 402.8)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.6961  (Single) feathers []
+d-re3 #-111462 active True at ['(647, 62.9, 402.8)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.7952  (Single) feathers []
+d-empty3 #-109426 active True at ['(647, 300, 402.8)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.6954  (Single) feathers []
+put back ['-1  (Int32)', 'None  (MotionBlurQuality)', '250  (Single)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 188, in <module>
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\site-packages\PIL\Image.py", line 3654, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\Documents\\Claude\\forest-speedrun-tool\\.claude\\worktrees\\brave-cohen-4a0258\\tests\\e2e\\reports\\round35-20270102-102239\\d-live.png'
+
+
+=== piece c5
+d-live #-109426 active True at ['(633.79, 68.03, 399.66)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock  feathers []
+d-re1 #-111462 active True at ['(647, 62.9, 402.8)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.7952  (Single) feathers []
+d-empty1 #-108996 active True at ['(647, 300, 402.8)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.3953  (Single) feathers []
+d-re2 #-110444 active True at ['(637.9, 66.99, 399.08)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.6956  (Single) feathers []
+d-empty2 #-110606 active True at ['(648.04, 300.03, 386.36)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.8951  (Single) feathers []
+d-re3 #-110014 active True at ['(0, 0, 0)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.6958  (Single) feathers []
+d-empty3 #-108740 active True at ['(647, 300, 402.8)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)'] clock 10.995  (Single) feathers ['#-108894  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_jo', '#-108794  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joi', '#-108898  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_jo']
+put back ['-1  (Int32)', 'None  (MotionBlurQuality)', '250  (Single)']
+
+=== piece e1
+FAIL     35-6a noclip for 12 s with angry cannibals: how near the nearest came, m; health lost | want under 3, 0 | read [3.4, 0.0]
+look     35-6b his arms before and after it: no blood on them, no red edge | picture 35-6b-skin-before, 35-6b-skin-after
+
+=== piece e2
+  Hat = #-40368 'Clothing_Hat' (SkinnedMeshRenderer)   Top = #-40380 'Clothing_Top' (SkinnedMeshRenderer)   Pants = #-40374 'Clothing_Pants' (SkinnedMeshRenderer)   FullBody = #-40362 'Clothing_FullBody' (SkinnedMeshRenderer)   BoneSources = SkinnedMeshRenderer[21]   BodyVariationCount = 80  (property)   ClothingVariationCount = 15  (property)   state = <threw NullReferenceException>  (property)   entity = null  (property)
+  BloodInfection = {InfectionData}   bloodDice = 2   CheckingBlood = False   bloodPropertyBlock = {MaterialPropertyBlock}   IsBloody = True  (property)
+['0  (Single)', '28  (Single)', 'True  (Boolean)']
+
+
+=== piece e3
+washed ['0', '0', '0', '0', 'False  (Boolean)', '100', '0'] 99
+noclip False [-682.3, 104.25, 1100.89]
+noclip, nearest each second [99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99]
+all readings of the skin ["['0', '0', '0', '0', 'False  (Boolean)', '100', '0']"]
+log 
+after noclip ['0', '0', '0', '0', 'False  (Boolean)', '100', '0'] False
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 18", line 193, in <module>
+  File "piece 18", line 159, in sheet
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\site-packages\PIL\Image.py", line 3654, in open
+    fp = builtins.open(filename, "rb")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\Documents\\Claude\\forest-speedrun-tool\\.claude\\worktrees\\brave-cohen-4a0258\\tests\\e2e\\reports\\round35-20270102-102239\\e3-near.png'
+
+
+=== piece e4
+[-682.3, 104.25, 1100.89] ['True  (Boolean)', 'True  (Boolean)', 'True  (Boolean)'] noclip: dead
+
+
+=== piece e5
+clean [650.0, 95.05, -693.0] ['False  (Boolean)', '100  (Single)']
+washed ['0', '0', '0', '0', 'False  (Boolean)', '100', '0'] 99
+noclip True [650.0, 95.05, -693.0]
+noclip, nearest each second [99, 4.5, 3.4, 3.4, 3.4, 3.4, 3.4, 3.4, 3.4, 3.5, 3.4, 3.4, 3.4, 3.4, 3.4, 3.4]
+all readings of the skin ["['0', '0', '0', '0', 'False  (Boolean)', '100', '0']"]
+log 
+after noclip ['0.8', '0.8', '0.8', '0.8', 'False  (Boolean)', '100', '3.2591'] False
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\tests\e2e\reports\round35-20270102-102239\e3.jpg (3852, 1086)
+
+=== piece e6
+washed ['0', '0', '0', '0', '100', '0'] []
+noclip True
+in noclip, flat metres of the nearest two [[], [], [], [5.5, 9.6], [5.5, 9.7], [5.5, 23.1], [5.5], [5.5], [5.5], [7.9], [33.0], [], [], [], [37.0], [], [], [], [], [], []]
+readings not clean 0 []
+the frames right after False ['0', '0', '0', '0', '100', '0']
+1.5 s later, damage on ['0', '0', '0', '0', '100', '0']
+washed ['0', '0', '0', '0', '100', '0'] []
+before WATCH ['0.2', '0.2', '0.2', '0.2', '100', '0'] [(2.6, '#-115612'), (15.2, '#-116984')]
+in it ['0', '0', '0', '0', '100', '0'] []
+playing ["['0', '0', '0', '0', '100', '0']"]
+after ESC ['0', '0', '0', '0', '0', '0'] [] ['[Warning:ForestOverlay] Replay camera: stats not kept - player: no health to keep.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\tests\e2e\reports\round35-20270102-102239\e6.jpg (5778, 1086)
+
+=== piece e7
+noclip True
+flat metres [99, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6, 2.6] stood near for 8.3
+not clean 0 [] right after the end False ['0', '0', '0', '0', '100', '0']
+damage on, 3 s ['0.4', '0.4', '0.4', '0.4', '20', '1.4235'] ['0.8', '0.8', '0.8', '0.8', '0', '2.5299']
+before WATCH ['0', '0', '0', '0', '100', '0'] [(3.0, '#-83838'), (8.0, '#-116984')]
+own ones hidden 4
+in it ['0', '0', '0', '0', '100', '0'] playing ["['0', '0', '0', '0', '100', '0']"]
+after ESC ['0.4', '0.4', '0.4', '0.4', '20', '1.726'] [(2.6, '#-115612'), (2.6, '#-93442')] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\tests\e2e\reports\round35-20270102-102239\e7.jpg (3852, 1086)
+
+=== piece e8
+before WATCH ['0', '0', '0', '0', '100', '0'] [(2.6, '#-116984'), (5.2, '#-83838')]
+playing ["['0', '0', '0', '0', '100', '0']"]
+after ESC ['0', '0', '0', '0', '100', '0'] [] []
+options ['-1  (Int32)', 'None  (MotionBlurQuality)', '250  (Single)']
+
