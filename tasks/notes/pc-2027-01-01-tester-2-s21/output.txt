@@ -300,3 +300,68 @@ C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jeps
 (2560, 1440)
 (2560, 1664)
 
+=== piece t1
+paused menu False
+applied? ['0'] [2916]
+trip off 1 in True ['20', '388'] out True ['20', '38'] private MB [3004] skipped lines 0 clean-ups 1 []
+trip off 2 in True ['20', '378'] out True ['20', '37'] private MB [2995] skipped lines 0 clean-ups 1 []
+
+=== piece t2
+on: ["no method 'ApplyCaveSweep' on ForestOverlay.Game.PerfPatches"]
+trip on 1 in True ['20', '386', '144'] out True ['20', '37'] private MB [3000] skipped lines 0 clean-ups 1 []
+trip on 2 in True ['20', '379'] out True ['20', '38'] private MB [2997] skipped lines 0 clean-ups 1 []
+trip on 3 in True ['20', '380'] out True ['20', '37'] private MB [3001] skipped lines 0 clean-ups 1 []
+
+=== piece t3
+trip on 4 in True ['20', '382'] out True ['20', '37'] private MB [3001] skipped lines 0 clean-ups 1 []
+trip on 5 in True ['20', '386'] out True ['20', '37'] private MB [3002] skipped lines 0 clean-ups 1 []
+trip at once in True ['20'] out False ['20'] private MB [2976] skipped lines 0 clean-ups 1 []
+surface False [2974] []
+
+=== piece t2
+on: [['ApplyCaveSweep() returned ""']]
+trip on 1 in True ['20', '25'] out True ['20', '35'] private MB [2997] skipped lines 2 clean-ups 0 []
+trip on 2 in True ['20'] out True ['20', '35'] private MB [2990] skipped lines 2 clean-ups 0 []
+trip on 3 in True ['20'] out True ['20', '35'] private MB [3001] skipped lines 2 clean-ups 0 []
+
+=== piece t3
+trip on 4 in True ['20'] out True ['20', '35'] private MB [3001] skipped lines 2 clean-ups 0 []
+trip on 5 in True ['20'] out True ['20', '35'] private MB [3001] skipped lines 2 clean-ups 0 []
+trip at once in True ['20'] out False ['20'] private MB [2992] skipped lines 2 clean-ups 0 []
+surface False [2996] []
+
+=== piece t4
+first out True
+exit walk began True
+out True (602.95, 68.28, 939.41)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\t4-out.png
+["Performance: skipped a cave entry's asset clean-up (13 this session).", "Performance: skipped a cave entry's asset clean-up (14 this session)."] [] [2992]
+
+=== piece t5
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 31", line 177, in <module>
+IndexError: list index out of range
+
+
+=== piece t6
+cave? False ['Bridge #8740: call static:TheForest.Utils.LocalPlayer Stats.JustSave -> ok, 1 line(s)'] [] [2998]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\jolly-jepsen-ea1457\tests\e2e\reports\round35-20270101-230020\t6.png
+[['RemoveCaveSweep(): done'], ['_caveSweepOff = False  (Boolean)']]
+
+=== piece t7
+save, switch off: ['Bridge #8750: call static:TheForest.Utils.LocalPlayer Stats.JustSave -> ok, 1 line(s)', 'Bridge #8751: wait 8 -> done in 8.00 s']
+['ApplyCaveSweep() returned ""']
+
+=== piece t5
+[]
+[]
+t21-out [] in cave False [603, 68, 939] [] [] [2871]
+t21-cave [] in cave True [611, 68, 938] ["Savestate restore 't21-cave' in place: done in 180 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), 'not foun"] [] [2877]
+t21-out [] in cave False [603, 68, 939] [] [] [2874]
+
+=== piece t8
+[['RemoveCaveSweep(): done'], ['_caveSweepOff = False  (Boolean)']]
+
+

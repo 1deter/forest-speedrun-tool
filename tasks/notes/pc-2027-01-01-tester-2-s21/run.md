@@ -29,3 +29,32 @@ The size picked in the game's own RESOLUTION list each time.
 
 - `own_size` of `tests/rounds/41_game_options.py` stops with "RESOLUTION's list has no ...": a list leaves out the value it has now, so the old one is never found there. `o4.pick(r, row, o4.items(r, row)["2560x1664"])` does it (`tools/c2.py`).
 - `T-2882.md` step 6 names RESOLUTION: with three choices there is no bar on this PC. COLOR GRADING (12) and LANGUAGE (15) have one.
+
+## Sitting 16: T-1712 but for its game save; the rest not played (context full)
+
+T-1712, `CaveEntrySkipSweep` switched by hand over the bridge (`PerfPatches _self.ApplyCaveSweep` / `RemoveCaveSweep`), Cave 5's door on foot, God mode on, enemies off,
+frames from 20 ms, private memory of the process after each round trip (`tools/t1.py` to `t8.py`). Off again after.
+
+| | Frames of 20 ms and more, in | out | Memory after each trip, MB |
+|---|---|---|---|
+| off, seven trips | 388, 378, 386 + 144, 379, 380, 382, 386 | 38, 37, 37, 38, 37, 37, 37 | 3004 2995 3000 2997 3001 3001 3002 |
+| on, five trips | 25, then none | 35 each | 2997 2990 3001 3001 3001 |
+
+(The first number of each line in `output.txt`, 20, is the limit itself, not a frame.)
+
+| Asked | Result | Seen |
+|---|---|---|
+| Nothing longer than 50 ms, two `skipped a cave entry's asset clean-up` lines an entry | PASS | as the table; two lines at each entry, no clean-up in the log |
+| Memory over five trips | PASS | it does not climb, on or off |
+| An exit at once after the entry | PASS | the walk out began as soon as the walk in ended; out at the door, two skipped lines, no error |
+| A Quick load out of the cave, into it, out again | PASS | captures made with the switch on; each at its place, world whole (`sweep.jpg`), no error, memory 2871 to 2877 |
+| A game save on the surface still logs its clean-up | **not played** | `LocalPlayer Stats.JustSave` only opens the slot screen (last picture); a slot has to be clicked there, slot 5 and no other |
+
+Left of sitting 16: T-1712's game save, T-0953, T-1603 step 9, T-1358, T-1424. Left of T-0593: the small arrow of a link, run file's Runs page, at the three sizes;
+it goes with the `--run-file` start that T-0953 and T-1358 need.
+
+## The PC afterwards
+
+One start, ended by the script with exit code 1: the known 1920x1080 line, and an undo of a mistyped call of mine (the switch had been put off by hand, read as False).
+Copy 2 holds both Dev files of 418bac3f9 (e617a7cb4bc6, 6634aa9f62b9). Saves put back from `C:\ForestCopies\keep-tester2-0101-554`. Window 2560x1664, read again after the game had closed.
+One click of mine picked 2560x1440 in the game's RESOLUTION; 1920x1080, as it was, picked again afterwards. No other game option touched, field of view 95. Steam running, not restarted. Locks free, `game-copy.py off` run.
