@@ -1,0 +1,1 @@
+r.shot("e4"); crop_("e4",(0,0,1920,1080)); show(FO() if PO()=="True" else "overlay closed"); g.run(B,"wait 0.5",errors_ok=True); show("B in the run: overlay",PO()); w.undo_all(r); e2e.to_title(r.context()); show("title")

@@ -1,0 +1,285 @@
+=== piece a1
+LeafShelter ['placed Ghost_LeafShelter(Clone) at 636.46,-706.32'] lies at (635.8, -710.28) wanted (636.0, -712.0)  built Ghost_LeafShelter(Clone) left 0
+{'traces': {}, 'place': (650.0, 95.05, -693.0), 'hut': (635.8, -710.28), 'said': ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 1 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 965 look(s), 512 animation key(s), 21 part(s) of the body, 5 screen change(s); reading them took 6 us a frame, 1.06 ms at the most, over 8611 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 3 sound(s) of 3 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 56 state(s) of 37 piece(s), 83 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 6 icon(s) over buildings in 2 look(s), 103 place(s) on their way.', '[Info   :ForestOverlay] Replay buildings: the run recorded 11 building(s), 172 mesh(es), 176 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 29 loose stone(s) and stick(s).']} ['mid', 'low', 'low2', 'left', 'left2', 'end']
+['[Info   :ForestOverlay] Replay icons: ready, 6 icon(s) over buildings, 3 picture(s), 0 not in the game yet.']
+C:/ForestCopies/s32-bar-mid.jpg
+C:/ForestCopies/s32-bar-low.jpg
+C:/ForestCopies/s32-bar-low2.jpg
+C:/ForestCopies/s32-bar-left.jpg
+C:/ForestCopies/s32-bar-left2.jpg
+
+=== piece a2
+C:/ForestCopies/s32-bar-k41.jpg
+C:/ForestCopies/s32-bar-k43.jpg
+C:/ForestCopies/s32-bar-hud.jpg
+C:/ForestCopies/s32-bar-hud2.jpg
+C:/ForestCopies/s32-small-k41.jpg
+[]
+
+=== piece b1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 224, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
+
+
+=== piece b1
+gameplay rows {'Voice Count': '128', 'Regrow mode': 'OFF', 'Allow Cheats': 'OFF', 'Allow Destruction Mode': 'ON', 'Realistic Player Damage': 'OFF', 'Ghost Tint': '0', 'Show Hud': 'ON', 'OverlayIcons': 'ON', 'OverlayIconsGrouping': 'ON', 'Show Projectile Reticle': 'ON', 'Show Player Names': 'ON', 'Show StealthMeter': 'ON', 'Language': 'English'} sliders ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0', '0.0721', '0.0658', '0', '0', '0', '0', '0', '0']
+gameplay lit ['Allow Cheats', 'Allow Destruction Mode', 'Realistic Player Damage', 'slider4', 'slider5', 'slider6', 'Voice Count', 'Ghost Tint', 'slider7']
+up ['Ghost Tint', 'Voice Count', 'slider6']
+C:/ForestCopies/s32-b1-gameplay.jpg
+C:/ForestCopies/s32-b1u-gameplay.jpg
+controls rows {'Crouch mode': 'HOLD', 'Sprint mode': 'TOGGLE', 'Gamepad Rumble mode': 'ON', 'Invert Mouse': 'OFF', 'Xinput': 'ON'} sliders ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0', '0.0721', '0.0658', '0', '0', '0', '0', '0', '0']
+controls lit ['Sprint mode', 'Gamepad Rumble mode', 'Invert Mouse', 'slider8', 'slider9', 'slider10', 'Xinput', 'pointer', 'Crouch mode']
+up ['pointer', 'Xinput', 'slider10']
+C:/ForestCopies/s32-b1-controls.jpg
+C:/ForestCopies/s32-b1u-controls.jpg
+display rows {'Resolution': '1920x1080', 'Preset': 'CUSTOM', 'Eye Adaptation': 'DX11', 'Vsync': 'OFF', 'Fullscreen': 'OFF', 'Max Frame Rate': 'NO LIMIT'} sliders ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0', '0.0721', '0.0658', '0', '0', '0', '0', '0', '0']
+display lit ['Preset', 'Eye Adaptation', 'slider0', 'Vsync', 'Fullscreen', 'Max Frame Rate', 'slider1', 'slider2', 'slider3']
+up ['slider2', 'slider1', 'Max Frame Rate']
+C:/ForestCopies/s32-b1-display.jpg
+C:/ForestCopies/s32-b1u-display.jpg
+
+=== piece b2
+pointer on VOICE COUNT pointer step Allow Cheats step Allow Destruction Mode moved to MUSIC pointer step slider6 moved off pointer step Voice Count
+A ('True', '0') down 1 up 0 B: list False Options True lit Voice Count value 128
+A on the next one: list False value 64
+picked back 128 list False
+CROUCH by A ['HOLD', 'TOGGLE', 'HOLD'] lit Crouch mode
+B with no list: Options False panels ['True', 'False', 'False']
+SetOption 1 MUSIC 0.0945 lit slider5
+SetOption -1 MUSIC 0.0945 lit slider5
+Horizontal 1 MUSIC 0.0945 lit slider5
+Horizontal -1 MUSIC 0.0945 lit slider5
+start ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0'] now ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0']
+
+=== piece b3
+['IsGamePad = False  (Boolean)', 'IsGamePad: False -> True', 'IsGamePad = True  (Boolean)', '', 'IsGamePad = True  (Boolean)', '0']
+not reached slider5 Language
+1 MUSIC 0.0945 lit Language e  (Boolean)
+1 MUSIC 0.0945 lit Language e  (Boolean)
+-1 MUSIC 0.0945 lit Language e  (Boolean)
+-1 MUSIC 0.0945 lit Language e  (Boolean)
+['#423920  HudGui/PauseMenu/Panel - Cursor/MenuFakeCursor  (60.01, 104.8, 407.48)  1248.7 m 1 object(s), nearest first']
+not reached Voice Count Language
+1 VOICE COUNT 128 lit Language
+-1 VOICE COUNT 128 lit Language
+True True
+
+=== piece b4
+slider5 1005 ["hoveredObject = #-224058 'Slider'  (GameObject)", 'selectedObject = null', 'IsGamePad = True  (Boolean)']
+1 MUSIC 0.5545 VOICES 128 lit slider5
+1 MUSIC 1 VOICES 128 lit slider5
+-1 MUSIC 0.52 VOICES 128 lit slider5
+-1 MUSIC 0.06 VOICES 128 lit slider5
+Voice Count 29 ["hoveredObject = #-224202 'Popup List'  (GameObject)", 'selectedObject = null', 'IsGamePad = True  (Boolean)']
+1 MUSIC 0.06 VOICES 128 lit Voice Count
+1 MUSIC 0.06 VOICES 128 lit Voice Count
+-1 MUSIC 0.06 VOICES 96 lit Voice Count
+-1 MUSIC 0.06 VOICES 64 lit Voice Count
+["#-224202 'Popup List'", "#-224224 'Fwd'", "#-224258 'Bwd'", 'GamepadInputToSelectedPopup.enabled = True  (Boolean)', 'GameObject.activeInHierarchy = True  (Boolean)']
+False False
+
+=== piece b5
+0.52
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\b5-c.jpg (900, 234)
+back {'Voice Count': '128', 'Regrow mode': 'OFF', 'Allow Cheats': 'OFF', 'Allow Destruction Mode': 'ON', 'Realistic Player Damage': 'OFF', 'Ghost Tint': '0', 'Show Hud': 'ON', 'OverlayIcons': 'ON', 'OverlayIconsGrouping': 'ON', 'Show Projectile Reticle': 'ON', 'Show Player Names': 'ON', 'Show StealthMeter': 'ON', 'Language': 'English'} ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0']
+['False', 'False', 'False']
+
+=== piece c1
+line True
+Options behind Voice Count Voice Count same values True list False line True {'faults': '0', 'runs': 'True', 'hint': 'hud', 'right': 'An item is added', 'ghost': '', 'rows': '1', 'said': '', 'first': '0'} {'faults': '0', 'runs': 'True', 'hint': 'hud', 'right': 'An item is added', 'ghost': '', 'rows': '1', 'said': '', 'first': '0'}
+B: line True Options True panels ['False', 'True', 'False'] lit Voice Count
+['[Info   :ForestOverlay] Perf (30 s): 242.5 fps, worst 21 ms, 0 over 50 ms, GC x0 | overlay tick 0.09 ms avg, 15.56 max | GL 0.02 ms/frame, 2.0 passes (10.0 skip']
+C:/ForestCopies/s32-c1-o.jpg
+C:/ForestCopies/s32-c1-o2.jpg
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 9", line 255, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\rounds\pages.py", line 68, in typed
+    r.stop("'%s' can't be typed: %s" % (line, t["hint"] or "%d wrong words" % t["faults"]))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: 'open practice' can't be typed: Nothing of the HUD is “speedopen”
+
+
+=== piece c2
+PRACTICE behind same True ['e2e-s33-icon1855', 'Times', '0', 'True'] line True True
+B: line False menu True
+B again: menu False
+['True', 'True'] List
+C:/ForestCopies/s32-c2-a.jpg
+C:/ForestCopies/s32-c2-b.jpg
+C:/ForestCopies/s32-c2-e.jpg
+
+=== piece c3
+[('DRAG', (48, 1030, 42, 18)), ('MOVE', (108, 1030, 47, 19)), ('DRAG AN EDGE', (187, 1030, 109, 18)), ('SIZE', (314, 1030, 35, 19)), ('RIGHT-CLICK', (381, 1030, 91, 18)), ('BACK TO THE COLUMN', (490, 1030, 172, 19)), ('‹', (62, 90, 7, 30)), ('Values', (93, 90, 82, 30)), ('Speed', (94, 140, 50, 19)), ('Position', (94, 174, 63, 19)), ('Run timer', (94, 208, 79, 19)), ('Shown in the Timer', (94, 235, 146, 19)), ('Live delta', (94, 279, 73, 19)), ('Next split', (94, 313, 74, 19)), ('Last time', (94, 347, 70, 19)), ('Attempts', (94, 381, 74, 19)), ('+  Item', (62, 412, 50, 19)), ('THE COLUMN', (72, 464, 95, 18)), ('Corner', (62, 496, 53, 19)), ('TOP RIGHT', (333, 496, 77, 18)), ('TOP LEFT', (248, 496, 68, 18)), ('Text size', (62, 530, 66, 19)), ('L', (402, 530, 8, 18)), ('M', (372, 530, 13, 18)), ('S', (346, 530, 9, 18)), ('ESC', (69, 579, 22, 14)), ('DONE', (108, 576, 49, 19)), ('PROFILE', (270, 578, 52, 15)), ('Default', (333, 576, 57, 19))]
+
+=== piece c4
+list ['‹', 'Values', 'Speed', 'Position', 'Run timer', 'Shown in the Timer', 'Live delta', 'Next split', 'Last time', 'Attempts', '+', 'Type an item', 'AIR CANISTER', 'ALOE', 'ALOE SEED', 'ARM', 'ARROWS', 'ARTIFACT BALL', 'ARTIFACT KEY', 'CANCEL', 'THE COLUMN', 'Corner', 'TOP RIGHT', 'TOP LEFT', 'Text size', 'L', 'M', 'S', 'ESC', 'DONE', 'PROFILE', 'Default']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c4-0-c.jpg (330, 420)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c4-1-c.jpg (330, 420)
+ESC ['‹', 'Values', 'Speed', 'Position', 'Run timer', 'Shown in the Timer', 'Live delta', 'Next split', 'Last time', 'Attempts', '+  Item', 'THE COLUMN', 'Corner', 'TOP RIGHT', 'TOP LEFT', 'Text size']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c4-2-c.jpg (330, 420)
+ENTER ['Aloe', '1', '0', '‹', 'Values', 'Speed', 'Position', 'Run timer', 'Shown in the Timer', 'Live delta', 'Next split', 'Last time', 'Attempts', 'Aloe', '+  Item', 'THE COLUMN', 'Corner', 'TOP RIGHT', 'TOP LEFT', 'Text size', 'L', 'M', 'S', 'ESC', 'DONE', 'PROFILE', 'Default'] Values
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c4-3-c.jpg (330, 420)
+
+=== piece c5
+item page ['Aloe', '1', '0', '‹', 'Aloe', 'Place', 'IN THE TIMER', 'FREE', 'COLUMN', 'Text before', 'ALOE', 'Text after', '—', 'Hide at 0', 'REMOVE', 'ESC', 'BACK', 'PROFILE', 'Default'] Value
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c5-0-c.jpg (330, 301)
+c5-t 'text before' found 1 [(62, 174, 87, 19)]
+(105, 184)
+typed ['Aloe xxy', '1', '0', '‹', 'Aloe', 'Place', 'IN THE TIMER', 'FREE', 'COLUMN', 'Text before', 'Aloe xxy', 'Text after', '—', 'Hide at 0', 'REMOVE', 'ESC', 'BACK', 'PROFILE', 'Default']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c5-1-c.jpg (330, 301)
+ENTER ['Aloe xxy', '1', '0', '‹', 'Aloe', 'Place', 'IN THE TIMER', 'FREE', 'COLUMN', 'Text before', 'ALOE XXY', 'Text after', '—', 'Hide at 0', 'REMOVE', 'ESC', 'BACK', 'PROFILE', 'Default'] Value
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c5-2-c.jpg (330, 301)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c5-3-c.jpg (330, 301)
+ESC ['Aloe xxy', '1', '0', '‹', 'Aloe', 'Place', 'IN THE TIMER', 'FREE', 'COLUMN', 'Text before', 'ALOE XXY', 'Text after', '—', 'Hide at 0', 'REMOVE', 'ESC', 'BACK', 'PROFILE', 'Default'] Value True
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c5-4-c.jpg (330, 301)
+
+=== piece c6
+c6-r 'remove' found 1 [(348, 277, 62, 18)]
+after REMOVE: an Aloe left False
+/ line True
+held ENTER: line False lit pointer list False 128 speed ran ['d line: ran hud speed (SPEED  OFF > ON)']
+next ENTER: list False
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 252, in <module>
+KeyError: 'Voice Count'
+
+
+=== piece c7
+lit lit Voice Count ["hoveredObject = #-224202 'Popup List'  (GameObject)", 'selectedObject = null', 'currentScheme = Controller  (ControlScheme)', 'mousePosition = (959, 555, 0)  (Vector3)', '29']
+ENTER alone: list True
+after ENTER lit Voice Count ["hoveredObject = #-224202 'Popup List'  (GameObject)", 'selectedObject = null', 'currentScheme = Controller  (ControlScheme)', 'mousePosition = (959, 555, 0)  (Vector3)', '29']
+line open lit Voice Count ["hoveredObject = #-224202 'Popup List'  (GameObject)", 'selectedObject = null', 'currentScheme = Mouse  (ControlScheme)', 'mousePosition = (959, 555, 0)  (Vector3)', '29']
+line False
+line shut lit pointer ["hoveredObject = #331066 'HUD_Ngui'  (GameObject)", 'selectedObject = null', 'currentScheme = Mouse  (ControlScheme)', 'mousePosition = (959, 555, 0)  (Vector3)', '-1']
+ENTER: list False Options True
+
+=== piece c8
+pointer on VOICE COUNT: KeyTarget ['-1']
+ENTER alone: list False
+held ENTER: line False list False 128
+next ENTER: list False
+C:/ForestCopies/s32-c8-o.jpg
+speed on 
+e2e-s33-icon1855
+c6-c-b 'CLEAR TIMES' found 1 [(1567, 206, 166, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c6-c.png
+box ['Clear the times?', '1 attempt, its recording and the golds.']
+ESC none True ['ATTEMPT', '1 attempt, 1 finished']
+c6-d-b 'CLEAR TIMES' found 1 [(1567, 206, 166, 29)]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\c6-d.png
+ENTER none True ['No times yet. Restart the spot and run it.']
+C:/ForestCopies/s32-c6-t.jpg
+switch box ['ENTER', 'CHECK FOR UPDATES', 'Startup check is off', 'Tool', 'RUN', 'PRACTICE', 'Switch to the run tool', 'The game restarts', 'ESC', 'BACK', 'ENTER', 'RESTART', 'ESC', 'BACK']
+ESC ['Startup check is off', 'Tool', 'RUN', 'PRACTICE', 'ESC', 'BACK'] menu True
+
+=== piece d1
+closed, in play ['False', 'False', 'False'] ['False', 'False', 'False'] ['False', 'False', 'False'] []
+line False list False 128
+after the line, a step, on Voice Count ENTER: list True value 128
+in game False
+gameplay lit ['Allow Cheats', 'Allow Destruction Mode', 'Realistic Player Damage', 'slider4', 'slider5', 'slider6', 'Voice Count', 'Ghost Tint']
+C:/ForestCopies/s32-d1-gameplay.jpg
+controls lit ['Sprint mode', 'Gamepad Rumble mode', 'Invert Mouse', 'slider8', 'slider9', 'slider10', 'Xinput', 'pointer']
+C:/ForestCopies/s32-d1-controls.jpg
+controls rows {'Crouch mode': 'HOLD', 'Sprint mode': 'TOGGLE', 'Gamepad Rumble mode': 'ON', 'Invert Mouse': 'OFF', 'Xinput': 'ON'}
+
+=== piece d2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 18", line 195, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\08_first_move.py", line 52, in ground
+    g.run("tp %.2f %.2f %.2f 270" % (x, guess + 1.5, z), "wait 2")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `tp 650.00 96.55 -693.00 270`: no player (load a game first)
+
+
+=== piece d2
+pointer on VOICE COUNT pointer step Allow Cheats step Allow Destruction Mode moved pointer step slider6 off pointer step Voice Count
+A True B False Options True lit Voice Count 128
+MUSIC by SetOption 0.0945 back ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0']
+clicked MUSIC 0.5052
+pointer on CROUCH pointer step Sprint mode moved pointer step Gamepad Rumble mode off pointer step Invert Mouse
+CROUCH by A ['HOLD', 'TOGGLE', 'HOLD'] Crouch mode
+X after the click 0.0744
+now ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0', '0.0744', '0.0658']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\d2-a.jpg (600, 156)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\d2-b.jpg (600, 156)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\round35-20270102-121531\d2-d.jpg (600, 231)
+
+=== piece d3
+X back ['0.0721', '0.0658']
+1 0.0945 lit 1005 ['IsGamePad = False  (Boolean)', "hoveredObject = #-250834 'Slider'  (GameObject)", 'currentScheme = Controller  (ControlScheme)']
+1 0.0945 lit 1005 ['IsGamePad = False  (Boolean)', "hoveredObject = #-250834 'Slider'  (GameObject)", 'currentScheme = Controller  (ControlScheme)']
+-1 0.0945 lit 1005 ['IsGamePad = False  (Boolean)', "hoveredObject = #-250834 'Slider'  (GameObject)", 'currentScheme = Controller  (ControlScheme)']
+back ['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0', '0.0721', '0.0658']
+
+=== piece d4
+clicked MUSIC 0.5052 lit pointer
+list by a click True 0
+DOWN 1 UP 0 DOWN ENTER: list False 64
+back 128
+ESC: list False 128 Options True
+clicked X 0.0744 lit pointer
+['1', '0.998', '0.998', '1', '1', '0.0945', '0.5', '0', '0.0721', '0.0658'] {'Crouch mode': 'HOLD', 'Sprint mode': 'TOGGLE', 'Gamepad Rumble mode': 'ON', 'Invert Mouse': 'OFF', 'Xinput': 'ON'}
+['False', 'False', 'False']
+
+=== piece e1
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+{0: 'zz-any', 1: 'zz-alpha', 2: 'zz-bravo', 3: 'zz-spot'}
+1 three down ['0', '1', '2', '3']
+1 held 1.5 s ['1', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3', '3']
+2 A ['False', '-1', 'False', 'False', 'False', '0'] zz-spot zz-spot ['Runs tab: category page opened - ZZ Spot.']
+3 B ['True', '3', 'False', 'False', 'False', '0'] overlay True was 3
+3 B again: overlay False ['Runs tab: back to the category list (Esc).']
+['FOREST OVERLAY', 'V0.24.558', 'EDIT HUD', 'RUNS', '100%', 'SETTINGS', 'UPDATES', '< CATEGORIES', 'ANY%', 'RULES', 'DIFFICULTY', 'NORMAL', 'PLANE SPAWN', 'COMPARE TO', 'BEST', 'Pick a spawn first.', 'BOARD', 'OWN RUNS', 'RECENT', 'TOP TIMES', '#', 'RUNNER', 'TIME', 'DELTA', '1', 'ALPHA', '5:50.000', '2', 'SRCRUNNER', 'SRC', '5:52.500', '3', 'BRAVO', '5:54.321', '4', 'CHARLIE', '5:58.642', '5', 'FOXTROT SRC', '5:59.000']
+RULES at [239.2, 219.4, 105.0, 39.0]
+4 RULES True press Take ['False', '-1', 'False'] overlay True
+4 RULES True press Back ['False', '-1', 'False'] overlay True
+5 list ['NORMAL', 'False', '0'] ['NORMAL', 'True', '0'] down ['NORMAL', 'True', '1'] up ['NORMAL', 'True', '0'] down, A ['HARD', 'False', '1'] False
+5 B ['HARD', 'False', '1'] page False overlay True
+list ['True', '0', 'False', 'False', 'False', '0']
+9 hidden ['True', '0', 'False', 'False', 'False', '0'] ['True', '0', 'False', 'False', 'False', '0'] shown ['True', '0', 'False', 'False', 'False', '0'] True
+
+=== piece e2
+1 held: (s, row) [(0.0, 1.0), (0.4, 2.0), (0.53, 3.0)] over 1.95
+10 keys: D D U ['1', '2', '1'] ENTER page False BACKSPACE (['True', '1'], 'True') ENTER, ESC (['True', '1'], 'True')
+ESC False
+option list UP, ENTER ['HARD', 'True', '0'] ['PEACEFUL', 'False', '0'] False
+spawn by the pad ['CAVE 2', 'False'] False
+6 A: box True B: box False page False overlay True ['Runs tab: A pressed on Any%.', 'Runs tab: not-valid warning shown - Mods Detected: ZZ Test Mod; the test bridge is on.', 'Runs tab: not-valid warning closed, no run (Esc).']
+
+=== piece e3
+box True
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 3, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\confident-gagarin-35dc72\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the run: not within 150 s
+
+
+=== piece e4
+overlay closed
+B in the run: overlay False
+title
+
