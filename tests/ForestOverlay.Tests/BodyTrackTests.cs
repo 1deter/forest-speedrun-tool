@@ -126,7 +126,7 @@ namespace ForestOverlay.Tests
             BodyTrack was = a.Bodies.Bodies[0];
             Assert.Equal(2, a.Bodies.Fire(was, 10.2f, 0, BodyTrack.World + "EnemyCreepyFireBody", new Vector3(645.5f, 96.25f, -697.5f), Turn.None));
             string text = AttemptFormat.Write(a);
-            Assert.Contains("|0|@EnemyCreepyFireBody|645.5|96.25|-697.5|", text);
+            Assert.Contains("|0|@EnemyCreepyFireBody|645.500|96.250|-697.500|", text);
             BodyTrack b = AttemptFormat.Parse(text.Split('\n')).Bodies.Bodies[0];
             Assert.True(b.Fires[2].InWorld);
             Assert.Equal("EnemyCreepyFireBody", b.Fires[2].Prefab);
