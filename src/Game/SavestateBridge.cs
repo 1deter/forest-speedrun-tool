@@ -913,6 +913,17 @@ namespace ForestOverlay.Game
                     rebuilt++;
                 }
             }
+            // Food dried on its rack since the capture: the same (Game/FoodKeeper). Only what the save has and the loader can make.
+            List<GameObject> dried = FoodKeeper.DriedSince();
+            int redried = 0;
+            for (int i = 0; stored != null && i < dried.Count; i++)
+            {
+                Component u = _uniqueIdType != null && _uidId != null ? dried[i].GetComponent(_uniqueIdType) : null;
+                string id = u != null ? ReadString(_uidId, u) : null;
+                if (string.IsNullOrEmpty(id) || !stored.Contains(id) || string.IsNullOrEmpty(ReadString(_uidClassId, u))) continue;
+                UnityEngine.Object.Destroy(dried[i]);
+                redried++;
+            }
             int spawnedThreshold = SpawnedThreshold;
             SpawnedThreshold = ForestOverlay.Data.SpawnMark.Unknown;
             string droppedLine = DroppedAtCapture;
@@ -929,7 +940,7 @@ namespace ForestOverlay.Game
             }
             Dictionary<int, int> spawnedCounts = mirror.ItemCounts;
             WatchCost.Lap("what the save lacks deleted");
-            if (deleted + rebuilt + spawned + mirror.Thrown + mirror.Moved + mirror.Remade > 0) yield return null;   // let Destroy land before the loader looks
+            if (deleted + rebuilt + redried + spawned + mirror.Thrown + mirror.Moved + mirror.Remade > 0) yield return null;   // let Destroy land before the loader looks
             RestoreGarbage.Mark("delete step");
 
             // An effigy's pending self-destroy (T-0419): the load invokes it

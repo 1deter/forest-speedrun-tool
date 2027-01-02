@@ -22,7 +22,11 @@ namespace ForestOverlay.Game
     // burnt or gone since is put on again through Fire2.SpawnFoodPrefab; one
     // put on since is taken off.
     //
-    // NOT HERE: food on a rack (in the save, the game's own load does it).
+    // ON A DRYING RACK (T-2888) it is in the save, and the game's load sets its
+    // age, but not its look: one dried since the capture stayed dried. So such a
+    // piece is deleted before the load, which then makes it anew from the save, as
+    // the loader does what it misses (game-notes). A piece made anew begins at 0
+    // (its Start zeroes it, IL), so its age is set after the load as well.
     //
     // POTS (T-2860). A pot and what is in it are in the save, how long it has
     // cooked is not: one a load makes anew began again (PC, 2027-01-01, I-1733:
@@ -52,6 +56,10 @@ namespace ForestOverlay.Game
         private int _turn;       // a newer restore ends an older one's waiting
         private readonly List<MonoBehaviour> _known = new List<MonoBehaviour>();
         private FieldInfo _potItem;
+        private Type _rack;
+
+        // What the next load in place has on racks: the state's `food` line, null without one.
+        public static string AtCapture;
 
         private static FoodKeeper _one;
         private static readonly List<Vector3> PotPlaces = new List<Vector3>();   // as the load began
@@ -73,6 +81,8 @@ namespace ForestOverlay.Game
             _cook = PartTable.FindType("Cook");
             _fire = PartTable.FindType("Fire2");
             _stew = PartTable.FindType("CookStew");
+            _rack = PartTable.FindType("DryingRack");
+            if (_rack == null) _log.LogWarning("FoodKeeper: DryingRack not found - food dried since a capture stays dried.");
             _from = Need(_cook, "_startTime", ref missing);
             _done = Need(_cook, "_doneTime", ref missing);
             _cookTime = Need(_cook, "_cookDuration", ref missing);
@@ -162,6 +172,27 @@ namespace ForestOverlay.Game
             return true;
         }
 
+        // Food on drying racks. A rack's script hangs beside the food, on its trigger (live: DryingRackLiteBuilt(Clone)/Trigger).
+        private void ReadRacks(List<MonoBehaviour> food, List<FireFood.Piece> pieces)
+        {
+            food.Clear();
+            pieces.Clear();
+            if (_rack == null) return;
+            StandStill.FoodNow(_known, _cook);
+            for (int i = 0; i < _known.Count; i++)
+            {
+                MonoBehaviour m = _known[i];
+                Transform parent = m != null ? m.transform.parent : null;
+                if (parent == null || !m.gameObject.activeInHierarchy || parent.GetComponentInChildren(_rack) == null) continue;
+                if (parent.GetComponentInChildren(_fire) != null) continue;      // told as a fire's
+                FireFood.Piece p = Of(m);
+                p.Rack = true;
+                food.Add(m);
+                pieces.Add(p);
+            }
+            _known.Clear();
+        }
+
         private char StateOf(MonoBehaviour m)
         {
             string s = Convert.ToString(_status(m));
@@ -183,6 +214,9 @@ namespace ForestOverlay.Game
                 List<FireFood.Piece> pots = new List<FireFood.Piece>();
                 Read(new List<MonoBehaviour>(), pots, true);
                 pieces.AddRange(pots);
+                List<FireFood.Piece> racks = new List<FireFood.Piece>();
+                ReadRacks(new List<MonoBehaviour>(), racks);
+                pieces.AddRange(racks);
                 return FireFood.Write(pieces);
             }
             catch (Exception ex)
@@ -245,13 +279,13 @@ namespace ForestOverlay.Game
             if (line == null || !Bind()) yield break;
             yield return null;     // what the load destroyed is gone by then, what it made has woken
             if (turn != _turn) yield break;
-            List<FireFood.Piece> wanted = FireFood.Parse(line), pots = FireFood.TakePots(wanted);
+            List<FireFood.Piece> wanted = FireFood.Parse(line), pots = FireFood.TakePots(wanted), racks = FireFood.TakeRacks(wanted);
             List<FireFood.Piece> made = new List<FireFood.Piece>();
             List<MonoBehaviour> anew = new List<MonoBehaviour>();
             string note = null;
             try { note = Put(wanted, made, anew); }
             catch (Exception ex) { _log.LogWarning("FoodKeeper: " + what + ": food not put back: " + ex.Message); }
-            if (anew.Count > 0 || pots.Count > 0)
+            if (anew.Count > 0 || pots.Count > 0 || racks.Count > 0)
             {
                 yield return null;
                 yield return null;
@@ -270,6 +304,10 @@ namespace ForestOverlay.Game
                 try { potNote = PutPots(pots); }
                 catch (Exception ex) { _log.LogWarning("FoodKeeper: " + what + ": pots not put back: " + ex.Message); }
                 if (potNote.Length > 0) note = string.IsNullOrEmpty(note) ? potNote : note + "; " + potNote;
+                string rackNote = "";
+                try { rackNote = PutRacks(racks); }
+                catch (Exception ex) { _log.LogWarning("FoodKeeper: " + what + ": food on racks not put back: " + ex.Message); }
+                if (rackNote.Length > 0) note = string.IsNullOrEmpty(note) ? rackNote : note + "; " + rackNote;
             }
             if (!string.IsNullOrEmpty(note)) _log.LogInfo("FoodKeeper: " + what + ": " + note + ".");
         }
@@ -330,6 +368,48 @@ namespace ForestOverlay.Game
                 set++;
             }
             return FireFood.DescribePots(set, further, none);
+        }
+
+        // --- food on a drying rack ---------------------------------------------------------
+
+        /// Before a load in place deletes anything: what dried since the capture. The load makes it anew once it is gone, if the save has it.
+        public static List<GameObject> DriedSince()
+        {
+            List<GameObject> gone = new List<GameObject>();
+            string line = AtCapture;
+            AtCapture = null;
+            if (_one == null || string.IsNullOrEmpty(line)) return gone;
+            try { _one.FindDried(FireFood.TakeRacks(FireFood.Parse(line)), gone); }
+            catch (Exception ex) { gone.Clear(); _one._log.LogWarning("FoodKeeper: food dried since the capture stays dried: " + ex.Message); }
+            return gone;
+        }
+
+        private void FindDried(List<FireFood.Piece> wanted, List<GameObject> into)
+        {
+            if (wanted.Count == 0 || !Bind()) return;
+            List<MonoBehaviour> there = new List<MonoBehaviour>();
+            List<FireFood.Piece> live = new List<FireFood.Piece>();
+            ReadRacks(there, live);
+            List<int> on = FireFood.FurtherOn(wanted, live);
+            for (int i = 0; i < on.Count; i++) into.Add(there[on[i]].gameObject);
+        }
+
+        private string PutRacks(List<FireFood.Piece> wanted)
+        {
+            if (wanted.Count == 0) return "";
+            List<MonoBehaviour> there = new List<MonoBehaviour>();
+            List<FireFood.Piece> live = new List<FireFood.Piece>();
+            ReadRacks(there, live);
+            int[] of = FireFood.Match(wanted, live);
+            int set = 0, further = 0, none = 0;
+            for (int i = 0; i < of.Length; i++)
+            {
+                if (of[i] < 0) { none++; continue; }
+                if (!FireFood.CanBecome(live[of[i]].State, wanted[i].State)) { further++; continue; }
+                Times(there[of[i]], wanted[i], live[of[i]].State);
+                set++;
+            }
+            return FireFood.DescribeRacks(set, further, none);
         }
 
         // --- a pot the load throws down ----------------------------------------------------

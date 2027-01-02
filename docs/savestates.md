@@ -666,8 +666,11 @@ after a Full load:
 - one put on since is taken off.
 A file with no `food` line leaves it all alone. The log says `FoodKeeper:
 <what>: food on fires: N as old as at the capture, N put on anew, N taken off`.
-Not in it: food on a drying rack (in the save, the game's own load sets its
-age; one whose look changed since is not checked).
+
+Food on a drying rack is in the save, and the game's own load sets its age but not its look: raw food that
+dried after the capture stayed dried (PC, 2027-01-02, I-1753). The `food` line has it too, with `rack` as an eighth field. Before LoadNow a
+piece that is further than at the capture is deleted, if it has an identifier the save knows, and LoadNow makes it anew; a piece made
+anew begins at 0, so each one's age is set a few frames after the load (a Full load as well). Files from before: as the game does it.
 
 Pots (T-2860): the pot and what is in it are in the save, its time is not, and a pot a load makes
 anew begins again (its `Start` zeroes both times). The game's own saved time counts from the pot and not from the

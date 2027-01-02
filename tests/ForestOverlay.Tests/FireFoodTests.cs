@@ -133,5 +133,39 @@ namespace ForestOverlay.Tests
         [InlineData('b', 70f, 600f)]
         [InlineData('b', 900f, 900f)]
         public void ASavedPotTimeChangesNoLook(char state, float age, float want) { Assert.Equal(want, FireFood.SavedPotTime(state, age)); }
+
+        // T-2888: food on a rack is told apart, and only what the game can't take back is made anew.
+        [Fact]
+        public void FoodOnARackIsToldApart()
+        {
+            FireFood.Piece hung = At(3f, "Dry_GenericMeat");
+            hung.Rack = true;
+            hung.Age = 412.5f;
+            string line = FireFood.Write(new List<FireFood.Piece> { At(1f), hung });
+            Assert.EndsWith("|Dry_GenericMeat|rack", line);
+            List<FireFood.Piece> back = FireFood.Parse(line), racks = FireFood.TakeRacks(back);
+            Assert.Equal("MeatCook", Assert.Single(back).Name);
+            Assert.False(back[0].Rack);
+            FireFood.Piece one = Assert.Single(racks);
+            Assert.True(one.Rack);
+            Assert.False(one.Pot);
+            Assert.Equal(412.5f, one.Age);
+            Assert.Empty(FireFood.Parse("1,2,3|0,0,0|0|r|1|3|Meat|shelf"));
+        }
+
+        [Fact]
+        public void OnlyWhatDriedSinceIsMadeAnew()
+        {
+            var was = new List<FireFood.Piece> { At(1f), At(2f), At(3f, state: FireFood.Cooked), At(4f) };
+            var now = new List<FireFood.Piece> { At(3f, state: FireFood.Cooked), At(2f), At(1f, state: FireFood.Cooked), At(9f, state: FireFood.Burnt) };
+            Assert.Equal(new List<int> { 2 }, FireFood.FurtherOn(was, now));
+        }
+
+        [Fact]
+        public void TheLogSaysWhatBecameOfTheRacks()
+        {
+            Assert.Equal("food on racks: 2 as old as at the capture", FireFood.DescribeRacks(2, 0, 0));
+            Assert.Equal("food on racks: 0 as old as at the capture, 1 further on already and left, 3 not there", FireFood.DescribeRacks(0, 1, 3));
+        }
     }
 }
