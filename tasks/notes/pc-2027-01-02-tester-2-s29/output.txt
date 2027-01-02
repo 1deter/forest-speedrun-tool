@@ -1,0 +1,77 @@
+=== piece q1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "piece 1", line 201
+    SP="e2e-s29-water"; b.clean(r); clock.make_state(r,SP,LAND,hands=True,start="manual")
+    ^^
+IndentationError: expected an indented block after function definition on line 199
+
+
+=== piece q1
+rows 347 mine 85 ['"ActorReader.FindGeese"  (String)', '"RunRecorder.SampleActors"  (String)', '"ShapeKeys.Read"  (String)', '"BodyStage.Read"  (String)', '"BodyStage.Read"  (String)', '"EnemyKeeper.Read"  (String)', '"SleepersDown.Read"  (String)', '"BodyTurns.Read"  (String)', '"FoodKeeper.Read"  (String)', '"MeatClock.Read"  (String)', '"BuildingPrefabs.Read"  (String)', '"StreamedZones.Read"  (String)', '"WeatherKeeper.Read"  (String)', '"WeaponNumbers.Read"  (String)', '"OwnRunsReader.Read"  (String)', '"ActionRecorder.Read"  (String)', '"ActorReader.Read"  (String)', '"AnimReader.Read"  (String)', '"BagWatch.Read"  (String)', '"BodyLookReader.Read"  (String)', '"BodyWatch.Read"  (String)', '"BookWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"ClipWatch.Read"  (String)', '"CoopGame.Read"  (String)', '"DialReader.Read"  (String)', '"GameLoading.Read"  (String)', '"HeldFxReader.Read"  (String)', '"HeldUpgradesReader.Read"  (String)', '"HeldViewReader.Read"  (String)', '"LooseWatch.Read"  (String)', '"MenuTape.Read"  (String)', '"MenuWatch.Read"  (String)', '"NatureGuideReader.Read"  (String)', '"ObjectProbe.Read"  (String)', '"PartTable.Read"  (String)', '"PartWatch.Read"  (String)', '"PlayerStateReader.Read"  (String)', '"PromptWatch.Read"  (String)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 201, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: first move: not within 60 s
+
+
+=== piece q1
+rows 347 mine 85 ['"ActorReader.FindGeese"  (String)', '"RunRecorder.SampleActors"  (String)', '"ShapeKeys.Read"  (String)', '"BodyStage.Read"  (String)', '"BodyStage.Read"  (String)', '"EnemyKeeper.Read"  (String)', '"SleepersDown.Read"  (String)', '"BodyTurns.Read"  (String)', '"FoodKeeper.Read"  (String)', '"MeatClock.Read"  (String)', '"BuildingPrefabs.Read"  (String)', '"StreamedZones.Read"  (String)', '"WeatherKeeper.Read"  (String)', '"WeaponNumbers.Read"  (String)', '"OwnRunsReader.Read"  (String)', '"ActionRecorder.Read"  (String)', '"ActorReader.Read"  (String)', '"AnimReader.Read"  (String)', '"BagWatch.Read"  (String)', '"BodyLookReader.Read"  (String)', '"BodyWatch.Read"  (String)', '"BookWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"ClipWatch.Read"  (String)', '"CoopGame.Read"  (String)', '"DialReader.Read"  (String)', '"GameLoading.Read"  (String)', '"HeldFxReader.Read"  (String)', '"HeldUpgradesReader.Read"  (String)', '"HeldViewReader.Read"  (String)', '"LooseWatch.Read"  (String)', '"MenuTape.Read"  (String)', '"MenuWatch.Read"  (String)', '"NatureGuideReader.Read"  (String)', '"ObjectProbe.Read"  (String)', '"PartTable.Read"  (String)', '"PartWatch.Read"  (String)', '"PlayerStateReader.Read"  (String)', '"PromptWatch.Read"  (String)']
+rows 347 ['"RunRecorder.SampleActors"  (String)', '"ActorReader.Read"  (String)', '"SceneWatch.Read"  (String)']
+shore on followed 0 {'RunRecorder.SampleActors"': (1739, 0.025, 0.258), 'ActorReader.Read"': (1742, 0.0009, 0.02), 'SceneWatch.Read"': (1745, 0.0026, 0.072)}
+    met,reach,things,named ['293', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 214 readings, 0.020 ms each, worst 0.072 ms, 0 over 0.5 ms; sweep 293 met, asked 0.066, names 0.009"
+shore off followed 0 {'RunRecorder.SampleActors"': (1741, 0.023, 0.109), 'ActorReader.Read"': (1744, 0.0009, 0.022), 'SceneWatch.Read"': (1747, 0.0007, 0.008)}
+    met,reach,things,named ['293', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 218 readings, 0.003 ms each, worst 0.005 ms, 0 over 0.5 ms; sweep 293 met, asked 0.000, names 0.000"
+shore on followed 1 {'RunRecorder.SampleActors"': (1393, 0.0313, 6.045), 'ActorReader.Read"': (1396, 0.0032, 2.164), 'SceneWatch.Read"': (1399, 0.0028, 0.06)}
+    met,reach,things,named ['295', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 224 readings, 0.021 ms each, worst 0.081 ms, 0 over 0.5 ms; sweep 294 met, asked 0.073, names 0.010"
+shore off followed 1 {'RunRecorder.SampleActors"': (1730, 0.027, 0.436), 'ActorReader.Read"': (1733, 0.0024, 0.03), 'SceneWatch.Read"': (1736, 0.0007, 0.005)}
+    met,reach,things,named ['295', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 215 readings, 0.003 ms each, worst 0.005 ms, 0 over 0.5 ms; sweep 295 met, asked 0.000, names 0.000"
+shore jump 200 m and back followed 1 {'RunRecorder.SampleActors"': (2089, 0.0285, 0.221), 'ActorReader.Read"': (2092, 0.0019, 0.044), 'SceneWatch.Read"': (2095, 0.0028, 0.087)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 278 readings, 0.018 ms each, worst 0.086 ms, 0 over 0.5 ms; sweep 297 met, asked 0.061, names 0.010"
+pond on followed 8 {'RunRecorder.SampleActors"': (1688, 0.0338, 0.162), 'ActorReader.Read"': (1691, 0.0034, 0.06), 'SceneWatch.Read"': (1694, 0.0033, 0.073)}
+    met,reach,things,named ['339', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 219 readings, 0.025 ms each, worst 0.078 ms, 0 over 0.5 ms; sweep 339 met, asked 0.066, names 0.010"
+pond off followed 9 {'RunRecorder.SampleActors"': (1674, 0.0327, 0.155), 'ActorReader.Read"': (1677, 0.0038, 0.048), 'SceneWatch.Read"': (1680, 0.0007, 0.012)}
+    met,reach,things,named ['340', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 226 readings, 0.003 ms each, worst 0.012 ms, 0 over 0.5 ms; sweep 340 met, asked 0.000, names 0.000"
+pond on followed 9 {'RunRecorder.SampleActors"': (617, 0.036, 0.165), 'ActorReader.Read"': (620, 0.0038, 0.05), 'SceneWatch.Read"': (623, 0.0032, 0.073)}
+    met,reach,things,named ['340', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 220 readings, 0.025 ms each, worst 0.084 ms, 0 over 0.5 ms; sweep 340 met, asked 0.069, names 0.011"
+recorder 92.3576
+
+[722.8, 57.29, 401.9]
+
+=== piece q2
+shore again 0 followed 0 {'RunRecorder.SampleActors"': (1692, 0.0258, 0.117), 'ActorReader.Read"': (1695, 0.001, 0.021), 'SceneWatch.Read"': (1698, 0.003, 0.061)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 221 readings, 0.020 ms each, worst 0.061 ms, 0 over 0.5 ms; sweep 297 met, asked 0.056, names 0.010"
+shore again 1 followed 0 {'RunRecorder.SampleActors"': (1674, 0.0258, 0.132), 'ActorReader.Read"': (1677, 0.001, 0.021), 'SceneWatch.Read"': (1680, 0.0029, 0.06)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 220 readings, 0.021 ms each, worst 0.067 ms, 0 over 0.5 ms; sweep 297 met, asked 0.061, names 0.010"
+shore again 2 followed 0 {'RunRecorder.SampleActors"': (431, 0.0254, 0.116), 'ActorReader.Read"': (434, 0.001, 0.019), 'SceneWatch.Read"': (437, 0.0025, 0.059)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 227 readings, 0.020 ms each, worst 0.061 ms, 0 over 0.5 ms; sweep 297 met, asked 0.056, names 0.010"
+shore again 3 followed 0 {'RunRecorder.SampleActors"': (1678, 0.0257, 0.14), 'ActorReader.Read"': (1681, 0.001, 0.02), 'SceneWatch.Read"': (1684, 0.0028, 0.074)}
+    met,reach,things,named ['299', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 227 readings, 0.021 ms each, worst 0.074 ms, 0 over 0.5 ms; sweep 299 met, asked 0.063, names 0.010"
+
+=== piece q3
+RESTART from [760.0, 67.62, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-s29-plain' in place: done in 194 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not fou"]
+Quick from [760.0, 68.37, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] ["[Info   :ForestOverlay] Savestate restore 'e2e-s29-plainq' in place: done in 263 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problem"]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 181, in <module>
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\ForestCopies\\2\\BepInEx\\config\\LogOutput.log'
+
+

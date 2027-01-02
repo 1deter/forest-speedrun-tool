@@ -1,0 +1,418 @@
+=== piece k1
+built
+[('#-123634', 'Ghost_Ex_Crane(Clone)/Trigger', 640.17, -701.54)]
+trigger [640.9, 94.11, -699.61] land (650.0, 95.05, -693.0)
+RESTART | on it [1282.5, 192.2, -1399.46] crane ['Idle  (States)', 'null', '97.8101  (Single)']
+   he [1282.5, 192.2, -1399.46] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   after [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] [] []
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.99] metres 2.95
+   after the walk [647.05, 95.08, -699.99] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Quick load | on it [640.88, 95.03, -700.34] crane ['Locked  (States)', "#-127400 'Trigger'  (G", '97.8101  (Single)']
+   he [640.88, 95.03, -700.34] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+   after [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] [] ["Savestate restore 'e2e-s28-crane' in place: done in 221 ms,  .. s) blacked out as walking out does | let go of the crane | view put back (yaw 270"]
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.98] metres 2.95
+   after the walk [647.05, 95.08, -699.98] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Go | on it [640.88, 95.03, -700.34] crane ['Locked  (States)', "#-127400 'Trigger'  (G", '97.8101  (Single)']
+   he [640.88, 95.03, -700.34] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+   after [660.0, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] [] ["Teleport to 'e2e-s28-go': let go of the crane. .. [Info   :ForestOverlay] Teleport to 'e2e-s28-go': let go of the crane"]
+walks [660.0, 95.05, -690.0] -> [653.77, 95.05, -690.0] metres 6.23
+   after the walk [653.77, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+taken again [640.88, 95.03, -700.34] crane ['Locked  (States)', "#-127400 'Trigger'  (G", '97.8101  (Single)']
+   he [640.88, 95.03, -700.34] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+let go by E [640.86, 95.03, -700.38] crane ['Idle  (States)', 'null', '97.8101  (Single)']
+   he [640.86, 95.03, -700.38] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\k.jpg (5778, 1086)
+
+=== piece k2
+RESTART | on it [640.88, 95.03, -700.34] crane ['Locked  (States)', "#-127400 'Trigger'  (G", '97.8101  (Single)']
+   he [640.88, 95.03, -700.34] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+   after [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] [] ["Savestate restore start state of 'e2e-s28-cr' in place: done .. s) blacked out as walking out does | let go of the crane | view put back (yaw 270"]
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.99] metres 2.95
+   after the walk [647.05, 95.08, -699.99] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\k.jpg (5778, 1086)
+on it [640.88, 95.03, -700.34] crane ['Locked  (States)', "#-127400 'Trigger'  (G", '97.8101  (Single)']
+   he [640.88, 95.03, -700.34] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+RESTART, no crane there [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] ["Savestate restore start state of 'e2e-clean' in place: done  .. s) blacked out as walking out does | let go of the crane | view put back (yaw 270"] cranes left 0
+walks [650.0, 95.05, -693.0] -> [643.74, 95.05, -693.0] metres 6.26
+exceptions []
+
+=== piece r1
+built
+RESTART | seated [639.99, 95.32, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'grabber': 'False  '}
+   after [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+   [] [] ["Savestate restore start state of 'e2e-s28-thr' in place: don .. s) blacked out as walking out does | left the rock thrower | view put back (yaw 270"]
+walks [655.0, 95.12, -700.0] -> [648.64, 95.1, -699.96] metres 6.36
+   after the walk [648.64, 95.1, -699.96] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+Quick load | seated [639.99, 95.32, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'grabber': 'False  '}
+   after [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+   [] [] ["Savestate restore 'e2e-s28-th' in place: done in 164 ms, ide .. s) blacked out as walking out does | left the rock thrower | view put back (yaw 270"]
+walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+   after the walk [648.75, 95.1, -699.96] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+Go | seated [639.99, 95.32, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'grabber': 'False  '}
+   after [660.0, 95.05, -690.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+   [] [] ["Teleport to 'e2e-s28-go': left the rock thrower. .. [Info   :ForestOverlay] Teleport to 'e2e-s28-go': left the rock thrower"]
+walks [660.0, 95.05, -690.0] -> [653.74, 95.05, -690.0] metres 6.26
+   after the walk [653.74, 95.05, -690.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+RESTART early | seated [639.99, 95.32, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'grabber': 'False  '}
+   after [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+   [] [] ["Savestate restore start state of 'e2e-s28-thr' in place: don .. s) blacked out as walking out does | left the rock thrower | view put back (yaw 270"]
+walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+   after the walk [648.75, 95.1, -699.96] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+used again [639.99, 95.32, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'grabber': 'False  '}
+let go by E [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+loaded items ['53', '0', '0']
+RESTART rock | seated [639.99, 95.32, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': 'Inventory.RightHand ', 'grabber': 'False  '}
+   after [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+   [] [] ["Savestate restore start state of 'e2e-s28-thr' in place: don .. s) blacked out as walking out does | left the rock thrower | view put back (yaw 270"]
+walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+   after the walk [648.75, 95.1, -699.96] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+   items ['0', '0', '0']
+seated [639.99, 95.32, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'grabber': 'False  '}
+RESTART, no thrower there [650.0, 95.05, -693.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+["Savestate restore start state of 'e2e-clean' in place: done  .. s) blacked out as walking out does | left the rock thrower | view put back (yaw 270"] left 0
+walks [650.0, 95.05, -693.0] -> [643.74, 95.05, -693.0] metres 6.26
+exceptions []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\h.jpg (5778, 2172)
+
+=== piece c1
+built
+Quick load | seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+   after [650.0, 95.11, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+   [] ["Savestate restore 'e2e-s28-chair' in place: done in 169 ms,  ..  up from the seat"]
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+   back at it, E once [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+   E again [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+RESTART | seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+   after [655.0, 95.12, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+   [] ["Savestate restore start state of 'e2e-s28-chr' in place: don ..  up from the seat"]
+walks [655.0, 95.12, -700.0] -> [648.64, 95.1, -699.96] metres 6.36
+   back at it, E once [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+   E again [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+Go | seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+   after [660.0, 95.05, -690.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+   [] ["Teleport to 'e2e-s28-go': up from the seat, fall ended (5.4  .. [Info   :ForestOverlay] Teleport to 'e2e-s28-go': up from the seat"]
+walks [660.0, 95.05, -690.0] -> [653.74, 95.05, -690.0] metres 6.26
+   back at it, E once [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+   E again [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+4: E sits [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+4: E up [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+4: E on the spot [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+4: away, back, E [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+4: up [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\c.jpg (5778, 1086)
+
+=== piece c2
+5: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+5: Quick load to beside it [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'True', 'he sits': 'False', 'fpc': 'True'}
+5: E without stepping away [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+5: E [636.13, 95.13, -708.55] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [636.13, 95.13, -708.55] -> [636.03, 95.05, -702.27] metres 6.28
+5: start state beside the chair [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+["Savestate restore 'e2e-s28-near' in place: done in 165 ms, i ..  up from the seat"]
+5: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+5: RESTART [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+5: E without stepping away [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+5: E [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+["Savestate restore start state of 'e2e-s28-nr' in place: done ..  up from the seat"]
+walks [636.13, 95.13, -708.56] -> [629.92, 95.37, -708.51] metres 6.21
+8: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+8: RESTART with E 3 times [655.0, 95.12, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+[] ["Savestate restore start state of 'e2e-s28-chr' in place: don ..  up from the seat"]
+8: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+8: RESTART with E 6 times [655.0, 95.12, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+[] ["Savestate restore start state of 'e2e-s28-chr' in place: don ..  up from the seat"]
+8: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+8: RESTART with E 9 times [655.0, 95.12, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+[] ["Savestate restore start state of 'e2e-s28-chr' in place: don ..  up from the seat"]
+
+=== piece c3
+5: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+5: RESTART [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+5: looks at it [636.13, 95.14, -708.56] {'chair.Sitting': 'False', 'chair.on': 'True', 'he sits': 'False', 'fpc': 'True'}
+5: E [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+5: E again [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+5: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+5: RESTART [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+5: looks at it [636.13, 95.14, -708.56] {'chair.Sitting': 'False', 'chair.on': 'True', 'he sits': 'False', 'fpc': 'True'}
+5: E [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+5: E again [636.13, 95.13, -708.56] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+8: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+E pressed (23, [], 'front', True)
+8: after [650.0, 95.11, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] []
+8: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+E pressed (22, [], 'front', True)
+8: after [655.0, 95.12, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [655.0, 95.12, -700.0] -> [648.64, 95.1, -699.96] metres 6.36
+[] []
+8: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+E pressed (23, [], 'front', True)
+8: after [650.0, 95.11, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] []
+8: seated [636.13, 96.11, -709.76] {'chair.Sitting': 'True', 'chair.on': 'True', 'he sits': 'True', 'fpc': 'True'}
+E pressed (22, [], 'front', True)
+8: after [655.0, 95.12, -700.0] {'chair.Sitting': 'False', 'chair.on': 'False', 'he sits': 'False', 'fpc': 'True'}
+walks [655.0, 95.12, -700.0] -> [648.64, 95.1, -699.96] metres 6.36
+[] []
+
+=== piece o1
+captured [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+raft [('#-259062', (690.7, 41.8, -310.3)), ('#-69422', (606.1, 41.8, -178.7))]
+rowing [690.88, 44.71, -286.58] {'parent': "#-258968 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-259062 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+RESTART [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   he ['True', '100', 'False']
+walks [650.0, 95.05, -693.0] -> [643.74, 95.05, -693.0] metres 6.26
+   after the walk [643.74, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.'] ['Unity: [Error] GameObjects can not be made active when they  .. [Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed', "Savestate restore start state of 'e2e-s28-land' in place: do .. s) blacked out as walking out does | let go of the oar"] rafts left 1
+raft [('#-265678', (690.7, 41.8, -310.3)), ('#-69422', (606.1, 41.8, -178.7))]
+rowing [690.88, 44.71, -286.5] {'parent': "#-265584 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-265678 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+E pressed (25, [], 'front', True)
+RESTART with E [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   he ['True', '100', 'False']
+walks [650.0, 95.05, -693.0] -> [643.64, 95.05, -693.0] metres 6.36
+   after the walk [643.64, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] ['Savestate restore (in place): right before the load: let go  .. in place): right before the load: let go of the oar'] rafts left 1
+raft [('#-271798', (690.7, 41.8, -310.3)), ('#-69422', (606.1, 41.8, -178.7))]
+rowing [690.88, 44.71, -286.66] {'parent': "#-271704 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-271798 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+E pressed (25, [], 'front', True)
+RESTART with E [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   he ['True', '100', 'False']
+walks [650.0, 95.05, -693.0] -> [643.74, 95.05, -693.0] metres 6.26
+   after the walk [643.74, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] ['Savestate restore (in place): right before the load: let go  .. in place): right before the load: let go of the oar', "Savestate restore start state of 'e2e-s28-land' in place: do .. s) blacked out as walking out does | let go of the oar"] rafts left 1
+raft [('#-277520', (690.7, 41.8, -310.3)), ('#-69422', (606.1, 41.8, -178.7))]
+rowing [690.88, 44.71, -286.54] {'parent': "#-277426 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-277520 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+E pressed (25, [], 'front', True)
+RESTART with E [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   he ['True', '100', 'False']
+walks [650.0, 95.05, -693.0] -> [643.74, 95.05, -693.0] metres 6.26
+   after the walk [643.74, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] ['Savestate restore (in place): right before the load: let go  .. in place): right before the load: let go of the oar'] rafts left 1
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\o.jpg (7704, 1086)
+
+=== piece s9
+built
+seat, capture here [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'grabber': 'False  '}
+let go by hand [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+state at the thrower, Quick load [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+[] [] []
+walks [639.99, 95.09, -707.78] -> [639.99, 95.1, -708.62] metres 0.84
+   after the walk [639.99, 95.1, -708.62] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+state at the thrower, Full load [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+[] [] ['Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refe .. [Warning:ForestOverlay] Unity: [Error] [Steamworks']
+walks [639.99, 95.09, -707.78] -> [639.99, 95.1, -708.62] metres 0.84
+   after the walk [639.99, 95.1, -708.62] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'grabber': 'True  '}
+
+=== piece s9b
+built
+on it, capture here [640.88, 95.03, -700.34] crane ['Locked  (States)', "#-416016 'Trigger'  (G", '97.8101  (Single)']
+   he [640.88, 95.03, -700.34] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+let go by hand [640.8, 95.04, -700.5] crane ['Idle  (States)', 'null', '97.8101  (Single)']
+   he [640.79, 95.04, -700.52] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+state at the crane, Quick load [640.87, 95.05, -700.38] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] [] []
+walks [640.82, 95.05, -700.47] -> [640.92, 95.05, -696.46] metres 4.01
+   after the walk [640.92, 95.05, -696.46] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+state at the crane, Full load [640.86, 95.04, -700.38] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] [] ['Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refe .. [Warning:ForestOverlay] Unity: [Error] [Steamworks']
+walks [640.84, 95.04, -700.43] -> [640.94, 95.05, -696.46] metres 3.97
+   after the walk [640.94, 95.05, -696.46] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\s.jpg (7704, 1086)
+
+=== piece n1
+RESTART from [760.0, 67.62, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-s28-plain' in place: done in 194 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not fou"]
+Quick from [760.0, 68.37, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] ["[Info   :ForestOverlay] Savestate restore 'e2e-s28-plainq' in place: done in 191 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problem"]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\n.jpg (3852, 1086)
+
+=== piece w1
+built
+limits ['CraneTrigger._maxHeight = 60  (Single)', "no field or property '_minHeight' on TheForest.Buildings.World.CraneTrigger", 'er._platformTr.localPosition = (1.37, 0.45, 2.76)  (Vector3)', "no field or property '_speed' on TheForest.Buildings.World.CraneTrigger"]
+on it, 6 m up [641.07, 100.57, -700.02] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '103.7978  (Single)']
+   he [641.07, 100.57, -700.02] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+Vertical -1, 2 s [641.13, 95.18, -712.01] crane ['Idle  (States)', 'null', '97.3591  (Single)']
+   he [641.13, 95.18, -712.01] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Vertical 1, 2 s [641.05, 95.05, -700.27] crane ['Idle  (States)', 'null', '97.3591  (Single)']
+   he [641.05, 95.05, -700.28] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Vertical -1, 2 s [641.09, 95.17, -712.01] crane ['Idle  (States)', 'null', '97.3591  (Single)']
+   he [641.09, 95.17, -712.01] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+RESTART [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] []
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.99] metres 2.95
+
+=== piece w2
+on it, 8 m up [641.12, 102.23, -699.92] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '105.7944  (Single)']
+   he [641.12, 102.23, -699.92] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+down 0.8 s [641.14, 95.07, -705.29] crane ['Idle  (States)', 'null', '97.3591  (Single)']
+   he [641.14, 95.07, -705.29] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+RESTART [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] []
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.99] metres 2.95
+on it [640.67, -11.37, -701.18] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [640.67, -34.47, -701.18] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+in the replay [640.67, -310.64, -701.18] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [640.67, -310.64, -701.18] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+after the replay [640.67, -397.08, -701.18] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [640.67, -419.25, -701.18] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks after it [640.67, -508.87, -701.18] -> [640.67, -592.64, -695.05] metres 6.13
+   then [640.67, -614.81, -695.03] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] ["Replay world: the watcher's own stood still for 2.1 s of the .. [Info   :ForestOverlay] Replay world: the watcher's own stood still for 2", 'Replay camera: off - turned off, at 1.93 s; view put right b ..  view put right before drawing by 0'] ['playing in the world as it is - the spot has no start state.', "on - the recording of 1.93 s, 54 look sample(s), 30 body place(s), 1 screen change(s), 55 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused; the runner's body was 5.04 m from the runner.", "the runner's body hidden, 310 renderer(s).", "the game's bottom-left lines off screen."]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 12", line 5, in <module>
+IndexError: list index out of range
+
+
+=== piece w3
+after RESTART: trigger [640.91, 94.11, -699.6] [650.0, 95.11, -700.0]
+ [650.0, 95.11, -700.0] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+floor on: trigger [640.91, 94.11, -699.6]
+came [640.88, 95.05, -700.76]
+at it [640.87, 95.05, -700.77] [640.91, 94.11, -699.6]
+on it [640.88, 95.02, -700.33] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.8079  (Single)']
+   he [640.88, 95.02, -700.33] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+
+=== piece w4
+on it, 8 m up [641.12, 102.23, -699.92] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '105.7944  (Single)']
+   he [641.12, 102.23, -699.92] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+while ridden ['CraneTrigger._state = Idle  (States)'] ['CraneTrigger._platformTr.position.y = 97.3591  (Single)']
+RESTART [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] []
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.99] metres 2.95
+on it [640.89, 95.02, -700.33] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.8079  (Single)']
+   he [640.89, 95.02, -700.33] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+in the replay [640.89, 95.05, -700.33] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.8079  (Single)']
+   he [640.89, 95.05, -700.33] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+after the replay [640.89, 95.05, -700.33] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.8079  (Single)']
+   he [640.89, 95.05, -700.33] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+walks after it [640.89, 95.05, -700.33] -> [640.98, 95.05, -696.46] metres 3.87
+   then [640.98, 95.05, -696.46] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] ["Replay world: the watcher's own stood still for 2.0 s of the .. [Info   :ForestOverlay] Replay world: the watcher's own stood still for 2", 'Replay camera: off - turned off, at 1.93 s; view put right b ..  view put right before drawing by 0']
+the crane again [640.89, 95.05, -700.36] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.3591  (Single)']
+   he [640.89, 95.05, -700.36] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+let go [640.88, 95.05, -700.39] crane ['Idle  (States)', 'null', '97.3591  (Single)']
+   he [640.87, 95.05, -700.4] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\w.jpg (3852, 1086)
+
+=== piece w5
+on it, 40 m up [641.95, 134.18, -698.25] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '137.7403  (Single)']
+   he [641.95, 134.18, -698.25] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+while ridden ['CraneTrigger._state = Idle  (States)'] ['CraneTrigger._platformTr.position.y = 97.3591  (Single)']
+RESTART [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] []
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.99] metres 2.95
+the platform [647.05, 95.08, -699.99] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [647.05, 95.08, -699.99] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+used again [640.89, 95.02, -700.33] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.8079  (Single)']
+   he [640.89, 95.02, -700.33] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+let go [640.87, 95.03, -700.37] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [640.87, 95.03, -700.38] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+
+=== piece w6
+on it [640.89, 95.02, -700.33] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.8079  (Single)']
+   he [640.89, 95.02, -700.33] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+in the replay [650.0, 95.05, -693.0] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+after the replay [640.8, 95.03, -700.5] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [640.79, 95.04, -700.52] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks after it [640.75, 95.04, -700.6] -> [640.86, 95.05, -696.46] metres 4.14
+   then [640.86, 95.05, -696.46] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] ["Savestate restore start state of 'e2e-s28-wat' in place: don .. s) blacked out as walking out does | let go of the crane | view put back (yaw 270", "Replay world: the watcher's own stood still for 4.6 s of the .. [Info   :ForestOverlay] Replay world: the watcher's own stood still for 4", 'Replay camera: off - turned off, at 4.45 s; view put right b ..  view put right before drawing by 0'] ["restoring the start state of 'e2e-s28-wat' before playing, from surface.", 'start restored, surface.', "on - the recording of 4.67 s, 135 look sample(s), 33 body place(s), 1 screen change(s), 136 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) left at the player, 2 script(s) paused; the runner's body was 1.15 m from the runner."]
+the crane again [640.89, 95.02, -700.34] crane ['Locked  (States)', "#-569670 'Trigger'  (G", '97.8079  (Single)']
+   he [640.89, 95.02, -700.33] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+let go [640.8, 95.03, -700.51] crane ['Idle  (States)', 'null', '97.8079  (Single)']
+   he [640.78, 95.04, -700.54] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round35-20270102-084649\w.jpg (3852, 1086)
+
+=== piece k9
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+pack ['y] Practice pack: not installed (no ForestOverlay.Practice.dll beside the run file).', 'y] Profile: Practice, 23 modules built, 0 skipped (none), 208 patched methods.']
+running, deaths 0
+[(0.2, ['0', 'Running', 'True', '30', 'False', '3.5987']), (5.2, ['0', 'Running', 'True', '30', 'False', '8.4959']), (10.1, ['0', 'Running', 'True', '30', 'False', '13.4914']), (15.0, ['0', 'Running', 'True', '30', 'False', '18.2882']), (19.9, ['0', 'Running', 'True', '30', 'False', '23.2847']), (24.7, ['0', 'Running', 'True', '30', 'False', '28.0779']), (29.6, ['0', 'Running', 'True', '30', 'False', '32.874']), (34.5, ['0', 'Running', 'True', '30', 'False', '37.8659']), (39.3, ['0', 'Running', 'True', '30', 'False', '42.65']), (44.1, ['0', 'Running', 'True', '30', 'False', '47.4512']), (49.1, ['0', 'Running', 'True', '30', 'False', '52.4475']), (53.9, ['0', 'Running', 'True', '30', 'False', '57.2433']), (58.7, ['0', 'Running', 'True', '30', 'False', '62.0323']), (63.7, ['0', 'Running', 'True', '30', 'False', '67.0296']), (68.5, ['0', 'Running', 'True', '30', 'False', '71.8232']), (73.4, ['0', 'Running', 'True', '30', 'False', '76.8254'])] [(74.4, ['0', 'Running', 'True', '30', 'False', '77.7413'])]
+['[Info   :ForestOverlay] Run mode: category picked - Any% v1 (zz-any).', '[Info   :ForestOverlay] Run mode: new game start (bridge) - Any% v1, Normal, Main Village South (planecrashPos1), start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc.', '[Info   :ForestOverlay] New game start: Normal, site planecrashPos1 (index 0 of 12), crashSite 0, the skipped draw made, control after 11.8 s (fast-forward 8.1 s real time, 1933 frames); clock 16.31 s, time of day 303.42; Health 2', '[Info   :ForestOverlay] Loaded 0 attempt(s) for newgame-zz-any, files read in 0 ms', '[Info   :ForestOverlay] Run mode: the clock starts on the first input and the run ends on the event cave-enter.', '[Warning:ForestOverlay] Run mode: attempt 1 flagged - the test bridge is on.', '[Info   :ForestOverlay] Run mode: attempt 1 is a-a2b33b2459c71fe2 (not sent - sending attempts is off).', '[Info   :ForestOverlay] Run mode: attempt 1 started (Any% from a new game (Normal, plane spawn planecrashPos1, start state d1680624a19fbfc8b82195de669ba8baf772b0579ac5edfe3e2f0c378ab4bbdc), Normal) - practice locked; NOT VALID: Th']
+[]
+no death
+
+=== piece k10
+['Transform.position = (-578.58, 130.55, 1439.16)  (Vector3)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round01-20270102-091202\p0.png
+Fish []
+sharkAi []
+spawnFish []
+FishSpawner []
+['0 object(s), nearest first']
+
+=== piece k11
+[]
+the death at [(2.8, ['0', 'Running', 'True', '30', 'False', '112.5795', '(1092, 37.21, 1400)']), (3.7, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)'])] sharks [('#-189564', [1113, 35, 1405])]
+[(0.2, ['0', 'Running', 'True', '30', 'False', '110.1275', '(1092, 37.21, 1400)']), (1.0, ['0', 'Running', 'True', '30', 'False', '110.9466', '(1092, 37.21, 1400)']), (1.8, ['0', 'Running', 'True', '30', 'False', '111.7614', '(1092, 37.21, 1400)']), (2.8, ['0', 'Running', 'True', '30', 'False', '112.5795', '(1092, 37.21, 1400)']), (3.7, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (6.2, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (7.0, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (7.8, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (8.6, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (9.4, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (10.2, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (11.1, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (11.9, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (12.7, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (13.5, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (14.3, ['1', 'Idle', 'False', '0', 'False', '0', '(1092.65, 38.29, 1400.88)']), (15.1, ['1', 'Idle', 'False', '11', 'False', '0', '(1092.65, 38.29, 1400.88)']), (17.0, ['1', 'Idle', 'False', "FakeCave has no component 'Pla", "FakeCave has no component 'Pla", '0', '(10.7, -9.2, 27.9)']), (18.1, ['1', 'Idle', 'False', "FakeCave has no component 'Pla", "FakeCave has no component 'Pla", '0', '(10.7, -9.2, 27.9)'])] [(18.1, ['1', 'Idle', 'False', "FakeCave has no component 'Pla", "FakeCave has no component 'Pla", '0', '(10.7, -9.2, 27.9)'])]
+["[Info   :ForestOverlay] Death (Real, GameDeath): the game's own death (dead cam, then the menu) - you chose The game's own death.", '[Info   :ForestOverlay] Run mode: a-a2b33b2459c71fe2 ended (death) after 115 step(s), offline; last code KB090Y.', '[Info   :ForestOverlay] Run mode: attempt 1 ended - death - F7 starts the next; NOT VALID: The test bridge is on.']
+['[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/music/death" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/zipline_loop" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/glider_windrush" "ERR_STUDIO_NOT_LOADED" Instances[1]'] sharks 0
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\strange-keller-766ff5\tests\e2e\reports\round01-20270102-091202\s.jpg
+
+=== piece k12
+deaths before 1
+(24.0, ['1', 'Running', '27', '27.4833'], [])
+(24.8, ['1', 'Running', '23', '28.299'], [])
+(25.6, ['1', 'Running', '19', '29.1175'], [])
+(26.4, ['1', 'Running', '15', '29.9372'], [])
+(27.1, ['1', 'Running', '12', '30.5543'], [])
+(27.9, ['1', 'Running', '7', '31.3726'], [])
+(28.7, ['1', 'Running', '3', '32.1865'], ['772  shark_base(Clone)001  (1059.13, 27.12, 1351.24)  59.7 m'])
+(29.5, ['2', 'Idle', '0', '0'], ['772  shark_base(Clone)001  (1060.67, 27.03, 1354.13)  56.5 m'])
+(30.3, ['2', 'Idle', '0', '0'], ['314772  shark_base(Clone)001  (1062.31, 26.94, 1357)  53.3 m'])
+(43.5, ['2', 'Idle', 'FakeCave has', '0'], [])
+(44.3, ['2', 'Idle', 'FakeCave has', '0'], [])
+["[Info   :ForestOverlay] Death (Real, GameDeath): the game's own death (dead cam, then the menu) - you chose The game's own death.", '[Info   :ForestOverlay] Run mode: a-59fa7d86cc0ff0c6 ended (death) after 35 step(s), offline; last code YZJZX4.', '[Info   :ForestOverlay] Run mode: attempt 2 ended - death - F7 starts the next; NOT VALID: The test bridge is on.']
+
+=== piece k13
+sharks [('#-462784', (1094.56, 2.31, 1353.9))]
+deaths before 2 readings 280
+(39.0, ['2', '50', '(1118.76, 22.64, 1329.06)', '(1113.38, 21.42, 1333.47)', 'Running', '45.0595'])
+(40.0, ['2', '50', '(1113.29, 22.42, 1333.7)', '(1111.48, 21.44, 1336.65)', 'Running', '45.9889'])
+(40.0, ['2', '50', '(1113.29, 22.42, 1333.7)', '(1111.43, 21.44, 1336.75)', 'Running', '46.0158'])
+(40.0, ['2', '50', '(1113.29, 22.42, 1333.7)', '(1111.38, 21.44, 1336.85)', 'Running', '46.0426'])
+(40.0, ['2', '50', '(1113.29, 22.42, 1333.7)', '(1111.33, 21.45, 1336.94)', 'Running', '46.0679'])
+(40.0, ['2', '50', '(1113.29, 22.42, 1333.7)', '(1111.33, 21.45, 1336.94)', 'Running', '46.0679'])
+[]
+
+=== piece k14
+running Idle deaths 3
+readings 255
+(73.8, ['3', 'FakeCave has no component ', '(1092, 37, 1400)', 'Idle', '0'], [])
+(74.2, ['3', 'FakeCave has no component ', '(1092, 37, 1400)', 'Idle', '0'], [])
+(74.5, ['3', 'FakeCave has no component ', '(1092, 37, 1400)', 'Idle', '0'], [])
+(74.8, ['3', 'FakeCave has no component ', '(1092, 37, 1400)', 'Idle', '0'], [])
+(75.1, ['3', 'FakeCave has no component ', '(1092, 37, 1400)', 'Idle', '0'], [])
+(75.1, ['3', 'FakeCave has no component ', '(1092, 37, 1400)', 'Idle', '0'], [])
+[]
+
+=== piece k15
+running Running deaths 3
+readings 77
+(6.8, ['3', '50', '(1092, 37.21, 1400)', 'Running', '10.414'], ['se(Clone)001  (1100.73, 30.94, 1407)  12.8 m'])
+(7.0, ['3', '50', '(1092, 37.21, 1400)', 'Running', '10.6149'], ['Clone)001  (1099.52, 31.54, 1406.04)  11.2 m'])
+(7.2, ['3', '50', '(1092, 37.21, 1400)', 'Running', '10.8163'], ['(Clone)001  (1098.28, 32.09, 1405.05)  9.5 m'])
+(7.6, ['3', '50', '(1092, 37.21, 1400)', 'Running', '11.219'], ['(Clone)001  (1094.58, 33.02, 1402.08)  5.3 m'])
+(7.8, ['4', '0', '(1092, 37.21, 1400)', 'Idle', '0'], ['e(Clone)001  (1092.7, 33.43, 1400.57)  3.9 m'])
+(9.4, ['4', '0', '(1092, 37.21, 1400)', 'Idle', '0'], ['Clone)001  (1077.68, 35.52, 1388.49)  18.5 m'])
+(9.6, ['4', '0', '(1092, 37.21, 1400)', 'Idle', '0'], ['Clone)001  (1076.16, 35.25, 1387.27)  20.4 m'])
+(21.8, ['4', 'FakeCave has no component ', '(10.7, -9.2, 27.9)', 'Idle', '0'], [])
+["[Info   :ForestOverlay] Death (Real, GameDeath): the game's own death (dead cam, then the menu) - you chose The game's own death.", '[Info   :ForestOverlay] Run mode: a-2c19d5825140a6db ended (death) after 13 step(s), offline; last code XJ49ES.', '[Info   :ForestOverlay] Run mode: attempt 4 ended - death - F7 starts the next; NOT VALID: The test bridge is on.']
+
