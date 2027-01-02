@@ -164,7 +164,7 @@ namespace ForestOverlay.Data
         private bool _keys;
 
         /// The lit row (-1 none).
-        public int Lit { get { return _keys || _hover < 0 ? Focus : _hover; } }
+        public int Lit { get { return _hover < 0 || (_keys && Focus >= 0) ? Focus : _hover; } }
 
         /// Once a repaint of the list: the row under the pointer (-1 none), the mouse in screen pixels, `now` in seconds.
         public void Point(int row, float mouseX, float mouseY, float now)
@@ -179,6 +179,16 @@ namespace ForestOverlay.Data
         public void Step(int dir, int count)
         {
             Focus = CategoryList.MoveFocus(Lit, dir, count);
+            _steps++;
+            _keys = true;
+        }
+
+        /// Back on the list, on the row the page was opened from: lit as a step is, wherever the mouse went meanwhile.
+        public void ToList(int pickedRow)
+        {
+            OnList = true;
+            RulesOpen = false;
+            Focus = pickedRow;
             _steps++;
             _keys = true;
         }
@@ -200,7 +210,7 @@ namespace ForestOverlay.Data
         {
             if (WarnOpen) { WarnOpen = false; return true; }
             if (RulesOpen) { RulesOpen = false; return true; }
-            if (!OnList) { OnList = true; Focus = pickedRow; return true; }
+            if (!OnList) { ToList(pickedRow); return true; }
             return false;
         }
 

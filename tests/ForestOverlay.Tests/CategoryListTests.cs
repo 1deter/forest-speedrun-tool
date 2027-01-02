@@ -279,5 +279,32 @@ namespace ForestOverlay.Tests
             n.OpenPage();
             Assert.Equal(-1, n.Lit);             // no row of a list that is not up
         }
+
+        [Fact]
+        public void BackOnTheListTheCategoryLeftIsLitWhereverTheMouseWentMeanwhile()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Point(2, 100f, 100f, 1f);
+            n.OpenPage();
+            n.Back(2);
+            n.Point(1, 300f, 160f, 9f);          // moved while the page was up
+            Assert.Equal(2, n.Lit);
+            n.Point(1, 300f, 160f, 11f);
+            Assert.Equal(2, n.Lit);
+            n.Point(1, 320f, 160f, 12f);         // and moved again on the list
+            Assert.Equal(1, n.Lit);
+        }
+
+        [Fact]
+        public void OpenedAgainOnTheListTheRowUnderTheRestingMouseIsLit()
+        {
+            RunsPageNav n = new RunsPageNav();
+            n.Point(0, 100f, 100f, 1f);
+            n.Step(1, 4);
+            n.Point(0, 100f, 100f, 1.1f);
+            n.Opened(false);
+            n.Point(0, 100f, 100f, 9f);
+            Assert.Equal(0, n.Lit);
+        }
     }
 }

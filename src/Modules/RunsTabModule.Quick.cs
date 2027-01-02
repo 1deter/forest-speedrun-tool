@@ -125,9 +125,7 @@ namespace ForestOverlay.Modules
 
         private void GoToList()
         {
-            _nav.OnList = true;
-            _nav.RulesOpen = false;
-            _nav.Focus = RowOfPicked();
+            _nav.ToList(RowOfPicked());
             Ctx.Log.LogInfo("Runs tab: back to the category list.");
         }
 
