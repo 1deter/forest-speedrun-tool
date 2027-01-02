@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**96 of the plan's 532 checks are open:** 68 a tester can play alone (the sittings below),
+**95 of the plan's 532 checks are open:** 67 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
 
 ## The same for every sitting
@@ -45,7 +45,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
 | 21 | water and birds | T-1255 T-1214 T-1598 T-1258 T-2331 |
-| 22 | fire on animals, food | T-2270 T-2311 T-2296 |
+| 22 | fire on animals, food | T-2270 T-2296 |
 | 23 | hit by a cannibal | T-2251 T-2252 T-2297 |
 | 24 | every building | T-1586 T-1588 |
 | 25 | loads and the camera | T-1384 T-1422 T-1626 |
@@ -186,7 +186,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | Task | Do | What must be there |
 |---|---|---|
 | T-1255 | fish, shark and no harm are seen; what is left is one run with T-1258: `T-1255.md`, steps 1 to 8 | a killed fish sinks, the mesh names, the cost |
-| T-1214 | looks 1, 2, 3, 5 are seen (`pc-2027-01-02-tester-2-s24/run.md`); left in `T-1210.md`'s last part: 4, a load while rowing, mended as T-2889 (its steps 1 to 4), and 6, a large raft with two oars. A sled goes from (654, -711) heading east, not from round 39's plot | he stands at the spot; one raft with all its logs |
+| T-1214 | looks 1, 2, 3, 5 are seen (`pc-2027-01-02-tester-2-s24/run.md`); left in `T-1210.md`'s last part: 4, a load while rowing, mended as T-2889 (its steps 1 to 4 seen, `pc-2027-01-02-tester-2-s25/run.md`), and 6, a large raft with two oars. A sled goes from (654, -711) heading east, not from round 39's plot | he stands at the spot; one raft with all its logs |
 | T-1598 | a real shark's kill in a run from a new game: a start with `--run-file` (the practice file refuses such a run) | the run's time ends at the death |
 | T-1258 | birds, geese and a second level are seen; the same run, steps 3, 6 and 8 | a killed bird's copy goes. Then only the worst reading beside the flock (I-1284) |
 | T-2331 | the blur's values are read, at work (`pc-2027-01-02-tester-2-s24/run.md`); left: steps 3 and 4 of `T-2331.md`, by eye | no smear or hole where an own one is hidden |
@@ -198,7 +198,6 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | Task | Do | What must be there |
 |---|---|---|
 | T-2270 | played, closed (`pc-2027-01-02-tester-2-s22b/run.md`) | |
-| T-2311 | times, sizes, lit twice: seen. A creepy killed in flames: its body lost them in one replay of two (`pc-2027-01-02-tester-2-s22b/run.md`) | the body burns on as in the run, several times |
 | T-2296 | 5 is seen. 9: finished food comes back; raw food that dried meanwhile stays dried after RESTART (`pc-2027-01-02-tester-2-s22b/run.md`) | raw again, once mended |
 | T-2292 (not closed here) | T-2292.md 5, 6, 8, 9; `34 --only 1 1e` has most of it | as the note says. 11 is for an ear |
 

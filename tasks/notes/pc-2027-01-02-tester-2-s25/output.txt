@@ -175,3 +175,257 @@ places against the run's at 13.55 [0.0, 0.0, 0.0, 0.0]
 left [] []
 jumped to 14.5 at once 3
 
+=== piece c0
+
+
+=== piece c1
+captured [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+raft [('#-130058', (690.7, 41.8, -310.3)), ('#-69422', (606.1, 41.8, -178.7))]
+rowing [690.3, 44.71, -278.19] {'parent': "#-129964 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-130058 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+raft (690.7, 41.8, -310.3) (689.1, 41.8, -273.0)
+[]
+RESTART [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.05, -693.0] -> [643.74, 95.05, -693.0] metres 6.26
+2 s on [643.74, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+['y] Unity: [Error] GameObjects can not be made active when they are being destroyed.', "y] Savestate restore start state of 'e2e-s25-land' in place: done in 173 ms, identifiers 267 -> 265, deleted 2 not in the save (RaftBuilt(Clone), RaftBuilt(Clone)/BuildContainer), removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), ha", "y] Site board 'e2e-s25-land|34964108': 0 runner(s), 0 to compare with."] rafts left [('#-69422', (606.1, 41.8, -178.7))] ['[Warning:ForestOverlay] Unity: [Error] GameObjects can not be made active when they are being destroyed.']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-073120\o1.jpg (5778, 1086)
+
+=== piece c2
+raft [('#-145648', (690.7, 41.8, -310.3)), ('#-69422', (606.1, 41.8, -178.7))]
+before [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+raft (690.7, 41.8, -310.3) (683.0, 41.8, -235.1) rowed 75.6
+rowing [682.65, 44.71, -230.22] {'parent': "#-145554 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-145648 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+[] captured at [650.0, 95.05, -693.0]
+Quick load [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+raft (690.7, 41.8, -310.3) off by 0.0
+walks [650.0, 95.05, -693.0] -> [643.64, 95.05, -693.0] metres 6.36
+2 s on [643.64, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+["y] Savestate restore 'e2e-s25-ql' in place: done in 168 ms, identifiers 267 -> 267, deleted 0 not in the save, removed 0 item(s) made since the capture, removed 2 thing(s) thrown since the capture (effect x2), re-made 2 copy(ies) gone since the capture (Tooth x2), 'not found' 0, problems 0, streaming force-u"] []
+rowed again [690.3, 44.71, -278.27] {'parent': "#-145554 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-145648 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+raft (690.7, 41.8, -310.3) (689.1, 41.8, -273.0)
+let go by hand [688.58, 44.7, -262.09] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-073120\o2.jpg (3852, 1086)
+
+=== piece c3
+built ok
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 4, in <module>
+NameError: name 'equip' is not defined. Did you mean: 'quit'?
+
+
+=== piece c3
+built ok
+sits [636.13, 96.11, -709.76] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'True  (Boolean)', 'lockGravity': 'True  (Boolean)', 'hand': '-1  (Int32)'}
+Quick load [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+captured at [650.0, 95.11, -700.0]
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+["he load's steps, ms: before the restore 6, the save's ids read 13, hands 6, streaming unload 249, LoadNow 135, the loader's frames 39, streaming back + hands 14"] []
+sits again [636.16, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+up by hand [636.16, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [636.16, 95.36, -712.66] -> [636.16, 95.36, -712.66] metres 0.0
+sitting down for 0.25 s [636.13, 96.11, -709.76] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'True  (Boolean)', 'lockGravity': 'True  (Boolean)', 'hand': '-1  (Int32)'}
+RESTART [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.62, 95.06, -699.98] metres 6.38
+2.5 s on [643.62, 95.06, -699.98] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+["s steps, ms: the save's ids read 13, hands 7, streaming unload 250, LoadNow 132, the loader's frames 34, streaming back + hands 14"] []
+sitting down for 0.7 s [636.16, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+RESTART [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+2.5 s on [643.73, 95.06, -699.98] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-073120\o3.jpg (3852, 1086)
+
+=== piece c4
+sits [636.16, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[]
+Go from the chair [660.0, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [660.0, 95.05, -690.0] -> [653.74, 95.05, -690.0] metres 6.26
+2 s on [653.74, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+["y] Site board 'e2e-s25-go|641f491d': 0 runner(s), 0 to compare with."] []
+raft [('#-187154', (690.7, 41.8, -310.3)), ('#-69422', (606.1, 41.8, -178.7))]
+rowing [690.3, 44.71, -278.25] {'parent': "#-187060 'RaftBuilt(Clone)' (Trans", 'currRaft': "#-187154 'RaftController' (RaftPus", 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+Go from the oar [660.0, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+0.9 s on [660.0, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [660.0, 95.05, -690.0] -> [653.74, 95.05, -690.0] metres 6.26
+["y] Teleport to 'e2e-s25-go': let go of the oar, ended attack state 'resetDelayLyr2'."] [] raft (687.6, 41.8, -260.3)
+
+=== piece c5
+bench #-167242 (636.13, 96.11, -710.76)
+try 0 [636.16, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+not taken ["Sheen = #-167232 'BillBoardSheen'", "MyPickUp = #-167222 'BillBoardPickUp'", 'useTriggerHeight = True', 'singleSeat = True', 'occupied1 = False', 'occupied2 = False', 'resetOccupied1 = False', 'resetOccupied2 = False', 'wallMask = 103948289', 'idlehash = -321575814', 'walkHash = -1472183017', 'Sitting = True', "Player = #-22220 'player' (PlayerInventory)"] ['GameObject.activeInHierarchy = True  (Boolean)']
+walks back [636.16, 95.36, -712.66] [636.19, 95.65, -715.72]
+forward [636.23, 95.36, -712.66]
+Take after walking [636.23, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+try 1 [636.16, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+not taken ["Sheen = #-167232 'BillBoardSheen'", "MyPickUp = #-167222 'BillBoardPickUp'", 'useTriggerHeight = True', 'singleSeat = True', 'occupied1 = False', 'occupied2 = False', 'resetOccupied1 = False', 'resetOccupied2 = False', 'wallMask = 103948289', 'idlehash = -321575814', 'walkHash = -1472183017', 'Sitting = True', "Player = #-22220 'player' (PlayerInventory)"] ['GameObject.activeInHierarchy = True  (Boolean)']
+walks back [636.16, 95.36, -712.66] [636.2, 95.65, -715.72]
+forward [636.23, 95.36, -712.66]
+Take after walking [636.23, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+try 2 [636.16, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+not taken ["Sheen = #-167232 'BillBoardSheen'", "MyPickUp = #-167222 'BillBoardPickUp'", 'useTriggerHeight = True', 'singleSeat = True', 'occupied1 = False', 'occupied2 = False', 'resetOccupied1 = False', 'resetOccupied2 = False', 'wallMask = 103948289', 'idlehash = -321575814', 'walkHash = -1472183017', 'Sitting = True', "Player = #-22220 'player' (PlayerInventory)"] ['GameObject.activeInHierarchy = True  (Boolean)']
+walks back [636.16, 95.36, -712.66] [636.2, 95.65, -715.72]
+forward [636.23, 95.36, -712.66]
+Take after walking [636.23, 95.36, -712.66] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+
+=== piece c6
+built
+plain 1: came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E again {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+plain 2: came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E again {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E: sits {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+RESTART {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 1 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+stays {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 2 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+stays {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 3 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 4 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+end [636.16, 95.42, -713.54] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+
+=== piece c6
+built
+plain 1: came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E again {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+plain 2: came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E again {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E: sits {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+RESTART {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 1 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+stays {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 2 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+stays {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 3 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+came {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+E no. 4 {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+end [636.17, 95.42, -713.52] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+
+=== piece c7
+built
+S wall eturned True {'bench says sitting': 'False', 'bench on': 'True', 'he sits': 'False'}
+N wall turned False {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+N up {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+W wall turned False {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+W up {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+E wall turned False {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+E up {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+good N
+plain sit 1 {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+plain up 1 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+plain sit 2 {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+plain up 2 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+sits {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+RESTART {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'False'}
+came {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'False'}
+E no. 1 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+E no. 2 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+E no. 3 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+E no. 4 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+end [636.12, 95.14, -708.58] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+
+=== piece b1
+enemies before 0
+at the capture [(6.9, 'Cooking')] [('#-239266', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+['e2e-s25-rackb-src.fosave', 'e2e-s25-rackb.fosave']
+['food = -11.9,60.6,1244.622|0,0,0|1|b|21391.77|0|Dry_Rabbit|rack:d110c4da-0641-418c-8dc1-0c38b048a831;-11.625,60.569,1244.267|0,0,0|1|b|21380.37|0|Dry_Lizard|rack:7076f041-053c-471a-bc75-a4e30f967342;-']
+['food = -11.9,60.6,1244.622|0,0,0|1|b|21391.77|0|Dry_Rabbit|rack:d110c4da-0641-418c-8dc1-0c38b048a831;-11.625,60.569,1244.267|0,0,0|1|b|21380.37|0|Dry_Lizard|rack:7076f041-053c-471a-bc75-a4e30f967342;-']
+armed [(6.1, 'Cooking')] [('#-239266', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+dried [(632.3, 'Cooked')] [('#-239266', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+enemies near 0
+RESTART 1 [(6.3, 'Cooking')] [('#-249396', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+3 s on [(13.2, 'Cooking')] [('#-249396', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+["[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-clean': food on racks: 42 as old as at the capture.", "[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s25-rackb': food on racks: 43 as old as at the capture.", "[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s25-rackb': food on racks: 43 as old as at the capture."] []
+s 122
+
+=== piece b5
+before [(32.8, 'Cooking')] [('#-249396', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+last seen raw at age None then []
+dried again [] []
+RESTART 2 [(6.3, 'Cooking')] [('#-257130', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+3 s on [(10.5, 'Cooking')] [('#-257130', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+RESTART 3, was raw [(6.1, 'Cooking')] [('#-257130', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+s 53
+
+=== piece b6
+last seen raw at age None then []
+Take ['0.2102', '100'] ['0.209', '100'] left []
+RESTART after eating [(6.1, 'Cooking')] [('#-277146', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-073120\rack.jpg (1218, 518)
+
+=== piece b7
+raw, kept or anew [(6.1, 'Cooking')] [('#-277146', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+first 19
+(0.5, [(13.0, 'Cooking')], 'rack', 1, 'enemies', [], 'animals', 0)
+(44.8, [(456.6, 'Cooking')], 'rack', 1, 'enemies', [], 'animals', 0)
+(47.6, [(485.0, 'Cooking')], 'rack', 1, 'enemies', [], 'animals', 0)
+(50.1, [(509.4, 'Cooked')], 'rack', 1, 'enemies', [], 'animals', 0)
+[]
+end [(523.1, 'Cooked')] [('#-277146', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+
+=== piece b8
+dried after a RESTART [(538.0, 'Cooked')] [('#-277146', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+1.6 ['0.3962', '100'] ['0.3939', '100'] left [(545.1, 'Cooked')]
+1.2 ['0.3901', '100'] ['0.3877', '100'] left [(551.6, 'Cooked')]
+2.0 ['0.3838', '100'] ['0.3814', '100'] left [(557.9, 'Cooked')]
+RESTART after [(6.3, 'Cooking')] [('#-289130', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-238974 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+ordinary RESTART [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.05, -693.0] -> [643.74, 95.05, -693.0] metres 6.26
+captured at [643.74, 95.05, -693.0]
+ordinary Quick load [643.74, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [643.74, 95.05, -693.0] -> [637.48, 95.05, -693.0] metres 6.26
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-073120\eat.jpg (3852, 1086)
+
+=== piece b9
+dried [(503.7, 'Cooked')]
+to eat [('#-301046', (632.07, 96.56, -699.72))]
+['press <action> [frames >= 1]'] fullness ['0.3987', '100'] ['0.396', '100'] left [(511.3, 'Cooked')]
+RESTART after eating [(6.3, 'Cooking')] [('#-316288', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-300802 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at mutantSearchFunctions.setToRescueRunPos ()']
+
+=== piece b9
+dried []
+to eat []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 6, in <module>
+IndexError: list index out of range
+
+
+=== piece b9
+dried [(505.2, 'Cooked')] enemies [(647, 93, -692)] rack 1
+to eat [('#-324502', (632.07, 96.56, -699.72))]
+[] fullness ['0.3982', '100'] ['0.9979', '100'] left []
+RESTART after eating [(6.3, 'Cooking')] [('#-333878', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-300802 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at mutantSearchFunctions.setToRescueRunPos ()']
+
+=== piece d1
+built
+sits [636.12, 96.11, -709.76] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'True  (Boolean)', 'lockGravity': 'True  (Boolean)', 'hand': '-1  (Int32)'}
+Go from the chair [660.0, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+0.9 s on [660.0, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [660.0, 95.05, -690.0] -> [653.74, 95.05, -690.0] metres 6.26
+["y] Teleport to 'e2e-s25-go': up from the seat, fall ended (6.6 s in the air, 0 m/s), ended attack state 'setCam'."] []
+RESTART, standing {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'False'}
+Take 1 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+Take 2 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+went 6 m off, came back, Take {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+RESTART while sitting {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'False'}
+came {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'False'}
+Take 1 {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+off and back, Take {'bench says sitting': 'True', 'bench on': 'True', 'he sits': 'True'}
+Take: up {'bench says sitting': 'False', 'bench on': 'False', 'he sits': 'False'}
+end [636.12, 95.12, -708.47] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-075305\go.jpg (3852, 1086)
+

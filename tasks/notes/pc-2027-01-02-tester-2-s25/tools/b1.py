@@ -1,5 +1,5 @@
 # T-2888 1, 2: a raw piece at 5 s, start state; dried at ten times; RESTART; 3 s on; dried again, RESTART; RESTART while raw
-W_,H_=1920,1080; R33=r.shared("33_fires_food"); FB=R33.B; SR="e2e-s25-rack"; RK={}; t0=time.time(); mk=r.mark()
+W_,H_=1920,1080; R33=r.shared("33_fires_food"); FB=R33.B; SR="e2e-s25-rackb"; RK={}; t0=time.time(); mk=r.mark()
 def fast(k): g.run("set static:UnityEngine.Time timeScale %g"%k)
 def rs(t):
     o=[]
@@ -16,10 +16,10 @@ def dry(sec=75):
 def hang(r):
     BB.must(r,"DryingRackLite",*FB); R33.put_on(r,FB,"DryingRack"); g.run("wait 2"); RK["raw"]=R33.foods(r,FB); g.run(R33.home(r),"wait 0.5"); return []
 def keeper(m,n=6): show([l[-200:] for l in r.said(m).splitlines() if "FoodKeeper" in l][-n:],errs(m)[:4])
-R33.food_state(r,SR,hang); rs("at the capture"); rk("rk-raw")
+show("enemies before",len(S.nearest(r,"EnemyHealth",80))); R33.food_state(r,SR,hang); rs("at the capture"); rk("rk-raw")
 import glob,os
 fs=[f for f in glob.glob("C:/ForestCopies/2/BepInEx/config/ForestOverlay/**/*%s*"%SR,recursive=True) if os.path.isfile(f)]; show([os.path.basename(f) for f in fs][:6])
 for f in fs:
     d_=open(f,"rb").read(); import gzip
     d_=(gzip.decompress(d_) if d_[:2]==b"\x1f\x8b" else d_).decode("utf-8","replace"); show([l[:200] for l in d_.splitlines() if l.startswith("food")][:4])
-dry(); rs("dried"); rk("rk-done"); R33.again(r,SR); rs("RESTART 1"); rk("rk-re1"); g.run("wait 3"); rs("3 s on"); keeper(mk); show("s",round(time.time()-t0))
+b_=R33.again(r,SR); rs("armed"); dry(); rs("dried"); show("enemies near",len(S.nearest(r,"EnemyHealth",80))); rk("rk-done"); R33.again(r,SR); rs("RESTART 1"); rk("rk-re1"); g.run("wait 3"); rs("3 s on"); keeper(mk); show("s",round(time.time()-t0))
