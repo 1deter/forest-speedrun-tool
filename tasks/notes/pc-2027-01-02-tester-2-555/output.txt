@@ -1,0 +1,262 @@
+=== piece a1
+{'well': (3.44, ['0.5295', '0.4365', '100', '54.4007']), 'low': (7.24, ['0.19', '0.9006', '15.8697', '10']), 'low2': (11.16, ['0.19', '0.902', '15.8626', '10']), 'low3': (14.65, ['0.19', '0.9033', '15.1048', '10']), 'end': (18.45, ['0.19', '0.9047', '17.0069', '10'])} ['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 587 look(s), 115 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 6 us a frame, 1.02 ms at the most, over 5245 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 1 sound(s) of 1 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 47 state(s) of 16 piece(s), 49 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 0 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 1 actor(s) in 98 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 135 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 17 loose stone(s) and stick(s).']
+['[Info   :ForestOverlay] Replay dial: on the screen at 1647, 839 to 1822, 1014 of 1920 x 1080.', "[Info   :ForestOverlay] Replay dial: moves up while the replay bar shows, in 'HealthBars (1)'.", 'Clone) TweenAlpha (off), Energy(Clone) TweenAlpha (off), Energy(Clone) TweenColor (off), ColdArmor(Clone) TweenAlpha (off), ColdArmor(Clone) TweenColor (off), Armor(Clone) TweenAlpha (off), Armor(Clone) TweenColor (off), Armor 00(Clone) TweenAlpha (off), Armor 00(Clone) TweenColor (off), Armor 01(Clone) TweenAlpha (off), Armor 01(Clone) TweenColor (off), Armor 02(Clone) TweenAlpha (off), Armor 02(Clone) TweenColor (off), Armor 03(Clone) TweenAlpha (off), Armor 03(Clone) TweenColor (off), Armor 04(Clone) TweenAlpha (off), Armor 04(Clone) TweenColor (off), Armor 05(Clone) TweenAlpha (off), Armor 05(Clone) TweenColor (off), Armor 06(Clone) TweenAlpha (off), Armor 06(Clone) TweenColor (off), Armor 07(Clone) TweenAlpha (off), Armor 07(Clone) TweenColor (off), Armor 08(Clone) TweenAlpha (off), Armor 08(Clone) TweenColor (off), Armor 09(Clone) TweenAlpha (off), Armor 09(Clone) TweenColor (off).'] []
+children static:Scene HudGui -> ERR unknown command 'children' (help lists them)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Duration -> OverlayPlugin._host._modules[practicerun]._clock.Duration = 20.377  (Single)
+
+=== piece a2
+[Info   :ForestOverlay] Replay dial: 32 pieces show the run's values, the crouch eye on a camera of its own; these blink with the replay: HealthOutline(Clone) TweenAlpha, HealthOutline(Clone) TweenColor (off), HealthOutline(Clone) TweenAlpha, StaminaOutline(Clone) TweenAlpha, StaminaOutline(Clone) TweenColor (off), StaminaOutline(Clone) TweenAlpha, EnergyOutline(Clone) TweenAlpha, EnergyOutline(Clone) TweenColor (off), StomachOutline(Clone) TweenAlpha, StomachOutline(Clone) TweenColor (off), StomachOutline(Clone) TweenAlpha, HydrationOutline(Clone) TweenAlpha, HydrationOutline(Clone) TweenAlpha, AirReserveOutline(Clone) TweenColor, StomachStarvation(Clone) TweenColor, EnergyFlash(Clone) TweenAlpha, Health(Clone) TweenAlpha (off), HealthTarget(Clone) TweenAlpha (off), Stamina(Clone) TweenAlpha (off), Energy(Clone) TweenAlpha (off), Energy(Clone) TweenColor (off), ColdArmor(Clone) TweenAlp
+(0, 'HealthOutline(Clone)', 'True', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[0].Draws is null')
+(1, 'StaminaOutline(Clone)', 'True', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[1].Draws is null')
+(2, 'EnergyOutline(Clone)', 'True', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[2].Draws is null')
+(3, 'StomachOutline(Clone)', 'True', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[3].Draws is null')
+(4, 'HydrationOutline(Clone)', 'True', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[4].Draws is null')
+(5, 'AirReserveOutline(Clone)', 'False', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[5].Draws is null')
+(6, 'StomachStarvation(Clone)', 'True', 'RGBA(0.846, 0.000, 0.000, 1.000)')
+(7, 'ThirstDamageTimer(Clone)', 'False', 'RGBA(1.000, 0.000, 0.000, 1.000)')
+(8, 'AirReserve(Clone)', 'False', 'RGBA(0.124, 0.801, 0.801, 1.000)')
+(9, 'EnergyFlash(Clone)', 'False', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[9].Draws is null')
+(10, 'EyeIcon_new(Clone)', 'False', 'OverlayPlugin._host._modules[practicerun]._dialShow._parts[10].Draws is null')
+(11, 'EyeIcon Bottom', 'False', 'RGBA(1.000, 1.000, 1.000, 1.000)')
+(12, 'EyeIcon Top', 'False', 'RGBA(1.000, 1.000, 1.000, 1.000)')
+(13, 'FuelReserve(Clone)', 'False', 'RGBA(1.000, 0.931, 0.000, 0.984)')
+(14, 'Health(Clone)', 'True', 'RGBA(1.000, 0.215, 0.245, 1.000)')
+(15, 'HealthTarget(Clone)', 'True', 'RGBA(0.228, 0.000, 0.009, 1.000)')
+(16, 'Stamina(Clone)', 'True', 'RGBA(0.000, 0.715, 0.816, 1.000)')
+(17, 'Energy(Clone)', 'True', 'RGBA(0.160, 0.459, 0.949, 1.000)')
+(18, 'ColdArmor(Clone)', 'True', 'RGBA(0.993, 0.598, 0.240, 1.000)')
+(19, 'Armor(Clone)', 'True', 'RGBA(1.000, 0.890, 0.000, 1.000)')
+(20, 'Stomach(Clone)', 'True', 'RGBA(0.662, 0.662, 0.662, 1.000)')
+(21, 'Hydration(Clone)', 'True', 'RGBA(0.173, 0.595, 0.654, 1.000)')
+(22, 'Armor 00(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(23, 'Armor 01(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(24, 'Armor 02(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(25, 'Armor 03(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(26, 'Armor 04(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(27, 'Armor 05(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(28, 'Armor 06(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(29, 'Armor 07(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(30, 'Armor 08(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+(31, 'Armor 09(Clone)', 'True', 'RGBA(0.294, 0.202, 0.084, 1.000)')
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._dialShow._stands -> OverlayPlugin._host._modules[practicerun]._dialShow._stands = True  (Boolean)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._dialShow._blinks.Count -> OverlayPlugin._host._modules[practicerun]._dialShow._blinks.Count = 45  (Int32)
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._dialShow._stopped.Count -> OverlayPlugin._host._modules[practicerun]._dialShow._stopped.Count = 12  (Int32)
+
+=== piece a3
+s-pause T 11.1623 paused True stands True reads same True picture: largest difference [9, 9]
+    [('HealthOutline(', '0.5'), ('HealthOutline(', 'RGBA(0.735, 0.146, 0.146, 0.500)'), ('HealthOutline(', '0.5'), ('StaminaOutline', '0.5'), ('StaminaOutline', 'RGBA(0.735, 0.146, 0.146, 0.500)'), ('StaminaOutline', '0.5'), ('EnergyOutline(', '0.55'), ('EnergyOutline(', 'RGBA(1.000, 0.000, 0.000, 0.550)'), ('StomachOutline', '0.45'), ('StomachOutline', 'RGBA(0.735, 0.146, 0.146, 0.450)'), ('StomachOutline', '0.45'), ('HydrationOutli', '0.5'), ('HydrationOutli', '0.5'), ('AirReserveOutl', 'RGBA(1.000, 0.000, 0.000, 1.000)'), ('StomachStarvat', 'RGBA(0.846, 0.000, 0.000, 1.000)'), ('EnergyFlash(Cl', '1')]
+s-well T 3.4397 paused True stands True reads same True picture: largest difference [9, 10]
+    [('HealthOutline(', '0.5'), ('HealthOutline(', 'RGBA(0.735, 0.146, 0.146, 0.500)'), ('HealthOutline(', '0.5'), ('StaminaOutline', '0.5'), ('StaminaOutline', 'RGBA(0.735, 0.146, 0.146, 0.500)'), ('StaminaOutline', '0.5'), ('EnergyOutline(', '0.55'), ('EnergyOutline(', 'RGBA(1.000, 0.000, 0.000, 0.550)'), ('StomachOutline', '0.45'), ('StomachOutline', 'RGBA(0.735, 0.146, 0.146, 0.450)'), ('StomachOutline', '0.45'), ('HydrationOutli', '0.5'), ('HydrationOutli', '0.5'), ('AirReserveOutl', 'RGBA(1.000, 0.000, 0.000, 1.000)'), ('StomachStarvat', 'RGBA(0.846, 0.000, 0.000, 1.000)'), ('EnergyFlash(Cl', '1')]
+s-jump T 14.646 paused True stands True reads same True picture: largest difference [9, 10]
+    [('HealthOutline(', '0.5'), ('HealthOutline(', 'RGBA(0.735, 0.146, 0.146, 0.500)'), ('HealthOutline(', '0.5'), ('StaminaOutline', '0.5'), ('StaminaOutline', 'RGBA(0.735, 0.146, 0.146, 0.500)'), ('StaminaOutline', '0.5'), ('EnergyOutline(', '0.55'), ('EnergyOutline(', 'RGBA(1.000, 0.000, 0.000, 0.550)'), ('StomachOutline', '0.45'), ('StomachOutline', 'RGBA(0.735, 0.146, 0.146, 0.450)'), ('StomachOutline', '0.45'), ('HydrationOutli', '0.5'), ('HydrationOutli', '0.5'), ('AirReserveOutl', 'RGBA(1.000, 0.000, 0.000, 1.000)'), ('StomachStarvat', 'RGBA(0.846, 0.000, 0.000, 1.000)'), ('EnergyFlash(Cl', '1')]
+s-end T 20.377 paused True stands True reads same True picture: largest difference [10, 10]
+    [('HealthOutline(', '0.6327'), ('HealthOutline(', 'RGBA(0.735, 0.146, 0.146, 0.633)'), ('HealthOutline(', '0.6327'), ('StaminaOutline', '0.6327'), ('StaminaOutline', 'RGBA(0.735, 0.146, 0.146, 0.633)'), ('StaminaOutline', '0.6327'), ('EnergyOutline(', '0.6694'), ('EnergyOutline(', 'RGBA(1.000, 0.000, 0.000, 0.669)'), ('StomachOutline', '0.0827'), ('StomachOutline', 'RGBA(0.735, 0.146, 0.146, 0.083)'), ('StomachOutline', '0.0827'), ('HydrationOutli', '0.6327'), ('HydrationOutli', '0.6327'), ('AirReserveOutl', 'RGBA(1.000, 0.000, 0.000, 1.000)'), ('StomachStarvat', 'RGBA(0.906, 0.000, 0.000, 1.000)'), ('EnergyFlash(Cl', '1')]
+get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.AtEnd -> OverlayPlugin._host._modules[practicerun]._clock.AtEnd = True  (Boolean)
+get static:UnityEngine.Time timeScale -> timeScale = 0  (Single)
+end over? None
+
+=== piece a4
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 19, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `set BepInEx_Manager OverlayPlugin._host._modules[practicerun]._clock.Speed 1`: Speed has no setter
+
+
+=== piece a4
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 20, in <module>
+  File "piece 5", line 6, in wave
+ValueError: could not convert string to float: 'RGBA(0.735, 0.146, 0.146, 0.353)'
+
+
+=== piece a4
+x 1 clock 10.8945 speed 1 scale 0 [('HealthOutline(Clone).0', (0.02, 0.02, 'turns', 0, 'mean gap s', None)), ('EnergyOutline(Clone).6', (0.11, 0.11, 'turns', 0, 'mean gap s', None)), ('StomachOutline(Clone).8', (0.47, 0.47, 'turns', 0, 'mean gap s', None)), ('HydrationOutline(Clone).11', (0.02, 0.02, 'turns', 0, 'mean gap s', None))]
+x 0.25 clock 13.3779 speed 0.25 scale 0.25 [('HealthOutline(Clone).0', (0.02, 1.0, 'turns', 6, 'mean gap s', 1.67)), ('EnergyOutline(Clone).6', (0.12, 1.0, 'turns', 6, 'mean gap s', 1.67)), ('StomachOutline(Clone).8', (0.0, 0.99, 'turns', 6, 'mean gap s', 1.65)), ('HydrationOutline(Clone).11', (0.01, 0.99, 'turns', 6, 'mean gap s', 1.67))]
+s-again T 11.1623 paused True stands True reads same True picture: largest difference [8, 8]
+    [('HealthOutline(', '0.5492'), ('HealthOutline(', 'RGBA(0.735, 0.146, 0.146, 0.549)'), ('HealthOutline(', '0.5492'), ('StaminaOutline', '0.5492'), ('StaminaOutline', 'RGBA(0.735, 0.146, 0.146, 0.549)'), ('StaminaOutline', '0.5492'), ('EnergyOutline(', '0.5943'), ('EnergyOutline(', 'RGBA(1.000, 0.000, 0.000, 0.594)'), ('StomachOutline', '0.9992'), ('StomachOutline', 'RGBA(0.735, 0.146, 0.146, 0.999)'), ('StomachOutline', '0.9992'), ('HydrationOutli', '0.5492'), ('HydrationOutli', '0.5492'), ('AirReserveOutl', 'RGBA(1.000, 0.000, 0.000, 1.000)'), ('StomachStarvat', 'RGBA(0.868, 0.000, 0.000, 1.000)'), ('EnergyFlash(Cl', '1')]
+get static:TheForest.Utils.Scene HudGui.StomachOutline -> HudGui.StomachOutline = #349928 'StomachOutline'  (GameObject)
+get static:TheForest.Utils.Scene HudGui.StomachOutline.TweenAlpha.value -> ERR no field or property 'TweenAlpha' on UnityEngine.GameObject
+get static:TheForest.Utils.Scene HudGui.StomachOutline.activeInHierarchy -> HudGui.StomachOutline.activeInHierarchy = True  (Boolean)
+own [None, None, None]
+own dial's pictures differ by [241, 236]
+log []
+
+=== piece a5
+own [(0.04, 0.99, 'turns', 8, 'mean gap s', 0.44), (0.02, 0.96, 'turns', 8, 'mean gap s', 0.44), (0.02, 0.96, 'turns', 8, 'mean gap s', 0.5)]
+paused True speed 1
+x1 clock 15.2038 speed 1 scale 1 [('HealthOutline(Clone).0', (0.06, 0.97, 'turns', 8, 'mean gap s', 0.44)), ('EnergyOutline(Clone).6', (0.15, 0.97, 'turns', 8, 'mean gap s', 0.44)), ('StomachOutline(Clone).8', (0.0, 0.99, 'turns', 8, 'mean gap s', 0.44)), ('HydrationOutline(Clone).11', (0.04, 0.96, 'turns', 8, 'mean gap s', 0.44))]
+log [] ['stats as before - player: health 100, stamina 10, 5 other value(s) (battery, strength...).', 'hands put back - nothing put away, 0 item(s) set back, 6 piece(s) of meat as old as before.']
+
+=== piece b1
+by hand  31-1ta T-1226.md 3's rest: a zone's plant taken before WATCH, one taken right after ESC, the sticks around trees: the taken ones stay gone, the others stand; T-1226.md 6: on a rock WATCH run A, pick run B while A's runner is 300 m off, ESC: still on it
+pass     31-1tb warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1tc ESC after 5 s, 15 s later: is the taken thing back; pickups of before that are missing (feathers, strewn stones and sticks left out) | want False, 0 | read [False, 0]
+pass     31-1td warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1te WATCH again at once, ESC at the far end, 15 s later: is the taken thing back; pickups of before that are missing (feathers, strewn stones and sticks left out) | want False, 0 | read [False, 0]
+pass     31-1tf walked 110 m off and back: is the taken thing back | want False | read False
+
+=== piece b2
+pass     31-2a plants and pickups round the door that are gone after it (strewn stones and sticks left out) | want 0 of 16 | read 0
+pass     31-2b warnings of the replay in the log | want a start line and no warning | read ['on']
+look     31-2c the entrance after it: its plants stand | picture 31-2c-door-after
+
+=== piece c1
+pass     32-1a warnings of the replay in the log | want a start line and no warning | read ['on']
+look     32-1b ReplayFarViews off: the far places without their near plants, no hole in the ground, no error | picture 32-1b-run-180-m, 32-1b-off-180-m, 32-1b-run-830-m, 32-1b-off-830-m
+pass     32-1c warnings of the replay in the log | want a start line and no warning | read ['on']
+look     32-1d the watcher in a cave, the run outside: daylight, trees and plants as in the run | picture 32-1d-run-180-m, 32-1d-from-cave-180-m, 32-1d-run-830-m, 32-1d-from-cave-830-m
+pass     32-1e after it: is he in the cave still | want True | read True
+
+=== piece c2
+type LOD_Bush 12 max=12 -> 0 object(s), nearest first
+type CutSappling 12 max=12 -> 0 object(s), nearest first
+type LOD_Trees 12 max=12 -> #430458  Nature_Spawned/Sapling1_344  (448.7, 74.9, 111.2)  2.8 m  (LOD_Sapling) | #362888  Nature_Spawned/PineTree_208  (445.04, 70.38, 112.36)  8.2 m | #329850  Nature_Spawned/PineTreeThin_390  (449.94, 76.13, 118.41)  9.0 m | 3 object(s), nearest first
+type LOD_Rocks 12 max=12 -> #382478  Nature_Spawned/Rock05_153  (453.31, 75.31, 102.97)  8.3 m | 1 object(s), nearest first
+
+=== piece d1
+far views true ms: WATCH 210.0 paused jump over 830 m 131.0 played over the jump to 180 m 70.0 ESC and 5 s 139.0
+far views false ms: WATCH 101.0 paused jump over 830 m 132.0 played over the jump to 180 m 76.0 ESC and 5 s 127.0
+far views true ms: WATCH 99.0 paused jump over 830 m 126.0 played over the jump to 180 m 72.0 ESC and 5 s 131.0
+far views false ms: WATCH 104.0 paused jump over 830 m 126.0 played over the jump to 180 m 71.0 ESC and 5 s 126.0
+switch True
+
+=== piece d2
+flew 144 m, paused True scale 0 0
+between them, mean [0.79, 0.88, 0.7]
+[]
+
+=== piece e1
+tree None cut {'fern': True} {'fern-stands': 18.9, 'fern-cut': 20.7, 'fern-later': 23.9, 'end': 27.1}
+
+=== piece e2
+holding True at (650.0, 95.05, -693.0)
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 15", line 4, in <module>
+KeyError: 'tree-stands'
+
+
+=== piece e0
+[]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 16", line 3, in <module>
+IndexError: list index out of range
+
+
+=== piece e0
+plain 827 m off: TreeHealth 0 [] LOD_Trees 14 [('#430458', (448.7, 74.9, 111.2)), ('#362888', (445.04, 70.38, 112.36)), ('#329850', (449.94, 76.13, 118.41))]
+meadow 179 m off: TreeHealth 9 [('#-105650', (785.05, 88.62, -667.43)), ('#-106346', (777.41, 87.48, -677.35))] LOD_Trees 6 [('#313576', (824.5, 101.17, -718.24)), ('#404214', (853.34, 101.72, -724.45)), ('#360406', (814.9, 106.07, -735.52))]
+fern 812 m off: TreeHealth 0 [] LOD_Trees 16 [('#353488', (428.73, 66.21, 87.68)), ('#385010', (448.04, 76.06, 96.77)), ('#316536', (424.27, 69.04, 91.52))]
+get #353488 CurrentLodTransform -> ERR PineTreeMoss_340 has no component 'CurrentLodTransform' (inspect lists them; GameObject = the object itself)
+fields #353488 LOD_Trees -> #353488 'PineTreeMoss_340' (LOD_Trees)  (LOD_Trees) |   StumpPrefab = #255854 'PineTreeMoss_StumpLod' |   hcb = null |   hBillboardId = -1 |   OnTreeCutDownTargets = null |   Pool = #327956 'Pool_Trees' (SpawnPool)  (property) |   LodSettings = {LOD_Settings}  (property) |   CurrentView = #-303606 'PineTreeMoss_High(Clone)002' (TreeHealth)  (property) |   -- from LOD_Base |   High = #255820 'PineTreeMoss_High' (Transform) |   Mid = #255576 'PineTreeMoss_Mid' (Transform) |   Low = #254870 'PineTreeMoss_Low' (Transform) |   billboard = #391208 '_Billboard_PineTreeMossVFACE' |   isSpawned = False |   canForceWorkScheduler = False |   DontSpawn = False |   CurrentLodTransform = null |   cb = #391208 '_Billboard_PineTreeMossVFACE' (CustomBillboard) |   nextLod = 3 |   currentLOD = 3 |   BillboardId = 462 |   maxDrawDistanceSetting = UltraLow |   stats = {LOD_Stats} |   _position = (428.73, 66.21, 87.68) |   wsToken = 142 |   lodWasDestroyed = False |   LodSettings = {LOD_Settings}  (property) |   Pool = #327956 'Pool_Trees' (SpawnPool)  (property) |   DestroyInsteadOfDisable = False  (property) |   UseLow = True  (property) |   CurrentLOD = 3  (property) |   ShouldDoMainThreadRefresh = False  (property)
+
+=== piece e1
+tree None cut {'fern': True} {'fern-stands': 26.8, 'fern-cut': 28.7, 'fern-later': 31.9, 'end': 35.1}
+
+=== piece e2
+holding True at (650.0, 95.05, -693.0)
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 19", line 4, in <module>
+KeyError: 'tree-stands'
+
+
+=== piece e1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 20", line 16, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 20", line 7, in fell2
+IndexError: list index out of range
+
+
+=== piece e1
+[('view', "LOD_Trees.CurrentView = #-303606 'PineTreeMoss_High(Clone)002' (TreeHealth)  (TreeHealth)", 0), ["['Hit(): done']"], ('cut', [('#-667868', (428.73, 66.21, 87.68))])]
+tree True cut {'fern': True} {'tree-stands': 8.6, 'tree-falls': 12.8, 'tree-down': 19.5, 'fern-stands': 24.0, 'fern-cut': 25.8, 'fern-later': 29.0, 'end': 31.7}
+
+=== piece e2
+holding True at (650.0, 95.05, -693.0)
+ESC: from his place 0.0 [] ['[Info   :ForestOverlay] Replay far views: 0 of 1918 plant zone(s) put back as they were, and the sticks around 0 tree(s).']
+
+=== piece f1
+before the take 1 sticks [] all kinds ['Pooling/Pool_PickUps/Rock_High/Trigger']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 23", line 9, in <module>
+NameError: name 'b1' is not defined
+
+
+=== piece f2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 24", line 2, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\tests\rounds\31_far_things.py", line 134, in back
+    return any(e2e.dist(place, at) <= 0.3 for _, at in things)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\tests\rounds\31_far_things.py", line 134, in <genexpr>
+    return any(e2e.dist(place, at) <= 0.3 for _, at in things)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\scripts\e2e.py", line 158, in dist
+    return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+                                        ^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
+
+
+=== piece f0
+PickUps [('#-226596', (452.64, 75.25, 107.5)), ('#-256094', (448.51, 74.99, 115.24)), ('#-112338', (449.72, 75.24, 116.58)), ('#-256134', (443.45, 73.88, 102.15)), ('#-541022', (443.14, 74.04, 101.82)), ('#-256276', (442.43, 73.7, 100.32)), ('#-254150', (437.76, 72.49, 109.63)), ('#-256370', (437.61, 72.43, 109.02)), ('#-256450', (439.26, 72.99, 99.44)), ('#-256316', (459.07, 73.94, 121.79)), ('#-224542', (457.49, 76.15, 89.31)), ('#-256410', (448.22, 75.0, 132.53))]
+sticks [('#-256094', (448.51, 74.99, 115.24)), ('#-256134', (443.45, 73.88, 102.15)), ('#-256276', (442.43, 73.7, 100.32)), ('#-254150', (437.76, 72.49, 109.63)), ('#-256370', (437.61, 72.43, 109.02)), ('#-256450', (439.26, 72.99, 99.44))]
+LOD_Rocks [('#382478', (453.31, 75.31, 102.97)), ('#362486', (473.06, 75.4, 89.1)), ('#329366', (413.71, 64.19, 96.06)), ('#348166', (445.98, 73.91, 65.08)), ('#414432', (410.58, 64.57, 140.06))]
+LOD_Cliffs []
+{'far': 5.7, 'end': 8.5}
+
+=== piece f1
+before the take 15 sticks [('Pooling/Pool_Greebles/Stick_High/Trigger', (437.61, 72.43, 109.02)), ('Pooling/Pool_Greebles/Stick_High/Trigger', (437.76, 72.49, 109.63)), ('Pooling/Pool_Greebles/Stick_High/Trigger', (439.26, 72.99, 99.44)), ('Pooling/Pool_Greebles/Stick_High/Trigger', (442.43, 73.7, 100.32)), ('Pooling/Pool_Greebles/Stick_High/Trigger', (443.2, 73.8, 98.93)), ('Pooling/Pool_Greebles/Stick_High/Trigger', (443.45, 73.88, 102.15)), ('Pooling/Pool_Greebles/Stick_High/Trigger', (448.22, 75.0, 132.53)), ('Pooling/Pool_Greebles/Stick_High/Trigger', (448.51, 74.99, 115.24))] all kinds ['Pooling/Pool_Greebles/Stick_High/Trigger', 'Pooling/Pool_PickUps/Rock_High/Trigger', 'Pooling/Pool_PickUps/SmallRock_High/Trigger']
+taken (450.21, 74.96, 107.16) left 14 sticks 12
+5 s after ESC: taken one back False missing [] sticks missing [] holding True at (448.67, 77.14, 109.59)
+[] ['[Info   :ForestOverlay] Replay far views: 2 of 1918 plant zone(s) put back as they were, and the sticks around 3 tree(s).']
+
+=== piece f2
+after RESTART: taken one True missing of the first list [('Pooling/Pool_PickUps/SmallRock_High/Trigger', (452.13, 74.81, 118.43))] sticks 12 12
+LOD_Rocks [('#382478', (453.31, 75.31, 102.97)), ('#362486', (473.06, 75.4, 89.1)), ('#329366', (413.71, 64.19, 96.06)), ('#348166', (445.98, 73.91, 65.08)), ('#414432', (410.58, 64.57, 140.06)), ('#352010', (413.67, 62.87, 67.75))]
+LOD_Cliffs []
+LOD_Cliff []
+LOD_Rock []
+
+=== piece g1
+landed (453.17, 80.07, 103.16)
+landed (454.45, 80.08, 103.16)
+landed (451.9, 79.49, 103.13)
+landed (453.2, 79.37, 104.45)
+landed (453.15, 80.15, 101.86)
+plain beside it (448.67, 77.19, 109.59)
+best (453.15, 80.15, 101.86) C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-archimedes-477127\tests\e2e\reports\round35-20270102-042944\rock.png
+find Cliff -> #336254  NaturePlaced_CliffCaps/cliffcap_2 (464)  (497.28, 70.81, 72.76)  53.7 m | #-249862  Pooling/Pool_Rocks/cliffcap_2_LOD2(Clone)001  (497.28, 70.81, 72.76)  53.7 m | #-261680  Pooling/Pool_Rocks/cliffcap_2_LOD2(Clone)002  (498.07, 71.5, 59.9)  62.1 m | #318480  NaturePlaced_CliffCaps/cliffcap_2 (465)  (498.07, 71.5, 59.9)  62.1 m | #414458  NaturePlaced_CliffCaps/cliffcap_2 (457)  (495.39, 73.97, 46.48)  69.9 m | #-263778  Pooling/Pool_Rocks/cliffcap_2_LOD3(Clone)027  (495.39, 73.97, 46.48)  69.9 m | #367282  NaturePlaced_Cliffs/CliffSections/Cliff_90_Small_Section 53 (1)  (487.75, 48.63, 45.59)  73.2 m | #-422422  Pooling/Pool_Rocks/cliffcap_2_LOD3(Clone)034  (494.89, 75.08, 32.31)  81.3 m | #313620  NaturePlaced_CliffCaps/cliffcap_2 (458)  (494.89, 75.08, 32.31)  81.3 m | #-333528  Pooling/Pool_Rocks/cliffcap_1_LOD3(Clone)007  (469.34, 75.75, 14.83)  88.6 m | #429576  NaturePlaced_CliffCaps/cliffcap_1 (315)  (469.34, 75.75, 14.83)  88.6 m | #-412726  Pooling/Pool_Rocks/cliffcap_1_LOD3(Clone)009  (490.61, 74.07, 21.06)  89.3 m | #395398  NaturePlaced_CliffCaps/cliffcap_1 (314)  (490.61, 74.07, 21.06)  89.3 m | #374544  NaturePlaced_CliffCaps/cliffcap_1 (193)  (538.92, 80.72, 72.23)  90.8 m | #-412716  Pooling/Pool_Rocks/cliffcap_1_LOD3(Clone)008  (538.92, 80.72, 72.23)  90.8 m | #-98410  Pooling/Pool_Rocks/cliffcap_2_LOD3(Clone)002  (482.15, 73.77, 15.18)  91.6 m | #324640  NaturePlaced_CliffCaps/cliffcap_2 (459)  (482.15, 73.77, 15.18)  91.6 m | #389272  NaturePlaced_
+
+=== piece g2
+rock stood at (453.15, 80.0, 101.86) A then B (B's length 33.647 ) ESC: metres off 0.0 3 s later 0.0 health 100.0 100.0 waits True
+rock first input at once: waits False on False 1 s later (451.43, 79.13, 101.77) 2.5 s (451.14, 78.73, 101.71) health 100.0
+[]
+
+=== piece g3
+landed on the cliff cap (498.03, 75.55, 72.81)
+(9, 0) (509.56, 65.43, 72.47)
+(-9, 0) (488.5, 78.97, 72.87)
+(0, 9) (497.93, 75.15, 81.81)
+(0, -9) (498.01, 76.28, 63.89)
+cliff stood at (498.03, 75.55, 72.81) A then B (B's length 33.647 ) ESC: metres off 0.0 3 s later 0.0 health 100.0 100.0 waits True
+cliff first input at once: waits False on False 1 s later (496.6, 76.4, 72.84) 2.5 s (496.6, 76.4, 72.84) health 100.0
+[]
+
