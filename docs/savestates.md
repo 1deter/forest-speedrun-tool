@@ -454,7 +454,7 @@ component's DelayedAwake / OnDeserialized as well (gotcha 79).
 | Blueprints placed, part-filled or built since (shelter, log holder, fire, workbench) | deleted, as captured (the diff is clean) |
 | A blueprint finished since the capture | the blueprint back as captured |
 | A blueprint at capture given more logs / sticks since | **counts back but the later logs still drawn, the build HUD's "GATHER" lines kept the later numbers** - fixed v0.24.203 (rebuilt from the save; HUD recounted) |
-| An untouched unfinished blueprint at capture, placed by hand since the last Full load | **a wall's reinforcement asked for twice as much and left an outline, a platform bridge threw in the game's code** (live, 2027-01-02) - T-2895, not seen in game yet |
+| An untouched unfinished blueprint at capture, placed by hand since the last Full load | **a wall's reinforcement asked for twice as much and left an outline, a platform bridge threw in the game's code** (live, 2027-01-02) - mended, T-2895 (reinforcement, bridge, stairs, a plain wall and a roof seen in game 2027-01-02) |
 | Items on the crafting cog at capture (inventory open) | **the cog is not in the save - they would be lost; and the capture stalled until the inventory closed** - fixed v0.24.203 (the capture closes it first, as the game's save does) |
 | The inventory open at restore, items on the cog | F7 closed it first; **a bridge / other restore stalled** - fixed v0.24.203 (every restore closes it) |
 
