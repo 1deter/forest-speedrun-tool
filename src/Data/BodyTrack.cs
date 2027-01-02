@@ -46,6 +46,8 @@ namespace ForestOverlay.Data
             public float From, Until;
             public int Bone;
             public string Prefab;
+            /// It stands in the world beside the body, its place and turn are the world's (T-2287).
+            public bool InWorld;
             public Vector3 P;
             public Turn R;
         }
@@ -58,6 +60,8 @@ namespace ForestOverlay.Data
             public bool On;
         }
 
+        /// Before a flame's name in the file: one in the world. An older version knows no such flame and shows none.
+        public const string World = "@";
         public const int MaxFires = 8;
         public readonly List<Fire> Fires = new List<Fire>();
         public readonly List<FireMark> FireMarks = new List<FireMark>();
@@ -276,7 +280,7 @@ namespace ForestOverlay.Data
 
         public void Gone(BodyTrack b, float t) { b.Until = ActorSet.KeyTime(t); }
 
-        /// A flame is on the body from t; its number on this body, or -1 when it is not kept.
+        /// A flame is on the body from t (with `World` before its name: beside it, in the world); its number on this body, or -1 when it is not kept.
         public int Fire(BodyTrack b, float t, int bone, string prefab, Vector3 p, Turn r)
         {
             if (b.Fires.Count >= BodyTrack.MaxFires || bone < 0 || bone >= b.Bones.Length || string.IsNullOrEmpty(prefab)) return -1;
@@ -284,7 +288,8 @@ namespace ForestOverlay.Data
             f.From = ActorSet.KeyTime(t);
             f.Until = float.MaxValue;
             f.Bone = bone;
-            f.Prefab = prefab;
+            f.InWorld = prefab.StartsWith(BodyTrack.World, StringComparison.Ordinal);
+            f.Prefab = f.InWorld ? prefab.Substring(BodyTrack.World.Length) : prefab;
             f.P = p;
             f.R = r;
             b.Fires.Add(f);
@@ -370,7 +375,7 @@ namespace ForestOverlay.Data
                     if (p.Length > 6 && N(p[3], out x) && N(p[4], out y) && N(p[5], out z) && N(p[6], out w)) Blood(b, t, new Turn(x, y, z, w));
                     return;
                 case "cf":
-                    // cf|id|t|n|bone|flame|x|y|z|rx|ry|rz|rw = flame n comes; cf|id|t|n = it goes.
+                    // cf|id|t|n|bone|flame|x|y|z|rx|ry|rz|rw = flame n comes (@flame: in the world); cf|id|t|n = it goes.
                     int slot, bone;
                     if (p.Length < 4 || !I(p[3], out slot)) return;
                     if (p.Length < 13) { FireOut(b, t, slot); return; }
