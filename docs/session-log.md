@@ -2,6 +2,31 @@
 
 Pick up here entries replaced at later handoffs, kept for reference (moved out of CLAUDE.md 2026-10-04). Facts in them live in their own homes (game-notes, cards, run-mode.md); this is the narrative.
 
+## Moved out 2027-01-02 (merge thread, batch 99)
+
+- **2027-01-01 (merge thread, batch 98; v0.24.554 pre-release, .442-.554 unpromoted):**
+  released T-2882 to T-2885. Open: round 36's 300 ms (T-1551), T-2608.md 2, I-1611,
+  I-1284, I-0383, I-1296 to 1298, I-1326, I-1328, I-1331 to 1334, I-1336, I-1337, I-1734,
+  I-1720 to 1722, I-1724, I-1730. Not played: T-2177.md 4; T-2841.md 3, 9 to 11; T-2842.md
+  12 to 14; T-2609.md 7 (I-1278); T-2262.md 4 and 7, T-2164.md, T-2167.md session 2,
+  T-2170.md, T-2172.md session 3, T-2160.md, T-2156.md session 4; T-2131.md, T-2129.md,
+  T-2127.md, T-2125.md, T-2122.md, T-2120.md sessions 2, 3; T-2510.md 1, 3 to 6, 8, 13 to
+  15. Known: cave cannibals (I-1539, I-1601, I-1603); a gamepad on the sliders (T-1039);
+  I-1261, I-1262, I-1265, I-1268, I-1269, I-1520, I-1530, I-1531, I-1535, I-1538; I-1236,
+  I-1240 to 1244, I-1246, I-1351, I-1352, I-1233, I-0427, I-1204, I-0850, I-0875, I-0971.
+  For the author: I-1247, I-1270 to 1272, I-1504, I-1506 to 1508, I-1532, I-1533, T-2524.
+  Owed: T-2500.md 1 to 3, 5 to 8; T-2327-in-game.md 1, 7; T-2331's motion blur; T-2255.md
+  2, 4 to 8; T-2299.md; T-0816.md list 5; T-2297.md 4, 6, 8, 9; T-2254.md 5;
+  T-2329-in-game.md 8; T-2292.md 5, 6, 8, 9, 11; T-2296.md 5, 6, 8 to 12; T-2330.md 5 to
+  8; T-2253.md 6, 7; T-2010.md 8; T-2199.md 6, 8, 9; T-2290.md 5; T-2291.md 5; T-2194.md
+  6; T-2198.md 7, 8; T-2197.md 7 to 10; T-2195.md 7, 8, 10; T-2196.md 2, 8; T-2094.md 10
+  to 12, T-1588.md 36; T-2092.md 7, 9, 10; T-1551.md 6, 9, 10; T-1710.md part 2's sounds;
+  T-1226.md 1, 3, 6, 7; what T-1771.md 8 to 10 left (T-1617.md 5, 9, SEND's colour,
+  T-0700.md 1 to 6, 8 to 10, T-1651.md 1, 2, 4, 5); T-1626 5 to 7, 9 to 12; T-1588.md, the
+  rest of 33; a load in an official run; T-1603.9; a stew in T-1552, most of T-1443,
+  T-1366 to T-1368, T-1388, T-1394, T-1407, T-1408, T-1412, T-1417, the rest of T-1210,
+  T-1281, T-1344, ModAPI in T-1387. Parked: docs/tasks.md.
+
 ## Moved out 2027-01-01 (merge thread, batch 98)
 
 - **2027-01-01 (merge thread, batch 97; v0.24.553 pre-release, .442-.553 unpromoted):**

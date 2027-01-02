@@ -1,0 +1,118 @@
+=== piece a1
+look     31-1a FirstPerson, 2 s after a paused jump there: trees, bushes, the berry bush, rocks and small plants as in the run (each pair: the run, then the replay) | picture 31-1a-run-180-m, 31-1a-firstperson-180-m, 31-1a-run-830-m, 31-1a-firstperson-830-m, 31-1a-run-830-m-east, 31-1a-firstperson-830-m-east
+look     31-1b Free, 2 s after a paused jump there: trees, bushes, the berry bush, rocks and small plants as in the run (each pair: the run, then the replay) | picture 31-1b-run-180-m, 31-1b-free-180-m, 31-1b-run-830-m, 31-1b-free-830-m, 31-1b-run-830-m-east, 31-1b-free-830-m-east
+pass     31-1c paused through all of it: is the replay still paused | want True | read True
+look     31-1d played over the jump to the meadow: near things are in | picture 31-1d-run-180-m, 31-1d-played-180-m
+pass     31-1e warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1f the log's `Replay far views` lines: plant zones put back, a `not all kept` | want put back, none | read [True, False]
+by hand  31-1g T-1226.md 1, paused: pause pressed at once after a jump of 500 m, the same at x0.1, a dragged playhead let go, the replay at its end, FREE CAM flown 100 m: near things are in within 2 s; the longest frames beside the same with ReplayFarViews off
+by hand  31-1h a tree felled and a bush cut in a run 300 m away, WATCH: gone up close; and during such a replay nothing is heard or walks there that was not in the run
+
+=== piece a2
+by hand  31-1ta T-1226.md 3's rest: a zone's plant taken before WATCH, one taken right after ESC, the sticks around trees: the taken ones stay gone, the others stand; T-1226.md 6: on a rock WATCH run A, pick run B while A's runner is 300 m off, ESC: still on it
+pass     31-1tb warnings of the replay in the log | want a start line and no warning | read ['on']
+FAIL     31-1tc ESC after 5 s, 15 s later: is the taken thing back; pickups of before that are missing | want False, 0 | read [False, 3]
+pass     31-1td warnings of the replay in the log | want a start line and no warning | read ['on']
+FAIL     31-1te WATCH again at once, ESC at the far end, 15 s later: is the taken thing back; pickups of before that are missing | want False, 0 | read [False, 4]
+pass     31-1tf walked 110 m off and back: is the taken thing back | want False | read False
+pass     31-1ra warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1rb on a built roof: metres from where he was as the replay ended, health lost | want under 0.5, 0 | read [0.12, 0.0]
+look     31-1rc on a built roof: he stands there again, the world round him whole | picture 31-1rc-stands-roof
+pass     31-1rd on a shelter's roof, after ESC: metres he walks in half a second | want above 0.3 | read 3.6
+by hand  31-1re WATCH from the top of a large rock or a cliff, ESC at the run's far end: no fall, no hurt, he walks at once; the same on a rock in the wait for the first move, a key pressed at once starts the clock
+pass     31-1sa warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1sb in the water: metres from where he was as the replay ended, health lost | want under 0.5, 0 | read [0.0, 0.0]
+look     31-1sc in the water: he stands there again, the world round him whole | picture 31-1sc-stands-water
+pass     31-1sd warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1se in a cave: metres from where he was as the replay ended, health lost | want under 0.5, 0 | read [0.0, 0.0]
+look     31-1sf in a cave: he stands there again, the world round him whole | picture 31-1sf-stands-cave
+pass     31-1sg in a cave, after ESC: metres he walks in half a second | want above 0.3 | read 3
+pass     31-1sh in a cave, after ESC: is he in the cave still | want True | read True
+
+=== piece c1
+meadow, control 9 s 15 -> 15 gone: [] new: [] moved: []
+meadow, 1 s after ESC 15 -> 15 gone: [(('Pooling/Pool_PickUps/Rock_High(Clone)001/Trigger  (829.96, 99.22, -709', (829.96, 99.22, -709.73)), (0.0, 'Pooling/Pool_PickUps/Rock_High')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_03  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_02  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_01  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_'))] new: [(('Pooling/Pool_PickUps/Rock_High(Clone)003/Trigger  (829.96, 99.22, -709', (829.96, 99.22, -709.73)), (0.0, 'Pooling/Pool_PickUps/Rock_High')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_01  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_03  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_02  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_'))] moved: [('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 20.15), ('Pooling/Pool_Bushes/TwinBerry_', 20.15)]
+meadow, 10 s after ESC 15 -> 15 gone: [(('Pooling/Pool_PickUps/Rock_High(Clone)001/Trigger  (829.96, 99.22, -709', (829.96, 99.22, -709.73)), (0.0, 'Pooling/Pool_PickUps/Rock_High')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_03  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_02  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)005/Twinberries_01  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_'))] new: [(('Pooling/Pool_PickUps/Rock_High(Clone)003/Trigger  (829.96, 99.22, -709', (829.96, 99.22, -709.73)), (0.0, 'Pooling/Pool_PickUps/Rock_High')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_01  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_03  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_')), (('Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_02  (843.56, ', (843.56, 100.91, -719.09)), (0.0, 'Pooling/Pool_Bushes/TwinBerry_'))] moved: [('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 17.86), ('Pooling/Pool_Bushes/TwinBerry_', 20.15), ('Pooling/Pool_Bushes/TwinBerry_', 20.15)]
+round's place, control 9 s 0 -> 0 gone: [] new: [] moved: []
+round's place, 1 s after ESC 0 -> 1 gone: [] new: [(('Pooling/Pool_PickUps/Rock_High(Clone)003/Trigger  (650.54, 92.91, -683', (650.54, 92.91, -683.48)), (99, ''))] moved: []
+round's place, 10 s after ESC 0 -> 1 gone: [] new: [(('Pooling/Pool_PickUps/Rock_High(Clone)003/Trigger  (650.54, 92.91, -683', (650.54, 92.91, -683.48)), (99, ''))] moved: []
+pass     h3a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h3b  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece c2
+4 s after the take 0 []
+15 s, no replay: missing [] new [('Pool_PickUps/marigold_high/Trigger', (830.3, 96.3, -700.3)), ('l_Bushes/TwinBerry_High/Twinberries_01', (811.7, 91.6, -696.6)), ('l_Bushes/TwinBerry_High/Twinberries_01', (828.1, 97.7, -706.6)), ('l_Bushes/TwinBerry_High/Twinberries_01', (828.2, 91.7, -689.8)), ('l_Bushes/TwinBerry_High/Twinberries_01', (843.6, 100.9, -719.1)), ('l_Bushes/TwinBerry_High/Twinberries_02', (811.7, 91.6, -696.6)), ('l_Bushes/TwinBerry_High/Twinberries_02', (828.1, 97.7, -706.6)), ('l_Bushes/TwinBerry_High/Twinberries_02', (828.2, 91.7, -689.8)), ('l_Bushes/TwinBerry_High/Twinberries_02', (843.6, 100.9, -719.1)), ('l_Bushes/TwinBerry_High/Twinberries_03', (811.7, 91.6, -696.6)), ('l_Bushes/TwinBerry_High/Twinberries_03', (828.1, 97.7, -706.6)), ('l_Bushes/TwinBerry_High/Twinberries_03', (828.2, 91.7, -689.8)), ('l_Bushes/TwinBerry_High/Twinberries_03', (843.6, 100.9, -719.1))]
+after ESC: missing [] new []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-shannon-1d87bd\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 197, in <module>
+NameError: name 'tk' is not defined
+
+pass     h4a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece c3
+10 s after the take 12 marigold []
+no replay, 830 m off and back: marigold [('Pool_PickUps/marigold_high/Trigger', (830.3, 96.3, -700.3))] missing [] new [('Pool_PickUps/marigold_high/Trigger', (830.3, 96.3, -700.3))]
+after ESC: marigold [('Pool_PickUps/marigold_high/Trigger', (830.3, 96.3, -700.3))] missing [] new []
+830 m off and back after it: marigold [('Pool_PickUps/marigold_high/Trigger', (830.3, 96.3, -700.3))] missing [] new [('Feather_High/Trigger', (837.4, 106.2, -744.5))]
+pass     h5a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece c4
+taken right after ESC: marigold []
+WATCH at once, ESC, 10 s: marigold [] missing [('Pool_PickUps/marigold_high/Trigger', (830.3, 96.3, -700.3)), ('l_Bushes/TwinBerry_High/Twinberries_03', (828.2, 91.7, -689.8))] new [('Feather_High/Trigger', (854.1, 104.9, -722.5))]
+plain (448.67, 77.14, 109.59) [('#-170622', 'Pooling/Pool_Greebles/Stick_High(Clone)004/Trigger  (446.29, 74.35, 10', (446.29, 74.35, 106.94)), ('#-172802', 'Pooling/Pool_Greebles/Stick_High(Clone)011/Trigger  (448.51, 74.99, 11', (448.51, 74.99, 115.24)), ('#-140512', 'Pooling/Pool_Greebles/Stick_High(Clone)001/Trigger  (458.08, 74.66, 11', (458.08, 74.66, 112.02)), ('#-172710', 'Pooling/Pool_Greebles/Stick_High(Clone)009/Trigger  (442.43, 73.7, 100', (442.43, 73.7, 100.32)), ('#-170702', 'Pooling/Pool_Greebles/Stick_High(Clone)006/Trigger  (437.61, 72.43, 10', (437.61, 72.43, 109.02)), ('#-170520', 'Pooling/Pool_Greebles/Stick_High(Clone)003/Trigger  (438.33, 72.88, 11', (438.33, 72.88, 117.9))] all 14
+trees 2 (479.97, 76.46, 108.97) [('#-170622', 'Pooling/Pool_Greebles/Stick_High(Clone)004/Trigger  (475.07, 74.12, 11', (475.07, 74.12, 112.22)), ('#-170520', 'Pooling/Pool_Greebles/Stick_High(Clone)003/Trigger  (479.86, 75.2, 118', (479.86, 75.2, 118.29)), ('#-172762', 'Pooling/Pool_Greebles/Stick_High(Clone)010/Trigger  (483.41, 74.98, 96', (483.41, 74.98, 96.57)), ('#-140512', 'Pooling/Pool_Greebles/Stick_High(Clone)001/Trigger  (485.54, 75.51, 93', (485.54, 75.51, 93.25)), ('#-140692', 'Pooling/Pool_Greebles/Stick_High(Clone)002/Trigger  (461.64, 75.39, 10', (461.64, 75.39, 102.54)), ('#-170662', 'Pooling/Pool_Greebles/Stick_High(Clone)005/Trigger  (479.73, 75.18, 12', (479.73, 75.18, 129.48))] all 10
+first (650.0, 95.05, -693.0) [] all 1
+t3 (397.86, 55.37, 59.19) [('#-170520', 'Pooling/Pool_Greebles/Stick_High(Clone)003/Trigger  (408.48, 58.75, 65', (408.48, 58.75, 65.21)), ('#-172670', 'Pooling/Pool_Greebles/Stick_High(Clone)008/Trigger  (407.35, 58.75, 72', (407.35, 58.75, 72.63))] all 4
+pass     h6a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b1
+{'start': 1.93, '180-m': 8.79, '830-m': 15.84, '830-m-east': 18.7, 'end': 21.05}
+free True dur 22.984
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-shannon-1d87bd\tests\e2e\reports\round35-20270102-013127\bar0c.jpg (1100, 131)
+
+=== piece c5
+berries of the bush, now ['01', '02']
+off and back, no replay 0 ['01', '02']
+off and back, no replay 1 ['01', '02']
+after WATCH and ESC 0 ['01', '02']
+after WATCH and ESC 1 ['01', '02']
+after WATCH and ESC 2 ['01', '02']
+
+=== piece c6
+[('Marigold', '67'), ('twinberry', '112')]
+before 11 [('Marigold', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 9'), ('twinberry', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 30')]
+just after ESC: berries gone [] [('Marigold', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 9'), ('twinberry', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 30')]
+after the take [('l_Bushes/TwinBerry_High/Twinberries_03', (811.7, 91.6, -696.6))] marigold [] [('Marigold', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 10'), ('twinberry', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 30')] at (831.26, 98.13, -700.24)
+8 s later [('l_Bushes/TwinBerry_High/Twinberries_03', (811.7, 91.6, -696.6))] [('Marigold', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 10'), ('twinberry', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 30')]
+after WATCH again [] [('Marigold', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 10'), ('twinberry', 'AmountOf(Int32 itemId, Boolean allowFallback) returned 30')]
+
+=== piece d1
+sticks 12
+taken (446.3, 74.3, 106.9) True left 12 others gone []
+WATCH 0 5 s after ESC: taken one back False gone [] new []
+WATCH 1 5 s after ESC: taken one back False gone [] new []
+pass     h10a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h10b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b2
+start T 0.5 paused True speed 1 scale 0 free True
+click T 15.839 paused True speed 1 scale 1 free True
+3.5 s on T 15.839 paused True speed 1 scale 0 free True
+played, clicked, paused at once T 15.839 paused True speed 1 scale 0 free True
+2 s T 15.839 paused True speed 1 scale 0 free True
+dragged T 15.839 paused True speed 1 scale 1 free True
+2 s T 15.839 paused True speed 1 scale 0 free True
+
+=== piece b3
+slowed T 0.5 paused True speed 0.1 scale 0 free True
+x0.1, clicked 180 m T 8.7925 paused False speed 0.1 scale 1 free True
+2 s T 9.155 paused False speed 0.1 scale 0.1 free True
+x0.1, 830 m, 2 s T 16.2161 paused False speed 0.1 scale 0.1 free True
+its end, 2 s T 22.9715 paused True speed 1 scale 0 free True
+free, still T 8.7867 paused True speed 1 scale 0 free True
+flown, 2 s T 8.7867 paused True speed 1 scale 0 free False
+flew 72 to [755.89, 102.21, -706.93]
+5 s T 8.7867 paused True speed 1 scale 0 free False
+

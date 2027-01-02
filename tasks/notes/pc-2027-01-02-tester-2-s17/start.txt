@@ -1,0 +1,55 @@
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+pass     30-1a the run's record: changes of the world (bush, sapling, tree) | want at least 3 | read [4, 5]
+pass     30-1b the replay's start line: bushes and trees changed, the trunks that fall | want 3 or more, 1 | read [3, 1]
+pass     30-1c of all it changed, how many were found here | want all | read [3, 3]
+pass     30-1d the parts' line names no missing CutBush2 call | want none | read 0
+look     30-1e the bush stands, is cut at its moment, its pieces fly (each pair: the run, then the replay in first person) | picture 30-1e-run-bush-stands, 30-1e-replay-bush-stands, 30-1e-run-bush-cut, 30-1e-replay-bush-cut, 30-1e-run-bush-later, 30-1e-replay-bush-later
+by hand  30-1f no fern was found to cut (or it stood on): cut one in a run, WATCH: gone at its moment, its pieces fly
+look     30-1g the sapling stands, is cut at its moment, its pieces fly, its two sticks lie there (each pair: the run, then the replay in first person) | picture 30-1g-run-sapling-stands, 30-1g-replay-sapling-stands, 30-1g-run-sapling-cut, 30-1g-replay-sapling-cut, 30-1g-run-sapling-later, 30-1g-replay-sapling-later
+look     30-1h the tree whole, notched, falling the same way, its trunk and stump (each pair: the run, then the replay in first person) | picture 30-1h-run-tree-stands, 30-1h-replay-tree-stands, 30-1h-run-tree-notched, 30-1h-replay-tree-notched, 30-1h-run-tree-falls, 30-1h-replay-tree-falls, 30-1h-run-tree-down, 30-1h-replay-tree-down
+look     30-1i FREE CAM, the bar dragged about: the trunk hangs in its fall, the tree whole again, down again | picture 30-1i-back-tree-falls, 30-1i-back-tree-stands, 30-1i-back-tree-down
+pass     30-1j warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     30-1k beside the tree the run felled in this same world: stumps within 12 m of him before WATCH, after it | want the same, 1 or more | read [1, 1]
+look     30-1l the same place before WATCH and after it: what the run left of the tree | picture 30-1l-own-tree-before, 30-1l-own-tree
+by hand  30-1m in one run: a trip wire set off, water drunk from a collector, sap taken, a crane, a zipline and a rock thrower used, the lab's card reader and button door, past a slide show: each in the replay as in the run
+look     fca  fern (each pair: the run, then the replay in first person) | picture fca-run-fern-stands, fca-replay-fern-stands, fca-run-fern-c0, fca-replay-fern-c0, fca-run-fern-c1, fca-replay-fern-c1, fca-run-fern-c2, fca-replay-fern-c2, fca-run-fern-c3, fca-replay-fern-c3
+pass     fcb  warnings of the replay in the log | want a start line and no warning | read ['on']
+look     fba  in the fern (each pair: the run, then the replay in first person) | picture fba-run-fern-in, fba-replay-fern-in, fba-run-fern-in2, fba-replay-fern-in2
+pass     fbb  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h6a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     fda  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h8a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     sla  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     30-2a the watcher stands this far from the taken things, metres | want over 100 | read 179
+pass     30-2b the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object (a mushroom's only) | want 2, 0 or more, 0 or more | read [2, 0, 0]
+by hand  30-2c no mushroom was taken here: two mushrooms taken in a run, WATCH from 60 m or more: each stands until its take and is gone after (T-1210.md, T-1223)
+look     30-2d each thing stands until it is taken and is gone after, seen from a watcher 180 m off (each pair: the run, then the replay in first person) | picture 30-2d-run-take-0-stands, 30-2d-replay-take-0-stands, 30-2d-run-take-0-gone, 30-2d-replay-take-0-gone, 30-2d-run-take-1-stands, 30-2d-replay-take-1-stands, 30-2d-run-take-1-gone, 30-2d-replay-take-1-gone
+look     30-2e back on the bar: the first one stands again | picture 30-2e-take-back
+pass     30-2f warnings of the replay in the log | want a start line and no warning | read ['on']
+look     30-2g after it, at the meadow: his own things stand | picture 30-2g-own-meadow
+pass     h11a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h14a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h15a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h17a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h18a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h18b warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     30-3a how far from the plant's middle he came to stand, walking: {'bush': 1.3299999999999272} | want under 2.5 m each | read [1.3299999999999272]
+look     30-3b the plant the runner stands in lies as in the run (each pair: the run, then the replay) | picture 30-3b-run-bush-in, 30-3b-bend-bush-in
+pass     30-3c the overlay's visitor that bends them | want 1 object(s) | read 1
+look     30-3d jumped back into the first one and played for 0.8 s: it lies again | picture 30-3d-run-bush-in, 30-3d-bend-again
+pass     30-3e bush scripts the log calls not as expected | want 0 | read 0
+pass     30-3f warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  30-3g no fern was near: walk through one in a run, WATCH: it bends as in the run
+by hand  30-3h a rabbit trap set by hand beside the way of a run, then WATCH that run: the trap does not fire
+pass     h19a 19 pieces played by hand | read ended
+
+round 35 at v0.24.554: 26 pass, 12 look, 5 by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-004843\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-004843\sheet2.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-004843\sheet3.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-004843\sheet4.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-004843\sheet5.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-004843\log.txt

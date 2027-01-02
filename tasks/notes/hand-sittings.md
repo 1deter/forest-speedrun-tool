@@ -4,13 +4,13 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**107 of the plan's 532 checks are open:** 80 a tester can play alone (the sittings below),
+**98 of the plan's 532 checks are open:** 71 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285 is not in the plan; its step is in 13.
 
 ## The same for every sitting
 
 1. With every game closed: `scripts/keep-saves.py` into a new folder. Uploads, tokens and the local site are `play-hands.py`'s own work. Name the build by its commit.
-2. `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 --alone` in the background (with `--run-file` too where a row wants an official run: 16's T-0953 and T-1358, 27's T-0295). It asks for a look at the slot list: ANONYMOUS, then `play-hands.py ok`.
+2. `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 --alone` in the background (with `--run-file` too where a row wants an official run: 27's T-0295). It asks for a look at the slot list: ANONYMOUS, then `play-hands.py ok`.
 3. First piece: the head of `pc-2026-12-31-tester-2-menu1/tools/2.py`, down to `r.window(*m.BIG)` (the helpers `G(module, field)`, `fr`, `find`, `clk(name, text)`, `K(scan code)`).
    They stay for the later pieces. Then add (films and WATCH need the practice file, so not with `--run-file`):
    ```python
@@ -40,10 +40,8 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
-| 14 | lists and sizes by the mouse | T-0593, with T-2885 |
 | 15 | ONLINE and the site | T-2310 |
-| 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
-| 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
+| 16 | what a run measures | T-1424, what is left: its row |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
 | 20 | far from the watcher | T-1226 T-2010 |
@@ -134,14 +132,6 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 | T-2285 | its step 5's last line: a run with a molotov from before v0.24.551. How to get one: `pc-2027-01-01-tester-2-s17/run.md` (two starts) | as before |
 | T-1179 | the wait on a zipline, in the elevator, at a keypad door and in a cutscene; the run file alone. The sleepers were seen (they sleep by themselves only by day, before day 7) | put back as before, the world may stop later; the run file alone never stops it |
 
-## 14: lists and sizes by the mouse
-
-`r.window(1920,1080)`, a save loaded.
-
-| Task | Do | What must be there |
-|---|---|---|
-| T-0593 | `T-2885.md`, steps 1 and 2 at 1920x1080, 2560x1440 and 2560x1664, from v0.24.554 on; 4K is proved by tests, don't ask for it | what those steps say, beside `docs/mocks/T-0482.html` |
-
 ## 15: ONLINE and the site
 
 The hands' local site (`play-hands.py --run-file` has round 1's categories); categories and spots can be added to it while it runs (`pc-2027-01-01-tester-2-s20/tools/d1.py`, `e2.py`).
@@ -156,22 +146,12 @@ The website's parts on the local site.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0953 | a run from a new game with a cave entry, a death and a reload; the overlay's tick in the Perf line | the summary's loads and rows are the log's `Load timing` and `Spikes` lines |
-| T-1603 | T-1603.md 9: 60 s with two lines up at the bottom left, 60 s with none | `item cards` in the frame's share, the two files' sizes |
-| T-1358 | a passenger found and a drawing taken in a run | both ticked on the 100% list as they happen |
-| T-1424 | a fight recorded (`play-round.py 35`), the log's `Replay sounds:` line, the number of sounds and kinds against one of the older fights' (`git grep "Replay sounds" -- tasks/notes`), its WATCH | no method left to reflection or which; as many sounds and kinds; running sounds end. Whether it sounds the same needs an ear: say what is left |
-| T-1712 | T-1710.md part 3 with `CaveEntrySkipSweep` on: memory over five trips, an exit at once, a Quick load, a game save (`pc-2026-12-23-tester-1cn/run.md`, *Not tested*). Whether runs ever get it is the moderators' word, not this task | nothing breaks; the numbers written down; off again after |
+| T-1424 | needs an ear, nothing else (s22): WATCH a fight and say whether it sounds as the run did | as the run sounded |
 
-## 17: plants taken and cut
+## 17: played
 
-`play-round.py 30 --only 1 2 3`.
-
-| Task | Do | What must be there |
-|---|---|---|
-| T-1223 | all seen but one thing: no pickup was ever found by its scene object (0 each time). Two mushrooms, WATCH from 17 m, the log's last sentences (`Views that hold more`, `Another item's scene object`) and what T-1210.md 8 asks for of one of them | the numbers, or why it is 0 |
-| T-2295 | step 3: failed twice on 26 December, T-2859 has mended bushes since | jumped back into, the bush lies at once |
-| T-2153 | step 3 with a fern: none ever bent in a test; the bushes are seen (T-2859 step 1) | the fern lies as in the run |
-| T-1228 | step 1, a fern and a sapling too | their pieces fly; the log names no `CutBush2.CutDownReal` |
+Whole, 2 January 2027: `pc-2027-01-02-tester-2-s17/run.md`. Ferns: (436.8, 72.6, 90.1) and (421.2, 66.3, 82.4), by `CutBush2`, in the game only when he is near.
+A mushroom is found by its scene object only when it stands near the watcher at WATCH: a run with a start state puts him back at its spot first and says 0.
 
 ## 18: the lab and the smaller things
 
@@ -194,11 +174,11 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 ## 20: far from the watcher
 
-`play-round.py 31 --only 1 1t 1r 1s`, `32 --only 1`.
+`play-round.py 31 --only 1 1t 1r 1s` (played 2 January), `32 --only 1`.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1226 | T-1226.md: pause at once after a jump, x0.1, a dragged playhead, FREE CAM 100 m off; 3's rest, 6 on a rock and a cliff; 7 | near things in within 2 s; he stands where he stood; sounds: their count and level, the gates of T-2814 have the way |
+| T-1226 | T-1226.md, what is left after 2 January (`pc-2027-01-02-tester-2-s20/run.md`): 1: FREE CAM 100 m off, the longest frames beside `ReplayFarViews` off, a tree cut and a bush taken 300 m off; 3: sticks at a spot with a start state; 6: a rock and a cliff, the first input there, run A then run B; 7. First `tools/b0.py` of that folder: the branch at 830 m | near things in within 2 s; he stands where he stood; sounds: their count and level, the gates of T-2814 have the way |
 | T-2010 | 32 step 1: the boulder missing 830 m off (I-1307) is mended by T-2846 | the boulder stands |
 
 ## 21: water and birds

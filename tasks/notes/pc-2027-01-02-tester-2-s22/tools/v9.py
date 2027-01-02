@@ -1,0 +1,6 @@
+mk9=r.mark(); z=time.time(); show([q.error for q in g.run("press Lighter","wait 7",errors_ok=True)]); r.shot("v9-up")
+show("before",S.value(g.run("get player PlayerStats.Health")[0]),S.value(g.run("get player PlayerStats.DeadTimes")[0]),T_()); g.run(KILL,"wait 0.5",errors_ok=True); show("second",S.value(g.run("get player PlayerStats.Dead")[0]))
+try: r.until("the next attempt",lambda: C.attempt(r)>n1 and C.is_open(r) and e2e.in_game(g) and not C.covered(r),70)
+except Exception as e: show(e)
+show("attempt",C.attempt(r),"open",C.is_open(r),"running",C.running(r),round(time.time()-z)); r.shot("v9-next")
+show([l.split("] ",1)[-1][:170] for l in r.said(mk9).splitlines() if re.search(r"(Load timing: (hitch|scene 'For|game timer)|Run mode: |Death)",l)][:24],errs(mk9)[:3])
