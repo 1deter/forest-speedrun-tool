@@ -1,0 +1,47 @@
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-shannon-1d87bd\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+look     31-1a FirstPerson, 2 s after a paused jump there: trees, bushes, the berry bush, rocks and small plants as in the run (each pair: the run, then the replay) | picture 31-1a-run-180-m, 31-1a-firstperson-180-m, 31-1a-run-830-m, 31-1a-firstperson-830-m, 31-1a-run-830-m-east, 31-1a-firstperson-830-m-east
+look     31-1b Free, 2 s after a paused jump there: trees, bushes, the berry bush, rocks and small plants as in the run (each pair: the run, then the replay) | picture 31-1b-run-180-m, 31-1b-free-180-m, 31-1b-run-830-m, 31-1b-free-830-m, 31-1b-run-830-m-east, 31-1b-free-830-m-east
+pass     31-1c paused through all of it: is the replay still paused | want True | read True
+look     31-1d played over the jump to the meadow: near things are in | picture 31-1d-run-180-m, 31-1d-played-180-m
+pass     31-1e warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1f the log's `Replay far views` lines: plant zones put back, a `not all kept` | want put back, none | read [True, False]
+by hand  31-1g T-1226.md 1, paused: pause pressed at once after a jump of 500 m, the same at x0.1, a dragged playhead let go, the replay at its end, FREE CAM flown 100 m: near things are in within 2 s; the longest frames beside the same with ReplayFarViews off
+by hand  31-1h a tree felled and a bush cut in a run 300 m away, WATCH: gone up close; and during such a replay nothing is heard or walks there that was not in the run
+by hand  31-1ta T-1226.md 3's rest: a zone's plant taken before WATCH, one taken right after ESC, the sticks around trees: the taken ones stay gone, the others stand; T-1226.md 6: on a rock WATCH run A, pick run B while A's runner is 300 m off, ESC: still on it
+pass     31-1tb warnings of the replay in the log | want a start line and no warning | read ['on']
+FAIL     31-1tc ESC after 5 s, 15 s later: is the taken thing back; pickups of before that are missing | want False, 0 | read [False, 3]
+pass     31-1td warnings of the replay in the log | want a start line and no warning | read ['on']
+FAIL     31-1te WATCH again at once, ESC at the far end, 15 s later: is the taken thing back; pickups of before that are missing | want False, 0 | read [False, 4]
+pass     31-1tf walked 110 m off and back: is the taken thing back | want False | read False
+pass     31-1ra warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1rb on a built roof: metres from where he was as the replay ended, health lost | want under 0.5, 0 | read [0.12, 0.0]
+look     31-1rc on a built roof: he stands there again, the world round him whole | picture 31-1rc-stands-roof
+pass     31-1rd on a shelter's roof, after ESC: metres he walks in half a second | want above 0.3 | read 3.6
+by hand  31-1re WATCH from the top of a large rock or a cliff, ESC at the run's far end: no fall, no hurt, he walks at once; the same on a rock in the wait for the first move, a key pressed at once starts the clock
+pass     31-1sa warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1sb in the water: metres from where he was as the replay ended, health lost | want under 0.5, 0 | read [0.0, 0.0]
+look     31-1sc in the water: he stands there again, the world round him whole | picture 31-1sc-stands-water
+pass     31-1sd warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     31-1se in a cave: metres from where he was as the replay ended, health lost | want under 0.5, 0 | read [0.0, 0.0]
+look     31-1sf in a cave: he stands there again, the world round him whole | picture 31-1sf-stands-cave
+pass     31-1sg in a cave, after ESC: metres he walks in half a second | want above 0.3 | read 3
+pass     31-1sh in a cave, after ESC: is he in the cave still | want True | read True
+pass     h3a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h3b  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h4a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h5a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h6a  warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h10a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h10b warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h12a 12 pieces played by hand | read ended
+
+round 35 at v0.24.554: 23 pass, 2 FAIL, 6 look, 4 by hand
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+pictures: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-shannon-1d87bd\tests\e2e\reports\round35-20270102-013127\sheet1.jpg, C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-shannon-1d87bd\tests\e2e\reports\round35-20270102-013127\sheet2.jpg
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\kind-shannon-1d87bd\tests\e2e\reports\round35-20270102-013127\log.txt
