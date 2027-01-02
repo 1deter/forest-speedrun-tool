@@ -1,0 +1,199 @@
+=== piece p1
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+wall (660.06, -712.0)
+t0 [10, ['"Ghost_LogHolder" (String)', '16 (Int32)', 'True (Boolean)'], ['"Ex_WallDefensiveChunkBuilt" (String)', '7 (Int32)', 'True (Boolean)']]
+t1 [10, ['"Ghost_LogHolder" (String)', '16 (Int32)', 'True (Boolean)'], ['"Ex_WallDefensiveChunkBuilt" (String)', '7 (Int32)', 'True (Boolean)']]
+sp1 "10 buildings, 217 meshes; 1708 readings, 0.074 ms each, worst 0.151 ms, 0 over 0.5 ms; sweep 132 met, asked 0.047, names 0.010"
+p ['pressing Build from frame 31392 for 3 frame(s)', '']
+t2 [11, ['"Ex_WallDefensiveChunkBuilt" (String)', '8 (Int32)', 'True (Boolean)'], ['"WallChunkGhost" (String)', '25 (Int32)', 'True (Boolean)']]
+sp2 "11 buildings, 243 meshes; 153 readings, 0.088 ms each, worst 0.222 ms, 0 over 0.5 ms; sweep 132 met, asked 0.036, names 0.011"
+g 2
+bp ['#-146606']
+f ["#-146606 'Ghost_Ex_WallDefensiveChunkReinforcement(Clone)' (WallDefensiveChunkReinforcement)  (TheForest.Buildings.Creation.WallDefensiveChunkReinforc", '_caster = {SpherecastAnchoring}', "_chunk = #-142734 'Ex_WallDefensiveChunkBuilt(Clone)' (WallDefensiveChunkArchitect)", '_wasPlaced = True', '_wasBuilt = False', "_craftStructure = #-146624 'Trigger' (Craft_Structure)", '_stickItemId = 57', '_stickCostPerLog = 2', '_rockItemId = 53', '_rockCostPerLog = 3', "_perLogPrefab = #32818 'Ghost_ExLog_WallDefensiveReinforcement' (Transform)", '_hpBonus = 1.449', '_stickRandomFactor = 4', '_rockRandomFactor = 20', '_initialized = False', '_logCount = 5', "_wallRoot = #-177508 'WallChunkGhost' (Transform)", '_collision = null', "BuiltLogPrefab = #40050 'ExLog_WallDefensiveBuilt' (Transform)  (property)", '-- from Bolt.EntityBehaviour', '_entity = null', "entity = #-146606 'Ghost_Ex_WallDefensiveChunkReinforcement(Clone)' (BoltEntity)  (property)"]
+b ['" built Ex_WallDefensiveChunkBuilt(Clone)"', '']
+t3 [10, ['"Ghost_LogHolder" (String)', '16 (Int32)', 'True (Boolean)'], ['"Ex_WallDefensiveChunkBuilt" (String)', '33 (Int32)', 'True (Boolean)']]
+sp3 "10 buildings, 243 meshes; 342 readings, 0.093 ms each, worst 0.233 ms, 0 over 0.5 ms; sweep 130 met, asked 0.038, names 0.010"
+{'bare': 12.14, 'carried': 77.49, 'blue': 83.19, 'blue5': 89.45, 'sticks': 95.15}
+['[Info   :ForestOverlay] Replay keys: the run recorded 100 key change(s), 1 quick slot change(s), 1 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 2757 look(s), 4407 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 8 us a frame, 1.07 ms at the most, over 24094 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 88 sound(s) of 3 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 93 state(s) of 52 piece(s), 441 change(s).'] []
+
+=== piece p1w
+C:/ForestCopies/s34-p1.jpg
+FAIL     h2a  reinforcement: meshes, flames and lights that differ from the run at bare, carried, blue, blue5, sticks (log.txt names them) | want 0 each | read [0, 25, 0, 0, 0]
+
+=== piece p1f
+C:/ForestCopies/s34-p1f.jpg
+[]
+
+=== piece lg
+["y] Replay buildings: 12 of the run's 12 building(s) with 200 mesh(es) made in 20 ms, 9 that stand here are not drawn meanwhile.", "y] Replay: 3 building(s), 1 as models (0 copied now, 1 from their logs, 5 parts), 2 as boxes, blueprints in the game's material, 0.1 ms.", "y] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Hull(Clone).", "y] Replay: 3 building(s), 1 as models (0 copied now, 1 from their logs, 5 parts), 2 as boxes, blueprints in the game's material, 0.1 ms.", "y] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: Ex_WallDefensiveChunkBuilt(Clone)."]
+
+=== piece lg2
+1195
+[]
+[]
+
+=== piece bx
+n OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings.Count = 4  (Int32) t`1[[ForestOverlay.Data.RunBuilding, ForestOverlay, Version=0.24.558.0, Culture=neutral, PublicKeyToken=null]]
+0 ['erlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[0].Kind = "Ex_WallDefensiveChunk"  (String)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[0].P = (657, 93.47, -712)  (Vector3)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[0].T = 3.289  (Single)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[0].Built = "built"  (String)'] covered OverlayPlugin._host._modules[practicerun]._sceneStage._covered[0] = True  (Boolean)
+1 ['erlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[1].Kind = "Ex_WallDefensiveChunk"  (String)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[1].P = (657, 93.47, -712)  (Vector3)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[1].T = 5.004  (Single)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[1].Built = "built"  (String)'] covered OverlayPlugin._host._modules[practicerun]._sceneStage._covered[1] = True  (Boolean)
+2 ['Plugin._host._modules[practicerun]._sceneStage._run.Buildings[2].Kind = "WallDefensiveReinforcement"  (String)', 'verlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[2].P = (659.34, 93.34, -706.85)  (Vector3)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[2].T = 77.902  (Single)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[2].Built = "built"  (String)'] covered OverlayPlugin._host._modules[practicerun]._sceneStage._covered[2] = True  (Boolean)
+3 ['Plugin._host._modules[practicerun]._sceneStage._run.Buildings[3].Kind = "WallDefensiveReinforcement"  (String)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[3].P = (660, 93.4, -712)  (Vector3)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[3].T = 89.858  (Single)', 'OverlayPlugin._host._modules[practicerun]._sceneStage._run.Buildings[3].Built = "built"  (String)'] covered OverlayPlugin._host._modules[practicerun]._sceneStage._covered[3] = True  (Boolean)
+['{RunBuilding}  (ForestOverlay.Data.RunBuilding)', '  T = 5.004', '  State = "built"', '  Kind = "Ex_WallDefensiveChunk"', '  P = (657, 93.47, -712)', '  Euler = (1.45, 90, 0)', '  Center = (-0.03, 3.43, 2.24)', '  Size = (1.94, 9, 6.57)', '  Pieces = {BuildingPieces}'] None
+
+=== piece fc
+end 638 650.0 -693.0 (650.0, 96.55, -693.0)
+C:/ForestCopies/s34-p1f.jpg
+zones ['[Info   :ForestOverlay] Replay far views: 0 of 1918 plant zone(s) put back as they were, and the sticks around 0 tree(s).', '[Info   :ForestOverlay] Replay actors: live enemies 20 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 11 not drawn during the replay, nor 0 bodies and pieces of the dead; panel breaks none recorded.', "[Info   :ForestOverlay] Replay dial: 32 pieces show the run's values, the crouch eye on a camera of its own; these blink with the replay: HealthOutline(Clone) TweenAlpha, HealthOutline(Clone) TweenColor (off), HealthOutline(Clone) TweenAlpha, StaminaOutline(Clone) TweenAlpha, StaminaOutline(Clone) TweenColor (off), StaminaOutline(Clone) TweenAlpha, EnergyOutline(Clone) TweenAlpha, EnergyOutline(Clone) TweenColor (off), StomachOutline(Clone) TweenAlpha, StomachOutline(Clone) TweenColor (off), StomachOutline(Clone) TweenAlpha, HydrationOutline(Clone) TweenAlpha, HydrationOutline(Clone) TweenAlpha, AirReserveOutline(Clone) TweenColor, StomachStarvation(Clone) TweenColor, EnergyFlash(Clone) TweenAlpha, Health(Clone) TweenAlpha (off), HealthTarget(Clone) TweenAlpha (off), Stamina(Clone) TweenAlpha (off), Energy(Clone) TweenAlpha (off), Energy(Clone) TweenColor (off), ColdArmor(Clone) TweenAlpha (off), ColdArmor(Clone) TweenColor (off), Armor(Clone) TweenAlpha (off), Armor(Clone) TweenColor (off), Armor 00(Clone) TweenAlpha (off), Armor 00(Clone) TweenColor (off), Armor 01(Clone) TweenAlpha (off), Armor 01(Clone) TweenColor (off), Armor 02(Clone) TweenAlpha (off), Armor 02(Clone) TweenColor (off), Armor 03(Clone) TweenAlpha (off), Armor 03(Clone) TweenColor (off), Armor 04(Clone) TweenAlpha (off), Armor 04(Clone) TweenColor (off), Armor 05(Clone) TweenAlpha (off), Armor 05(Clone) TweenColor (off), Armor 06(Clone) TweenAlpha (off), Armor 06(Clone) TweenColor (off), Armor 07(Clone) TweenAlpha (off), Armor 07(Clone) TweenColor (off), Armor 08(Clone) TweenAlpha (off), Armor 08(Clone) TweenColor (off), Armor 09(Clone) TweenAlpha (off), Armor 09(Clone) TweenColor (off)."]
+['OverlayPlugin._host._modules[practice]._selected.Start = {Trigger}  (Trigger)', 'OverlayPlugin._host._modules[practice]._selected.End = {Trigger}  (Trigger)', "no field or property 'StartTrigger' on ForestOverlay.Data.Segment", "no field or property 'EndTrigger' on ForestOverlay.Data.Segment", "no field or property 'P' on ForestOverlay.Data.Trigger", "no field or property 'EndZone' on ForestOverlay.Data.Segment"]
+
+=== piece p2
+C:/ForestCopies/s34-front.jpg
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 671.99,-706.37'] lies at (672.0, -712.0) wanted (672.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left -1
+(660.06, -712.0) (672.0, -712.0)
+arm ['"holds Ghost_Ex_WallDefensiveChunkReinforcement(Clone)"', '', "Create._currentGhost = #-256330 'Ghost_Ex_WallDefensiveChunkReinforcement(Clone)'  (GameObject)"]
+hold True
+a1 [9, ['"Ex_WallChunkBuilt" (String)', '38 (Int32)', 'True (Boolean)'], ['"DryingRackLiteBuilt" (String)', '7 (Int32)', 'True (Boolean)']]
+p ['pressing Build from frame 100651 for 3 frame(s)', '', '"holds Ghost_Ex_WallDefensiveChunkReinforcement(Clone)"', '', "Create._currentGhost = #-259876 'Ghost_Ex_WallDefensiveChunkReinforcement(Clone)'  (GameObject)"]
+g [('#-256348', 'Ex_WallDefensiveChunkBuilt(Clone)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', 659.97, -711.98), ('#-74018', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+a2 [10, ['"Ex_WallChunkBuilt" (String)', '38 (Int32)', 'True (Boolean)'], ['"DryingRackLiteBuilt" (String)', '7 (Int32)', 'True (Boolean)'], ['"WallChunkGhost" (String)', '25 (Int32)', 'True (Boolean)']]
+sp "10 buildings, 210 meshes; 191 readings, 0.075 ms each, worst 0.239 ms, 0 over 0.5 ms; sweep 133 met, asked 0.030, names 0.010"
+a3 [10, ['"Ex_WallChunkBuilt" (String)', '38 (Int32)', 'True (Boolean)'], ['"DryingRackLiteBuilt" (String)', '7 (Int32)', 'True (Boolean)'], ['"WallChunkGhost" (String)', '25 (Int32)', 'True (Boolean)']]
+w ['"put away"', '', 'Create._currentGhost = null']
+a4 [10, ['"Ex_WallChunkBuilt" (String)', '38 (Int32)', 'True (Boolean)'], ['"DryingRackLiteBuilt" (String)', '7 (Int32)', 'True (Boolean)'], ['"WallChunkGhost" (String)', '25 (Int32)', 'True (Boolean)']]
+{'held1': 6.13, 'stood': 12.76, 'held2': 20.79, 'end1': 28.12} []
+
+=== piece p2w
+C:/ForestCopies/s34-p2.jpg
+['y] Bridge #1153: call static:ForestOverlay.Game.BuildProbe Make WallDefensiveReinforcement -> ok, 1 line(s)', 'y] Replay: WallDefensiveReinforcement placed at (659.3, 93.3, -706.9), yaw 90, box (3.4, 2.7, 1.9) from 2 mesh(es).', 'y] Bridge #1208: call static:ForestOverlay.Game.BuildProbe Make WallDefensiveReinforcement -> ok, 1 line(s)', 'y] Replay buildings: the run recorded 10 building(s), 137 mesh(es), 151 change(s).', 'y] Replay buildings: 1 placed or finished in the run; reading them took 0.06 ms at the most in a frame.', "y] Savestate restore start state of 'e2e-s34-hand0910' in place: done in 175 ms, identifiers 269 -> 267, deleted 2 not in the save (Ex_WallDefensiveChunkBuilt(Clone)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone), Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger), removed 0 item(s) made since the cap", "y] Replay buildings: 10 of the run's 10 building(s) with 137 mesh(es) made in 18 ms, 9 that stand here are not drawn meanwhile."] []
+FAIL     h9a  from the hands: meshes, flames and lights that differ from the run at held1, stood, held2, end1 (log.txt names them) | want 0 each | read [25, 25, 25, 0]
+
+=== piece p3
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+['"holds Ghost_Ex_WallDefensiveChunkReinforcement(Clone)"', '', 'pressing Build from frame 127469 for 3 frame(s)', '']
+[0]
+{'sblue': 4.6097, 'ssticks': 12.0301} ['" built Ex_WallDefensiveChunkBuilt(Clone)"', ''] [9, ['"DryingRackLiteBuilt" (String)', '7 (Int32)', 'True (Boolean)'], ['"WallChunkGhost" (String)', '25 (Int32)', 'True (Boolean)']]
+C:/ForestCopies/s34-p3.jpg
+[]
+pass     h10a from the start state: meshes, flames and lights that differ from the run at sblue, ssticks (log.txt names them) | want 0 each | read [0, 0]
+
+=== piece p4
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+placed {'outlines': ['#-303936  WallChunkGhost  (657, 93.47, -712)  5.6 m', '#-344880  WallChunkGhost  (657, 93.47, -712)  5.6 m'], 'blueprints': 1, 'need': ['Craft_Structure._requiredIngredients[0]._amount = 10  (Int32)', 'Craft_Structure._requiredIngredients[1]._amount = 15  (Int32)'], 'script': ['WallDefensiveChunkReinforcement._logCount = 5  (Int32)', 'lDefensiveChunkReinforcement._initialized = False  (Boolean)', " 'Ghost_ExLog_WallDefensiveReinforcement(Clone)' (Transform)"]}
+state made {'outlines': ['#-303936  WallChunkGhost  (657, 93.47, -712)  5.6 m', '#-344880  WallChunkGhost  (657, 93.47, -712)  5.6 m'], 'blueprints': 1, 'need': ['Craft_Structure._requiredIngredients[0]._amount = 10  (Int32)', 'Craft_Structure._requiredIngredients[1]._amount = 15  (Int32)'], 'script': ['WallDefensiveChunkReinforcement._logCount = 5  (Int32)', 'lDefensiveChunkReinforcement._initialized = False  (Boolean)', " 'Ghost_ExLog_WallDefensiveReinforcement(Clone)' (Transform)"]}
+RESTART 1 {'outlines': ['#-303936  WallChunkGhost  (657, 93.47, -712)  5.6 m', '#-344880  WallChunkGhost  (657, 93.47, -712)  5.6 m', '#-345184  Ex_WallDefensiveChunkBuilt(Clone)/Ghost_Ex_WallDefensiveChun'], 'blueprints': 1, 'need': ['Craft_Structure._requiredIngredients[0]._amount = 20  (Int32)', 'Craft_Structure._requiredIngredients[1]._amount = 30  (Int32)'], 'script': ['WallDefensiveChunkReinforcement._logCount = 5  (Int32)', 'llDefensiveChunkReinforcement._initialized = True  (Boolean)', " 'Ghost_ExLog_WallDefensiveReinforcement(Clone)' (Transform)"]}
+RESTART 2 {'outlines': ['#-303936  WallChunkGhost  (657, 93.47, -712)  5.6 m', '#-344880  WallChunkGhost  (657, 93.47, -712)  5.6 m', '#-345184  Ex_WallDefensiveChunkBuilt(Clone)/Ghost_Ex_WallDefensiveChun'], 'blueprints': 1, 'need': ['Craft_Structure._requiredIngredients[0]._amount = 20  (Int32)', 'Craft_Structure._requiredIngredients[1]._amount = 30  (Int32)'], 'script': ['WallDefensiveChunkReinforcement._logCount = 5  (Int32)', 'llDefensiveChunkReinforcement._initialized = True  (Boolean)', " 'Ghost_ExLog_WallDefensiveReinforcement(Clone)' (Transform)"]}
+["y] Savestate after restoring start state of 'e2e-s34-rst1315' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", 'y] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)', "y] Savestate restore start state of 'e2e-s34-rst1315' in place: starting.", "y] Savestate restore start state of 'e2e-s34-rst1315': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.", "y] Savestate restore start state of 'e2e-s34-rst1315' in place: done in 177 ms, identifiers 268 -> 268, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as capture", 'y] Savestate: the held map drawn at once (324 cells).', "y] Savestate after restoring start state of 'e2e-s34-rst1315' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", 'y] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWorldStorySpots | streamed: MainSceneWorldStorySpots loaded)'] []
+['" built Ex_WallDefensiveChunkBuilt(Clone)"', '']
+finished {'outlines': ['#-303936  WallChunkGhost  (657, 93.47, -712)  5.7 m', '#-344880  WallChunkGhost  (657, 93.47, -712)  5.7 m'], 'blueprints': 0, 'need': None, 'script': []}
+C:/ForestCopies/s34-p4.jpg
+
+=== piece j2
+away [662.0, 95.05, -688.0]
+RESTART at [650.0, 95.05, -693.0]
+walks [650.0, 95.05, -693.0] -> [643.79, 95.05, -693.0] metres 6.21
+Quick load at [662.0, 95.05, -688.0]
+walks [662.0, 95.05, -688.0] -> [668.26, 95.05, -688.0] metres 6.26
+["y] Savestate restore start state of 'e2e-s34-plain1417' in place: done in 173 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, move"] []
+C:/ForestCopies/s34-j2.jpg
+['C:/ForestCopies/2/BepInEx\\LogOutput.log'] 2680
+3
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+
+=== piece j2b
+['', '']
+away [662.0, 95.05, -688.0]
+['', '']
+Quick load at [650.0, 95.05, -693.0]
+walks [650.0, 95.05, -693.0] -> [656.26, 95.05, -693.0] metres 6.26
+["y] Savestate restore 'e2e-s34-quick1500' in place: done in 173 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since th"] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\eager-saha-444680\tests\e2e\reports\round35-20270102-130145\jq.jpg (700, 393)
+
+=== piece q1
+controls {'Crouch mode': 'HOLD', 'Sprint mode': 'TOGGLE', 'Gamepad Rumble mode': 'ON', 'Invert Mouse': 'OFF', 'Xinput': 'ON'}
+display {'Resolution': '1920x1080', 'Preset': 'CUSTOM', 'Eye Adaptation': 'DX11', 'Vsync': 'OFF', 'Fullscreen': 'OFF', 'Max Frame Rate': 'NO LIMIT'}
+C:/ForestCopies/s34-q1.jpg
+['RESET ALL KEYS']
+
+=== piece q2
+controls rest on pointer step Sprint mode step Gamepad Rumble mode moved pointer off the rows pointer
+controls rest on pointer step Invert Mouse step slider8 moved pointer off the rows pointer
+values unchanged True
+display rest on pointer step Preset step Eye Adaptation moved pointer off the rows pointer
+display rest on pointer step slider0 step Vsync moved pointer off the rows pointer
+A: list True B: list False lit Preset Options open True
+values unchanged True
+C:/ForestCopies/s34-q2.jpg
+
+=== piece u1
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+1 placed | blueprint ['#-490654'] roots ['#-303936', '#-344880', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+1b captured | blueprint ['#-490654'] roots ['#-303936', '#-344880', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+2 RESTART untouched 1 | blueprint ['#-490654'] roots ['#-344880', '#-303936', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '20'), ('53', '30')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+2 RESTART untouched 2 | blueprint ['#-490654'] roots ['#-344880', '#-303936', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '20'), ('53', '30')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+2 RESTART untouched 3 | blueprint ['#-490654'] roots ['#-344880', '#-303936', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '20'), ('53', '30')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+
+=== piece u3
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+3 captured, untouched | blueprint ['#-509778'] roots ['#-344880', '#-303936', '#-509824', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\eager-saha-444680\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 245, in <module>
+NameError: name 'add' is not defined
+
+
+=== piece u3
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+3 captured, untouched | blueprint ['#-515352'] roots ['#-344880', '#-303936', '#-515398', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+3 after Take 1 | blueprint ['#-515352'] roots ['#-344880', '#-303936', '#-515398', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+3 after Take 2 | blueprint ['#-515352'] roots ['#-344880', '#-303936', '#-515398', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+3 after Take 3 | blueprint ['#-515352'] roots ['#-344880', '#-303936', '#-515398', '#-490700'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+3 RESTART after a stick | blueprint ['#-515352'] roots ['#-344880', '#-303936', '#-490700', '#-515398'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '20'), ('53', '30')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+4 finished | blueprint [] roots ['#-344880', '#-303936', '#-515398', '#-490700'] | []
+4 RESTART after the finish | blueprint ['#-520086'] roots ['#-344880', '#-303936', '#-490700', '#-520146', '#-515398'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+C:/ForestCopies/s34-u3.jpg
+
+=== piece u4
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+['AddIngredient(Int32 ingredientNum): done', '']
+3 one stick in | blueprint ['#-531728'] roots ['#-344880', '#-303936', '#-490700', '#-531774', '#-515398'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '1'), ('53', '0')])])]
+3 RESTART after one stick | blueprint ['#-532092'] roots ['#-344880', '#-303936', '#-490700', '#-532138', '#-515398'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+['"placed Ghost_Ex_WallDefensive(Clone) at 660,-706.37"', '']
+6 wall placed | blueprint [] roots ['#-344880', '#-303936', '#-490700', '#-515398'] | [('Ghost_Ex_WallDefensiveChunk(Clone)/Trigger', [('require', '1', [('78', '5')]), ('present', '1', [('78', '0')])])]
+6 wall after RESTART | blueprint [] roots ['#-344880', '#-303936', '#-490700', '#-515398'] | [('Ghost_Ex_WallDefensiveChunk(Clone)/Trigger', [('require', '1', [('78', '5')]), ('present', '1', [('78', '0')])])]
+
+=== piece u5
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+['', '']
+5 captured | blueprint ['#-553348'] roots ['#-344880', '#-303936', '#-490700', '#-553394', '#-515398'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+['', '']
+in game True
+5 after the Full load | blueprint ['#-623250'] roots ['#-624356'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+5 Quick load after the Full load | blueprint ['#-623250'] roots ['#-624356'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+5 Quick load again | blueprint ['#-623250'] roots ['#-624356'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+['y] Bridge #6109: wait 2.5 -> done in 2.50 s', "y] Savestate restore 'e2e-s34-full2309' in place: done in 193 ms, identifiers 268 -> 268, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, probl", 'y] Bridge #6139: restore e2e-s34-full2309 -> done in 0.48 s', 'y] Bridge #6140: wait 2.5 -> done in 2.50 s']
+
+=== piece u6
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.38,-733.26'] lies at (641.48, -738.27) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.27'] lies at (655.47, -738.28) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\eager-saha-444680\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 21", line 252, in <module>
+  File "piece 21", line 249, in bridge_
+NameError: name 'seek' is not defined. Did you mean: 'see'?
+
+
+=== piece u6
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.38,-733.26'] lies at (641.48, -738.27) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.27'] lies at (655.47, -738.28) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+anchor at yaw 90 tilt 50 ["BridgeArchitect._tmpAnchor = #-752124 'AnchorRight' (StructureAnchor)  (StructureAnchor)", 'BridgeArchitect._anchor1 = null']
+anchor at yaw 270 tilt 50 ["BridgeArchitect._tmpAnchor = #-771902 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", "BridgeArchitect._anchor1 = #-752124 'AnchorRight' (StructureAnchor)  (StructureAnchor)"]
+[(641.48, -738.27), (655.47, -738.28)] ["BridgeArchitect._anchor2 = #-771902 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", 'pressing Build from frame 327369 for 3 frame(s)', '', 'Create._currentGhost = null']
+6 bridge placed | blueprint [] roots [] | [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])]
+6 bridge after RESTART | blueprint [] roots [] | [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])]
+['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at TheForest.Buildings.Creation.BridgeArchitect.NewLog (UnityEngine.Vector3,UnityEngine.Quaternion) <0x00016']
+
