@@ -1,0 +1,112 @@
+## RESTART TO INSTALL, v0.24.558 to v0.24.559, Steam open
+
+R = Steam's own Running flag for the game.
+
+14:29:47 +  0.0s theforest[17028] steam[5456] wscript[] cmd[] ?
+14:29:47 +  0.3s theforest[17028] steam[5456] wscript[] cmd[] R=1 steampid=5456
+14:29:50 +  3.5s theforest[17028] steam[5456] wscript[11880] cmd[14256] R=1 steampid=5456
+14:29:50 +  3.6s theforest[17028] steam[5456] wscript[] cmd[14256] R=1 steampid=5456
+14:29:52 +  4.9s theforest[] steam[5456] wscript[] cmd[14256] R=1 steampid=5456
+14:29:54 +  7.4s theforest[] steam[5456] wscript[] cmd[14256] R=0 steampid=5456
+14:29:54 +  7.8s theforest[] steam[5456, 7320] wscript[] cmd[14256] R=0 steampid=5456
+14:29:55 +  7.9s theforest[] steam[5456] wscript[] cmd[14256] R=0 steampid=5456
+14:29:55 +  8.0s NEW WINDOW class SDL_app of steamwebhelper.exe[1364]
+14:29:55 +  8.6s theforest[12728] steam[5456] wscript[] cmd[14256] R=0 steampid=5456
+14:29:56 +  8.9s theforest[12728] steam[5456] wscript[] cmd[14256] R=1 steampid=5456
+14:29:56 +  9.0s theforest[12728] steam[5456] wscript[] cmd[] R=1 steampid=5456
+14:29:58 + 11.7s NEW WINDOW class #32770 of theforest.exe[12728]
+14:30:00 + 13.0s NEW WINDOW class UnityWndClass of theforest.exe[12728]
+games seen in all: [12728, 17028]
+
+## e2e.py --main --smoke --release v0.24.559 (slot 5)
+
+e2e: the author's window size was kept before (2560x1664, not put back yet) and stays so; now it is 2560x1664
+e2e: launching the game
+  process up after 0 s
+  pressed 'Play!' in 'TheForest Configuration' in the launcher
+  bridge answering after 14 s, ForestOverlay v0.24.559
+hygiene: slot 0/Slot5 backed up (619194 bytes)
+hygiene: slot (id)/Slot5 backed up (619194 bytes)
+hygiene: uploads were False - off for the suite; god mode False, infinite energy False, window open False
+launch - launch, version, no plugin errors, Slot 1 loaded
+  ok    plugin loading line in LogOutput.log
+  ok    plugin v0.24.559 (the csproj's)
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\trusting-agnesi-a00778\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+  ok    slot 5 loaded in 29 s
+  ok    no exception / error line since the launch
+  ok    savestates idle
+  pass (30 s)
+restart - spot restart (F7) with a start state, in place
+  ok    start state captured
+  ok    spot listed
+  ok    Restart 'e2e-restart': restoring its start state in place.
+  ok    in-place restore lines logged
+  ok    player at the spawn within 1.5 m (0.00 m)
+  pass (8 s)
+hygiene: uploads, god mode, infinite energy and the window put back
+hygiene: slot 0/Slot5 unchanged (619194 bytes); backup removed
+hygiene: slot (id)/Slot5 unchanged (619194 bytes); backup removed
+hygiene: config values unchanged (the file was rewritten)
+hygiene: git status unchanged
+e2e: PASS - 2/2 journeys passed
+e2e: report tests\e2e\reports\20270102-142731.smoke.md
+e2e: the game is open: once it is closed, `python scripts/window-size.py back` puts the author's window size back
+exit 0
+
+## Log, first start on v0.24.559 (through Steam)
+
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay v0.24.559.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.dll.bak).
+[Info   :ForestOverlay.Updater] Staged update is ForestOverlay.Practice v0.24.559.0
+[Info   :ForestOverlay.Updater] Updater: Installed staged update (previous version kept as ForestOverlay.Practice.dll.bak).
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] ForestOverlay v0.24.559 loading (net35 / Unity 5.6).
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.559, 12 modules).
+[Info   :ForestOverlay] Profile: Practice, 32 modules built, 0 skipped (none), 334 patched methods.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Info   :ForestOverlay] Update check: up to date (v0.24.559) (test versions)
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+
+## Log, released files, timed spot with a start state
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] ForestOverlay v0.24.559 loading (net35 / Unity 5.6).
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.559, 12 modules).
+[Info   :ForestOverlay] Profile: Practice, 32 modules built, 0 skipped (none), 334 patched methods.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Run mode: categories not fetched from http://127.0.0.1:1/api/categories.txt: Cannot connect to destination host.
+[Info   :ForestOverlay] Practice: selected 'smoke559' (0 unsaved).
+[Info   :ForestOverlay] Restart 'smoke559': the overlay closed to the game.
+[Info   :ForestOverlay] Restart 'smoke559': closed the pause menu.
+[Info   :ForestOverlay] Restart 'smoke559': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'Smoke 559' in place: starting.
+[Info   :ForestOverlay] Savestate restore start state of 'Smoke 559' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 
+[Info   :ForestOverlay] Run 'smoke559': armed after start-state restore (start: zone (812, 86, 621)).
+[Warning:ForestOverlay] Site board 'smoke559|f928ec11': Cannot connect to destination host.
+[Info   :ForestOverlay] Run 'smoke559': finished in 00:01.001 (best) - 0 split time(s) saved, runner '' (runner id); load-removed 00:01.001 (no loads).
+[Info   :ForestOverlay] Recording: WATCH pressed on the finish screen.
+[Info   :ForestOverlay] Replay camera: restoring the start state of 'smoke559' before playing, from surface.
+[Info   :ForestOverlay] Savestate restore start state of 'Smoke 559' in place: starting.
+[Info   :ForestOverlay] Savestate restore start state of 'Smoke 559' in place: done in 181 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 
+[Info   :ForestOverlay] Replay camera: on - the recording of 1.00 s, 29 look sample(s), 26 body place(s), 1 screen change(s), 30 position(s), view first person. the replay camera: flying 'MainCamNew',
+[Info   :ForestOverlay] Replay camera: off - Esc, at 1.00 s; view put right before drawing by 0.00 m at most.
+[Info   :ForestOverlay] Savestate restore 'the watcher's own game' in place: starting.
+[Info   :ForestOverlay] Savestate restore 'the watcher's own game' in place: done in 295 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0,
+[Info   :ForestOverlay] Restart 'smoke559': restoring its start state in place.
+[Info   :ForestOverlay] Savestate restore start state of 'Smoke 559' in place: starting.
+[Info   :ForestOverlay] Savestate restore start state of 'Smoke 559' in place: done in 181 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 
+[Info   :ForestOverlay] Run 'smoke559': armed after start-state restore (start: zone (812, 86, 621)).
+
+## Log, Dev build, automatic smoke
+
+[Info   :ForestOverlay.Updater] No staged update.
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Info   :ForestOverlay] ForestOverlay v0.24.559 loading (net35 / Unity 5.6).
+[Info   :ForestOverlay] Update check: skipped at startup (Network.CheckAtStartup is off).
+[Info   :ForestOverlay] Practice pack: loaded (ForestOverlay.Practice.dll v0.24.559, 17 modules).
+[Info   :ForestOverlay] Profile: Practice, 39 modules built, 0 skipped (none), 336 patched methods.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
