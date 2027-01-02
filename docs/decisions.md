@@ -3239,8 +3239,8 @@ his to overturn.
   - *What they dropped* (T-2840, 2026-12-31; PC: clubs of dead cannibals in the
     replay): clubs and teeth are not drawn either. What lay there when the world
     was loaded or a state put back stays, and so does what the run took: the run
-    may need it. Other loose items stay. Not seen in game yet. A bird's feathers the same
-    (T-2892, 2027-01-02, PC: one fell through a replay; not seen in game yet).
+    may need it. Other loose items stay. Clubs seen in game 2026-12-31, teeth not proved. A bird's feathers the same
+    (T-2892, 2027-01-02, PC: one was drawn in a replay; not seen in game yet).
   - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
     game): the same, with her scripts for the music, her health and her
     waking left on, since switching those would end the music for good and
