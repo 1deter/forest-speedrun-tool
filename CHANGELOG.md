@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.560 - 2027-01-02
+
+- Fixed: RESTART or a Quick load with an unfinished wall reinforcement in the start state no longer doubles what it costs or leaves its white outline on the wall. With an unfinished platform bridge it no longer causes an error inside the game.
+
 ## v0.24.559 - 2027-01-02
 
 - Fixed: In a replay, the white outline of a reinforcement put on a defensive wall shows until it is finished (new runs).
