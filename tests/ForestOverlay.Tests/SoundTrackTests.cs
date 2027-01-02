@@ -60,6 +60,20 @@ namespace ForestOverlay.Tests
             Assert.Equal(kept, SoundSet.Wanted(path));
         }
 
+        [Theory]
+        [InlineData("event:/ambient/fauna/ambient_creatures/deer/deer_silka", false)]
+        [InlineData("event:/ambient/fauna/ambient_creatures/boars/boars_screech", false)]
+        [InlineData("event:/combat/bombs/tick", true)]
+        [InlineData(Cry, true)]
+        public void AfterAJumpARunningSoundIsTakenUpButNotAnAnimalsOldCall(string path, bool taken)
+        {
+            SoundSet set = new SoundSet();
+            int sound = set.Add(3f, path, true, Vector3.zero);
+            Assert.True(set.Begins(sound, 2.99f));    // the clock plays over its start
+            Assert.Equal(taken, set.Begins(sound, 3f));
+            Assert.Equal(taken, set.Begins(sound, 40f));
+        }
+
         [Fact]
         public void TheLinesComeBackAndOlderReadersLoseNothing()
         {

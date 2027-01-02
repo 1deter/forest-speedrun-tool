@@ -5,7 +5,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
 **98 of the plan's 532 checks are open:** 70 a tester can play alone (the sittings below),
-6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 and T-2286 are not in the plan; their steps are in 13 and 20.
+6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
 
 ## The same for every sitting
 
@@ -44,7 +44,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 16 | what a run measures | T-1424, what is left: its row |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
-| 20 | far from the watcher | T-1226 T-2286 |
+| 20 | far from the watcher | T-1226 |
 | 21 | water and birds | T-1255 T-1214 T-1598 T-1258 T-2331 |
 | 22 | fire on animals, food | T-2270 T-2311 T-2296 |
 | 23 | hit by a cannibal | T-2251 T-2252 T-2297 |
@@ -178,8 +178,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1226 | only "nothing new heard" is left (`pc-2027-01-02-tester-2-s21/run.md`): a deer of the watcher's own calls 290 m from the far runner | by ear, or that event's greatest distance read: it does not carry so far |
-| T-2286 | all seen 2 January (`pc-2027-01-02-tester-2-s21/run.md`) | closed |
+| T-1226 | the two deer calls: most likely the run's own, begun again by the jump (mended in T-2887, v0.24.556) | the last part of `T-1226.md`, 2 minutes, closes T-2887 too |
 
 ## 21: water and birds
 
@@ -191,7 +190,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | T-1214 | the glider is seen, no fault: he holds it on after landing until Drop (`pc-2027-01-02-tester-2-s21/run.md`) | look in the notes whether T-1210.md's Rides steps were all seen, then close |
 | T-1598 | a real shark killed him at a spot, counted once. Left: the same in a run from a new game | the run's time ends at the death |
 | T-1258 | geese, from the shore at (642, 61, 402.7); round 39 stands him in the water there. Birds are seen | geese beside the run |
-| T-2331 | motion blur on, and shown to be at work; a hidden own bird shown to be in view (the try of 2 January showed neither) | no smear or hole where an own one is hidden |
+| T-2331 | motion blur on, and shown to be at work; a hidden own bird shown to be in view: how is in `T-2331.md`, last part | no smear or hole where an own one is hidden |
 
 ## 22: fire on animals, food
 

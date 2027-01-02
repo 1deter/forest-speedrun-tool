@@ -3969,7 +3969,7 @@ finish counts as a new best.
   Where the runner had no dial (book, cutscene) there is none. A run from
   before has the bars without marks. What blinks on it goes by the
   replay's time and stands with it (author, 2026-12-22 and 2027-01-02; T-2286,
-  seen in game paused, at the end and played; the bar held not yet). The `Cold` value is now the game's
+  seen in game). The `Cold` value is now the game's
   `IsCold`; before, it never changed.
 - **What a held thing shows** (T-1218; how: thread's choice): the squares and
   the pin of the map, the camcorder's film, and the animator any held model has
@@ -4084,6 +4084,7 @@ finish counts as a new best.
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
   so asking them again changes nothing of the save.
   Surf, ponds and tree wind go by the body too: they get the camera's place (T-2815, `Game/SoundEar`, with `ReplayWorld`; ponds and birds need `ReplayFarViews` too).
+- **An animal's call is heard only when the replay plays over its start** (T-2887, thread's choice): it has no end of its own, so a jump to any later moment began it again. A fuse, a chase or a loop is taken up in its middle.
   The plant zones' seeds and taken plants are in the watcher's save, those of the zones outside the game's list
   (at least 45 of suitcases) only with the zone itself (T-2851): they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
