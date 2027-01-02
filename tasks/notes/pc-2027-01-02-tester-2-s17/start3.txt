@@ -1,0 +1,12 @@
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+pass     h5a  5 pieces played by hand | read ended
+
+round 35 at v0.24.554: 1 pass
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-011914\log.txt

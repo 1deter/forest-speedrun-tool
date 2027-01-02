@@ -1,0 +1,242 @@
+=== piece a1
+at True ['Transform.position = (650, 95.05, -693)  (Vector3)']
+pass     30-1a the run's record: changes of the world (bush, sapling, tree) | want at least 3 | read [4, 5]
+pass     30-1b the replay's start line: bushes and trees changed, the trunks that fall | want 3 or more, 1 | read [3, 1]
+pass     30-1c of all it changed, how many were found here | want all | read [3, 3]
+pass     30-1d the parts' line names no missing CutBush2 call | want none | read 0
+look     30-1e the bush stands, is cut at its moment, its pieces fly (each pair: the run, then the replay in first person) | picture 30-1e-run-bush-stands, 30-1e-replay-bush-stands, 30-1e-run-bush-cut, 30-1e-replay-bush-cut, 30-1e-run-bush-later, 30-1e-replay-bush-later
+by hand  30-1f no fern was found to cut (or it stood on): cut one in a run, WATCH: gone at its moment, its pieces fly
+look     30-1g the sapling stands, is cut at its moment, its pieces fly, its two sticks lie there (each pair: the run, then the replay in first person) | picture 30-1g-run-sapling-stands, 30-1g-replay-sapling-stands, 30-1g-run-sapling-cut, 30-1g-replay-sapling-cut, 30-1g-run-sapling-later, 30-1g-replay-sapling-later
+look     30-1h the tree whole, notched, falling the same way, its trunk and stump (each pair: the run, then the replay in first person) | picture 30-1h-run-tree-stands, 30-1h-replay-tree-stands, 30-1h-run-tree-notched, 30-1h-replay-tree-notched, 30-1h-run-tree-falls, 30-1h-replay-tree-falls, 30-1h-run-tree-down, 30-1h-replay-tree-down
+look     30-1i FREE CAM, the bar dragged about: the trunk hangs in its fall, the tree whole again, down again | picture 30-1i-back-tree-falls, 30-1i-back-tree-stands, 30-1i-back-tree-down
+pass     30-1j warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     30-1k beside the tree the run felled in this same world: stumps within 12 m of him before WATCH, after it | want the same, 1 or more | read [1, 1]
+look     30-1l the same place before WATCH and after it: what the run left of the tree | picture 30-1l-own-tree-before, 30-1l-own-tree
+by hand  30-1m in one run: a trip wire set off, water drunk from a collector, sap taken, a crane, a zipline and a rock thrower used, the lab's card reader and button door, past a slide show: each in the replay as in the run
+
+=== piece a2
+fern []
+Fern []
+[['#-143138  Pooling/Pool_Trees/Sapling05_High(Clone)002  (674.07, 92.7, -704.41)  21.0 m', '1 object(s), nearest first'], ['#-99404  Pooling/Pool_Bushes/GreenBush_High(Clone)002  (684.69, 96.23, -728.67)  7.1 m', '#-142830  Pooling/Pool_Bushes/GreenBush_High(Clone)005  (670.78, 93.15, -722.21)  9.2 m', '#-99382  Pooling/Pool_Bushes/GreenBush_High(Clone)001  (688.32, 102.2, -739.06)  18.2 m', '#-99536  Pooling/Pool_Bushes/GreenBush_High(Clone)004  (693.3, 92.87, -713.72)  18.3 m', '#-152206  Pooling/Pool_Bushes/GreenBush_High(Clone)007  (697.95, 95.14, -722.16)  19.1 m', '#-143138  Pooling/Pool_Trees/Sapling05_High(Clone)002  (674.07, 92.7, -704.41)  21.0 m', '#-143242  Pooling/Pool_Bushes/GreenBush_High(Clone)006  (690.41, 92.7, -705.1)  22.8 m', '7 object(s), nearest first'], ['0 object(s), nearest first']]
+
+=== piece a3
+CutBush2 ['#-208268  Pooling/Pool_Bushes/Fern2_High(Clone)001  (436.77, 72.6, 90.1)  5.2 m', '#-208450  Pooling/Pool_Bushes/Fern2_High(Clone)002  (421.22, 66.29, 82.4)  23.2 m', '3 object(s), nearest first']
+CutPlant ['0 object(s), nearest first']
+touchBendingCollisionGS ['#-208268  Pooling/Pool_Bushes/Fern2_High(Clone)001  (436.77, 72.6, 90.1)  5.2 m', '#-208450  Pooling/Pool_Bushes/Fern2_High(Clone)002  (421.22, 66.29, 82.4)  23.2 m', '3 object(s), nearest first']
+touchBendingCollisionGSMultiple ['0 object(s), nearest first']
+['#-208010  Pooling/Pool_Greebles/Fern2_Loader(Clone)007  (436.77, 72.6, 90.1)  5.2 m  (LOD_Bush)', '#-208444  Pooling/Pool_Greebles/Fern2_Loader(Clone)011  (421.22, 66.29, 82.4)  23.2 m  (LOD_Bush)']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\tests\e2e\reports\round35-20270102-004843\fern0.png
+
+=== piece a4
+fern left []
+{'fern-stands': 8.99, 'fern-c0': 10.63, 'fern-c1': 12.47, 'fern-c2': 14.72, 'fern-c3': 17.87, 'end': 20.42}
+start [0, 1, 0, 0, 0, 0]
+[]
+['[Info   :ForestOverlay] Replay parts: watching 68 of 68 kinds (62 calls).']
+look     fca  fern (each pair: the run, then the replay in first person) | picture fca-run-fern-stands, fca-replay-fern-stands, fca-run-fern-c0, fca-replay-fern-c0, fca-run-fern-c1, fca-replay-fern-c1, fca-run-fern-c2, fca-replay-fern-c2, fca-run-fern-c3, fca-replay-fern-c3
+pass     fcb  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece a5
+off {'fern': 1.1810588469673655}
+bend, run ['touchBendingCollisionGS.touched = True  (Boolean)', 'touchBendingCollisionGS.doubletouched = False  (Boolean)', 'touchBendingCollisionGS.touchBending = 1  (Single)', 'touchBendingCollisionGS.targetTouchBending = 1  (Single)', 'touchBendingCollisionGS.left = False  (Boolean)', 'touchBendingCollisionGS.timer = 0.6878  (Single)']
+{'fern-in': 15.84, 'fern-in2': 18.49, 'end': 21.24}
+replay ferns [('#-208268', (421.22, 66.29, 82.4))]
+[] 0
+fields []
+look     fba  in the fern (each pair: the run, then the replay in first person) | picture fba-run-fern-in, fba-replay-fern-in, fba-run-fern-in2, fba-replay-fern-in2
+pass     fbb  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece a6
+['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '   :ForestOverlay] Replay runner: the run recorded 621 look(s), 166 animation key(s), 21 part(s) of the body, 3 screen change(s); reading them took 6 us a frame, 0.12 ms at the most, over 5352 frames.', '[Info   :ForestOverlay] Replay sounds: the run recorded 4 sound(s) of 3 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 8 state(s) of 10 piece(s), 10 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 4 icon(s) over buildings in 2 look(s), 2 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 1 actor(s) in 97 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 4 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 133 change(s).']
+clock 10.6252
+pass     h6a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece a7
+[] {'fern': 1.3009611831257237}
+pass     fda  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece a8
+[(4.77, 'bush-stands'), (6.62, 'bush-cut'), (9.76, 'bush-later'), (17.17, 'tree-stands'), (19.62, 'tree-notched'), (22.47, 'tree-falls'), (29.12, 'tree-down'), (33.8, 'sapling-stands'), (35.65, 'sapling-cut'), (38.79, 'sapling-later'), (41.55, 'end')]
+pass     h8a  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece a9
+none of fern
+{'sapling-s0': 7.69, 'sapling-s1': 9.53, 'sapling-s2': 11.36, 'end': 17.74}
+[]
+pass     sla  warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b1
+['[Info   :ForestOverlay] Replay world: the run changed 2 pickup(s), 0 bush(es), 0 tree(s); 0 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 112 at (828.1, 97.7, -706.6), pickup 67 at (830.4, 95.7, -700.5)']
+pass     30-2a the watcher stands this far from the taken things, metres | want over 100 | read 179
+pass     30-2b the replay's start line: pickups changed, found here at once (the rest as the meadow comes in: the pictures), by their scene object (a mushroom's only) | want 2, 0 or more, 0 or more | read [2, 0, 0]
+by hand  30-2c no mushroom was taken here: two mushrooms taken in a run, WATCH from 60 m or more: each stands until its take and is gone after (T-1210.md, T-1223)
+look     30-2d each thing stands until it is taken and is gone after, seen from a watcher 180 m off (each pair: the run, then the replay in first person) | picture 30-2d-run-take-0-stands, 30-2d-replay-take-0-stands, 30-2d-run-take-0-gone, 30-2d-replay-take-0-gone, 30-2d-run-take-1-stands, 30-2d-replay-take-1-stands, 30-2d-run-take-1-gone, 30-2d-replay-take-1-gone
+look     30-2e back on the bar: the first one stands again | picture 30-2e-take-back
+pass     30-2f warnings of the replay in the log | want a start line and no warning | read ['on']
+look     30-2g after it, at the meadow: his own things stand | picture 30-2g-own-meadow
+
+=== piece a10
+[]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\affectionate-thompson-a4e236\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 11", line 178, in <module>
+IndexError: list index out of range
+
+pass     h11a warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b2
+pickups []
+11 ['#-439116  Pooling/Pool_Greebles/BushTwinBerry(Clone)008  (828.11, 97.71, -706.56)  2.5 m  (LOD_Bush)', '#-438894  Pooling/Pool_Greebles/BushTwinBerry(Clone)007  (828.17, 91.68, -689.75)  19.2 m  (LOD_Bush)', '#-438632  Pooling/Pool_Greebles/BushTwinBerry(Clone)005  (843.56, 100.91, -719.09)  19.8 m  (LOD_Bush)', '#-217346  Pooling/Pool_Greebles/BushTwinBerry(Clone)002  (811.69, 91.57, -696.63)  21.1 m  (LOD_Bush)', '#-438688  Pooling/Pool_Greebles/BushTwinBerry(Clone)006  (800.35, 92.96, -700.94)  29.2 m  (LOD_Bush)', '#-438580  Pooling/Pool_Greebles/BushTwinBerry(Clone)004  (857.77, 102.12, -716.59)  31.4 m  (LOD_Bush)', '#-524000  Pooling/Pool_Greebles/BushTwinBerry(Clone)011  (794.63, 93.27, -701.49)  34.5 m  (LOD_Bush)', '#-438376  Pooling/Pool_Greebles/BushTwinBerry(Clone)003  (781.02, 98.21, -711.66)  47.2 m  (LOD_Bush)', '#-217162  Pooling/Pool_Greebles/BushTwinBerry(Clone)001  (789.11, 107.64, -734.7)  48.4 m  (LOD_Bush)', '#-524158  Pooling/Pool_Greebles/BushTwinBerry(Clone)012  (806.6, 109.75, -755.04)  53.5 m  (LOD_Bush)', '#423616  NaturePlaced_CliffCaps/cliffcap_2 (560)  (926.9, 123.97, -762.41)  115.9 m  (LOD_Rocks)']
+['#-438458  Pooling/Pool_Bushes/TwinBerry_High(Clone)001/Twinberries_02  (828.11, 97.71, -706.56)  2.5 m  (AlternatingPickUp)', '#-438412  Pooling/Pool_Bushes/TwinBerry_High(Clone)001/Twinberries_01  (828.11, 97.71, -706.56)  2.5 m  (AlternatingPickUp)', '#-451388  Pooling/Pool_PickUps/marigold_high(Clone)002/Trigger  (830.29, 96.28, -700.31)  8.0 m', '#-438976  Pooling/Pool_Bushes/TwinBerry_High(Clone)003/Twinberries_02  (828.17, 91.68, -689.75)  19.2 m  (AlternatingPickUp)', '#-438930  Pooling/Pool_Bushes/TwinBerry_High(Clone)003/Twinberries_01  (828.17, 91.68, -689.75)  19.2 m  (AlternatingPickUp)', '#-439022  Pooling/Pool_Bushes/TwinBerry_High(Clone)003/Twinberries_03  (828.17, 91.68, -689.75)  19.2 m  (AlternatingPickUp)', '#-439282  Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_02  (843.56, 100.91, -719.09)  19.8 m  (AlternatingPickUp)', '#-439328  Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_03  (843.56, 100.91, -719.09)  19.8 m  (AlternatingPickUp)', '#-439236  Pooling/Pool_Bushes/TwinBerry_High(Clone)004/Twinberries_01  (843.56, 100.91, -719.09)  19.8 m  (AlternatingPickUp)', '#-438732  Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_01  (811.69, 91.57, -696.63)  21.1 m  (AlternatingPickUp)', '#-438824  Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_03  (811.69, 91.57, -696.63)  21.1 m  (AlternatingPickUp)', '#-438778  Pooling/Pool_Bushes/TwinBerry_High(Clone)002/Twinberries_02  (811.69, 91.57, -696.63)  21.1 m  (AlternatingPickUp)', '12 object(s), nearest first']
+
+=== piece a11
+["CutBush2.MyCut = #255912 'Sapling1_Cut'  (GameObject)"]
+Renderer ['#-538836  Sapling1_Cut(Clone)/Stick_High  (448.53, 77.17, 111.42)  4.4 m  (MeshRenderer)', '#-538872  Sapling1_Cut(Clone)/Stick_High/BillBoardSheen  (448.52, 77.17, 111.43)  4.4 m  (MeshRenderer)', '#-538762  LeavesBurst(Clone)  (448.31, 78.29, 112.36)  5.1 m  (ParticleSystemRenderer)', '#-538772  LeavesBurst(Clone)/sticks  (448.28, 78.63, 112.07)  5.3 m  (ParticleSystemRenderer)', '#-538790  Sapling1_Cut(Clone)/Stick_High  (448.17, 80.44, 111.73)  6.4 m  (MeshRenderer)', '#-538826  Sapling1_Cut(Clone)/Stick_High/BillBoardSheen  (448.15, 80.45, 111.73)  6.5 m  (MeshRenderer)', '49 object(s), nearest first']
+ParticleSystem ['#-538762  LeavesBurst(Clone)  (448.31, 78.29, 112.36)  5.1 m', '#-538772  LeavesBurst(Clone)/sticks  (448.28, 78.63, 112.07)  5.3 m', '#418324  PlayerRainFollowGo/CaveFilter/Rain Light/RainLight  (449.7, 86.9, 111.2)  11.4 m', '3 object(s), nearest first']
+Rigidbody ['#-538836  Sapling1_Cut(Clone)/Stick_High  (448.53, 77.17, 111.42)  4.4 m', '#-538790  Sapling1_Cut(Clone)/Stick_High  (448.17, 80.44, 111.73)  6.4 m', '21 object(s), nearest first']
+
+=== piece b3
+capA before 1 after 1
+capB before 1 after 1
+LOD objects 3 ['#-557754  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)003  (-399.67, 130.41, 1388.19)  15.9 m  (LOD_PickUps)', '#-558880  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)007  (-399.84, 127.56, 1415.04)  31.7 m  (LOD_PickUps)', '#-558312  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)005  (-427.97, 124.34, 1406.93)  48.6 m  (LOD_PickUps)']
+["LOD_Base.High = #254932 'M_libertycapclustertall' (Transform)  (Transform)   [0] #798864 'BillBoardPickUp' (Transform)   [1] #798744 'BillBoardSheen' (Transform)   [2] #798680 'mushroomTrigger' (Transform)   [3] #799046 'BillBoard", "LOD_Base.CurrentLodTransform = #-563390 'M_libertycapclustertallLow(Clone)004' (Transform)  (Transform)", 'LOD_Base.High.transform.childCount = 4  (Int32)']
+["LOD_Base.High = #254932 'M_libertycapclustertall' (Transform)  (Transform)   [0] #798864 'BillBoardPickUp' (Transform)   [1] #798744 'BillBoardSheen' (Transform)   [2] #798680 'mushroomTrigger' (Transform)   [3] #799046 'BillBoard", "LOD_Base.CurrentLodTransform = #-563586 'M_libertycapclustertallLow(Clone)005' (Transform)  (Transform)", 'LOD_Base.High.transform.childCount = 4  (Int32)']
+m17 []
+[]
+pass     h14a warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b4
+capA no prompt
+capA before 1 after 1
+capB before 1 after 0
+LOD objects 3 ['#-557754  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)003  (-399.67, 130.41, 1388.19)  15.9 m  (LOD_PickUps)', '#-559330  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)008  (-399.84, 127.56, 1415.04)  31.7 m  (LOD_PickUps)', '#-558312  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)005  (-427.97, 124.34, 1406.93)  48.6 m  (LOD_PickUps)']
+["LOD_Base.High = #254932 'M_libertycapclustertall' (Transform)  (Transform)   [0] #798864 'BillBoardPickUp' (Transform)   [1] #798744 'BillBoardSheen' (Transform)   [2] #798680 'mushroomTrigger' (Transform)   [3] #799046 'BillBoard", "LOD_Base.CurrentLodTransform = #-563602 'M_libertycapclustertallLow(Clone)006' (Transform)  (Transform)", 'LOD_Base.High.transform.childCount = 4  (Int32)']
+["LOD_Base.High = #254932 'M_libertycapclustertall' (Transform)  (Transform)   [0] #798864 'BillBoardPickUp' (Transform)   [1] #798744 'BillBoardSheen' (Transform)   [2] #798680 'mushroomTrigger' (Transform)   [3] #799046 'BillBoard", "LOD_Base.CurrentLodTransform = #-563806 'M_libertycapclustertallLow(Clone)007' (Transform)  (Transform)", 'LOD_Base.High.transform.childCount = 4  (Int32)']
+m17 ['Replay world: the run changed 4 pickup(s), 0 bush(es), 0 tree(s); 3 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-399.8, 127.6, 1415.0)']
+[]
+pass     h15a warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b5
+[('get #798680 GameObject.name', 'GameObject.name = "mushroomTrigger"  (String)'), ('get #798680 PickUp._itemId', 'PickUp._itemId = 276  (Int32)'), ('get #798680 PickUp._destroyTarget', "PickUp._destroyTarget = #254932 'M_libertycapclustertall'  (GameObject)"), ('get #798680 PickUp.enabled', 'PickUp.enabled = True  (Boolean)'), ('get #254932 position', "M_libertycapclustertall has no component 'position' (inspect lists them; GameObject = the object itself)"), ('get #254932 localScale', "M_libertycapclustertall has no component 'localScale' (inspect lists them; GameObject = the object itself)"), ('get #798680 position', "mushroomTrigger has no component 'position' (inspect lists them; GameObject = the object itself)")]
+["#254932  M_libertycapclustertall |   active True (inactive in hierarchy), layer 16 PropSmall, tag Untagged, scene '' |   position (0, 0, 0), local (0, 0, 0), rotation (0, 0, 0), scale (0.4, 0.4, 0.4) |   distance to the player 1447.0 m |   components (4): |     UnityEngine.Transform |     UnityEngine.MeshFilter |     UnityEngine.MeshRenderer |     AnimalTypeTrigger |   children (4): |     #798864 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter} |     #798744 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter} |     #798680 mushroomTrigger  {MeshFilter, SphereCollider, AlternatingPickUp, Rigidbody, DelayedActionSheenBillboard, DelayedActionSheenBillboard} |     #799046 BillBoardPickUpAlt (4) [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}", "#798680  M_libertycapclustertall/mushroomTrigger |   active True (inactive in hierarchy), layer 28 PickUp, tag Untagged, scene '' |   position (-0.07, 0.46, -0.07), local (-0.17, 1.14, -0.17), rotation (0, 0, 0), scale (3.25, 3.25, 3.25) |   parent #254932 M_libertycapclustertall |   distance to the player 1447.1 m |   components (7): |     UnityEngine.Transform |     UnityEngine.MeshFilter |     UnityEngine.SphereCollider  trigger |     TheForest.Items.World.AlternatingPickUp |     UnityEngine.Rigidbody |     TheForest.UI.DelayedActionSheenBillboard |     TheForest.UI.DelayedActionSheenBillboard"]
+['transform.position = (-399.67, 130.41, 1388.19)  (Vector3)', 'transform.localScale = (2.23, 1.94, 2.23)  (Vector3)', 'LOD_Base.enabled = True  (Boolean)', 'transform.parent.name = "Pool_Greebles"  (String)']
+['transform.position = (-399.84, 127.56, 1415.04)  (Vector3)', 'transform.localScale = (2.23, 1.94, 2.23)  (Vector3)', 'LOD_Base.enabled = True  (Boolean)', 'transform.parent.name = "Pool_Greebles"  (String)']
+
+=== piece b6
+capB before 1 after 0
+own caps near [] ['#-557754  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)003  (-399.67, 130.41, 1388.19)  31.9 m  (LOD_PickUps)']
+m17 ['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 0 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-399.8, 127.6, 1415.0)']
+at the start at n = (-383.6, 135.22, 1415.31)  (Vector3) ["no field or property '_missing' on ForestOverlay.Data.ReplayWorld", "no field or property '_placed' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld"]
+capB-stands at n = (-383.6, 135.22, 1415.31)  (Vector3) ["no field or property '_missing' on ForestOverlay.Data.ReplayWorld", "no field or property '_placed' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld"]
+capB-gone at n = (-383.6, 135.22, 1415.31)  (Vector3) ["no field or property '_missing' on ForestOverlay.Data.ReplayWorld", "no field or property '_placed' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld"]
+capB-stands at n = (-383.6, 135.22, 1415.31)  (Vector3) ["no field or property '_missing' on ForestOverlay.Data.ReplayWorld", "no field or property '_placed' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld", "no field or property '_actors' on ForestOverlay.Data.ReplayWorld"]
+[]
+pass     h17a warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b7
+m17 own ['#-559796  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)009  (-399.84, 127.56, 1415.04)  18.0 m  (LOD_PickUps)', '#-557754  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)003  (-399.67, 130.41, 1388.19)  31.9 m  (LOD_PickUps)', '#-558312  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)005  (-427.97, 124.34, 1406.93)  46.4 m  (LOD_PickUps)', '#-754696  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)012  (-435.43, 124.39, 1444.64)  60.5 m  (LOD_PickUps)', '#-557348  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)001  (-449.92, 121.3, 1433.27)  70.1 m  (LOD_PickUps)', '#-558540  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)006  (-440.94, 131.13, 1366.76)  75.2 m  (LOD_PickUps)', '#-671844  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)011  (-452.46, 120.93, 1442.29)  75.3 m  (LOD_PickUps)', '#-558036  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)004  (-468.06, 123.18, 1408.13)  85.6 m  (LOD_PickUps)', '#-560176  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)010  (-466.57, 125.77, 1394.52)  86.0 m  (LOD_PickUps)', '#-557518  Pooling/Pool_Greebles/MushroomLibertyCap(Clone)002  (-459.53, 132.19, 1370.2)  88.4 m  (LOD_PickUps)']
+['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 1 found here now (1 pickup(s) by their scene object), 0 trunk(s) fall.']
+start ['OverlayPlugin._host._modules[practicerun]._worldStage._missing.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._placed.Count = 1  (Int32)', "OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Live = #-559796 'MushroomLibertyCap(Clone)009' (LOD_PickUps)  (LOD_PickUps)", 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Hide = False  (Boolean)']
+capB-stands ['OverlayPlugin._host._modules[practicerun]._worldStage._missing.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._placed.Count = 1  (Int32)', "OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Live = #-559796 'MushroomLibertyCap(Clone)009' (LOD_PickUps)  (LOD_PickUps)", 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Hide = False  (Boolean)']
+capB-gone ['OverlayPlugin._host._modules[practicerun]._worldStage._missing.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._placed.Count = 1  (Int32)', "OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Live = #-559796 'MushroomLibertyCap(Clone)009' (LOD_PickUps)  (LOD_PickUps)", 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Hide = True  (Boolean)']
+[]
+m60 own []
+['Replay world: the run changed 1 pickup(s), 0 bush(es), 0 tree(s); 0 found here now (0 pickup(s) by their scene object), 0 trunk(s) fall. Not here yet: pickup 276 at (-399.8, 127.6, 1415.0)']
+start ['OverlayPlugin._host._modules[practicerun]._worldStage._missing.Count = 1  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._placed.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Live = null', 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Hide = False  (Boolean)']
+capB-stands ['OverlayPlugin._host._modules[practicerun]._worldStage._missing.Count = 1  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._placed.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Live = null', 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Hide = False  (Boolean)']
+capB-gone ['OverlayPlugin._host._modules[practicerun]._worldStage._missing.Count = 0  (Int32)', 'OverlayPlugin._host._modules[practicerun]._worldStage._placed.Count = 0  (Int32)', "OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Live = #-621432 'mushroomTrigger' (AlternatingPickUp)  (AlternatingPickUp)", 'OverlayPlugin._host._modules[practicerun]._worldStage._actors[0].Hide = True  (Boolean)']
+[]
+pass     h18a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h18b warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece b8
+pass     30-3a how far from the plant's middle he came to stand, walking: {'bush': 1.3299999999999272} | want under 2.5 m each | read [1.3299999999999272]
+look     30-3b the plant the runner stands in lies as in the run (each pair: the run, then the replay) | picture 30-3b-run-bush-in, 30-3b-bend-bush-in
+pass     30-3c the overlay's visitor that bends them | want 1 object(s) | read 1
+look     30-3d jumped back into the first one and played for 0.8 s: it lies again | picture 30-3d-run-bush-in, 30-3d-bend-again
+pass     30-3e bush scripts the log calls not as expected | want 0 | read 0
+pass     30-3f warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  30-3g no fern was near: walk through one in a run, WATCH: it bends as in the run
+by hand  30-3h a rabbit trap set by hand beside the way of a run, then WATCH that run: the trap does not fire
+
+=== piece w1
+SendPerformance false running True ion = (441.33, 71.96, 643.16)  (Vector3) 215.9 fps, GC x10, overlay tick 0.15 ms avg | heap +9678 KB/s, overlay +656.4 KB/s || 258.3 fps, GC x0, overlay tick 0.09 ms avg | heap +125 KB/s, overlay +93.5 KB/s s 86
+
+=== piece w2
+SendPerformance true running True tion = (441.3, 71.95, 643.15)  (Vector3) 238.0 fps, GC x11, overlay tick 0.13 ms avg | heap +8373 KB/s, overlay +375.1 KB/s || 261.4 fps, GC x0, overlay tick 0.08 ms avg | heap +73 KB/s, overlay +65.2 KB/s s 88
+
+=== piece w1
+SendPerformance false running True ion = (441.32, 71.95, 643.15)  (Vector3) 242.7 fps, GC x6, overlay tick 0.12 ms avg | heap +8573 KB/s, overlay +332.7 KB/s || 257.8 fps, GC x0, overlay tick 0.09 ms avg | heap +97 KB/s, overlay +78.5 KB/s s 87
+
+=== piece w2
+SendPerformance true running True ion = (441.31, 71.95, 643.15)  (Vector3) 245.0 fps, GC x4, overlay tick 0.08 ms avg | heap +8616 KB/s, overlay +520.6 KB/s || 260.3 fps, GC x0, overlay tick 0.07 ms avg | heap +100 KB/s, overlay +79.1 KB/s s 87
+
+=== piece t0
+["BepInEx_Manager has no component '_host' (inspect lists them; GameObject = the object itself)", 'Counting = False  (Boolean)', 'Status = "installed at startup"  (String)', 'OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed = 3.2469  (Single)']
+
+=== piece t1
+== SendPerformance false sampling no field or property 'AnyActive' on ForestOverlay.Core.PerfMonitor clock 71.0899 s 73
+Bridge #179: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+Perf (30 s): 258.8 fps, worst 12 ms, 0 over 50 ms, GC x0 | overlay tick 0.12 ms avg, 4.53 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +181 KB/s, overlay +114.9 KB/s (most: runtimer 7.7, bridge 1.5 KB/s)
+Allocations (30 s): 107 KB/s, 1779 objects/s; main thread 104 KB/s, 1771 objects/s; 202 types
+  by type: System.Byte[] 28 KB/s (431/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (516/s), HutongGames.PlayMaker.FsmBool 12 KB/s (258/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), System.String 6.5 KB/s (102/s), Pathfinding.OnPathDelegate 4.5 KB/s (44/s), UnityEngine.Collision 3.8 KB/s (60/s), UnityEngine.Vector3[] 3.2 KB/s (5/s), System.Single[] 1.9 KB/s (5/s), Pathfinding.PathNNConstraint 1.8 KB/s (45/s), System.Int32[] 1.7 KB/s (20/s), Pathfinding.GraphNode[] 1.1 KB/s (3/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s), System.Collections.Generic.Link[] 0.8 KB/s (6/s), UnityEngine.GameObject[] 0.8 KB/s (19/s)
+  overlay 22.5 KB/s: runtimer 21.2 KB/s, bridge 1.2 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s
+Perf (30 s): 257.7 fps, worst 6 ms, 0 over 50 ms, GC x0 | overlay tick 0.08 ms avg, 1.67 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +111 KB/s, overlay +23.3 KB/s (most: runtimer 25.9, debugview 1.3, problems 0.3 KB/s)
+Allocations (30 s): 100 KB/s, 1751 objects/s; main thread 97 KB/s, 1743 objects/s; 179 types
+  by type: System.Byte[] 23 KB/s (410/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (517/s), HutongGames.PlayMaker.FsmBool 12 KB/s (258/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), System.String 6.0 KB/s (90/s), Pathfinding.OnPathDelegate 4.6 KB/s (45/s), UnityEngine.Vector3[] 3.9 KB/s (6/s), UnityEngine.Collision 3.8 KB/s (60/s), System.Single[] 1.9 KB/s (5/s), Pathfinding.PathNNConstraint 1.8 KB/s (46/s), Pathfinding.GraphNode[] 1.4 KB/s (4/s), System.Collections.Generic.List<EventConditionEntry> 1.1 KB/s (36/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s), UnityEngine.GameObject[] 0.8 KB/s (20/s), UnityEngine.Vector2[] 0.6 KB/s (1/s)
+  overlay 15.4 KB/s: runtimer 15.2 KB/s, problems 0.2 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s, upload 0.0 KB/s
+Allocations (2 s): 105 KB/s, 1728 objects/s; main thread 101 KB/s, 1725 objects/s; 72 types
+  by type: System.Byte[] 22 KB/s (264/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (515/s), HutongGames.PlayMaker.FsmBool 12 KB/s (257/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), Pathfinding.OnPathDelegate 5.9 KB/s (58/s), UnityEngine.Vector3[] 5.5 KB/s (13/s), System.Char[] 4.3 KB/s (10/s), System.String 7.0 KB/s (141/s), UnityEngine.Collision 3.7 KB/s (60/s), Pathfinding.PathNNConstraint 2.3 KB/s (60/s), System.Collections.Generic.List<EventConditionEntry> 1.9 KB/s (61/s), Pathfinding.GraphNode[] 1.8 KB/s (8/s), System.Single[] 1.7 KB/s (4/s), EventConditionEntry[] 0.9 KB/s (30/s), EventCondition 0.7 KB/s (30/s)
+  overlay 33.5 KB/s: bridge 18.5 KB/s, runtimer 15.0 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s
+Bridge #181: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+
+=== piece t2
+== SendPerformance true sampling no field or property 'AnyActive' on ForestOverlay.Core.PerfMonitor clock 71.0935 s 73
+Perf (30 s): 258.1 fps, worst 8 ms, 0 over 50 ms, GC x0 | overlay tick 0.11 ms avg, 4.49 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +231 KB/s, overlay +126.9 KB/s (most: runtimer 10.3, bridge 4.5, debugview 1.2 KB/s)
+Bridge #218: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+Perf (30 s): 258.5 fps, worst 7 ms, 0 over 50 ms, GC x0 | overlay tick 0.08 ms avg, 2.77 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +113 KB/s, overlay +21.5 KB/s (most: runtimer 19.7, bridge 1.7, problems 0.1 KB/s)
+Allocations (30 s): 102 KB/s, 1734 objects/s; main thread 100 KB/s, 1727 objects/s; 182 types
+  by type: System.Byte[] 28 KB/s (432/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (517/s), HutongGames.PlayMaker.FsmBool 12 KB/s (258/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), System.String 5.7 KB/s (90/s), Pathfinding.OnPathDelegate 4.3 KB/s (42/s), UnityEngine.Collision 3.8 KB/s (60/s), UnityEngine.Vector3[] 3.2 KB/s (4/s), System.Single[] 1.9 KB/s (5/s), Pathfinding.PathNNConstraint 1.7 KB/s (43/s), Pathfinding.GraphNode[] 1.0 KB/s (2/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s), System.Collections.Generic.List<EventConditionEntry> 0.8 KB/s (26/s), UnityEngine.GameObject[] 0.8 KB/s (20/s), System.Char[] 0.7 KB/s (4/s)
+  overlay 20.0 KB/s: runtimer 18.6 KB/s, bridge 1.2 KB/s, problems 0.2 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s, upload 0.0 KB/s
+Perf (30 s): 259.9 fps, worst 6 ms, 0 over 50 ms, GC x0 | overlay tick 0.08 ms avg, 0.53 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +105 KB/s, overlay +15.8 KB/s (most: runtimer 17.1, debugview 1.5, collectibles 0.1 KB/s)
+Allocations (30 s): 95 KB/s, 1720 objects/s; main thread 93 KB/s, 1713 objects/s; 139 types
+  by type: System.Byte[] 23 KB/s (410/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (520/s), HutongGames.PlayMaker.FsmBool 12 KB/s (260/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), System.String 5.1 KB/s (81/s), Pathfinding.OnPathDelegate 4.5 KB/s (45/s), UnityEngine.Collision 3.8 KB/s (60/s), UnityEngine.Vector3[] 2.4 KB/s (4/s), System.Single[] 1.9 KB/s (5/s), Pathfinding.PathNNConstraint 1.8 KB/s (45/s), System.Collections.Generic.List<EventConditionEntry> 1.0 KB/s (32/s), Pathfinding.GraphNode[] 0.9 KB/s (3/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s), UnityEngine.GameObject[] 0.8 KB/s (19/s), System.Collections.Generic.List<UnityEngine.GameObject> 0.6 KB/s (20/s)
+  overlay 14.5 KB/s: runtimer 14.5 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s
+Allocations (2 s): 103 KB/s, 1712 objects/s; main thread 101 KB/s, 1712 objects/s; 73 types
+  by type: System.Byte[] 22 KB/s (250/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (519/s), HutongGames.PlayMaker.FsmBool 12 KB/s (259/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), Pathfinding.OnPathDelegate 6.0 KB/s (59/s), System.Char[] 4.3 KB/s (10/s), System.String 6.8 KB/s (137/s), UnityEngine.Collision 3.7 KB/s (60/s), Pathfinding.PathNNConstraint 2.5 KB/s (65/s), UnityEngine.Vector3[] 2.2 KB/s (14/s), Pathfinding.ABPath 2.0 KB/s (6/s), System.Single[] 1.9 KB/s (5/s), UnityEngine.GameObject[] 0.9 KB/s (22/s), Pathfinding.GraphNode[] 0.9 KB/s (7/s), System.Collections.Generic.List<EventConditionEntry> 0.8 KB/s (25/s)
+  overlay 33.2 KB/s: bridge 18.5 KB/s, runtimer 14.6 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s
+Bridge #220: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+
+=== piece t1
+== SendPerformance false sampling ['OverlayPlugin._host._modules[runtimer]._perfSampler.Active = False  (Boolean)'] clock 71.0998 s 73
+Bridge #257: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+Perf (30 s): 254.6 fps, worst 11 ms, 0 over 50 ms, GC x0 | overlay tick 0.11 ms avg, 4.26 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +251 KB/s, overlay +135.2 KB/s (most: bridge 6.1, runtimer 4.7, debugview 1.5 KB/s)
+Allocations (30 s): 111 KB/s, 1863 objects/s; main thread 108 KB/s, 1852 objects/s; 208 types
+  by type: System.Byte[] 28 KB/s (437/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (509/s), HutongGames.PlayMaker.FsmBool 12 KB/s (254/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), System.String 7.0 KB/s (116/s), Pathfinding.OnPathDelegate 4.2 KB/s (42/s), UnityEngine.Vector3[] 3.8 KB/s (8/s), UnityEngine.Collision 3.8 KB/s (60/s), ForestOverlay.Data.RunPack.Slot[] 2.1 KB/s (0/s), System.Single[] 1.9 KB/s (6/s), System.Collections.Generic.List<EventConditionEntry> 1.7 KB/s (56/s), Pathfinding.PathNNConstraint 1.7 KB/s (44/s), Pathfinding.GraphNode[] 1.3 KB/s (5/s), ForestOverlay.Data.RunPack.Slot 1.0 KB/s (14/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s)
+  overlay 23.1 KB/s: runtimer 21.6 KB/s, bridge 1.2 KB/s, problems 0.2 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s, upload 0.0 KB/s
+Perf (30 s): 254.2 fps, worst 5 ms, 0 over 50 ms, GC x0 | overlay tick 0.08 ms avg, 0.58 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +115 KB/s, overlay +23.0 KB/s (most: runtimer 26.3, debugview 1.5, collectibles 0.1 KB/s)
+Allocations (30 s): 97 KB/s, 1755 objects/s; main thread 95 KB/s, 1745 objects/s; 185 types
+  by type: System.Byte[] 24 KB/s (411/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (508/s), HutongGames.PlayMaker.FsmBool 12 KB/s (254/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), System.String 5.2 KB/s (83/s), Pathfinding.OnPathDelegate 4.2 KB/s (42/s), UnityEngine.Collision 3.7 KB/s (60/s), UnityEngine.Vector3[] 2.5 KB/s (7/s), System.Single[] 1.8 KB/s (5/s), Pathfinding.PathNNConstraint 1.7 KB/s (44/s), System.Collections.Generic.List<EventConditionEntry> 1.5 KB/s (49/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s), Pathfinding.GraphNode[] 0.9 KB/s (5/s), UnityEngine.GameObject[] 0.8 KB/s (20/s), EventConditionEntry[] 0.8 KB/s (25/s)
+  overlay 14.8 KB/s: runtimer 14.7 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s
+Allocations (2 s): 122 KB/s, 1885 objects/s; main thread 121 KB/s, 1892 objects/s; 79 types
+  by type: System.Byte[] 42 KB/s (488/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (512/s), HutongGames.PlayMaker.FsmBool 12 KB/s (256/s), UnityEngine.ContactPoint[] 8.2 KB/s (60/s), System.String 9.4 KB/s (149/s), Pathfinding.OnPathDelegate 4.6 KB/s (45/s), System.Char[] 4.3 KB/s (10/s), UnityEngine.Collision 3.8 KB/s (60/s), UnityEngine.Vector3[] 2.3 KB/s (4/s), System.Single[] 1.9 KB/s (5/s), Pathfinding.PathNNConstraint 1.8 KB/s (46/s), System.Reflection.MethodBase[] 1.3 KB/s (0/s), System.Collections.Generic.List<EventConditionEntry> 1.2 KB/s (39/s), UnityEngine.GameObject[] 0.7 KB/s (17/s), ForestOverlay.Data.RunSample[] 0.7 KB/s (1/s)
+  overlay 33.8 KB/s: bridge 18.5 KB/s, runtimer 15.2 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s, upload 0.0 KB/s
+Bridge #259: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+
+=== piece t2
+== SendPerformance true sampling ['OverlayPlugin._host._modules[runtimer]._perfSampler.Active = True  (Boolean)'] clock 70.902 s 73
+Bridge #296: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+Perf (30 s): 255.6 fps, worst 11 ms, 0 over 50 ms, GC x0 | overlay tick 0.11 ms avg, 7.70 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +206 KB/s, overlay +107.4 KB/s (most: runtimer 17.2, bridge 1.5 KB/s)
+Allocations (30 s): 100 KB/s, 1798 objects/s; main thread 98 KB/s, 1786 objects/s; 202 types
+  by type: System.Byte[] 28 KB/s (433/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (509/s), HutongGames.PlayMaker.FsmBool 12 KB/s (254/s), System.String 6.1 KB/s (95/s), Pathfinding.OnPathDelegate 4.7 KB/s (46/s), UnityEngine.ContactPoint[] 4.0 KB/s (60/s), UnityEngine.Collision 3.7 KB/s (60/s), UnityEngine.Vector3[] 3.5 KB/s (9/s), System.Single[] 1.9 KB/s (5/s), Pathfinding.PathNNConstraint 1.9 KB/s (48/s), System.Collections.Generic.List<EventConditionEntry> 1.2 KB/s (40/s), Pathfinding.GraphNode[] 1.1 KB/s (6/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s), UnityEngine.GameObject[] 0.8 KB/s (20/s), System.Char[] 0.7 KB/s (4/s)
+  overlay 19.4 KB/s: runtimer 18.2 KB/s, bridge 1.2 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s
+Perf (30 s): 253.1 fps, worst 11 ms, 0 over 50 ms, GC x0 | overlay tick 0.08 ms avg, 0.71 max | GL 0.01 ms/frame, 2.0 passes (8.0 skipped), 0 verts/frame | heap +107 KB/s, overlay +16.2 KB/s (most: runtimer 17.5, debugview 1.5, problems 0.1 KB/s)
+Allocations (30 s): 96 KB/s, 1767 objects/s; main thread 93 KB/s, 1757 objects/s; 172 types
+  by type: System.Byte[] 24 KB/s (411/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 20 KB/s (505/s), HutongGames.PlayMaker.FsmBool 12 KB/s (253/s), System.String 6.5 KB/s (94/s), UnityEngine.Vector3[] 4.3 KB/s (8/s), Pathfinding.OnPathDelegate 4.2 KB/s (42/s), UnityEngine.ContactPoint[] 4.0 KB/s (60/s), UnityEngine.Collision 3.8 KB/s (60/s), System.Single[] 1.9 KB/s (6/s), Pathfinding.PathNNConstraint 1.7 KB/s (43/s), System.Collections.Generic.List<EventConditionEntry> 1.5 KB/s (47/s), Pathfinding.GraphNode[] 1.3 KB/s (5/s), System.Reflection.MethodBase[] 0.9 KB/s (0/s), UnityEngine.GameObject[] 0.8 KB/s (20/s), EventConditionEntry[] 0.7 KB/s (24/s)
+  overlay 14.7 KB/s: runtimer 14.4 KB/s, problems 0.2 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s, upload 0.0 KB/s
+Allocations (2 s): 125 KB/s, 1971 objects/s; main thread 125 KB/s, 1977 objects/s; 84 types
+  by type: System.Byte[] 43 KB/s (512/s), System.Collections.Generic.List.Enumerator<TheForest.Utils.CullingGrid.Cell> 19 KB/s (495/s), HutongGames.PlayMaker.FsmBool 12 KB/s (248/s), System.String 12 KB/s (176/s), Pathfinding.OnPathDelegate 4.9 KB/s (49/s), System.Char[] 4.3 KB/s (10/s), UnityEngine.ContactPoint[] 4.0 KB/s (60/s), UnityEngine.Collision 3.7 KB/s (60/s), UnityEngine.Vector3[] 2.3 KB/s (8/s), Pathfinding.PathNNConstraint 2.0 KB/s (52/s), System.Single[] 1.8 KB/s (5/s), System.Reflection.MethodBase[] 1.3 KB/s (0/s), System.Collections.Generic.List<EventConditionEntry> 1.3 KB/s (43/s), Pathfinding.ABPath 1.1 KB/s (3/s), UnityEngine.Vector2[] 0.9 KB/s (2/s)
+  overlay 33.9 KB/s: bridge 18.5 KB/s, runtimer 15.3 KB/s, collectibles 0.0 KB/s, gamefixes 0.0 KB/s, runmode 0.0 KB/s
+Bridge #298: call BepInEx_Manager OverlayPlugin._host._modules[debugview].ToggleAllocations -> ok, 1 line(s)
+

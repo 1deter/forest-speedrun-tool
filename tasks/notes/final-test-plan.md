@@ -6,7 +6,7 @@ Not counted: what is built or released outside that list, above all the gates of
 
 ## How to work through it
 
-- What is still open, sorted by who can play it, and the sittings: [hand-sittings.md](hand-sittings.md) (2027-01-02, 103 open). How testers work: [next-tester-sessions.md](next-tester-sessions.md).
+- What is still open, sorted by who can play it, and the sittings: [hand-sittings.md](hand-sittings.md) (2027-01-02, 98 open). How testers work: [next-tester-sessions.md](next-tester-sessions.md).
 - One round = one place or one kind of run, about half an hour of game. A tester takes two or three, writes its handover, and a fresh one goes on. A round that runs long stops after any numbered step.
 - Rounds 1 to 14 first (official runs, timing, saves). In the replay rounds, record the run once and watch it for every step.
 - A task closes only when its step was seen whole in this test, by the tester who saw it, with a shot or a log line. What the older evidence lacks is in `confirmation-sweep.md` section 9; what was seen before is in `confirmation-sweep-table.md`. A step that names a note or "check lines" means those lines word for word; "check lines" are in `bug-hunt-in-game.md`.
