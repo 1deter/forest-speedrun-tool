@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**91 of the plan's 532 checks are open:** 63 a tester can play alone (the sittings below),
+**88 of the plan's 532 checks are open:** 60 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
 
 ## The same for every sitting
@@ -46,12 +46,12 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
 | 21 | water and birds | T-1598 T-1258 |
 | 22 | fire on animals, food | T-2270 T-2296 |
-| 24 | every building | T-1586 T-1588 |
+| 24 | every building | T-1588 |
 | 25 | loads and the camera | T-1384 T-1422 T-1626 |
 | 26 | old runs | T-1344 T-2329 T-1551 T-1626 |
 | 27 | beside ModAPI | T-0246 T-1280 T-0295 T-0308 |
 | 28 | updates and the switch | T-0990 T-2198 T-1387 |
-| 29 | a gamepad's steps without a gamepad | T-0700 T-1970 T-2199, what is left: their rows |
+| 29 | a gamepad's steps without a gamepad | T-0700, what is left needs a real pad: its row |
 | 30 | a send that goes nowhere, co-op, a long fight | T-1010 T-1613 T-1363 T-1233 |
 | 31 | the lab in replays | T-1211 T-1582 T-1368 |
 | 33 | buildings hit and mended | T-1589 T-2152 |
@@ -204,7 +204,6 @@ Sitting 23 is played (`pc-2027-01-02-tester-2-s31/run.md`: T-2252, T-2297). Here
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1586 | once the outline of the sticks on a defensive wall is mended: place it in a run, wait, finish, WATCH (`pc-2027-01-02-tester-2-s32/run.md`; hole, bridge, big rack passed there) | the outline from its moment, once |
 | T-1588 | 11 (needs the whole test, 40 min); of 33 only a load through the title, if a run can hold one | as written |
 
 ## 25: loads and the camera
@@ -238,12 +237,13 @@ The game copy only, files put back after: round 43 in final-test-plan.md.
 ## 28: updates and the switch
 
 `play-round.py 42 --only 2 3`, Steam open, then closed (never while another tester's game runs).
+By hand: the practice file's download has an address of its own. Set `_packFetch.BaseOverride` as well as `_checker.BaseOverride`, read it back, or it asks GitHub and the switch goes through (`pc-2027-01-02-tester-2-s35/tools/c1.py`).
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0990 | ENTER in the switch's box by hand. Seen whole by tester-1 on 31 December, but the tool takes only tester-2's word, so once in copy 2 | one game, no console window, BepInEx loaded; the two thin rules |
-| T-2198 | T-2198.md 7 and 8 | Enter does the one action; `UPDATES NOT` ... while it downloads |
-| T-1387 | an update with ModAPI in (after 27), one while a run is going, the site's installer after a download | it arrives, the run is not touched |
+| T-0990 | NOT IN A COPY: the switch and RESTART TO INSTALL restart through Steam, and Steam starts the main install (it did on 2 January). Seen whole by tester-1 on 31 December in the main install, but the tool takes only tester-2's word: once more there, if denis says so | one game, no console window, BepInEx loaded; the two thin rules |
+| T-2198 | 7 and 8 PASS, 2 January (`pc-2027-01-02-tester-2-s35`). Left of 2: `/ update` with an update downloaded, in a run; RESTART TO INSTALL by the mouse outside a run (restarts: not in a copy, as above) | the box in a run too; by mouse at once |
+| T-1387 | an update with ModAPI in (after 27), the site's installer after a download. While a spot's run is going: PASS, 2 January. In a copy end the game and start it by its exe, never RESTART TO INSTALL | it arrives, the run is not touched |
 
 ## 29: a gamepad's steps without a gamepad
 
@@ -251,9 +251,7 @@ Played 2 January but for what the rows name: `pc-2027-01-02-tester-2-s33/run.md`
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0700 | 6: A on a page that brings no not-valid box (the bridge always brings it: a build without one, by a real pad); 10: typing in a box | the run starts once; nothing moves |
-| T-1970 | 4, paused, CONTROLS and DISPLAY: the pointer rests on a row, a step, the mouse moved | one row lit at a time |
-| T-2199 | T-2199.md 8: ENTER in the switch box (with 28's T-0990), ENTER and ESC in RESET's question | as before |
+| T-0700 | 6: A on a page that brings no not-valid box (the bridge always brings it: a build without one, by a real pad: denis). 10 PASS, 2 January | the run starts once |
 
 ## 30: a send that goes nowhere, co-op, a long fight
 
