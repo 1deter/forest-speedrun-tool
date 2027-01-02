@@ -201,7 +201,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 ## 23: hit by a cannibal
 
-God mode off and cannibals on: `r.cheats(GodMode=False, NoEnemies=False)`. T-2251 is closed (`pc-2027-01-02-tester-2-s30/run.md`). Round 35's step 6 leaves cannibals about that kill him: `b.clean(r)` after it. `come()` and `angry` in that folder's `tools/e6.py` bring one to him in about 3 s.
+God mode off and cannibals on: `r.cheats(GodMode=False, NoEnemies=False)`. T-2251 is closed (`pc-2027-01-02-tester-2-s30/run.md`). `come()` and `angry` in that folder's `tools/e6.py` bring one to him in about 3 s.
 
 | Task | Do | What must be there |
 |---|---|---|
