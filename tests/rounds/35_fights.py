@@ -1,6 +1,7 @@
 """Round 35 of the test plan (final-test-plan.md): fights in a replay. Played by scripts/play-round.py. Enemies are called
 by the game's own spawner; every picture of the run holds the game up for about a second, which is the freeze of T-1278.
-T-2251.md 1 to 4 and T-2252.md 1 to 4 and 6 have passed; the red over the bag is round 28's."""
+T-2251.md 1 to 4 and T-2252.md 1 to 4 and 6 have passed; the red over the bag is round 28's.
+There is no step 6: cannibals beside him in noclip were played by hand on 2 January 2027 (T-2251, tasks/notes/pc-2027-01-02-tester-2-s30)."""
 import math
 import re
 
@@ -313,7 +314,7 @@ def animals(r):
     r.by_hand("a deer killed and skinned in a run: its body turns skinned at the same moment in the replay")
 
 
-# --- step 5, 6: the watcher's own enemies ---------------------------------------------------------------------
+# --- step 5: the watcher's own enemies ---------------------------------------------------------------------
 
 
 def own(r):
@@ -363,56 +364,11 @@ def own(r):
     r.look("after it: his own cannibals about again", r.shot("own-back"))
 
 
-def unhurt(r):
-    """T-2251, T-2252: real cannibals beside him in noclip."""
-    s, x, g = side(r), lib(r), r.g
-    x.calm(r)
-    v = r.shared("18_views")
-    awake(r)
-    g.run("wait 3")     # the families were kept out until now
-    for i in range(5):
-        call(r, "male", 4 + i % 2)
-        g.run("wait 3")
-        if len(bodies(r)) > 1:
-            break
-        print("cannibals after call %d: %d" % (i + 1, len(bodies(r))), "NoEnemies", g.get("static:Cheats", "NoEnemies"))
-    if not bodies(r):
-        return r.stop("no cannibal came in five calls (log.txt has each)")
-    r.shot("skin-before")
-    r.undo("call %s %s.EndNoclip \"the step ended\"" % (e2e.PLUGIN, g.mod(v.VIEWS)), "wait 1")
-    mark = r.mark()
-    for _ in range(3):
-        g.run("tab close", "call " + v.path(r, "ToggleNoclip"), "wait 0.6")
-        for _ in range(5):      # asked for while a replay's own game still comes back, it starts by itself after that
-            if v.get(r, "NoclipOn") == "True":
-                break
-            g.run("wait 1")
-        if v.get(r, "NoclipOn") == "True":
-            break
-    if v.get(r, "NoclipOn") != "True":
-        return r.stop("noclip did not start in three tries: %s; %s" % (v.get(r, "_status"), [l.split("]", 1)[-1].strip() for l in r.said(mark).splitlines() if "Noclip:" in l][-3:]))
-    r.cheats(GodMode=False, NoEnemies=False)
-    health = lambda: float(g.get("player", "PlayerStats.Health") or "nan")
-    was = health()
-    least = 99
-    for _ in range(12):
-        angry(r)
-        g.run("wait 1")
-        here = x.here(r)
-        least = min([least] + [e2e.dist(here, p) for _, p in bodies(r)])
-    now = health()
-    r.cheats(GodMode=True, NoEnemies=True)
-    r.read("noclip for 12 s with angry cannibals: how near the nearest came, m; health lost", "under 3, 0", [round(least, 1), round(was - now, 1)], lambda v: v[0] < 3 and v[1] <= 0.5)
-    g.run("call %s %s.EndNoclip \"the step\"" % (e2e.PLUGIN, g.mod(v.VIEWS)), "wait 1")
-    r.look("his arms before and after it: no blood on them, no red edge", "skin-before", r.shot("skin-after"))
-
-
 STEPS = [
     ("1", "a fight with five kinds beside its replay", ["T-1176", "T-1074", "T-1075", "T-1150", "T-1352", "T-1342", "T-1278"], fight, False),
     ("3", "a fight of 90 s", ["T-1171"], long, False),
     ("4", "an animal, killed", ["T-1151", "T-1191"], animals, False),
     ("5", "the watcher's own cannibals under it, one dying", ["T-1152", "T-1413"], own, False),
-    ("6", "cannibals beside him in noclip", ["T-2251", "T-2252"], unhurt, False),
     ("7", "the boss beside her replay", ["T-1074", "T-1075", "T-1278"], boss, False),
 ]
 LEFT = {"T-1191": "skinned at its moment: by hand if the Take did not skin it"}
