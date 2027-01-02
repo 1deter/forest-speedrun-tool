@@ -3967,7 +3967,9 @@ finish counts as a new best.
   from the values a run records anyway; what is on, air, eye, fuel and the
   armour kinds are read off the dial five times a second (`Dial...` channels).
   Where the runner had no dial (book, cutscene) there is none. A run from
-  before has the bars without marks. The `Cold` value is now the game's
+  before has the bars without marks. What blinks on it goes by the
+  replay's time and stands with it (author, 2026-12-22 and 2027-01-02; T-2286,
+  not seen in game). The `Cold` value is now the game's
   `IsCold`; before, it never changed.
 - **What a held thing shows** (T-1218; how: thread's choice): the squares and
   the pin of the map, the camcorder's film, and the animator any held model has

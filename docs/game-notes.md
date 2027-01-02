@@ -3850,6 +3850,9 @@ tasks/notes/pc-2026-12-22-il/health-dial.md.
 - **Two are read back.** `AirReserve` found on out of water plays the gasp and
   refills the lungs, each frame; `StomachStarvation` found on or off resets
   the hunger's timers. So never switch the game's own.
+- The low marks blink by themselves, in real time (author's look, 2027-01-02:
+  a low stomach flashed on under a replay that stood): by NGUI tweens of their
+  own, from the code; the log line `Replay dial: N pieces` names them (T-2286).
 - `Cold` on `PlayerStats` is dead: nothing reads or writes it. `IsCold` is real.
 - **Its place on the screen** (T-1609, built on in `Game/DialShow.Box`; seen
   working in the author's picture of v0.24.528, 2026-12-30: the bar ended before the dial): the corners of the ring sprites (`HealthBar`, `StaminaBar`,

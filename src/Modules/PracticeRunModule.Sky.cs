@@ -83,7 +83,7 @@ namespace ForestOverlay.Modules
             _stand.Tick();
             if (ReferenceEquals(_dialFor, src))
             {
-                try { _dialShow.Show(t); }
+                try { _dialShow.Show(t, _clock.Paused || _barScrub); }
                 catch (System.Exception e)
                 {
                     Ctx.Log.LogWarning("Replay dial: the watcher's own stays, " + e.GetType().Name + ": " + e.Message);
