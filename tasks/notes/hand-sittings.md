@@ -140,7 +140,7 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0593 | `T-2885.md`, steps 1 and 2 at 1920x1080, 2560x1440 and 2560x1664, from v0.24.554 on; 4K is proved by tests, don't ask for it | what those steps say, beside `docs/mocks/T-0482.html` |
+| T-0593 | what is left (`pc-2027-01-01-tester-2-s21/run.md`): the small arrow of a link on the run file's Runs page at 1920x1080, 2560x1440 and 2560x1664; with 16's `--run-file` start | crisp, no seam, no blur, the same shape at each size |
 
 ## 15: ONLINE and the site
 
@@ -160,7 +160,7 @@ The website's parts on the local site.
 | T-1603 | T-1603.md 9: 60 s with two lines up at the bottom left, 60 s with none | `item cards` in the frame's share, the two files' sizes |
 | T-1358 | a passenger found and a drawing taken in a run | both ticked on the 100% list as they happen |
 | T-1424 | a fight recorded (`play-round.py 35`), the log's `Replay sounds:` line, the number of sounds and kinds against one of the older fights' (`git grep "Replay sounds" -- tasks/notes`), its WATCH | no method left to reflection or which; as many sounds and kinds; running sounds end. Whether it sounds the same needs an ear: say what is left |
-| T-1712 | T-1710.md part 3 with `CaveEntrySkipSweep` on: memory over five trips, an exit at once, a Quick load, a game save (`pc-2026-12-23-tester-1cn/run.md`, *Not tested*). Whether runs ever get it is the moderators' word, not this task | nothing breaks; the numbers written down; off again after |
+| T-1712 | what is left (`pc-2027-01-01-tester-2-s21/run.md`): `call static:ForestOverlay.Game.PerfPatches _self.ApplyCaveSweep`, then `LocalPlayer Stats.JustSave` opens the slot screen, slot 5 clicked; `_self.RemoveCaveSweep` after. Whether runs ever get it is the moderators' word, not this task | the save's clean-up stands in the log as with the switch off; no error |
 
 ## 17: plants taken and cut
 
