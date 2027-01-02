@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2089 log calls.
+373 prefixes from 2090 log calls.
 
 ## `ActionRecorder`
 
@@ -3390,6 +3390,7 @@ Written by PickupKeeper.cs, SavestateBridge.cs, SavestateModule.cs; info / warni
 - warning `Savestate capture: <inner>`
 - info `Savestate capture: glider dropped for the save, <back>.`
 - info `Savestate capture: <menu> first, as the game's save does.`
+- info `Savestate capture: at a raft's oar - held items taken from what it put away (<..>).`
 - warning `Savestate capture: could not write the file: <ex.Message>`
 - info `Savestate capture: on a <..> (<p.Ride>) - a restore puts you back on it.`
 - info `Savestate capture: the book is open - held items taken from what it put away (<..>).`

@@ -225,10 +225,34 @@ namespace ForestOverlay.Game
                 if (sit == null || _upFromSeat == null) return "sitting, the game's way up not found";
                 _upFromSeat.Invoke(sit, null);
                 // It does nothing while they are still sitting down; the game's other way up does not ask.
-                if (Flag(_sitting, anim) && _forceUp != null) _forceUp.Invoke(sit, null);
+                if (Flag(_sitting, anim) && _forceUp != null)
+                {
+                    _forceUp.Invoke(sit, null);
+                    Loosen();      // it left the body held (live, one reading: isKinematic 3 s on)
+                }
                 return Flag(_sitting, anim) ? "still sitting: the game's way up did nothing" : "up from the seat";
             }
             catch (Exception ex) { return "leaving the oar / seat failed: " + (ex.InnerException ?? ex).Message; }
+        }
+
+        private static void Loosen()
+        {
+            Rigidbody body = Body();
+            if (body == null) return;
+            body.isKinematic = false;
+            body.useGravity = true;
+        }
+
+        /// The player rows. The weapon is put away then, and the game takes it out again once they let go.
+        public static bool AtOar()
+        {
+            try
+            {
+                Resolve();
+                object anim = Anim();
+                return anim != null && _oarOf != null && (_oarOf.GetValue(anim) as Component) != null;
+            }
+            catch (Exception) { return false; }
         }
 
         /// After a load: a state captured at the oar holds the player as a child of the raft, and nobody rows
@@ -246,6 +270,10 @@ namespace ForestOverlay.Game
                 player.rotation = Quaternion.Euler(0f, player.eulerAngles.y, 0f);
                 MethodInfo off = fpc != null ? fpc.GetType().GetMethod("OffRaft", Any, null, Type.EmptyTypes, null) : null;
                 if (off != null) off.Invoke(fpc, null);
+                // What the oar holds them by, should the state have brought it along.
+                Behaviour walk = fpc as Behaviour;
+                if (walk != null) walk.enabled = true;
+                Loosen();
                 return "captured at the oar: taken off the raft";
             }
             catch (Exception ex) { return "taking the player off the raft failed: " + (ex.InnerException ?? ex).Message; }
