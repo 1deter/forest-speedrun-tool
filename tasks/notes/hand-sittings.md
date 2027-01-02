@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**92 of the plan's 532 checks are open:** 64 a tester can play alone (the sittings below),
+**91 of the plan's 532 checks are open:** 63 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
 
 ## The same for every sitting
@@ -51,7 +51,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 26 | old runs | T-1344 T-2329 T-1551 T-1626 |
 | 27 | beside ModAPI | T-0246 T-1280 T-0295 T-0308 |
 | 28 | updates and the switch | T-0990 T-2198 T-1387 |
-| 29 | a gamepad's steps without a gamepad | T-0700 T-1970 T-0996 T-2199 |
+| 29 | a gamepad's steps without a gamepad | T-0700 T-1970 T-2199, what is left: their rows |
 | 30 | a send that goes nowhere, co-op, a long fight | T-1010 T-1613 T-1363 T-1233 |
 | 31 | the lab in replays | T-1211 T-1582 T-1368 |
 | 33 | buildings hit and mended | T-1589 T-2152 |
@@ -223,7 +223,7 @@ Runs of before 22 and 24 December: none is left in copy 2 (looked again 2 Januar
 |---|---|---|
 | T-1344 | T-1344.md 9 (8, the book, is mended and seen: T-2276) | as before |
 | T-2329 | T-2329-in-game.md 8 | `HIT BY AN ENEMY` |
-| T-1551 | a run of before v0.24.497 beside a building; besides, on any new run, bar and HUD over an icon and another window size | the own house icons as before, no error; bar and HUD over the icons |
+| T-1551 | a run of before v0.24.497 beside a building (bar, HUD and 1280x720 on a new run: seen 2 January) | the own house icons as before, no error |
 | T-1626 | a run of v0.24.499 or before (its last line) | `0 body place(s)`, it looks as it did |
 
 ## 27: beside ModAPI
@@ -247,14 +247,13 @@ The game copy only, files put back after: round 43 in final-test-plan.md.
 
 ## 29: a gamepad's steps without a gamepad
 
-Sent over the bridge: `axis Vertical -1 0.2`, `press Take`, `press Back`. That a real pad is read stays unproved, the task says so itself.
+Played 2 January but for what the rows name: `pc-2027-01-02-tester-2-s33/run.md`. Sent over the bridge: `axis Vertical -1 0.2`, `press Take`, `press Back`. That a real pad is read stays unproved, the task says so itself.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0700 | T-0700.md 1 to 10 | as the note says |
-| T-1970 | T-1970.md 4: GAMEPLAY, CONTROLS and the pause menu's Options; 1 to 3 were seen | one row lit at a time |
-| T-0996 | a step on to a slider of the game's Options; left and right by `axis SetOption 1 0.2` (not tried, T-1039) | our thumb lights, moves and the number follows |
-| T-2199 | T-2199.md 6, 8 (Edit HUD's list and typed lines) and 9 | nothing behind the line moves |
+| T-0700 | 6: A on a page that brings no not-valid box (the bridge always brings it: a build without one, by a real pad); 10: typing in a box | the run starts once; nothing moves |
+| T-1970 | 4, paused, CONTROLS and DISPLAY: the pointer rests on a row, a step, the mouse moved | one row lit at a time |
+| T-2199 | T-2199.md 8: ENTER in the switch box (with 28's T-0990), ENTER and ESC in RESET's question | as before |
 
 ## 30: a send that goes nowhere, co-op, a long fight
 
