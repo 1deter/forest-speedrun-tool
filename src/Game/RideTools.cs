@@ -228,7 +228,7 @@ namespace ForestOverlay.Game
                 if (Flag(_sitting, anim) && _forceUp != null)
                 {
                     _forceUp.Invoke(sit, null);
-                    Loosen();      // it left the body held (live, one reading: isKinematic 3 s on)
+                    Loosen();      // after a load that deleted the chair the body read kinematic still (live, once)
                 }
                 return Flag(_sitting, anim) ? "still sitting: the game's way up did nothing" : "up from the seat";
             }
