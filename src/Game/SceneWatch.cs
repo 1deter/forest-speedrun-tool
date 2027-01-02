@@ -15,7 +15,9 @@ namespace ForestOverlay.Game
     // reading has a price that does not grow with the base: a share of the
     // renderers thirty times a second, those of a building where something
     // just moved first. A sweep round the runner finds the buildings, also
-    // in shares.
+    // in shares: one column of the ground (Data/SweepTiles) or so many of
+    // what it met a reading, as all 50 m at once, with the names, cost up to 0.99 ms
+    // in one reading (T-2891).
     //
     // What a building is: an object of its own whose name says so. Live
     // lists of 125 of the game's 129 kinds (tasks/notes/pc-2026-12-23f-tester2):
@@ -37,7 +39,11 @@ namespace ForestOverlay.Game
         // Readings a tick (0.005 ms per 100 of them, live), of them for what moves now, and how many may be read for the first time.
         private const int ReadATick = 500, HotATick = 350, FirstATick = 100, NewATick = 100;
         private const float SweepEvery = 1.5f, SweepReach = 50f, Followed = 90f;
-        private const int SweepATick = 80, MaxSweep = 4096;
+        // What stood this much nearer than the reach at the last whole sweep was met by it. A sweep lasts a second or more, a raft sails meanwhile.
+        private const float SweepEdge = 8f;
+        private const int SweepATick = 80, MaxSweep = 256, MaxThick = 4096, NamedATick = 50;   // of one column; of a smallest one
+        private const int AsksATick = 1, AsksFirst = 3;      // columns a reading; in a run's first sweep and after a jump
+        private const float Jump = 15f;           // the runner was this much elsewhere one reading ago
         private const float HotFor = 1.5f, ListEveryHot = 0.25f;
         private const int MaxBones = 60, MaxSpare = 10000;
         private const float PosTol = 0.004f, TurnDot = 0.999996f, SizeTol = 0.004f, BoneTol = 0.01f;
@@ -153,13 +159,18 @@ namespace ForestOverlay.Game
         private static bool _begun, _warm;
         private static readonly Dictionary<Renderer, KeyValuePair<Group, int>> Levels = new Dictionary<Renderer, KeyValuePair<Group, int>>();
         private static readonly List<Transform> Lent = new List<Transform>();   // whole objects those scripts switch
-        private static readonly Collider[] Sweep = new Collider[MaxSweep], Hits = new Collider[128];
+        private static readonly Collider[] Sweep = new Collider[MaxSweep], Thick = new Collider[MaxThick], Hits = new Collider[128];
+        private static readonly SweepTiles Tiles = new SweepTiles(SweepReach);
+        private static bool _sweeping, _hurry;
+        private static Collider[] _answer = Sweep;   // the one the last column was written to
+        private static Vector3 _wasAt;
+        private static int _namedAt = -1;         // of Named, the next this sweep looks at
         private static int _swept, _sweepAt, _tick, _next, _nextList, _first;
         private static int _hand;                 // the blueprint in the runner's hands, as last asked
         private static float _handNext;
-        private static int _filled;
-        private static bool _cut;                 // the sweep found more than it can hold
-        private static float _sweepNext, _reach = SweepReach, _lastT;
+        private static int _filled, _met;         // colliders: of this sweep so far, of the last whole one
+        private static bool _cut;                 // even a smallest column held more than an answer
+        private static float _sweepNext, _lastT;
         private static Vector3 _sweepFrom, _knownFrom;
         private static float _knownReach;         // what stands this near to _knownFrom was found by the last whole sweep
 
@@ -194,8 +205,12 @@ namespace ForestOverlay.Game
             _load = -1f;
             Levels.Clear();
             Below.Clear();
-            Array.Clear(Sweep, 0, _swept);
+            Array.Clear(_answer, 0, _swept);
             _swept = _sweepAt = _next = _nextList = 0;
+            Tiles.Clear();
+            _sweeping = false;
+            _hurry = true;
+            _namedAt = -1;
             _sweepNext = _knownReach = _lastT = _topsDue = 0f;
             _hand = 0;
             _failed = _begun = false;
@@ -279,7 +294,7 @@ namespace ForestOverlay.Game
         // What it costs, for the test (Game/BuildProbe.Recorder).
 #if DEV
         private static readonly System.Diagnostics.Stopwatch Watch = new System.Diagnostics.Stopwatch();
-        private static double _spent, _worst;
+        private static double _spent, _worst, _askWorst, _namesWorst;   // the last two: of a reading's look for buildings, by the physics and by name
         private static int _readings, _over;
         private static string _did, _slow = "", _late = "";   // what was new in this reading; the readings over 0.5 ms; foam that came late
         private static string _step;              // the dearest step of this reading, what it took, and where the step now going began
@@ -290,10 +305,10 @@ namespace ForestOverlay.Game
         public static string Spent()
         {
             string said = Things.Count + " buildings, " + Ones.Count + " meshes; " + _readings + " readings, " + (_spent / Math.Max(1, _readings)).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) +
-                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms; sweep " + _reach.ToString("0") + " m" + _late;
+                          " ms each, worst " + _worst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " ms, " + _over + " over 0.5 ms; sweep " + _met + " met, asked " + _askWorst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + ", names " + _namesWorst.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + _late;
             if (_slow.Length > 0 && _log != null) _log.LogInfo("Replay buildings: readings over 0.5 ms since the last time asked: " + _slow + ".");
             _slow = _late = "";
-            _spent = _worst = 0;
+            _spent = _worst = _askWorst = _namesWorst = 0;
             _readings = _over = 0;
             return said;
         }
@@ -310,12 +325,16 @@ namespace ForestOverlay.Game
 #endif
         }
 
+        private const string Asking = "sweep, asking", Naming = "sweep, names";
+
         /// A step of this reading is over.
         [System.Diagnostics.Conditional("DEV")]
         private static void Step(string name)
         {
 #if DEV
             double now = Watch.Elapsed.TotalMilliseconds;
+            if (name == Asking) _askWorst = Math.Max(_askWorst, now - _stepFrom);
+            if (name == Naming) _namesWorst = Math.Max(_namesWorst, now - _stepFrom);
             if (now - _stepFrom > _stepMs) { _stepMs = now - _stepFrom; _step = name; }
             _stepFrom = now;
 #endif
@@ -487,6 +506,7 @@ namespace ForestOverlay.Game
         {
             SceneManager.GetActiveScene().GetRootGameObjects(Tops);
             Named.Clear();
+            _namedAt = -1;            // the next sweep has the new ones
             _topAt = 0;
         }
 
@@ -518,7 +538,7 @@ namespace ForestOverlay.Game
         private static void Warm()
         {
             float began = Time.realtimeSinceStartup;
-            Type[] all = { typeof(SceneWatch), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
+            Type[] all = { typeof(SceneWatch), typeof(SweepTiles), typeof(PartWatch), typeof(Thing), typeof(One), typeof(Group), typeof(SceneSet), typeof(SceneThing), typeof(SceneGroup), typeof(NoneWait), typeof(MovePath), typeof(SceneLines), typeof(HungReader),
                            typeof(KeyList<SceneKey>), typeof(KeyList<ScenePiece>), typeof(KeyList<PathKey>), typeof(KeyList<LevelKey>) };
             Compile(all);
             Reset();
@@ -628,45 +648,87 @@ namespace ForestOverlay.Game
 
         private static void Look(SceneSet set, float t)
         {
-            if (_sweepAt >= _swept)
+            Vector3 at = _player.Transform.position;
+            if ((at - _wasAt).sqrMagnitude > Jump * Jump)
             {
-                if (_swept > 0)
+                // Somewhere else at once: a sweep begins here now, the old place's is not gone on with.
+                Array.Clear(_answer, 0, _swept);
+                _swept = _sweepAt = 0;
+                Tiles.Clear();
+                _sweeping = false;
+                _hurry = true;
+                _sweepNext = 0f;
+            }
+            _wasAt = at;
+            if (_sweeping) LookNamedOnes(set, t);
+            Step(Naming);
+            int looked = 0;
+            for (int asks = _hurry ? AsksFirst : AsksATick; ; asks--)
+            {
+                // What the last column held, before the next is asked.
+                for (; looked < SweepATick && _sweepAt < _swept; looked++)
                 {
-                    Array.Clear(Sweep, 0, _swept);
-                    _swept = _sweepAt = 0;
-                    _knownFrom = _sweepFrom;
-                    _knownReach = _cut ? 0f : _reach - 5f;
-                    if (!_cut && _filled < MaxSweep / 2) _reach = Mathf.Min(SweepReach, _reach * 1.25f);
+                    Collider c = _answer[_sweepAt++];
+                    if (c == null) continue;
+                    Transform root = c.transform.root;
+                    // The columns have corners and reach up and down further than is followed.
+                    if (!Roots.Contains(root.GetInstanceID()) && c.bounds.SqrDistance(_sweepFrom) <= SweepReach * SweepReach) Found(set, root, t, false);
                 }
-                if (Time.unscaledTime < _sweepNext) return;
-                _sweepNext = Time.unscaledTime + SweepEvery;
-                _sweepFrom = _player.Transform.position;
-                LookNamedOnes(set, t);
-                _swept = Physics.OverlapSphereNonAlloc(_sweepFrom, _reach, Sweep, ~0, QueryTriggerInteraction.Collide);
-                _filled = _swept;
-                _cut = _swept == MaxSweep;
-                // A thicket fills it before the buildings are in: nearer then, and wider again once it is thinner.
-                if (_cut && _reach > 20f) { _reach *= 0.8f; Array.Clear(Sweep, 0, _swept); _swept = 0; _sweepNext = 0f; }
-                return;
+                Step("sweep, met");
+                if (_sweepAt < _swept) return;
+                Array.Clear(_answer, 0, _swept);
+                _swept = _sweepAt = 0;
+                if (_sweeping && Tiles.Left == 0)
+                {
+                    if (_namedAt >= 0) return;
+                    _sweeping = _hurry = false;
+                    _met = _filled;
+                    if (_met > 0)
+                    {
+                        _knownFrom = _sweepFrom;
+                        _knownReach = _cut ? 0f : SweepReach - SweepEdge;
+                    }
+                }
+                if (!_sweeping)
+                {
+                    if (Time.unscaledTime < _sweepNext) return;
+                    _sweepNext = Time.unscaledTime + SweepEvery;
+                    _sweepFrom = at;
+                    _sweeping = true;
+                    _cut = false;
+                    _filled = 0;
+                    _namedAt = Named.Count - 1;
+                    Tiles.Begin(_sweepFrom);
+                }
+                Ask();
+                Step(Asking);
+                if (asks == 1) return;
             }
-            for (int n = 0; n < SweepATick && _sweepAt < _swept; n++)
-            {
-                Collider c = Sweep[_sweepAt++];
-                if (c == null) continue;
-                Transform root = c.transform.root;
-                if (!Roots.Contains(root.GetInstanceID())) Found(set, root, t, false);
-            }
+        }
+
+        private static void Ask()
+        {
+            Vector3 middle;
+            float half;
+            if (!Tiles.Next(out middle, out half)) return;
+            _answer = half <= SweepTiles.Smallest ? Thick : Sweep;
+            _swept = Physics.OverlapBoxNonAlloc(middle, new Vector3(half, SweepReach, half), _answer, Quaternion.identity, ~0, QueryTriggerInteraction.Collide);
+            // A thicket: its quarters next, all of it is met there.
+            if (_swept == _answer.Length && Tiles.Split()) { Array.Clear(_answer, 0, _swept); _swept = 0; return; }
+            _cut |= _swept == _answer.Length;
+            _filled += _swept;
         }
 
         // Those with no collider for the sweep to meet. They stood there when the names were read.
         private static void LookNamedOnes(SceneSet set, float t)
         {
-            for (int i = Named.Count - 1; i >= 0; i--)
+            for (int n = 0; n < NamedATick && _namedAt >= 0; n++)
             {
+                int i = _namedAt--;
                 // A save was loaded: all of them are new objects.
                 if (Named[i] == null) { Named.RemoveAt(i); if (_topsDue <= 0f) _topsDue = Time.unscaledTime + 3f; continue; }
                 if (Roots.Contains(Named[i].GetInstanceID())) continue;
-                if ((Named[i].position - _sweepFrom).sqrMagnitude <= _reach * _reach) Found(set, Named[i], t, false, t, true);
+                if ((Named[i].position - _sweepFrom).sqrMagnitude <= SweepReach * SweepReach) Found(set, Named[i], t, false, t, true);
             }
         }
 
