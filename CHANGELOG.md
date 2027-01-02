@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.559 - 2027-01-02
+
+- Fixed: In a replay, the white outline of a reinforcement put on a defensive wall shows until it is finished (new runs).
+- Fixed: In RUNS, only one category is lit at a time, the one ENTER or A opens.
+
 ## v0.24.558 - 2027-01-02
 
 - Changed: Recording a run costs less: the search for buildings near you took up to 0.9 ms of a frame every 1.5 seconds and now takes at most 0.1 ms at a time.
