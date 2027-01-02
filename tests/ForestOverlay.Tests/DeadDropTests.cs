@@ -17,6 +17,17 @@ namespace ForestOverlay.Tests
             Assert.True(DeadDrop.LeaveOut("TeethPickup_Dynamic(Clone)", -200, -100, Here, new List<Vector3>()));
         }
 
+        [Theory]
+        [InlineData("Feather_High(Clone)")]
+        [InlineData("Feather_High")]
+        public void ABirdsFeatherIsLeftOutUnlessTheStartHadItOrTheRunTookIt(string feather)
+        {
+            Assert.True(DeadDrop.LeaveOut(feather, -200, -100, Here, null));
+            Assert.False(DeadDrop.LeaveOut(feather, -50, -100, Here, null));
+            Assert.False(DeadDrop.LeaveOut(feather, 50, -100, Here, null));   // the scene's own
+            Assert.False(DeadDrop.LeaveOut(feather, -200, -100, Here, new List<Vector3> { Here }));
+        }
+
         [Fact]
         public void WhatTheStartHadStays()
         {
@@ -37,7 +48,7 @@ namespace ForestOverlay.Tests
         [Fact]
         public void OtherLooseThingsStay()
         {
-            foreach (string name in new[] { "Stick_Dynamic(Clone)", "TurtleShell(Clone)", "Club", "Club_Dynamic", "Arm(Clone)", null })
+            foreach (string name in new[] { "Stick_Dynamic(Clone)", "TurtleShell(Clone)", "Club", "Club_Dynamic", "FeatherReceiver", "Arm(Clone)", null })
                 Assert.False(DeadDrop.LeaveOut(name, -200, -100, Here, null));
         }
     }

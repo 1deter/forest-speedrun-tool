@@ -7,8 +7,9 @@ using UnityEngine.SceneManagement;
 namespace ForestOverlay.Game
 {
     // ------------------------------------------------------------------
-    // What the watcher's own cannibals dropped (T-2840): clubs lay in every
-    // replay where they had fallen (PC 2026-12-31). They are roots of the
+    // What the watcher's own cannibals and birds dropped (T-2840, T-2892):
+    // clubs lay in every replay where they had fallen (PC 2026-12-31), a
+    // feather was drawn in one (PC 2027-01-02). They are roots of the
     // scene of their own, no part of a body. Found only while a replay
     // shows, by a look at the scene's roots (none made in play is asked
     // for twice); Game/ReplayAnimals does not draw them. Read-only: which
