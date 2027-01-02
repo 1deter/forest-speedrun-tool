@@ -1,0 +1,3 @@
+# step 1, the rest: RESTART to the state without the crane; then step 10: ridden down some metres is not played here
+one("RESTART","restart e2e-s28-cr","wait 1"); sheet("k",["k-RESTART","k-Quickload","k-Go"],3,".png"); i=Image.open(r.folder/"k.jpg"); i.resize((1200,int(i.height*1200/i.width))).save("C:/ForestCopies/s28-k.jpg")
+onit(); T_(); cs("on it"); mk=r.mark(); g.run("restart "+CLEAN,"wait 2.5",timeout=300,errors_ok=True); fr_("RESTART, no crane there"); show(errs(mk)[:5],tells(mk),"cranes left",len(S.nearest(r,"CraneTrigger",90) or [])); walk(); show("exceptions",[l[:200] for l in r.said(mk).splitlines() if "Exception" in l][:5])
