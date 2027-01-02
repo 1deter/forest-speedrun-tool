@@ -40,9 +40,8 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | K | night, the ghost, the preview | T-0979 T-0982 T-1221 |
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
-| 14 | lists and sizes by the mouse | T-0593, with T-2885 |
 | 15 | ONLINE and the site | T-2310 |
-| 16 | what a run measures | T-0953 T-1603 T-1358 T-1424 T-1712 |
+| 16 | what a run measures | T-0953 T-1358 T-1424, what is left: the row of each |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
@@ -134,14 +133,6 @@ Cave family and molotov: pieces in `pc-2027-01-01-tester-2-551/tools`, `-551b/to
 | T-2285 | its step 5's last line: a run with a molotov from before v0.24.551. How to get one: `pc-2027-01-01-tester-2-s17/run.md` (two starts) | as before |
 | T-1179 | the wait on a zipline, in the elevator, at a keypad door and in a cutscene; the run file alone. The sleepers were seen (they sleep by themselves only by day, before day 7) | put back as before, the world may stop later; the run file alone never stops it |
 
-## 14: lists and sizes by the mouse
-
-`r.window(1920,1080)`, a save loaded.
-
-| Task | Do | What must be there |
-|---|---|---|
-| T-0593 | what is left (`pc-2027-01-01-tester-2-s21/run.md`): the small arrow of a link on the run file's Runs page at 1920x1080, 2560x1440 and 2560x1664; with 16's `--run-file` start | crisp, no seam, no blur, the same shape at each size |
-
 ## 15: ONLINE and the site
 
 The hands' local site (`play-hands.py --run-file` has round 1's categories); categories and spots can be added to it while it runs (`pc-2027-01-01-tester-2-s20/tools/d1.py`, `e2.py`).
@@ -156,11 +147,9 @@ The website's parts on the local site.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0953 | a run from a new game with a cave entry, a death and a reload; the overlay's tick in the Perf line | the summary's loads and rows are the log's `Load timing` and `Spikes` lines |
-| T-1603 | T-1603.md 9: 60 s with two lines up at the bottom left, 60 s with none | `item cards` in the frame's share, the two files' sizes |
-| T-1358 | a passenger found and a drawing taken in a run | both ticked on the 100% list as they happen |
-| T-1424 | a fight recorded (`play-round.py 35`), the log's `Replay sounds:` line, the number of sounds and kinds against one of the older fights' (`git grep "Replay sounds" -- tasks/notes`), its WATCH | no method left to reflection or which; as many sounds and kinds; running sounds end. Whether it sounds the same needs an ear: say what is left |
-| T-1712 | what is left (`pc-2027-01-01-tester-2-s21/run.md`): `call static:ForestOverlay.Game.PerfPatches _self.ApplyCaveSweep`, then `LocalPlayer Stats.JustSave` opens the slot screen, slot 5 clicked; `_self.RemoveCaveSweep` after. Whether runs ever get it is the moderators' word, not this task | the save's clean-up stands in the log as with the switch off; no error |
+| T-0953 | nothing to play until two questions are answered (`pc-2027-01-02-tester-2-s22/run.md`): a death ends the attempt, so no run can hold a reload's load; and the overlay asks for about 28 KB/s more with the summary on, the contract says 0 | - |
+| T-1358 | the passenger and the drawing are seen (s22). Left: a category of two splits or more finished twice, the split table in the second run | its times and deltas as before |
+| T-1424 | needs an ear, nothing else (s22): WATCH a fight and say whether it sounds as the run did | as the run sounded |
 
 ## 17: plants taken and cut
 

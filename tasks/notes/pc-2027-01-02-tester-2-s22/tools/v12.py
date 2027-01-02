@@ -1,0 +1,5 @@
+mk9=r.mark(); z=time.time(); ta=T_(); g.run("call %s Spikes"%FT); g.run("call player PlayerStats.Fell","wait 0.5",errors_ok=True); show([S.value(q) if not q.error else q.error for q in g.run("get player PlayerStats.Dead","get player PlayerStats.DeadTimes",errors_ok=True)])
+try: r.until("the next attempt",lambda: C.attempt(r)>n1 and C.is_open(r) and e2e.in_game(g) and not C.covered(r),75)
+except Exception as e: show(e)
+show("attempt",C.attempt(r),"open",C.is_open(r),"running",C.running(r),"died at",ta,round(time.time()-z)); r.shot("v12-next")
+show([l.split("] ",1)[-1][:170] for l in r.said(mk9).splitlines() if re.search(r"(Load timing: (hitch|scene 'For|game timer)|Run mode: |Death)",l)][:24],errs(mk9)[:3])

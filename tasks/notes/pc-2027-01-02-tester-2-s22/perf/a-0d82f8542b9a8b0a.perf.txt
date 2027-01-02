@@ -1,0 +1,12 @@
+[perf]
+perf|1|2.5|4.0
+perf.sys|AMD Ryzen 7 7800X3D 8-Core Processor|16|64659|NVIDIA GeForce RTX 4080 SUPER|16045|Direct3D11|1920x1080|0|0|-1|Ultra Low
+perf.set|plugin=0.24.554|KeepCameraOnInInventory=false|StopLeakedThreadsOnLoad=true|PruneDeadSubscribersOnLoad=true|ClearPathPoolOnLoad=true|GameLoadTimes=false|OverlayLayoutOnlyForWindows=true|PostProcessingNoLayout=true|OceanNoBoxing=true|AtmosphereReuseArrays=true|MergeAssetUnloads=true|VRSwitcherNoLayout=true|EndgameAsyncForRestores=true|SkipEndgameAnimSweepAtLoad=true|TerrainGrassCameraOff=true|EndgameScreenOnDemand=true|CaveSurfaceHide=false|Physics30Hz=false|NavRemovalOwnArea=true|SunPostProcessKeepMaterial=true|RestoreKeepLastRead=true|RestoreRemoveWreckCutters=true|RestoreSkipStreamingSweep=true|RestoreLessLateWork=true|RestoreMapAtOnce=true|CaveMapFadeNoGarbage=true|CheckpointCaptureLean=true|CheckpointCaptureSpread=true|RestoreSkipSameWreckNav=true|OceanReuseConditionKey=true|CaveSpawnSortNoClosure=true|TerrainTextureCache=true|FishSpawnNoIdleCoroutine=true|TitlePrefabsWhileIdle=false|CaveEntrySkipSweep=false|LimitCores=false|coresUsable=8|coresLimited=False|shadows=HardOnly|shadowDistance=60|shadowCascades=1|shadowResolution=Low|lodBias=1|pixelLights=0|textureLimit=2|antiAliasing=0|game.DrawDistance=Medium|game.Preset=Custom|game.MotionBlur=None|game.GrassDistance=50|game.GrassMode=CPU|game.GrassDensity=0.15|game.SSAOType=UNITY|game.SSAO=Off|game.SEBloom=None|game.CA=Normal|game.Fg=Normal|game.DofTech=None|game.screenSpaceReflection=Off|game.volumetricClouds=Off|game.SunshineOcclusion=Off|game.VolumetricsType=Hx|game.SkyLighting=Off|game.postEffectSystem=DX11|game.Caustics=Off|game.AntiAliasing=None|game.LightmapResolution=128|game.LightDistance=30|game.LightmapUpdateIntervalFrames=2|game.FarShadowMode=Off|game.TextureQuality=QuaterRes|game.ShadowLevel=UltraLow|game.cascadeCount=NoCascades_laptop|game.ScatterResolution=Eighth|game.ScatterSamplingQuality=Low|game.TerrainQuality=SIMPLE|game.ReflexionMode=Off|game.OceanQuality=Flat|game.MaterialQuality=High
+perf.area|surface|2015|8066.5|4.0|6.0|36.1|2
+perf.hist|surface|z3,1268,676,54,4,9,1,z3,1,z3,1,z19,1
+perf.split|0|2015|8066.5|4.0|6.0|36.1|2
+perf.phase|surface|2015|57.8|379.1|1434.0|6195.6|483
+perf.splitphase|0|2015|57.8|379.1|1434.0|6195.6|483
+perf.hitch|1027|16.6|3.9|surface|441.3|71.9|643.1||render
+perf.hitch|6866|13.0|4.0|surface|441.3|71.9|643.1||scripts
+perf.gc|0|0.0|451716|460568

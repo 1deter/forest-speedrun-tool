@@ -1,0 +1,187 @@
+=== piece a1
+on: ['ApplyCaveSweep() returned ""']
+off flag [['_caveSweepOff = True  (Boolean)']]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\tests\e2e\reports\round35-20270102-001040\a1-slots.png
+
+=== piece a2
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\tests\e2e\reports\round35-20270102-001040\a2-clicked.png
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\tests\e2e\reports\round35-20270102-001040\a2-after.png
+LOG [Info   :ForestOverlay] Load timing: hitch 885 ms
+[Info   :ForestOverlay] Load timing: hitch 399 ms
+[Info   :ForestOverlay] Perf (30 s): 221.1 fps, worst 885 ms, 10 over 50 ms, GC x12 (GC frames 488 ms avg, 885 max) | overlay tick 0.05 ms avg, 42.83 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap
+[Info   :ForestOverlay] System: AMD Ryzen 7 7800X3D 8-Core Processor  (16 threads), 63 GB | NVIDIA GeForce RTX 4080 SUPER (16045 MB, Direct3D11, multithreaded) | 1920x1080 windowed, vsync 0, fps cap -1 | quality 'Ultra L
+[Info   :ForestOverlay] Frame (30 s, 6634 frames): 4.52 ms/frame = waiting 0.05 (GPU / render thread / present) + start to Update 0.41 (0.26 without a physics step, 3.27 with, 5% of frames) + Update to LateUpdate 0.85 + 
+[Info   :ForestOverlay]   cameras: MainCamNew 0.85, Sunshine Cascade Camera 0 0.52, AFSGrassDisplacementCameraTest 0.25 +0.05 after, Camera 0.30 (x0.8/f), ParticleCam 0.24, CameraGhostTint 0.18 (x0.8/f), IconCam Pause 0.
+[Info   :ForestOverlay] Bridge #82: wait 1.2 -> done in 1.20 s
+[Info   :ForestOverlay] Bridge #84: shot e2e-r35-a2-clicked -> done in 1.00 s
+[Info   :ForestOverlay] Bridge #86: wait 6 -> done in 6.00 s
+[Info   :ForestOverlay] Bridge #88: shot e2e-r35-a2-after -> done in 1.00 s
+[]
+
+=== piece a3
+['RemoveCaveSweep(): done']
+off1 skipped, on: ['0', 'False'] -> ['0', 'False'] | log: ['Load timing: hitch 697 ms', 'Load timing: hitch 368 ms'] | spikes ['25', '697', '368'] priv [2613]
+off2 skipped, on: ['0', 'False'] -> ['0', 'False'] | log: ['Load timing: hitch 698 ms', 'Load timing: hitch 367 ms'] | spikes ['25', '698', '367'] priv [2613]
+['ApplyCaveSweep() returned ""']
+on1 skipped, on: ['0', 'True'] -> ['0', 'True'] | log: ['Load timing: hitch 696 ms', 'Perf (30 s): 250.8 fps, worst 698 ms, 3 over 50 ms, GC x14 (GC frames 698 ms avg, 698 max) | overlay tick 0.03 ms avg, 3', 'Load timing: hitch 372 ms'] | spikes ['25', '696', '372'] priv [2613]
+on2 skipped, on: ['0', 'True'] -> ['0', 'True'] | log: ['Load timing: hitch 697 ms', 'Load timing: hitch 368 ms', 'Perf (30 s): 251.4 fps, worst 697 ms, 3 over 50 ms, GC x7 (GC frames 697 ms avg, 697 max) | overlay tick 0.03 ms avg, 3.'] | spikes ['25', '697', '368'] priv [2613]
+['RemoveCaveSweep(): done'] ['0', 'False']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\tests\e2e\reports\round35-20270102-001040\off1-list-s.jpg (480, 270)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\tests\e2e\reports\round35-20270102-001040\on2-list-s.jpg (480, 270)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\tests\e2e\reports\round35-20270102-001040\on2-after-s.jpg (480, 270)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\tests\e2e\reports\round35-20270102-001040\a3.jpg (1458, 276)
+
+=== piece b1
+False
+lines [4.085, 4.077, 4.078, 4.145, 4.108] median 4.085
+reader off [4.107, 4.158, 4.127, 4.075, 4.086] median 4.107
+no lines [4.051, 4.078, 4.078, 4.051, 4.294] median 4.078
+['cons, SupportPlacementGizmo, MultipointShapeGizmo, UpgradePlacementGizmo, RangedWeaponTrajectory, RangedWeaponHitTarget, RangedWeaponHitGroundTarget, _receipeList, _receipeListSize, _receipeProductViews, _upgradesDistributionBacking, FpsLabel, HealthHudWidget.', '[Info   :ForestOverlay] Replay cards: watching 993 piece(s), 23 part(s) of the HUD found by what they stand on.', '[Info   :ForestOverlay] Run memory: 84.0 s, heap 307.6 to 338.5 of 395.4 MB, GC x0.', '[Info   :ForestOverlay] Replay cards: the run recorded 45 state(s) of 13 piece(s), 114 change(s).'] []
+
+=== piece c1
+[Info   :ForestOverlay] Replay sounds: the run recorded 798 sound(s) of 58 kinds.
+[Info   :ForestOverlay] Replay sounds: 798 recorded (58 kinds, 20 that run on).
+[Info   :ForestOverlay] Replay sounds: of the held items' scripts not looked at: TheForest.Items.World.LightableItemController keeps no event, TheForest.Items.World.LightableFlareController keeps no event.
+[Info   :ForestOverlay] Replay sounds: the replay ended - 1 played.
+[]
+pass     35-1a the run's record without a tick set: actors | want 4 or more | read [13]
+pass     35-1b the replay's line: copies made, kinds, any not shown | want 1 or more, 1 or more, none | read [13, 9, False]
+look     35-1c the same enemies at the same places in the same moves, the right hair, clothes and parts on each; the clean ones clean (each pair: the run, then the replay in first person) | picture 35-1c-run-fight-1, 35-1c-replay-fight-1, 35-1c-run-fight-2, 35-1c-replay-fight-2, 35-1c-run-fight-3, 35-1c-replay-fight-3
+look     35-1d from the hit on the one that was hit is bloody, the others clean (each pair: the run, then the replay in first person) | picture 35-1d-run-fight-4, 35-1d-replay-fight-4, 35-1d-run-fight-5, 35-1d-replay-fight-5, 35-1d-run-fight-6, 35-1d-replay-fight-6
+pass     35-1e frames after a freeze in which the replay shows no copy at all | want 0 | read 0
+pass     35-1f in the frames after each freeze: the copy from where the live one was, metres (it moved 0.9, 0.1, 0.3, 0.9, 3.2, 0.3) | want 0.25 at the most | read [0.07, 0.04, 0.09, 0.05, 0.05, 0.08]
+pass     35-1g warnings of the replay in the log | want a start line and no warning | read ['on']
+by hand  35-1h these did not come when called: male. Each once in a fight, WATCH: the right parts, clean or bloody as in the run
+
+=== piece c2
+=== piece c3
+t, running on, due by the file, played, not played: [(9.8, 1, 1, 2, 0), (11.7, 1, 1, 2, 0), (13.8, 1, 1, 3, 0), (16.0, 2, 2, 6, 0), (17.9, 0, 0, 13, 0), (20.2, 1, 1, 77, 0), (22.3, 0, 0, 127, 0), (24.3, 0, 0, 167, 0), (26.6, 0, 0, 241, 0), (28.7, 1, 1, 301, 0), (30.7, 0, 0, 344, 0), (32.8, 1, 1, 400, 0), (34.9, 1, 1, 467, 0), (36.8, 1, 1, 545, 0), (39.0, 2, 2, 616, 0), (41.1, 1, 1, 691, 0), (43.0, 2, 2, 740, 0), (45.1, 2, 2, 797, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0)] (45.3, 0, 2, 798, 0)
+readings 99 differ [(45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0), (45.3, 0, 2, 798, 0)]
+['[Info   :ForestOverlay] Replay sounds: the replay ended - 798 played.'] []
+
+=== piece r1
+zz-two: not within 45 s
+r1-runs
+56 []
+
+=== piece r2
+1080 [('ALL 14 RUNS ON THE WEBSITE', [638, 843, 273, 22])]
+(1920, 1080)
+1440 [('ALL 14 RUNS ON THE WEBSITE', [838, 1123, 377, 30])]
+(2560, 1440)
+1664 [('ALL 14 ON THE WEBSITE', [832, 1298, 348, 35])]
+(2560, 1664)
+
+=== piece v1
+attempt a-5872a45e5362e05b running True 20
+[]
+list ['OverlayPlugin._host._modules[collectibles]._passengers.Status = "0/43 found"  (String)', 'OverlayPlugin._host._modules[collectibles]._passengers.HasManifest = False  (Boolean)', 'OverlayPlugin._host._modules[collectibles]._drawingsShown.Length = 0  (Int32)', 'OverlayPlugin._host._modules[collectibles]._tabFound = 0  (Int32)', 'OverlayPlugin._host._modules[collectibles]._tabTotal = 0  (Int32)']
+[['#390774  Cave_HC_Props/C_CH_EndHall/TimmyDrawing_09_PickUp/Trigger  (66.06, -392.11, 1310.66)  895.4 m', '#406786  TimmyDrawing_10_PickUp/Trigger  (-825.01, 110.23, 881.83)  1289.2 m', '2 object(s), nearest first'], ['#390066  PassBodies/Bus_02  (173.08, 82.54, 630.22)  268.7 m', '#402168  PassBodies/Bus_01  (152.65, 81.17, 645.61)  288.8 m', '#356268  PassBodies/Bus_04  (139.72, 81.48, 685.41)  304.7 m']]
+
+=== piece v2
+v2-list0 [('2 / 201', [1757, 180, 66, 25]), ('1 / 26', [254, 226, 30, 15]), ('1 / 17', [257, 255, 22, 13]), ('0 / 9', [258, 582, 21, 13]), ('0 / 38', [746, 226, 33, 15]), ('0 / 10', [506, 255, 26, 13]), ('0 / 4', [511, 459, 21, 13]), ('0 / 5', [511, 557, 21, 13])]
+manifest in the bag 30.5 ['0/43 found', 'True', '0']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\scripts/play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 15, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `tp 173.1 84.5 627.5 0`: unknown command 'tp' (help lists them)
+
+
+=== piece v3
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\scripts/play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 14, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\epic-bartik-04ee90\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `teleport player 173.1,84.5,627.5`: unknown command 'teleport' (help lists them)
+
+
+=== piece v3
+beside Bus_02 ['1/43 found', 'True', '0'] at (173.07, 85.04, 627.62)
+walked in 62.5 ['1/43 found', 'True', '0']
+1 s on ['1/43 found', 'True', '0']
+at the drawing (-826.81, 110.73, 878.87)
+18 running True []
+
+=== piece v4
+pressed 5 times 102.8 ['1/43 found', 'True', '0'] (-828.15, 110.93, 878.13)
+v4-list [('3 / 201', [1757, 180, 66, 25]), ('1 / 26', [254, 226, 30, 15]), ('1 / 17', [257, 255, 22, 13]), ('10 TIMMY AND DAD', [814, 514, 118, 15]), ('1 / 43', [1517, 226, 29, 15]), ('1 / 9', [1278, 255, 18, 13]), ('1 / 43', [1794, 226, 29, 15]), ('2A', [1745, 253, 16, 15])]
+[] True
+
+=== piece v5
+(-0.6, -0.9) (-826.39, 110.72, 881.19) ['1/43 found', 'True', '0'] v5--635
+(0.9, -0.6) (-826.29, 110.72, 881.5) ['1/43 found', 'True', '0'] v5-935
+(0.6, 0.9) (-825.98, 110.72, 882.44) ['1/43 found', 'True', '0'] v5-635
+(-0.9, 0.6) (-825.97, 110.72, 882.45) ['1/43 found', 'True', '0'] v5--935
+159.3 ['[Info   :ForestOverlay] Bridge #358: get BepInEx_Manager OverlayPlugin._host._modules[collectibles]._drawingsShown.Length -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #379: get BepInEx_Manager OverlayPlugin._host._modules[collectibles]._drawingsShown.Length -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #391: get BepInEx_Manager OverlayPlugin._host._modules[collectibles]._drawingsShown.Length -> ok, 1 line(s)'] []
+
+=== piece v6
+main effect [['MainEffect() returned True'], None] 178.2 ['1/43 found', 'True', '1']
+180.8 ['1/43 found', 'True', '1']
+v6-list [('4 / 201', [1757, 180, 66, 25]), ('1 / 26', [255, 226, 30, 15]), ('1 / 17', [258, 255, 22, 13]), ('1 / 30', [1015, 226, 30, 15]), ('1 / 8', [1022, 371, 18, 13]), ('10 TIMMY AND DAD', [815, 514, 118, 15]), ('1 / 43', [1517, 226, 29, 15]), ('1 / 9', [1277, 255, 18, 13])]
+door (598.97, 69.18, 940.87) [35.0, 344.64]
+
+=== piece v7
+faces [35.0, 104.0] 218.4
+in the cave True Take at 223.2 now 230.8
+['Spikes: 53 frame(s) of 20 ms or more: 10432 ms (frame 0), 145 ms (frame 1, memory clean-up), 56 ms (frame 3, memory clean-up), 38 ms (frame 185), 33 ms (frame 1663), 24 ms (frame 2067, memory clean-up'] Spikes() returned "2 frame(s) of 20 ms or more: 365 ms (frame 60974), 99 ms (frame 62637, memory clean-up)" []
+
+=== piece v8
+first death at 251.4 now 274.1 attempt 1 running True in cave True
+Spikes() returned "4 frame(s) of 20 ms or more: 42 ms (frame 69850), 222 ms (frame 69851), 222 ms (frame 69852), 21 ms (frame 69857)"
+second at 276.7
+the next attempt: not within 55 s
+attempt 1 open True running True 56
+Spikes() returned "0 frame(s) of 20 ms or more"
+[] []
+
+=== piece v9
+[None, None]
+before 11 1 359.8
+second False
+the next attempt: not within 70 s
+attempt 1 open True running True 81
+[] []
+
+=== piece v10
+[None, None]
+hit ['False', '1', '11']
+hit ['False', '1', '11']
+hit ['False', '1', '11']
+hit ['False', '1', '11']
+attempt 1 open True running True died about 458.3 30
+[] []
+
+=== piece v11
+hit ['False', '1', '11']
+hit ['False', '1', '11']
+hit ['False', '1', '11']
+hit ['False', '1', '11']
+attempt 1 open True running True died about 507.9 33
+[] []
+
+=== piece v12
+['True', '2']
+the next attempt: not within 75 s
+attempt 1 open False running False died at 545.4 77
+["Death (Real, GameDeath): the game's own death (dead cam, then the menu) - you chose The game's own death.", 'Run mode: a-5872a45e5362e05b ended (death) after 547 step(s), online; last code A2F3E5.', 'Run mode: attempt 1 ended - death - F7 starts the next; NOT VALID: The test bridge is on.'] ['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at cutSceneAxeSetup.OnDisable ()', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/music/death" "ERR_STUDIO_NOT_LOADED" Instances[1]', '[Warning:ForestOverlay] Unity: [Error] Failed to unload "event:/player/actions/crane_wheel" "ERR_STUDIO_NOT_LOADED" Instances[1]']
+
+=== piece v13
+next attempt a-0d82f8542b9a8b0a 2 running True 4.9 17
+finished 21
+a-5872a45e5362e05b 200 36640 perf lines 99
+['perf|1|2.5|4.0', 'perf.area|surface|56297|223373.5|4.0|6.0|222.1|38', 'perf.area|cave02|75197|287262.6|4.0|6.0|221.5|33', 'perf.area|cave05|9290|35206.1|4.0|6.0|365.3|10', 'perf.load|cave|223380|7.1', 'perf.load|cave|259140|561.4', 'perf.gc|6|701.5|317084|401712']
+a-0d82f8542b9a8b0a 200 4404 perf lines 12
+['perf|1|2.5|4.0', 'perf.area|surface|2015|8066.5|4.0|6.0|36.1|2', 'perf.gc|0|0.0|451716|460568']
+['Perf (30 s): 97.1 fps, worst 1173 ms, 8 over 50 ms, GC x5 (GC frames 535 ms avg, 1173 max) | overlay tick 0.10 ms avg, 120.04 max | GL 0.00 ms/frame, ', 'Spikes: 27 frame(s) of 20 ms or more: 58 ms (frame 145046), 915 ms (frame 146251, memory clean-up), 300 ms (frame 146253, memory clean-up), 25 ms (fra'] ["[Warning:ForestOverlay] Unity: [Error] Coroutine couldn't be started because the the game object 'CraftingCog' is inactive!"]
+
+=== piece w1
+SendPerformance true running True ['Perf (30 s): 232.2 fps, worst 1119 ms, 17 over 50 ms, GC x9 (GC frames 509 ms avg, 1119 max) | overlay tick 0.09 ms avg, 18.97 max', '[Info   :ForestOverlay] Perf (30 s): 255.5 fps, worst 10 ms, 0 over 50 ms, GC x0 | overlay tick 0.10 ms avg, 1.54 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +114 KB/s, overlay +90.5 KB/s', '[Info   :ForestOverlay] Perf (30 s): 253.9 fps, worst 8 ms, 0 over 50 ms, GC x0 | overlay tick 0.11 ms avg, 3.45 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +123 KB/s, overlay +101.3 KB/s'] 88
+
+=== piece w2
+SendPerformance false running True ['Perf (30 s): 231.6 fps, worst 1131 ms, 16 over 50 ms, GC x8 (GC frames 557 ms avg, 1131 max) | overlay tick 0.09 ms avg, 19.10 max', '[Info   :ForestOverlay] Perf (30 s): 256.3 fps, worst 6 ms, 0 over 50 ms, GC x0 | overlay tick 0.11 ms avg, 1.57 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +93 KB/s, overlay +59.5 KB/s', '[Info   :ForestOverlay] Perf (30 s): 253.9 fps, worst 7 ms, 0 over 50 ms, GC x0 | overlay tick 0.11 ms avg, 3.20 max | GL 0.00 ms/frame, 0.0 passes (0.0 skipped), 0 verts/frame | heap +116 KB/s, overlay +76.1 KB/s'] 88
+
