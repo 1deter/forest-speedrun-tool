@@ -1,0 +1,169 @@
+=== piece a1
+built
+before #-127586 Sitting=F enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+seated #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=T fpc.Sitting=T
+E: up #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+E on the spot #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+E on the spot 2 #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+away, back, E #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=T fpc.Sitting=T
+E: up #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+seated #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=T fpc.Sitting=T
+UpFromBench by the bridge #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=F Sheen=T he sits=F fpc.Sitting=F
+E 1 #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=F Sheen=T he sits=F fpc.Sitting=F
+E 2 #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=F Sheen=T he sits=F fpc.Sitting=F
+away, back, E #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=T fpc.Sitting=T
+E #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+
+=== piece a2
+seated #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=T fpc.Sitting=T
+right after the Quick load #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=F Sheen=T he sits=F fpc.Sitting=F
+[650.0, 95.11, -700.0]
+back at it #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+E 1 #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+E 2 #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+away, back, E #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=T fpc.Sitting=T
+Quick load again #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=F Sheen=T he sits=F fpc.Sitting=F
+Sitting set False, far from it #-127586 Sitting=F enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=F Sheen=T he sits=F fpc.Sitting=F
+came #-127586 Sitting=F enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+E 1 #-127586 Sitting=T enabled=T Player=#-22220 occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=T fpc.Sitting=T
+E 2: up #-127586 Sitting=F enabled=F Player=null occupied1=F occupied2=F resetOccupied1=F resetOccupied2=F MyPickUp=T Sheen=F he sits=F fpc.Sitting=F
+
+
+=== piece b1
+built
+[] me [640.01, 95.96, -719.97]
+
+=== piece b2
+('0 object(s), nearest first', '#-145050  Ghost_Ex_Crane(Clone)  (640.17, 97.54, -701.54)  18.5 m | 1 object(s), nearest first', '#-145064  Ghost_Ex_Crane(Clone)/Trigger  (640.17, 97.54, -701.54)  18.5 m | #-74018  Ghost_LogHolder(Clone)/Trigger  (611.96, 94.07, -691.1)  40.3 m | 2 object(s), nearest first', '#-145424  Ghost_Ex_Crane(Clone)/CraneRootGhost/Ghost_ExLog_Crane(Clone)  (634.4, 93.69, -717.45)  6.6 m | #-145496  Ghost_Ex_Crane(Clone)/CraneRootGhost/Ghost_ExLog_Crane(Clone)  (646, 93.39, -717.45)  7.0 m | #-145412  Ghost_Ex_Crane(Clone)/CraneRootGhost/Ghost_ExLog_Crane(Clone)  (634.4, 99.95, -717.45)  7.3 m | #-145484  Ghost_Ex_Crane(Clone)/CraneRootGhost/Ghost_ExLog_Crane(Clone)  (646, 99.65, -717.45)  7.5 m | #-145448  Ghost_Ex_Crane(Clone)/CraneRootGhost/Ghost_ExLog_Crane(Clone)  (634.39, 93.09, -705.85)  15.5 m | #-145436  Ghost_Ex_Crane(Clone)/CraneRootGhost/Ghost_ExLog_Crane(Clone)  (634.39, 99.34, -705.85)  15.6 m | #-145460  Ghost_Ex_Crane(Clone)/CraneRootGhost/Ghost_ExLog_Crane', '0 object(s), nearest first')
+
+=== piece b3
+['Build(Single x, Single z, Single radius) returned " built Ghost_Ex_Crane(Clone)"']
+[('#-148346', (639.52, 40.84, -702.38))]
+ #-148346 {'transform.name': '"Trigger"  (String)', 'transform.position': '(639.52, 40.84, -702.38)  (Vector3)', '_state': 'Idle  (States)', '_grabbed': 'False  (Boolean)', 'enabled': 'False  (Boolean)', '_mainTrigger': "#-148346 'Trigger' (CraneTrigger)  (Cran", '_driveOnPlatform': 'True  (Boolean)', '_platformTr.position': '(640.17, 44.54, -701.54)  (Vector3)', '_maxHeight': '60  (Single)', '_floor.enabled': 'False  (Boolean)'}
+
+=== piece b4
+lifted #-148346 {'transform.name': '"Trigger"  (String)', 'transform.position': '(640.9, 94.11, -699.61)  (Vector3)', '_state': 'Idle  (States)', '_grabbed': 'False  (Boolean)', 'enabled': 'False  (Boolean)', '_mainTrigger': "#-148346 'Trigger' (CraneTrigger)  (Cran", '_driveOnPlatform': 'True  (Boolean)', '_platformTr.position': '(641.55, 97.81, -698.76)  (Vector3)', '_maxHeight': '60  (Single)', '_floor.enabled': 'False  (Boolean)'}
+at it [640.87, 95.05, -700.76] crane ['Idle  (States)', 'False  (Boolean)', 'False  (Boolean)', 'null', '97.8101  (Single)']
+   he [640.87, 95.05, -700.77] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Take [640.85, 95.05, -700.81] crane ['Idle  (States)', 'False  (Boolean)', 'False  (Boolean)', 'null', '97.8101  (Single)']
+   he [640.85, 95.05, -700.81] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+down 2 s [640.84, 95.17, -712.01] crane ['Idle  (States)', 'False  (Boolean)', 'False  (Boolean)', 'null', '97.8101  (Single)']
+   he [640.84, 95.17, -712.01] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+up 2 s [640.84, 95.05, -699.8] crane ['Idle  (States)', 'False  (Boolean)', 'False  (Boolean)', 'null', '97.8101  (Single)']
+   he [640.84, 95.05, -699.8] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Take again [640.84, 95.05, -699.8] crane ['Idle  (States)', 'False  (Boolean)', 'False  (Boolean)', 'null', '97.8101  (Single)']
+   he [640.84, 95.05, -699.8] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [640.84, 95.05, -699.8] -> [640.84, 95.05, -696.46] metres 3.34
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\recursing-satoshi-03c973\tests\e2e\reports\round35-20270102-080115\k.jpg (5778, 1086)
+
+=== piece b5
+at it [640.87, 95.05, -700.77] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.8101  (Single)']
+   he [640.87, 95.05, -700.78] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Take [640.88, 95.03, -700.34] crane ['Locked  (States)', 'True  (Boolean)', 'True  (Boolean)', "#-148346 'Trigger'  (G", '97.8101  (Single)']
+   he [640.88, 95.03, -700.34] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+up 2 s [640.99, 95.05, -696.46] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [640.99, 95.05, -696.46] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+down 1 s [640.8, 95.05, -702.1] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [640.8, 95.05, -702.1] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Take again [640.8, 95.05, -702.1] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [640.8, 95.05, -702.1] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [640.8, 95.05, -702.1] -> [640.99, 95.05, -696.46] metres 5.64
+on it [640.89, 95.05, -700.36] crane ['Locked  (States)', 'True  (Boolean)', 'True  (Boolean)', "#-148346 'Trigger'  (G", '97.3616  (Single)']
+   he [640.89, 95.05, -700.36] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+QUICK LOAD [640.89, 95.03, -700.36] crane ['Locked  (States)', 'True  (Boolean)', 'True  (Boolean)', "#-148346 'Trigger'  (G", '97.3616  (Single)']
+   he [640.88, 95.03, -700.36] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [640.88, 95.03, -700.36] -> [640.9, 95.05, -696.46] metres 3.9
+after the walk [640.9, 95.05, -696.46] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [640.9, 95.05, -696.46] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+[]
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\recursing-satoshi-03c973\tests\e2e\reports\round35-20270102-080115\k.jpg (5778, 1086)
+
+=== piece b6
+RESTART | was Locked  (States) []
+  after [640.89, 95.03, -700.36] crane ['Locked  (States)', 'True  (Boolean)', 'True  (Boolean)', "#-148346 'Trigger'  (G", '97.3616  (Single)']
+   he [640.89, 95.03, -700.36] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] ["y] Site board 'e2e-s26-cr|34964108': 0 runner(s), 0 to compare with."]
+  its exit called now [640.88, 95.03, -700.38] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [640.88, 95.03, -700.38] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+Go | was Locked  (States) []
+  after [640.89, 95.03, -700.36] crane ['Locked  (States)', 'True  (Boolean)', 'True  (Boolean)', "#-148346 'Trigger'  (G", '97.3616  (Single)']
+   he [640.89, 95.03, -700.36] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+   [] ["y] Site board 'e2e-s26-go|641f491d': 0 runner(s), 0 to compare with."]
+exit, then RESTART | was Locked  (States) []
+  after [650.0, 95.11, -700.0] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] ["y] Site board 'e2e-s26-cr|34964108': 0 runner(s), 0 to compare with."]
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.99] metres 2.95
+exit, then Quick load | was Locked  (States) []
+  after [650.0, 95.11, -700.0] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] []
+walks [650.0, 95.11, -700.0] -> [647.05, 95.08, -699.98] metres 2.95
+exit, then Go | was Locked  (States) []
+  after [660.0, 95.05, -690.0] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [660.0, 95.05, -690.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+   [] ["y] Site board 'e2e-s26-go|641f491d': 0 runner(s), 0 to compare with."]
+walks [660.0, 95.05, -690.0] -> [653.64, 95.05, -690.0] metres 6.36
+used again [640.89, 95.05, -700.36] crane ['Locked  (States)', 'True  (Boolean)', 'True  (Boolean)', "#-148346 'Trigger'  (G", '97.3616  (Single)']
+   he [640.89, 95.05, -700.36] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+let go by Take [640.87, 95.05, -700.4] crane ['Idle  (States)', 'True  (Boolean)', 'True  (Boolean)', 'null', '97.3616  (Single)']
+   he [640.86, 95.05, -700.4] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+
+=== piece r1
+built
+[('#-173898', (640.01, 97.16, -708.43))]
+before [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+seat [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+Take off [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'True  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+walks [639.99, 95.09, -707.78] -> [639.99, 95.05, -701.51] metres 6.27
+
+=== piece r2
+Quick load | seated [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+  after [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+   [] []
+  then Take [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'True  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+  walks [639.99, 95.09, -707.78] -> [639.99, 95.1, -708.61] metres 0.83
+RESTART | seated [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+  after [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+   [] []
+  then Take [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'True  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+  walks [639.99, 95.09, -707.78] -> [639.99, 95.1, -708.61] metres 0.83
+Go | seated [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+  after [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+   [] []
+  then Take [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'True  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+  walks [639.99, 95.09, -707.78] -> [639.99, 95.1, -708.61] metres 0.83
+exit, then Quick load | seated [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+  after [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+   [] []
+  walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+exit, then RESTART | seated [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+  after [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+   [] []
+  walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+exit, then Go | seated [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+  after [660.0, 95.05, -690.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+   [] []
+  walks [660.0, 95.05, -690.0] -> [653.74, 95.05, -690.0] metres 6.26
+0.3 s after Take: exit, then RESTART | seated [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+  after [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+   [] []
+  walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+used again [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '-1  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+let go by Take [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'True  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+
+=== piece r3
+empty items ['0', '0', '0'] basket ['0', '0']
+loaded items ['53', '0', '0'] basket ['0', '1']
+seat, rock [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': 'Inventory.RightHand ', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+   items ['-1', '0', '0'] basket ['1', '0']
+QUICK LOAD [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+   items ['0', '0', '0'] basket ['0', '0']
+Take [639.99, 95.09, -707.78] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'True  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+loaded again items ['53', '0', '0'] basket ['0', '1']
+seat [639.99, 95.31, -707.78] {'on': 'True  ', 'kin': 'True  ', 'fpc': 'False  ', 'lockG': 'True  ', 'hand': 'Inventory.RightHand ', 'trig.on': 'False  ', 'trig.active': 'False  ', 'grabber': 'False  ', 'parent': 'null'}
+   items ['-1', '0', '0'] basket ['1', '0']
+exit, RESTART [655.0, 95.12, -700.0] {'on': 'False  ', 'kin': 'False  ', 'fpc': 'True  ', 'lockG': 'False  ', 'hand': '80  (Int32)', 'trig.on': 'False  ', 'trig.active': 'True  ', 'grabber': 'True  ', 'parent': 'null'}
+   items ['0', '0', '0'] basket ['0', '0']
+walks [655.0, 95.12, -700.0] -> [648.75, 95.1, -699.96] metres 6.25
+

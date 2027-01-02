@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.557 - 2027-01-02
+
+- Fixed: RESTART, a Quick load or Go at the crane or at the rock thrower's seat puts you back at the spot, free to walk. A chair you were taken out of takes the next E.
+
 ## v0.24.556 - 2027-01-02
 
 - Fixed: Jumping in a replay no longer starts an animal's call from earlier in the run.
