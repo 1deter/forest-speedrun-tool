@@ -370,10 +370,14 @@ namespace ForestOverlay.Game
 
         // --- which buildings ------------------------------------------------------------
 
-        private static readonly string[] OtherNames = { "HouseBoat_Small(Clone)", "EffigyHead(Clone)", "BridgeRootGhost", "Gate1", "Gate2" };
+        private static readonly string[] OtherNames = { "HouseBoat_Small(Clone)", "EffigyHead(Clone)", "BridgeRootGhost", "Gate1", "Gate2", OutlineRoot };
+
+        // The reinforcement of a defensive wall: its blueprint hangs on the wall and draws nothing, its outline is a root of its own
+        // (PC 2027-01-02, T-2893). Other walls' outlines have this name too, under their blueprint.
+        private const string OutlineRoot = "WallChunkGhost", OutlinePart = "Ghost_ExLog_WallDefensiveReinforcement";
 
         /// Of a name as the run keeps it (SceneThing.Name).
-        public static bool IsBlueprint(string name) { return name.StartsWith("Ghost_", StringComparison.Ordinal) || name == "BridgeRootGhost"; }
+        public static bool IsBlueprint(string name) { return name.StartsWith("Ghost_", StringComparison.Ordinal) || name == "BridgeRootGhost" || name == OutlineRoot; }
 
         /// Of a zipline: its blueprint, once placed, is these two, each a thing of its own.
         public static bool IsZiplineEnd(string name) { return name == "Gate1" || name == "Gate2"; }
@@ -478,7 +482,7 @@ namespace ForestOverlay.Game
                 if (!IsBuilding(name)) continue;
                 if (name.StartsWith("Ghost_", StringComparison.Ordinal)) Found(set, root, t, false);
                 // Not one that stood there and no sweep has met yet.
-                else if (m.Placed ? IsZiplineEnd(name) : root.gameObject.GetInstanceID() < m.Mark) Found(set, root, t, true, m.T);
+                else if (m.Placed ? IsZiplineEnd(name) || name == OutlineRoot : root.gameObject.GetInstanceID() < m.Mark) Found(set, root, t, true, m.T);
             }
             Last.Clear();
         }
@@ -742,6 +746,7 @@ namespace ForestOverlay.Game
             string name = root.name, kind;
             bool ghost = name.StartsWith("Ghost_", StringComparison.Ordinal);
             if (!IsBuilding(name) || root.hierarchyCount > 8000) { Roots.Add(id); return; }
+            if (name == OutlineRoot && !IsPlacedOutline(root)) return;      // asked again
             // Still in the runner's hands: asked again.
             if (ghost && !made && ReferenceEquals(InHands(), root)) { _hand = id; _handNext = t + 0.5f; return; }
             Roots.Add(id);
@@ -767,13 +772,40 @@ namespace ForestOverlay.Game
             Things.Add(n);
         }
 
+        // Of a reinforcement, and not what the one in the runner's hands shows where they aim.
+        private static bool IsPlacedOutline(Transform root)
+        {
+            if (root.childCount == 0 || !root.GetChild(0).name.StartsWith(OutlinePart, StringComparison.Ordinal)) return false;
+            GameObject held = GhostInHands();
+            if (held == null) return true;
+            // Whatever the game calls the field: one of that blueprint's scripts has its outline in it.
+            MonoBehaviour[] scripts = held.GetComponents<MonoBehaviour>();
+            for (int i = 0; i < scripts.Length; i++)
+                for (Type c = scripts[i] != null ? scripts[i].GetType() : null; c != null && c != typeof(MonoBehaviour); c = c.BaseType)
+                {
+                    FieldInfo[] fields = c.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                    for (int f = 0; f < fields.Length; f++)
+                    {
+                        if (fields[f].FieldType != typeof(Transform) && fields[f].FieldType != typeof(GameObject)) continue;
+                        object of = fields[f].GetValue(scripts[i]);
+                        if (ReferenceEquals(of, root) || ReferenceEquals(of, root.gameObject)) return false;
+                    }
+                }
+            return true;
+        }
+
         private static Transform InHands()
+        {
+            GameObject g = GhostInHands();
+            return g != null ? g.transform.root : null;
+        }
+
+        private static GameObject GhostInHands()
         {
             object create = GameBridge.ReadStaticField("TheForest.Utils.LocalPlayer", "Create");
             if (create == null) return null;
             if (_ghostField == null) _ghostField = create.GetType().GetField("_currentGhost", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            GameObject g = _ghostField != null ? _ghostField.GetValue(create) as GameObject : null;
-            return g != null ? g.transform.root : null;
+            return _ghostField != null ? _ghostField.GetValue(create) as GameObject : null;
         }
 
         // --- which meshes ------------------------------------------------------------------
