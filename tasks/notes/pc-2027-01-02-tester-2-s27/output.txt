@@ -1,0 +1,171 @@
+=== piece f1
+rows 352 mine 85 ['"ActorReader.FindGeese"  (String)', '"RunRecorder.SampleActors"  (String)', '"ShapeKeys.Read"  (String)', '"BodyStage.Read"  (String)', '"BodyStage.Read"  (String)', '"EnemyKeeper.Read"  (String)', '"SleepersDown.Read"  (String)', '"BodyTurns.Read"  (String)', '"FoodKeeper.Read"  (String)', '"MeatClock.Read"  (String)', '"BuildingPrefabs.Read"  (String)', '"StreamedZones.Read"  (String)', '"WeatherKeeper.Read"  (String)', '"WeaponNumbers.Read"  (String)', '"OwnRunsReader.Read"  (String)', '"ActionRecorder.Read"  (String)', '"ActorReader.Read"  (String)', '"AnimReader.Read"  (String)', '"BagWatch.Read"  (String)', '"BodyLookReader.Read"  (String)', '"BodyWatch.Read"  (String)', '"BookWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"ClipWatch.Read"  (String)', '"CoopGame.Read"  (String)', '"DialReader.Read"  (String)', '"GameLoading.Read"  (String)', '"HeldFxReader.Read"  (String)', '"HeldUpgradesReader.Read"  (String)', '"HeldViewReader.Read"  (String)', '"LooseWatch.Read"  (String)', '"MenuTape.Read"  (String)', '"MenuWatch.Read"  (String)', '"NatureGuideReader.Read"  (String)', '"ObjectProbe.Read"  (String)', '"PartTable.Read"  (String)', '"PartWatch.Read"  (String)', '"PlayerStateReader.Read"  (String)', '"PromptWatch.Read"  (String)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-galileo-333bbf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 1", line 218, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-galileo-333bbf\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 1", line 204, in pond
+IndexError: list index out of range
+
+
+=== piece p1
+0 [722.8, 58.16, 401.9] [('#-153994', [716.9, 57.7, 400.9]), ('#-153734', [717.1, 57.6, 398.4]), ('#-153560', [729.3, 57.8, 397.3]), ('#-153648', [728.9, 57.8, 395.7]), ('#-153822', [727.6, 57.9, 409.2]), ('#-153474', [728.2, 57.7, 395.0]), ('#-153910', [714.6, 57.9, 410.3])]
+1 [722.8, 57.2, 401.9] [('#-153994', [716.9, 57.7, 400.9]), ('#-153734', [717.1, 57.6, 398.4]), ('#-153560', [729.3, 57.8, 397.3]), ('#-153648', [728.9, 57.8, 395.7]), ('#-153474', [728.2, 57.7, 395.0]), ('#-153822', [726.4, 57.9, 410.4]), ('#-153910', [713.0, 57.9, 410.5])]
+2 [722.8, 57.2, 401.9] [('#-153994', [716.9, 57.7, 400.9]), ('#-153734', [717.1, 57.6, 398.4]), ('#-153560', [729.3, 57.8, 397.3]), ('#-153648', [728.9, 57.8, 395.7]), ('#-153474', [728.2, 57.7, 395.0]), ('#-153822', [724.6, 57.9, 410.8]), ('#-153910', [711.4, 57.9, 409.6])]
+3 [722.8, 57.2, 401.9] [('#-153994', [716.9, 57.7, 400.9]), ('#-153734', [717.1, 57.6, 398.4]), ('#-153560', [729.3, 57.8, 397.3]), ('#-153822', [723.1, 57.9, 410.1]), ('#-153648', [728.9, 57.8, 395.7]), ('#-153474', [728.2, 57.7, 395.0]), ('#-153910', [711.9, 57.9, 408.1])]
+4 [722.8, 57.2, 401.9] [('#-153994', [716.9, 57.7, 400.9]), ('#-153822', [722.9, 57.9, 408.3]), ('#-153734', [717.1, 57.6, 398.4]), ('#-153560', [729.3, 57.8, 397.3]), ('#-153648', [728.9, 57.8, 395.7]), ('#-153474', [728.2, 57.7, 395.0]), ('#-153910', [713.6, 57.9, 408.3])]
+5 [722.8, 57.2, 401.9] [('#-153822', [723.3, 57.9, 406.7]), ('#-153994', [716.9, 57.7, 400.9]), ('#-153734', [717.1, 57.6, 398.4]), ('#-153560', [729.3, 57.8, 397.3]), ('#-153648', [728.9, 57.8, 395.7]), ('#-153474', [728.2, 57.7, 395.0]), ('#-153910', [714.4, 57.9, 409.8])]
+['#-153822  fish_small(Clone)002  (722.89, 57.92, 405.12)  3.3 m', '#-153994  fish_large(Clone)002  (716.89, 57.67, 400.95)  6.0 m', '#-153734  fish_large(Clone)001  (717.07, 57.64, 398.35)  6.8 m', '#-153560  fish_small(Clone)001  (729.34, 57.79, 397.33)  8.0 m', '#-153648  Fish_medium(Clone)002  (728.92, 57.8, 395.68)  8.7 m', '(2 more - max=N, a radius or a narrower name)', '7 object(s), nearest first']
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-galileo-333bbf\tests\e2e\reports\round35-20270102-082337\p1.png
+
+=== piece f1
+rows 352 mine 85 ['"ActorReader.FindGeese"  (String)', '"RunRecorder.SampleActors"  (String)', '"ShapeKeys.Read"  (String)', '"BodyStage.Read"  (String)', '"BodyStage.Read"  (String)', '"EnemyKeeper.Read"  (String)', '"SleepersDown.Read"  (String)', '"BodyTurns.Read"  (String)', '"FoodKeeper.Read"  (String)', '"MeatClock.Read"  (String)', '"BuildingPrefabs.Read"  (String)', '"StreamedZones.Read"  (String)', '"WeatherKeeper.Read"  (String)', '"WeaponNumbers.Read"  (String)', '"OwnRunsReader.Read"  (String)', '"ActionRecorder.Read"  (String)', '"ActorReader.Read"  (String)', '"AnimReader.Read"  (String)', '"BagWatch.Read"  (String)', '"BodyLookReader.Read"  (String)', '"BodyWatch.Read"  (String)', '"BookWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"ClipWatch.Read"  (String)', '"CoopGame.Read"  (String)', '"DialReader.Read"  (String)', '"GameLoading.Read"  (String)', '"HeldFxReader.Read"  (String)', '"HeldUpgradesReader.Read"  (String)', '"HeldViewReader.Read"  (String)', '"LooseWatch.Read"  (String)', '"MenuTape.Read"  (String)', '"MenuWatch.Read"  (String)', '"NatureGuideReader.Read"  (String)', '"ObjectProbe.Read"  (String)', '"PartTable.Read"  (String)', '"PartWatch.Read"  (String)', '"PlayerStateReader.Read"  (String)', '"PromptWatch.Read"  (String)']
+{'fish': [('#-153734', [717.8, 57.7, 397.9], 'False  (Boolean)'), ('#-197542', [716.0, 57.6, 402.3], 'False  (Boolean)'), ('#-197458', [721.4, 57.6, 395.1], 'False  (Boolean)'), ('#-153822', [721.7, 57.9, 394.6], 'False  (Boolean)'), ('#-153560', [715.3, 57.5, 403.3], 'False  (Boolean)'), ('#-153474', [723.9, 57.9, 409.8], 'True  (Boolean)'), ('#-153910', [720.0, 57.9, 412.7], 'False  (Boolean)')], 'me': [722.8, 57.2, 401.9], 'geese': {'ActorReader.FindGeese"': (6, 3.605, 21.627), 'RunRecorder.SampleActors"': (280, 0.1131, 21.749), 'ActionRecorder.Read"': (322, 0.0016, 0.016), 'ActorReader.Read"': (325, 0.0706, 21.689), 'AnimReader.Read"': (328, 0.0058, 0.059), 'BagWatch.Read"': (331, 0.0002, 0.001), 'BodyLookReader.Read"': (43, 0.0277, 0.044), 'BodyWatch.Read"': (337, 0.0003, 0.001), 'ClipWatch.Read"': (188, 0.0005, 0.001), 'DialReader.Read"': (8, 0.0132, 0.016), 'GameLoading.Read"': (358, 0.0005, 0.015), 'HeldFxReader.Read"': (47, 0.0035, 0.006), 'HeldUpgradesReader.Read"': (47, 0.0007, 0.001), 'HeldViewReader.Read"': (47, 0.0012, 0.002), 'LooseWatch.Read"': (370, 0.0021, 0.026), 'MenuTape.Read"': (373, 0.0003, 0.001), 'MenuWatch.Read"': (376, 0.0003, 0.001), 'ObjectProbe.Read"': (215, 0.0005, 0.017), 'PartWatch.Read"': (388, 0.0007, 0.025), 'PlayerStateReader.Read"': (9, 0.0195, 0.023), 'PromptWatch.Read"': (394, 0.0005, 0.006), 'PropWatch.Read"': (397, 0.0007, 0.002), 'SceneWatch.Read"': (400, 0.0028, 0.821), 'ScreenFxReader.Read"': (52, 0.0021, 0.004), 'SignWatch.Read"': (406, 0.0014, 0.006), 'SkyReader.Read"': (3, 0.0263, 0.026), 'SoundWatch.Read"': (412, 0.0006, 0.004), 'UiWatch.Read"': (415, 0.0111, 0.048), 'WorldWatch.Read"': (418, 0.0002, 0.001), 'AnimTrack.Read"': (6315, 0.0002, 0.015), 'SkyTrack.Read"': (60, 0.0006, 0.003), 'RunTimerModule.ReadSky"': (517, 0.0006, 0.028), 'ActorReader.Membership"': (12, 1.8463, 21.678)}, 't_turn': 18.323, 'mesh': [('#-153734', '"fish_large(Clone)001"  (String)', 'True  (Boolean)', ["no field or property 'GetComponentInChildren(SkinnedMeshRend"]), ('#-153822', '"fish_small(Clone)002"  (String)', 'True  (Boolean)', ["no field or property 'GetComponentInChildren(SkinnedMeshRend"]), ('#-197458', '"fish_small(Clone)004"  (String)', 'True  (Boolean)', ["no field or property 'GetComponentInChildren(SkinnedMeshRend"]), ('#-197542', '"fish_small(Clone)005"  (String)', 'True  (Boolean)', ["no field or property 'GetComponentInChildren(SkinnedMeshRend"]), ('#-153560', '"fish_small(Clone)001"  (String)', 'False  (Boolean)', ["no field or property 'GetComponentInChildren(SkinnedMeshRend"]), ('#-153910', '"fish_small(Clone)003"  (String)', 'False  (Boolean)', ["no field or property 'GetComponentInChildren(SkinnedMeshRend"]), ('#-153474', '"Fish_medium(Clone)001"  (String)', 'False  (Boolean)', ["no field or property 'GetComponentInChildren(SkinnedMeshRend"])], 'kill': ['#-153734', [723.84, 57.92, 401.52], 57.306, '(724.32, 53.85, 401.45)  (Vector3)', '(724.32, 53.85, 401.45)  (Vector3)'], 'near': (0, 0), 'near2': 0, 'birds': 2, 'bird': ['#-110156', 123.2626, '(653.89, 63.19, 404.05)  (Vector3)', 'True  (Boolean)', 'False  (Boolean)'], 'at': {'back': 14.2472, 'fishes': 26.1639, 'k0': 55.4809, 'k1': 58.7384, 'k5': 64.089, 'flock': 72.7568, 'b0': 123.8831, 'b1': 125.9446, 'b3': 129.9927, 'end': 132.5454}}
+['[Info   :ForestOverlay] Replay keys: the run recorded 2 key change(s), 1 quick slot change(s), 0 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 3756 look(s), 3519 animation key(s), 21 part(s) of the body, 790 screen change(s); reading them took 7 us a frame, 0.14 ms at the most, over 309', '[Info   :ForestOverlay] Replay sounds: the run recorded 39 sound(s) of 12 kinds.', '[Info   :ForestOverlay] Replay prompts: the run recorded 1 key prompt(s) and picture(s) without a key, and 0 hold(s).', '[Info   :ForestOverlay] Replay cards: the run recorded 8 state(s) of 10 piece(s), 10 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 5 icon(s) over buildings in 2 look(s), 8 place(s) on their way.', '[Info   :ForestOverlay] Replay bodies: the run recorded 1 dead body(ies) in 223 bone key(s).', '[Info   :ForestOverlay] Replay actors: the run recorded 23 actor(s) in 2683 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 1 change(s) and 0 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 9 building(s), 133 mesh(es), 133 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 42 loose stone(s) and stick(s).']
+pond followed 13 {'FindGeese"': (36, 0.0006, 0.001), 'SampleActors"': (1707, 0.0375, 0.893), 'Read"': (1755, 0.005, 0.069), 'Membership"': (5, 0.0479, 0.05)}
+pond followed 12 {'FindGeese"': (35, 0.0006, 0.001), 'SampleActors"': (1677, 0.0386, 0.914), 'Read"': (15, 0.0286, 0.059), 'ReadSky"': (1914, 0.0006, 0.06), 'Membership"': (40, 0.0418, 0.056)}
+pond followed 11 {'FindGeese"': (35, 0.0007, 0.001), 'SampleActors"': (1693, 0.0364, 0.96), 'Read"': (1828, 0.0107, 0.052), 'Membership"': (41, 0.0392, 0.056), 'TryTake"': (1, 0.0203, 0.02)}
+flock followed 1 {'FindGeese"': (34, 0.0005, 0.001), 'SampleActors"': (1811, 0.0246, 0.581), 'Read"': (1946, 0.0106, 0.051), 'Membership"': (39, 0.0186, 0.041), 'TryTake"': (1, 0.0258, 0.026)}
+flock followed 3 {'FindGeese"': (35, 0.0006, 0.001), 'SampleActors"': (1811, 0.0267, 0.621), 'Read"': (1946, 0.0104, 0.054), 'Membership"': (40, 0.0222, 0.05), 'TryTake"': (2, 0.0232, 0.024)}
+flock followed 4 {'FindGeese"': (19, 0.0006, 0.001), 'SampleActors"': (1008, 0.0291, 0.57), 'Read"': (1128, 0.0021, 0.531), 'Membership"': (24, 0.0257, 0.043), 'TryTake"': (1, 0.0216, 0.022)}
+flock followed 4 {'FindGeese"': (35, 0.0005, 0.001), 'SampleActors"': (1785, 0.0296, 0.617), 'Read"': (1920, 0.0106, 0.099), 'Membership"': (40, 0.0244, 0.03)}
+flock followed 1 {'FindGeese"': (35, 0.0006, 0.001), 'SampleActors"': (1801, 0.0268, 0.614), 'Read"': (1921, 0.0021, 0.562), 'Membership"': (40, 0.0217, 0.038)}
+
+=== piece p2
+newGooseAi ['#-78638  gooseGo(Clone)4  (194.11, 258.65, 705.08)  1476.0 m', '#-98272  gooseGo(Clone)5  (142.21, 258.82, 696.28)  1484.2 m', '#-20158  gooseGo(Clone)0  (154.05, 258.83, 701.82)  1485.4 m', '#-74172  gooseGo(Clone)1  (159.65, 258.84, 705.5)  1487.1 m', '#-76904  gooseGo(Clone)3  (162.82, 258.85, 714.99)  1495.0 m', '#-76792  gooseGo(Clone)2  (173.37, 258.83, 723.19)  1499.4 m', '(5 more - max=N, a radius or a narrower name)', '11 object(s), nearest first']
+lb_Bird ['#-108712  lb_blueBird(Clone)  (688.51, 104.92, -678.41)  53.5 m', '#-109730  lb_blueBird(Clone)  (0, 0, 0)  946.7 m  [inactive]', '#-109900  lb_crow(Clone)  (0, 0, 0)  946.7 m  [inactive]', '#-110156  lb_redBird(Clone)  (0, 0, 0)  946.7 m  [inactive]', '#-109568  lb_sparrow(Clone)  (0, 0, 0)  946.7 m  [inactive]', '#-108882  lb_crow(Clone)  (0, 0, 0)  946.7 m  [inactive]', '(10 more - max=N, a radius or a narrower name)', '16 object(s), nearest first']
+newGooseAi ['#-78638  gooseGo(Clone)4  (199.48, 258.42, 707.56)  1476.7 m', '#-98272  gooseGo(Clone)5  (148.2, 258.81, 696.92)  1482.8 m', '#-20158  gooseGo(Clone)0  (160.13, 258.82, 702.47)  1484.1 m', '#-74172  gooseGo(Clone)1  (165.72, 258.82, 706.18)  1485.8 m', '#-76904  gooseGo(Clone)3  (168.78, 258.84, 715.65)  1493.7 m', '#-76792  gooseGo(Clone)2  (179.47, 258.82, 723.92)  1498.2 m', '(5 more - max=N, a radius or a narrower name)', '11 object(s), nearest first']
+['  _geese = delegate Func<Object,Object>', '  _gooseCtrlType = gooseController', '  _gooseCtrls = gooseController[2]', '  _gooseScenes = 0']
+['ForestOverlay.Game.LoosePrefabs  [ForestOverlay.Practice]', 'ForestOverlay.Game.LooseStage  [ForestOverlay.Practice]', 'ForestOverlay.Game.PickupKeeper+Loose  [ForestOverlay.Practice]', 'ForestOverlay.Game.LooseWatch  [ForestOverlay]', 'ForestOverlay.Data.LooseThing  [ForestOverlay]', 'ForestOverlay.Data.LooseEnd  [ForestOverlay]', 'ForestOverlay.Data.LooseSet  [ForestOverlay]', 'ForestOverlay.Data.LoosePlay  [ForestOverlay]', 'ForestOverlay.Game.LooseWatch+Item  [ForestOverlay]', 'clientNooseTrapFixer  [Assembly-CSharp] component', 'gooseAi  [Assembly-CSharp] component', 'gooseAnimEvents  [Assembly-CSharp] component']
+[638.0, 95.05, -693.0]  
+
+=== piece p3
+['lb_Bird : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  field String SongEvent', '  field String FlyAwayEvent', '  field String HitEvent', '  field String DieEvent', '  field String StartleEvent', '  field Boolean typeSparrow', '  field Boolean typeSeagull', '  field Boolean typeCrow', '  field Boolean typeRedBird', '  field Boolean typeBlueBird', '  field Single rotateSpeed', '  field Single flyingSpeed', '  field Single initFlyingSpeed', '  field Single initRotateSpeed', '  field GameObject MyFeather', '  field Int32 health', '  field Boolean songBreak', '  field Boolean birdVisible', '  field GameObject currentPerchTarget', '  field Animator anim', '  field lb_BirdController controller', '  field clsragdollify ragDoll', '  field SkinnedMeshRenderer skin', '  field Transform tr', '  field Boolean paused', '  field Boolean idle', '  field Boolean flying', '  field Boolean landing', '  field Boolean perched', '  field Boolean onGround', '  field Boolean takeoff', '  field Boolean fleeing', '  field Boolean flyingToPerch', '  field Boolean flyingToAirTarget', '  field Single distanceToTarget', '  field Single agitationLevel', '  field Single originalAnimSpeed', '  field Single updateTargetTimer', '  field Single repathRate', '  field Single approachDist', '  field Single deadZone', '  field Vector3 getDir', '  field Vector3 wantedDir', '  field Boolean aimAtWaypoint', '  field Transform pathTarget', '  field Seeker seeker', '  field Path path', '  field Single speed', '  field Single nextWaypointDistance', '  field Int32 currentWaypoint', '  field Boolean isFollowing', '  field Boolean inTree', '  field Boolean cansearch', '  field Boolean isPath', '  field Int32 pathWaypointCount', '  field Boolean onFire', '  field Transform testSphere', '  field RecastGraph rg', '  field List<EventInstance> eventInstances', '  field EventInstance songInstance', '  field Int32 idleAnimationHash', '  field Int32 singAnimationHash', '  field Int32 ruffleAnimationHash', '  field Int32 preenAnimationHash', '  field Int32 peckAnimationHash', '  field Int32 hopForwardAnimationHash', '  field Int32 hopBackwardAnimationHash', '  field Int32 hopLeftAnimationHash', '  field Int32 hopRightAnimationHash']
+['gooseController : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  field TheForestAtmosphere Atmos', '  field GameObject goose', '  field Int32 spawnAmount', '  field Transform[] lakes', '  field Transform[] landingPoints', '  field Transform leader', '  field Transform currLandingPoint', '  field Vector3 landingPos', '  field Boolean takeOff', '  field Boolean initStart', '  field Boolean spawnDisabled', '  field Boolean replenish', '  field Boolean geeseOnWater', '  field List<GameObject> spawnedGeese', '  field Boolean debugGeese', '  field Single debugStartFlyTime', '  field Single debugFlyTime', '  field Single debugOnWaterTime', '  field GameObject forceLandingPoint', '  field Camera currentCamera', '  field Vector3 screenPos', '  method Void Start()', '  method Void initFlying()', '  method Void startCoolDown()', '  method Void updateGeese()', '  method Void spawnCoolDown()', '  method Void disableGeese()', '  method IEnumerator resetLeader()', '  method Void resetTakeOff()', '  method Void doTakeOff()', '  method IEnumerator spawnGeese()', '  method IEnumerator spawnSingleGoose()', '  method Boolean pointOffCamera(Vector3 pos)', '  method Vector2 RandomSpawnPos(Single radius)']
+['#425046  gooseControllerGo/gooseControllerGo 2  (671.9, 62.2, 402.8)  1096.8 m', '#314614  gooseControllerGo/gooseControllerGo 1  (671.9, 62.2, 402.8)  1096.8 m', '2 object(s), nearest first']
+
+=== piece w1
+moments 10
+['Fish : UnityEngine.MonoBehaviour  [Assembly-CSharp]', '  field GameObject Blood', '  field Renderer MyBody', '  field SkinnedMeshRenderer mySkin', '  field Mesh[] fishTypeMesh', '  field Rigidbody rb', '  field Boolean exploded', '  method Void Awake()', '  method Void Start()', '  method Void setupInvokes()']
+back 14.25 [('#-274514', 'fish_small  ', ('0', '0', '0')), ('#-274602', 'fish_small  ', ('0', '0', '0')), ('#-274338', 'fish_large  ', ('0', '0', '0')), ('#-274426', 'fish_small  ', ('0', '0', '0')), ('#-274866', 'Fish_medium  ', ('0', '0', '0')), ('#-274956', 'lb_blueBird  ', ('0', '0', '0')), ('#-274690', 'fish_small  ', ('0', '0', '0')), ('#-274778', 'fish_small  ', ('0', '0', '0'))]
+fishes 26.16 [('#-274602', 'fish_small  ', ('0', '0', '0')), ('#-274690', 'fish_small  ', ('0', '0', '0')), ('#-274514', 'fish_small  ', ('0', '0', '0')), ('#-274338', 'fish_large  ', ('0', '0', '0')), ('#-274426', 'fish_small  ', ('0', '0', '0')), ('#-274778', 'fish_small  ', ('0', '0', '0')), ('#-275478', 'lb_crow  ', ('0', '0', '0')), ('#-275738', 'lb_redBird  ', ('0', '0', '0')), ('#-275130', 'lb_blueBird  ', ('0', '0', '0')), ('#-274866', 'Fish_medium  ', ('0', '0', '0')), ('#-274956', 'lb_blueBird  ', ('0', '0', '0'))]
+k0 55.48 [('#-274602', 'fish_small  ', ('0', '0', '0')), ('#-274690', 'fish_small  ', ('0', '0', '0')), ('#-274514', 'fish_small  ', ('0', '0', '0')), ('#-274338', 'fish_large  ', ('0', '0', '0')), ('#-274426', 'fish_small  ', ('0', '0', '0')), ('#-274778', 'fish_small  ', ('0', '0', '0')), ('#-275738', 'lb_redBird  ', ('0', '0', '0')), ('#-275912', 'lb_redBird  ', ('0', '0', '0')), ('#-275478', 'lb_crow  ', ('0', '0', '0')), ('#-274866', 'Fish_medium  ', ('0', '0', '0')), ('#-274956', 'lb_blueBird  ', ('0', '0', '0'))]
+k1 58.74 [('#-274602', 'fish_small  ', ('0', '0', '0')), ('#-274690', 'fish_small  ', ('0', '0', '0')), ('#-274514', 'fish_small  ', ('0', '0', '0')), ('#-274338', 'fish_large  ', ('0', '0', '0')), ('#-274426', 'fish_small  ', ('0', '0', '0')), ('#-275478', 'lb_crow  ', ('0', '0', '0')), ('#-275738', 'lb_redBird  ', ('0', '0', '0')), ('#-274956', 'lb_blueBird  ', ('0', '0', '0')), ('#-274778', 'fish_small  ', ('0', '0', '0')), ('#-274866', 'Fish_medium  ', ('0', '0', '0'))]
+k5 64.09 [('#-274514', 'fish_small  ', ('0', '0', '0')), ('#-274602', 'fish_small  ', ('0', '0', '0')), ('#-274338', 'fish_large  ', ('0', '0', '0')), ('#-274426', 'fish_small  ', ('0', '0', '0')), ('#-274866', 'Fish_medium  ', ('0', '0', '0')), ('#-274956', 'lb_blueBird  ', ('0', '0', '0')), ('#-274690', 'fish_small  ', ('0', '0', '0')), ('#-274778', 'fish_small  ', ('0', '0', '0'))]
+flock 72.76 []
+b0 123.88 [('#-275738', 'lb_redBird  ', ('0', '0', '0'))]
+b1 125.94 [('#-275478', 'lb_crow  ', ('0', '0', '0'))]
+b3 129.99 [('#-275478', 'lb_crow  ', ('0', '0', '0'))]
+end 132.55 [('#-275478', 'lb_crow  ', ('0', '0', '0'))]
+['#-274602  ForestOverlay_Actor_animal:fish_small', "  active False, layer 0 Default, tag Untagged, scene 'ForestMain_v08'", '  position (0, 0, 0), local (0, 0, 0), rotation (0, 0, 0), scale (1, 1, 1)', '  distance to the player 954.9 m', '  components (1):', '    UnityEngine.Transform', '  children (1):', '    #-274606 fish_small(Clone)  {Animator}  +4 children']
+
+=== piece w2
+fish_small   #-274602  ['temp_blue_butterfly', None] ['Transform.position = (718.59, 57.92, 394.21)  (Vector3)']
+fish_small   #-274690  ['temp_Yellow_BlackDot', None] ['Transform.position = (714.59, 57.92, 405.97)  (Vector3)']
+fish_small   #-274514  ['temp_Yellow_Butterfly_Fish', None] ['Transform.position = (719.66, 57.92, 400.31)  (Vector3)']
+fish_large   #-274338  ['temp_carp_big', None] ['Transform.position = (720.25, 57.92, 399.19)  (Vector3)']
+fish_small   #-274426  ['temp_blue_butterfly', None] ['Transform.position = (711.65, 57.92, 400.28)  (Vector3)']
+fish_small   #-274778  ['temp_Yellow_BlackDot', None] ['Transform.position = (719.98, 57.92, 412.69)  (Vector3)']
+Fish_medium   #-274866  ['temp_cod1', None] ['Transform.position = (724, 57.92, 414.27)  (Vector3)']
+out [638.0, 95.05, -693.0]
+
+=== piece p4
+0 [(638, 271), (649, 271), (654, 272), (657, 271), (671, 271), (793, 247), (798, 247), (806, 249), (808, 256), (811, 248), (812, 250)]
+5 [(718, 271), (729, 271), (735, 271), (735, 271), (747, 271), (824, 280), (856, 277), (862, 277), (863, 277), (865, 277), (872, 277)]
+10 [(754, 283), (782, 283), (784, 283), (787, 283), (789, 283), (792, 283), (796, 272), (808, 272), (813, 272), (813, 272), (821, 273)]
+15 [(718, 283), (719, 284), (721, 284), (723, 284), (723, 284), (728, 284), (862, 274), (875, 274), (879, 274), (881, 274), (889, 274)]
+20 [(782, 281), (788, 281), (788, 281), (788, 281), (790, 282), (790, 282), (889, 270), (904, 272), (918, 272), (922, 272), (927, 272)]
+25 [(813, 280), (822, 279), (838, 278), (839, 279), (845, 279), (859, 281), (859, 281), (861, 281), (864, 281), (865, 281), (868, 281)]
+30 [(739, 279), (749, 281), (764, 280), (764, 281), (770, 281), (903, 282), (907, 282), (913, 282), (914, 282), (914, 282), (923, 282)]
+35 [(666, 277), (674, 277), (690, 277), (690, 277), (694, 277), (937, 282), (938, 282), (943, 282), (944, 282), (946, 282), (953, 282)]
+40 [(612, 275), (625, 275), (628, 275), (629, 275), (634, 273), (913, 281), (941, 282), (950, 282), (951, 282), (954, 282), (963, 282)]
+45 [(684, 272), (696, 272), (702, 272), (704, 272), (716, 272), (831, 280), (856, 280), (864, 280), (865, 280), (870, 280), (875, 280)]
+50 [(760, 271), (768, 268), (771, 271), (778, 280), (779, 271), (780, 271), (782, 280), (790, 280), (792, 280), (795, 280), (801, 280)]
+55 [(693, 266), (704, 266), (718, 266), (722, 266), (722, 266), (834, 281), (839, 281), (842, 281), (842, 281), (844, 281), (852, 281)]
+['takeOff = False', 'initStart = False', 'spawnDisabled = False', 'replenish = False', 'geeseOnWater = False', 'debugGeese = True', 'debugStartFlyTime = 2', 'debugFlyTime = 4', 'debugOnWaterTime = 200']
+['takeOff = False', 'initStart = False', 'spawnDisabled = False', 'replenish = False', 'geeseOnWater = False', 'debugGeese = True', 'debugStartFlyTime = 2', 'debugFlyTime = 4', 'debugOnWaterTime = 200']
+
+=== piece p5
+restarted
+
+=== piece p6
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-galileo-333bbf\tests\e2e\reports\hands\slots-2.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+then `play-hands.py more`
+=== piece f2
+{'near': [13, 22, 23, 25, 27, 33, 35, 35, 36, 40, 43], 'near2': [27, 28, 28, 36, 38, 40, 54, 55, 55, 56, 92], 'live': [('#-194854', '"Fish_medium(Clone)002"  (String)', '"temp_cod1"  (String)', [727.5, 57.5, 399.5]), ('#-195028', '"Fish_medium(Clone)003"  (String)', '"temp_cod1"  (String)', [724.4, 57.9, 407.7]), ('#-195114', '"fish_small(Clone)002"  (String)', '"temp_blue_butterfly"  (String)', [727.9, 57.8, 397.1]), ('#-194764', '"Fish_medium(Clone)001"  (String)', '"temp_cod1"  (String)', [716.0, 57.6, 397.5]), ('#-195282', '"fish_large(Clone)001"  (String)', '"temp_carp_normal"  (String)', [729.0, 57.9, 408.6]), ('#-194940', '"fish_small(Clone)001"  (String)', '"temp_blue_yellowtail"  (String)', [729.2, 57.9, 395.2]), ('#-195198', '"fish_small(Clone)003"  (String)', '"temp_Yellow_BlackDot"  (String)', [731.9, 57.7, 405.9])], 'kill': ['#-194854', [726.34, 57.92, 399.89], 65.7059, [724.71, 53.86, 400.91], [724.71, 53.86, 400.91]], 'bird': ['"lb_crow(Clone)"  (String)', '(645.01, 60.04, 402.7)  (Vector3)', 79.8022, None, None, None, 'False  (Boolean)'], 'at': {'flock': 4.9704, 'flock2': 53.9097, 'live': 61.6373, 'a0': 64.0825, 'a1': 67.4497, 'a5': 73.5075, 'b0': 80.2174, 'b1': 82.2799, 'b3': 86.4301, 'end': 88.7827}}
+['] Replay actors: the run recorded 28 actor(s) in 3526 key(s) and 0 break(s).']
+followed 10 [('RunRecorder.SampleActors', 1493, 0.0371, 1.014), ('SceneWatch.Read', 1613, 0.0036, 0.951), ('ObjectProbe.Read', 210, 0.001, 0.127), ('AnimReader.Read', 1542, 0.0047, 0.086), ('UiWatch.Read', 1628, 0.0111, 0.076), ('BodyLookReader.Read', 191, 0.0205, 0.075), ('ActorReader.Membership', 36, 0.0256, 0.067), ('ActorReader.TryTake', 1, 0.0381, 0.038), ('ActorReader.Read', 1538, 0.0044, 0.037)]
+followed 12 [('RunRecorder.SampleActors', 1714, 0.038, 1.039), ('SceneWatch.Read', 1834, 0.0038, 0.986), ('UiWatch.Read', 1849, 0.0111, 0.104), ('ActorReader.Read', 1759, 0.0049, 0.089), ('AnimReader.Read', 1762, 0.0048, 0.071), ('ActorReader.Membership', 41, 0.0272, 0.052), ('ActorReader.TryTake', 1, 0.0248, 0.025)]
+followed 14 [('RunRecorder.SampleActors', 1725, 0.0398, 1.013), ('SceneWatch.Read', 1845, 0.0038, 0.994), ('AnimReader.Read', 1773, 0.0049, 0.075), ('ActorReader.Read', 1770, 0.0054, 0.059), ('BodyLookReader.Read', 222, 0.0213, 0.056), ('ActorReader.Membership', 41, 0.032, 0.051), ('ActorReader.TryTake', 2, 0.0211, 0.023)]
+followed 16 [('RunRecorder.SampleActors', 735, 0.0413, 1.038), ('SceneWatch.Read', 855, 0.004, 0.974), ('AnimReader.Read', 784, 0.005, 0.061), ('ActorReader.Read', 780, 0.0059, 0.06), ('ActorReader.Membership', 21, 0.0321, 0.051), ('ActorReader.TryTake', 1, 0.0209, 0.021)]
+followed 15 [('RunRecorder.SampleActors', 1728, 0.0418, 0.999), ('SceneWatch.Read', 1848, 0.0032, 0.936), ('AnimReader.Read', 1776, 0.0049, 0.055), ('ActorReader.Read', 1773, 0.006, 0.054)]
+
+=== piece w3
+sweep ['50', '122', '0', '0', '0', '0']
+flock 9 ['gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo']
+flock2 11 ['gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'lb_blueBird', 'lb_blueBird', 'lb_redBird', 'lb_redBird', 'lb_sparrow', 'lb_sparrow']
+live 11 ['Fish_medium', 'Fish_medium', 'Fish_medium', 'fish_large', 'fish_small', 'fish_small', 'fish_small', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo']
+live [['temp_cod1', [727.5, 57.5, 399.5]], ['temp_cod1', [725.7, 57.9, 409.9]], ['temp_Yellow_BlackDot', [731.9, 57.7, 405.9]], ['temp_carp_normal', [729.0, 57.9, 411.6]], ['temp_blue_yellowtail', [729.2, 57.9, 395.2]], ['temp_cod1', [716.0, 57.6, 397.5]], ['temp_blue_butterfly', [727.9, 57.8, 397.1]]]
+a0 12 ['Fish_medium', 'Fish_medium', 'Fish_medium', 'fish_large', 'fish_small', 'fish_small', 'fish_small', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'lb_sparrow']
+a0 [['temp_cod1', [727.4, 57.9, 399.8]], ['temp_blue_yellowtail', [729.2, 57.9, 395.5]], ['temp_Yellow_BlackDot', [732.0, 57.9, 406.2]], ['temp_carp_normal', [728.6, 57.9, 413.1]], ['temp_cod1', [726.6, 57.9, 408.7]], ['temp_cod1', [716.0, 57.6, 397.5]], ['temp_blue_butterfly', [727.9, 57.9, 397.4]]]
+a1 12 ['Fish_medium', 'Fish_medium', 'Fish_medium', 'fish_large', 'fish_small', 'fish_small', 'fish_small', 'gooseGo', 'gooseGo', 'gooseGo', 'gooseGo', 'lb_sparrow']
+a1 [['temp_cod1', [724.7, 53.9, 400.9]], ['temp_blue_yellowtail', [727.9, 57.9, 397.7]], ['temp_Yellow_BlackDot', [732.8, 57.9, 407.0]], ['temp_carp_normal', [728.5, 57.9, 413.2]], ['temp_cod1', [726.6, 57.9, 408.5]], ['temp_cod1', [716.0, 57.6, 397.5]], ['temp_blue_butterfly', [726.5, 57.9, 399.7]]]
+a5 9 ['Fish_medium', 'Fish_medium', 'Fish_medium', 'fish_large', 'fish_small', 'fish_small', 'fish_small', 'lb_redBird', 'lb_sparrow']
+a5 [['temp_cod1', [724.7, 53.9, 400.9]], ['temp_cod1', [726.5, 57.9, 408.2]], ['temp_cod1', [716.0, 57.6, 397.5]], ['temp_Yellow_BlackDot', [733.2, 57.9, 406.9]], ['temp_carp_normal', [728.4, 57.9, 413.3]], ['temp_blue_butterfly', [723.3, 57.9, 402.1]], ['temp_blue_yellowtail', [724.4, 57.9, 398.5]]]
+b0 1 ['lb_crow']
+b1 0 []
+b3 0 []
+
+=== piece c1
+sweep on {'RunRecorder.SampleActors"': (1698, 0.0323, 0.983), 'ActorReader.Read"': (1701, 0.003, 0.034), 'SceneWatch.Read"': (1704, 0.0034, 0.934)} reach,filled,things,named ['50', '115', '9', '30']
+sweep off {'RunRecorder.SampleActors"': (1688, 0.0295, 0.1), 'ActorReader.Read"': (1691, 0.0031, 0.032), 'SceneWatch.Read"': (1694, 0.0006, 0.005)} reach,filled,things,named ['50', '115', '9', '30']
+sweep on {'RunRecorder.SampleActors"': (1630, 0.0329, 0.994), 'ActorReader.Read"': (1633, 0.0034, 0.048), 'SceneWatch.Read"': (1636, 0.0029, 0.941)} reach,filled,things,named ['50', '114', '9', '30']
+sweep off {'RunRecorder.SampleActors"': (1687, 0.0326, 0.119), 'ActorReader.Read"': (1690, 0.0041, 0.053), 'SceneWatch.Read"': (1693, 0.0006, 0.023)} reach,filled,things,named ['50', '114', '9', '30']
+
+=== piece m1
+before ('-1', 'None')
+bird #-109680 ['"lb_sparrow(Clone)"  (String)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-galileo-333bbf\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 13, in <module>
+  File "piece 14", line 10, in fly
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-galileo-333bbf\scripts\play-round.py", line 149, in shot_after
+    blocks = self.g.run(*lines, "shot " + full)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\vibrant-galileo-333bbf\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `call camera WorldToViewportPoint 646.5,61.9,402.7`: MainCamNew has no component 'WorldToViewportPoint' (inspect lists them; GameObject = the object itself)
+
+
+=== piece m1
+bird #-111030 ['"lb_crow(Clone)"  (String)']
+live-High ['Transform.position = (644.85, 61.97, 400.58)  (Vector3)', 'WorldToViewportPoint(Vector3 position) returned (0.5, 0.43, 4.41)'] ['(633.16, 62.64, 381.46)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', '270  (Single)', 'True  (Boolean)']
+live-None ['Transform.position = (646.5, 61.9, 404.2)  (Vector3)', 'WorldToViewportPoint(Vector3 position) returned (0.5, 0.43, 4.42)'] ['(646.5, 61.9, 404.2)  (Vector3)', 'False  (Boolean)', 'False  (Boolean)', '270  (Single)', 'False  (Boolean)']
+re-High ['Transform.position = (646.5, 61.9, 404.2)  (Vector3)', 'WorldToViewportPoint(Vector3 position) returned (0.5, 0.43, 4.42)'] ['(646.5, 61.9, 404.2)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', '270  (Single)', 'True  (Boolean)']
+clock 20.192
+re-None ['Transform.position = (646.5, 61.9, 404.2)  (Vector3)', 'WorldToViewportPoint(Vector3 position) returned (0.5, 0.43, 4.42)'] ['(646.5, 61.9, 404.2)  (Vector3)', 'False  (Boolean)', 'False  (Boolean)', '270  (Single)', 'False  (Boolean)']
+clock 20.391
+after ['-1  (Int32)', 'None  (MotionBlurQuality)']
+
+=== piece m2
+live2-High #-110698 ['form.position = (646.5, 61.9, 404)  (Vector3)', 'ameObject.activeInHierarchy = True  (Boolean)'] after ['True  (Boolean)', '(646.5, 61.9, 404)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', '270  (Single)', 'True  (Boolean)'] in view rned (0.45, 0.43, 4.4)
+live2-None #-110698 ['form.position = (646.5, 61.9, 404)  (Vector3)', 'ameObject.activeInHierarchy = True  (Boolean)'] after ['True  (Boolean)', '(646.5, 61.9, 404)  (Vector3)', 'False  (Boolean)', 'False  (Boolean)', '270  (Single)', 'False  (Boolean)'] in view rned (0.45, 0.43, 4.4)
+re2-High #-111030 ['position = (646.42, 61.91, 403.29)  (Vector3)', 'ameObject.activeInHierarchy = True  (Boolean)'] after ['True  (Boolean)', '(647.19, 67.71, 382.54)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', '270  (Single)', 'True  (Boolean)'] in view ned (0.45, 0.43, 4.41)
+re2-None #-111030 ['Transform.position = (0, 0, 0)  (Vector3)', 'meObject.activeInHierarchy = False  (Boolean)'] after ['False  (Boolean)', '(0, 0, 0)  (Vector3)', 'False  (Boolean)', 'False  (Boolean)', '270  (Single)', 'False  (Boolean)'] in view ned (0.45, 0.43, 4.41)
+re2-held #-109250 ['form.position = (646.5, 61.9, 404)  (Vector3)', 'ameObject.activeInHierarchy = True  (Boolean)'] after ['True  (Boolean)', '(646.5, 61.9, 404)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', '270  (Single)', 'True  (Boolean)'] in view ned (0.45, 0.43, 4.43)
+out2-High #-109250 ['form.position = (646.5, 61.9, 404)  (Vector3)', 'ameObject.activeInHierarchy = True  (Boolean)'] after ['True  (Boolean)', '(646.5, 61.9, 404)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', '270  (Single)', 'True  (Boolean)'] in view ned (0.46, 0.43, 4.42)
+after ['-1  (Int32)', 'None  (MotionBlurQuality)']
+
+=== piece m3
+m3-near #-108994 ['(646.5, 61.9, 404)  (Vector3)', 'True  (Boolean)', '"lb_crow(Clone)"  (String)']
+m3-right #-108994 ['(646, 61.6, 401.5)  (Vector3)', 'True  (Boolean)', '"lb_crow(Clone)"  (String)']
+m3-off #-108994 ['(646.5, 240, 404)  (Vector3)', 'True  (Boolean)', '"lb_crow(Clone)"  (String)']
+m3-near2 #-108994 ['(646.5, 61.9, 404)  (Vector3)', 'True  (Boolean)', '"lb_crow(Clone)"  (String)']
+run's birds at 12 s []
+0 1 changed box (39, 769, 1881, 1063) 71472
+2 1 changed box None 0
+0 3 changed box (39, 769, 1881, 1063) 71439
+

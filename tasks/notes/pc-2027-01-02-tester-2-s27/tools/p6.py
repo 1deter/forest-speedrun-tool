@@ -1,0 +1,1 @@
+e2e.load_slot(r.context(),e2e.SLOT); geese((("debugGeese","true"),("debugOnWaterTime","400"))); show("loaded",me(),[(round(math.dist(a,(642,61,402.7))),round(a[1])) for _,a in S.nearest(r,"newGooseAi",3000)])
