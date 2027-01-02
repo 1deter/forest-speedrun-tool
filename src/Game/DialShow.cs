@@ -19,6 +19,11 @@ namespace ForestOverlay.Game
     // beside it. Nothing of the watcher's is written, and the end is: the
     // copies go, the sizes come back.
     //
+    // WHAT BLINKS: the low marks carry a tween of the game's menus (NGUI), and
+    // those go by real time, so a low stomach went on flashing under a replay
+    // that stood (author, 2027-01-02). The copies' tweens go by the game's
+    // time, which is the replay's, and are off while the replay stands.
+    //
     // The crouch eye hangs under the camera of the key prompts, which a
     // replay holds off (Game/PromptStage; seen in game: the eye's copy was
     // there and undrawn, T-1224). What hangs there gets a camera of its own,
@@ -45,6 +50,9 @@ namespace ForestOverlay.Game
         private readonly Dictionary<int, Color> _colours = new Dictionary<int, Color>();
         private UnityEngine.Object _hud;
         private StatDialPlay _play;
+        private readonly List<Behaviour> _blinks = new List<Behaviour>();   // the copies' tweens
+        private readonly List<Behaviour> _stopped = new List<Behaviour>();  // those that were at work when the replay stopped
+        private bool _stands;
         private Camera _camera;
         private int _mask;
         private bool _hidden;
@@ -62,8 +70,8 @@ namespace ForestOverlay.Game
             if (!_play.Any) _play = null;
         }
 
-        /// The dial at `t`. Each frame.
-        public void Show(float t)
+        /// The dial at `t`. Each frame. `stands`: the replay is paused, over or dragged, and nothing on it moves by itself.
+        public void Show(float t, bool stands)
         {
             if (_play == null || !_play.At(t)) return;
             if (_hud == null)
@@ -73,6 +81,7 @@ namespace ForestOverlay.Game
                 if (_hud == null) return;
                 Build();
             }
+            if (stands != _stands) Stop(stands);
             bool shown = _play.Has(StatDial.Shown), apart = false;
             for (int i = 0; i < _parts.Count; i++)
             {
@@ -85,12 +94,68 @@ namespace ForestOverlay.Game
                     SetBefore(p);                  // the game moves its icons with the screen's shape
                 }
                 if (p.Mark >= 0) { ShowMark(p); continue; }
+                bool was = p.Copy.activeSelf;
                 Switch(p, _play.Has(p.Piece));
+                if (_stands && !was && p.Copy.activeSelf) Half(p.Copy.transform);
                 float fill = _play.Fill[p.Piece];
                 if (p.SetFill != null && !float.IsNaN(fill)) p.SetFill(fill);
             }
             Hide(!shown);
             if (_lens != null && _lens.enabled != apart) _lens.enabled = apart;
+        }
+
+        private void Stop(bool stands)
+        {
+            _stands = stands;
+            if (stands)
+            {
+                // One that plays once and is over is off already, and stays so.
+                for (int i = 0; i < _blinks.Count; i++)
+                {
+                    if (_blinks[i] == null || !_blinks[i].enabled) continue;
+                    _stopped.Add(_blinks[i]);
+                    _blinks[i].enabled = false;
+                }
+                return;
+            }
+            for (int i = 0; i < _stopped.Count; i++) if (_stopped[i] != null) _stopped[i].enabled = true;
+            _stopped.Clear();
+        }
+
+        // One that comes on under a standing replay never had a step: shown halfway, as its first look may be none at all.
+        private void Half(Transform copy)
+        {
+            for (int i = 0; i < _stopped.Count; i++)
+            {
+                Behaviour b = _stopped[i];
+                if (b == null || !b.transform.IsChildOf(copy)) continue;
+                object style = DialParts.Field(b, "style");
+                MethodInfo sample = b.GetType().GetMethod("Sample", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(float), typeof(bool) }, null);
+                if (style != null && Convert.ToInt32(style) != 0 && sample != null) sample.Invoke(b, new object[] { 0.5f, false });   // 0 = plays once
+            }
+        }
+
+        // The tweens of one copy: by the game's time from now on.
+        private void TakeBlinks(GameObject g)
+        {
+            MonoBehaviour[] all = g.GetComponentsInChildren<MonoBehaviour>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] == null || !Is(all[i].GetType(), "UITweener")) continue;
+                FieldInfo real = all[i].GetType().GetField("ignoreTimeScale", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (real != null && real.FieldType == typeof(bool)) real.SetValue(all[i], false);
+                _blinks.Add(all[i]);
+            }
+            Animator[] moved = g.GetComponentsInChildren<Animator>(true);
+            for (int i = 0; i < moved.Length; i++) moved[i].updateMode = AnimatorUpdateMode.Normal;
+        }
+
+        private string Blinking()
+        {
+            string s = "";
+            for (int i = 0; i < _blinks.Count; i++)
+                s += (i > 0 ? ", " : "") + _blinks[i].name + " " + _blinks[i].GetType().Name + (_blinks[i].enabled ? "" : " (off)");
+            return s;
         }
 
         // --- where the dial stands on the screen (T-1609: the replay bar ends before it) ------
@@ -304,6 +369,9 @@ namespace ForestOverlay.Game
                 if (p.Copy != null) UnityEngine.Object.Destroy(p.Copy);
             }
             _parts.Clear();
+            _blinks.Clear();
+            _stopped.Clear();
+            _stands = false;
             if (_lens != null) UnityEngine.Object.Destroy(_lens.gameObject);
             _lens = _prompts = null;
             _camera = null;
@@ -388,7 +456,8 @@ namespace ForestOverlay.Game
             }
             Colours();
             if (missing.Length > 0) _log.LogWarning("Replay dial: not found, left as they are:" + missing + ".");
-            _log.LogInfo("Replay dial: " + _parts.Count + " pieces show the run's values" + (_lens != null ? ", the crouch eye on a camera of its own" : "") + ".");
+            _log.LogInfo("Replay dial: " + _parts.Count + " pieces show the run's values" + (_lens != null ? ", the crouch eye on a camera of its own" : "") +
+                         (_blinks.Count > 0 ? "; these blink with the replay: " + Blinking() : "; none blinks") + ".");
         }
 
         // The copy's sprite, where the piece is one.
@@ -417,6 +486,7 @@ namespace ForestOverlay.Game
                     holder.SetActive(false);       // nothing in it wakes before it is stripped
                     GameObject g = (GameObject)UnityEngine.Object.Instantiate(p.Own.gameObject, holder.transform);
                     Strip(g);
+                    TakeBlinks(g);
                     g.SetActive(false);
                     p.Apart = _prompts != null && p.Own.IsChildOf(_prompts.transform) && Lens(g.layer);
                     g.transform.SetParent(p.Apart ? _lens.transform : p.Own.parent, false);
