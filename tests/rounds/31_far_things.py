@@ -1,5 +1,7 @@
 """Round 31 of the test plan (final-test-plan.md): what a replay shows far from the watcher, and that nothing near them is
 lost by it. Played by scripts/play-round.py. T-1226.md 2, 4, 5 and T-2291.md 2 to 4, 6 have passed; here is the rest."""
+import re
+
 import e2e
 
 NAME = "far from the watcher: what is there"
@@ -70,9 +72,55 @@ def far(r):
 # --- what the watcher took stays taken ----------------------------------------------------------------------
 
 
-def spots(r, kind, metres, word=""):
-    """The places of what stands near, to 0.3 m."""
-    return sorted({tuple(round(v / 0.3) for v in p) for _, p in side(r).nearest(r, kind, metres, word)})
+# One bird in ten lets a feather go as it flies off: a pickup that drifts tens of metres through the air. By its place it
+# counts as missing after any wait (most likely the 3 and 4 missing of T-1226, sitting 20).
+DRIFTS = re.compile(r"\bFeather_")
+# The stones and sticks the game strews round the player land somewhere else each time (docs/game-notes.md, random per spawn).
+STREWN = re.compile(r"\b(Small)?Rock_|\bStick_Greeble")
+
+
+def named(r, lines):
+    """[(name, place)] of a `type` answer. The name without its copy's number: the pool puts another copy up at the same place."""
+    found = []
+    for l in lines:
+        h, at = re.match(r"\s*#-?\d+\s+(.*)", l), side(r).PLACE.search(l)
+        if h and at:
+            found.append((re.sub(r"\(Clone\)\d*", "", h.group(1).split("  ")[0]).strip(), tuple(float(v) for v in at.groups())))
+    return sorted(found)
+
+
+def gone(before, after):
+    """What of `before` has nothing of its name within 0.3 m of its place in `after`, each thing there counted once."""
+    left, missing = list(after), []
+    for name, at in before:
+        there = [t for t in left if t[0] == name and e2e.dist(at, t[1]) <= 0.3]
+        if there:
+            left.remove(min(there, key=lambda t: e2e.dist(at, t[1])))
+        else:
+            missing.append((name, at))
+    return missing
+
+
+def lying(r, metres, kind="PickUp", but=DRIFTS):
+    return [t for t in named(r, r.g.run("type %s %g max=200" % (kind, metres), errors_ok=True)[0].lines) if not but.search(t[0])]
+
+
+def settled(r, metres):
+    """The pickups near once two readings 3 s apart are the same: after a walk the game puts plants up one a frame."""
+    was = lying(r, metres)
+    for _ in range(7):
+        r.g.run("wait 3")
+        now = lying(r, metres)
+        if not gone(was, now) and not gone(now, was):
+            return now
+        was = now
+    print("the pickups within %g m still change after 21 s" % metres)
+    return was
+
+
+def back(place, things):
+    """Does something lie where the taken thing was."""
+    return any(e2e.dist(place, at) <= 0.3 for _, at in things)
 
 
 def taken(r):
@@ -89,8 +137,8 @@ def taken(r):
         for handle, place in [p for word in ("Stick", "arigold", "ushroom") for p in s.nearest(r, "PickUp", 40, word)[:2]]:
             g.run(*s.before_it(place, 1, 60), "wait 1.5", "call %s PickUp.GrabEnter" % handle, "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
             g.run(at(home), "wait 4")
-            before, key = spots(r, "PickUp", 40), tuple(round(v / 0.3) for v in place)
-            if before and key not in before:
+            before, key = settled(r, 40), place
+            if before and not back(key, before):
                 break
             key = None
         if key:
@@ -100,7 +148,7 @@ def taken(r):
     print("taken at", home, key)
     if not before:
         return r.stop("nothing else to pick up lies within 40 m, so nothing says that the list can be read")
-    print("pickups within 40 m before WATCH:", len(before))
+    print("pickups within 40 m before WATCH:", before)
     for way, seconds in (("ESC after 5 s", 5), ("WATCH again at once, ESC at the far end", None)):
         mark = s.show(r, BARE)
         if seconds:
@@ -111,11 +159,14 @@ def taken(r):
             g.run("wait 2")
         s.over(r, mark)
         g.run("wait 15")
-        after = spots(r, "PickUp", 40)
-        r.read("%s, 15 s later: is the taken thing back; pickups of before that are missing" % way, "False, 0", [key in after, len(set(before) - set(after))] if after else None, lambda v: v == [False, 0])
+        after = lying(r, 45)   # a little further: what was at the edge is still looked for
+        missing = gone(before, after)
+        if missing:
+            print("missing:", missing, "new:", gone(after, before))
+        r.read("%s, 15 s later: is the taken thing back; pickups of before that are missing (feathers in the air left out)" % way, "False, 0", [back(key, after), len(missing)] if after else None, lambda v: v == [False, 0])
     g.run(at((home[0] - 110, home[1], home[2])), "wait 5", at(home), "wait 6")
-    after = spots(r, "PickUp", 40)
-    r.read("walked 110 m off and back: is the taken thing back", "False", key in after if after else None, lambda v: v is False)
+    after = lying(r, 45)
+    r.read("walked 110 m off and back: is the taken thing back", "False", back(key, after) if after else None, lambda v: v is False)
 
 
 # --- what he stands on -------------------------------------------------------------------------------------
@@ -181,12 +232,13 @@ def into_cave(r):
     s.film(r, BARE, STOPS)
     outside = (d.DOOR[0], d.DOOR[1], d.DOOR[2] - 6)
     kinds = ("PickUp", "LOD_Bush", "CutBush2")
-    look = lambda metres=35: [(k,) + p for k in kinds for p in spots(r, k, metres)]
+    strewn = re.compile(DRIFTS.pattern + "|" + STREWN.pattern)
+    look = lambda metres=35: [(k + " " + name, place) for k in kinds for name, place in lying(r, metres, k, strewn)]
     g.run(*d.AT_DOOR, "wait 6")
     before = look()
     if not before:
         return r.stop("no plant and no pickup was found round the cave's door")
-    print("round the door before WATCH:", {k: sum(1 for p in before if p[0] == k) for k in kinds}, outside)
+    print("round the door before WATCH:", {k: sum(1 for p in before if p[0].startswith(k + " ")) for k in kinds}, outside)
     mark = s.show(r, BARE)
     g.run(*s.stand(r, s.known(r, BARE)["at"]["830-m"]["t"]))
     g.run("wait 2")
@@ -199,8 +251,9 @@ def into_cave(r):
     d.through(r, inside=False)
     g.run("wait 10")
     after = look(50)   # he stands some metres off now: what was at the edge is still looked for
-    print("gone:", sorted(set(before) - set(after)), "new:", sorted(set(after) - set(before)))
-    r.read("plants and pickups round the door that are gone after it", "0 of %d" % len(before), len(set(before) - set(after)), lambda v: v == 0)
+    missing = gone(before, after)
+    print("gone:", missing, "new:", gone(after, before))
+    r.read("plants and pickups round the door that are gone after it", "0 of %d" % len(before), len(missing), lambda v: v == 0)
     s.warned(r, mark)
     r.look("the entrance after it: its plants stand", r.shot("door-after"))
 
