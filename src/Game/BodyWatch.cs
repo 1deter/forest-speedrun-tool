@@ -48,6 +48,8 @@ namespace ForestOverlay.Game
             public GameObject[] Flames;
             public ParticleSystem[] FlameParticles;
             public int[] FlameSlot;
+            public bool[] FlameLoose;  // it stands in the world beside the body, not on it (T-2287), at:
+            public Vector3[] FlameAt;
             public int FlameN;
         }
 
@@ -250,7 +252,13 @@ namespace ForestOverlay.Game
                     Bodies.RemoveAt(i);
                     continue;
                 }
-                if (b.Refused || t < b.NextPose) continue;
+                if (b.Refused) continue;
+                if (t < b.NextPose)
+                {
+                    // A burning one turned into this body a moment ago: its flames are met in the frame it goes, not at the next pose.
+                    if (b.Track != null && ActorFire.Live.Count > 0 && t < b.Track.From + FlameWindow) TryFlames(set, b, t);
+                    continue;
+                }
                 float far = (b.Root.position - player).sqrMagnitude;
                 if (far > Far * Far || (b.Track == null && far > Near * Near)) { b.NextPose = t + 0.5f; continue; }
                 try { ReadOne(set, b, t, far); }
@@ -261,6 +269,12 @@ namespace ForestOverlay.Game
                     _failed = true;
                 }
             }
+        }
+
+        private static void TryFlames(BodySet set, Body b, float t)
+        {
+            try { ReadFlames(set, b, t); }
+            catch (Exception) { b.Refused = true; }
         }
 
         private static void ReadOne(BodySet set, Body b, float t, float far)
@@ -312,7 +326,15 @@ namespace ForestOverlay.Game
         // children of its bones at the swap (IL, tasks/notes/T-2271-questions.md A1, A2):
         // looked for among the flames the actor recorder saw (ActorFire.Live) in the
         // body's first seconds, then only asked whether they still show (particles; I-1200).
+        //
+        // Flames whose burn was over before the swap are not hung on it: they stay in the
+        // world where the living one was and burn on for seconds (IL, the same note, A4; a
+        // creepy killed 3 s after it was lit, I-1752). One of those near a new body whose
+        // own burning one is gone goes into that body's track too, against its top part,
+        // which does not move while the parts fall.
         private const float FlameWindow = 3f;
+        private const float LooseNear = 8f;
+        private const float LooseStays = 1f;
 
         private static void ReadFlames(BodySet set, Body b, float t)
         {
@@ -321,30 +343,40 @@ namespace ForestOverlay.Game
                 GameObject g = b.Flames[i];
                 // Out when its particles are: the object stays on the body for seconds after (I-1200).
                 ParticleSystem ps = b.FlameParticles[i];
-                if (g != null && g.activeInHierarchy && (ps == null || ps.particleCount > 0)) continue;
+                bool left = b.FlameLoose[i] && g != null && (g.transform.position - b.FlameAt[i]).sqrMagnitude > LooseStays * LooseStays;
+                if (g != null && !left && g.activeInHierarchy && (ps == null || ps.particleCount > 0)) continue;
                 set.FireOut(b.Track, t, b.FlameSlot[i]);
                 b.FlameN--;
                 b.Flames[i] = b.Flames[b.FlameN];
                 b.FlameParticles[i] = b.FlameParticles[b.FlameN];
                 b.FlameParticles[b.FlameN] = null;
                 b.FlameSlot[i] = b.FlameSlot[b.FlameN];
+                b.FlameLoose[i] = b.FlameLoose[b.FlameN];
+                b.FlameAt[i] = b.FlameAt[b.FlameN];
                 b.Flames[b.FlameN] = null;
             }
             if (t >= b.Track.From + FlameWindow) return;
             for (int i = ActorFire.Live.Count - 1; i >= 0; i--)
             {
                 GameObject g = ActorFire.Live[i];
-                if (g == null) { ActorFire.Live.RemoveAt(i); continue; }
+                if (g == null) { ActorFire.Forget(i); continue; }
                 Transform f = g.transform;
-                if (f.parent == null || !f.IsChildOf(b.Root)) continue;
-                ActorFire.Live.RemoveAt(i);
+                bool loose = f.parent == null;
+                if (loose)
+                {
+                    GameObject owner = ActorFire.LiveOn[i];
+                    if (owner != null && owner.activeInHierarchy) continue;   // still the living one's
+                    if ((f.position - b.Root.position).sqrMagnitude > LooseNear * LooseNear) continue;
+                }
+                else if (!f.IsChildOf(b.Root)) continue;
+                ActorFire.Forget(i);
                 bool held = false;
                 for (int k = 0; k < b.FlameN && !held; k++) held = b.Flames[k] == g;
                 if (held || b.FlameN >= BodyTrack.MaxFires || !g.activeInHierarchy) continue;
                 ParticleSystem shows = g.GetComponent<ParticleSystem>();
                 if (shows != null && shows.particleCount == 0) continue;   // burnt out before it came over: nothing to see
                 // The nearest part above it that the recording follows (the root always is one).
-                int bone = -1;
+                int bone = loose ? 0 : -1;
                 for (Transform at = f.parent; at != null && bone < 0; at = at.parent)
                 {
                     bone = Array.IndexOf(b.Bones, at);
@@ -359,12 +391,19 @@ namespace ForestOverlay.Game
                 if (clone > 0) name = name.Substring(0, clone);
                 int slot = set.Fire(b.Track, t, bone, name, p, new Turn(q.x, q.y, q.z, q.w));
                 if (slot < 0) continue;
-                if (b.Flames == null) { b.Flames = new GameObject[BodyTrack.MaxFires]; b.FlameSlot = new int[BodyTrack.MaxFires]; b.FlameParticles = new ParticleSystem[BodyTrack.MaxFires]; }
+                if (b.Flames == null) { b.Flames = new GameObject[BodyTrack.MaxFires]; b.FlameSlot = new int[BodyTrack.MaxFires]; b.FlameParticles = new ParticleSystem[BodyTrack.MaxFires]; b.FlameLoose = new bool[BodyTrack.MaxFires]; b.FlameAt = new Vector3[BodyTrack.MaxFires]; }
                 b.Flames[b.FlameN] = g;
                 b.FlameParticles[b.FlameN] = shows;
                 b.FlameSlot[b.FlameN] = slot;
+                b.FlameLoose[b.FlameN] = loose;
+                b.FlameAt[b.FlameN] = f.position;
                 b.FlameN++;
-                if (!_flameSaid && _log != null)
+                if (loose && !_looseSaid && _log != null)
+                {
+                    _looseSaid = true;
+                    _log.LogInfo("Replay bodies: flames stayed in the world beside a new body ('" + b.Kind + "', " + name + "); they are recorded with it.");
+                }
+                else if (!loose && !_flameSaid && _log != null)
                 {
                     _flameSaid = true;
                     _log.LogInfo("Replay bodies: a body took over a burning one's flames ('" + b.Kind + "', " + name + " on " + b.Names[bone] + "); they are recorded.");
@@ -372,7 +411,7 @@ namespace ForestOverlay.Game
             }
         }
 
-        private static bool _flameSaid;
+        private static bool _flameSaid, _looseSaid;
 
         /// The bones its skins hang on, its loose parts and what they hang on.
         private static void Find(Body b)

@@ -41,11 +41,13 @@ namespace ForestOverlay.Game
         /// The game's flame objects on bodies the recorder saw burning: at a death the game
         /// hangs the same objects on the dead body, where Game/BodyWatch finds them (T-2271).
         public static readonly List<GameObject> Live = new List<GameObject>();
+        /// Whose body each of them burns on, in the same order.
+        public static readonly List<GameObject> LiveOn = new List<GameObject>();
         private const int MaxLive = 128;   // 16 followed cannibals with 8 markers each
 
         /// A body burns: its flames are remembered. At each reading of a burning body
         /// (a field read and a look through at most 128 a marker, no allocation).
-        public static void Note(Component[] spawners)
+        public static void Note(Component[] spawners, GameObject body)
         {
             try
             {
@@ -59,11 +61,18 @@ namespace ForestOverlay.Game
                     // One with a parent has moved to a dead body already (the marker still names it):
                     // it is that body's, not to be found a second time.
                     if (g == null || g.transform.parent != null || Live.Contains(g)) continue;
-                    if (Live.Count >= MaxLive) Live.RemoveAt(0);
+                    if (Live.Count >= MaxLive) Forget(0);
                     Live.Add(g);
+                    LiveOn.Add(body);
                 }
             }
             catch (Exception) { }
+        }
+
+        public static void Forget(int i)
+        {
+            Live.RemoveAt(i);
+            LiveOn.RemoveAt(i);
         }
 
         public static bool Bind()

@@ -839,7 +839,8 @@ namespace ForestOverlay.Game
                 }
                 // At every reading while it burns, not only when it starts: lit again within the
                 // 7 s its flames outlive a burn, its markers make new flame objects.
-                if (burning) ActorFire.Note(s.Fires);
+                // Not at the reading after it went: its body may have taken them over by then.
+                if (burning && !s.Last) ActorFire.Note(s.Fires, s.Go);
                 s.S.Burning = burning;
             }
             if (!s.Used || _healthValue == null) return;

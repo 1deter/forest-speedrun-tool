@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2083 log calls.
+373 prefixes from 2084 log calls.
 
 ## `ActionRecorder`
 
@@ -2478,6 +2478,7 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - warning `Replay bodies: <MaxBodies> lay here before the run, <_missed> more are not in the replay.`
 - warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
 - info `Replay bodies: a body took over a burning one's flames ('<b.Kind>', <name> on <..>); they are recorded.`
+- info `Replay bodies: flames stayed in the world beside a new body ('<b.Kind>', <name>); they are recorded with it.`
 - info `Replay bodies: watching - <Status>.`
 - warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
 - info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
