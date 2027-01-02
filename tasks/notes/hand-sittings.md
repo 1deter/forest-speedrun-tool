@@ -178,8 +178,8 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1226 | T-1226.md 7, all of it: a run 300 m or more off, WATCH, ESC. All else is played, 2 January (`pc-2027-01-02-tester-2-555/run.md`) | by the eye: no animal or cannibal by the runner that was not in the run. Sounds, nothing new heard and his own back within 2 s: an ear, or their count and level as in the gates of T-2814 |
-| T-2286 | T-2286.md 6 and 7, about 5 minutes: what moves the dial pieces, the bar held by the real mouse | no `Animator` or `Animation`, or it stands too; the marks stand while the bar is held |
+| T-1226 | only "nothing new heard" is left (`pc-2027-01-02-tester-2-s21/run.md`): a deer of the watcher's own calls 290 m from the far runner | by ear, or that event's greatest distance read: it does not carry so far |
+| T-2286 | all seen 2 January (`pc-2027-01-02-tester-2-s21/run.md`) | closed |
 
 ## 21: water and birds
 
@@ -187,11 +187,11 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1255 | steps 1 and 1s; swum through a shark's copy with the own body | fish and sharks beside the run; no harm |
-| T-1214 | step 3, the glider: on 26 December its frame was still round the runner 0.4 s after the ride (`rounds-tester-2-2026-12-26b.md`); raft and sled are seen | it lies where it was dropped, from the run's moment on |
-| T-1598 | one try: God mode off, in the sharks' water in a run until one kills him | the run's time ends at the death. No shark comes: say so |
-| T-1258 | step 2 | birds and geese beside the run |
-| T-2331 | step 2 with motion blur on in the game's options, own birds near | no smear or hole where an own one is hidden |
+| T-1255 | swum through a shark's copy with the own body (1 and 1s are seen, `pc-2027-01-02-tester-2-s21/run.md`) | no harm |
+| T-1214 | the glider is seen, no fault: he holds it on after landing until Drop (`pc-2027-01-02-tester-2-s21/run.md`) | look in the notes whether T-1210.md's Rides steps were all seen, then close |
+| T-1598 | a real shark killed him at a spot, counted once. Left: the same in a run from a new game | the run's time ends at the death |
+| T-1258 | geese, from the shore at (642, 61, 402.7); round 39 stands him in the water there. Birds are seen | geese beside the run |
+| T-2331 | motion blur on, and shown to be at work; a hidden own bird shown to be in view (the try of 2 January showed neither) | no smear or hole where an own one is hidden |
 
 ## 22: fire on animals, food
 
