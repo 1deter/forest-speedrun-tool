@@ -4,13 +4,13 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**107 of the plan's 532 checks are open:** 80 a tester can play alone (the sittings below),
+**103 of the plan's 532 checks are open:** 76 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285 is not in the plan; its step is in 13.
 
 ## The same for every sitting
 
 1. With every game closed: `scripts/keep-saves.py` into a new folder. Uploads, tokens and the local site are `play-hands.py`'s own work. Name the build by its commit.
-2. `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 --alone` in the background (with `--run-file` too where a row wants an official run: 16's T-0953 and T-1358, 27's T-0295). It asks for a look at the slot list: ANONYMOUS, then `play-hands.py ok`.
+2. `python scripts/play-hands.py --by tester-2 --slot 5 --wait 7000 --alone` in the background (with `--run-file` too where a row wants an official run: 16's T-0953, 27's T-0295). It asks for a look at the slot list: ANONYMOUS, then `play-hands.py ok`.
 3. First piece: the head of `pc-2026-12-31-tester-2-menu1/tools/2.py`, down to `r.window(*m.BIG)` (the helpers `G(module, field)`, `fr`, `find`, `clk(name, text)`, `K(scan code)`).
    They stay for the later pieces. Then add (films and WATCH need the practice file, so not with `--run-file`):
    ```python
@@ -41,7 +41,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | L | prompts, things thrown | T-1192 T-1366 T-1195 |
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
 | 15 | ONLINE and the site | T-2310 |
-| 16 | what a run measures | T-0953 T-1358 T-1424, what is left: the row of each |
+| 16 | what a run measures | T-0953 T-1424, what is left: the row of each |
 | 17 | plants taken and cut | T-1223 T-2295 T-2153 T-1228 |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
@@ -147,8 +147,7 @@ The website's parts on the local site.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0953 | nothing to play until two questions are answered (`pc-2027-01-02-tester-2-s22/run.md`): a death ends the attempt, so no run can hold a reload's load; and the overlay asks for about 28 KB/s more with the summary on, the contract says 0 | - |
-| T-1358 | the passenger and the drawing are seen (s22). Left: a category of two splits or more finished twice, the split table in the second run | its times and deltas as before |
+| T-0953 | the memory alone; the deaths are settled. Allocation tracker on from the start of the game (`Diagnostics.AllocationTrackerAtStartup`), standing in a run, `SendPerformance` off / on / off / on, two reports of 30 s each | the `overlay +` figure the same on and off; the tracker's System.Boolean row not one a frame higher when on |
 | T-1424 | needs an ear, nothing else (s22): WATCH a fight and say whether it sounds as the run did | as the run sounded |
 
 ## 17: plants taken and cut
