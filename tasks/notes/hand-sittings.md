@@ -4,8 +4,8 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**89 of the plan's 532 checks are open:** 61 a tester can play alone (the sittings below),
-6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
+**80 of the plan's 532 checks are open** (every T-number in the plan that is neither confirmed nor wontfix, but for T-2327): 52 a tester can play alone (the sittings below),
+6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13. Nor is T-2327, open for `T-2327-in-game.md` 1 (a floor by hand).
 
 ## The same for every sitting
 
@@ -42,7 +42,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
 | 15 | ONLINE and the site | T-2310 |
 | 16 | what a run measures | T-1424, what is left: its row |
-| 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
+| 18 | the lab and the smaller things | T-1210 T-1220 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
 | 21 | water and birds | T-1598 T-1258 |
 | 22 | fire on animals, food | T-2270 T-2296 |
@@ -51,10 +51,10 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 26 | old runs | T-1344 T-2329 T-1551 T-1626 |
 | 27 | beside ModAPI | T-0246 T-1280 T-0295 T-0308 |
 | 28 | updates and the switch | T-0990 T-2198 T-1387 |
-| 29 | a gamepad's steps without a gamepad | T-0700 T-2199, what is left: their rows |
+| 29 | a gamepad's steps without a gamepad | T-0700, what is left needs a real pad: its row |
 | 30 | a send that goes nowhere, co-op, a long fight | T-1010 T-1613 T-1363 T-1233 |
 | 31 | the lab in replays | T-1211 T-1582 T-1368 |
-| 33 | buildings hit and mended | T-1589 T-2152 |
+| 33 | played | |
 
 ## Read and close (no game)
 
@@ -158,7 +158,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | Task | Do | What must be there |
 |---|---|---|
 | T-1210, T-1220 | one run: a trip wire, water from a collector, sap, a crane, a zipline, a rock thrower, the lab's card reader, button door and slide show | each in the replay at its moment |
-| T-1213 | T-1210.md 5: a rabbit put into a cage and taken out in a run; the rest is seen | in and out at its moment |
+| T-1213 | nothing left: closed 2 January (`pc-2027-01-02-tester-2-s38/run.md`) | |
 
 ## 19: sky, pictures, a cutscene
 
@@ -227,7 +227,7 @@ Runs of before 22 and 24 December: none is left in copy 2 (looked again 2 Januar
 
 ## 27: beside ModAPI
 
-The game copy only, files put back after: round 43 in final-test-plan.md.
+The game copy only, files put back after: round 43 in final-test-plan.md. The real ModAPI lies in `C:/ForestCopies/t39/modapi`, set to copy 2. DON'T PRESS ITS START: on 22 December the copy it started closed itself, likely handing over to Steam, which starts the main install. Read `pc-2027-01-02-tester-2-s38/run.md`, *Sitting 27*, first.
 
 | Task | Do | What must be there |
 |---|---|---|
@@ -237,12 +237,13 @@ The game copy only, files put back after: round 43 in final-test-plan.md.
 ## 28: updates and the switch
 
 `play-round.py 42 --only 2 3`, Steam open, then closed (never while another tester's game runs).
+By hand: the practice file's download has an address of its own. Set `_packFetch.BaseOverride` as well as `_checker.BaseOverride`, read it back, or it asks GitHub and the switch goes through (`pc-2027-01-02-tester-2-s35/tools/c1.py`).
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0990 | ENTER in the switch's box by hand. Seen whole by tester-1 on 31 December, but the tool takes only tester-2's word, so once in copy 2 | one game, no console window, BepInEx loaded; the two thin rules |
-| T-2198 | T-2198.md 7 and 8 | Enter does the one action; `UPDATES NOT` ... while it downloads |
-| T-1387 | an update with ModAPI in (after 27), one while a run is going, the site's installer after a download | it arrives, the run is not touched |
+| T-0990 | NOT IN A COPY: the switch and RESTART TO INSTALL restart through Steam, and Steam starts the main install (it did on 2 January). Seen whole by tester-1 on 31 December in the main install, but the tool takes only tester-2's word: once more there, if denis says so | one game, no console window, BepInEx loaded; the two thin rules |
+| T-2198 | 7 and 8 PASS, 2 January (`pc-2027-01-02-tester-2-s35`). Left of 2: `/ update` with an update downloaded, in a run; RESTART TO INSTALL by the mouse outside a run (restarts: not in a copy, as above) | the box in a run too; by mouse at once |
+| T-1387 | an update with ModAPI in (after 27), the site's installer after a download. While a spot's run is going: PASS, 2 January. In a copy end the game and start it by its exe, never RESTART TO INSTALL | it arrives, the run is not touched |
 
 ## 29: a gamepad's steps without a gamepad
 
@@ -250,8 +251,7 @@ Played 2 January but for what the rows name: `pc-2027-01-02-tester-2-s33/run.md`
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-0700 | 6: A on a page that brings no not-valid box (the bridge always brings it: a build without one, by a real pad); 10: typing in a box | the run starts once; nothing moves |
-| T-2199 | T-2199.md 8: ENTER in the switch box (with 28's T-0990), ENTER and ESC in RESET's question | as before |
+| T-0700 | 6: A on a page that brings no not-valid box (the bridge always brings it: a build without one, by a real pad: denis). 10 PASS, 2 January | the run starts once |
 
 ## 30: a send that goes nowhere, co-op, a long fight
 
@@ -280,8 +280,8 @@ Loads over the bridge, hits by hand. Done already: cross, wall, a raft rowed and
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1589 | a lit fire, hit; an axe run watched again after the save from before it is loaded; a raft hit, left still, then steered; a weapon rack hit, a weapon hung on it, hit again | as T-1588.md step 23 says |
-| T-2152 | T-1588.md 36: a cabin on a raft that floats, a part knocked off, the game's own `Repair()`, 26 looks | no mesh missing |
+| T-1589 | nothing left: closed 2 January (`pc-2027-01-02-tester-2-s38/run.md`) | |
+| T-2152 | nothing left: closed 2 January, the same notes. A house boat has no part that can come off | |
 
 ## Apart: what a tester alone can't settle (6)
 

@@ -1,0 +1,269 @@
+=== piece z0
+['"holds Ghost_Ex_Zipline(Clone)"', '']
+held ["(Transform)   [4] #-122822 'Gate2' (Transform)", "(Transform)   [4] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(621.74, 98.44, -663.1)  (Vector3)', 'null']
+after the real click ['null', "(Transform)   [3] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(621.75, 98.44, -663.1)  (Vector3)', 'null']
+C:/ForestCopies/s36-z0.jpg
+(612, -656) [611.97, 91.8, -655.95]
+there ['null', "(Transform)   [3] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(600.07, 91.92, -653.65)  (Vector3)', "25374 'Ghost_ExLog_Zipline(Clone)' (Transform)"]
+(600, -650) [599.95, 85.77, -649.95]
+there ['null', "(Transform)   [3] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(587.85, 83.78, -647.27)  (Vector3)', "25072 'Ghost_ExLog_Zipline(Clone)' (Transform)"]
+(585, -644) [584.96, 77.02, -643.95]
+there ['null', "(Transform)   [3] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(575.21, 79.93, -642.01)  (Vector3)', "29398 'Ghost_ExLog_Zipline(Clone)' (Transform)"]
+(570, -638) [570.01, 75.21, -637.96]
+there ['null', "(Transform)   [3] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(560.77, 79.57, -635.95)  (Vector3)', "27284 'Ghost_ExLog_Zipline(Clone)' (Transform)"]
+(560, -634) [560.01, 75.03, -633.96]
+there ['null', "(Transform)   [3] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(550.29, 78.9, -631.52)  (Vector3)', "31168 'Ghost_ExLog_Zipline(Clone)' (Transform)"]
+(540, -620) [539.94, 68.73, -619.96]
+there ['null', "(Transform)   [3] #-122822 'Gate2' (Transform)", 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)', '(621.74, 98.44, -663.1)  (Vector3)', '(529.47, 70.37, -618.81)  (Vector3)', "34780 'Ghost_ExLog_Zipline(Clone)' (Transform)"]
+
+=== piece z1
+second end #-122710 ed/Ghost_Ex_Zipline(Clone)  (575.21, 79.93, -642.01)  10.4 m ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-156888 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.74, 98.44, -663.1)  (Vect', '_gate2.transform.position = (575.21, 79.93, -642.01)  (Vec', 'GameObject.activeInHierarchy = True  (Boolean)']
+second end []
+in the hands rentGhost = #-122710 'Ghost_Ex_Zipline(Clone)'  (GameObject)
+placed #-122710 ed/Ghost_Ex_Zipline(Clone)  (575.21, 79.93, -642.01)  10.4 m ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-156888 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.74, 98.44, -663.1)  (Vect', '_gate2.transform.position = (575.21, 79.93, -642.01)  (Vec', 'GameObject.activeInHierarchy = True  (Boolean)']
+placed []
+[]
+drawn 4
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 282, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\tests\rounds\05_clock_start.py", line 131, in make_state
+    r.stop("the plane axe did not come to the hand (is it in the test save's bag?)")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the plane axe did not come to the hand (is it in the test save's bag?)
+
+
+=== piece z2
+taken from (621.7, -663.1, 0) s 1
+
+=== piece z3
+taken back ent = #-122710 'Ghost_Ex_Zipline(Clone)' (Transform)  (Transform)   [0] #-122724 'Trigger' (Transform)   [1] #-122804 'LastBuiltLocation' (Transform)   [2] #-122812 'ColliderSelector' (Transform)   [3] #-122822 'Gate2' (Transform)
+after the real click ['ZiplineArchitect._gate2.transform.parent = null']
+second end #-122710 ingPlacerMed/Ghost_Ex_Zipline(Clone)  (NaN, NaN, NaN)  NaN m ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-157396 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.74, 98.44, -663.1)  (Vect', '_gate2.transform.position = (NaN, NaN, NaN)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)']
+second end []
+in the hands rentGhost = #-122710 'Ghost_Ex_Zipline(Clone)'  (GameObject)
+placed #-122710 ingPlacerMed/Ghost_Ex_Zipline(Clone)  (NaN, NaN, NaN)  NaN m ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-157396 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.74, 98.44, -663.1)  (Vect', '_gate2.transform.position = (NaN, NaN, NaN)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)']
+placed []
+[]
+drawn 0
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 283, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\tests\rounds\05_clock_start.py", line 131, in make_state
+    r.stop("the plane axe did not come to the hand (is it in the test save's bag?)")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the plane axe did not come to the hand (is it in the test save's bag?)
+
+
+=== piece z4
+hands Create._currentGhost = null
+"holds Ghost_Ex_Zipline(Clone)"
+first ['ZiplineArchitect._gate1.transform.parent = null', 'ZiplineArchitect._gate1.transform.position = (NaN, NaN, NaN)  (Vector3)']
+0 0 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+0 45 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+0 90 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+0 135 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+0 180 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+0 225 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+0 270 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+0 315 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 0 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 45 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 90 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 135 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 180 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 225 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 270 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+6 315 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 0 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 45 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 90 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 135 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 180 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 225 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 270 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+12 315 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 0 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 45 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 90 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 135 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 180 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 225 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 270 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+20 315 ['(NaN, NaN, NaN)  (Vector3)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+s 31
+
+=== piece z5
+[632.0, 95.02, -664.0] ['Create.BuildingPlacer.transform.localPosition: (NaN, NaN, NaN) -> (0, 0, 6)', '', 'Create.BuildingPlacer.transform.position = (626, 95.02, -664)  (Vector3)']
+"holds Ghost_Ex_Zipline(Clone)"
+first ['ZiplineArchitect._gate1.transform.parent = null', 'ZiplineArchitect._gate1.transform.position = (621.75, 98.44, -663.1)  (Vector3)']
+[621.75, 98.44, -663.1]
+4 0 ['(620.48, 94.78, -647.09)  (V', 'False  (Boolean)']
+4 40 ['(629.61, 97.3, -650.93)  (Ve', 'False  (Boolean)']
+4 80 ['(634.82, 98.88, -660.16)  (V', 'False  (Boolean)']
+4 120 ['(633.32, 98.96, -669.55)  (V', 'False  (Boolean)']
+4 160 ['(626.18, 98.96, -675.55)  (V', 'False  (Boolean)']
+4 200 ['(616.73, 98.9, -675.44)  (Ve', 'False  (Boolean)']
+4 240 ['(608.89, 97.87, -668.83)  (V', 'False  (Boolean)']
+4 280 ['(606.71, 95.59, -658.92)  (V', 'False  (Boolean)']
+4 320 ['(611.49, 94.16, -650.33)  (V', 'False  (Boolean)']
+10 0 ['(620.31, 92.14, -640.62)  (V', 'False  (Boolean)']
+10 40 ['(633.55, 96.39, -645.95)  (V', 'False  (Boolean)']
+10 80 ['(640.86, 98.87, -659.07)  (V', 'False  (Boolean)']
+10 120 ['(638.52, 98.96, -672.56)  (V', 'False  (Boolean)']
+10 160 ['(628.24, 98.96, -681.19)  (V', 'False  (Boolean)']
+10 200 ['(614.76, 98.94, -681.15)  (V', 'False  (Boolean)']
+10 240 ['(603.66, 97.5, -671.65)  (Ve', 'False  (Boolean)']
+10 280 ['(600.29, 93.33, -657.53)  (V', 'False  (Boolean)']
+10 320 ['(607.3, 91.1, -645.3)  (Vect', 'False  (Boolean)']
+18 0 ['(620.15, 87.77, -632.14)  (V', 'False  (Boolean)']
+18 40 ['(638.95, 94.55, -639.33)  (V', 'False  (Boolean)']
+18 80 ['(648.84, 98.69, -657.45)  (V', 'False  (Boolean)']
+18 120 ['(645.45, 98.96, -676.56)  (V', 'False  (Boolean)']
+18 160 ['(629.26, 101.83, -688.86)  (', 'False  (Boolean)']
+18 200 ['(612.07, 98.96, -688.71)  (V', 'False  (Boolean)']
+18 240 ['(596.99, 97.32, -675.39)  (V', 'False  (Boolean)']
+18 280 ['(592.12, 89.45, -655.6)  (Ve', 'False  (Boolean)']
+18 320 ['(601.88, 86.11, -638.78)  (V', 'False  (Boolean)']
+28 0 ['(620, 81.35, -621.84)  (Vect', 'False  (Boolean)']
+28 40 ['(645.64, 91.03, -631.07)  (V', 'False  (Boolean)']
+28 80 ['(658.75, 98.21, -655.29)  (V', 'False  (Boolean)']
+28 120 ['(654.11, 98.96, -681.56)  (V', 'False  (Boolean)']
+28 160 ['(634.43, 98.96, -698.28)  (V', 'False  (Boolean)']
+28 200 ['(609.02, 99.25, -697.37)  (V', 'False  (Boolean)']
+28 240 ['(589.01, 98, -680.17)  (Vect', 'False  (Boolean)']
+28 280 ['(583.06, 85.15, -653.36)  (V', 'False  (Boolean)']
+28 320 ['(595.91, 80.04, -631.22)  (V', 'False  (Boolean)']
+s 36
+
+=== piece z6
+rope ends ['(621.75, 98.44, -663.1)', '(640.13, 98.96, -692.65)']
+28 0 ['null', '(620, 81.35, -621.84)  (Vector3)']
+
+=== piece z7
+in the hands rentGhost = #-171196 'Ghost_Ex_Zipline(Clone)'  (GameObject)
+placed #-171196 ed/Ghost_Ex_Zipline(Clone)  (640.13, 98.96, -692.65)  10.6 m ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-217912 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.75, 98.44, -663.1)  (Vect', '_gate2.transform.position = (620, 81.35, -621.84)  (Vector', 'GameObject.activeInHierarchy = True  (Boolean)']
+placed []
+[]
+drawn 3
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 8", line 282, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\tests\rounds\05_clock_start.py", line 131, in make_state
+    r.stop("the plane axe did not come to the hand (is it in the test save's bag?)")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the plane axe did not come to the hand (is it in the test save's bag?)
+
+
+=== piece z8
+in the hands Create._currentGhost = null
+placed #-171196 96  Ghost_Ex_Zipline(Clone)  (621.75, 98.44, -663.1)  41.3 m ['_initialized = False  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-217912 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.75, 98.44, -663.1)  (Vect', '_gate2.transform.position = (620, 81.35, -621.84)  (Vector', 'GameObject.activeInHierarchy = True  (Boolean)']
+placed [('#-171210', 'Ghost_Ex_Zipline(Clone)/Trigger', [('require', '2', [('78', '10'), ('54', '2')]), ('present', '2', [('78', '0'), ('54', '0')])])]
+[]
+drawn 19
+restart  | ["y] Savestate restore start state of 'e2e-s37-zip4347' in place: done in 165 ms, identifiers 270 -> 270, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) "] []
+RESTART 1 #-171196 96  Ghost_Ex_Zipline(Clone)  (621.75, 98.44, -663.1)  28.8 m ['_initialized = True  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-217912 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.75, 98.44, -663.1)  (Vect', '_gate2.transform.position = (620, 81.35, -621.84)  (Vector', 'GameObject.activeInHierarchy = True  (Boolean)']
+RESTART 1 [('#-171210', 'Ghost_Ex_Zipline(Clone)/Trigger', [('require', '2', [('78', '10'), ('54', '2')]), ('present', '2', [('78', '0'), ('54', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s37-zip4347' in place: done in 169 ms, identifiers 270 -> 270, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 2"] []
+RESTART 2 #-171196 96  Ghost_Ex_Zipline(Clone)  (621.75, 98.44, -663.1)  28.8 m ['_initialized = True  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-217912 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.75, 98.44, -663.1)  (Vect', '_gate2.transform.position = (620, 81.35, -621.84)  (Vector', 'GameObject.activeInHierarchy = True  (Boolean)']
+RESTART 2 [('#-171210', 'Ghost_Ex_Zipline(Clone)/Trigger', [('require', '2', [('78', '10'), ('54', '2')]), ('present', '2', [('78', '0'), ('54', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s37-zip4347' in place: done in 169 ms, identifiers 270 -> 270, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 2"] []
+RESTART 3 #-171196 96  Ghost_Ex_Zipline(Clone)  (621.75, 98.44, -663.1)  28.8 m ['_initialized = True  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', "_ziplineRoot = #-217912 'ZiplineRoot' (Transform)  (Transf", '_gate1.transform.position = (621.75, 98.44, -663.1)  (Vect', '_gate2.transform.position = (620, 81.35, -621.84)  (Vector', 'GameObject.activeInHierarchy = True  (Boolean)']
+RESTART 3 [('#-171210', 'Ghost_Ex_Zipline(Clone)/Trigger', [('require', '2', [('78', '10'), ('54', '2')]), ('present', '2', [('78', '0'), ('54', '0')])])]
+drawn 19 -> 19 []
+C:/ForestCopies/s36-z1.jpg
+
+=== piece z9
+" built Ghost_Ex_Zipline(Clone)"
+built 233876  Ex_ZiplineBuilt(Clone)  (621.75, 98.44, -663.1)  41.3 m 1 object(s), nearest first | unfinished left 0 object(s), nearest first []
+WallEx ['placed Ghost_Ex_Wall(Clone) at 660,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallChunkH(Clone) left 0
+-712 (660.06, -712.0)
+WallEx ['placed Ghost_Ex_Wall(Clone) at 660,-700.84'] lies at (660.15, -707.0) wanted (660.0, -707.0)  built Ghost_Ex_WallChunkH(Clone) left 0
+-707 (660.15, -707.0)
+[660.0, 95.11, -718.0] 0 object(s), nearest first
+C:/ForestCopies/s36-z9.jpg
+
+=== piece f1
+"holds Ghost_Ex_Floor(Clone)"
+held ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.2, 97.1, -706.37)  (Vector3)', '(657.2, 97.58, -706.36)  (Vector3)']
+before 0 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.2, 98.51, -706.38)  (Vector3)', '(657.2, 99, -706.37)  (Vector3)']
+after 0 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.2, 98.46, -706.37)  (Vector3)', '(657.2, 98.95, -706.37)  (Vector3)']
+before 1 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(662.79, 98.46, -706.37)  (Vector3)', '(662.79, 98.94, -706.37)  (Vector3)']
+after 1 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(662.79, 98.4, -706.37)  (Vector3)', '(662.79, 98.89, -706.36)  (Vector3)']
+before 2 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(662.8, 98.44, -712.63)  (Vector3)', '(662.8, 98.93, -712.63)  (Vector3)']
+after 2 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(662.8, 98.38, -712.63)  (Vector3)', '(662.8, 98.87, -712.63)  (Vector3)']
+before 3 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.23, 98.71, -712.61)  (Vector3)', '(657.23, 99.2, -712.6)  (Vector3)']
+after 3 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.23, 98.65, -712.61)  (Vector3)', '(657.23, 99.14, -712.6)  (Vector3)']
+before 4 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.2, 98.51, -706.37)  (Vector3)', '(657.2, 99, -706.37)  (Vector3)']
+after 4 ['True  (Boolean)', 'null', '0  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.2, 98.46, -706.37)  (Vector3)', '(657.2, 98.95, -706.36)  (Vector3)']
+C:/ForestCopies/s36-f1.jpg
+
+=== piece f2
+WallEx ['placed Ghost_Ex_Wall(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallChunkH(Clone) left 0
+WallEx ['placed Ghost_Ex_Wall(Clone) at 660,-700.85'] lies at (660.15, -707.0) wanted (660.0, -707.0)  built Ghost_Ex_WallChunkH(Clone) left 0
+"holds Ghost_Ex_Floor(Clone)"
+held ['False  (Boolean)', '(WallChunkArchitectH)  (WallChunkArchitectH)', '99.2497  (Single)', '0  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.21, 97.1, -706.37)  (Vector3)', '(657.2, 97.59, -706.37)  (Vector3)']
+after 0 ['False  (Boolean)', '(WallChunkArchitectH)  (WallChunkArchitectH)', '99.2497  (Single)', '1  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.2, 99.2, -706.38)  (Vector3)', '(657.2, 99.69, -706.37)  (Vector3)']
+after 1 ['False  (Boolean)', '(WallChunkArchitectH)  (WallChunkArchitectH)', '99.2497  (Single)', '2  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(662.79, 99.14, -706.37)  (Vector3)', '(662.79, 99.62, -706.37)  (Vector3)']
+after 2 ['False  (Boolean)', '(WallChunkArchitectH)  (WallChunkArchitectH)', '99.4852  (Single)', '3  (Int32)', 'True  (Boolean)', 'True  (Boolean)', '(662.8, 99.11, -712.63)  (Vector3)', '(662.8, 99.6, -712.62)  (Vector3)']
+after 3 ['False  (Boolean)', '(WallChunkArchitectH)  (WallChunkArchitectH)', '99.4852  (Single)', '4  (Int32)', 'True  (Boolean)', 'True  (Boolean)', '(657.23, 99.38, -712.61)  (Vector3)', '(657.22, 99.87, -712.6)  (Vector3)']
+after 4 ['False  (Boolean)', '(WallChunkArchitectH)  (WallChunkArchitectH)', '99.2497  (Single)', '4  (Int32)', 'False  (Boolean)', 'True  (Boolean)', '(657.2, 99.19, -706.38)  (Vector3)', '(657.2, 99.67, -706.37)  (Vector3)']
+C:/ForestCopies/s36-f1.jpg
+
+=== piece f3
+hands Create._currentGhost = null
+placed #-257374  Ex_WallChunkBuiltH(Clone)/Ghost_Ex_Floor(Clone)  (657.22, 99.93, -712. ['_initialized = False  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', '_multiPointsPositions.Count = 5  (Int32)']
+placed [('#-257396', [('require', '1', [('78', '2')]), ('present', '1', [('78', '0')])])]
+[]
+restart  | ["y] Savestate restore start state of 'e2e-s37-floor4727' in place: done in 165 ms, identifiers 271 -> 271, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, moved 2 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, buil"] []
+RESTART 1 #-257374  Ex_WallChunkBuiltH(Clone)/Ghost_Ex_Floor(Clone)  (657.22, 99.93, -712. ['_initialized = True  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', '_multiPointsPositions.Count = 5  (Int32)']
+RESTART 1 [('#-257396', [('require', '1', [('78', '2')]), ('present', '1', [('78', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s37-floor4727' in place: done in 169 ms, identifiers 271 -> 271, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw"] []
+RESTART 2 #-257374  Ex_WallChunkBuiltH(Clone)/Ghost_Ex_Floor(Clone)  (657.22, 99.93, -712. ['_initialized = True  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', '_multiPointsPositions.Count = 5  (Int32)']
+RESTART 2 [('#-257396', [('require', '1', [('78', '2')]), ('present', '1', [('78', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s37-floor4727' in place: done in 170 ms, identifiers 271 -> 271, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw"] []
+RESTART 3 #-257374  Ex_WallChunkBuiltH(Clone)/Ghost_Ex_Floor(Clone)  (657.22, 99.93, -712. ['_initialized = True  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', '_multiPointsPositions.Count = 5  (Int32)']
+RESTART 3 [('#-257396', [('require', '1', [('78', '2')]), ('present', '1', [('78', '0')])])]
+drawn 0 -> 0 []
+" built Ex_WallChunkBuiltH(Clone)"
+blueprint meshes left 0 of 0 []
+stands on it [660.0, 101.5, -709.5]
+RESTART after the finish #-301820  Ex_WallChunkBuiltH(Clone)/Ghost_Ex_Floor(Clone)  (657.22, 99.93, -712. ['_initialized = True  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', '_multiPointsPositions.Count = 5  (Int32)']
+RESTART after the finish [('#-301842', [('require', '1', [('78', '2')]), ('present', '1', [('78', '0')])])]
+C:/ForestCopies/s36-f3.jpg
+
+=== piece b1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 269, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-round.py", line 256, in shared
+    return load_file(ROUNDS / (name + ".py"), "rounds_" + name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\scripts\play-round.py", line 456, in load_file
+    spec.loader.exec_module(mod)
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1190, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\Documents\\Claude\\forest-speedrun-tool\\.claude\\worktrees\\inspiring-swirles-9407ca\\tests\\rounds\\36_doors_racks.py'
+
+
+=== piece b1
+Fire ['placed Ghost_Fire(Clone) at 636.01,-711.09'] lies at (636.04, -716.04) wanted (636, -711)  built Ghost_Fire(Clone) left 0
+WeaponRack ['placed Ghost_WeaponRack(Clone) at 653.97,-711.1'] lies at (654.0, -716.14) wanted (654, -711)  built Ghost_WeaponRack(Clone) left 0
+lit True True
+fire-hit the script's hit changed 2 health [['BuildingHealth.Hp = 200  (Single)']]
+rack-hit the script's hit changed 1 health [['BuildingHealth.Hp = 197  (Single)'], ['BuildingHealth.Hp = 100  (Single)']]
+rack holds ['-1', '-1', '-1', '-1'] -> ['87', '-1', '-1', '-1']
+rack-hit2 the script's hit changed 3 health [['BuildingHealth.Hp = 194  (Single)'], ['BuildingHealth.Hp = 100  (Single)']]
+after None [] [] C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\inspiring-swirles-9407ca\tests\e2e\reports\round35-20270102-143721
+FAIL     s37b1a a lit fire hit, a weapon rack hit, hung, hit: meshes, flames and lights that differ from the run at fire-whole, fire-hit, rack-whole, rack-hit, rack-hung, rack-hit2 (log.txt names them) | want 0 each | read [0, 1, 0, 0, 0, 0]
+look     s37b1b one building each, hurt from each blow on; the fire burns (each pair: the run, then the replay in first person) | picture s37b1b-run-fire-whole, s37b1b-replay-fire-whole, s37b1b-run-fire-hit, s37b1b-replay-fire-hit, s37b1b-run-rack-whole, s37b1b-replay-rack-whole, s37b1b-run-rack-hit, s37b1b-replay-rack-hit, s37b1b-run-rack-hung, s37b1b-replay-rack-hung, s37b1b-run-rack-hit2, s37b1b-replay-rack-hit2
+pass     s37b1c warnings of the replay in the log | want a start line and no warning | read ['on']
+

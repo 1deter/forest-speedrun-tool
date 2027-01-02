@@ -1,0 +1,267 @@
+=== piece t1
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660.01,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+1 placed | blueprint ['#-126222'] roots ['#-126268'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+1 captured | blueprint ['#-126222'] roots ['#-126268'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s36-wall5811' in place: done in 184 ms, identifiers 268 -> 268, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 5 -> 0), pickups put back 0 | cav"] []
+1 RESTART 1 | blueprint ['#-126222'] roots ['#-126268'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s36-wall5811' in place: done in 182 ms, identifiers 268 -> 268, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw "] []
+1 RESTART 2 | blueprint ['#-126222'] roots ['#-126268'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s36-wall5811' in place: done in 166 ms, identifiers 268 -> 268, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw "] []
+1 RESTART 3 | blueprint ['#-126222'] roots ['#-126268'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+{'b': ['" built Ex_WallDefensiveChunkBuilt(Clone)"', ''], 't3': [0]}
+1 finished | blueprint [] roots [] | []
+restart  | ["y] Savestate restore start state of 'e2e-s36-wall5811' in place: done in 171 ms, identifiers 267 -> 268, deleted 1 not in the save (Ex_WallDefensiveChunkBuilt(Clone)/Ex_WallDefensiveChunkReinforcement(Clone)), removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 57 44 -> 34,"] []
+1 RESTART after the finish | blueprint ['#-143104'] roots ['#-143170'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+C:/ForestCopies/s36-t1.jpg
+
+=== piece t1w
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+{'sblue': 4.3952, 'ssticks': 12.0125} ['" built Ex_WallDefensiveChunkBuilt(Clone)"', ''] [8, ['"Ex_WallChunkBuilt" (String)', '38 (Int32)', 'True (Boolean)'], ['"DryingRackLiteBuilt" (String)', '7 (Int32)', 'True (Boolean)']] ["y] Savestate restore start state of 'e2e-s36-start0008' in place: done in 161 ms, identifiers 268 -> 268, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 5 -> 0), pickups put back 0 | ca"] []
+watch ["y] Savestate restore start state of 'e2e-s36-start0008' in place: done in 169 ms, identifiers 267 -> 268, deleted 1 not in the save (Ex_WallDefensiveChunkBuilt(Clone)/Ex_WallDefensiveChunkReinforcement(Clone)), removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 57 44 -> 34"]
+C:/ForestCopies/s36-t1w.jpg
+after leaving | blueprint [] roots [] | []
+[]
+pass     h2a  from the start state: meshes, flames and lights that differ from the run at sblue, ssticks (log.txt names them) | want 0 each | read [0, 0]
+
+=== piece t3
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.38,-733.26'] lies at (641.47, -738.27) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.27'] lies at (655.47, -738.28) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+anchor at yaw 90 tilt 50
+anchor at yaw 270 tilt 50
+["BridgeArchitect._anchor2 = #-230976 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", 'pressing Build from frame 77702 for 3 frame(s)', '', 'Create._currentGhost = null']
+3 placed [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] []
+restart  | ["y] Savestate restore start state of 'e2e-s36-bridge0204' in place: done in 166 ms, identifiers 277 -> 277, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 31 -> 4), pickups put back 0 | "] []
+3 RESTART 1 [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] []
+restart  | ["y] Savestate restore start state of 'e2e-s36-bridge0204' in place: done in 170 ms, identifiers 277 -> 277, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (ya"] []
+3 RESTART 2 [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] []
+
+=== piece t3b
+init [('#-231946', ['BridgeArchitect._initialized = True  (Boolean)'])]
+[('#-74018', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+0 AddIngredient(Int32 ingredientNum): done
+1 AddIngredient(Int32 ingredientNum): done
+2 AddIngredient(Int32 ingredientNum): done
+3 AddIngredient(Int32 ingredientNum): done
+left [('#-74018', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+walk [641.3, 110.07, -738.2] mid [647.2, 106.71, -738.2] end [649.56, 98.22, -737.88]
+C:/ForestCopies/s36-t3.jpg
+
+=== piece t2
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660.01,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+2 placed | blueprint ['#-261406'] roots ['#-261452'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+
+restore  | ["y] Savestate restore 'e2e-s36-quick0336' in place: done in 164 ms, identifiers 268 -> 268, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 5 -> 0), pickups put back 0 | cave: surface sta"] []
+2 Quick load 1 | blueprint ['#-261406'] roots ['#-261452'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+restore  | ["y] Savestate restore 'e2e-s36-quick0336' in place: done in 166 ms, identifiers 268 -> 268, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw 0, pitch 5) | "] []
+2 Quick load 2 | blueprint ['#-261406'] roots ['#-261452'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+away [662.0, 95.05, -688.0]
+restart  | ["y] Savestate restore start state of 'e2e-s36-plain0416' in place: done in 166 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw"] []
+RESTART at [650.0, 95.05, -693.0]
+walks [650.0, 95.05, -693.0] -> [643.79, 95.05, -693.0] metres 6.21
+
+away [662.0, 95.05, -688.0]
+restore  | ["y] Savestate restore 'e2e-s36-plainq0440' in place: done in 164 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 1 item(s) made since the capture (Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw "] []
+Quick load at [650.0, 95.05, -693.0]
+walks [650.0, 95.05, -693.0] -> [656.26, 95.05, -693.0] metres 6.26
+C:/ForestCopies/s36-j.jpg
+['C:/ForestCopies/2/BepInEx\\LogOutput.log'] 1905 4
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information. - 1 more time since the last line
+
+=== piece t3c
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.38,-733.26'] lies at (641.47, -738.27) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.27'] lies at (655.47, -738.28) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+anchor at yaw 90 tilt 50
+anchor at yaw 270 tilt 50
+["BridgeArchitect._anchor2 = #-345848 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", 'pressing Build from frame 136036 for 3 frame(s)', '', 'Create._currentGhost = null']
+3 placed [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] [('#-346812', 'e  (Boolean)')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-bridge0557' in place: done in 164 ms, identifiers 277 -> 277, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 31 -> 4), pickups put back 0 | "] []
+3 RESTART 1 [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] [('#-346812', 'e  (Boolean)')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-bridge0557' in place: done in 171 ms, identifiers 277 -> 277, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (ya"] []
+3 RESTART 2 [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] [('#-346812', 'e  (Boolean)')]
+bridge left [('#-346826', 'Ghost_Ex_Bridge(Clone)/Trigger', 644.15, -738.31)] ['0 object(s), nearest first']
+walk [[641.3, 109.0, -738.2], [643.8, 110.07, -738.2], [647.08, 101.79, -738.2], [650.07, 98.14, -737.74], [651.05, 98.07, -737.69], [651.05, 98.07, -737.69]] []
+C:/ForestCopies/s36-t3.jpg
+
+=== piece t2w
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+2 captured | blueprint ['#-373094'] roots ['#-373140'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+
+after Go, at [660.0, 95.09, -716.5] ['WallDefensiveChunkReinforcement._initialized = False  (Boolean)'] []
+2 after Go | blueprint ['#-373094'] roots ['#-373140'] | [('one)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', [('require', '2', [('57', '10'), ('53', '15')]), ('present', '2', [('57', '0'), ('53', '0')])])]
+run get BepInEx_Manager OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed ['OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed = 0  (Single)']
+clock ['OverlayPlugin._host._modules[runtimer].Run.Recorder.Elapsed = 2.2173  (Single)']
+['y] Frame (30 s, 7264 frames): 4.13 ms/frame = waiting 0.02 (GPU / render thread / present) + start to Update 0.41 (0.27 without a physics step, 0.85 with, 24% of frames) + Update ', 'y] Loaded 0 attempt(s) for e2e-s36-go0722, files read in 0 ms', "y] Run 'e2e-s36-go0722': armed after Go (start: event first-input)."]
+[]
+
+=== piece t2w2
+before WATCH ['WallDefensiveChunkReinforcement._initialized = False  (Boolean)']
+WATCH ["y] Savestate restore start state of 'e2e-s36-go0722' in place: done in 269 ms, identifiers 268 -> 268, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 1 item(s) made since the capture (Feather x1), re-made 1 copy(ies) gone since the capture (Feather x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as capt"]
+['WallDefensiveChunkReinforcement._initialized = True  (Boolean)']
+2 after the WATCH | blueprint ['#-373094'] roots ['#-373140'] | []
+[]
+C:/ForestCopies/s36-t2w.jpg
+
+=== piece t3d
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.38,-733.26'] lies at (641.48, -738.27) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.27'] lies at (655.47, -738.28) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+anchor at yaw 90 tilt 50
+anchor at yaw 270 tilt 50
+["BridgeArchitect._anchor2 = #-446180 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", 'pressing Build from frame 185741 for 3 frame(s)', '', 'Create._currentGhost = null']
+3 placed [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] [('#-447154', 'e  (Boolean)')]
+no RESTART before [('#-447168', 'Ex_Bridge(Clone)/Trigger', [('78', '0')])]
+no RESTART 0 AddIngredient(Int32 ingredientNum): done [('#-447168', 'Ex_Bridge(Clone)/Trigger', [('78', '0')])]
+no RESTART 1 AddIngredient(Int32 ingredientNum): done [('#-447168', 'Ex_Bridge(Clone)/Trigger', [('78', '0')])]
+no RESTART 2 AddIngredient(Int32 ingredientNum): done [('#-447168', 'Ex_Bridge(Clone)/Trigger', [('78', '0')])]
+no RESTART 3 AddIngredient(Int32 ingredientNum): done [('#-447168', 'Ex_Bridge(Clone)/Trigger', [('78', '0')])]
+Build ['" built Ghost_Ex_Bridge(Clone)"', ''] []
+
+=== piece t3e
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.38,-733.26'] lies at (641.48, -738.27) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.27'] lies at (655.47, -738.29) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+anchor at yaw 90 tilt 50
+anchor at yaw 270 tilt 50
+["BridgeArchitect._anchor2 = #-492192 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", 'pressing Build from frame 201931 for 3 frame(s)', '', 'Create._currentGhost = null']
+3 placed [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] [('#-493156', 'e  (Boolean)')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-bridge1019' in place: done in 165 ms, identifiers 277 -> 277, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 31 -> 4), pickups put back 0 | "] []
+3 RESTART 1 [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] [('#-493156', 'e  (Boolean)')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-bridge1019' in place: done in 171 ms, identifiers 277 -> 277, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (ya"] []
+3 RESTART 2 [('Ghost_Ex_Bridge(Clone)/Trigger', [('require', '1', [('78', '4')]), ('present', '1', [('78', '0')])])] [('#-493156', 'e  (Boolean)')]
+log 0 True Inventory.Logs._logs = 1  (Int32) AddIngredient(Int32 ingredientNum): done [('#-493170', 'Ex_Bridge(Clone)/Trigger', [('78', '1')])]
+log 1 True Inventory.Logs._logs = 1  (Int32) AddIngredient(Int32 ingredientNum): done [('#-493170', 'Ex_Bridge(Clone)/Trigger', [('78', '2')])]
+log 2 True Inventory.Logs._logs = 1  (Int32) AddIngredient(Int32 ingredientNum): done [('#-493170', 'Ex_Bridge(Clone)/Trigger', [('78', '3')])]
+log 3 True Inventory.Logs._logs = 1  (Int32) AddIngredient(Int32 ingredientNum): done []
+left [] ['#-507718  Ex_BridgeBuilt(Clone)  (644.15, 107.05, -738.3)  3.5 m', '1 object(s), nearest first']
+walk [[641.3, 109.0, -738.2], [643.7, 110.07, -738.2], [646.57, 109.69, -738.2], [649.41, 109.54, -738.2], [652.14, 109.59, -738.2], [655.06, 109.59, -738.2]] []
+C:/ForestCopies/s36-t3.jpg
+
+=== piece t5
+Floor no blueprint ['placed Ghost_Ex_Floor(Clone) at 636.02,-706.33'] [('#-256104', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+Wall ['placed Ghost_Wall(Clone) at 660.03,-706.61'] lies at (660.38, -711.35) wanted (660.0, -712.0)  built Ghost_Wall(Clone) left 0
+5 built 1 [('Ex_FloorBuilt(Clone)', '#-525166', '1', 'e type, Boolean includeInactive): cannot write a System.Type from text')]
+5 captured 1 [('Ex_FloorBuilt(Clone)', '#-525166', '1', 'e type, Boolean includeInactive): cannot write a System.Type from text')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-built1216' in place: done in 166 ms, identifiers 269 -> 269, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 5 -> 0), pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as"] []
+5 RESTART 1 1 [('Ex_FloorBuilt(Clone)', '#-525166', '1', 'e type, Boolean includeInactive): cannot write a System.Type from text')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-built1216' in place: done in 170 ms, identifiers 269 -> 269, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw"] []
+5 RESTART 2 1 [('Ex_FloorBuilt(Clone)', '#-525166', '1', 'e type, Boolean includeInactive): cannot write a System.Type from text')]
+C:/ForestCopies/s36-t5.jpg
+
+=== piece t5
+5 bare ground {'floor': {('mesh', 'WeaponRackBuilt(Clone)'): 5, ('mesh', 'FoodHolderLarge_Built new(Clone)'): 1}, 'wall': {('mesh', 'ArmorMannequinBuilt(Clone)'): 1}} objects in the scene 0 object(s), nearest first [('#-71434', 'Ex_WallChunkBuilt(Clone)', '6')]
+Floor no blueprint ['placed Ghost_Ex_Floor(Clone) at 636.02,-706.33'] [('#-256104', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+[] ['"nothing left to finish"', '']
+WallEx ['placed Ghost_Ex_Wall(Clone) at 660,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallChunkH(Clone) left 0
+5 built {'floor': {('mesh', 'Ex_FloorBuilt(Clone)'): 7, ('mesh', 'WeaponRackBuilt(Clone)'): 5, ('mesh', 'FoodHolderLarge_Built new(Clone)'): 8}, 'wall': {('mesh', 'Ex_WallChunkBuiltH(Clone)'): 5, ('mesh', 'ArmorMannequinBuilt(Clone)'): 1}} objects in the scene 4 m 1 object(s), nearest first [('#-540494', 'Ex_FloorBuilt(Clone)', '1'), ('#-542228', 'Ex_WallChunkBuiltH(Clone)', '5'), ('#-71434', 'Ex_WallChunkBuilt(Clone)', '6')]
+5 captured {'floor': {('mesh', 'Ex_FloorBuilt(Clone)'): 7, ('mesh', 'WeaponRackBuilt(Clone)'): 5, ('mesh', 'FoodHolderLarge_Built new(Clone)'): 8}, 'wall': {('mesh', 'Ex_WallChunkBuiltH(Clone)'): 5, ('mesh', 'ArmorMannequinBuilt(Clone)'): 1}} objects in the scene 4 m 1 object(s), nearest first [('#-540494', 'Ex_FloorBuilt(Clone)', '1'), ('#-542228', 'Ex_WallChunkBuiltH(Clone)', '5'), ('#-71434', 'Ex_WallChunkBuilt(Clone)', '6')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-built1354' in place: done in 168 ms, identifiers 267 -> 267, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, build HUD recounted (item 78 5 -> 0), pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as"] []
+5 RESTART 1 {'floor': {('mesh', 'WeaponRackBuilt(Clone)'): 5, ('mesh', 'Ex_FloorBuilt(Clone)'): 7, ('mesh', 'FoodHolderLarge_Built new(Clone)'): 8}, 'wall': {('mesh', 'Ex_WallChunkBuiltH(Clone)'): 5, ('mesh', 'ArmorMannequinBuilt(Clone)'): 1}} objects in the scene 4 m 1 object(s), nearest first [('#-540494', 'Ex_FloorBuilt(Clone)', '1'), ('#-542228', 'Ex_WallChunkBuiltH(Clone)', '5'), ('#-71434', 'Ex_WallChunkBuilt(Clone)', '6')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-built1354' in place: done in 169 ms, identifiers 267 -> 267, deleted 0 not in the save, removed 1 item(s) made since the capture (Club x1), 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put"] []
+5 RESTART 2 {'floor': {('mesh', 'WeaponRackBuilt(Clone)'): 5, ('mesh', 'Ex_FloorBuilt(Clone)'): 7, ('mesh', 'FoodHolderLarge_Built new(Clone)'): 8}, 'wall': {('mesh', 'Ex_WallChunkBuiltH(Clone)'): 5, ('mesh', 'ArmorMannequinBuilt(Clone)'): 1}} objects in the scene 4 m 1 object(s), nearest first [('#-540494', 'Ex_FloorBuilt(Clone)', '1'), ('#-542228', 'Ex_WallChunkBuiltH(Clone)', '5'), ('#-71434', 'Ex_WallChunkBuilt(Clone)', '6')]
+restart  | ["y] Savestate restore start state of 'e2e-s36-built1354' in place: done in 171 ms, identifiers 267 -> 267, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (yaw"] []
+5 RESTART 3 {'floor': {('mesh', 'WeaponRackBuilt(Clone)'): 5, ('mesh', 'Ex_FloorBuilt(Clone)'): 7, ('mesh', 'FoodHolderLarge_Built new(Clone)'): 8}, 'wall': {('mesh', 'Ex_WallChunkBuiltH(Clone)'): 5, ('mesh', 'ArmorMannequinBuilt(Clone)'): 1}} objects in the scene 4 m 1 object(s), nearest first [('#-540494', 'Ex_FloorBuilt(Clone)', '1'), ('#-542228', 'Ex_WallChunkBuiltH(Clone)', '5'), ('#-71434', 'Ex_WallChunkBuilt(Clone)', '6')]
+C:/ForestCopies/s36-t5.jpg
+
+=== piece t4a
+Floor "placed Ghost_Ex_Floor(Clone) at 636.01,-706.34" []
+no blueprint; finished ones near #-562144  Ex_FloorBuilt(Clone)  (636.01, 98.16, -706.34)  9.9 m 1 object(s), nearest first
+Stairs "placed Ghost_Ex_Stairs2(Clone) at 600.02,-706.32" [('Ghost_Ex_Stairs2(Clone)/Trigger', 598.0, -712.0, [('require', '1', [('78', '6')]), ('present', '1', [('78', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s36-stairs1542' in place: done in 166 ms, identifiers 267 -> 267, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, moved 1 copy(ies) back to where they lay at the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pic"] []
+Stairs after RESTART same object True [[('require', '1', [('78', '6')]), ('present', '1', [('78', '0')])]]
+Stairs drawn 6 -> 6 differences []
+Stairs finish " built Ghost_Ex_Stairs2(Clone)" left 0 []
+Stairs blueprint meshes left 0
+C:/ForestCopies/s36-t4x.jpg
+
+=== piece t4b
+Roof pressing Build from frame 302007 for 3 frame(s) []
+no blueprint; finished ones near 0 object(s), nearest first
+WallEx "placed Ghost_Ex_Wall(Clone) at 660,-706.36" [('Ghost_Ex_WallChunkH(Clone)/Trigger', 660.06, -712.0, [('require', '1', [('78', '5')]), ('present', '1', [('78', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s36-wallex1702' in place: done in 166 ms, identifiers 267 -> 267, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (ya"] []
+WallEx after RESTART same object True [[('require', '1', [('78', '5')]), ('present', '1', [('78', '0')])]]
+WallEx drawn 5 -> 5 differences []
+WallEx finish " built Ghost_Ex_WallChunkH(Clone)" left 0 []
+WallEx blueprint meshes left 0
+Floor pressing Build from frame 317506 for 3 frame(s) []
+no blueprint; finished ones near #-614400  Ex_FloorBuilt(Clone)  (636.02, 98.16, -706.34)  9.9 m 1 object(s), nearest first
+C:/ForestCopies/s36-t4y.jpg
+
+=== piece t4f
+Floor ['"stands"', '', '"holds Ghost_Ex_Floor(Clone)"', '', '"aimed: FloorArchitect 5 points"', '', "Create._currentGhost = #-618432 'Ghost_Ex_Floor(Clone)'  (GameObject)"]
+   "placed Ghost_Ex_Floor(Clone) at 636.01,-706.34"
+   #-618432  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Floor(Clone)  (636.01, 98.16, -706.34)  9.9 m 1 object(s), nearest first
+   0 object(s), nearest first
+   r(Clone)/Trigger  (636.01, 98.16, -706.34)  9.9 m #-256104  Ghost_LogHolder(Clone)/Trigger  (611.96, 94.07, -691.1)  34.6 m 2 object(s), nearest first
+   0 object(s), nearest first
+   #-618492  Ex_FloorBuilt(Clone)  (636.01, 98.16, -706.34)  9.9 m 1 object(s), nearest first
+   0 object(s), nearest first
+   #-618492  Ex_FloorBuilt(Clone)  (636.01, 98.16, -706.34)  9.9 m 1 object(s), nearest first
+Floor [] ['_wasPlaced = False', '_wasBuilt = True', '_autoSupported = False', '_minLogScale = 0.3', '_maxLogScale = 2', '_craftStructure = null', '_initialized = True', 'SupportCenter = (635.6, 94.41, -712.4)  (property)', 'WasBuilt = True  (property)', 'WasPlaced = False  (property)', 'SupportHeight = 0  (property)', 'CurrentSupport = null  (property)']
+Roof ['"stands"', '', '"holds Ghost_Ex_Roof OLD(Clone)"', '', '"aimed: RoofArchitect 5 points"', '', "Create._currentGhost = #-622442 'Ghost_Ex_Roof OLD(Clone)'  (GameObject)"]
+   "placed Ghost_Ex_Roof OLD(Clone) at 654,-706.37"
+   #-622442  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Roof OLD(Clone)  (654, 97.9, -706.37)  10.0 m 1 object(s), nearest first
+   0 object(s), nearest first
+    OLD(Clone)/Trigger  (654, 97.9, -706.37)  10.0 m #-256104  Ghost_LogHolder(Clone)/Trigger  (611.96, 94.07, -691.1)  48.9 m 2 object(s), nearest first
+   #-622442  Ghost_Ex_Roof OLD(Clone)  (654, 97.9, -706.37)  10.0 m 1 object(s), nearest first
+   0 object(s), nearest first
+   #-622442  Ghost_Ex_Roof OLD(Clone)  (654, 97.9, -706.37)  10.0 m 1 object(s), nearest first
+   0 object(s), nearest first
+Roof [] ['_wasPlaced = True', '_wasBuilt = False', '_minLogScale = 0.3', '_maxLogScale = 2', '_supportLayers = {LayerMask}', "_craftStructure = #-622464 'Trigger' (Craft_Structure)", '_initialized = False', 'SupportCenter = (653.6, 94.24, -712.4)  (property)', 'WasBuilt = False  (property)', 'WasPlaced = True  (property)', 'SupportHeight = 0  (property)', 'CurrentSupport = null  (property)']
+['#-628750  Ghost_Ex_WallChunkH(Clone)  (657, 93.5, -712)  5.2 m'] [['WallChunkArchitect._initialized = True  (Boolean)']]
+
+=== piece t4r
+Roof "placed Ghost_Ex_Roof OLD(Clone) at 654,-706.37" [('Ghost_Ex_Roof OLD(Clone)/Trigger', 654.0, -706.37, [('require', '1', [('78', '8')]), ('present', '1', [('78', '0')])])]
+restart  | ["y] Savestate restore start state of 'e2e-s36-roof1926' in place: done in 164 ms, identifiers 268 -> 268, deleted 0 not in the save, 1 standing blueprint(s) kept from being set up twice, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s)"] []
+Roof after RESTART same object True [[('require', '1', [('78', '8')]), ('present', '1', [('78', '0')])]]
+Roof drawn 8 -> 8 differences []
+Roof finish " built Ghost_Ex_Roof OLD(Clone)" left 0 []
+Roof blueprint meshes left 0
+Zipline "placed Ghost_Ex_Zipline(Clone) at 639.76,-705.93" [('Ghost_Ex_Zipline(Clone)/Trigger', 639.76, -705.93, [('require', '2', [('78', '10'), ('54', '0')]), ('present', '2', [(None, None), (None, None)])])]
+restart  | ["y] Savestate restore start state of 'e2e-s36-zipline2018' in place: done in 166 ms, identifiers 269 -> 270, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset clean-up skipped, 2), hands kept as captured, pickups put back 0 | cave: surface state set, 23 cave mouth(s) blacked out as walking out does | view put back (y"] []
+Zipline after RESTART same object True [[('require', '2', [('78', '10'), ('54', '2')]), ('present', '2', [('78', '0'), ('54', '0')])]]
+Zipline drawn 0 -> 2 differences [('too much', 'Ghost_Ex_Zipline(Clone)', ''), ('too much', 'Ghost_Ex_Zipline(Clone)', '')]
+Zipline finish "nothing left to finish" left 1 []
+Zipline blueprint meshes left 2
+Floor ['"placed Ghost_Ex_Floor(Clone) at 636.02,-706.33"', 'FloorArchitect._craftStructure._requiredIngredients.Count = 1  (Int32)', 'FloorArchitect._craftStructure._requiredIngredients[0]._amount = 0  (Int32)', 'FloorArchitect._craftStructure._presentIngredients[0]: null', 'FloorArchitect._craftStructure._requiredIngredients[0]._itemID = 78  (Int32)']
+C:/ForestCopies/s36-t4z.jpg
+
+=== piece t4g
+['"stands"', '', '"holds Ghost_Ex_Zipline(Clone)"', '', '"aimed: ZiplineArchitect gates"', '']
+in the hands #-655116  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Zipline(Clone)  (6 ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = True  (Boolean)', '_ziplineRoot = null', "_gate1 = #-655140 'Gate1'  (GameObject)", "_gate2 = #-655228 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+in the hands []
+['"placed Ghost_Ex_Zipline(Clone) at 639.76,-705.93"', '']
+0.1 s #-655116  Ghost_Ex_Zipline(Clone)  (639.76, 98.99, -705.93)  10.7 m ['_initialized = False  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = False  (Boolean)', '_ziplineRoot = null', "_gate1 = #-655140 'Gate1'  (GameObject)", "_gate2 = #-655228 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+0.1 s [('#-655130', [('require', '2', [('78', '10'), ('54', '0')]), ('present', '2', [(None, None), (None, None)])])]
+1.6 s #-655116  Ghost_Ex_Zipline(Clone)  (639.76, 98.99, -705.93)  10.7 m ['_initialized = False  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = False  (Boolean)', '_ziplineRoot = null', "_gate1 = #-655140 'Gate1'  (GameObject)", "_gate2 = #-655228 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+1.6 s [('#-655130', [('require', '2', [('78', '10'), ('54', '0')]), ('present', '2', [(None, None), (None, None)])])]
+3 s #-655116  Ghost_Ex_Zipline(Clone)  (639.76, 98.99, -705.93)  16.2 m ['_initialized = False  (Boolean)', '_wasPlaced = True  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = False  (Boolean)', '_ziplineRoot = null', "_gate1 = #-655140 'Gate1'  (GameObject)", "_gate2 = #-655228 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+3 s [('#-655130', [('require', '2', [('78', '10'), ('54', '0')]), ('present', '2', [(None, None), (None, None)])])]
+['[Warning:ForestOverlay] Unity: [Exception] NullReferenceException: Object reference not set to an instance of an object | at TheForest.Buildings.Creation.ZiplineArchitect+<OnPlaced>c__Iterator1.MoveNext ()']
+
+=== piece t4h
+Create._currentGhost = #-659402 'Ghost_Ex_Zipline(Clone)'  (GameObject)
+in the hands #-659402  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Zipline(Clone)  (6 ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = True  (Boolean)', '_ziplineRoot = null', "_gate1 = #-659426 'Gate1'  (GameObject)", "_gate2 = #-659514 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+in the hands []
+['pressing Fire1 from frame 384370 for 3 frame(s)', '']
+one end #-659402  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Zipline(Clone)  (6 ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = True  (Boolean)', '_ziplineRoot = null', "_gate1 = #-659426 'Gate1'  (GameObject)", "_gate2 = #-659514 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+one end []
+at 640 #-659402  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Zipline(Clone)  (6 ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = True  (Boolean)', '_ziplineRoot = null', "_gate1 = #-659426 'Gate1'  (GameObject)", "_gate2 = #-659514 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+at 640 []
+at 652 #-659402  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Zipline(Clone)  (6 ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = True  (Boolean)', '_ziplineRoot = null', "_gate1 = #-659426 'Gate1'  (GameObject)", "_gate2 = #-659514 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+at 652 []
+['pressing Build from frame 385590 for 3 frame(s)', '']
+placed #-659402  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Zipline(Clone)  (6 ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = True  (Boolean)', '_ziplineRoot = null', "_gate1 = #-659426 'Gate1'  (GameObject)", "_gate2 = #-659514 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+placed []
+["Create._currentGhost = #-659402 'Ghost_Ex_Zipline(Clone)'  (GameObject)"] []
+
+=== piece t4i
+after a real click ["one)' (Transform)  (Transform)   [0] #-664480 'Trigger' (Transform)   [1] #-664490 'Gate1' (Transform)   [2] #-664560 'LastBuiltLocation' (Transform)   [3] #-664568 'ColliderSelector' (Transform)   [4] #-664578 'Gate2' (Transform)", 'ZiplineArchitect._ziplineRoot = null', 'ZiplineArchitect._gate1.transform.position = (639.5, 99.06, -711.19)  (Vector3)']
+press Take one)' (Transform)  (Transform)   [0] #-664480 'Trigger' (Transform)   [1] #-664490 'Gate1' (Transform)   [2] #-664560 'LastBuiltLocation' (Transform)   [3] #-664568 'ColliderSelector' (Transform)   [4] #-664578 'Gate2' (Transform)
+press Craft one)' (Transform)  (Transform)   [0] #-664480 'Trigger' (Transform)   [1] #-664490 'Gate1' (Transform)   [2] #-664560 'LastBuiltLocation' (Transform)   [3] #-664568 'ColliderSelector' (Transform)   [4] #-664578 'Gate2' (Transform)
+at the other end ['', 'ZiplineArchitect._ziplineRoot = null', 'ZiplineArchitect._gate2.transform.position = (661.47, 99, -711.69)  (Vector3)']
+['pressing Build from frame 396659 for 3 frame(s)', '']
+placed #-664466  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_Zipline(Clone)  (6 ['_initialized = False  (Boolean)', '_wasPlaced = False  (Boolean)', '_wasBuilt = False  (Boolean)', 'enabled = True  (Boolean)', '_ziplineRoot = null', "_gate1 = #-664490 'Gate1'  (GameObject)", "_gate2 = #-664578 'Gate2'  (GameObject)", 'GameObject.activeInHierarchy = True  (Boolean)']
+placed []
+[]
+

@@ -1,0 +1,200 @@
+=== piece a1
+{0: 'zz-any', 1: 'zz-alpha', 2: 'zz-bravo', 3: 'zz-spot'} ['38', '76', '114', '152', None] ['4', '0']
+['True', '-1', '-1'] True
+
+=== piece a2
+click: page ['False', '-1', '-1'] zz-alpha
+out ['True', '1', '1']
+1 mouse on 2nd list lit zz-alpha
+1 down list lit zz-bravo
+1 up twice list lit zz-any
+2 ENTER: page False zz-any
+2 ESC, mouse on 2nd list lit zz-any
+2 ENTER: page False zz-any
+2 mouse to the 3rd on the page, ESC list lit zz-any
+2 mouse moved on the 3rd list lit zz-bravo
+2 up, ENTER: page False zz-alpha
+2 mouse to the 4th on the page, BACKSPACE list lit zz-alpha
+2 moved on the 4th list lit zz-spot
+2 up from there list lit zz-bravo
+F2 False F2 True
+2 F2 twice, mouse on 4th PAGE of zz-alpha lit none
+2 mouse off, down PAGE of zz-alpha lit none
+2 F2 twice, mouse off PAGE of zz-alpha lit none
+3 mouse on 2nd, down PAGE of zz-alpha lit none
+3 moved a little PAGE of zz-alpha lit none
+3 ENTER: page False zz-alpha
+3 back, mouse off list lit zz-alpha
+3 down, ENTER: page False zz-bravo
+['a2-00', 'a2-01', 'a2-02', 'a2-03', 'a2-04', 'a2-05', 'a2-06', 'a2-07', 'a2-08', 'a2-09', 'a2-10', 'a2-11', 'a2-12', 'a2-13', 'a2-14']
+
+=== piece a3
+3 mouse on 2nd, down list lit zz-bravo
+3 moved a little list lit zz-alpha
+3 ENTER: page False zz-alpha
+3 back, mouse off list lit zz-alpha
+6 mouse 1st, down list lit zz-alpha
+6 click on the unlit 1st: page False zz-any
+
+=== piece a4
+4 mouse on 2nd list lit zz-alpha
+4 down list lit zz-bravo
+4 up twice list lit zz-any
+4 A: page False zz-any
+4 B, mouse on 2nd list lit zz-any
+4 mouse to the 3rd on the page, B list lit zz-any
+4 moved on the 3rd list lit zz-bravo
+4 up, A: page False zz-alpha
+4 B list lit zz-alpha
+
+=== piece a5
+site [<round_site.Site object at 0x00000220091C3C20>] ['site']
+['18', '0']
+
+=== piece a6
+5 down x17, mouse on 2nd height lit ZZ SPOT focus 17 first ['4']
+5 once more lit ZZ SPOT focus 17 first ['4']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 6", line 9, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-round.py", line 226, in real
+    self.stop("the input was not sent: " + (r.stdout + r.stderr).strip()[-160:])
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the input was not sent: sendinput.py", line 186, in main
+    steps, d, iv = int(a[1]), int(a[2]), float(a[3])
+                                  ~^^^
+IndexError: list index out of range
+
+
+=== piece a7
+5 wheel up 2 lit ZZ SPOT focus 17 first ['2']
+5 moved lit ZZ MORE 01 focus 17 first ['2']
+5 ENTER: page zz-more01 lit was none
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 4, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\tests\rounds\01_run_menus.py", line 115, in page
+    at = rows(r)[cid]
+         ^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\tests\rounds\01_run_menus.py", line 109, in rows
+    r.until("the four categories in the list", read, 40)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the four categories in the list: not within 40 s
+
+
+=== piece a8
+page False zz-any
+RULES open ['True']
+ESC: rules, on list ['False', 'False']
+spawn ['CAVE 2']
+PLAY: box ['True'] ['[Info   :ForestOverlay] Runs tab: PLAY pressed on Any%.', '[Info   :ForestOverlay] Runs tab: not-valid warning shown - the test bridge is on.']
+ESC: box ['False', 'False'] in game False
+
+=== piece b1
+away [662.0, 95.05, -688.0]
+RESTART at [650.0, 95.05, -693.0]
+walks [650.0, 95.05, -693.0] -> [643.81, 95.05, -693.0] metres 6.19
+['', '']
+['', '']
+Quick load at [650.0, 95.05, -693.0]
+walks [650.0, 95.05, -693.0] -> [656.26, 95.05, -693.0] metres 6.26
+["y] Savestate restore start state of 'e2e-s35-plain3843' in place: done in 163 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s", "y] Savestate restore 'e2e-s35-quick3843' in place: done in 159 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since th"] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\tests\e2e\reports\round35-20270102-133733\j-restart.jpg (640, 360)
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\tests\e2e\reports\round35-20270102-133733\j-quick.jpg (640, 360)
+458 3
+[Warning:  HarmonyX] AccessTools.Property: Could not find property for type UnityEngine.Application and name isBatchMode
+[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more information.
+[Warning:ForestOverlay] FirstPersonCharacter not found yet - will keep retrying.
+
+=== piece b2
+['RESET ALL KEYS']
+keys2 'RESET ALL KEYS' found 1 [(1672, 180, 143, 20)]
+[1671.5, 180.3, 143.0, 20.0]
+['Pause', 'SPACE', 'Back 1 s', 'SHIFT + LEFT', 'Forward 1 s', 'SHIFT + RIGHT', 'Back 5 s', 'LEFT', 'ESC', 'BACK']
+ESC: panel False
+
+=== piece b3
+click: armed True ENTER: armed True panel True
+after 3 s False
+click: armed True ESC: panel False
+open again: armed False said ['pInEx_Manager OverlayPlugin._host._modules[settings]._resetKeysArmedUntil -> ok, 1 line(s)', 'pInEx_Manager OverlayPlugin._host._modules[settings]._resetKeysArmedUntil -> ok, 1 line(s)', 'pInEx_Manager OverlayPlugin._host._modules[settings]._resetKeysArmedUntil -> ok, 1 line(s)', 'pInEx_Manager OverlayPlugin._host._modules[settings]._resetKeysArmedUntil -> ok, 1 line(s)', 'pInEx_Manager OverlayPlugin._host._modules[settings]._resetKeysArmedUntil -> ok, 1 line(s)']
+
+=== piece b4
+open ['True', 'Default', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+r i g ['True', 'Default', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+Down Up ['True', 'Default', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+BACKSPACE ['True', 'Default', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+ESC ['False', 'Default', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+name kept True
+
+=== piece b5
+list True
+True
+open ['True', 'Default', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+r i g ['True', 'Defaultrig', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+Down Up SPACE ['True', 'Defaultrig ', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+BACKSPACE ['True', 'Defaultrig', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+ESC ['False', 'Defaultrig', 'List', 'False', 'True', 'True', [650.0, 95.05, -693.0], 'False']
+name kept True
+
+=== piece b6
+before ['V0.99.11', 'AVAILABLE', 'UPDATE', '']
+notice: panel False
+F2: panel True switching False ['V0.99.11', 'AVAILABLE', 'UPDATE', '']
+ENTER ['V0.99.11', 'DOWNLOADING', '', '']
+F2 again: panel False
+plays on [646.3, 95.05, -693.0] [643.17, 95.05, -693.0]
+done ['V0.99.11', 'DOWNLOADED', 'RESTART TO INSTALL', ''] ['ForestOverlay.dll.pending', 'ForestOverlay.Practice.dll.pending'] panel False
+["y] UiMode: opened on the Updates tab (the notice's key)", 'y] Update: download v0.99.11 (Enter).', 'y] Update download: v0.99.11 downloaded - restart the game to install it (ForestOverlay.dll.pending)', 'y] Frame (30 s, 7491 frames): 4.01 ms/frame = waiting 0.04 (GPU / render thread / present) + start to Update 0.29 (0.20 without a physics step, 0.81 ', 'y] Update download: ForestOverlay.Practice.dll staged too (1726976 bytes).']
+
+=== piece b7
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 228, in <module>
+AttributeError: module 'rounds_practice_page' has no attribute 'offer'
+
+
+=== piece c1
+bin\Dev\net35\ForestOverlay.Practice.dll 0.24.558
+box True Switch to the practice tool DOWNLOAD AND RESTART download True
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 1", line 12, in <module>
+  File "piece 1", line 4, in <lambda>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\e2e.py", line 207, in get
+    b = self.run('get %s %s' % (target, quote(path)))[0]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\e2e.py", line 192, in run
+    text = self.call("run", args, timeout=(timeout or 600) + 60)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\play-round.py", line 76, in call
+    text = super().call(tool, args, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\unruffled-kepler-628683\scripts\e2e.py", line 182, in call
+    raise Fail("%s: %s" % (tool, text))
+e2e.Fail: run: the game exited while the commands ran.
+
+
+=== piece c1
+bin\Dev\net35\ForestOverlay.Practice.dll 0.24.558
+the download asks http://127.0.0.1:51402 True
+box True Switch to the practice tool DOWNLOAD AND RESTART download True
+ENTER: switching True downloading True 17
+after / update: switching True 67 -> 82
+end Not switched: not downloadable (HTTP 200) box False ['y] Command line: opened.', 'y] Command line: not done: update (UPDATES NOT OPENED, it is switching)', 'y] Update: ForestOverlay.Practice.dll v0.24.558 not downloadable (HTTP 200).'] ['/releases/download/v0.24.558/ForestOverlay.Practice.dll']
+
+=== piece c2
+F2 True ['V0.99.12', 'AVAILABLE', 'UPDATE', '']
+ENTER ['V0.99.12', 'DOWNLOADED', 'RESTART TO INSTALL', ''] then ['V0.99.12', 'DOWNLOADED', 'RESTART TO INSTALL', '']
+['y] Update: download v0.99.12 (Enter).', 'y] Update download: v0.99.12 downloaded - restart the game to install it (ForestOverlay.dll.pending)']
+waiting files left []
+line over RUNS: before ['True', '1', '1'] after typing ['True', '1', '1'] after ESC ['True', '1'] True
+
