@@ -2668,7 +2668,11 @@ parser knows.
   0.05 to 0.1 ms: read there, it is no fault by itself, the coordinator is asked
   (the merge thread's own, 2026-12-30). The reason: 0.035 ms was
   read with 6 followed, so about 0.006 ms an actor, and up to 8 more birds
-  and geese are followed now.
+  and geese are followed now. These limits are the actors' own: `ActorReader.Read`
+  and `ActorSet.Add`. `RunRecorder.SampleActors` held only those when they were
+  written and runs up to 14 other readers since; what those cost beside them, such as
+  `SceneWatch`'s search for buildings, is I-1284's (the coordinator, 2027-01-02, from
+  the PC's numbers and this text's history; the author's to overturn).
 - **File size:** a run file is 300-380 KB a minute today and a bundle is
   capped at 16 MB. Estimate per moving actor: about 40 KB a minute
   (position 16, yaw 4, layers 4, floats 18 if a cannibal has about 10); a
