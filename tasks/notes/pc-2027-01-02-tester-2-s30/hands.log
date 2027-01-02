@@ -1,0 +1,10 @@
+round 35, by hand: 1 step(s)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\brave-cohen-4a0258\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+FAIL     35-6a noclip for 12 s with angry cannibals: how near the nearest came, m; health lost | want under 3, 0 | read [3.4, 0.0]
+look     35-6b his arms before and after it: no blood on them, no red edge | picture 35-6b-skin-before, 35-6b-skin-after
+pass     h23a 23 pieces played by hand | read ended
