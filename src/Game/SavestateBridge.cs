@@ -897,6 +897,7 @@ namespace ForestOverlay.Game
             int keptReceivers = 0, keptHeld = 0;
             _keptInventoryViews = 0;
             FoodKeeper.LoadBegins();
+            LeaveSeatAgain();
             int deleted = stored != null ? DeleteUnsaved(stored, keepRoot, deletedNames, ref keptReceivers, ref keptHeld) : 0;
             // A blueprint given logs / sticks since the capture: deleted too,
             // so LoadNow builds it from the save (Game/BlueprintKeeper).
@@ -989,13 +990,7 @@ namespace ForestOverlay.Game
                 Action before2 = BeforeLoad;
                 BeforeLoad = null;
                 if (before2 != null) before2();
-                // Taken again in the moments since, by an E of the player (T-2890).
-                string seat = RideTools.LeaveSeat();
-                if (seat.Length > 0)
-                {
-                    DropDelayedEquip();
-                    _log.LogInfo("Savestate restore (in place): " + seat + " once more.");
-                }
+                LeaveSeatAgain();
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");
@@ -1621,6 +1616,16 @@ namespace ForestOverlay.Game
             catch (Exception) { return null; }
         }
 
+        // An E of the player can take the oar, crane, thrower or chair again while the load waits for the hands
+        // or the streaming (T-2890). At the oar they are the raft's child: before the deletes, or they go with it.
+        private void LeaveSeatAgain()
+        {
+            string seat = RideTools.LeaveSeat();
+            if (seat.Length == 0) return;
+            DropDelayedEquip();
+            _log.LogInfo("Savestate restore (in place): right before the load: " + seat + ".");
+        }
+
         private int DeleteUnsaved(HashSet<string> stored, Transform keepRoot, List<string> names, ref int keptReceivers, ref int keptHeld)
         {
             if (_allIdentifiers == null || _uidId == null) return 0;
@@ -1641,6 +1646,7 @@ namespace ForestOverlay.Game
                 Component u = snapshot[i];
                 if (u == null) continue;
                 if (keepRoot != null && u.transform.IsChildOf(keepRoot)) continue;
+                if (keepRoot != null && keepRoot.IsChildOf(u.transform)) continue;      // it would take the player with it
 
                 string id = ReadString(_uidId, u);
                 if (string.IsNullOrEmpty(id) || stored.Contains(id)) continue;

@@ -3431,8 +3431,8 @@ Written by LogStore.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `<context>: logs in the inventory <was> -> <..> (as captured).` *(declared)*
 - info `<what>: <prefabs>.` *(declared)*
 - warning `Savestate restore (in place): <inner>`
-- info `Savestate restore (in place): <seat> once more.`
 - info `Savestate restore (in place): hands still busy after 2 s - <..> | <..>.`
+- info `Savestate restore (in place): right before the load: <seat>.`
 - warning `Savestate restore (load): <inner>`
 - info `Savestate restore (load): difficulty <was> -> <diff> for the load (the capture's<..>).`
 - info `Savestate restore (load): game mode <..> for the load (the capture's mode).`
