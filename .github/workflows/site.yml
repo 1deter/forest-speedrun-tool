@@ -74,6 +74,7 @@ on:
       - 'src/Data/RunsBoard.cs'
       - 'src/Data/CoopRun.cs'
       - 'src/Data/CategoryList.cs'
+      - 'src/Data/FocusLight.cs'
       - 'src/Data/NewGamePick.cs'
       - 'src/Data/SpotStart.cs'
       - 'src/Data/ExternalMods.cs'
