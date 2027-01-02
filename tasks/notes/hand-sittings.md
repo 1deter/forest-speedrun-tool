@@ -187,7 +187,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | Task | Do | What must be there |
 |---|---|---|
 | T-1255 | swum through a shark's copy with the own body (1 and 1s are seen, `pc-2027-01-02-tester-2-s21/run.md`) | no harm |
-| T-1214 | the glider is seen, no fault: he holds it on after landing until Drop (`pc-2027-01-02-tester-2-s21/run.md`) | look in the notes whether T-1210.md's Rides steps were all seen, then close |
+| T-1214 | raft, houseboat, the sled left and the glider dropped are seen; the six looks left are the last part of `T-1210.md` | all six, 1 and 2 first |
 | T-1598 | a real shark killed him at a spot, counted once. Left: the same in a run from a new game | the run's time ends at the death |
 | T-1258 | geese, from the shore at (642, 61, 402.7); round 39 stands him in the water there. Birds are seen | geese beside the run |
 | T-2331 | motion blur on, and shown to be at work; a hidden own bird shown to be in view: how is in `T-2331.md`, last part | no smear or hole where an own one is hidden |
