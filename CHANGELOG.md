@@ -9,6 +9,10 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.555 - 2027-01-02
+
+- Fixed: Replays: the game's health dial no longer blinks while a replay is paused or finished, and blinks at the replay's speed while it plays.
+
 ## v0.24.554 - 2027-01-01
 
 - Fixed: An open list's scroll bar can be dragged, it no longer closes the list.
