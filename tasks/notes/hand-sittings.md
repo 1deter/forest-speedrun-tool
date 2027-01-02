@@ -4,7 +4,7 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**83 of the plan's 532 checks are open:** 55 a tester can play alone (the sittings below),
+**80 of the plan's 532 checks are open** (every T-number in the plan that is neither confirmed nor wontfix, but for T-2327): 52 a tester can play alone (the sittings below),
 6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13. Nor is T-2327, open for `T-2327-in-game.md` 1 (a floor by hand).
 
 ## The same for every sitting
@@ -42,7 +42,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 13 | small steps left of closed and new checks | T-2285 T-1179 |
 | 15 | ONLINE and the site | T-2310 |
 | 16 | what a run measures | T-1424, what is left: its row |
-| 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
+| 18 | the lab and the smaller things | T-1210 T-1220 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
 | 21 | water and birds | T-1598 T-1258 |
 | 22 | fire on animals, food | T-2270 T-2296 |
@@ -54,7 +54,7 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 29 | a gamepad's steps without a gamepad | T-0700, what is left needs a real pad: its row |
 | 30 | a send that goes nowhere, co-op, a long fight | T-1010 T-1613 T-1363 T-1233 |
 | 31 | the lab in replays | T-1211 T-1582 T-1368 |
-| 33 | buildings hit and mended | T-1589 T-2152 |
+| 33 | played | |
 
 ## Read and close (no game)
 
@@ -158,7 +158,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | Task | Do | What must be there |
 |---|---|---|
 | T-1210, T-1220 | one run: a trip wire, water from a collector, sap, a crane, a zipline, a rock thrower, the lab's card reader, button door and slide show | each in the replay at its moment |
-| T-1213 | T-1210.md 5: a rabbit put into a cage and taken out in a run; the rest is seen | in and out at its moment |
+| T-1213 | nothing left: closed 2 January (`pc-2027-01-02-tester-2-s38/run.md`) | |
 
 ## 19: sky, pictures, a cutscene
 
@@ -227,7 +227,7 @@ Runs of before 22 and 24 December: none is left in copy 2 (looked again 2 Januar
 
 ## 27: beside ModAPI
 
-The game copy only, files put back after: round 43 in final-test-plan.md. The real ModAPI lies in `C:/ForestCopies/t39/modapi`, set to copy 2; what its Start does and what to read first: `pc-2027-01-02-tester-2-s37/run.md`.
+The game copy only, files put back after: round 43 in final-test-plan.md. The real ModAPI lies in `C:/ForestCopies/t39/modapi`, set to copy 2. DON'T PRESS ITS START: on 22 December the copy it started closed itself, likely handing over to Steam, which starts the main install. Read `pc-2027-01-02-tester-2-s38/run.md`, *Sitting 27*, first.
 
 | Task | Do | What must be there |
 |---|---|---|
@@ -280,8 +280,8 @@ Loads over the bridge, hits by hand. Done already: cross, wall, a raft rowed and
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1589 | a lit fire, hit but not broken; an axe run watched again after the save from before it is loaded; a raft hit, left still, then steered. The weapon rack: PASS, 2 January (`pc-2027-01-02-tester-2-s37`, piece `b1.py`) | as T-1210.md step 23 says |
-| T-2152 | T-1588.md 36: a cabin on a raft that floats, a part knocked off, the game's own `Repair()`, 26 looks | no mesh missing |
+| T-1589 | nothing left: closed 2 January (`pc-2027-01-02-tester-2-s38/run.md`) | |
+| T-2152 | nothing left: closed 2 January, the same notes. A house boat has no part that can come off | |
 
 ## Apart: what a tester alone can't settle (6)
 
