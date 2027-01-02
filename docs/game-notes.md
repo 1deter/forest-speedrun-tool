@@ -5427,7 +5427,17 @@ enabled while grabbed) and calls `Initialize`, which returns at once when
 changed. `BuildIngredients.SetBuilt(n)` only switches pieces ON (layer
 21, the built material); there is no reverse. A blueprint LoadNow creates
 from its prefab is set up properly - hence `Game/BlueprintKeeper` deletes a
-changed one first. A blueprint lives on `Ghost_<X>(Clone)` (a
+changed one first. The building's own script on the blueprint (live and IL,
+tester-2, 2027-01-02) has an `_initialized` as well, set only in its
+`OnDeserialized`, not by placing it by hand. For
+`WallDefensiveChunkReinforcement` that runs `OnPlaced` again, which ADDS the
+cost to `_requiredIngredients` (10 + 15 became 20 + 30) and overwrites
+`_wallRoot`, the outline's root; `OnDestroy` removes only the root the field
+holds then. Once true the load does not take it back. Bridge, crane, dock,
+floor, foundation, garden, raft, roof, stairs (both), wall chunk and zipline
+set it in the same place; what a second setup does there was not read (the
+wall's cost stays, the bridge threw in `NewLog`). `BlueprintKeeper.BeforeLoad`
+sets it on the unfinished ones. A blueprint lives on `Ghost_<X>(Clone)` (a
 `PrefabIdentifier`) with the `Craft_Structure` on its `Trigger` child (a
 `StoreInformation` of its own). The crafting cog (`CraftingCog`,
 `_ingredients`) is not in the save; closing the inventory returns its

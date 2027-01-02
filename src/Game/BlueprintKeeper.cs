@@ -31,6 +31,17 @@ namespace ForestOverlay.Game
     // tally (BuildMission.ActiveMissions, one number per item, floored at
     // 0) is recounted from the live blueprints - what a Full load gives,
     // and it repairs a tally that drifted (the floor at 0 loses counts).
+    //
+    // An untouched one stands through the load (T-2895; live and IL by
+    // tester-2, 2027-01-02). Its own script (`*Architect`,
+    // WallDefensiveChunkReinforcement) has an `_initialized` too, and placing
+    // by hand does not set it: only `OnDeserialized` does, so the first load
+    // in place set the blueprint up a second time. A reinforcement then asked
+    // for 20 sticks and 30 rocks in place of 10 and 15 and left its first
+    // outline on the wall; a platform bridge threw in the game's NewLog.
+    // FIX: right before the load that mark is set, as it is on a blueprint
+    // the loader made. The load does not take it back (live, reinforcement).
+    // Finished buildings are left alone.
     // ------------------------------------------------------------------
     public static class BlueprintKeeper
     {
@@ -98,6 +109,59 @@ namespace ForestOverlay.Game
             }
             catch (Exception) { }
             return roots;
+        }
+
+        private static readonly Dictionary<Type, FieldInfo> SetUpMarks = new Dictionary<Type, FieldInfo>();
+
+        /// Right before a load in place: the unfinished blueprints that stand are marked as set up, so the load doesn't do it
+        /// again. What it did, for the restore's line; "" when nothing was to do.
+        public static string BeforeLoad(Transform keepRoot)
+        {
+            int marked = 0;
+            string failed = "";
+            try
+            {
+                if (!Resolve()) return "";
+                List<Component> crafts = Live();
+                for (int i = 0; i < crafts.Count; i++)
+                {
+                    Component c = crafts[i];
+                    if (keepRoot != null && c.transform.IsChildOf(keepRoot)) continue;
+                    if (!(bool)_initialized.GetValue(c)) continue;      // in the hands, not placed
+                    GameObject root = Root(c.transform);
+                    if (root == null) continue;
+                    MonoBehaviour[] scripts = root.GetComponents<MonoBehaviour>();
+                    for (int k = 0; k < scripts.Length; k++)
+                    {
+                        FieldInfo mark = scripts[k] != null ? SetUpMark(scripts[k].GetType()) : null;
+                        if (mark == null || (bool)mark.GetValue(scripts[k]) || Built(scripts[k])) continue;
+                        mark.SetValue(scripts[k], true);
+                        marked++;
+                    }
+                }
+            }
+            catch (Exception ex) { failed = "standing blueprints: not all looked at, they may be set up twice: " + (ex.InnerException ?? ex).Message; }
+            string did = marked > 0 ? marked + " standing blueprint(s) kept from being set up twice" : "";
+            return did.Length > 0 && failed.Length > 0 ? did + ", " + failed : did + failed;
+        }
+
+        // The `_initialized` of a building's own script; null for any other script.
+        private static FieldInfo SetUpMark(Type t)
+        {
+            FieldInfo f;
+            if (SetUpMarks.TryGetValue(t, out f)) return f;
+            if (t != _craft && t.Namespace == _craft.Namespace)
+                for (Type b = t; b != null && b != typeof(MonoBehaviour) && f == null; b = b.BaseType)
+                    f = b.GetField("_initialized", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (f != null && f.FieldType != typeof(bool)) f = null;
+            SetUpMarks[t] = f;
+            return f;
+        }
+
+        private static bool Built(MonoBehaviour script)
+        {
+            PropertyInfo p = script.GetType().GetProperty("WasBuilt", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            return p != null && p.PropertyType == typeof(bool) && p.CanRead && (bool)p.GetValue(script, null);
         }
 
         /// Sets the build HUD's tally to what the live blueprints still
