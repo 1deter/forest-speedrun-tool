@@ -227,7 +227,7 @@ Runs of before 22 and 24 December: none is left in copy 2 (looked again 2 Januar
 
 ## 27: beside ModAPI
 
-The game copy only, files put back after: round 43 in final-test-plan.md.
+The game copy only, files put back after: round 43 in final-test-plan.md. The real ModAPI lies in `C:/ForestCopies/t39/modapi`, set to copy 2; what its Start does and what to read first: `pc-2027-01-02-tester-2-s37/run.md`.
 
 | Task | Do | What must be there |
 |---|---|---|
@@ -280,7 +280,7 @@ Loads over the bridge, hits by hand. Done already: cross, wall, a raft rowed and
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1589 | a lit fire, hit; an axe run watched again after the save from before it is loaded; a raft hit, left still, then steered; a weapon rack hit, a weapon hung on it, hit again | as T-1588.md step 23 says |
+| T-1589 | a lit fire, hit but not broken; an axe run watched again after the save from before it is loaded; a raft hit, left still, then steered. The weapon rack: PASS, 2 January (`pc-2027-01-02-tester-2-s37`, piece `b1.py`) | as T-1210.md step 23 says |
 | T-2152 | T-1588.md 36: a cabin on a raft that floats, a part knocked off, the game's own `Repair()`, 26 looks | no mesh missing |
 
 ## Apart: what a tester alone can't settle (6)
