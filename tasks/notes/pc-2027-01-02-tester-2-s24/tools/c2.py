@@ -1,0 +1,6 @@
+b_=g.run("call %s FpCharacter.OffSled"%LP if 0 else "wait 0.1"); show("ride",ride())
+h=seat(); row(h); show("rowed",rafts(),ride()); g.run("press Take 3","wait 1.5"); show("off the oar",ride(),sleds())
+quick("both"); show("captured at",cap)
+h=seat(); row(h,5); show("rowing now",rafts(),ride(),me()); r.shot("ql-rowing"); quick("rowing")
+g.run("axis Vertical 1 1","wait 1.3"); show("walks",me())
+sheet("qs",["ql-both","ql-rowing","ql-rowing"][:2]+["h11a-run-held"][:0],2,".png"); i=Image.open(r.folder/"qs.jpg"); i.thumbnail((1500,600)); i.save(r.folder/"q.jpg")

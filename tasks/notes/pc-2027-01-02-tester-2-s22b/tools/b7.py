@@ -1,0 +1,5 @@
+# T-1258: the save loaded afresh, straight to the lake, the geese's stay on the water made long (the game's own debug time)
+t0=time.time(); R02.load_save(r,"load"); r.until("in the game",lambda: e2e.in_game(g) and not R02.loading(r),120); g.run("wait 3"); show("loaded",round(time.time()-t0))
+g.run("set static:Cheats GodMode true","set static:Cheats NoEnemies true","tp 642 62 402.7 90","wait 2",errors_ok=True)
+for q_ in S.nearest(r,"gooseController",5000): g.run(*["set %s gooseController.%s %s"%(q_[0],a_,v_) for a_,v_ in (("debugGeese","true"),("debugOnWaterTime","200"))])
+for i in range(3): show([(round(v[0]),round(v[1][1])) for v in gees()[2]][:11]); g.run("wait 3")

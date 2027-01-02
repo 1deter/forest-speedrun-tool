@@ -1,0 +1,311 @@
+=== piece a1
+[(11.7, 'sea-1'), (21.4, 'sea-2'), (23.7, 'end')] [1, 184]
+{'shark_base  ': 1} ['#-171290  ForestOverlay_Actor_animal:shark_base  (0, 0, 0)  954.9 m', '1 object(s), nearest first']
+own sharks []
+body ['transform.position = (650, 95.05, -693)  (Vector3)']
+body after W ['transform.position = (650, 95.05, -693)  (Vector3)'] cam ['OverlayPlugin._host._modules[practicerun]._replayCam.Camera.transform.position = (1091.96, 38.97, 1400.29)  (Vector3)']
+
+=== piece a2
+['#-171290  ForestOverlay_Actor_animal:shark_base', "  active True, layer 0 Default, tag Untagged, scene 'ForestMain_v08'", '  position (0, 0, 0), local (0, 0, 0), rotation (0, 0, 0), scale (1, 1, 1)', '  distance to the player 954.9 m', '  components (1):', '    UnityEngine.Transform', '  children (1):', '    #-171294 shark_base(Clone)  {Animator}  +3 children']
+["ForestOverlay_Actor_animal:shark_base has no component 'GetComponentsInChildren' (inspect lists them; GameObject = the object itself)", "ForestOverlay_Actor_animal:shark_base has no component 'SkinnedMeshRenderer' (inspect lists them; GameObject = the object itself)"]
+['#865164  Greebles/Greeble_DeadSharks 1  (1067.48, 51.07, -471.88)  474.5 m', '#865950  Greebles/Greeble_DeadSharks 2  (1540.48, 50.77, -961.38)  931.1 m', '#-171290  ForestOverlay_Actor_animal:shark_base  (0, 0, 0)  954.9 m', '#408432  _creatureSetup/sharkSpawner (1)  (1602, 35.22, -586)  959.9 m', '#356310  _creatureSetup/sharkSpawner (2)  (1670.9, 35.22, -747.1)  1024.1 m', '#319422  _creatureSetup/sharkSpawner  (1595, 37, 119)  1247.3 m', '#865656  Greebles/Greeble_DeadSharks  (1470.19, 50.44, 508.19)  1455.2 m', '#339356  _creatureSetup/sharkSpawner  (1437.7, 37.36, 680.6)  1584.5 m', '#429258  _creatureSetup/sharkSpawner  (1413, 37, 1002)  1859.7 m', '#862954  Greebles/Greeble_DeadSharks  (857.33, 50.44, 1170.54)  1875.6 m', '#862990  Greebles/Greeble_DeadSharks  (327.8, 50.44, 1275.56)  1995.3 m', '11 object(s), nearest first']
+
+=== piece a3
+['#-171294  ForestOverlay_Actor_animal:shark_base/shark_base(Clone)', "  active True, layer 0 Default, tag Untagged, scene 'ForestMain_v08'", '  position (1084.13, 34.81, 1392.94), local (1084.13, 34.81, 1392.94), rotation (0, 230.3, 0), scale (8.6, 8.6', '  parent #-171290 ForestOverlay_Actor_animal:shark_base', '  distance to the player 2131.5 m', '  components (2):', '    UnityEngine.Transform', '    UnityEngine.Animator', '  children (3):', '    #-171318 temp_head1  +1 children', '    #-171334 temp_shark_mid  {SkinnedMeshRenderer}', '    #-171340 temp_spine1  +1 children']
+18 readings (replay s, metres body to copy, health) [(12.4135, 1.1, 30.3), (13.0149, 1.1, 30.6), (13.6189, 1.1, 30.9), (14.2253, 1.9, 31.2), (15.0312, 1.9, 31.6), (15.6403, 1.1, 31.9), (16.2421, 1.1, 32.2), (16.8487, 1.1, 32.5), (18.8728, 1.1, 33.6), (19.4777, 1.9, 33.9), (20.2889, 1.9, 34.3), (20.9058, 1.1, 34.6), (21.5031, 1.1, 34.9), (22.1069, 1.1, 35.2), (22.7115, 1.1, 35.5), (23.1224, 1.1, 35.7), (23.7206, 1.1, 36.0), (24.1231, 1.1, 36.2)]
+min health 30.3 nearest 1.1 replay paused False
+2 s in it, paused ['PlayerStats.Health = 36.5577  (Single)'] ['transform.position = (1073.61, 33.96, 1367.38)  (Vector3)']
+['[Info   :ForestOverlay] Bridge #166: call BepInEx_Manager OverlayPlugin._host._modules[commandline]._s.Type "watch e2e-s22-shark" -> ok, 1 line(s)', '[Info   :ForestOverlay] Command line: ran watch e2e-s22-shark', '[Info   :ForestOverlay] Deaths: no damage (noclip, a replay, a load or a held start), health 100.', "[Info   :ForestOverlay] Replay camera: restoring the start state of 'e2e-s22-shark' before playing, from surface.", "[Info   :ForestOverlay] Savestate restore start state of 'e2e-s22-shark' in place: starting.", '[Info   :ForestOverlay] Point lists: 2 list(s) cut after the load in place, 4 extra entries gone (WallChunkArchitect 4 -> 2, WallDefensiveGateArchitect 4 -> 2),', "[Info   :ForestOverlay] Savestate restore start state of 'e2e-s22-shark': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap),", "[Info   :ForestOverlay] Savestate restore start state of 'e2e-s22-shark' in place: done in 167 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 "] [] folder tests\e2e\reports\round35-20270102-055215
+
+=== piece b1
+me ['transform.position = (642.21, 60.97, 402.59)  (Vector3)']
+flocks [('#425046', (671.9, 62.2, 402.8)), ('#314614', (671.9, 62.2, 402.8))]
+['#-78694  gooseGo(Clone)5  (662.8, 59.1, 392.49)  23.0 m', '#-20158  gooseGo(Clone)0  (668, 59.1, 405.77)  26.1 m', '#-76960  gooseGo(Clone)4  (663.68, 59.53, 382.1)  29.7 m', '#-75078  gooseGo(Clone)2  (672.38, 59.1, 418.5)  34.2 m', '#-76904  gooseGo(Clone)3  (678, 59.1, 407.27)  36.1 m', '#-77016  gooseGo(Clone)4  (680.46, 59.1, 406.38)  38.5 m', '#-74172  gooseGo(Clone)1  (684.91, 59.1, 396.15)  43.2 m', '#-7026  gooseGo(Clone)0  (667.97, 63.3, 362.98)  47.3 m', '#-74116  gooseGo(Clone)1  (677.02, 67.01, 342.13)  70.0 m', '#-76848  gooseGo(Clone)3  (684.85, 72.19, 333.53)  81.9 m']
+["#425046 'gooseControllerGo 2' (gooseController)  (gooseController)", "  Atmos = #425476 'AtmosphereSettings' (TheForestAtmosphere)", "  goose = #255054 'gooseGo'", '  spawnAmount = 6', '  lakes = Transform[5]', '  landingPoints = Transform[6]', '  leader = null', '  currLandingPoint = null', '  landingPos = (0, 0, 0)', '  takeOff = False', '  initStart = False', '  spawnDisabled = False', '  replenish = False', '  geeseOnWater = False', '  spawnedGeese = List<GameObject> (6)', '  debugGeese = False', '  debugStartFlyTime = 25', '  debugFlyTime = 20', '  debugOnWaterTime = 20', "  forceLandingPoint = #370052 'gooseLandingPoint'", '  currentCamera = null', '  screenPos = (0, 0, 0)']
+["#314614 'gooseControllerGo 1' (gooseController)  (gooseController)", "  Atmos = #425476 'AtmosphereSettings' (TheForestAtmosphere)", "  goose = #255054 'gooseGo'", '  spawnAmount = 5', '  lakes = Transform[5]', '  landingPoints = Transform[6]', '  leader = null', '  currLandingPoint = null', '  landingPos = (0, 0, 0)', '  takeOff = False', '  initStart = False', '  spawnDisabled = False', '  replenish = False', '  geeseOnWater = False', '  spawnedGeese = List<GameObject> (5)', '  debugGeese = False', '  debugStartFlyTime = 25', '  debugFlyTime = 20', '  debugOnWaterTime = 20', "  forceLandingPoint = #351702 'gooseLandingPoint'", '  currentCamera = null', '  screenPos = (0, 0, 0)']
+
+=== piece b2
+[[38, 105, 105, 110, 114, 115, 320, 332], [44, 110, 110, 113, 115, 116, 396], [51, 146, 147, 153, 157, 158]] {'goose-1': 4.2, 'goose-2': 9.8, 'goose-3': 15.6, 'end': 21.2}
+goose-1 {'gooseGo  ': 1}
+goose-2 {'lb_redBird  ': 1, 'gooseGo  ': 1}
+goose-3 {}
+[]
+tests\e2e\reports\round35-20270102-055215\geese.jpg (1412, 1197)
+
+=== piece b3
+(76, []) [[(130, 59), (396, 203), (396, 203)], [(137, 59), (368, 203), (371, 203), (374, 203), (385, 203), (386, 203)], [(143, 59), (395, 203), (399, 204)]] {'goose-1': 2.7, 'goose-2': 7.4, 'goose-3': 12.1, 'end': 16.3}
+goose-1 {}
+goose-2 {}
+goose-3 {}
+[]
+tests\e2e\reports\round35-20270102-055215\geese.jpg (1412, 960)
+
+=== piece b4
+1 [(191, 59)]
+8 [(201, 59)]
+15 [(210, 59)]
+22 [(220, 59)]
+29 [(230, 59)]
+37 [(239, 59)]
+44 [(249, 59)]
+
+=== piece b5
+[(269, 80)]
+[(224, 105)]
+[(181, 131), (362, 238), (380, 242), (394, 243), (399, 244), (399, 244)]
+[(149, 156), (309, 226), (325, 230), (340, 232), (344, 233), (347, 233)]
+
+=== piece c1
+cooked at capture {'Cooked': [(30.7, 'Cooked')]} stats ['2', '0']
+RESTART [(33.1, 'Cooked')]
+eat ['0.3985', '100', '37.2009'] ['0.3966', '100', '37.001'] left on the fire [(43.3, 'Cooked')] stats ['2', '0']
+RESTART after eating [(33.1, 'Cooked')] fullness 0.3626 stats ['2', '0']
+["[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s22-cooked': food on fires: 1 as old as at the capture, 0 put on anew, 0 taken off.", "[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s22-cooked': food on fires: 1 as old as at the capture, 0 put on anew, 0 taken off."] [] s 67
+tests\e2e\reports\round35-20270102-055215\food1.jpg (1698, 720)
+
+=== piece c2
+eat ['0.3986', '100', '36.201'] ['0.397', '100', '36.001'] left on the fire [(64.4, 'Cooked')] stats ['2', '0']
+RESTART after eating [(33.3, 'Cooked')] fullness 0.3625 stats ['2', '0']
+burnt at capture [(103.3, 'Burnt')]
+after the break []
+RESTART [(105.8, 'Burnt')] lit True
+["eeper: start state of 'e2e-s22-cooked': food on fires: 1 as old as at the capture, 0 put on anew, 0 taken off.", "Keeper: start state of 'e2e-s22-burnt': food on fires: 0 as old as at the capture, 1 put on anew, 0 taken off."] [] s 79
+tests\e2e\reports\round35-20270102-055215\food1.jpg (1698, 852)
+
+=== piece c3
+eat ['0.3985', '100', '37.4009'] ['0.3959', '100', '37.1009'] left on the fire [(41.9, 'Cooked')] stats ['2', '0']
+RESTART after eating [(33.1, 'Cooked')] fullness 0.3626 stats ['2', '0']
+["eeper: start state of 'e2e-s22-cooked': food on fires: 0 as old as at the capture, 1 put on anew, 0 taken off.", "eeper: start state of 'e2e-s22-cooked': food on fires: 1 as old as at the capture, 0 put on anew, 0 taken off."] []
+tests\e2e\reports\round35-20270102-055215\food2.jpg (1218, 306)
+
+=== piece c4
+raw at the capture {'raw': [(3.3, 'Cooking')]} place [('#-340054', (632.07, 96.82, -699.72))]
+["#-340054 'Dry_Cod(Clone)' (Cook)  (Cook)", '  _cookDuration = 500', '  _overcookDuration = 15000', '  _startTime = 723.2332', '  _doneTime = 4.9266', '  CurrentStatus = Cooking  (property)', "  _entity = #-340054 'Dry_Cod(Clone)' (BoltEntity)", "  entity = #-340054 'Dry_Cod(Clone)' (BoltEntity)  (property)"]
+states on the way [[(13.6, 'Cooking')], [(219.9, 'Cooking')], [(426.1, 'Cooking')], [(632.3, 'Cooked')]] [(632.3, 'Cooked')]
+s 100
+
+=== piece c5
+RESTART: raw again [(6.6, 'Cooked')]
+Traceback (most recent call last):
+  File "scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 13", line 182, in <module>
+  File "tests\rounds\33_fires_food.py", line 177, in food_state
+    r.shared("05_clock_start").make_state(r, sid, (f.X, y, f.Z), hands=True, prepare=prepare, start="manual")
+  File "tests\rounds\05_clock_start.py", line 135, in make_state
+    before = prepare(r) if prepare else []
+             ^^^^^^^^^^
+  File "piece 13", line 180, in hang2
+IndexError: list index out of range
+
+
+=== piece c6
+['    UnityEngine.Transform', '    Cook', '    UnityEngine.CapsuleCollider', '    BoltEntity', '    CoopCooking', '  children (2):', '    #-367454 trigger  {MeshFilter, SphereCollider, EatCooked, DelayedActionSheenBillboard}  +2 children', '    #-367486 Mesh  {MeshFilter, MeshRenderer}']
+['  components (5):', '    UnityEngine.Transform', '    UnityEngine.MeshFilter', '    UnityEngine.SphereCollider  trigger', '    EatCooked', '    TheForest.UI.DelayedActionSheenBillboard', '  children (2):', '    #-367466 BillBoardPickUp  {SheenBillboard, MeshRenderer, MeshFilter}', '    #-367476 BillBoardSheen [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}']
+['  components (3):', '    UnityEngine.Transform', '    UnityEngine.MeshFilter', '    UnityEngine.MeshRenderer']
+
+=== piece c7
+first [(2.2, 'Cooking')] [('#-368328', (632.07, 96.82, -699.72))] ['1865.583', '0', '500', '1868.153']
+5 s on [(11.0, 'Cooking')] [('#-368328', (632.07, 96.82, -699.72))] ['1865.583', '0', '500', '1876.837']
+[] [] s 19
+tests\e2e\reports\round35-20270102-055215\rack.jpg (1278, 271)
+
+=== piece c8
+before [(27.8, 'Cooking')] [('#-368328', (632.07, 96.82, -699.72))] ['1865.583', '0', '500', '1893.621']
+Traceback (most recent call last):
+  File "scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 16", line 178, in <module>
+IndexError: list index out of range
+
+
+=== piece c9
+['transform.position = (634.22, 95.05, -698.76)  (Vector3)'] ['#-63610  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.21, 131.03, -843.27)  274.8 m', '#-63458  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.56, 131.03, -842.92)  274.9 m', '#-63534  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.89, 131.03, -842.54)  275.0 m', '#-63686  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (866.22, 131.03, -842.16)  275.1 m', '#-63762  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (866.51, 131.03, -841.82)  275.2 m', '#-63152  DryingRackLiteBuilt(Clone)/Dry_GenericMeat(Clone)  (865.23, 130.92, -847.74)  277.2 m'] ['#-73158  DryingRackLiteBuilt(Clone)/Trigger  (622.76, 99.95, -718.42)  23.3 m', '1 object(s), nearest first']
+now [] [] []
+['[Info   :ForestOverlay] Bridge #2532: get static:UnityEngine.Time timeScale -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2533: get static:UnityEngine.Time time -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2535: type Cook 5000 all max=6 -> ok, 8 line(s)', '[Info   :ForestOverlay] Bridge #2537: type DryingRack 200 max=5 -> ok, 2 line(s)', '[Info   :ForestOverlay] Bridge #2539: type Cook 60 max=200 -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2541: type Cook 60 max=200 -> ok, 1 line(s)']
+
+=== piece c8
+raw [(2.1, 'Cooking')] [('#-382366', (632.07, 96.82, -699.72))] ['2402.283', '0', '500', '2404.603']
+[(411.6, 'Cooking')]
+[(817.8, 'Cooked')]
+done [(822.6, 'Cooked')] [('#-382366', (632.07, 96.82, -699.72))] ['2402.283', '0', '500', '3225.123']
+RESTART 1 [(6.8, 'Cooked')] [('#-382366', (632.07, 96.82, -699.72))] ['3225.567', '4.9266', '500', '3227.699']
+3 s on [(13.9, 'Cooked')] [('#-382366', (632.07, 96.82, -699.72))] ['3225.567', '4.9266', '500', '3234.781']
+RESTART 2 [(7.1, 'Cooked')] [('#-382366', (632.07, 96.82, -699.72))] ['3235.434', '4.9266', '500', '3237.77']
+["[Info   :ForestOverlay] Restart 'e2e-s22-rack': restoring its start state in place.", "[Info   :ForestOverlay] Savestate restore start state of 'e2e-s22-rack' in place: starting.", "[Info   :ForestOverlay] Pathfinding: the restore's structures cut the navmesh the way a load does (grouped by place), not in one box across the map - first: DryingRackLiteBuilt(Clone).", 'ld at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item 199, item 299, one too many taken out of the bag: Warmsuit.', "eck made with the restore | after the load: 8 ms, 0 scene search(es), 9 kept | the load's steps, ms: streaming unload 253, delete step 9, LoadNow 150, the loader's frames 39, streaming back + hands 16", "[Info   :ForestOverlay] Run 'e2e-s22-rack': armed after start-state restore (start: manual)."] [] s 109
+
+=== piece c10
+eat ['0.3985', '100', '37.3009'] ['0.3958', '100', '37.1009'] left on the fire [(41.8, 'Cooked')] stats ['2', '0']
+RESTART after eating [(33.1, 'Cooked')] fullness 0.3626 stats ['2', '0']
+["eeper: start state of 'e2e-s22-cooked': food on fires: 0 as old as at the capture, 1 put on anew, 0 taken off.", "eeper: start state of 'e2e-s22-cooked': food on fires: 1 as old as at the capture, 0 put on anew, 0 taken off."] []
+tests\e2e\reports\round35-20270102-055215\food2.jpg (1218, 306)
+
+=== piece c11
+hung [(2.2, 'Cooking')]
+captured done [] [] []
+RESTART 1 [] [] []
+RESTART 2 [] [] []
+[] [] s 87
+tests\e2e\reports\round35-20270102-055215\rack.jpg (1344, 435)
+
+=== piece c12
+raw [(2.1, 'Cooking')] [('#-428908', (632.07, 96.82, -699.72))] ['3765.017', '0', '500', '3767.36']
+done [(822.1, 'Cooked')] [('#-428908', (632.07, 96.82, -699.72))] ['3765.017', '0', '500', '4587.327']
+captured done [(834.9, 'Cooked')] [('#-428908', (632.07, 96.82, -699.72))] ['4598.101', '833.0842', '500', '4600.157']
+RESTART 1 [(835.0, 'Cooked')] [('#-428908', (632.07, 96.82, -699.72))] ['4603.45', '833.0842', '500', '4605.607']
+RESTART 2 [(835.2, 'Cooked')] [('#-428908', (632.07, 96.82, -699.72))] ['4606.25', '833.0842', '500', '4608.803']
+[] s 123
+tests\e2e\reports\round35-20270102-055215\rack.jpg (1344, 435)
+
+=== piece d1
+['#-367216  tortoiseGo(Clone)003  (670.16, 92.7, -676.77)  26.0 m', '#-273578  tortoiseGo(Clone)003  (679.64, 92.7, -696.58)  29.9 m', '#-273274  tortoiseGo(Clone)002  (650.01, 100.12, -748.58)  55.8 m', '3 object(s), nearest first']
+
+=== piece c13
+[['holding Take from frame 299110 for 1.5 s'], []] eat ['0.3985', '100', '37.3009'] ['0.998', '100', '99.8'] left on the fire [] stats ['2', '0']
+RESTART after eating [(33.1, 'Cooked')] fullness 0.3626 stats ['2', '0']
+["eeper: start state of 'e2e-s22-cooked': food on fires: 0 as old as at the capture, 1 put on anew, 0 taken off.", "eeper: start state of 'e2e-s22-cooked': food on fires: 0 as old as at the capture, 1 put on anew, 0 taken off."] []
+tests\e2e\reports\round35-20270102-055215\food2.jpg (1218, 306)
+
+=== piece d2
+['BATCH', 'DAY', 'ENDING', 'FILES', 'GROUND', 'KILLS', 'KINDS', 'LAST', 'LEFT', 'MADE_UP', 'NAME', 'NEVER', 'OURS', 'PRACTICE', 'SITE', 'STEPS', 'TABLE', 'WORDS', 'at_title', 'by_key', 'csv', 'day', 'e2e', 'every', 'ground', 'kinds', 'lib', 'light', 'line', 'lines_of', 'loads', 'numbers', 'off', 'offered', 'os', 'own_names', 'play', 'quiet', 're', 'registry']
+[('#-273578', (675.05, 92.7, -691.81)), ('#-367216', (683.69, 92.68, -684.24)), ('#-454400', (663.2, 87.39, -641.65)), ('#-273274', (646.07, 99.36, -746.9))] ['#-273578  tortoiseGo(Clone)003  (675, 92.7, -691.65)  25.2 m', '#-367216  tortoiseGo(Clone)003  (683.7, 92.68, -684.28)  35.0 m', '#-273274  tortoiseGo(Clone)002  (646.07, 99.36, -746.9)  54.0 m', '#-454400  deerGo(Clone)001  (663.27, 87.28, -641.41)  54.1 m', '4 object(s), nearest first']
+["no field or property 'spawnParticleController' on UnityEngine.GameObject", ['animalHealth.Health = 12  (Int32)'], ['animalHealth.Fire.activeSelf = True  (Boolean)'], ['Transform.position = (674.97, 92.7, -691.55)  (Vector3)']]
+["no field or property 'spawnParticleController' on UnityEngine.GameObject", ['animalHealth.Health = 12  (Int32)'], ['animalHealth.Fire.activeSelf = True  (Boolean)'], ['Transform.position = (674.97, 92.7, -691.55)  (Vector3)']]
+["no field or property 'spawnParticleController' on UnityEngine.GameObject", ['animalHealth.Health = 6  (Int32)'], ['animalHealth.Fire.activeSelf = True  (Boolean)'], ['Transform.position = (674.97, 92.7, -691.55)  (Vector3)']]
+
+=== piece d3
+['#-367216  tortoiseGo(Clone)003  (683.71, 92.68, -684.29)  36', '#-273274  tortoiseGo(Clone)002  (645.14, 99.18, -746.39)  53'] one [(2.79, True), (17.58, False), (19.71, False)] two [(21.25, True), (36.08, False), (44.43, False)] lit again at 26.42 {'one-burn': 5.1, 'two-burn': 23.5, 'end': 45.6}
+
+=== piece d4
+one {'#-491586  ForestOverlay_Actor_mutant_male': ['#-491586  ForestOverlay_Actor_mutant_male/mutant_male(Clone)/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_Left'], '#-491590  ForestOverlay_Actor_mutant_male': ['#-491590  ForestOverlay_Actor_mutant_male/mutant_male(Clone)/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_Left'], '#-491568  ForestOverlay_Actor_mutant_male': ['#-491568  ForestOverlay_Actor_mutant_male/mutant_male(Clone)/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_Left'], '500348  ForestOverlay_Actor_animal:tortoiseGo': ['#-500348  ForestOverlay_Actor_animal:tortoiseGo/AnimalFire1(Clone)  (683.66, 93.09, -684.1)  34.9 m']}
+two {'506246  ForestOverlay_Actor_animal:tortoiseGo': ['#-506246  ForestOverlay_Actor_animal:tortoiseGo/AnimalFire1(Clone)  (644.59, 99.52, -746.09)  53.5 m']}
+before any fire {'#-491568  ForestOverlay_Actor_mutant_male': ['#-491568  ForestOverlay_Actor_mutant_male/mutant_male(Clone)/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_Left'], '#-491590  ForestOverlay_Actor_mutant_male': ['#-491590  ForestOverlay_Actor_mutant_male/mutant_male(Clone)/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_Left'], '#-491586  ForestOverlay_Actor_mutant_male': ['#-491586  ForestOverlay_Actor_mutant_male/mutant_male(Clone)/mutant_male_BASE/char_Hips/char_Spine/char_Spine1/char_Spine2/char_LeftShoulder/char_Left']}
+paused jump into it {'#-491586  ForestOverlay_Actor_mutant_male': 1, '#-491590  ForestOverlay_Actor_mutant_male': 1, '#-491568  ForestOverlay_Actor_mutant_male': 1, '507314  ForestOverlay_Actor_animal:tortoiseGo': 1}
+tests\e2e\reports\round35-20270102-055215\fire.jpg (1398, 632)
+
+=== piece d5
+one starts [(2.0, False), (2.59, True), (4.06, True)]
+one ends [(15.7, False), (20.25, False)]
+two starts [(20.7, False), (21.29, True), (22.32, True)]
+two lit again [(25.7, True), (27.76, True)]
+two ends [(34.51, False), (38.47, False)]
+paused in two at 30 {'verlay_Actor_animal:tortoiseGo': 1}
+left ['0 object(s), nearest first'] [] []
+
+=== piece d6
+one paused jumps [(8, True), (12, True), (13, True), (14, True), (14.5, False), (15, False), (15.5, False), (16, False), (17, False), (17.4, False), (17.8, False)]
+two paused jumps [(28, True), (31, True), (32, True), (33, False), (34, False), (35, False), (35.9, False), (36.3, False)]
+one played from 11 [(11.2, True), (14.3, False), (19.49, False)]
+two played from 30 [(30.2, True), (32.75, False), (37.73, False)]
+
+=== piece d7
+[]
+
+=== piece d8
+['components (5):', 'UnityEngine.Transform', 'UnityEngine.ParticleSystem', 'UnityEngine.ParticleSystemRenderer', 'enemyParticleFireController', 'destroyTimer']
+[(4.4, '#-554206', ['100', 'True']), (9.4, '#-554206', ['100', 'True']), (11.6, '#-554206', ['0', 'False']), (13.8, '#-554206', ['0', 'False']), (15.8, None, []), (17.8, None, []), (19.9, None, []), (21.7, None, []), (23.7, None, [])]
+tests\e2e\reports\round35-20270102-055215\live.jpg (1530, 630)
+
+=== piece d9
+run one {'first': (3.2, 25), 'full until': 12.89, 'last': (13.35, 66), 'read to': 17.05} two {'first': (18.77, 37), 'full until': 28.32, 'last': (28.94, 54), 'read to': 34.35} {'one-mid': 11.3, 'one-late': 13.6, 'two-mid': 26.5, 'two-late': 29.2, 'end': 35.5}
+
+=== piece d10
+one run {'first': (3.2, 25), 'full until': 12.89, 'last': (13.35, 66), 'read to': 17.05} replay {'first': (5.4, 100), 'full until': 12.6, 'last': (14.37, 5), 'read to': 16.5}
+two run {'first': (18.77, 37), 'full until': 28.32, 'last': (28.94, 54), 'read to': 34.35} replay {'first': (20.97, 100), 'full until': 27.83, 'last': (29.82, 2), 'read to': 32.12}
+tests\e2e\reports\round35-20270102-055215\fire2.jpg (1384, 648)
+[]
+
+=== piece d11
+one [(12.71, 100), (12.77, 100), (12.83, 97), (12.89, 93), (13.16, 77), (13.22, 73), (13.29, 70), (13.35, 66)]
+two [(28.05, 100), (28.32, 91), (28.38, 87), (28.44, 84), (28.5, 80), (28.76, 65), (28.82, 61), (28.88, 58), (28.94, 54), (30.64, 0), (30.7, 0), (30.76, 0), (30.81, 0)]
+
+=== piece d12
+run {'first': (3.18, 24), 'full until': 12.87, 'last': (14.4, 2), 'read to': 15.93} [(11.81, 100), (11.98, 100), (12.37, 100), (12.75, 100), (13.33, 66), (13.51, 56), (13.9, 33), (14.28, 9), (14.88, 0), (15.05, 0), (15.43, 0), (15.81, 0)]
+replay {'first': (10.38, 100), 'full until': 12.71, 'last': (14.02, 12), 'read to': 15.77} [(11.85, 100), (12.23, 100), (12.6, 97), (12.98, 74), (13.15, 64), (13.54, 41), (13.91, 18), (14.29, 0), (14.46, 0), (14.84, 0), (15.22, 0), (15.6, 0), (15.77, 0)]
+
+=== piece b6
+[] ['False', 'False']
+[] ['False', 'False']
+[] ['False', 'False']
+[] ['False', 'False']
+[] ['False', 'False']
+
+=== piece d13
+run lit [('#-445884  FireBuilt(Clone)  (640, 92.94, -704.1)  7.0 m', [1.0]), ('#-663458  EnemyFireBody(Clone)  (632.66, 96.44, -711.51)  17', [1.1]), ('#-663482  EnemyFireArms(Clone)  (632.33, 94.91, -711.65)  17', [1.1]), ('#-663470  EnemyFireArms(Clone)  (632.77, 97.18, -712.24)  17', [1.1])] dead [('#-445884  FireBuilt(Clone)  (640, 92.94, -704.1)  7.0 m', [1.0]), ('#-663458  EnemyFireBody(Clone)  (634.75, 93.93, -714.44)  18', [1.1]), ('#-663470  EnemyFireArms(Clone)  (634.98, 93.64, -715.1)  18.', [1.1]), ('#-663482  EnemyFireArms(Clone)  (633.19, 94.31, -714.52)  19', [1.1])]
+replay lit [('EnemyFireBody(Clone)  (631.71, 97.09, -713.82)  27.8 m', [1.1]), ('EnemyFireArms(Clone)  (631.49, 95.51, -713.86)  27.9 m', [1.1]), ('EnemyFireArms(Clone)  (631.4, 97.96, -714.14)  28.3 m', [1.1])]
+replay dead [('EnemyFireBody(Clone)  (634.7, 93.96, -714.53)  26.4 m', [1.1]), ('EnemyFireArms(Clone)  (634.95, 93.66, -715.16)  26.8 m', [1.1]), ('EnemyFireArms(Clone)  (633.13, 94.08, -714.72)  27.5 m', [1.1])]
+[]
+tests\e2e\reports\round35-20270102-055215\body.jpg (872, 494)
+
+=== piece e1
+site Site ['asked', 'base', 'category', 'data', 'down', 'http', 'json', 'out', 'process', 'runs', 's', 'server', 'slow', 'spots', 'start_over', 'start_wait', 'stop', 'times', 'url']
+list Fail("`tab Runs`: no single tab 'Runs'. Tabs: Practice, Views, 100%, Settings, QA, Updates, Developer; or close")
+['refused: the practice file is loaded (no official run)'] s 7
+[]
+
+=== piece e2
+Traceback (most recent call last):
+  File "scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 38", line 177, in <module>
+  File "scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the run: not within 60 s
+
+
+=== piece b7
+loaded 10
+[(15, 59), (16, 59), (17, 59), (22, 59), (22, 59), (25, 59), (35, 59), (36, 59), (36, 59), (39, 59), (42, 59)]
+[(14, 59), (17, 59), (18, 59), (22, 59), (25, 59), (27, 59), (35, 59), (35, 59), (36, 59), (40, 59), (42, 59)]
+[(13, 59), (19, 59), (19, 59), (22, 59), (26, 59), (28, 59), (36, 59), (36, 59), (37, 59), (39, 59), (43, 59)]
+
+=== piece b3
+(1, [(13, [651, 59, 412]), (20, [659, 59, 394]), (20, [662, 59, 402]), (24, [664, 59, 396]), (28, [670, 59, 399]), (29, [664, 59, 384])]) [[(14, 59), (21, 59), (21, 59), (25, 59), (30, 59), (30, 59)], [(14, 59), (21, 59), (22, 59), (26, 59), (30, 59), (30, 59)], [(15, 59), (20, 59), (22, 59), (26, 59), (29, 59), (30, 59)]] {'goose-1': 2.7, 'goose-2': 7.2, 'goose-3': 11.7, 'end': 15.7}
+goose-1 {'gooseGo  ': 9}
+goose-2 {'gooseGo  ': 10}
+goose-3 {'gooseGo  ': 10, 'lb_sparrow  ': 1}
+[]
+tests\e2e\reports\round35-20270102-055215\geese.jpg (1412, 960)
+
+=== piece b8
+[]
+
+=== piece b9
+[(95.1, 'to 27.5', 'copy', 99), (127.6, 'to 33.8', 'copy', 99), (137.1, 'to 26.6', 'copy', 99), (152.8, 'to 179.6', 'copy', 99), (153.1, 'to 33.7', 'copy', 99), (162.7, 'to 22.7', 'copy', 99), (166.2, 'to 44.8', 'copy', 99), (171.3, 'to 39.5', 'copy', 99), (172.4, 'to 270.5', 'copy', 99), (188.0, 'to 35.8', 'copy', 99), (196.7, 'to 16.4', 'copy', 99)] copies 0 []
+
+=== piece d14
+['#-928982  male_creepy(Clone)0010/MaleCreepy_BASE3  (645.31, 96.01, -69', '1 object(s), nearest first'] run lit [('#-938870  EnemyCreepyFireBody(Clone)  (645.8, 96.57, -697.34', [1.45]), ('#-939138  EnemyCreepyFireBody(Clone)  (646.16, 98.5, -697.45', [1.45]), ('#-938894  EnemyCreepyFireBody(Clone)  (646.16, 98.5, -697.45', [1.45]), ('#-938882  EnemyCreepyFireBody(Clone)  (645.04, 95.01, -697.7', [1.45]), ('#-939126  EnemyCreepyFireBody(Clone)  (645.04, 95.01, -697.7', [1.45]), ('#-939150  EnemyCreepyFireBody(Clone)  (644.83, 97.68, -697.0', [1.45]), ('#-938906  EnemyCreepyFireBody(Clone)  (644.83, 97.68, -697.0', [1.45])] dead [('#-938882  EnemyCreepyFireBody(Clone)  (645.79, 95.3, -696.49', [1.45]), ('#-939126  EnemyCreepyFireBody(Clone)  (645.79, 95.3, -696.49', [1.45]), ('#-938870  EnemyCreepyFireBody(Clone)  (646.01, 96.61, -697.7', [1.45]), ('#-939138  EnemyCreepyFireBody(Clone)  (646.86, 97.64, -699.3', [1.45]), ('#-938894  EnemyCreepyFireBody(Clone)  (646.86, 97.64, -699.3', [1.45]), ('#-939150  EnemyCreepyFireBody(Clone)  (645.6, 97.83, -698.3)', [1.45]), ('#-938906  EnemyCreepyFireBody(Clone)  (645.6, 97.83, -698.3)', [1.45])]
+replay lit [('EnemyCreepyFireBody(Clone)  (647.13, 96.53, -696.32)  4.6 m', [1.45]), ('EnemyCreepyFireBody(Clone)  (646.15, 95.14, -696.11)  4.9 m', [1.45]), ('EnemyCreepyFireBody(Clone)  (646.84, 98.26, -695.84)  5.3 m', [1.45]), ('EnemyCreepyFireBody(Clone)  (648.44, 98.5, -696.83)  5.4 m', [1.45])]
+replay dead []
+[] []
+tests\e2e\reports\round35-20270102-055215\armsy.jpg (872, 494)
+
+=== piece d15
+played from 11 [(11.2, 4), (12.0, 4), (12.8, 4), (13.9, 4), (14.9, 4), (15.9, 0), (16.9, 0), (18.0, 0), (19.0, 0)]
+['0 object(s), nearest first']
+paused jump 12 4
+paused jump 14 4
+paused jump 15 4
+paused jump 15.5 0
+paused jump 16 0
+paused jump 16.5 0
+paused jump 17 0
+paused jump 18 0
+['[Info   :ForestOverlay] Body look: 21 parts, 21 changes and 2 skin changes in the run.', "[Info   :ForestOverlay] Replay camera: on - the recording of 22.51 s, 631 look sample(s), 33 body place(s), 1 screen change(s), 632 position(s), view first person. the replay camera: flying 'MainCamNew', 6 child(ren) lef", "[Info   :ForestOverlay] Replay camera: the runner's body hidden, 312 renderer(s)."]
+run's lines 623 []
+
+=== piece d16
+armsy ['#-928982  male_creepy(Clone)00100/MaleCreepy_BASE3  (644.97,'] killed at 9.83 live [(10.2, 4), (11.6, 4), (12.9, 4), (15.6, 4), (17.0, 4), (18.3, 4)]
+replay [(9.0, 4), (10.1, 4), (11.1, 4), (12.2, 4), (13.1, 4), (14.0, 4)] bodies ['0 object(s), nearest first']
+s 68 []
+vags ['#-1048110  female_creepy(Clone)0010/female_creepy_BASE  (643'] killed at 10.03 live [(10.4, 0), (11.8, 0), (13.1, 0), (16.1, 0), (17.4, 0), (18.7, 0)]
+replay [(9.2, 0), (10.4, 0), (11.5, 0), (12.4, 0), (13.3, 0)] bodies ['0 object(s), nearest first']
+s 67 []
+
+=== piece z1
+e2e-s22-armsy 20270102_063130_22.509.run.fpk
+e2e-s22-k2armsy 20270102_063338_22.468.run.fpk
+["[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more informati", "[Warning:ForestOverlay] Unity: [Error] [Steamworks.NET] SteamAPI_Init() failed. Refer to Valve's documentation or the comment above this line for more informati"]
+

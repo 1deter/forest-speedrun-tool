@@ -3026,9 +3026,19 @@ his to overturn.
     (B2 asks). A still body over 12 m away is read twice a second, so
     its flames can go out up to 0.5 s late.
     Not covered: flames a bat's or bird's body lights by itself
-    (`setupCreepyFire.enableFire`), a body that burnt before the run
-    began, and flames left behind without a parent when the burn length
-    ended before the swap (they end with the living copy).
+    (`setupCreepyFire.enableFire`) and a body that burnt before the run
+    began.
+  - **Flames the game leaves in the world at a death** (T-2287, 2027-01-02,
+    I-1752; not seen in game). When the burn length is over before the
+    swap the game does not hang the flames on the body: they stand where
+    the living one was, without a parent, and burn on for seconds. They
+    were lost with the living copy. Now one that is within 8 m of a body
+    in its first 3 s, and whose own burning one is gone, is recorded as
+    that body's flame, standing at its place in the world (a `cf` line with
+    `@` before the flame's name; an older version shows none, as before).
+    A piece cut or blown off takes none. Not covered: a body that goes
+    within the flame's last seconds takes it along in the replay. One that moves over 1 m from there has gone to
+    something else and ends. Runs recorded before stay without them.
   - **When a flame is out** (T-2311, 2026-12-24; PC: I-1200 to I-1202 on
     v0.24.504). The first build went by the flame OBJECT and burnt too
     long: the game's flame stops making particles when the burn ends,
@@ -3969,7 +3979,7 @@ finish counts as a new best.
   Where the runner had no dial (book, cutscene) there is none. A run from
   before has the bars without marks. What blinks on it goes by the
   replay's time and stands with it (author, 2026-12-22 and 2027-01-02; T-2286,
-  not seen in game). The `Cold` value is now the game's
+  seen in game). The `Cold` value is now the game's
   `IsCold`; before, it never changed.
 - **What a held thing shows** (T-1218; how: thread's choice): the squares and
   the pin of the map, the camcorder's film, and the animator any held model has
@@ -4084,6 +4094,7 @@ finish counts as a new best.
   That begins only once the plant zones out there are hidden for sure (the second look, 3 s),
   so asking them again changes nothing of the save.
   Surf, ponds and tree wind go by the body too: they get the camera's place (T-2815, `Game/SoundEar`, with `ReplayWorld`; ponds and birds need `ReplayFarViews` too).
+- **An animal's call is heard only when the replay plays over its start** (T-2887, thread's choice): it has no end of its own, so a jump to any later moment began it again. A fuse, a chase or a loop is taken up in its middle.
   The plant zones' seeds and taken plants are in the watcher's save, those of the zones outside the game's list
   (at least 45 of suitcases) only with the zone itself (T-2851): they are kept
   as the replay begins (`Data/ZoneLoan`; a zone in view is read as the game first
@@ -4110,7 +4121,7 @@ finish counts as a new best.
   A piece told by name and place, as it has no id in the save. What has cooked too far
   is put on anew by the game's own method: its look has no way back. A Full load does the
   same, or the first attempt would differ from the next. Left out: racks
-  (their food is in the save). Builders' call, not the author's word.
+  (their food is in the save) - wrong for food dried since, in since T-2888. Builders' call, not the author's word.
 - **The watcher's own fires, food and collectors stand still under a replay**
   (T-2150, T-2151, I-1190, I-1210): the game's time runs on, and a replay's rain is the
   game's own, so whatever goes by them and is saved would differ afterwards. Held where

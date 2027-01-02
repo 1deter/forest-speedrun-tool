@@ -17,7 +17,8 @@ namespace ForestOverlay.Game
     // A one-shot goes through the game's own one-shot call (Game/UiSound),
     // so its mix, its volume settings and its hearing distance apply. One
     // that runs on gets an emitter of ours, on for as long as it ran and
-    // moved along its recorded way: switching it off stops the sound.
+    // moved along its recorded way: switching it off stops the sound. An
+    // animal's call only when the clock plays over its start (SoundSet.Begins).
     //
     // A short one that a pause cut off plays its rest as the replay goes on.
     // After a jump, or as the replay ends, that rest belongs to nothing any
@@ -104,7 +105,7 @@ namespace ForestOverlay.Game
             {
                 RunSound s = _set.Sounds[_running[i]];
                 if (s.T > t) break;
-                if (t >= s.Until || IsOn(_running[i]) || Elsewhere(s)) continue;
+                if (t >= s.Until || IsOn(_running[i]) || !_set.Begins(_running[i], prev) || Elsewhere(s)) continue;
                 On o;
                 o.Sound = _running[i];
                 o.Emitter = NewEmitter(null, _set.Names[s.Name]);

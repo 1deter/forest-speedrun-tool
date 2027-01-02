@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2083 log calls.
+373 prefixes from 2090 log calls.
 
 ## `ActionRecorder`
 
@@ -890,12 +890,15 @@ Written by FoodKeeper.cs; info / warning.
 - info `FoodKeeper: <n> pot(s) thrown down by the load at their fire, taken away.`
 - info `FoodKeeper: <what>: <note>.`
 - warning `FoodKeeper: <what>: food not put back: <ex.Message>`
+- warning `FoodKeeper: <what>: food on racks not put back: <ex.Message>`
 - warning `FoodKeeper: <what>: pots not put back: <ex.Message>`
 - warning `FoodKeeper: <what>: the age of <..> not set: <ex.Message>`
+- warning `FoodKeeper: DryingRack / UniqueIdentifier.Id not found - food dried since a capture stays dried.`
 - warning `FoodKeeper: Fire2.waterCleaningItem not found - a pot a load throws down at its fire stays.`
 - warning `FoodKeeper: a pot the load threw down stays: <ex.Message>`
 - warning `FoodKeeper: a pot's item number not readable - one the load throws down stays.`
 - warning `FoodKeeper: capture failed: <ex.Message>`
+- warning `FoodKeeper: food dried since the capture stays dried: <ex.Message>`
 - warning `FoodKeeper: not found:<missing> - the food on fires is not put back.`
 - warning `FoodKeeper: pots keep the game's own time in this capture: <ex.Message>`
 - warning `FoodKeeper: pots not noted before the load: <ex.Message>`
@@ -2478,6 +2481,7 @@ Written by BodyStage.cs, BodyWatch.cs, PracticeRunModule.Props.cs, RunTimerModul
 - warning `Replay bodies: <MaxBodies> lay here before the run, <_missed> more are not in the replay.`
 - warning `Replay bodies: <MaxBodies> lie here already, a new one ('<..>') is not in the replay.`
 - info `Replay bodies: a body took over a burning one's flames ('<b.Kind>', <name> on <..>); they are recorded.`
+- info `Replay bodies: flames stayed in the world beside a new body ('<b.Kind>', <name>); they are recorded with it.`
 - info `Replay bodies: watching - <Status>.`
 - warning `Replay bodies: not shown, <what>: <..>: <e.Message>`
 - info `Replay bodies: the run recorded <done.Bodies.Bodies.Count> dead body(ies) in <done.Bodies.Keys> bone key(s).`
@@ -3345,6 +3349,7 @@ Written by LogStore.cs, SavestateModule.cs; info / warning.
 - info `Savestate after the load: <greebles> (<late> set as they spawned in the load).`
 - info `Savestate after the load: <logs> carried log(s) left out, the hands are the cutscene's.`
 - info `Savestate after the load: <note>.` (x2)
+- info `Savestate after the load: <off>.`
 - info `Savestate after the load: <placed>.`
 - info `Savestate after the load: <weatherNote>.`
 - warning `Savestate after the load: chopping trees again failed: <ex.Message>`
@@ -3385,6 +3390,7 @@ Written by PickupKeeper.cs, SavestateBridge.cs, SavestateModule.cs; info / warni
 - warning `Savestate capture: <inner>`
 - info `Savestate capture: glider dropped for the save, <back>.`
 - info `Savestate capture: <menu> first, as the game's save does.`
+- info `Savestate capture: at a raft's oar - held items taken from what it put away (<..>).`
 - warning `Savestate capture: could not write the file: <ex.Message>`
 - info `Savestate capture: on a <..> (<p.Ride>) - a restore puts you back on it.`
 - info `Savestate capture: the book is open - held items taken from what it put away (<..>).`
@@ -3441,6 +3447,7 @@ Written by LogStore.cs, SavestateBridge.cs, SavestateModule.cs; info / warning.
 - info `Savestate restore <what>: <n> world pickup(s) not at capture (<sb>) - moved, or new since the capture.`
 - info `Savestate restore <what>: <note>.`
 - info `Savestate restore <what>: <slotNote>.`
+- info `Savestate restore <what>: <up>.`
 - info `Savestate restore <what>: body candidates after the restore: <bodies>`
 - info `Savestate restore <what>: every world pickup matches the capture.`
 - info `Savestate restore <what>: removed <limbs> limb / head pickup(s) left since the capture.`

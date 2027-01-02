@@ -9,6 +9,13 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.556 - 2027-01-02
+
+- Fixed: Jumping in a replay no longer starts an animal's call from earlier in the run.
+- Fixed: Raw food on a drying rack that dried since your start state was taken is raw again after RESTART or a Quick load. Needs a new start state.
+- Fixed: Replays: an enemy that dies while burning goes on burning on the ground as it did in the run, also when its burn was nearly over. Runs recorded before this version stay without those flames.
+- Fixed: RESTART, a Quick load or Go while rowing a raft or houseboat, or sitting in a chair, puts you back at the spot, free to walk.
+
 ## v0.24.555 - 2027-01-02
 
 - Fixed: Replays: the game's health dial no longer blinks while a replay is paused or finished, and blinks at the replay's speed while it plays.

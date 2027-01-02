@@ -133,5 +133,49 @@ namespace ForestOverlay.Tests
         [InlineData('b', 70f, 600f)]
         [InlineData('b', 900f, 900f)]
         public void ASavedPotTimeChangesNoLook(char state, float age, float want) { Assert.Equal(want, FireFood.SavedPotTime(state, age)); }
+
+        // T-2888: food on a rack is told apart, and only what the game can't take back is made anew.
+        [Fact]
+        public void FoodOnARackIsToldApart()
+        {
+            FireFood.Piece hung = At(3f, "Dry_GenericMeat");
+            hung.RackId = "a1-b2";
+            hung.Age = 412.5f;
+            string line = FireFood.Write(new List<FireFood.Piece> { At(1f), hung });
+            Assert.EndsWith("|Dry_GenericMeat|rack:a1-b2", line);
+            List<FireFood.Piece> back = FireFood.Parse(line), racks = FireFood.TakeRacks(back);
+            Assert.Equal("MeatCook", Assert.Single(back).Name);
+            Assert.False(back[0].Rack);
+            FireFood.Piece one = Assert.Single(racks);
+            Assert.Equal("a1-b2", one.RackId);
+            Assert.False(one.Pot);
+            Assert.Equal(412.5f, one.Age);
+            Assert.Empty(FireFood.Parse("1,2,3|0,0,0|0|r|1|3|Meat|shelf"));
+            Assert.Empty(FireFood.Parse("1,2,3|0,0,0|0|r|1|3|Meat|rack:"));
+        }
+
+        private static FireFood.Piece Hung(string id, float x, char state = FireFood.Raw)
+        {
+            FireFood.Piece p = At(x, "Dry_Cod", state);
+            p.RackId = id;
+            return p;
+        }
+
+        [Fact]
+        public void OnlyWhatDriedSinceIsMadeAnew()
+        {
+            // By its id, wherever it is now: "a" rode off on a raft; what hangs in the place of "d" is another.
+            var was = new List<FireFood.Piece> { Hung("a", 1f), Hung("b", 2f), Hung("c", 3f, FireFood.Cooked), Hung("d", 4f) };
+            var now = new List<FireFood.Piece> { Hung("c", 3f, FireFood.Cooked), Hung("b", 2f), Hung("a", 90f, FireFood.Cooked), Hung("e", 4f, FireFood.Burnt) };
+            Assert.Equal(new[] { 2, 1, 0, -1 }, FireFood.MatchRacks(was, now));
+            Assert.Equal(new List<int> { 2 }, FireFood.FurtherOn(was, now));
+        }
+
+        [Fact]
+        public void TheLogSaysWhatBecameOfTheRacks()
+        {
+            Assert.Equal("food on racks: 2 as old as at the capture", FireFood.DescribeRacks(2, 0, 0));
+            Assert.Equal("food on racks: 0 as old as at the capture, 1 further on already and left, 3 not there", FireFood.DescribeRacks(0, 1, 3));
+        }
     }
 }

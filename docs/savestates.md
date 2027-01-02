@@ -137,7 +137,9 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   load (after the hold) put the player back with the game's own entry
   calls: on the line at the captured spot and speed, pushing the sled at
   its captured place, gliding at the captured velocity (the save's
-  dropped glider picked up), on the cliff. Before a Quick load a ride in
+  dropped glider picked up), on the cliff. **A raft's oar and a chair** (T-2889) hold the player too, at the oar as a child of the raft: both are left the
+  game's way first (`RideTools.LeaveSeat`: `offRaft`, `UpFromBench`), before a Go as well. A state captured at the oar saves the
+  player under the raft: they are taken off it after the load (`FreeFromRaft`, by the code). Before a Quick load a ride in
   flight is ended and a held glider dropped (one not in the save is then
   deleted by the restore). Ropes (cave ropes, fishing stands, the built
   Climbing Rope): `Game/RopeTools` (`rope`) - since T-0065 entered from
@@ -666,8 +668,11 @@ after a Full load:
 - one put on since is taken off.
 A file with no `food` line leaves it all alone. The log says `FoodKeeper:
 <what>: food on fires: N as old as at the capture, N put on anew, N taken off`.
-Not in it: food on a drying rack (in the save, the game's own load sets its
-age; one whose look changed since is not checked).
+
+Food on a drying rack is in the save, and the game's own load sets its age but not its look: raw food that
+dried after the capture stayed dried (PC, 2027-01-02, I-1753). The `food` line has it too, with `rack:` and its id in the save as an
+eighth field. Before LoadNow a piece that is further than at the capture is deleted, if the save has it and its class is in the prefab list,
+so that LoadNow makes it anew (seen with the rack gone too and with it standing, T-2888, 2027-01-02); a piece made anew begins at 0, so each one's age is set a few frames after the load (a Full load as well). Files from before: as the game does it.
 
 Pots (T-2860): the pot and what is in it are in the save, its time is not, and a pot a load makes
 anew begins again (its `Start` zeroes both times). The game's own saved time counts from the pot and not from the

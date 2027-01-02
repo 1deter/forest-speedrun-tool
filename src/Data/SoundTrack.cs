@@ -209,6 +209,14 @@ namespace ForestOverlay.Data
             return lo;
         }
 
+        /// Whether a running sound that is not heard is begun in this frame, the clock having come from `prev`. One
+        /// that began earlier is taken up in its middle, but for an animal's call: that never ends by itself (the
+        /// game leaves it waiting, silent, after its few seconds), so it came anew after every jump, minutes later too.
+        public bool Begins(int sound, float prev)
+        {
+            return Sounds[sound].T > prev || !Under(Names[Sounds[sound].Name], "event:/ambient/fauna/ambient_creatures/");
+        }
+
         // --- the lines -----------------------------------------------------------------
 
         public static bool IsLine(string first)

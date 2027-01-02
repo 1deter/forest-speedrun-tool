@@ -190,7 +190,7 @@ namespace ForestOverlay.Data
                 if (m.On)
                 {
                     BodyTrack.Fire f = b.Fires[m.Slot];
-                    to.Append('|').Whole(f.Bone).Append('|').Append(AttemptFormat.Clean(f.Prefab));
+                    to.Append('|').Whole(f.Bone).Append('|').Append(f.InWorld ? BodyTrack.World : "").Append(AttemptFormat.Clean(f.Prefab));
                     R(V(to, f.P), f.R);
                 }
                 to.End();

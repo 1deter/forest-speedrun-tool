@@ -4,8 +4,8 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**98 of the plan's 532 checks are open:** 71 a tester can play alone (the sittings below),
-6 need something a tester has not (*Apart*), 21 have nothing to play. T-2285 is not in the plan; its step is in 13.
+**96 of the plan's 532 checks are open:** 68 a tester can play alone (the sittings below),
+6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
 
 ## The same for every sitting
 
@@ -44,7 +44,6 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 16 | what a run measures | T-1424, what is left: its row |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
-| 20 | far from the watcher | T-1226 T-2010 |
 | 21 | water and birds | T-1255 T-1214 T-1598 T-1258 T-2331 |
 | 22 | fire on animals, food | T-2270 T-2311 T-2296 |
 | 23 | hit by a cannibal | T-2251 T-2252 T-2297 |
@@ -178,8 +177,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1226 | T-1226.md, what is left after 2 January (`pc-2027-01-02-tester-2-s20/run.md`): 1: FREE CAM 100 m off, the longest frames beside `ReplayFarViews` off, a tree cut and a bush taken 300 m off; 3: sticks at a spot with a start state; 6: a rock and a cliff, the first input there, run A then run B; 7. First `tools/b0.py` of that folder: the branch at 830 m | near things in within 2 s; he stands where he stood; sounds: their count and level, the gates of T-2814 have the way |
-| T-2010 | 32 step 1: the boulder missing 830 m off (I-1307) is mended by T-2846 | the boulder stands |
+| T-1226 | nothing left: closed 2 January (`pc-2027-01-02-tester-2-s24/run.md`) | |
 
 ## 21: water and birds
 
@@ -187,21 +185,21 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1255 | steps 1 and 1s; swum through a shark's copy with the own body | fish and sharks beside the run; no harm |
-| T-1214 | step 3, the glider: on 26 December its frame was still round the runner 0.4 s after the ride (`rounds-tester-2-2026-12-26b.md`); raft and sled are seen | it lies where it was dropped, from the run's moment on |
-| T-1598 | one try: God mode off, in the sharks' water in a run until one kills him | the run's time ends at the death. No shark comes: say so |
-| T-1258 | step 2 | birds and geese beside the run |
-| T-2331 | step 2 with motion blur on in the game's options, own birds near | no smear or hole where an own one is hidden |
+| T-1255 | fish, shark and no harm are seen; what is left is one run with T-1258: `T-1255.md`, steps 1 to 8 | a killed fish sinks, the mesh names, the cost |
+| T-1214 | looks 1, 2, 3, 5 are seen (`pc-2027-01-02-tester-2-s24/run.md`); left in `T-1210.md`'s last part: 4, a load while rowing, mended as T-2889 (its steps 1 to 4), and 6, a large raft with two oars. A sled goes from (654, -711) heading east, not from round 39's plot | he stands at the spot; one raft with all its logs |
+| T-1598 | a real shark's kill in a run from a new game: a start with `--run-file` (the practice file refuses such a run) | the run's time ends at the death |
+| T-1258 | birds, geese and a second level are seen; the same run, steps 3, 6 and 8 | a killed bird's copy goes. Then only the worst reading beside the flock (I-1284) |
+| T-2331 | the blur's values are read, at work (`pc-2027-01-02-tester-2-s24/run.md`); left: steps 3 and 4 of `T-2331.md`, by eye | no smear or hole where an own one is hidden |
 
 ## 22: fire on animals, food
 
-`play-round.py 34 --only 2` lights the nearest animal, a turtle last time, which showed no flames: stand beside a deer first, or light one by hand.
+`play-round.py 34 --only 2` lights the nearest animal; give it `animalHealth.Health 500` first, or it dies of the fire.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-2270 | an animal set alight in a run | it burns in the replay as it did |
-| T-2311 | that one's times read; one lit twice | out within 0.3 s of the run's |
-| T-2296 | T-2296.md 5 and 9: a burnt and a cooked piece looked at from 2.6 m with `S.tilt(40)`, one eaten; a rack's food done (about 500 s), RESTART | the look fits the number; the finished food is there again as captured |
+| T-2270 | played, closed (`pc-2027-01-02-tester-2-s22b/run.md`) | |
+| T-2311 | times, sizes, lit twice: seen. A creepy killed in flames: its body lost them in one replay of two (`pc-2027-01-02-tester-2-s22b/run.md`) | the body burns on as in the run, several times |
+| T-2296 | 5 is seen. 9: finished food comes back; raw food that dried meanwhile stays dried after RESTART (`pc-2027-01-02-tester-2-s22b/run.md`) | raw again, once mended |
 | T-2292 (not closed here) | T-2292.md 5, 6, 8, 9; `34 --only 1 1e` has most of it | as the note says. 11 is for an ear |
 
 ## 23: hit by a cannibal
@@ -310,9 +308,10 @@ Loads over the bridge, hits by hand. Done already: cross, wall, a raft rowed and
 | a practised hand | a real log boost at Cave 6, named in the log and on the run's page | T-0268 |
 | an ear | 29 step 3: a run's own sounds once each; 34 step 1: the crackle | T-1196 T-2292 |
 
-## Nothing to play (21)
+## Nothing to play (22)
 
 | | What | Tasks |
 |---|---|---|
 | nothing to play | T-0909: its unit test holds it. T-0732: unused code, one piece left (I-0570). T-1890: a comparison with an old build that can't be made any more | T-0909 T-0732 T-1890 |
+| a fix or the author's word | T-2010.md step 5 asks for the watcher's trees in the first frame after a WATCH that restored a start 500 m off: one frame late (I-1351), all else passed | T-2010 |
 | closes with the others | the test of the whole tool, the redesign's frame, 16 joins of releases | T-0227 T-0712 T-1349 T-1481 T-1521 T-1571 T-1594 T-1600 T-1607 T-1616 T-1771 T-1772 T-2092 T-2094 T-2095 T-2096 T-2099 T-2101 |
