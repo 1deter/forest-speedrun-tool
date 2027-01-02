@@ -205,12 +205,13 @@ namespace ForestOverlay.Modules
             {
                 if (!enter)
                 {
-                    _nav.Focus = CategoryList.MoveFocus(_nav.Focus, k == PadKey.Down ? 1 : -1, _lrows.Length);
+                    _nav.Step(k == PadKey.Down ? 1 : -1, _lrows.Length);
                     _focusShow = true;
                     return true;
                 }
-                if (_nav.Focus < 0 || _nav.Focus >= _lrows.Length) return false;
-                OpenCategory(_lrows[_nav.Focus].Cat);
+                int lit = _nav.Lit;
+                if (lit < 0 || lit >= _lrows.Length) return false;
+                OpenCategory(_lrows[lit].Cat);
                 return true;
             }
             if (enter && CategoryList.EnterPlays("", _runMode.AttemptOpen) && CanPlay()) PlayNow(how);
@@ -550,6 +551,11 @@ namespace ForestOverlay.Modules
 
             WinPx.BeginGroup(new Rect(0f, 0f, w, h));
             float y = -_listFirst * LRow;
+            if (Repaint)
+            {
+                Vector3 mouse = Input.mousePosition;
+                _nav.Point(RowUnderPointer(y, tw, h), mouse.x, mouse.y, Time.unscaledTime);
+            }
             float ln = Ln;
             int lastGroup = -1;
             for (int i = 0; i < _lrows.Length; i++)
@@ -575,6 +581,15 @@ namespace ForestOverlay.Modules
             WinPx.EndGroup();
         }
 
+        // The row under the pointer, of those in view (-1 none); `y`: where the content begins.
+        private int RowUnderPointer(float y, float tw, float h)
+        {
+            if (!Hover(new Rect(0f, 0f, tw, h))) return -1;
+            for (int i = 0; i < _lrows.Length; i++)
+                if (Hover(new Rect(0f, y + _lrows[i].Top, tw, LRow))) return i;
+            return -1;
+        }
+
         // A group's heading is a band (the closing review): the group's name, its table's column
         // headings in the band at their columns; no rule under it (its first row draws none either).
         private static GUIContent[] _groupHeads;
@@ -598,14 +613,13 @@ namespace ForestOverlay.Modules
         private void DrawListRow(ListRow r, int idx, float y, float tw, float xRec, float xBy, float xBest, float xRuns, float nameW, bool underBand)
         {
             Rect row = new Rect(0f, y, tw, LRow);
-            bool hot = Hover(row);
-            bool kf = idx == _nav.Focus;
+            bool lit = idx == _nav.Lit;
             if (Repaint)
             {
-                if (hot || kf) Fill(new Rect(0f, y + Ln, tw, LRow - Ln), new Color(1f, 1f, 1f, 0.06f));
+                if (lit) Fill(new Rect(0f, y + Ln, tw, LRow - Ln), new Color(1f, 1f, 1f, 0.06f));
                 if (!underBand) Fill(new Rect(0f, y, tw, Ln), Rule);   // none right under the band
             }
-            int nameCol = r.Off ? CGrey : hot || kf ? CWhite : CDim;
+            int nameCol = r.Off ? CGrey : lit ? CWhite : CDim;
             // the name starts at the band's left padding, as the group's heading does (T-1012)
             float nx = MenuRows.BandPad, nw = Math.Max(0f, nameW - nx);
             T(nx, y, nw, LRow, r.Name, 16, TextAnchor.MiddleLeft, nameCol);
