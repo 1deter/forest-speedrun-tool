@@ -176,11 +176,11 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 ## 20: far from the watcher
 
-`play-round.py 31 --only 1 1t 1r 1s`, `32 --only 1`.
+`play-round.py 31 --only 1 1t 1r 1s` (played 2 January), `32 --only 1`.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1226 | T-1226.md: pause at once after a jump, x0.1, a dragged playhead, FREE CAM 100 m off; 3's rest, 6 on a rock and a cliff; 7 | near things in within 2 s; he stands where he stood; sounds: their count and level, the gates of T-2814 have the way |
+| T-1226 | T-1226.md, what is left after 2 January (`pc-2027-01-02-tester-2-s20/run.md`): 1: FREE CAM 100 m off, the longest frames beside `ReplayFarViews` off, a tree cut and a bush taken 300 m off; 3: sticks at a spot with a start state; 6: a rock and a cliff, the first input there, run A then run B; 7. First `tools/b0.py` of that folder: the branch at 830 m | near things in within 2 s; he stands where he stood; sounds: their count and level, the gates of T-2814 have the way |
 | T-2010 | 32 step 1: the boulder missing 830 m off (I-1307) is mended by T-2846 | the boulder stands |
 
 ## 21: water and birds
