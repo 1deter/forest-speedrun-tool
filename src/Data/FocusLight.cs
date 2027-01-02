@@ -11,7 +11,8 @@ namespace ForestOverlay.Data
     // game takes the mouse away; I-1192): a jump that comes with a step, or
     // right after one, is no hand on the mouse while the game says a pad
     // steers. A click moves the focus too: that is the mouse's.
-    // Pure; Modules/OptionMenusModule asks once a repaint.
+    // Pure; Modules/OptionMenusModule asks once a repaint, and the RUNS
+    // list (RunsPageNav in Data/CategoryList, T-2894), whose `target` is a count of steps.
     // ------------------------------------------------------------------
     public sealed class FocusLight
     {

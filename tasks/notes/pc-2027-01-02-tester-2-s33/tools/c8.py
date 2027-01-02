@@ -1,0 +1,8 @@
+# T-2199 7's end with the row lit by the pointer; then the boxes (c6's second half)
+o4.shut(r); shut(); o4.open_options(r,"gameplay"); hov(690,718); show("pointer on VOICE COUNT: KeyTarget",ln("call %s KeyTarget"%OM)); K("1c",.6); show("ENTER alone: list",ddo())
+if ddo()=="True": K("01",.5); show("ESC: list",ddo(),"Options",o4.is_open(r))
+hov(690,716); K("35"); L.put(r,"hud speed"); r.real("key",0,"1c",1.8); g.run("wait 0.5"); show("held ENTER: line",OPEN(),"list",ddo(),rowsv().get("Voice Count")); K("1c",.6); show("next ENTER: list",ddo()); r.shot("c8-o"); sm("c8-o",(0,0,1,1),620)
+g.run("call static:ForestOverlay.Core.Dropdown CloseAll"); o4.shut(r)
+show("speed on",G("runtimer","_x") if 0 else ""); m.typed(r,"open practice"); show(p.field(r,"_selected.Id")); clk("c6-c","CLEAR TIMES"); show("box",p.box(r)); K("01",.6); show("ESC",p.box(r),G("mainwindow","PanelOpen"),[v for v in texts("c6-c1") if "attempt" in v.lower()])
+clk("c6-d","CLEAR TIMES"); K("1c",.9); show("ENTER",p.box(r),G("mainwindow","PanelOpen"),[v for v in texts("c6-c2") if "attempt" in v.lower() or "no times" in v.lower()])
+shut(); ent("tool run"); r.shot("c6-t"); sm("c6-t",None,620); show("switch box",texts("c6-t1")[-14:]); K("01",.6); show("ESC",texts("c6-t2")[-6:],"menu",G("mainwindow","PanelOpen")); shut()

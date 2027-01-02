@@ -120,8 +120,9 @@ def bones(r):
     g.run(s.add(s.ROCK, 5))
     had = {h for h, _ in s.nearest(r, "PickUp", 12)}
     for _ in range(5):
-        g.run("call %s Inventory.DropItem %d" % (s.ME, s.ROCK), "wait 0.6", errors_ok=True)
-    mine = [h for h, _ in s.nearest(r, "PickUp", 12) if h not in had]
+        g.run("call %s Inventory.FakeDrop %d null" % (s.ME, s.ROCK), "wait 0.6", errors_ok=True)
+    g.run("wait 1")
+    mine = [at for h, at in s.nearest(r, "PickUp", 12) if h not in had]     # by place: after a replay they are made again
     if len(mine) < 5:
         r.by_hand("five stones could not be dropped by a call: drop five, stay within 10 m of them through a whole WATCH and after it: all five are still there")
         return
@@ -133,8 +134,8 @@ def bones(r):
     g.run(speed + " 3")
     s.over(r, mark)
     g.run("wait 1")
-    left = {h for h, _ in s.nearest(r, "PickUp", 20)}
-    r.read("the five loose stones, after the replay", "5", len([h for h in mine if h in left]), lambda v: v >= 5)
+    left = [at for _, at in s.nearest(r, "PickUp", 20)]
+    r.read("the five loose stones, after the replay", "5", sum(any(e2e.dist(a, b) < 0.6 for b in left) for a in mine), lambda v: v >= 5)
 
 
 def ten_fires(r):

@@ -157,10 +157,46 @@ namespace ForestOverlay.Data
         /// The list row the keys are on (-1 none).
         public int Focus = -1;
 
-        /// The tab was opened: on the remembered category's page, or the list when none.
-        public void Opened(bool hasCategory) { OnList = !hasCategory; RulesOpen = false; WarnOpen = false; Focus = -1; }
+        // One row of the list is lit, and it is the one Enter / A opens and the arrows go on from (T-2894): the
+        // row stepped to, alone, until the mouse moves; then the row under the pointer, else the focus again.
+        private readonly FocusLight _light = new FocusLight();
+        private int _steps, _hover = -1;
+        private bool _keys;
 
-        public void OpenPage() { OnList = false; RulesOpen = false; WarnOpen = false; Focus = -1; }
+        /// The lit row (-1 none).
+        public int Lit { get { return _hover < 0 || (_keys && Focus >= 0) ? Focus : _hover; } }
+
+        /// Once a repaint of the list: the row under the pointer (-1 none), the mouse in screen pixels, `now` in seconds.
+        public void Point(int row, float mouseX, float mouseY, float now)
+        {
+            _hover = row;
+            // the steps are counted, so a step that stays on its row (the list's end) is one too; a jump right
+            // after any step is taken for the game's own (FocusLight's pad), arrow keys too
+            _keys = _light.Step(_steps, mouseX, mouseY, true, now) != FocusLight.Pointer;
+        }
+
+        /// The arrow keys or a pad moved, from the lit row.
+        public void Step(int dir, int count)
+        {
+            Focus = CategoryList.MoveFocus(Lit, dir, count);
+            _steps++;
+            _keys = true;
+        }
+
+        /// Back on the list, on the row the page was opened from: lit as a step is, wherever the mouse went meanwhile.
+        public void ToList(int pickedRow)
+        {
+            OnList = true;
+            RulesOpen = false;
+            Focus = pickedRow;
+            _steps++;
+            _keys = true;
+        }
+
+        /// The tab was opened: on the remembered category's page, or the list when none.
+        public void Opened(bool hasCategory) { OnList = !hasCategory; RulesOpen = false; WarnOpen = false; Focus = -1; _hover = -1; }
+
+        public void OpenPage() { OnList = false; RulesOpen = false; WarnOpen = false; Focus = -1; _hover = -1; }
 
         /// A box over the page (RULES, PLAY's warning): the page takes no click.
         public bool BoxOpen { get { return RulesOpen || WarnOpen; } }
@@ -174,7 +210,7 @@ namespace ForestOverlay.Data
         {
             if (WarnOpen) { WarnOpen = false; return true; }
             if (RulesOpen) { RulesOpen = false; return true; }
-            if (!OnList) { OnList = true; Focus = pickedRow; return true; }
+            if (!OnList) { ToList(pickedRow); return true; }
             return false;
         }
 

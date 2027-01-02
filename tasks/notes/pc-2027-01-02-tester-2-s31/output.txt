@@ -1,0 +1,318 @@
+=== piece f1
+film 39.3 s 4.6936
+birds [('#-110674', [670, 93, -678]), ('#-111006', [672, 93, -677]), ('#-111692', [664, 106, -649])]
+right after WATCH []
+eye [651.11, 97.03, -672.97] [1.0, 0.0, 0.0]
+f1-hit bird #-111692 ['Transform.position: (668.91, 92.7, -678.67) -> (657.11, 97.03, -672.97)', 'Hit(Int32 damage): done'] at [657.1, 97.0, -673.0] new feathers [(-155744, 'Feather_High  (657.05,', (657.0, 97.3, -673.0)), (-155848, 'Feather_High  (657.14,', (657.1, 97.3, -673.0)), (-155796, 'Feather_High  (657.21,', (657.2, 97.3, -673.0))]
+later [(-155744, 'Feather_High  (657.05,', (657.0, 97.3, -673.0)), (-155848, 'Feather_High  (657.14,', (657.1, 97.3, -673.0)), (-155796, 'Feather_High  (657.21,', (657.2, 97.3, -673.0))]
+['UnityEngine.MeshRenderer', '#-155764 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}', '#-155774 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}'] None
+['UnityEngine.MeshRenderer', '#-155868 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}', '#-155878 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}'] None
+['UnityEngine.MeshRenderer', '#-155816 BillBoardPickUp [inactive]  {SheenBillboard, MeshRenderer, MeshFilter}', '#-155826 BillBoardSheen  {SheenBillboard, MeshRenderer, MeshFilter}'] None
+after ESC [] ["y] Savestate restore start state of 'e2e-s31-feather' in place: done in 176 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset cle", 'y] Replay actors: live enemies 25 hidden, frozen once the restore has placed them for the replay (the run recorded none); live animals 15 not drawn during the replay, nor 0 bodies and pieces of the dead; panel breaks none recorded.', "y] Savestate after restoring start state of 'e2e-s31-feather' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", "y] Savestate restore 'the watcher's own game' in place: done in 175 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 4 item(s) made since the capture (SmallGenericMeat x1, Feather x3), 'not found' 0, problems 0, streaming for"] []
+total 66.6
+C:/ForestCopies/s31-f1.jpg
+
+=== piece f2
+f2-live bird #-110244 ['Transform.position: (646.63, 96.85, -676.95) -> (655.14, 96.65, -672.96)', 'Hit(Int32 damage): done'] at [655.1, 96.7, -673.0] new feathers [(-167496, 'Feather_High  (655.49,', (655.5, 101.5, -677.9)), (-167600, 'Feather_High  (656.79,', (656.8, 101.7, -675.8)), (-167548, 'Feather_High  (653.27,', (653.3, 101.2, -665.2))]
+lie [(-167600, 'Feather_High  (659.37,', (659.4, 101.1, -680.6)), (-167496, 'Feather_High  (655.95,', (656.0, 100.7, -685.5)), (-167548, 'Feather_High  (650.22,', (650.2, 100.0, -652.8))]
+eye ([651.1, 97.02, -672.97], [1.0, 0.0, 0.0]) still there [(-167600, 'Feather_High  (668.08,', (668.1, 97.3, -696.6)), (-167496, 'Feather_High  (657.49,', (657.5, 96.0, -711.1)), (-167548, 'Feather_High  (639.94,', (639.9, 93.7, -611.1))]
+['y] Replay actors: live enemies 25 hidden and frozen for the replay (the run recorded none); live animals 18 not drawn during the replay, nor 1 bodies and pieces of the dead, nor 4 club(s), teeth and feathers they dropped; panel breaks none recorded.']
+after ESC [(-167600, 'Feather_High  (671.41,', (671.4, 95.8, -702.7)), (-167496, 'Feather_High  (658.1, ', (658.1, 94.2, -720.9)), (-167548, 'Feather_High  (636.01,', (636.0, 91.3, -595.2))]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 224, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `press Take 0.1`: press <action> [frames >= 1]
+
+
+=== piece f3
+f3-live0 bird #-110836 ['Transform.position: (670.22, 92.7, -674.49) -> (655.1, 97.02, -672.97)', 'Hit(Int32 damage): done'] at [655.1, 97.0, -673.0] new feathers [(-184858, 'Feather_High  (651.13,', (651.1, 101.2, -674.1)), (-184910, 'Feather_High  (653.2, ', (653.2, 101.8, -672.4)), (-184806, 'Feather_High  (660.93,', (660.9, 101.1, -672.4))]
+eye live [651.1, 97.02, -672.97] [1.0, 0.0, 0.0] [(-184858, 'Feather_High  (654.1, ', (654.1, 97.0, -673.0)), (-184806, 'Feather_High  (654.1, ', (654.1, 97.0, -672.5)), (-184910, 'Feather_High  (654.1, ', (654.1, 97.0, -673.5))]
+eye ([651.1, 97.02, -672.97], [1.0, 0.0, 0.0]) [(-184858, 'Feather_High  (654.1, ', (654.1, 97.0, -673.0)), (-184806, 'Feather_High  (654.1, ', (654.1, 97.0, -672.5)), (-184910, 'Feather_High  (654.1, ', (654.1, 97.0, -673.5))] ['y] Replay actors: live enemies 25 hidden and frozen for the replay (the run recorded none); live animals 18 not drawn during the replay, nor 2 bodies and pieces of the dead, nor 3 club(s), teeth and feathers they dropped; panel breaks none recorded.']
+after ESC [(-184858, 'Feather_High  (654.1, ', (654.1, 97.0, -673.0)), (-184806, 'Feather_High  (654.1, ', (654.1, 97.0, -672.5)), (-184910, 'Feather_High  (654.1, ', (654.1, 97.0, -673.5))]
+in the bag ['AmountOf(Int32 itemId, Boolean allowFallback) returned 113'] -> ['AmountOf(Int32 itemId, Boolean allowFallback) returned 114'] left [(-184858, 'Feather_High  (652.4, ', (652.4, 96.6, -673.0)), (-184910, 'Feather_High  (654.1, ', (654.1, 97.0, -673.5))] [] total 35.6
+C:/ForestCopies/s31-f3.jpg
+
+=== piece g1
+RESTART from [760.0, 67.62, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-s31-plain' in place: done in 178 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not fou"]
+Quick from [760.0, 68.37, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.62, 95.06, -699.98] metres 6.38
+[] ["[Info   :ForestOverlay] Savestate restore 'e2e-s31-plainq' in place: done in 236 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problem"]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 220, in <module>
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\ForestCopies\\2\\BepInEx\\config\\LogOutput.log'
+
+
+=== piece g2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 224, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\side_by_side.py", line 197, in hold
+    r.stop("the replay would not pause")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the replay would not pause
+
+
+=== piece g3
+looked 46.2 s, clock 4.9672 [('Feather_High', 5, '#-292160  Feather_High(Clone)  (641.41, 92.97, -698.88)  10.6 m')]
+C:/ForestCopies/s31-g.jpg
+
+=== piece h1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 7", line 229, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\side_by_side.py", line 150, in film
+    moment(r, out, name, more)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\side_by_side.py", line 91, in moment
+    b = r.shot_after("run-" + name, *["get " + p for p in more], elapsed(r), f.CAMERA, elapsed(r))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-round.py", line 149, in shot_after
+    blocks = self.g.run(*lines, "shot " + full)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `get get static:BleedBehavior BloodAmount`: no GameObject named 'get' (use a #handle for anything ambiguous)
+
+
+=== piece h1
+film 62.6 {'clean': (2.53, '[]'), 'faded': (36.49, '[]'), 'end': (38.65, "['0', '100']")} {}
+paused at clean ["#-39602 'MainCamNew'", '0']
+paused at faded ["#-39602 'MainCamNew'", '0']
+jump back to clean ["#-39602 'MainCamNew'", '0']
+and to the hit ["#-39602 'MainCamNew'", '0']
+after ESC, left at a red moment [0.0, 100.0]
+[] ['[Info   :ForestOverlay] Bridge #2181: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.gameObject BleedBehavior.prevBloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2182: get static:BleedBehavior BloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2191: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.gameObject BleedBehavior.prevBloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2192: get static:BleedBehavior BloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2201: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.gameObject BleedBehavior.prevBloodAmount -> ok, 1 line(s)'] total 97.4
+C:/ForestCopies/s31-h1.jpg
+
+=== piece k0
+CaveDoor []
+CaveTriggers [(6, '#341566  Caves/Cave2Door  (-185.04, 57.92, 1008.5)  1895.7 m'), (273, '#432768  Caves/Cave4ClimbEntrance_Altexit/CaveHole  (-20.7, 53.56, 1228.45)  2035.6 m'), (447, '#365402  Caves/Cave1Door  (77.76, 82.89, 652.25)  1462.0 m'), (500, '#406568  Caves/Cave1ClimbEntrance_Timmyexit/CaveHole  (-468.89, 99.35, 600.52)  1710.3 m')]
+caveEntranceManager [(4, '#380020  Caves/Cave_EntranceCave2/caveNarrowEntrance (2)  (-183.82, 55.15, 1013.9)  1900.1 m'), (273, '#432768  Caves/Cave4ClimbEntrance_Altexit/CaveHole  (-20.7, 53.56, 1228.45)  2035.6 m'), (446, '#364190  Caves/Cave_Entrance 1/caveNarrowEntrance (2)  (77.69, 83.98, 653.17)  1462.8 m'), (500, '#406568  Caves/Cave1ClimbEntrance_Timmyexit/CaveHole  (-468.89, 99.35, 600.52)  1710.3 m')]
+deaths so far 
+
+=== piece h1
+nearest, blood, health [(99, [0.0, 100.0]), (2.6, [0.0, 100.0])]
+film 58.0 {'clean': (2.34, '[]'), 'hit0': (18.53, '[]'), 'hit1': (21.79, '[]'), 'hit2': (25.44, '[]'), 'faded': (31.92, '[]'), 'end': (34.09, "['0', '100']")} {0: [1.0117, 20.0], 1: [0.479, 100.0], 2: [0.1854, 100.0]}
+paused at clean ["#-39602 'MainCamNew'", '0']
+paused at hit0 ["#-39602 'MainCamNew'", '0']
+paused at hit1 ["#-39602 'MainCamNew'", '0']
+paused at hit2 ["#-39602 'MainCamNew'", '0']
+paused at faded ["#-39602 'MainCamNew'", '0']
+jump back to clean ["#-39602 'MainCamNew'", '0']
+and to the hit ["#-39602 'MainCamNew'", '0']
+after ESC, left at a red moment [0.0, 100.0]
+[] ['[Info   :ForestOverlay] Bridge #2720: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.gameObject BleedBehavior.prevBloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2721: get static:BleedBehavior BloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2730: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.gameObject BleedBehavior.prevBloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2731: get static:BleedBehavior BloodAmount -> ok, 1 line(s)', '[Info   :ForestOverlay] Bridge #2740: get BepInEx_Manager OverlayPlugin._host._modules[practicerun]._replayCam.Camera.gameObject BleedBehavior.prevBloodAmount -> ok, 1 line(s)'] total 100.1
+C:/ForestCopies/s31-h1.jpg
+
+=== piece k1
+in cave, before False
+outside 7 [-179.55, 53.75, 1019.49]
+walked to [-181.27, 54.15, 1017.33]
+walking in True
+in True [-186.83, 53.39, 1011.4]
+total 29.2
+C:/ForestCopies/s31-k1.jpg
+
+=== piece h2
+film 48.3 {'clean': 2.13, 'r0': 14.7, 'r1': 16.87, 'r2': 19.25, 'end': 24.03} live, drawn/blood/health just before and after each picture {'clean': [0.0003, 0.0, 100.0], 'r0<': [0.5, 1.3327, 100.0], 'r0': [0.4474, 0.8835, 100.0], 'r1<': [0.3903, 0.7706, 100.0], 'r1': [0.2536, 0.5004, 100.0], 'r2<': [0.2077, 0.4097, 100.0], 'r2': [0.1297, 0.2555, 100.0]}
+own before [0.1592, 0.3091, 100.0]
+paused at clean [0.0008, 0.0]
+paused at r0 [0.0008, 0.0]
+paused at r1 [0.0008, 0.0]
+paused at r2 [0.0008, 0.0]
+jump back to clean [0.0008, 0.0] and to red [0.0008, 0.0]
+after ESC, left at a red moment [0.0008, 0.0, 100.0]
+[] [] total 89.3
+C:/ForestCopies/s31-h2.jpg
+
+=== piece k2
+begins at (-186.83, 53.38, 1011.4) True
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 13", line 220, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\40_caves_lab.py", line 187, in walk_out_of_2
+    r.stop("he did not come out of Cave 2 by its door")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: he did not come out of Cave 2 by its door
+
+
+=== piece k4
+now [650.0, 96.55, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'False  (Boolean)', 'kinematic': 'True  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'True  (Boolean)', 'hand': '-1  (Int32)'}
+False False ['False', 'NotInCaves']
+["y] Run 'e2e-s31-cave2': hold ended (Input).", 'y] Deaths: damage back on (noclip, a replay, a load or a held start), health 100.', "y] Savestate after restoring start state of 'e2e-s31-cave2' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game.", "y] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.", 'y] Savestate areas after the restore: same as at capture (caves yes, endgame no, overlook no | scenes: CaveProps_Streaming, Cave_02_Props_Streaming, ForestMain_v08 | streamed: MainSceneWorldStorySpots unloaded', "y] Death (Capture, GameDeath): the game's own death: you are captured (first death) - you chose The game's own death.", 'y] Perf (30 s): 227.8 fps, worst 255 ms, 7 over 50 ms, GC x1 (GC frames 255 ms avg, 255 max) | overlay tick 0.09 ms avg, 73.02 max | GL 0.00 ms/frame, 0.9 passes (3.8 skipped), 0 verts/frame | heap +807 KB/s, ', 'y] Frame (30 s, 6834 frames): 4.39 ms/frame = waiting 0.03 (GPU / render thread / present) + start to Update 0.39 (0.22 without a physics step, 0.90 with, 26% of frames) + Update to LateUpdate 0.66 + to render', 'y]   cameras: MainCamNew 0.99, Sunshine Cascade Camera 0 0.66, Camera_HUD 0.25 (x0.88/f), ParticleCam 0.24, AFSGrassDisplacementCameraTest 0.18 +0.06 after, ActionIconCamera 0.21 (x0.88/f), SleepCam 0.06 (x0.2', "y] SetupHold: a family setup went through (the game's, or a restore's own call).", "y] Load timing: scene 'CaveProps_Streaming' unloaded", "y] Load timing: scene 'Cave_02_Props_Streaming' unloaded", "y] Load timing: scene 'MainSceneGreebles' loaded (additive)", "y] Load timing: scene 'MainSceneWorldStorySpots' loaded (additive)"]
+C:/ForestCopies/s31-k4.jpg
+
+=== piece k5
+loaded 14.2
+fresh [650.0, 95.05, -693.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '-1  (Int32)'}
+
+=== piece k2
+begins at (-186.83, 53.38, 1011.4) True
+woke at [-692.28, 107.85, 1110.89]
+film 76.4 {'begins': 2.13, 'woken': 15.92, 'at-the-door': 18.64, 'outside': 30.78, 'surface': 33.63} ["y] Load timing: scene 'CaveProps_Streaming' unloaded", "y] Load timing: scene 'Cave_02_Props_Streaming' unloaded", "y] Practice: selected 'e2e-s31-cave21152' (0 unsaved).", "y] Restart 'e2e-s31-cave21152': restoring its start state in place.", "y] Savestate restore start state of 'e2e-s31-cave21152' in place: starting.", 'y] Deaths: no damage (noclip, a replay, a load or a held start), health 100.', "y] Savestate restore start state of 'e2e-s31-cave21152': held at capture: Axe Plane (kept), SnowShoes (kept), Warmsuit (equipped past its cap), 0 ms after the load, worn, its effect given again: item", "y] Savestate restore start state of 'e2e-s31-cave21152' in place: done in 210 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems ", 'y] Loaded 0 attempt(s) for e2e-s31-cave21152, files read in 0 ms', "y] Run 'e2e-s31-cave21152': armed after start-state restore (start: event first-input)."]
+files ['verlay\\runs\\e2e-s31-cave21152\\20270102_111212_35.564.run.fpk']
+track []
+
+=== piece k3
+its first moment ['True', 'Cave02']
+begins ['True', 'Cave02']
+woken ['True', 'Cave02']
+at-the-door ['True', 'Cave02']
+outside ['False', 'NotInCaves']
+surface ['False', 'NotInCaves']
+back to begins ['True', 'Cave02']
+['y] Command line: ran watch e2e-s31-cave21152', "y] Savestate captured in memory, the watcher's own game: serialized in 48 ms (objects listed + 1st component 31.4 ms, 329 components 10.9 ms (largest 4.6 ms), packed 6.3 ms, total 325 ms, frames' work 58 ms, lean: no memory clean-up, no as", "y] Replay camera: restoring the start state of 'e2e-s31-cave21152' before playing, from surface.", "y] Savestate restore start state of 'e2e-s31-cave21152': ended the game's death (hanging in the cave; removed 1 cutscene object(s)).", "y] Savestate restore start state of 'e2e-s31-cave21152' in place: starting.", 'y] PickupKeeper: 1 pickup(s) taken since the capture stay away, not in its list: 197@354.3,65.5,1041.7, nearest of its kind in the capture none.', "y] Savestate restore start state of 'e2e-s31-cave21152' in place: done in 212 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problems 0, streaming force-unloaded (its asset c", 'y] Replay camera: start restored, in cave02.']
+after ESC ([650.0, 95.05, -693.0], 'False') -> ([650.0, 95.05, -693.0], 'False') [] total 49.5
+C:/ForestCopies/s31-k3.jpg
+
+=== piece m2
+pass     37-2a the parts of the file (without the Church) are told, by BuildProbe Sizes (log.txt has the table; the whole test's file was 1287 KB) | want 3 lines or more | read 71
+pass     37-2b WATCH's longest frame, ms, with LeafShelter, Tower and the fire: buildings off, on | want each under 300 (round 32) | read [216.0, 216.0]
+pass     37-2c a fire built and lit in the run: meshes, flames and lights that differ from the run at unlit, lit (log.txt names them) | want 0 each | read [0, 0]
+look     37-2d the flames and the light stand on the fire, its logs once (each pair: the run, then the replay in first person) | picture 37-2d-run-unlit, 37-2d-replay-unlit, 37-2d-run-lit, 37-2d-replay-lit
+pass     37-2e warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece m2b
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 19", line 195, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (650.00, 95.05, -687.14), expected a height near 95.0
+
+
+=== piece m2b
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 20", line 195, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (650.00, 95.05, -687.14), expected a height near 95.0
+
+
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 21", line 1, in <module>
+TypeError: 'module' object is not callable
+
+
+release all ['released 0 input(s)']
+get static:TheForest.Utils.LocalPlayer Transform.position ['Transform.position = (650, 95.05, -687.14)  (Vector3)']
+get static:TheForest.Utils.LocalPlayer FpCharacter.enabled ['FpCharacter.enabled = True  (Boolean)']
+tp 650 100 -693 270 ['at (650, 100, -693)']
+wait 1 []
+get static:TheForest.Utils.LocalPlayer Transform.position ['Transform.position = (649.98, 95.05, -686.79)  (Vector3)']
+get static:UnityEngine.Time timeScale ['timeScale = 1  (Single)']
+#-662586  player  (649.98, 95.05, -686.79)  0.0 m  (SphereCollider) #-701574  player/player_BASE/jointsOffsetVR/char_Hips/playerHitDetect  (649.99, 95.18, -686.8)  0.1 m  (Capsul #-679950  player/player_BASE/soundDetectGo  (649.98, 95.36, -686.79)  0.3 m  (SphereCollider) #-701760  player/enemyBlocker/enemyBlockerTrigger  (650.07, 94.67, -686.79)  0.4 m  (CapsuleCollider) #-688218  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/ch #-680072  player/player_BASE/LookObject/MainCamNew/hitTriggerRange/hitTrigger  (648.48, 96.7, -686.8)  2.2 m   #-701456  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/wallTrigger  (648.67, #-688186  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/char_Spine2/char_RightShoulder/ch #-679796  player/UnderfootCollider  (650.02, 92.7, -686.79)  2.4 m  (BoxCollider) #-680030  player/player_BASE/LookObject/MainCamNew/Grabber  (646.35, 96.7, -686.8)  4.0 m  (BoxCollider) #-1296840  TowerBuilt(Clone)/FoundationRoot/Edge1/0/t  (646.58, 88.6, -687.41)  7.3 m  (BoxCollider) #-1296880  TowerBuilt(Clone)/FoundationRoot/Edge1/1/t  (656.05, 88.77, -687.41)  8.8 m  (BoxCollider) 12 object(s), nearest first
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\e2e\reports\round35-20270102-105326\stuck.png
+
+stands [650.0, 95.05, -693.0]
+
+=== piece m2b
+by hand  37-2ba five stones could not be dropped by a call: drop five, stay within 10 m of them through a whole WATCH and after it: all five are still there
+
+=== piece m3
+lit True {'a': (635.99, 94.14, -718.11), 'V': [635.99, 94.74, -720.3100000000001]}
+[]
+C:/ForestCopies/s31-m3.jpg
+
+=== piece m4
+near before 1
+0 pressed  returned 10
+1 pressed  returned 10
+2 pressed  returned 10
+3 pressed  returned 10
+4 pressed  returned 10
+new near 0 []
+['#-719542  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/Slots/slot4/SlingShot_H', '#-719538  player/player_BASE/jointsOffsetVR/char_Hips/char_Spine/char_Spine1/Slots/slot4/SlingShot_H', '#-807680  Pooling/Pool_PickUps/Rock_High(Clone)001  (658.94, 92.7, -691.73)  9.3 m', '#-747332  Pooling/Pool_Greebles/Rock(Clone)030  (658.94, 92.7, -691.73)  9.3 m', '#-807802  Pooling/Pool_PickUps/Rock_Low(Clone)035  (659.28, 92.7, -685.1)  12.4 m', '#-747164  Pooling/Pool_Greebles/Rock(Clone)003  (659.28, 92.7, -685.1)  12.4 m', '#-752634  Pooling/Pool_PickUps/Rock_Low(Clone)010  (644.61, 92.7, -679.21)  15.0 m', '#-747158  Pooling/Pool_Greebles/Rock(Clone)002  (644.61, 92.7, -679.21)  15.0 m']
+
+=== piece m5
+0 hand 53 bag  10
+1 hand 53 bag  10
+2 hand 53 bag  10
+3 hand 53 bag  10
+4 hand 53 bag  10
+new 0 []
+C:/ForestCopies/s31-m5.jpg
+
+=== piece m6
+["no method 'DropItem' on TheForest.Items.Inventory.PlayerInventory", [], "no method 'DropItem' on TheForest.Items.Inventory.PlayerInventory", []]
+new bodies []
+new pickups []
+
+TheForest.Items.Inventory.PlayerInventory : UnityEngine.MonoBehaviour  [Assembly-CSharp] /   field UnityEvent DroppedRightHand /   prop  Boolean DontShowDrop get set /   prop  Boolean BlockDrop get set /   method Void DropEquipedWeapon(Boolean equipPrevious) /   method Boolean FakeDrop(Int32 itemId, GameObject preSpawned) /   method Boolean FakeDrop(InventoryItemView itemView, Boolean sendOnDropEvent, GameObject preSpawned) /   method Void RefreshDropIcon()
+
+['FakeDrop(Int32 itemId, GameObject preSpawned) returned True']
+new pickups 5 [('#-1394930', (647.92, 94.92, -692.66)), ('#-1394842', (647.92, 94.46, -692.67)), ('#-1394760', (647.91, 94.0, -692.66)), ('#-1394678', (647.84, 93.54, -692.46)), ('#-1394602', (647.9, 93.08, -692.69))]
+
+=== piece m2c
+pass     h32a warnings of the replay in the log | want a start line and no warning | read ['on']
+FAIL     h32b the five loose stones, after the replay | want 5 | read 0
+
+=== piece m1
+by hand  37-1a the test could not build DryingRack, FloorHole, PlatformBridge, WallDefensiveReinforcement: each once by hand in a run where the game offers it (a hole in a floor, a bridge between two platforms, sticks on a defensive wall), WATCH: there from its moment, once
+
+=== piece n1
+dropped [('#-1801622', (647.9, 93.1, -692.6)), ('#-1801696', (647.9, 93.5, -692.3)), ('#-1801776', (648.0, 92.8, -694.4)), ('#-1801850', (648.0, 94.0, -692.6)), ('#-1801936', (648.0, 94.5, -692.6))]
+12 s, no WATCH: by handle 5, by place 5
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 34", line 222, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\side_by_side.py", line 185, in show
+    x.watch(r, sid)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\tests\rounds\replays.py", line 99, in watch
+    r.until("the replay of %s" % sid, lambda: on(r), seconds)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\ecstatic-ptolemy-a99a5e\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the replay of e2e-s31-plain: not within 60 s
+
+
+=== piece n2
+dropped [('#-1808444', (648.0, 93.1, -692.6)), ('#-1808518', (648.0, 93.5, -692.6)), ('#-1808592', (648.0, 94.0, -692.6)), ('#-1808666', (648.0, 94.5, -692.6)), ('#-1808740', (648.0, 94.9, -692.6))]
+no WATCH: by handle 5, by place 5
+e2e-s31-feather in the replay: by handle 0, by place 0
+e2e-s31-feather after ESC: by handle 0, by place 5 [650.0, 95.05, -693.0] ['removed 0 item(s)', "[Info   :ForestOverlay] Savestate after restoring 'the watcher's own game' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in this game."]
+e2e-s31-bare2701 in the replay: by handle 0, by place 5
+e2e-s31-bare2701 after ESC: by handle 0, by place 5 [650.0, 95.05, -693.0] []
+
+=== piece m2c
+pass     h36a warnings of the replay in the log | want a start line and no warning | read ['on']
+pass     h36b the five loose stones, after the replay | want 5 | read 5
+
