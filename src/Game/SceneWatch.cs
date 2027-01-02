@@ -125,7 +125,7 @@ namespace ForestOverlay.Game
 
         // Where a building went: a load can put it up again, and the sweep would meet it seconds late.
         private struct Went { public Vector3 P; public float At; }
-        private struct Made { public Vector3 P; public float T, Until; public Transform Root; public int Looks, Mark; public bool Placed; }
+        private struct Made { public Vector3 P; public float T, Until; public Transform Root, Ghost; public int Looks, Mark; public bool Placed, Outlined; }
 
         private const int Never = -2, Hidden = -1;
 
@@ -168,6 +168,8 @@ namespace ForestOverlay.Game
         private static int _swept, _sweepAt, _tick, _next, _nextList, _first;
         private static int _hand;                 // the blueprint in the runner's hands, as last asked
         private static float _handNext;
+        private static int _heldAsked = -1;
+        private static Transform _heldOutline;
         private static int _filled, _met;         // colliders: of this sweep so far, of the last whole one
         private static bool _cut;                 // even a smallest column held more than an answer
         private static float _sweepNext, _lastT;
@@ -213,6 +215,8 @@ namespace ForestOverlay.Game
             _namedAt = -1;
             _sweepNext = _knownReach = _lastT = _topsDue = 0f;
             _hand = 0;
+            _heldAsked = -1;
+            _heldOutline = null;
             _failed = _begun = false;
             _topAt = -1;
             Tops.Clear();
@@ -226,7 +230,8 @@ namespace ForestOverlay.Game
             if (!Recording || _failed) return;
             Made m;
             m.P = p;
-            m.Root = root;
+            m.Root = m.Ghost = root;
+            m.Outlined = root != null && root.name.StartsWith(OutlineGhost, StringComparison.Ordinal);
             m.T = -1f;       // told between two readings: the next one's time
             m.Looks = 0;
             m.Placed = !ReferenceEquals(root, null);
@@ -374,10 +379,12 @@ namespace ForestOverlay.Game
 
         // The reinforcement of a defensive wall: its blueprint hangs on the wall and draws nothing, its outline is a root of its own
         // (PC 2027-01-02, T-2893). Other walls' outlines have this name too, under their blueprint.
-        private const string OutlineRoot = "WallChunkGhost", OutlinePart = "Ghost_ExLog_WallDefensiveReinforcement";
+        private const string OutlineRoot = "WallChunkGhost", OutlinePart = "Ghost_ExLog_WallDefensiveReinforcement", OutlineGhost = "Ghost_Ex_WallDefensiveChunkReinforcement";
 
         /// Of a name as the run keeps it (SceneThing.Name).
         public static bool IsBlueprint(string name) { return name.StartsWith("Ghost_", StringComparison.Ordinal) || name == "BridgeRootGhost" || name == OutlineRoot; }
+
+        public static bool IsOutline(string name) { return name == OutlineRoot; }
 
         /// Of a zipline: its blueprint, once placed, is these two, each a thing of its own.
         public static bool IsZiplineEnd(string name) { return name == "Gate1" || name == "Gate2"; }
@@ -415,6 +422,7 @@ namespace ForestOverlay.Game
                         Transform top = m.Root.root;
                         Found(set, top, t, (top.position - m.P).sqrMagnitude <= SameSpot);
                         Stir(top);
+                        LookOutline(set, m, t, false);    // before a look by name can take it for one that stood there
                     }
                     // Looked round as well: a zipline's two ends are things of their own from now on.
                     m.Root = null;
@@ -435,6 +443,7 @@ namespace ForestOverlay.Game
                 m.Looks++;
                 MadeNow[i] = m;
                 LookLast(set, m, t);
+                LookOutline(set, m, t, m.Looks > 2);
             }
         }
 
@@ -482,7 +491,7 @@ namespace ForestOverlay.Game
                 if (!IsBuilding(name)) continue;
                 if (name.StartsWith("Ghost_", StringComparison.Ordinal)) Found(set, root, t, false);
                 // Not one that stood there and no sweep has met yet.
-                else if (m.Placed ? IsZiplineEnd(name) || name == OutlineRoot : root.gameObject.GetInstanceID() < m.Mark) Found(set, root, t, true, m.T);
+                else if (m.Placed ? IsZiplineEnd(name) : root.gameObject.GetInstanceID() < m.Mark) Found(set, root, t, true, m.T);
             }
             Last.Clear();
         }
@@ -746,7 +755,7 @@ namespace ForestOverlay.Game
             string name = root.name, kind;
             bool ghost = name.StartsWith("Ghost_", StringComparison.Ordinal);
             if (!IsBuilding(name) || root.hierarchyCount > 8000) { Roots.Add(id); return; }
-            if (name == OutlineRoot && !IsPlacedOutline(root)) return;      // asked again
+            if (name == OutlineRoot && (root.childCount == 0 || !root.GetChild(0).name.StartsWith(OutlinePart, StringComparison.Ordinal) || ReferenceEquals(HeldOutline(), root))) return;      // asked again
             // Still in the runner's hands: asked again.
             if (ghost && !made && ReferenceEquals(InHands(), root)) { _hand = id; _handNext = t + 0.5f; return; }
             Roots.Add(id);
@@ -772,14 +781,11 @@ namespace ForestOverlay.Game
             Things.Add(n);
         }
 
-        // Of a reinforcement, and not what the one in the runner's hands shows where they aim.
-        private static bool IsPlacedOutline(Transform root)
+        // Whatever the game calls the field: one of the blueprint's scripts has its outline in it. Null: none, or it hangs on something.
+        private static Transform OutlineOf(GameObject blueprint)
         {
-            if (root.childCount == 0 || !root.GetChild(0).name.StartsWith(OutlinePart, StringComparison.Ordinal)) return false;
-            GameObject held = GhostInHands();
-            if (held == null) return true;
-            // Whatever the game calls the field: one of that blueprint's scripts has its outline in it.
-            MonoBehaviour[] scripts = held.GetComponents<MonoBehaviour>();
+            if (blueprint == null || !blueprint.name.StartsWith(OutlineGhost, StringComparison.Ordinal)) return null;
+            MonoBehaviour[] scripts = blueprint.GetComponents<MonoBehaviour>();
             for (int i = 0; i < scripts.Length; i++)
                 for (Type c = scripts[i] != null ? scripts[i].GetType() : null; c != null && c != typeof(MonoBehaviour); c = c.BaseType)
                 {
@@ -788,10 +794,37 @@ namespace ForestOverlay.Game
                     {
                         if (fields[f].FieldType != typeof(Transform) && fields[f].FieldType != typeof(GameObject)) continue;
                         object of = fields[f].GetValue(scripts[i]);
-                        if (ReferenceEquals(of, root) || ReferenceEquals(of, root.gameObject)) return false;
+                        GameObject go = of as GameObject;
+                        Transform at = go != null ? go.transform : of as Transform;
+                        if (at != null && at.parent == null && at.name == OutlineRoot) return at;
                     }
                 }
-            return true;
+            return null;
+        }
+
+        // The outline of the one in the runner's hands, asked once a reading.
+        private static Transform HeldOutline()
+        {
+            if (_heldAsked == _tick) return _heldOutline;
+            _heldAsked = _tick;
+            return _heldOutline = OutlineOf(GhostInHands());
+        }
+
+        // The outline of the reinforcement put up just now. It is as old as the blueprint was carried, so it need not be among the last
+        // roots. Should no script lead to it, the last look goes through all that stand near: this kind of blueprint alone pays for that.
+        private static void LookOutline(SceneSet set, Made m, float t, bool last)
+        {
+            if (!m.Outlined) return;
+            Transform o = m.Ghost != null ? OutlineOf(m.Ghost.gameObject) : null;
+            if (o != null) { Found(set, o, t, true, m.T); return; }
+            if (!last) return;
+            SceneManager.GetActiveScene().GetRootGameObjects(Last);
+            for (int i = Last.Count - 1; i >= 0; i--)
+            {
+                Transform root = Last[i] != null ? Last[i].transform : null;
+                if (root != null && (root.position - m.P).sqrMagnitude <= MadeReach * MadeReach && root.name == OutlineRoot) Found(set, root, t, true, m.T);
+            }
+            Last.Clear();
         }
 
         private static Transform InHands()
