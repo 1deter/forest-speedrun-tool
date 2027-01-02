@@ -1209,6 +1209,7 @@ namespace ForestOverlay.Modules
             _bridge.SpawnedThreshold = file != null ? SpawnMark.Threshold(file.Spawned, NatureKeeper.WorldKey()) : SpawnMark.Unknown;
             _bridge.SpawnedWorld = file != null ? SpawnMark.WorldOf(file.Spawned) : "";
             _bridge.DroppedAtCapture = file != null ? file.Dropped : "";
+            FoodKeeper.AtCapture = file != null ? file.Food : null;
             _bridge.CampZonesAtCapture = file != null ? file.CampZones : null;
             // Not before: a refused restore must leave the last one's work alone.
             _bridge.GoingThrough = delegate

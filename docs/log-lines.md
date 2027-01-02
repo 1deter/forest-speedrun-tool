@@ -10,7 +10,7 @@ rows of a report are not listed. `python scripts/log-catalogue.py --check`
 (run by `scripts/lint.py`) fails on a stale file, an empty meaning or a log
 call with no prefix.
 
-373 prefixes from 2083 log calls.
+373 prefixes from 2086 log calls.
 
 ## `ActionRecorder`
 
@@ -890,12 +890,15 @@ Written by FoodKeeper.cs; info / warning.
 - info `FoodKeeper: <n> pot(s) thrown down by the load at their fire, taken away.`
 - info `FoodKeeper: <what>: <note>.`
 - warning `FoodKeeper: <what>: food not put back: <ex.Message>`
+- warning `FoodKeeper: <what>: food on racks not put back: <ex.Message>`
 - warning `FoodKeeper: <what>: pots not put back: <ex.Message>`
 - warning `FoodKeeper: <what>: the age of <..> not set: <ex.Message>`
+- warning `FoodKeeper: DryingRack / UniqueIdentifier.Id not found - food dried since a capture stays dried.`
 - warning `FoodKeeper: Fire2.waterCleaningItem not found - a pot a load throws down at its fire stays.`
 - warning `FoodKeeper: a pot the load threw down stays: <ex.Message>`
 - warning `FoodKeeper: a pot's item number not readable - one the load throws down stays.`
 - warning `FoodKeeper: capture failed: <ex.Message>`
+- warning `FoodKeeper: food dried since the capture stays dried: <ex.Message>`
 - warning `FoodKeeper: not found:<missing> - the food on fires is not put back.`
 - warning `FoodKeeper: pots keep the game's own time in this capture: <ex.Message>`
 - warning `FoodKeeper: pots not noted before the load: <ex.Message>`

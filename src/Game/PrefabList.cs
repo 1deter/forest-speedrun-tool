@@ -35,6 +35,16 @@ namespace ForestOverlay.Game
         private const BindingFlags Stat = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags Inst = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
+        /// Whether the loader can make an object of this class. Not known = no.
+        public static bool Has(string classId)
+        {
+            if (string.IsNullOrEmpty(classId)) return false;
+            Type ls = GameBridge.FindGameType("LevelSerializer");
+            FieldInfo all = ls != null ? ls.GetField("_allPrefabs", Stat) : null;
+            System.Collections.IDictionary map = all != null ? all.GetValue(null) as System.Collections.IDictionary : null;
+            return map != null && map.Contains(classId) && (map[classId] as GameObject) != null;
+        }
+
         /// Fills the list when it is empty. Null when nothing was needed,
         /// else what was done (or why not) - for the restore's log line.
         public static string Ensure()
