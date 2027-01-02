@@ -146,7 +146,8 @@ namespace ForestOverlay.Modules
             if (hands == null) return null;
             if (BookClose.IsOpen()) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
             // A cave door's walk has put the weapon away the same way (the right hand alone).
-            else if (CaveDoorWalk.OnFoot) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
+            // So has a raft's oar.
+            else if (CaveDoorWalk.OnFoot || RideTools.AtOar()) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
             return hands;
         }
 
@@ -712,6 +713,9 @@ namespace ForestOverlay.Modules
                     // Hand slots only, whatever the clothing slots hold (T-0487).
                     if (heldBefore.Count > 0 && BookClose.IsOpen() && ResetPlan.AddPutAway(held, heldBefore) > 0)
                         Ctx.Log.LogInfo("Savestate capture: the book is open - held items taken from what it put away (" + HeldNames(held) + ").");
+                    // At a raft's oar: what the game takes out again once they let go (T-2889).
+                    else if (heldBefore.Count > 0 && !BookClose.IsOpen() && RideTools.AtOar() && ResetPlan.AddPutAway(held, ResetPlan.RightHandOnly(heldBefore)) > 0)
+                        Ctx.Log.LogInfo("Savestate capture: at a raft's oar - held items taken from what it put away (" + HeldNames(held) + ").");
                     break;
                 }
                 case 1:
@@ -1134,6 +1138,8 @@ namespace ForestOverlay.Modules
                 // The restore begins here, not when the endgame is in (1 to 30 s later): a
                 // replay ends now, before its caves switch or Esc moves the runner (T-1172).
                 RestoreBegins(false);
+                string up = RideTools.LeaveSeat();      // it holds them in place from here on
+                if (up.Length > 0) Ctx.Log.LogInfo("Savestate restore " + what + ": " + up + ".");
                 Ctx.Runner.StartCoroutine(EndgameFirst(data, unloadStreaming, presentPickups, what, savedInCave, file, after));
                 return;
             }
@@ -1174,6 +1180,10 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
             string book = BookClose.IfOpen();
             if (book.Length > 0) fall += (fall.Length > 0 ? ", " : "") + book;
+            // At an oar or in a chair: not the player's own any more (T-2889). Once a replay has let go of them (RestoreBegins).
+            string seat = RideTools.LeaveSeat();
+            if (seat.Length == 0 && Ctx.Player.Found) seat = RideTools.FreeFromRaft(Ctx.Player.Transform, Ctx.Bridge.Fpc);   // a load that failed
+            if (seat.Length > 0) fall += (fall.Length > 0 ? ", " : "") + seat;
             // The death count the save does not hold - a load gives 0
             // (runner maks, T-0248: the death after a capture was a real one).
             string deaths = DeathSequence.ForgetDeaths();
@@ -1239,6 +1249,8 @@ namespace ForestOverlay.Modules
                 // mid-air dealt landing damage).
                 string after2 = Ctx.Bridge.EndFall();
                 if (fall.Length == 0) fall = after2;
+                string off = r.Ok && Ctx.Player.Found ? RideTools.FreeFromRaft(Ctx.Player.Transform, Ctx.Bridge.Fpc) : "";
+                if (off.Length > 0) fall += (fall.Length > 0 ? ", " : "") + off;
                 // One captured mid-stagger too: its values come back with
                 // the save, what would end them does not.
                 string stagger2 = StaggerReset.End(Ctx.Bridge.Fpc);
@@ -2497,6 +2509,8 @@ namespace ForestOverlay.Modules
             float start = Time.realtimeSinceStartup;
             Vector3 at = new Vector3(f.X, f.Y, f.Z);
             bool pin = Ctx.Player.Found && at != Vector3.zero;
+            string off = Ctx.Player.Found ? RideTools.FreeFromRaft(Ctx.Player.Transform, Ctx.Bridge.Fpc) : "";
+            if (off.Length > 0) Ctx.Log.LogInfo("Savestate after the load: " + off + ".");
             // The endgame's scenes only when the capture had the lab
             // (Data/CapturedAreas): a lingering endgame_animPrefabs is not
             // loaded again and would hold the player the full 30 s.
@@ -3390,6 +3404,8 @@ namespace ForestOverlay.Modules
             if (menu.Length > 0) fall += (fall.Length > 0 ? ", " : "") + menu;
             string typed = GameConsole.LeftByCommands();
             if (typed.Length > 0) fall += (fall.Length > 0 ? ", " : "") + typed;
+            string seat = RideTools.LeaveSeat();
+            if (seat.Length > 0) fall += (fall.Length > 0 ? ", " : "") + seat;
             string anim = AnimReset.Cancel();
             if (anim.Length > 0) fall += (fall.Length > 0 ? ", " : "") + anim;
             string ride = RideTools.Leave(true);

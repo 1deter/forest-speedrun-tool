@@ -137,7 +137,9 @@ The detail behind docs/areas/plugin-concepts.md *Savestates* (moved out 2026-09-
   load (after the hold) put the player back with the game's own entry
   calls: on the line at the captured spot and speed, pushing the sled at
   its captured place, gliding at the captured velocity (the save's
-  dropped glider picked up), on the cliff. Before a Quick load a ride in
+  dropped glider picked up), on the cliff. **A raft's oar and a chair** (T-2889) hold the player too, at the oar as a child of the raft: both are left the
+  game's way first (`RideTools.LeaveSeat`: `offRaft`, `UpFromBench`), before a Go as well. A state captured at the oar saves the
+  player under the raft: they are taken off it after the load (`FreeFromRaft`, by the code). Before a Quick load a ride in
   flight is ended and a held glider dropped (one not in the save is then
   deleted by the restore). Ropes (cave ropes, fishing stands, the built
   Climbing Rope): `Game/RopeTools` (`rope`) - since T-0065 entered from

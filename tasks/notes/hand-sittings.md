@@ -4,8 +4,8 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**95 of the plan's 532 checks are open:** 67 a tester can play alone (the sittings below),
-6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 and T-2286 are not in the plan; their steps are in 13 and 20.
+**96 of the plan's 532 checks are open:** 68 a tester can play alone (the sittings below),
+6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
 
 ## The same for every sitting
 
@@ -186,7 +186,7 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | Task | Do | What must be there |
 |---|---|---|
 | T-1255 | fish, shark and no harm are seen; what is left is one run with T-1258: `T-1255.md`, steps 1 to 8 | a killed fish sinks, the mesh names, the cost |
-| T-1214 | looks 1, 2, 3, 5 are seen (`pc-2027-01-02-tester-2-s24/run.md`); left in `T-1210.md`'s last part: 4, a load while rowing, once mended, and 6, a large raft with two oars. A sled goes from (654, -711) heading east, not from round 39's plot | he stands at the spot; one raft with all its logs |
+| T-1214 | looks 1, 2, 3, 5 are seen (`pc-2027-01-02-tester-2-s24/run.md`); left in `T-1210.md`'s last part: 4, a load while rowing, mended as T-2889 (its steps 1 to 4), and 6, a large raft with two oars. A sled goes from (654, -711) heading east, not from round 39's plot | he stands at the spot; one raft with all its logs |
 | T-1598 | a real shark's kill in a run from a new game: a start with `--run-file` (the practice file refuses such a run) | the run's time ends at the death |
 | T-1258 | birds, geese and a second level are seen; the same run, steps 3, 6 and 8 | a killed bird's copy goes. Then only the worst reading beside the flock (I-1284) |
 | T-2331 | the blur's values are read, at work (`pc-2027-01-02-tester-2-s24/run.md`); left: steps 3 and 4 of `T-2331.md`, by eye | no smear or hole where an own one is hidden |
