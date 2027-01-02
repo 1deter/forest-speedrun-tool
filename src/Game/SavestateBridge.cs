@@ -914,13 +914,14 @@ namespace ForestOverlay.Game
                 }
             }
             // Food dried on its rack since the capture: the same (Game/FoodKeeper). Only what the save has and the loader can make.
-            List<GameObject> dried = FoodKeeper.DriedSince();
+            List<string> driedIds = new List<string>();
+            List<GameObject> dried = FoodKeeper.DriedSince(driedIds);
             int redried = 0;
-            for (int i = 0; stored != null && i < dried.Count; i++)
+            for (int i = 0; stored != null && saved != null && i < dried.Count; i++)
             {
-                Component u = _uniqueIdType != null && _uidId != null ? dried[i].GetComponent(_uniqueIdType) : null;
-                string id = u != null ? ReadString(_uidId, u) : null;
-                if (string.IsNullOrEmpty(id) || !stored.Contains(id) || string.IsNullOrEmpty(ReadString(_uidClassId, u))) continue;
+                string classId = null;
+                for (int k = 0; k < saved.Count && classId == null; k++) if (saved[k].Id == driedIds[i]) classId = saved[k].ClassId ?? "";
+                if (!stored.Contains(driedIds[i]) || !PrefabList.Has(classId)) continue;
                 UnityEngine.Object.Destroy(dried[i]);
                 redried++;
             }

@@ -24,9 +24,10 @@ namespace ForestOverlay.Game
     //
     // ON A DRYING RACK (T-2888) it is in the save, and the game's load sets its
     // age, but not its look: one dried since the capture stayed dried. So such a
-    // piece is deleted before the load, which then makes it anew from the save, as
-    // the loader does what it misses (game-notes). A piece made anew begins at 0
-    // (its Start zeroes it, IL), so its age is set after the load as well.
+    // piece is deleted before the load: the loader makes what it misses from the
+    // save (game-notes; seen with the rack gone too, not yet with the rack standing).
+    // A piece made anew begins at 0 (PC, 2027-01-02), so its age is set after the
+    // load as well. Told by its id in the save, for a rack may ride on a raft.
     //
     // POTS (T-2860). A pot and what is in it are in the save, how long it has
     // cooked is not: one a load makes anew began again (PC, 2027-01-01, I-1733:
@@ -56,7 +57,8 @@ namespace ForestOverlay.Game
         private int _turn;       // a newer restore ends an older one's waiting
         private readonly List<MonoBehaviour> _known = new List<MonoBehaviour>();
         private FieldInfo _potItem;
-        private Type _rack;
+        private Type _rack, _identifier;
+        private PropertyInfo _id;
 
         // What the next load in place has on racks: the state's `food` line, null without one.
         public static string AtCapture;
@@ -82,7 +84,9 @@ namespace ForestOverlay.Game
             _fire = PartTable.FindType("Fire2");
             _stew = PartTable.FindType("CookStew");
             _rack = PartTable.FindType("DryingRack");
-            if (_rack == null) _log.LogWarning("FoodKeeper: DryingRack not found - food dried since a capture stays dried.");
+            _identifier = PartTable.FindType("UniqueIdentifier");
+            _id = _identifier != null ? _identifier.GetProperty("Id", Inst) : null;
+            if (_rack == null || _id == null) _log.LogWarning("FoodKeeper: DryingRack / UniqueIdentifier.Id not found - food dried since a capture stays dried.");
             _from = Need(_cook, "_startTime", ref missing);
             _done = Need(_cook, "_doneTime", ref missing);
             _cookTime = Need(_cook, "_cookDuration", ref missing);
@@ -177,7 +181,7 @@ namespace ForestOverlay.Game
         {
             food.Clear();
             pieces.Clear();
-            if (_rack == null) return;
+            if (_rack == null || _id == null) return;
             StandStill.FoodNow(_known, _cook);
             for (int i = 0; i < _known.Count; i++)
             {
@@ -185,8 +189,11 @@ namespace ForestOverlay.Game
                 Transform parent = m != null ? m.transform.parent : null;
                 if (parent == null || !m.gameObject.activeInHierarchy || parent.GetComponentInChildren(_rack) == null) continue;
                 if (parent.GetComponentInChildren(_fire) != null) continue;      // told as a fire's
+                Component own = m.GetComponent(_identifier);
+                string id = own != null ? _id.GetValue(own, null) as string : null;
+                if (string.IsNullOrEmpty(id)) continue;      // not in the save
                 FireFood.Piece p = Of(m);
-                p.Rack = true;
+                p.RackId = id;
                 food.Add(m);
                 pieces.Add(p);
             }
@@ -373,25 +380,30 @@ namespace ForestOverlay.Game
         // --- food on a drying rack ---------------------------------------------------------
 
         /// Before a load in place deletes anything: what dried since the capture. The load makes it anew once it is gone, if the save has it.
-        public static List<GameObject> DriedSince()
+        /// `ids`: each one's id in the save, in the same order.
+        public static List<GameObject> DriedSince(List<string> ids)
         {
             List<GameObject> gone = new List<GameObject>();
             string line = AtCapture;
             AtCapture = null;
             if (_one == null || string.IsNullOrEmpty(line)) return gone;
-            try { _one.FindDried(FireFood.TakeRacks(FireFood.Parse(line)), gone); }
-            catch (Exception ex) { gone.Clear(); _one._log.LogWarning("FoodKeeper: food dried since the capture stays dried: " + ex.Message); }
+            try { _one.FindDried(FireFood.TakeRacks(FireFood.Parse(line)), gone, ids); }
+            catch (Exception ex) { gone.Clear(); ids.Clear(); _one._log.LogWarning("FoodKeeper: food dried since the capture stays dried: " + ex.Message); }
             return gone;
         }
 
-        private void FindDried(List<FireFood.Piece> wanted, List<GameObject> into)
+        private void FindDried(List<FireFood.Piece> wanted, List<GameObject> into, List<string> ids)
         {
             if (wanted.Count == 0 || !Bind()) return;
             List<MonoBehaviour> there = new List<MonoBehaviour>();
             List<FireFood.Piece> live = new List<FireFood.Piece>();
             ReadRacks(there, live);
             List<int> on = FireFood.FurtherOn(wanted, live);
-            for (int i = 0; i < on.Count; i++) into.Add(there[on[i]].gameObject);
+            for (int i = 0; i < on.Count; i++)
+            {
+                into.Add(there[on[i]].gameObject);
+                ids.Add(live[on[i]].RackId);
+            }
         }
 
         private string PutRacks(List<FireFood.Piece> wanted)
@@ -400,7 +412,7 @@ namespace ForestOverlay.Game
             List<MonoBehaviour> there = new List<MonoBehaviour>();
             List<FireFood.Piece> live = new List<FireFood.Piece>();
             ReadRacks(there, live);
-            int[] of = FireFood.Match(wanted, live);
+            int[] of = FireFood.MatchRacks(wanted, live);
             int set = 0, further = 0, none = 0;
             for (int i = 0; i < of.Length; i++)
             {

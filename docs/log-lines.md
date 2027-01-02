@@ -893,7 +893,7 @@ Written by FoodKeeper.cs; info / warning.
 - warning `FoodKeeper: <what>: food on racks not put back: <ex.Message>`
 - warning `FoodKeeper: <what>: pots not put back: <ex.Message>`
 - warning `FoodKeeper: <what>: the age of <..> not set: <ex.Message>`
-- warning `FoodKeeper: DryingRack not found - food dried since a capture stays dried.`
+- warning `FoodKeeper: DryingRack / UniqueIdentifier.Id not found - food dried since a capture stays dried.`
 - warning `FoodKeeper: Fire2.waterCleaningItem not found - a pot a load throws down at its fire stays.`
 - warning `FoodKeeper: a pot the load threw down stays: <ex.Message>`
 - warning `FoodKeeper: a pot's item number not readable - one the load throws down stays.`

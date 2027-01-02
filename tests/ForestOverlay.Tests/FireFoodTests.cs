@@ -139,25 +139,35 @@ namespace ForestOverlay.Tests
         public void FoodOnARackIsToldApart()
         {
             FireFood.Piece hung = At(3f, "Dry_GenericMeat");
-            hung.Rack = true;
+            hung.RackId = "a1-b2";
             hung.Age = 412.5f;
             string line = FireFood.Write(new List<FireFood.Piece> { At(1f), hung });
-            Assert.EndsWith("|Dry_GenericMeat|rack", line);
+            Assert.EndsWith("|Dry_GenericMeat|rack:a1-b2", line);
             List<FireFood.Piece> back = FireFood.Parse(line), racks = FireFood.TakeRacks(back);
             Assert.Equal("MeatCook", Assert.Single(back).Name);
             Assert.False(back[0].Rack);
             FireFood.Piece one = Assert.Single(racks);
-            Assert.True(one.Rack);
+            Assert.Equal("a1-b2", one.RackId);
             Assert.False(one.Pot);
             Assert.Equal(412.5f, one.Age);
             Assert.Empty(FireFood.Parse("1,2,3|0,0,0|0|r|1|3|Meat|shelf"));
+            Assert.Empty(FireFood.Parse("1,2,3|0,0,0|0|r|1|3|Meat|rack:"));
+        }
+
+        private static FireFood.Piece Hung(string id, float x, char state = FireFood.Raw)
+        {
+            FireFood.Piece p = At(x, "Dry_Cod", state);
+            p.RackId = id;
+            return p;
         }
 
         [Fact]
         public void OnlyWhatDriedSinceIsMadeAnew()
         {
-            var was = new List<FireFood.Piece> { At(1f), At(2f), At(3f, state: FireFood.Cooked), At(4f) };
-            var now = new List<FireFood.Piece> { At(3f, state: FireFood.Cooked), At(2f), At(1f, state: FireFood.Cooked), At(9f, state: FireFood.Burnt) };
+            // By its id, wherever it is now: "a" rode off on a raft; what hangs in the place of "d" is another.
+            var was = new List<FireFood.Piece> { Hung("a", 1f), Hung("b", 2f), Hung("c", 3f, FireFood.Cooked), Hung("d", 4f) };
+            var now = new List<FireFood.Piece> { Hung("c", 3f, FireFood.Cooked), Hung("b", 2f), Hung("a", 90f, FireFood.Cooked), Hung("e", 4f, FireFood.Burnt) };
+            Assert.Equal(new[] { 2, 1, 0, -1 }, FireFood.MatchRacks(was, now));
             Assert.Equal(new List<int> { 2 }, FireFood.FurtherOn(was, now));
         }
 
