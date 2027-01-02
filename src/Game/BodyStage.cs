@@ -204,6 +204,7 @@ namespace ForestOverlay.Game
                 BodyTrack.Fire f = b.Fires[s];
                 if (c.Flames[s] != null)
                 {
+                    if (f.InWorld) Place(c.Flames[s].transform, f);   // it stands while the body's top part may move
                     // As in the run: no new particles for the last moments before it was out.
                     float gone = c.FlameFade[s] - (f.Until - t);
                     bool quiet = gone > 0f;
@@ -224,9 +225,7 @@ namespace ForestOverlay.Game
                 Transform bone = f.Bone < c.Bones.Length ? c.Bones[f.Bone] : null;
                 GameObject flame = bone != null ? ActorFlames.Make(f.Prefab, bone) : null;
                 if (flame == null) { c.FlameFailed[s] = true; continue; }   // not tried again each frame
-                Turn r = f.R.Unit();
-                flame.transform.localPosition = f.P;
-                flame.transform.localRotation = new Quaternion(r.X, r.Y, r.Z, r.W);
+                Place(flame.transform, f);
                 // The game's flame keeps its own size when it is hung on the bone (PC, I-1202: 1.10
                 // on a bone of 1.10, the copy's was 1.21): the bone's size is taken out again.
                 Vector3 own = flame.transform.localScale, bones = bone.lossyScale;
@@ -239,6 +238,14 @@ namespace ForestOverlay.Game
                 c.FlameQuiet[s] = fading > 0f;
                 c.Flames[s] = flame;
             }
+        }
+
+        private static void Place(Transform flame, BodyTrack.Fire f)
+        {
+            Turn r = f.R.Unit();
+            Quaternion q = new Quaternion(r.X, r.Y, r.Z, r.W);
+            if (f.InWorld) { flame.position = f.P; flame.rotation = q; }
+            else { flame.localPosition = f.P; flame.localRotation = q; }
         }
 
         private static void Douse(Copy c)

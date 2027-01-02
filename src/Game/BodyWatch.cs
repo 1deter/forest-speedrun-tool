@@ -33,6 +33,7 @@ namespace ForestOverlay.Game
         {
             public Transform Root;
             public string Kind;
+            public bool Piece;         // cut or blown off: no flame beside it is its own
             // Found at its first reading:
             public Transform[] Bones;
             public string[] Names;
@@ -203,6 +204,7 @@ namespace ForestOverlay.Game
         {
             Lies(root);
             Met(root);
+            if (Bodies.Count > 0 && Bodies[Bodies.Count - 1].Root == root) Bodies[Bodies.Count - 1].Piece = true;
         }
 
         /// Is it a body, or in one, that is followed here already? Not a thing for Game/PropWatch then.
@@ -262,19 +264,21 @@ namespace ForestOverlay.Game
                 float far = (b.Root.position - player).sqrMagnitude;
                 if (far > Far * Far || (b.Track == null && far > Near * Near)) { b.NextPose = t + 0.5f; continue; }
                 try { ReadOne(set, b, t, far); }
-                catch (Exception e)
-                {
-                    b.Refused = true;   // not tried again each frame
-                    if (!_failed && _log != null) _log.LogWarning("Replay bodies: '" + b.Kind + "' could not be read on: " + e.GetType().Name + ": " + e.Message);
-                    _failed = true;
-                }
+                catch (Exception e) { Fail(b, e); }
             }
+        }
+
+        private static void Fail(Body b, Exception e)
+        {
+            b.Refused = true;   // not tried again each frame
+            if (!_failed && _log != null) _log.LogWarning("Replay bodies: '" + b.Kind + "' could not be read on: " + e.GetType().Name + ": " + e.Message);
+            _failed = true;
         }
 
         private static void TryFlames(BodySet set, Body b, float t)
         {
             try { ReadFlames(set, b, t); }
-            catch (Exception) { b.Refused = true; }
+            catch (Exception e) { Fail(b, e); }
         }
 
         private static void ReadOne(BodySet set, Body b, float t, float far)
@@ -330,8 +334,8 @@ namespace ForestOverlay.Game
         // Flames whose burn was over before the swap are not hung on it: they stay in the
         // world where the living one was and burn on for seconds (IL, the same note, A4; a
         // creepy killed 3 s after it was lit, I-1752). One of those near a new body whose
-        // own burning one is gone goes into that body's track too, against its top part,
-        // which does not move while the parts fall.
+        // own burning one is gone goes into that body's track too, with its place in the world:
+        // the body's top part may move (a cannibal's is laid on the ground).
         private const float FlameWindow = 3f;
         private const float LooseNear = 8f;
         private const float LooseStays = 1f;
@@ -364,6 +368,7 @@ namespace ForestOverlay.Game
                 bool loose = f.parent == null;
                 if (loose)
                 {
+                    if (b.Piece) continue;
                     GameObject owner = ActorFire.LiveOn[i];
                     if (owner != null && owner.activeInHierarchy) continue;   // still the living one's
                     if ((f.position - b.Root.position).sqrMagnitude > LooseNear * LooseNear) continue;
@@ -384,12 +389,12 @@ namespace ForestOverlay.Game
                 }
                 if (bone < 0) continue;
                 Transform on = b.Bones[bone];
-                Vector3 p = on.InverseTransformPoint(f.position);
-                Quaternion q = Quaternion.Inverse(on.rotation) * f.rotation;
+                Vector3 p = loose ? f.position : on.InverseTransformPoint(f.position);
+                Quaternion q = loose ? f.rotation : Quaternion.Inverse(on.rotation) * f.rotation;
                 string name = g.name;
                 int clone = name.IndexOf("(Clone)", StringComparison.Ordinal);
                 if (clone > 0) name = name.Substring(0, clone);
-                int slot = set.Fire(b.Track, t, bone, name, p, new Turn(q.x, q.y, q.z, q.w));
+                int slot = set.Fire(b.Track, t, bone, loose ? BodyTrack.World + name : name, p, new Turn(q.x, q.y, q.z, q.w));
                 if (slot < 0) continue;
                 if (b.Flames == null) { b.Flames = new GameObject[BodyTrack.MaxFires]; b.FlameSlot = new int[BodyTrack.MaxFires]; b.FlameParticles = new ParticleSystem[BodyTrack.MaxFires]; b.FlameLoose = new bool[BodyTrack.MaxFires]; b.FlameAt = new Vector3[BodyTrack.MaxFires]; }
                 b.Flames[b.FlameN] = g;

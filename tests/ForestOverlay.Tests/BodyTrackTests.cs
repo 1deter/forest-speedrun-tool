@@ -114,6 +114,27 @@ namespace ForestOverlay.Tests
         }
 
         [Fact]
+        public void AFlameBesideTheBodyKeepsItsPlaceInTheWorld()
+        {
+            Attempt a = new Attempt();
+            a.AnchorLabel = "x";
+            a.Duration = 70f;
+            RunSample s;
+            s.T = 0f; s.P = Vector3.zero; s.Speed = 0f;
+            a.Samples.Add(s);
+            a.Bodies = Fall();
+            BodyTrack was = a.Bodies.Bodies[0];
+            Assert.Equal(2, a.Bodies.Fire(was, 10.2f, 0, BodyTrack.World + "EnemyCreepyFireBody", new Vector3(645.5f, 96.25f, -697.5f), Turn.None));
+            string text = AttemptFormat.Write(a);
+            Assert.Contains("|0|@EnemyCreepyFireBody|645.5|96.25|-697.5|", text);
+            BodyTrack b = AttemptFormat.Parse(text.Split('\n')).Bodies.Bodies[0];
+            Assert.True(b.Fires[2].InWorld);
+            Assert.Equal("EnemyCreepyFireBody", b.Fires[2].Prefab);
+            Assert.Equal(96.25f, b.Fires[2].P.y, 2);
+            Assert.False(b.Fires[0].InWorld);
+        }
+
+        [Fact]
         public void BrokenLinesAreSkipped()
         {
             BodySet set = new BodySet();

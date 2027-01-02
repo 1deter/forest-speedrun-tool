@@ -3034,8 +3034,9 @@ his to overturn.
     the living one was, without a parent, and burn on for seconds. They
     were lost with the living copy. Now one that is within 8 m of a body
     in its first 3 s, and whose own burning one is gone, is recorded as
-    that body's flame against its top part (the same `cf` lines, so older
-    versions show it too). One that moves over 1 m from there has gone to
+    that body's flame, standing at its place in the world (a `cf` line with
+    `@` before the flame's name; an older version shows none, as before).
+    A piece cut or blown off takes none. One that moves over 1 m from there has gone to
     something else and ends. Runs recorded before stay without them.
   - **When a flame is out** (T-2311, 2026-12-24; PC: I-1200 to I-1202 on
     v0.24.504). The first build went by the flame OBJECT and burnt too
