@@ -4878,7 +4878,7 @@ header, `Data/RideState`).
   The chair's trigger (`activateBench`) has its own `Sitting`, written by its `Update` alone; `UpFromBench` from outside leaves it True
   and E then only clears it. After an ordinary E to get up the script is off, and E does nothing until the player steps away and
   back: the game's own way (live, tester-2, 2027-01-02). `PlayerSitAction.currentChair` is that trigger, never cleared.
-- **The crane** (IL + live, the same): `playerCraneClimbAction._onCrane`; `StickToCrane` sets x, z and the turn every frame, no parent, not
+- **The crane** (IL + live, the same; `_onCrane` and `_triggerTr` IL alone): held while `playerCraneClimbAction._onCrane`; `StickToCrane` sets x, z and the turn every frame, no parent, not
   kinematic. `ForceCraneReset()` asks only for `_triggerTr` (null when nobody is on) and has `CraneTrigger.UnlockPlayer` let go:
   `ExitCraneClimb`, `_state` Idle, `Grabber.Filter` null.
 - **The rock thrower** (the same): held while `AnimControl.onRockThrower`. `exitThrower()` has no check; it undoes the hold, `doThrower` then ends

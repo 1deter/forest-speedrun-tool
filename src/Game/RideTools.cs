@@ -281,14 +281,15 @@ namespace ForestOverlay.Game
             body.useGravity = true;
         }
 
-        /// The player rows. The weapon is put away then, and the game takes it out again once they let go.
-        public static bool AtOar()
+        /// At the oar, the crane or the rock thrower: the weapon is put away then, and the game takes it out again once they let go.
+        public static bool WeaponAway()
         {
             try
             {
                 Resolve();
                 object anim = Anim();
-                return anim != null && _oarOf != null && (_oarOf.GetValue(anim) as Component) != null;
+                if (anim == null) return false;
+                return (_oarOf != null && (_oarOf.GetValue(anim) as Component) != null) || Flag(_atThrower, anim) || Flag(_onCrane, Action(_craneAction));
             }
             catch (Exception) { return false; }
         }

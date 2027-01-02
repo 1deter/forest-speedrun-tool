@@ -989,6 +989,13 @@ namespace ForestOverlay.Game
                 Action before2 = BeforeLoad;
                 BeforeLoad = null;
                 if (before2 != null) before2();
+                // Taken again in the moments since, by an E of the player (T-2890).
+                string seat = RideTools.LeaveSeat();
+                if (seat.Length > 0)
+                {
+                    DropDelayedEquip();
+                    _log.LogInfo("Savestate restore (in place): " + seat + " once more.");
+                }
                 _loadNow.Invoke(null, new object[] { bytes != null ? (object)bytes : data, false, false, complete });
                 started = true;
                 RestoreGarbage.Mark("LoadNow");

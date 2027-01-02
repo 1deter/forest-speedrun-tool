@@ -146,8 +146,8 @@ namespace ForestOverlay.Modules
             if (hands == null) return null;
             if (BookClose.IsOpen()) ResetPlan.AddPutAway(hands, _bridge.PreviousHeld());
             // A cave door's walk has put the weapon away the same way (the right hand alone).
-            // So has a raft's oar.
-            else if (CaveDoorWalk.OnFoot || RideTools.AtOar()) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
+            // So have a raft's oar, the crane and the rock thrower.
+            else if (CaveDoorWalk.OnFoot || RideTools.WeaponAway()) ResetPlan.AddPutAway(hands, ResetPlan.RightHandOnly(_bridge.PreviousHeld()));
             return hands;
         }
 
@@ -713,9 +713,9 @@ namespace ForestOverlay.Modules
                     // Hand slots only, whatever the clothing slots hold (T-0487).
                     if (heldBefore.Count > 0 && BookClose.IsOpen() && ResetPlan.AddPutAway(held, heldBefore) > 0)
                         Ctx.Log.LogInfo("Savestate capture: the book is open - held items taken from what it put away (" + HeldNames(held) + ").");
-                    // At a raft's oar: what the game takes out again once they let go (T-2889).
-                    else if (heldBefore.Count > 0 && !BookClose.IsOpen() && RideTools.AtOar() && ResetPlan.AddPutAway(held, ResetPlan.RightHandOnly(heldBefore)) > 0)
-                        Ctx.Log.LogInfo("Savestate capture: at a raft's oar - held items taken from what it put away (" + HeldNames(held) + ").");
+                    // At a raft's oar, the crane or the rock thrower: what the game takes out again once they let go (T-2889).
+                    else if (heldBefore.Count > 0 && !BookClose.IsOpen() && RideTools.WeaponAway() && ResetPlan.AddPutAway(held, ResetPlan.RightHandOnly(heldBefore)) > 0)
+                        Ctx.Log.LogInfo("Savestate capture: at an oar, a crane or a rock thrower - held items taken from what it put away (" + HeldNames(held) + ").");
                     break;
                 }
                 case 1:
