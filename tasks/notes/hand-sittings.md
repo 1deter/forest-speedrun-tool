@@ -4,8 +4,8 @@ Brought up to date 1 January 2027, after sitting 12. Sittings 2a to 12 are playe
 (`git show 8477b9a17:tasks/notes/hand-sittings.md`) and in the testers' notes. What is below was put together from the tasks' notes, their evidence and the rounds' own
 lists, not tried in a game: a line that fails is this page's fault. Note it, do the step by the mouse, go on. One sitting is one tester and one start.
 
-**88 of the plan's 532 checks are open:** 60 a tester can play alone (the sittings below),
-6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13.
+**83 of the plan's 532 checks are open:** 55 a tester can play alone (the sittings below),
+6 need something a tester has not (*Apart*), 22 have nothing to play. T-2285 is not in the plan; its steps are in 13. Nor is T-2327, open for `T-2327-in-game.md` 1 (a floor by hand).
 
 ## The same for every sitting
 
