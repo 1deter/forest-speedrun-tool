@@ -1,2 +1,13 @@
 round 35, by hand: 1 step(s)
-round: cannot start - this round starts the game on a config of its own: close the game first
+a round before this one was cut off: its settings file is back as it was (what it replaced: com.deter.forestoverlay.cfg.round-replaced)
+LOOK  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+starting the round's local website ...
+deploying this checkout's Dev build (both files) ...
+starting the game, loading slot 5 ...
+LOOK at C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\tests\e2e\reports\hands\slots-1.png: ANONYMOUS, the test saves? then `play-hands.py ok`, else `play-hands.py no` (10 min)
+    the hands are ready
+pass     h18a 18 pieces played by hand | read ended
+
+round 35 at v0.24.557: 1 pass
+PROBLEM  the game's saved window size was 1920x1080 before this round, not the author's 2560x1664: it was lost before, and the round puts back what it found; set the game's resolution by hand
+all the rest: C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\tests\e2e\reports\round35-20270102-100148\log.txt

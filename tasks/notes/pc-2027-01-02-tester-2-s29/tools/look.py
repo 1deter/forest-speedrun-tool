@@ -1,3 +1,5 @@
+def pl(h): return [float(v) for v in S.PLACE.search("\n".join(g.run("get %s Transform.position"%h)[0].lines)).groups()]
+def yaw(p,q): return math.degrees(math.atan2(q[0]-p[0],q[2]-p[2]))%360
 def look(p,q,pitch=None,w=0.3):
     d=math.hypot(q[0]-p[0],q[2]-p[2]); pt=math.degrees(math.atan2(p[1]+.7-q[1],d)) if pitch is None else pitch; g.run("tp %.2f %.2f %.2f %.0f"%(p[0],p[1],p[2],yaw(p,q)),*S.tilt(pt),"wait %g"%w)
 def val(h,f): a=g.run("get %s %s"%(h,f),errors_ok=True)[0]; return a.error[:60] if a.error else " ".join(a.lines).split("=",1)[-1].strip()[:60]
@@ -5,7 +7,7 @@ def val(h,f): a=g.run("get %s %s"%(h,f),errors_ok=True)[0]; return a.error[:60] 
 def bst(h): return [val(h,"lb_Bird."+f).split(" ")[0] for f in ("flying","landing","perched","onGround")]
 LB={"tr":[]}
 def land(r_,out):
-    ME=me(); end=time.time()+150; cur_=None; shot=None
+    ME=me(); end=time.time()+55; cur_=None; shot=None
     def el(): return S.number(g.run(S.elapsed(r))[0])
     while time.time()<end:
         N=S.nearest(r,"lb_Bird",30)
