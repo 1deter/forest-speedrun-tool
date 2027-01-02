@@ -149,16 +149,14 @@ def taken(r):
             g.run(*s.before_it(place, 1, 60), "wait 1.5", "call %s PickUp.GrabEnter" % handle, "wait 0.3", "hold Take 1.2", "wait 1.6", errors_ok=True)
             g.run(at(home), "wait 4")
             before, key = settled(r, 40), place
-            if before and not back(key, before):
+            if not all(STREWN.search(name) for name, _ in before) and not back(key, before):
                 break
             key = None
         if key:
             break
     if not key:
-        return r.stop("no stick, marigold or mushroom could be taken within 40 m of the rounds' place or at the meadow")
+        return r.stop("no stick, marigold or mushroom could be taken within 40 m of the rounds' place or at the meadow with more than strewn stones and sticks left there")
     print("taken at", home, key)
-    if all(STREWN.search(name) for name, _ in before):
-        return r.stop("nothing but strewn stones and sticks lies within 40 m, so nothing says what a replay lost")
     print("pickups within 40 m before WATCH:", before)
     for way, seconds in (("ESC after 5 s", 5), ("WATCH again at once, ESC at the far end", None)):
         mark = s.show(r, BARE)
