@@ -1,0 +1,243 @@
+=== piece q1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "piece 1", line 201
+    SP="e2e-s29-water"; b.clean(r); clock.make_state(r,SP,LAND,hands=True,start="manual")
+    ^^
+IndentationError: expected an indented block after function definition on line 199
+
+
+=== piece q1
+rows 347 mine 85 ['"ActorReader.FindGeese"  (String)', '"RunRecorder.SampleActors"  (String)', '"ShapeKeys.Read"  (String)', '"BodyStage.Read"  (String)', '"BodyStage.Read"  (String)', '"EnemyKeeper.Read"  (String)', '"SleepersDown.Read"  (String)', '"BodyTurns.Read"  (String)', '"FoodKeeper.Read"  (String)', '"MeatClock.Read"  (String)', '"BuildingPrefabs.Read"  (String)', '"StreamedZones.Read"  (String)', '"WeatherKeeper.Read"  (String)', '"WeaponNumbers.Read"  (String)', '"OwnRunsReader.Read"  (String)', '"ActionRecorder.Read"  (String)', '"ActorReader.Read"  (String)', '"AnimReader.Read"  (String)', '"BagWatch.Read"  (String)', '"BodyLookReader.Read"  (String)', '"BodyWatch.Read"  (String)', '"BookWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"ClipWatch.Read"  (String)', '"CoopGame.Read"  (String)', '"DialReader.Read"  (String)', '"GameLoading.Read"  (String)', '"HeldFxReader.Read"  (String)', '"HeldUpgradesReader.Read"  (String)', '"HeldViewReader.Read"  (String)', '"LooseWatch.Read"  (String)', '"MenuTape.Read"  (String)', '"MenuWatch.Read"  (String)', '"NatureGuideReader.Read"  (String)', '"ObjectProbe.Read"  (String)', '"PartTable.Read"  (String)', '"PartWatch.Read"  (String)', '"PlayerStateReader.Read"  (String)', '"PromptWatch.Read"  (String)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 201, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: first move: not within 60 s
+
+
+=== piece q1
+rows 347 mine 85 ['"ActorReader.FindGeese"  (String)', '"RunRecorder.SampleActors"  (String)', '"ShapeKeys.Read"  (String)', '"BodyStage.Read"  (String)', '"BodyStage.Read"  (String)', '"EnemyKeeper.Read"  (String)', '"SleepersDown.Read"  (String)', '"BodyTurns.Read"  (String)', '"FoodKeeper.Read"  (String)', '"MeatClock.Read"  (String)', '"BuildingPrefabs.Read"  (String)', '"StreamedZones.Read"  (String)', '"WeatherKeeper.Read"  (String)', '"WeaponNumbers.Read"  (String)', '"OwnRunsReader.Read"  (String)', '"ActionRecorder.Read"  (String)', '"ActorReader.Read"  (String)', '"AnimReader.Read"  (String)', '"BagWatch.Read"  (String)', '"BodyLookReader.Read"  (String)', '"BodyWatch.Read"  (String)', '"BookWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"BuildWatch.Read"  (String)', '"ClipWatch.Read"  (String)', '"CoopGame.Read"  (String)', '"DialReader.Read"  (String)', '"GameLoading.Read"  (String)', '"HeldFxReader.Read"  (String)', '"HeldUpgradesReader.Read"  (String)', '"HeldViewReader.Read"  (String)', '"LooseWatch.Read"  (String)', '"MenuTape.Read"  (String)', '"MenuWatch.Read"  (String)', '"NatureGuideReader.Read"  (String)', '"ObjectProbe.Read"  (String)', '"PartTable.Read"  (String)', '"PartWatch.Read"  (String)', '"PlayerStateReader.Read"  (String)', '"PromptWatch.Read"  (String)']
+rows 347 ['"RunRecorder.SampleActors"  (String)', '"ActorReader.Read"  (String)', '"SceneWatch.Read"  (String)']
+shore on followed 0 {'RunRecorder.SampleActors"': (1739, 0.025, 0.258), 'ActorReader.Read"': (1742, 0.0009, 0.02), 'SceneWatch.Read"': (1745, 0.0026, 0.072)}
+    met,reach,things,named ['293', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 214 readings, 0.020 ms each, worst 0.072 ms, 0 over 0.5 ms; sweep 293 met, asked 0.066, names 0.009"
+shore off followed 0 {'RunRecorder.SampleActors"': (1741, 0.023, 0.109), 'ActorReader.Read"': (1744, 0.0009, 0.022), 'SceneWatch.Read"': (1747, 0.0007, 0.008)}
+    met,reach,things,named ['293', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 218 readings, 0.003 ms each, worst 0.005 ms, 0 over 0.5 ms; sweep 293 met, asked 0.000, names 0.000"
+shore on followed 1 {'RunRecorder.SampleActors"': (1393, 0.0313, 6.045), 'ActorReader.Read"': (1396, 0.0032, 2.164), 'SceneWatch.Read"': (1399, 0.0028, 0.06)}
+    met,reach,things,named ['295', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 224 readings, 0.021 ms each, worst 0.081 ms, 0 over 0.5 ms; sweep 294 met, asked 0.073, names 0.010"
+shore off followed 1 {'RunRecorder.SampleActors"': (1730, 0.027, 0.436), 'ActorReader.Read"': (1733, 0.0024, 0.03), 'SceneWatch.Read"': (1736, 0.0007, 0.005)}
+    met,reach,things,named ['295', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 215 readings, 0.003 ms each, worst 0.005 ms, 0 over 0.5 ms; sweep 295 met, asked 0.000, names 0.000"
+shore jump 200 m and back followed 1 {'RunRecorder.SampleActors"': (2089, 0.0285, 0.221), 'ActorReader.Read"': (2092, 0.0019, 0.044), 'SceneWatch.Read"': (2095, 0.0028, 0.087)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 278 readings, 0.018 ms each, worst 0.086 ms, 0 over 0.5 ms; sweep 297 met, asked 0.061, names 0.010"
+pond on followed 8 {'RunRecorder.SampleActors"': (1688, 0.0338, 0.162), 'ActorReader.Read"': (1691, 0.0034, 0.06), 'SceneWatch.Read"': (1694, 0.0033, 0.073)}
+    met,reach,things,named ['339', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 219 readings, 0.025 ms each, worst 0.078 ms, 0 over 0.5 ms; sweep 339 met, asked 0.066, names 0.010"
+pond off followed 9 {'RunRecorder.SampleActors"': (1674, 0.0327, 0.155), 'ActorReader.Read"': (1677, 0.0038, 0.048), 'SceneWatch.Read"': (1680, 0.0007, 0.012)}
+    met,reach,things,named ['340', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 226 readings, 0.003 ms each, worst 0.012 ms, 0 over 0.5 ms; sweep 340 met, asked 0.000, names 0.000"
+pond on followed 9 {'RunRecorder.SampleActors"': (617, 0.036, 0.165), 'ActorReader.Read"': (620, 0.0038, 0.05), 'SceneWatch.Read"': (623, 0.0032, 0.073)}
+    met,reach,things,named ['340', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 220 readings, 0.025 ms each, worst 0.084 ms, 0 over 0.5 ms; sweep 340 met, asked 0.069, names 0.011"
+recorder 92.3576
+
+[722.8, 57.29, 401.9]
+
+=== piece q2
+shore again 0 followed 0 {'RunRecorder.SampleActors"': (1692, 0.0258, 0.117), 'ActorReader.Read"': (1695, 0.001, 0.021), 'SceneWatch.Read"': (1698, 0.003, 0.061)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 221 readings, 0.020 ms each, worst 0.061 ms, 0 over 0.5 ms; sweep 297 met, asked 0.056, names 0.010"
+shore again 1 followed 0 {'RunRecorder.SampleActors"': (1674, 0.0258, 0.132), 'ActorReader.Read"': (1677, 0.001, 0.021), 'SceneWatch.Read"': (1680, 0.0029, 0.06)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 220 readings, 0.021 ms each, worst 0.067 ms, 0 over 0.5 ms; sweep 297 met, asked 0.061, names 0.010"
+shore again 2 followed 0 {'RunRecorder.SampleActors"': (431, 0.0254, 0.116), 'ActorReader.Read"': (434, 0.001, 0.019), 'SceneWatch.Read"': (437, 0.0025, 0.059)}
+    met,reach,things,named ['297', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 227 readings, 0.020 ms each, worst 0.061 ms, 0 over 0.5 ms; sweep 297 met, asked 0.056, names 0.010"
+shore again 3 followed 0 {'RunRecorder.SampleActors"': (1678, 0.0257, 0.14), 'ActorReader.Read"': (1681, 0.001, 0.02), 'SceneWatch.Read"': (1684, 0.0028, 0.074)}
+    met,reach,things,named ['299', '42', '9', '30'] Spent() returned "9 buildings, 210 meshes; 227 readings, 0.021 ms each, worst 0.074 ms, 0 over 0.5 ms; sweep 299 met, asked 0.063, names 0.010"
+
+=== piece q3
+RESTART from [760.0, 67.62, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] ["[Info   :ForestOverlay] Savestate restore start state of 'e2e-s29-plain' in place: done in 194 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not fou"]
+Quick from [760.0, 68.37, -560.0] [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+[] ["[Info   :ForestOverlay] Savestate restore 'e2e-s29-plainq' in place: done in 263 ms, identifiers 265 -> 265, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found' 0, problem"]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 5", line 181, in <module>
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\ForestCopies\\2\\BepInEx\\config\\LogOutput.log'
+
+
+=== piece s1
+([648.2, 95.05, -693.0], ['9', '42']) ([642.01, 61.04, 402.69], ['9', '42'])
+["#-72036 'Ex_WallDefensiveGateBuilt(Clone)' (Transform)  (Transform)   [0] #-74830 'WallChunk' (Transform)", '(674.37, 92.7, -697)  (Vector3)']
+["#-71434 'Ex_WallChunkBuilt(Clone)' (Transform)  (Transform)   [0] #-74270 'WallChunk' (Transform)   [1] #-74382 'lods' (Transform)   [2] #-74396 'WallChunk(Clone)' (Transform)   [3] #-74508 'WallChunk(Clone)' (Transform)   [4] #-74620 'collision' (Transform)   [5] #-74646 'ExLog_WallDoorBuilt(Clone)' (Transform)", '(630.37, 93.45, -693)  (Vector3)']
+["#-71684 'GardenBuilt(Clone)' (Transform)  (Transform)   [0] #-71706 'PlantPos1' (Transform)   [1] #-71712 'Dirt' (Transform)   [2] #-71720 'PlantPos2' (Transform)   [3] #-71726 'PlantPos3' (Transform)   [4] #-71732 'PlantPos4' (Transform)   [5] #-71738 'PlantPos5' (Transform)   [6] #-71744 'PlantPos6' (Transform)   [7] #-71750 'PlantPos7' (Transform)   [8] #-71756 'Trigger' (Transform)   [9] #-71806 'Renderers' (Transform)   [10] #-71842 'Collision' (Transform)", '(651.99, 92.95, -719.63)  (Vector3)']
+["#-71456 'WeaponRackBuilt(Clone)' (Transform)  (Transform)   [0] #-71480 'Slot' (Transform)   [1] #-71492 'Collision' (Transform)   [2] #-71506 'Slot' (Transform)   [3] #-71518 'Slot' (Transform)   [4] #-71530 'Slot' (Transform)   [5] #-71542 'Icons' (Transform)   [6] #-71578 'jumpPos' (Transform)   [7] #-71584 'LodGroup' (Transform)", '(639.98, 92.99, -713.78)  (Vector3)']
+["#-72060 'ArmorMannequinBuilt(Clone)' (Transform)  (Transform)   [0] #-72080 'Trigger' (Transform)   [1] #-72546 'collision' (Transform)   [2] #-72560 'LodGroup' (Transform)", '(662.06, 95.04, -713.68)  (Vector3)']
+["#-72884 'FoodHolderLarge_Built new(Clone)' (Transform)  (Transform)   [0] #-72904 'Collision' (Transform)   [1] #-72918 'Trigger' (Transform)   [2] #-73056 'LodGroup' (Transform)", '(630.12, 93.82, -713.82)  (Vector3)']
+["#-73140 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)   [0] #-73158 'Trigger' (Transform)   [1] #-73254 'BillBoardCookHeld' (Transform)   [2] #-73264 'collision' (Transform)   [3] #-73276 'collision' (Transform)   [4] #-73288 'collision' (Transform)   [5] #-73302 'dryingRackstructureInfo' (Transform)   [6] #-73310 'LodGroup' (Transform)", '(622.16, 96.98, -721.36)  (Vector3)']
+["#-73442 'Trap_RopeBuilt(Clone)' (Transform)  (Transform)   [0] #-73466 'base_jnt' (Transform)   [1] #-73546 'BillBoardDangerZone' (Transform)   [2] #-73556 'char_stick_geo_temp8' (Transform)   [3] #-73564 'char_stick_geo_temp9' (Transform)   [4] #-73572 'lc_perchTarget' (Transform)   [5] #-73578 'lc_perchTarget' (Transform)   [6] #-73584 'lc_perchTarget' (Transform)   [7] #-73590 'lc_perchTarget' (Transform)   [8] #-73596 'mainRope' (Transform)   [9] #-73602 'matchPos' (Transform)   [10] #-73606 'noose_loose' (Transform)   [11] #-73612 'noose_tight1' (Transform)   [12] #-73618 'polySurface2' (Transform)   [13] #-73626 'polySurface8' (Transform)   [14] #-73662 'polySurface9' (Transform)   [15] #-73670 'cutRopeTrigger' (Transform)   [16] #-73680 'simpleNoose' (Transform)   [17] #-73692 'simpleRope' (Transform)   [18] #-73704 'simpleRope' (Transform)   [19] #-73716 'collision' (Transform)   [20] #-73728 'trigger' (Transform)   [21] #-73742 'lc_perchTarget' (Transform)   [22] #-73748 'resetTrigger' (Transform)   [23] #-73800 'collision' (Transform)   [24] #-73822 'Log_Main_low (2)' (Transform)   [25] #-73830 'Log_Main_low (3)' (Transform)   [26] #-73838 'Log_Main_low (4)' (Transform)   [27] #-73846 'Log_Main_low (5)' (Transform)   [28] #-73854 'Log_Main_low (6)' (Transform)   [29] #-73862 'Log_Main_low (7)' (Transform)", '(602.23, 92.86, -688.45)  (Vector3)']
+["#-73872 'Ghost_LogHolder(Clone)' (Transform)  (Transform)   [0] #-73886 'Renders' (Transform)   [1] #-74018 'Trigger' (Transform)   [2] #-74030 'LastBuiltLocation' (Transform)   [3] #-74038 'ColliderSelector' (Transform)", '(612.1, 94.92, -692.06)  (Vector3)']
+
+=== piece s2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 2", line 193, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 2", line 191, in base2
+  File "piece 2", line 177, in look
+NameError: name 'yaw' is not defined. Did you mean: 'raw'?
+
+
+=== piece s3
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 3", line 178, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\tests\rounds\side_by_side.py", line 185, in show
+    x.watch(r, sid)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\tests\rounds\replays.py", line 99, in watch
+    r.until("the replay of %s" % sid, lambda: on(r), seconds)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the replay of e2e-s29-far: not within 60 s
+
+
+=== piece s2
+([640.46, 61.45, 402.66], ['0', '42', '290']) ([645.0, 95.1, -703.0], ['9', '42', '127']) ['WeaponRackBuilt(Clone)', 'Ghost_LogHolder(Clone)', 'Trap_RopeBuilt(Clone)', 'DryingRackLiteBuilt(Clone)', 'FoodHolderLarge_Built new(Clone)', 'ArmorMannequinBuilt(Clone)', 'Ex_WallDefensiveGateBuilt(Clone)', 'GardenBuilt(Clone)', 'Ex_WallChunkBuilt(Clone)']
+['TheForest.Buildings.World.BuildingHealth'] (11.9496, 'Collapse(Vector3 origin): done') {'run0': {'LogMid_Spike': 5}, 'run7': {}} {'g0': 9.7258, 'g1': 13.377, 'g7': 21.0255, 'end': 24.2809}
+
+=== piece s3
+{'run0': {'LogMid_Spike': 5}, 'run7': {}, 'own': {'LogMid_Spike': 5}, 're0': {'LogMid_Spike': 5}, 're-before': {'LogMid_Spike': 5}, 're-after': {'LogMid_Spike': 1}, 're1': {}, 're7': {}}
+
+=== piece b1
+readings 10 [(29.3756, [('#-111912', [642.6, 102.5, -658.0], ['True', 'False', 'False', 'False']), ('#-111064', [660.9, 93.0, -671.5], ['False', 'False', 'True', 'True']), ('#-111750', [659.5, 92.7, -675.8], ['False', 'False', 'False', 'True'])]), (31.8034, [('#-111064', [660.9, 93.0, -671.5], ['False', 'False', 'True', 'True']), ('#-111750', [659.5, 92.7, -676.1], ['False', 'False', 'False', 'True'])]), (35.4471, [('#-111064', [660.9, 93.0, -671.5], ['False', 'False', 'True', 'True']), ('#-111750', [659.5, 92.7, -676.1], ['True', 'True', 'False', 'False']), ('#-111912', [620.2, 111.4, -649.9], ['True', 'False', 'False', 'False'])])]
+tries [{'h': '#-111750', 'name': '"lb_sparrow(Clone)"  (String)', 'air': [37.6874, [658.91, 92.7, -675.49], ['False', 'False', 'False', 'True']], 'ground': [39.303, [658.9, 92.7, -675.5], ['False', 'False', 'False', 'True']], 'down': [43.4911, [658.9, 92.7, -675.49], ['False', 'False', 'False', 'True']]}]
+ok {'h': '#-111750', 'name': '"lb_sparrow(Clone)"  (String)', 'air': [37.6874, [658.91, 92.7, -675.49], ['False', 'False', 'False', 'True']], 'ground': [39.303, [658.9, 92.7, -675.5], ['False', 'False', 'False', 'True']], 'down': [43.4911, [658.9, 92.7, -675.49], ['False', 'False', 'False', 'True']]}
+{'air0': 35.866, 'down0': 42.0667, 'end': 48.8472}
+
+=== piece b2v
+
+
+=== piece b3
+#-108858 "lb_blueBird(Clone)"  (String) True
+    ('l0', 26.57, 28.0, [False, False, False, True, (660.15, 92.7, -670.67)])
+    ('l1', 29.52, 30.94, [False, False, False, True, (660.12, 92.7, -670.67)])
+
+=== piece b4
+['activeTerrain.detailObjectDistance = 250  (Single)', 'activeTerrain.name = "MainTerrain"  (String)', 'timeScale = 1  (Single)']
+stands [651.0, 95.05, -673.0]
+slow: game seconds for a picture 0.32330000000001746 real 2.0763120651245117
+birds [('#-109284', [652.6, 94.5, -662.5]), ('#-110046', [664.9, 92.9, -670.6]), ('#-110894', [651.0, 94.0, -657.2]), ('#-111750', [667.3, 92.7, -678.6]), ('#-111064', [632.5, 97.5, -683.2]), ('#-109876', [643.3, 91.1, -640.2])]
+
+=== piece b5
+#-110894 "lb_blueBird(Clone)"  (String) True
+    ('seen', 11.0238, 11.0238, [True, True, False, False, (665.41, 95.7, -672.28)])
+    ('l0', 11.64, 13.06, [True, True, False, False, (665.93, 94.31, -671.7)])
+    ('l1', 13.68, 15.1, [True, True, False, False, (666.19, 93.64, -671.42)])
+    ('l2', 15.52, 16.94, [True, True, False, False, (666.34, 93.25, -671.26)])
+    ('l3', 17.35, 18.77, [True, True, False, False, (666.43, 93.01, -671.16)])
+    ('l4', 19.39, 20.81, [True, True, False, False, (666.48, 92.86, -671.09)])
+    ('l5', 21.22, 22.64, [True, True, False, True, (666.54, 92.7, -671.03)])
+    ('l6', 24.38, 25.8, [False, False, False, True, (666.55, 92.7, -671.03)])
+e2e-s29-birdb1003 {'l0': 11.64, 'l1': 13.68, 'l2': 15.52, 'l3': 17.35, 'l4': 19.39, 'l5': 21.22, 'l6': 24.38, 'end': 29.54}
+
+=== piece b6
+l0 11.64 run, read at 13.06 [665.93, 94.31, -671.7] replay [(0.71, 'lb_blueBird', [665.7, 94.93, -671.96], '#-360048')]
+l1 13.68 run, read at 15.1 [666.19, 93.64, -671.42] replay [(0.51, 'lb_blueBird', [666.02, 94.08, -671.61], '#-360048'), (43.02, 'lb_crow', [654.12, 131.87, -687.03], '#-360396')]
+l2 15.52 run, read at 16.94 [666.34, 93.25, -671.26] replay [(0.32, 'lb_blueBird', [666.23, 93.53, -671.38], '#-360048'), (42.42, 'lb_crow', [655.17, 131.53, -685.73], '#-360396')]
+l3 17.35 run, read at 18.77 [666.43, 93.01, -671.16] replay [(0.21, 'lb_blueBird', [666.36, 93.19, -671.23], '#-360048'), (41.67, 'lb_crow', [656.2, 131.16, -684.45], '#-360396')]
+l4 19.39 run, read at 20.81 [666.48, 92.86, -671.09] replay [(0.12, 'lb_blueBird', [666.45, 92.96, -671.14], '#-360048'), (40.73, 'lb_crow', [657.35, 130.72, -683.02], '#-360396')]
+l5 21.22 run, read at 22.64 [666.54, 92.7, -671.03] replay [(0.16, 'lb_blueBird', [666.49, 92.84, -671.09], '#-360048'), (39.76, 'lb_crow', [658.33, 130.09, -681.79], '#-360396')]
+l6 24.38 run, read at 25.8 [666.55, 92.7, -671.03] replay [(0.0, 'lb_blueBird', [666.55, 92.7, -671.03], '#-360048'), (24.67, 'lb_crow', [660.8, 115.63, -678.09], '#-360396')]
+played [(10.34, [662.96, 94.66, -674.98]), (10.96, [665.27, 96.08, -672.44]), (11.8, [665.73, 94.86, -671.93]), (12.42, [665.84, 94.58, -671.81]), (13.24, [665.96, 94.25, -671.67]), (13.85, [666.04, 94.03, -671.58]), (14.67, [666.14, 93.76, -671.47]), (15.29, [666.21, 93.59, -671.4]), (16.11, [666.28, 93.4, -671.32]), (16.73, [666.32, 93.29, -671.27]), (17.55, [666.37, 93.16, -671.22]), (18.16, [666.4, 93.08, -671.19]), (18.99, [666.44, 92.99, -671.15]), (19.6, [666.45, 92.94, -671.13])]
+
+=== piece b7
+
+
+=== piece b8
+Feather ['#-109082  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joint132  (648.97, 96.81, -677.89)  5.6 m', '#-109086  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joint132/char_feather_joint65  (648.64, 96.', '#-109182  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1  (649.06, 96.81, -678.34)  5.9 ', '#-109186  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1/char_feather_joint65 1  (648.7,', '#-376970  Feather_High(Clone)  (659.37, 93.28, -670.98)  8.8 m', '#-111218  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1  (660.18, 93.37, -674.27)  9.4 ', '#-111222  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1/char_feather_joint65 1  (660.27', '#-111122  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joint132/char_feather_joint65  (660.53, 93.']
+leaf ['0 object(s), nearest first']
+Leaf ['0 object(s), nearest first']
+replay Feather ['#-111122  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joint132/char_feather_joint65  (658.81, 93.', '#-111118  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joint132  (658.97, 93.53, -673.97)  21.1 m', '#-111218  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1  (659.31, 93.55, -673.85)  21.3', '#-111222  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1/char_feather_joint65 1  (659.61', '#-109086  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joint132/char_feather_joint65  (659.39, 93.', '#-109186  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1/char_feather_joint65 1  (659.63', '#-109082  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_leftWing_jnt1_bind/char_feather_joint132  (659.29, 93.26, -671.94)  23.1 m', '#-109182  lb_crow(Clone)/char_pelvis_joint_bind/char_chest_joint_bind/char_rightWing_jnt1_bind/char_feather_joint132 1  (659.74, 93.28, -671.97)  23.2']
+replay leaf ['0 object(s), nearest first']
+drawn 9 [('mesh', 'Feather1', 'Feather', '662.0479', '98.8127', '-670.4228', 'Feather_High(Clone)')]
+
+=== piece m1
+before ('-1', 'None')
+live-High #-109028 ['sform.position = (646.5, 61.9, 403)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)', 'orm.position = (646.5, 61.9, 401.8)  (Vector3)'] after the picture ['(646.5, 61.9, 396.7)  (Vector3)', 'True  (Boolean)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+live-None #-109028 ['rm.position = (646.5, 61.9, 402.75)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)', 'rm.position = (646.5, 61.9, 401.25)  (Vector3)'] after the picture ['(646.5, 61.9, 396.15)  (Vector3)', 'True  (Boolean)', 'False  (Boolean)', 'False  (Boolean)', 'False  (Boolean)']
+re0-High #-109028 ['orm.position = (646.5, 61.9, 404.2)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)', 'orm.position = (646.5, 61.9, 404.2)  (Vector3)'] after the picture ['(646.5, 61.9, 404.2)  (Vector3)', 'True  (Boolean)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+re1-High #-109028 ['orm.position = (646.5, 61.9, 404.2)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)', 'orm.position = (646.5, 61.9, 404.2)  (Vector3)'] after the picture ['(646.5, 61.9, 404.2)  (Vector3)', 'True  (Boolean)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+re2-High #-109028 ['orm.position = (646.5, 61.9, 404.2)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)', 'orm.position = (646.5, 61.9, 404.2)  (Vector3)'] after the picture ['(646.5, 61.9, 404.2)  (Vector3)', 'True  (Boolean)', 'False  (Boolean)', 'True  (Boolean)', 'True  (Boolean)']
+re3-None #-109028 ['orm.position = (646.5, 61.9, 404.2)  (Vector3)', 'GameObject.activeInHierarchy = True  (Boolean)', 'orm.position = (646.5, 61.9, 404.2)  (Vector3)'] after the picture ['(646.5, 61.9, 404.2)  (Vector3)', 'True  (Boolean)', 'False  (Boolean)', 'False  (Boolean)', 'False  (Boolean)']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 14", line 197, in <module>
+  File "piece 14", line 186, in fly3
+  File "piece 14", line 184, in pick
+IndexError: list index out of range
+
+
+=== piece m1
+before ('10', 'High') (what was there at the start of the PC job: -1, None)
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 15", line 193, in <module>
+  File "piece 15", line 187, in fly3
+  File "piece 15", line 185, in pick
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 247, in until
+    self.stop("%s: not within %d s" % (what, seconds))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\keen-knuth-e0ddab\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: a live bird: not within 15 s
+
+
+=== piece m0
+birds after 10.1 [('#-111064', [629, 98, -616])]
+['31.5715  (Single)'] ['True  (Boolean)']
+0 [('#-111064', [616, 99, -647])]
+1 [('#-111064', [606, 100, -669])]
+2 [('#-111064', [604, 103, -686])]
+3 []
+4 []
+
+=== piece m3
+v-live #-110302 ['osition = (656, 95.6, -672.1)  (Vector3)', 'osition = (656, 95.6, -673.3)  (Vector3)', 'ject.activeInHierarchy = True  (Boolean)'] blur on ['True  (Boolean)', 'True  (Boolean)']
+v-re1 #-110046 ['osition = (656, 95.6, -671.8)  (Vector3)', '.position = (656, 95.6, -673)  (Vector3)', 'ject.activeInHierarchy = True  (Boolean)'] blur on ['True  (Boolean)', 'True  (Boolean)']
+   clock 30.5954
+v-re2 #-110046 ['osition = (656, 95.6, -672.1)  (Vector3)', '.position = (656, 95.6, -673)  (Vector3)', 'ject.activeInHierarchy = True  (Boolean)'] blur on ['True  (Boolean)', 'True  (Boolean)']
+   clock 30.5955
+v-re3 #-110046 ['osition = (656, 95.6, -672.1)  (Vector3)', 'osition = (656, 95.6, -673.3)  (Vector3)', 'ject.activeInHierarchy = True  (Boolean)'] blur on ['False  (Boolean)', 'False  (Boolean)']
+   clock 30.5956
+put back ['-1  (Int32)', 'None  (MotionBlurQuality)', '250  (Single)', '1  (Single)']
+
+=== piece m4
+w-live #-111750 True at ['(656, 95.6, -672)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)']
+w-empty1 #-111750 True at ['(656, 300, 0)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)']
+w-re1 #-109876 True at ['(656, 95.6, -672)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)']
+w-re2 #-109876 True at ['(656, 95.6, -672)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)']
+w-empty2 #-109876 True at ['(656, 300, 0)  (Vector3)'] blur ['True  (Boolean)', 'True  (Boolean)']
+w-reN #-109028 True at ['(656, 95.6, -672)  (Vector3)'] blur ['False  (Boolean)', 'False  (Boolean)']
+w-emptyN #-109028 True at ['(656, 300, 0)  (Vector3)'] blur ['False  (Boolean)', 'False  (Boolean)']
+put back ['-1  (Int32)', 'None  (MotionBlurQuality)', '250  (Single)']
+w-re1 w-empty1 (0, 2, 864, 267) 3495
+w-re2 w-empty1 (0, 2, 864, 267) 5290
+w-re2 w-empty2 None 0
+w-empty1 w-empty2 (0, 2, 864, 267) 5269
+w-reN w-emptyN None 0
+

@@ -1,0 +1,5 @@
+g.run("release all","set %s Instance.TimeOfDay 30"%S.ATMOSPHERE,"tp 651 96 -673 90"); t0=time.time()
+while time.time()-t0<40 and not S.nearest(r,"lb_Bird",1500): g.run("wait 1")
+q=S.nearest(r,"lb_Bird",1500); show("birds after",round(time.time()-t0,1),[(h,[round(v) for v in a]) for h,a in q]); show(vl("get %s Instance.TimeOfDay"%S.ATMOSPHERE),vl("get static:TheForest.Utils.Scene SceneTracker.birdController.gameObject.activeInHierarchy"))
+g.run("tp 642 61 402.7 90")
+for i in range(5): g.run("wait 2"); show(i,[(h,[round(v) for v in a]) for h,a in S.nearest(r,"lb_Bird",1500)][:4])

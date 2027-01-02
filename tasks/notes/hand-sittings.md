@@ -44,9 +44,9 @@ mouse and keys and need the PC alone (`--alone`), and so does any row that is pl
 | 16 | what a run measures | T-1424, what is left: its row |
 | 18 | the lab and the smaller things | T-1210 T-1220 T-1213 |
 | 19 | sky, pictures, a cutscene | T-1212 T-1218 T-1215 |
-| 21 | water and birds | T-1214 T-1598 T-1258 T-2331 |
+| 21 | water and birds | T-1598 T-1258 |
 | 22 | fire on animals, food | T-2270 T-2296 |
-| 23 | hit by a cannibal | T-2251 T-2252 T-2297 |
+| 23 | hit by a cannibal | T-2252 T-2297 |
 | 24 | every building | T-1586 T-1588 |
 | 25 | loads and the camera | T-1384 T-1422 T-1626 |
 | 26 | old runs | T-1344 T-2329 T-1551 T-1626 |
@@ -186,10 +186,8 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 | Task | Do | What must be there |
 |---|---|---|
 | T-1255 | nothing left: closed 2 January (`pc-2027-01-02-tester-2-s27/run.md`) | |
-| T-1214 | looks 1, 2, 3, 5 are seen (`pc-2027-01-02-tester-2-s24/run.md`); left in `T-1210.md`'s last part: 4, a load while rowing, mended as T-2889 (its steps 1 to 4 seen, `pc-2027-01-02-tester-2-s25/run.md`), and 6, a large raft with two oars. A sled goes from (654, -711) heading east, not from round 39's plot | he stands at the spot; one raft with all its logs |
 | T-1598 | a real shark's kill in a run from a new game: a start with `--run-file` (the practice file refuses such a run) | the run's time ends at the death |
 | T-1258 | only a bird that comes down and lands: one film, `T-1255.md`, *Left for T-1258* | the same bird comes down to the same spot |
-| T-2331 | the blur's values are read, at work (`pc-2027-01-02-tester-2-s24/run.md`); left: steps 3 and 4 of `T-2331.md`, by eye | no smear or hole where an own one is hidden |
 
 ## 22: fire on animals, food
 
@@ -203,11 +201,10 @@ T-1210.md 8. The lab's things need a save in the endgame: play them with 31.
 
 ## 23: hit by a cannibal
 
-God mode off and cannibals on: `r.cheats(GodMode=False, NoEnemies=False)`. `play-round.py 35 --only 6` first.
+God mode off and cannibals on: `r.cheats(GodMode=False, NoEnemies=False)`. T-2251 is closed (`pc-2027-01-02-tester-2-s30/run.md`). `come()` and `angry` in that folder's `tools/e6.py` bring one to him in about 3 s.
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-2251 | a cannibal near him in a replay and in noclip | the own skin clean after ESC |
 | T-2252 | a run in which one hits him, paused at the hit | the red edge as in the run, nothing of the own one |
 | T-2297 | a run that begins in Cave 2 on a save with no death yet and holds the first death | in Cave 2 from its start on, and after the wake-up |
 

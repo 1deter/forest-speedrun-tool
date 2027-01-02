@@ -3239,7 +3239,8 @@ his to overturn.
   - *What they dropped* (T-2840, 2026-12-31; PC: clubs of dead cannibals in the
     replay): clubs and teeth are not drawn either. What lay there when the world
     was loaded or a state put back stays, and so does what the run took: the run
-    may need it. Other loose items stay. Not seen in game yet.
+    may need it. Other loose items stay. Clubs seen in game 2026-12-31, teeth not proved. A bird's feathers the same
+    (T-2892, 2027-01-02, PC: one was drawn in a replay; gone in game the same day).
   - *The live endgame boss* (T-2835, I-1655, 2026-12-31; not yet seen in
     game): the same, with her scripts for the music, her health and her
     waking left on, since switching those would end the music for good and
@@ -4004,6 +4005,8 @@ finish counts as a new best.
   costs about 0.1 ms a frame, adds no hitches (smoothness before
   completeness), and no row of the older table goes before
   `scripts/all-blueprints.py` shows no more differences than without it.
+  Which buildings are near is asked every 1.5 s (in a thicket less often), one column of ground a reading
+  (T-2891; coordinator, 2027-01-02: spread it over the frames): all at once it took up to 0.99 ms. A run's first round and the one after a jump go three columns a reading.
 - **The table stays beside it** for what is no mesh of a building: flames,
   smoke, lights, what flies about, doors, lifts and crates of the world,
   rides, cutscenes. In a replay it draws no mesh of a building recorded whole.

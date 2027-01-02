@@ -5,11 +5,13 @@ using UnityEngine;
 namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
-    // Is a loose thing one that the watcher's own cannibals dropped, for a
-    // replay to leave out of its picture (Game/DeadDrops, T-2840)? Pure.
+    // Is a loose thing one that the watcher's own cannibals or birds dropped,
+    // for a replay to leave out of its picture (Game/DeadDrops, T-2840)? Pure.
     //
     // By its name (seen in game: the club a cannibal carried, PC 2026-12-31;
-    // the teeth a hit knocks out, PC 2026-12-22). A club the watcher dropped
+    // the teeth a hit knocks out, PC 2026-12-22; a bird's feather, which
+    // falls slowly through the picture, PC 2027-01-02, T-2892: with "(Clone)"
+    // near birds that live, without near one just killed). A club the watcher dropped
     // themselves can't be told from it, and was not in the run either.
     // What was there when the world was last loaded or restored belongs to
     // the start the run had: it stays. So does what the run itself took.
@@ -22,7 +24,9 @@ namespace ForestOverlay.Data
         public static bool IsName(string root)
         {
             return string.Equals(root, "Club_Dynamic(Clone)", StringComparison.Ordinal) ||
-                   string.Equals(root, "TeethPickup_Dynamic(Clone)", StringComparison.Ordinal);
+                   string.Equals(root, "TeethPickup_Dynamic(Clone)", StringComparison.Ordinal) ||
+                   string.Equals(root, "Feather_High(Clone)", StringComparison.Ordinal) ||
+                   string.Equals(root, "Feather_High", StringComparison.Ordinal);
         }
 
         /// `mark`: the instance id handed out as the world was last put in place (SpawnMark; Unknown = none seen).

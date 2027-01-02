@@ -58,8 +58,8 @@ namespace ForestOverlay.Game
     // enemy that is dying as the replay begins is in no list of the living
     // and has no body yet for up to 4 s: not drawn either, and not frozen,
     // so that it ends as it would have.
-    // What the watcher's cannibals DROPPED (Game/DeadDrops, T-2840) is left
-    // out in the same way: their clubs, a tooth.
+    // What the watcher's cannibals and birds DROPPED (Game/DeadDrops, T-2840)
+    // is left out in the same way: their clubs, a tooth, a feather.
     // Only ever called from WATCH.
     // ------------------------------------------------------------------
     public static class ReplayAnimals
@@ -145,7 +145,7 @@ namespace ForestOverlay.Game
                 else if (_held[i].Dead) dead++;
             }
             return _held.Count - dead - drops + " not drawn during the replay, nor " + dead + " bodies and pieces of the dead" +
-                   (drops > 0 ? ", nor " + drops + " club(s) and teeth they dropped" : "") +
+                   (drops > 0 ? ", nor " + drops + " club(s), teeth and feathers they dropped" : "") +
                    (BodyWatch.Watching ? "" : " (they are not watched, [Runs] RecordActors is off)");
         }
 

@@ -9,6 +9,11 @@ Each pre-release bullet starts with New:, Changed: or Fixed:. A stable
 release (a milestone) has one section grouped under those three headings,
 covering every pre-release since the last stable one.
 
+## v0.24.558 - 2027-01-02
+
+- Changed: Recording a run costs less: the search for buildings near you took up to 0.9 ms of a frame every 1.5 seconds and now takes at most 0.1 ms at a time.
+- Fixed: Feathers of your own birds no longer fall through the picture of a replay.
+
 ## v0.24.557 - 2027-01-02
 
 - Fixed: RESTART, a Quick load or Go at the crane or at the rock thrower's seat puts you back at the spot, free to walk. A chair you were taken out of takes the next E.
