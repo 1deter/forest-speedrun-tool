@@ -24,7 +24,7 @@ Windows of 7 s in one run, ms. "Before" is sitting 27's reading at the same plac
 - Two windows of eleven were over 0.3 for a reason that is not the search: one reading of 6.045 (2.164 of it in `ActorReader.Read`, `SceneWatch.Read` 0.060 at worst in that window, and a fifth fewer calls in the 7 s),
   and 0.436 with the search held off. Neither came back in four more windows. What it was is not known.
 
-## T-2891 step 2, nothing missed: PASS, `FoodHolder` not built
+## T-2891 step 2, nothing missed: PASS
 
 `all-blueprints.py --only Cross Wall Raft FoodHolder TrapDeadfall Fire`: 22 kinds, 21 built, used and broken. **Every building and every part of one is in the replay.** The recorder in that run: worst reading 0.422 ms, none over 0.5
 (23 December, v0.24.496: 4.869, 4 over 0.5); sweep 130 met, asked 0.041, names 0.042.
@@ -34,8 +34,40 @@ Against the last such report (`../pc-2026-12-23h-tester2/report-short.md`), read
 - `RaftEx`: 14 ropes turned 8 to 10 degrees, as then; then also 157 parts too much, now none. `FireStand`, `TrapDeadfall`: fewer or none.
 - New lines: `WallDoorway` after a blow: logs 2 to 3 degrees off (then the blow did nothing to it); `FirePlace`: two tortoises' shells and water quads (live animals); `WallEx`, `WallDefensive`: leaves, a pine's far and near model. None is a building not met.
 - `WallDefensiveReinforcement` not built: the same exception as then.
-- No blueprint has `FoodHolder` in its name (the game calls them `SnackHolder`, `MedicineCabinet`): the page's line was wrong.
+- No blueprint has `FoodHolder` in its name (the game calls them `SnackHolder`, `MedicineCabinet`): the page's line was wrong. Both played afterwards (`blueprints2.md`): `MedicineCabinet` the same in every look, `SnackHolder` one nameless part too much after its use; the blow changed nothing on it.
 
 ## A clean start: PASS
 
 No exception, no error and no warning of the plugin's but `FirstPersonCharacter not found yet` at the title; Unity's `SteamAPI_Init() failed` (a copy). An ordinary spot from 180 m off: RESTART 194 ms, Quick load 263 ms, nothing not found, axe in the hand, he walks 6.3 m (`restart-quick.jpg`).
+
+## T-2891 step 3, the save's base: PASS
+
+A run begun at the lake, 1100 m off (`Things.Count` 0), then `tp` to (645, 95, -703) and 4 s: 9 buildings, `_knownReach` 42, all nine of the save's. The gate 30 m away broken with `BuildingHealth.Collapse` at 11.95 s.
+Its five spiked logs drawn there, run: 5 before, 0 at 21.0 s. Replay: 5 at 11.80, 1 at 12.20, 0 at 13.4 and 21.0; in the own game they stood (5), so the replay hides them. `gate-broken.jpg` (run left): the gate itself is behind leaves, the lists decide.
+
+## T-1258, a bird that lands: PASS
+
+`b5`, `b6`. A bluebird came down by itself 15 m in front of him, its script and body not touched. For the picture's sake the grass was off (`Terrain.detailObjectDistance` 0) and the game at a tenth of its speed from the moment it came down.
+`landing.jpg`, run left, replay right of each pair: in the air, lower, touching down, standing 1 s later. Same bird, same wings, same place.
+Run: (665.93, 94.31, -671.70) at 13.06 s ... `onGround` at 22.64 s, standing at (666.55, 92.70, -671.03). Replay at 24.38 s: (666.55, 92.70, -671.03), 0.00 m off. Played at 1x: comes down the same line (read ten times a second).
+The places "off" by 0.7 to 0.1 m in `output.txt` are the 1.4 s between the picture and the reading, while it still sank.
+Step 4's dark thing: the other way round here, in the replay and not in the run: a `Feather_High(Clone)` of the watcher's own world, falling (I-entry filed).
+
+## T-2331, motion blur on: no fault proved, left open
+
+- Replay paused, High, an own bird moved 0.3 m a frame across the view: picture with the bird and without it, **not one pixel differs** (`w-re2` / `w-empty2`); with None the same. The same bird live with High is drawn with streaks. `blur-paused.jpg`: live, empty, bird, bird.
+  Whether the game works out any blur while it is paused was not proved.
+- Replay playing, High, the bird at 3 m a second (`blur-playing.jpg`): in the first picture a faint grey smear right of the axe, near where the bird is. The run's own crow flies through that stretch (it is in the last picture, with no own bird there), so it does not tell.
+Left: the playing case once more at a moment of a run with no bird near, e.g. a run at the lake's shore (642, 61, 402.7); birds are only there by day and after a while, ask for one first.
+
+## Not played
+
+The large raft with two oars (T-1214); sitting 23.
+
+## Script
+
+`look.py`'s film took 1 to 3 s a reading: too slow; `b5` asks for all in one go. A picture takes 1.4 s, so slow the game first. In a paused replay a body's velocity moves nothing (`m1`): set its place each frame (`m4`). `all-blueprints.py` leaves the game open: close it before `play-hands.py`.
+
+## The PC
+
+Game closed by the script, Steam running, not restarted. 0 of 48 save files changed (`C:\ForestCopies\saves-kept-s29`, kept). Window 2560x1664. Motion blur None and frame rate -1 as before. Both plugin files of 136a4f6a6's Dev build are in copy 2.
