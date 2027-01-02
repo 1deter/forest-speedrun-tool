@@ -1,0 +1,177 @@
+=== piece a1
+old run IndexError('list index out of range')
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 1", line 205, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\rounds\side_by_side.py", line 146, in film
+    do(r, out)
+  File "piece 1", line 198, in f
+IndexError: tuple index out of range
+
+
+=== piece a1
+old run IndexError('list index out of range')
+lit 7.9114 killed 11.3342 swap 11.54 pic 14.17
+[(11.54, 4, (641.81, 98.24, -688.51, 100.0)), (12.34, 4, (640.59, 98.59, -688.68, 100.0)), (13.55, 4, (638.96, 94.03, -688.31, 86.0)), (15.99, 4, (638.96, 94.03, -688.31, 0.0)), (17.0, 4, (638.96, 94.03, -688.31, 0.0)), (18.22, 4, (638.96, 94.03, -688.31, 0.0)), (19.22, 0, None), (20.03, 0, None), (20.84, 0, None), (21.65, 0, None), (22.46, 0, None), (23.27, 0, None)]
+parents [(11.54, ["['Transform.parent = null']"]), (17.0, ["['Transform.parent = null']"]), (20.84, [])]
+[] [] s 56
+
+=== piece a2
+replay [(10.7, 4, [100.0, 100.0, 100.0, 100.0]), (11.31, 4, [100.0, 100.0, 100.0, 100.0]), (11.92, 4, [100.0, 100.0, 100.0, 100.0]), (12.32, 4, [100.0, 100.0, 100.0, 100.0]), (12.93, 4, [100.0, 100.0, 100.0, 100.0]), (13.33, 4, [93.0, 93.0, 91.0, 90.0]), (13.74, 4, [67.0, 67.0, 67.0, 67.0]), (14.34, 4, [53.0, 53.0, 52.0, 52.0]), (14.75, 4, [29.0, 28.0, 28.0, 27.0]), (15.35, 0, []), (16.16, 0, []), (16.36, 0, []), (16.57, 0, []), (16.77, 0, []), (16.97, 0, []), (17.38, 0, []), (17.79, 0, []), (17.99, 0, []), (18.39, 0, []), (18.6, 0, []), (18.8, 0, []), (19.0, 0, [])]
+run 11.54 replay 11.31 metres apart [0.11, 0.11, 0.12, 0.09] particles [100.0, 100.0, 100.0, 100.0] [100.0, 100.0, 100.0, 100.0]
+run 12.34 replay 12.32 metres apart [0.12, 0.12, 0.07, 0.1] particles [100.0, 100.0, 100.0, 100.0] [100.0, 100.0, 100.0, 100.0]
+run 13.55 replay 13.74 metres apart [0.0, 0.0, 0.0, 0.0] particles [86.0, 86.0, 85.0, 84.0] [67.0, 67.0, 67.0, 67.0]
+run 15.99 replay 16.16 metres apart [99, 99, 99, 99] particles [0.0, 0.0, 0.0, 0.0] []
+run 17.0 replay 16.97 metres apart [99, 99, 99, 99] particles [0.0, 0.0, 0.0, 0.0] []
+run 18.22 replay 18.39 metres apart [99, 99, 99, 99] particles [0.0, 0.0, 0.0, 0.0] []
+fine over the swap [(12.69, 4), (12.74, 4), (12.8, 4), (12.84, 4), (12.89, 4), (12.94, 4), (13.2, 4), (13.25, 4), (13.31, 8), (13.38, 4), (13.43, 4), (13.48, 4), (13.73, 4), (13.78, 4), (13.83, 4), (13.88, 4), (13.93, 4), (13.98, 4), (14.24, 4), (14.29, 4), (14.34, 4), (14.39, 4), (14.44, 4), (14.49, 4)]
+paused 12.288 4 places [(640.47, 98.13, -688.09), (639.62, 96.97, -687.87), (639.14, 95.38, -687.42), (639.47, 97.94, -687.04)] particles [100.0, 100.0, 100.0, 100.0] played 12.32 [0.79, 0.19, 0.28, 0.6]
+paused 14.288 4 places [(639.18, 94.54, -691.09), (638.55, 93.93, -689.76), (638.96, 94.03, -688.31), (637.52, 94.24, -690.59)] particles [58.0, 58.0, 58.0, 58.0] played 14.34 [0.0, 0.0, 0.0, 0.0]
+paused 15.288 4 places [(639.18, 94.54, -691.09), (638.55, 93.93, -689.76), (638.96, 94.03, -688.31), (637.52, 94.24, -690.59)] particles [8.0, 8.0, 8.0, 8.0] played 15.35 [99, 99, 99, 99]
+paused 12.288 4 places [(640.47, 98.13, -688.09), (639.62, 96.97, -687.87), (639.14, 95.38, -687.42), (639.47, 97.94, -687.04)] particles [100.0, 100.0, 100.0, 100.0] played 12.32 [0.79, 0.19, 0.28, 0.6]
+15.2 (15.22, [('#-200318', 639.18, 94.54, -691.09, 12.0), ('#-200342', 638.55, 93.93, -689.76, 12.0), ('#-200330', 638.96, 94.03, -688.31, 12.0), ('#-200306', 637.52, 94.24, -690.59, 12.0)])
+after ESC [] ['0 object(s), nearest first']
+[] [] s 46
+
+=== piece a3
+before the swap: played and paused at 12.3 [(640.47, 98.12, -688.08), (639.6, 96.96, -687.87), (639.11, 95.38, -687.45), (639.47, 97.9, -687.02)] jumped to 12.3 [0.01, 0.0, 0.01, 0.01]
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 4", line 27, in <module>
+  File "piece 4", line 12, in pair
+  File "piece 4", line 6, in track
+IndexError: list index out of range
+
+
+=== piece a4
+male lit 8.1218 killed 10.1364 body ['c|0|14.979|mutant_male_Dummy', 'c|1|17.968|encounterFeedingGoFake'] ['cf|0|15.050|0|0|@EnemyFireArms|641.181|92.994|-682.231|0.886|0.278|-0.255|0.270', 'cf|0|15.050|1|0|@EnemyFireArms|639.730|93.145|-680.344|0.663|-0.303|-0.684|0.031', 'cf|0|15.050|2|0|@EnemyFireBody|640.679|93.133|-680.691|0.328|0.383|-0.281|0.816', 'cf|0|15.050|3|0|@EnemyFireArms|641.181|92.994|-682.231|0.957|0.103|-0.226|0.152', 'cf|0|15.050|4|0|@EnemyFireArms|639.730|93.145|-680.344|0.840|-0.096|-0.507|-0.166', 'cf|0|15.050|5|0|@EnemyFireBody|640.679|93.133|-680.691|0.486|0.146|-0.081|0.858', 'cf|0|15.593|4', 'cf|0|15.593|3', 'cf|0|15.696|5', 'cf|0|20.507|1', 'cf|0|20.507|0', 'cf|0|20.711|2']
+run 10.36 3 on ['3386 \'char_Spine2\' (Transform)  (Transform)"]', "['Transform.parent = null']"] | replay 10.44 1 [0.63, 0.66, 0.69] [None, 100.0, 100.0] [100.0]
+run 11.37 3 on ['3386 \'char_Spine2\' (Transform)  (Transform)"]', "['Transform.parent = null']"] | replay 11.46 1 [0.7, 0.58, 0.4] [100.0, 100.0, None] [100.0]
+run 11.97 3 on ['3386 \'char_Spine2\' (Transform)  (Transform)"]', "['Transform.parent = null']"] | replay 11.87 1 [1.91, 1.92, 1.92] [100.0, 100.0, None] [100.0]
+run 12.98 2 on ["['Transform.parent = null']"] | replay 12.88 1 [0.0, 0.0] [100.0, 100.0] [100.0]
+run 15.43 2 on ["['Transform.parent = null']"] | replay 15.31 2 [0.0, 0.0] [0.0, 100.0] [100.0, 10.0]
+run 16.24 2 on ["['Transform.parent = null']"] | replay 16.32 1 [0.0, 0.0] [0.0, 100.0] [100.0]
+run 17.25 2 on ["['Transform.parent = null']"] | replay 17.33 1 [0.0, 0.0] [0.0, 100.0] [100.0]
+run 18.06 2 on ["['Transform.parent = null']"] | replay 17.74 1 [0.0, 0.0] [0.0, 100.0] [100.0]
+run 19.07 1 on ["['Transform.parent = null']"] | replay 17.74 1 [0.0] [68.0] [100.0]
+left [] [] s 77
+
+=== piece a5
+e2e-s25-onbody lit 7.9087 killed 8.2235 ['c|0|10.140|MaleCreepy_RAGDOLL'] ['cf|0|10.140|0|60|EnemyCreepyFireBody|-0.230|0.010|0.740|0.530|-0.369|-0.324|-0.691', 'cf|0|10.140|1|110|EnemyCreepyFireBody|-0.211|-0.189|-0.198|0.067|0.559|0.563|-0.605', 'cf|0|10.140|2|4|EnemyCreepyFireBody|-0.640|-0.119|-0.051|-0.050|-0.252|0.268|-0.929', 'cf|0|10.140|3|1|EnemyCreepyFireBody|-0.410|0.280|0.550|0.455|-0.495|-0.520|-0.527', 'cf|0|15.444|3', 'cf|0|15.444|2', 'cf|0|15.444|1', 'cf|0|15.444|0']
+replay (time, flames, particles) [(7.93, 4, [12.0, 13.0, 14.0, 14.0]), (8.33, 4, [36.0, 37.0, 38.0, 38.0]), (8.93, 4, [73.0, 73.0, 74.0, 75.0]), (9.34, 4, [97.0, 98.0, 98.0, 99.0]), (9.95, 2, [100.0, 0.0]), (10.37, 4, [100.0, 100.0, 100.0, 100.0]), (10.78, 4, [100.0, 100.0, 100.0, 100.0]), (11.18, 4, [100.0, 100.0, 100.0, 100.0]), (11.79, 4, [100.0, 100.0, 100.0, 100.0]), (12.2, 4, [100.0, 100.0, 100.0, 100.0]), (12.81, 4, [100.0, 100.0, 100.0, 100.0]), (13.41, 4, [76.0, 76.0, 75.0, 75.0]), (14.01, 4, [52.0, 52.0, 51.0, 50.0]), (14.42, 4, [28.0, 27.0, 27.0, 26.0]), (14.82, 4, [15.0, 15.0, 15.0, 15.0])]
+run 8.44 4 on ["['Transform.parent = null']"] replay 8.33 4 [1.66, 0.69, 1.15, 0.28] [56.0, 57.0, 58.0, 59.0]
+run 9.46 4 on ["['Transform.parent = null']"] replay 9.34 4 [1.95, 0.87, 1.82, 0.3] [100.0, 100.0, 100.0, 100.0]
+run 10.27 4 on ['Feeler_1_jnt\' (Transform)  (Transform)"]', 'd_Spine1_jnt\' (Transform)  (Transform)"]', 'd_Spine5_jnt\' (Transform)  (Transform)"]'] replay 10.37 4 [0.23, 0.3, 0.26, 0.29] [100.0, 100.0, 100.0, 100.0]
+run 11.28 4 on ['Feeler_1_jnt\' (Transform)  (Transform)"]', 'd_Spine1_jnt\' (Transform)  (Transform)"]', 'd_Spine5_jnt\' (Transform)  (Transform)"]'] replay 11.18 4 [0.05, 0.03, 0.06, 0.05] [100.0, 100.0, 100.0, 100.0]
+run 13.72 4 on ['Feeler_1_jnt\' (Transform)  (Transform)"]', 'd_Spine1_jnt\' (Transform)  (Transform)"]', 'd_Spine5_jnt\' (Transform)  (Transform)"]'] replay 14.01 4 [0.05, 0.02, 0.06, 0.05] [76.0, 75.0, 74.0, 73.0]
+run 14.53 4 on ['Feeler_1_jnt\' (Transform)  (Transform)"]', 'd_Spine1_jnt\' (Transform)  (Transform)"]', 'd_Spine5_jnt\' (Transform)  (Transform)"]'] replay 14.42 4 [0.05, 0.02, 0.06, 0.05] [28.0, 27.0, 26.0, 25.0]
+left [] []
+e2e-s25-cann lit 8.1218 killed 10.1364 ['c|0|14.979|mutant_male_Dummy', 'c|1|17.968|encounterFeedingGoFake'] ['cf|0|15.050|0|0|@EnemyFireArms|641.181|92.994|-682.231|0.886|0.278|-0.255|0.270', 'cf|0|15.050|1|0|@EnemyFireArms|639.730|93.145|-680.344|0.663|-0.303|-0.684|0.031', 'cf|0|15.050|2|0|@EnemyFireBody|640.679|93.133|-680.691|0.328|0.383|-0.281|0.816', 'cf|0|15.050|3|0|@EnemyFireArms|641.181|92.994|-682.231|0.957|0.103|-0.226|0.152', 'cf|0|15.050|4|0|@EnemyFireArms|639.730|93.145|-680.344|0.840|-0.096|-0.507|-0.166', 'cf|0|15.050|5|0|@EnemyFireBody|640.679|93.133|-680.691|0.486|0.146|-0.081|0.858', 'cf|0|15.593|4', 'cf|0|15.593|3', 'cf|0|15.696|5', 'cf|0|20.507|1', 'cf|0|20.507|0', 'cf|0|20.711|2']
+replay (time, flames, particles) [(14.7, 0, []), (15.31, 3, [60.0, 100.0, 60.0]), (15.92, 3, [60.0, 100.0, 60.0]), (16.32, 3, [60.0, 100.0, 60.0]), (16.93, 3, [60.0, 100.0, 60.0]), (17.34, 3, [60.0, 100.0, 60.0]), (17.75, 3, [60.0, 100.0, 60.0]), (18.35, 3, [58.0, 100.0, 57.0]), (18.76, 3, [34.0, 72.0, 33.0]), (19.37, 3, [18.0, 48.0, 17.0]), (19.77, 3, [17.0, 38.0, 17.0]), (20.17, 1, [7.0]), (20.78, 0, []), (20.98, 0, []), (21.18, 0, []), (21.38, 0, []), (21.79, 0, []), (21.99, 0, [])]
+run 15.43 2 on ["['Transform.parent = null']"] replay 15.31 3 [0.0, 0.0] [0.0, 100.0]
+run 16.24 2 on ["['Transform.parent = null']"] replay 16.32 3 [0.0, 0.0] [0.0, 100.0]
+run 17.25 2 on ["['Transform.parent = null']"] replay 17.34 3 [0.0, 0.0] [0.0, 100.0]
+run 18.06 2 on ["['Transform.parent = null']"] replay 18.35 3 [0.0, 0.0] [0.0, 100.0]
+run 19.07 1 on ["['Transform.parent = null']"] replay 19.37 3 [0.0] [68.0]
+left [] []
+
+=== piece a6
+changes [(8.2, 3), (15.23, 6), (15.75, 3), (16.51, 3)]
+12.8 3
+13.5 3
+14.5 3
+15.2 6
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-071254\gap.jpg (1012, 574)
+
+=== piece a7
+13.1 [(639.48, 97.01, -690.88, 100.0), (638.98, 96.08, -689.23, 100.0), (639.28, 95.14, -687.79, 100.0), (638.26, 97.13, -689.79, 100.0)] ['2', '2', '2', '2']
+13.4 [(639.18, 94.54, -691.09, 100.0), (638.55, 93.93, -689.76, 100.0), (638.96, 94.03, -688.31, 100.0), (637.52, 94.24, -690.59, 100.0)] ['2', '2', '2', '2']
+13.8 [(639.18, 94.54, -691.09, 77.0), (638.55, 93.93, -689.76, 77.0), (638.96, 94.03, -688.31, 77.0), (637.52, 94.24, -690.59, 77.0)] ['2', '2', '2', '2']
+14.175 [(639.18, 94.54, -691.09, 67.0), (638.55, 93.93, -689.76, 67.0), (638.96, 94.03, -688.31, 67.0), (637.52, 94.24, -690.59, 67.0)] ['2', '2', '2', '2']
+14.7 [(639.18, 94.54, -691.09, 42.0), (638.55, 93.93, -689.76, 42.0), (638.96, 94.03, -688.31, 42.0), (637.52, 94.24, -690.59, 42.0)] ['2', '2', '2', '2']
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 8", line 4, in <module>
+NameError: name 'W_' is not defined
+
+
+=== piece b1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 9", line 19, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\rounds\33_fires_food.py", line 177, in food_state
+    r.shared("05_clock_start").make_state(r, sid, (f.X, y, f.Z), hands=True, prepare=prepare, start="manual")
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\rounds\05_clock_start.py", line 135, in make_state
+    before = prepare(r) if prepare else []
+             ^^^^^^^^^^
+  File "piece 9", line 17, in hang
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\rounds\buildings.py", line 92, in must
+    r.stop("the %s was not built: %s" % (kind, wrong))
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-round.py", line 135, in stop
+    raise NotRead(why)
+play_round.NotRead: the DryingRackLite was not built: nothing of it stands there (placed Ghost_DryingRackLite(Clone) at 650,-693.26; nothing left to finish)
+
+
+=== piece b2
+dried again [] []
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 10", line 2, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\rounds\33_fires_food.py", line 181, in again
+    r.g.run("restart " + sid, "wait 1", timeout=300)
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\scripts\e2e.py", line 203, in run
+    raise Fail("`%s`: %s" % (b.cmd, b.error))
+e2e.Fail: `restart e2e-s25-rack`: no practice entry 'e2e-s25-rack' (spots lists them)
+
+
+=== piece b0
+(632.0, -702.0) 0 ghosts [('#-400994', 'Ghost_DryingRackLite(Clone)/Trigger', 650.0, -693.26), ('#-74018', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)] ['#-73302  DryingRackLiteBuilt(Clone)/dryingRackstructureInfo  (623.27, 96.98, -719.13)  14.2 m', '#-73360  DryingRackLiteBuilt(Clone)/LodGroup/DryingRack_LOD2  (622.12, 96.48, -719.43)  15.1 m', '#-385206  ForestOverlay_Building/DryingRack_LOD2  (622.12, 96.47, -719.43)  15.1 m', '#-73140  DryingRackLiteBuilt(Clone)  (622.16, 96.98, -721.36)  16.7 m', '#-400980  Ghost_DryingRackLite(Clone)  (650, 93.15, -695.26)  22.2 m']
+racks [('#-407354', (632.05, 96.85, -698.27))] ghosts [('#-74018', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)] ['#-407336  DryingRackLiteBuilt(Clone)  (632, 93.18, -700.37)  7.9 m', '#-407556  DryingRackLiteBuilt(Clone)/LodGroup/DryingRack_LOD2  (632, 93.18, -698.37)  9.8 m', '#-407498  DryingRackLiteBuilt(Clone)/dryingRackstructureInfo  (633.04, 93.92, -698.23)  9.9 m', '#-73302  DryingRackLiteBuilt(Clone)/dryingRackstructureInfo  (623.27, 96.98, -719.13)  14.3 m', '#-73360  DryingRackLiteBuilt(Clone)/LodGroup/DryingRack_LOD2  (622.12, 96.48, -719.43)  15.2 m']
+
+=== piece b1
+at the capture [(6.7, 'Cooking')] [('#-411842', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-411598 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+['e2e-s25-rack-src.fosave', 'e2e-s25-rack.fosave']
+['food = -11.9,60.6,1244.622|0,0,0|1|b|21432.26|0|Dry_Rabbit|rack:d110c4da-0641-418c-8dc1-0c38b048a831;-11.625,60.569,1244.267|0,0,0|1|b|21420.86|0|Dry_Lizard|rack:7076f041-053c-471a-bc75-a4e30f967342;-']
+['food = -11.9,60.6,1244.622|0,0,0|1|b|21432.26|0|Dry_Rabbit|rack:d110c4da-0641-418c-8dc1-0c38b048a831;-11.625,60.569,1244.267|0,0,0|1|b|21420.86|0|Dry_Lizard|rack:7076f041-053c-471a-bc75-a4e30f967342;-']
+dried [] []
+RESTART 1 [(6.5, 'Cooking')] [('#-412680', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-412450 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+3 s on [(13.2, 'Cooking')] [('#-412680', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-412450 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+["[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-clean': food on racks: 42 as old as at the capture.", "[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s25-rack': food on racks: 43 as old as at the capture."] []
+s 76
+
+=== piece b2
+dried again [] []
+RESTART 2 [(6.3, 'Cooking')] [('#-417168', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-416938 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+4 s on [(11.5, 'Cooking')] [('#-417168', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-416938 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+RESTART 3, was raw [(6.3, 'Cooking')] [('#-417168', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-416938 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+["[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s25-rack': food on racks: 43 as old as at the capture.", "[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s25-rack': food on racks: 43 as old as at the capture."] []
+C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\cranky-pascal-8936d7\tests\e2e\reports\round35-20270102-071254\rack.jpg (1278, 271)
+s 41
+
+=== piece b3
+cheats ['True', 'True']
+(7.5, [(76.4, 'Cooking')], 1, 'enemies', [(651, 93, -691)], 'animals', 0)
+(14.0, [(140.9, 'Cooking')], 1, 'enemies', [(648, 93, -691)], 'animals', 0)
+(20.6, [(205.2, 'Cooking')], 1, 'enemies', [(673, 93, -696), (677, 92, -659), (603, 88, -658)], 'animals', 0)
+(26.8, [], 1, 'enemies', [(651, 93, -696), (662, 93, -697), (640, 96, -713)], 'animals', 0)
+["[Info   :ForestOverlay] Performance: plane wreck - the old wreck's removal skipped its navmesh update; the new wreck at (356, 66, 1055) keeps the same cut.", "[Info   :ForestOverlay] Savestate after restoring start state of 'e2e-s25-rack' in place: plane: 1 old wreck(s) removed with 1 nav cutter(s) | positions: enemies off in t", '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 183207', '[Info   :ForestOverlay] Savestate areas after the restore: same as at capture (caves no, endgame no, overlook no | scenes: ForestMain_v08, MainSceneGreebles, MainSceneWor', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 183544', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 183920', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 184283', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 184629', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 185003', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 185368', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 185717', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 186102', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 186482', '[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (643.7, 92.9, -697.5) size (15, 15, 15), physics, from sceneTracker.<doStructureBoundsNavRemove>c__I', '[Info   :ForestOverlay] Pathfinding: graph updates done 0.1 s after the first of 1 queued.', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 186849', '[Info   :ForestOverlay] Perf (30 s): 189.7 fps, worst 147 ms, 2 over 50 ms, GC x1 (GC frames 147 ms avg, 147 max) | overlay tick 0.10 ms avg, 22.98 max | GL 0.00 ms/frame', '[Info   :ForestOverlay] Frame (30 s, 5692 frames): 5.27 ms/frame = waiting 0.00 (GPU / render thread / present) + start to Update 1.17 (0.15 without a physics step, 1.51 ', '[Info   :ForestOverlay]   cameras: MainCamNew 0.87, Sunshine Cascade Camera 0 0.58, Camera_HUD 0.26, ParticleCam 0.26, ActionIconCamera 0.23, AFSGrassDisplacementCameraTe', '[Info   :ForestOverlay] Pathfinding: graph update queued (+0.00 s) at (643.7, 92.9, -697.5) size (15, 15, 15), physics, from navRemoveRoot.startRemove.', '[Info   :ForestOverlay] Pathfinding: graph updates done 0.1 s after the first of 1 queued.', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 187185', '[Info   :ForestOverlay] Game event: hit-by-enemy (paleMale) frame 187507', '[Info   :ForestOverlay] Game event: hit-by-enemy (regularMale) frame 187798', '[Info   :ForestOverlay] Game event: hit-by-enemy (regularMale) frame 188266']
+
+=== piece b4
+raw [(6.1, 'Cooking')] [('#-430468', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-416938 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+taken away 5 real s 2
+dried [] []
+RESTART 1 [(6.3, 'Cooking')] [('#-435582', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-435352 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+3 s on [(10.0, 'Cooking')] [('#-435582', [632.07, 96.81, -699.72], [0.0, 0.0, 0.0], "orm.parent = #-435352 'DryingRackLiteBuilt(Clone)' (Transform)  (Transform)")]
+["[Info   :ForestOverlay] FoodKeeper: start state of 'e2e-s25-rack': food on racks: 43 as old as at the capture."] []
+
+=== piece a8
+after the start [(12.2, 4, [100.0, 100.0, 100.0, 100.0]), (12.61, 4, [100.0, 100.0, 100.0, 100.0]), (13.21, 0, []), (13.61, 4, [77.0, 76.0, 76.0, 75.0]), (14.02, 4, [67.0, 67.0, 67.0, 67.0]), (14.63, 4, [24.0, 23.0, 23.0, 22.0]), (15.23, 0, []), (15.84, 0, []), (16.04, 0, []), (16.24, 0, []), (16.45, 0, []), (16.65, 0, []), (16.85, 0, []), (17.25, 0, [])]
+places against the run's at 13.55 [0.0, 0.0, 0.0, 0.0]
+left [] []
+jumped to 14.5 at once 3
+
