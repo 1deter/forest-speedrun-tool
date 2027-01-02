@@ -36,7 +36,7 @@ keepers in `src/Game/*Keeper.cs`, the recorder (`src/Data/RunRecorder.cs`,
 | Armour pieces breaking off | yes, not seen in game yet | ? | ? | T-1184 |
 | Blood and mud on the body and weapon | no | partly | partly | a load always washes; a captured bloody or muddy state comes back clean. Replay: copied from the watcher (*Model*) |
 | Wet, cold, shivering, burning body | partly | partly | partly | the shiver is in the animation; frost and fire on the body are not. A load sets warm and not burning, whatever was captured (**nobody**) |
-| Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, seen in game at 45c5a6e9); the crouch eye beside it was missing (T-1224, the fix is not yet seen in game); its red flash at a hunger or thirst hit is not shown; the low marks blinked on under a paused or finished replay until T-2286 (not seen in game) |
+| Health, stamina, energy, food, water, the game's dial | yes | yes | yes | the dial shows the runner's (T-1219, seen in game at 45c5a6e9); the crouch eye beside it was missing (T-1224, the fix is not yet seen in game); its red flash at a hunger or thirst hit is not shown; the low marks blinked on under a paused or finished replay until T-2286 (seen in game at 540652da9, but for the air mark) |
 | Air under water, rebreather air | yes (dial, T-1219) | ? | ? | worn or not is right (T-1081); the air left is not checked (**nobody**) |
 | Poison, infection, sickness | as numbers | ? | ? | **nobody** |
 | Hanging in a cave, waking up, the drag by cannibals | partly | ended | ended | the cannibal and rope of those scenes are not in a replay (**nobody**) |
