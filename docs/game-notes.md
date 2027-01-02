@@ -5436,7 +5436,7 @@ cost to `_requiredIngredients` (10 + 15 became 20 + 30) and overwrites
 holds then. Once true the load does not take it back. Bridge, crane, dock,
 floor, foundation, garden, raft, roof, stairs (both), wall chunk and zipline
 set it in the same place; what a second setup does there was not read (the
-wall's cost stays, the bridge threw in `NewLog`). `BlueprintKeeper.BeforeLoad`
+wall's cost stays, the bridge threw in `NewLog`, most likely from it). `BlueprintKeeper.BeforeLoad`
 sets it on the unfinished ones. A blueprint lives on `Ghost_<X>(Clone)` (a
 `PrefabIdentifier`) with the `Craft_Structure` on its `Trigger` child (a
 `StoreInformation` of its own). The crafting cog (`CraftingCog`,

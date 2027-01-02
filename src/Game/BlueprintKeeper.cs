@@ -38,10 +38,12 @@ namespace ForestOverlay.Game
     // by hand does not set it: only `OnDeserialized` does, so the first load
     // in place set the blueprint up a second time. A reinforcement then asked
     // for 20 sticks and 30 rocks in place of 10 and 15 and left its first
-    // outline on the wall; a platform bridge threw in the game's NewLog.
+    // outline on the wall; a platform bridge threw in the game's NewLog,
+    // most likely for the same reason.
     // FIX: right before the load that mark is set, as it is on a blueprint
     // the loader made. The load does not take it back (live, reinforcement).
-    // Finished buildings are left alone.
+    // A marked one's lists of points are then cut by PointLists alone, as
+    // at every later load. Finished buildings are left alone.
     // ------------------------------------------------------------------
     public static class BlueprintKeeper
     {
@@ -161,7 +163,13 @@ namespace ForestOverlay.Game
         private static bool Built(MonoBehaviour script)
         {
             PropertyInfo p = script.GetType().GetProperty("WasBuilt", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            return p != null && p.PropertyType == typeof(bool) && p.CanRead && (bool)p.GetValue(script, null);
+            if (p != null && p.PropertyType == typeof(bool) && p.CanRead) return (bool)p.GetValue(script, null);
+            for (Type b = script.GetType(); b != null && b != typeof(MonoBehaviour); b = b.BaseType)
+            {
+                FieldInfo f = b.GetField("_wasBuilt", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                if (f != null && f.FieldType == typeof(bool)) return (bool)f.GetValue(script);
+            }
+            return false;
         }
 
         /// Sets the build HUD's tally to what the live blueprints still
