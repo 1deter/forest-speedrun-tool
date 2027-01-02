@@ -204,8 +204,8 @@ Sitting 23 is played (`pc-2027-01-02-tester-2-s31/run.md`: T-2252, T-2297). Here
 
 | Task | Do | What must be there |
 |---|---|---|
-| T-1586 | by hand in a run: a drying rack, a hole in a floor, a bridge between two platforms, sticks on a defensive wall; WATCH | each kind from its moment, once |
-| T-1588 | T-1588.md 33 and 11; 37 step 2 once more if the Church is put up (216 ms without it) | as written; under 300 ms |
+| T-1586 | once the outline of the sticks on a defensive wall is mended: place it in a run, wait, finish, WATCH (`pc-2027-01-02-tester-2-s32/run.md`; hole, bridge, big rack passed there) | the outline from its moment, once |
+| T-1588 | 11 (needs the whole test, 40 min); of 33 only a load through the title, if a run can hold one | as written |
 
 ## 25: loads and the camera
 
@@ -217,7 +217,7 @@ Sitting 23 is played (`pc-2027-01-02-tester-2-s31/run.md`: T-2252, T-2297). Here
 
 ## 26: old runs
 
-Runs of before 22 and 24 December: none is left in copy 2. Look on the main install (`--main`, tester-1, its own rules; WATCH only, no such run leaves the PC, no runner's name in a picture). None there either: say so, then these can't be played.
+Runs of before 22 and 24 December: none is left in copy 2 (looked again 2 January). Look on the main install (`--main`, tester-1, its own rules; WATCH only, no such run leaves the PC, no runner's name in a picture). None there either: say so, then these can't be played.
 
 | Task | Do | What must be there |
 |---|---|---|

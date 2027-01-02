@@ -1,0 +1,259 @@
+=== piece a1
+at [650.0, 95.05, -693.0] LAND (650.0, 95.05, -693.0)
+DryingRack ['"stands"', '', '"holds Ghost_DryingRack(Clone)"', '', "Create._currentGhost = #-121324 'Ghost_DryingRack(Clone)'  (GameObject)", 'Create._currentGhost.transform.position = (359.88, -199.66, -1022.64)  (Vector3)']
+oopAutoParent   children (3):     #-121338 Renders  +18 children     #-121486 Trigger [inactive]  {MeshFilter, SphereCollider, Craft_Structure, StoreInformation}     #-121498 LastBuiltLocation [inactive]  {GUITexture, OverlayIcon}
+['"put away"']
+FloorHole ['"stands"', '', '"holds Ghost_Ex_FloorHoleCutter(Clone)"', '', "Create._currentGhost = #-123316 'Ghost_Ex_FloorHoleCutter(Clone)'  (GameObject)", 'Create._currentGhost.transform.position = (636.01, 97.7, -706.35)  (Vector3)']
+y     TheForest.Buildings.Creation.FloorHoleArchitect   children (3):     #-123326 Trigger [inactive]     #-123330 ColliderSelector  {BoxCollider, GhostColliderSelector, Rigidbody}     #-123340 Renderer  {MeshFilter, MeshRenderer}
+['"put away"']
+PlatformBridge ['"stands"', '', '"holds Ghost_Ex_Bridge(Clone)"', '', "Create._currentGhost = #-123348 'Ghost_Ex_Bridge(Clone)'  (GameObject)", 'Create._currentGhost.transform.position = (636.01, 97.67, -706.35)  (Vector3)']
+ity     CoopConstructionExBridge     CoopGridObject  [disabled]   children (2):     #-123362 Trigger [inactive]  {BoxCollider, Craft_Structure, StoreInformation}     #-123372 LastBuiltLocation [inactive]  {GUITexture, OverlayIcon}
+['"put away"']
+WallDefensiveReinforcement ['"stands"', '', '"holds Ghost_Ex_WallDefensiveChunkReinforcement(Clone)"', '', "Create._currentGhost = #-126356 'Ghost_Ex_WallDefensiveChunkReinforcement(Clone)'  (GameObject)", 'Create._currentGhost.transform.position = (635.32, 93.27, -706.32)  (Vector3)']
+ #-126374 Trigger [inactive]  {MeshFilter, SphereCollider, Craft_Structure, StoreInformation}     #-126386 ColliderSelector  {BoxCollider, GhostColliderSelector}     #-126394 LastBuiltLocation [inactive]  {GUITexture, OverlayIcon}
+['"put away"']
+
+=== piece a2
+Floor no blueprint ['placed Ghost_Ex_Floor(Clone) at 636.02,-706.33'] [('#-74022', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+floor [('#-126780', (636.0, 99.23, -711.36))]
+on it [636.01, 97.23, -714.5]
+['"holds Ghost_Ex_FloorHoleCutter(Clone)"', '', 'Create._currentGhost.transform.position = (636, 92.77, -704.85)  (Vector3)', 'Create.BuildingPlacer.Clear = True  (Boolean)']
+['pressing Build from frame 20668 for 3 frame(s)', '', 'Create._currentGhost = null']
+C:/ForestCopies/s32-a2-hole0.jpg
+C:/ForestCopies/s32-a2-hole1.jpg
+[]
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-712.03'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+chunks [('#-135150', (657.0, 93.47, -712.0)), ('#-72040', (674.37, 92.7, -697.0))]
+['"holds Ghost_Ex_WallDefensiveChunkReinforcement(Clone)"', '', 'Create._currentGhost.transform.position = (659.34, 93.35, -706.35)  (Vector3)']
+['pressing Build from frame 24917 for 3 frame(s)', '', 'Create._currentGhost = null']
+ghosts [('#-135470', 'Ex_WallDefensiveChunkBuilt(Clone)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)/Trigger', 660.03, -712.0), ('#-74022', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+C:/ForestCopies/s32-a2-re0.jpg
+C:/ForestCopies/s32-a2-re1.jpg
+[]
+
+=== piece a3
+[636.02, 96.66, -721.57] ['"holds Ghost_Ex_FloorHoleCutter(Clone)"', '', 'Create._currentGhost.transform.position = (636.02, 96.55, -711.94)  (Vector3)']
+['pressing Build from frame 31565 for 3 frame(s)', '', 'Create._currentGhost = null']
+holes ['FloorArchitect._holes.Count = 2  (Int32)']
+['" built Ex_WallDefensiveChunkBuilt(Clone)"', '']
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.38,-733.28'] lies at (641.48, -738.28) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+(641.48, -738.28)
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.29'] lies at (655.47, -738.28) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+(655.47, -738.28)
+[('#-176552', (655.26, 106.58, -740.77)), ('#-156446', (641.27, 107.05, -740.76)), ('#-176532', (652.35, 106.58, -738.18)), ('#-156406', (644.15, 107.05, -738.31)), ('#-176512', (658.14, 106.58, -738.32)), ('#-176572', (655.33, 106.58, -735.64)), ('#-156426', (638.36, 107.05, -738.17)), ('#-156466', (641.34, 107.05, -735.63))]
+
+=== piece a4
+on top [641.3, 110.07, -738.2] ['"holds Ghost_Ex_Bridge(Clone)"', '', "Create._currentGhost = #-177670 'Ghost_Ex_Bridge(Clone)'  (GameObject)"]
+anchor at yaw 90 tilt 50 ["BridgeArchitect._tmpAnchor = #-156406 'AnchorRight' (StructureAnchor)  (StructureAnchor)", 'BridgeArchitect._anchor1 = null']
+['pressing Fire1 from frame 42929 for 3 frame(s)', '', "BridgeArchitect._anchor1 = #-156406 'AnchorRight' (StructureAnchor)  (StructureAnchor)", 'BridgeArchitect._tmpAnchor = null']
+['pressing Fire1 from frame 44905 for 3 frame(s)', '', "BridgeArchitect._anchor1 = #-156406 'AnchorRight' (StructureAnchor)  (StructureAnchor)", 'BridgeArchitect._anchor2 = null']
+
+=== piece a5
+on top [655.3, 109.59, -738.2]
+anchor at yaw 270 tilt 50 ["BridgeArchitect._tmpAnchor = #-176532 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", "BridgeArchitect._anchor1 = #-156406 'AnchorRight' (StructureAnchor)  (StructureAnchor)"]
+True ['pressing Fire1 from frame 49203 for 3 frame(s)', '', "BridgeArchitect._anchor1 = #-156406 'AnchorRight' (StructureAnchor)  (StructureAnchor)", "BridgeArchitect._anchor2 = #-176532 'AnchorLeft' (StructureAnchor)  (StructureAnchor)"]
+['pressing Build from frame 50464 for 3 frame(s)', '', 'Create._currentGhost = null']
+[('#-177684', 'Ghost_Ex_Bridge(Clone)/Trigger', 644.15, -738.31)]
+['" built Ghost_Ex_Bridge(Clone)"', '']
+[]
+['0 object(s), nearest first']
+['"holds Ghost_DryingRack(Clone)"', '', 'Create._currentGhost.transform.localPosition = (-276.14, -292.4, -316.29)  (Vector3)', 'Create._currentGhost.transform.position = (333.89, -193.92, -1036.65)  (Vector3)', "rrentGhost.transform.parent = #-22344 'BuildingPlacerMed' (Transform)  (Transform)   [0] #-22356 'ShowAnchorArea' (Transform)   [1] #-22364 'ShowStructureAnchorArea' (Transform)   [2] #-212620 'Ghost_DryingRack(Clone)' (Transform)", '"put away"', '"holds Ghost_DryingRackLite(Clone)"', '', "Create._currentGhost = #-212808 'Ghost_DryingRackLite(Clone)'  (GameObject)", 'Create._currentGhost.transform.localPosition = (0, 0.35, -2)  (Vector3)', '"put away"']
+
+=== piece b0
+Floor no blueprint ['placed Ghost_Ex_Floor(Clone) at 636.01,-706.34'] [('#-74022', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+{'traces': {}, 'place': (650.0, 95.05, -693.0), 'floor': None, 'h': ['"holds Ghost_Ex_FloorHoleCutter(Clone)"', '', 'pressing Build from frame 67763 for 3 frame(s)', '', 'Create._currentGhost = null'], 'wall': (660.06, -712.0), 's0': ['"holds Ghost_Ex_WallDefensiveChunkReinforcement(Clone)"', '', 'pressing Build from frame 71346 for 3 frame(s)', '', 'Create._currentGhost = null'], 'g': 2, 's1': ['" built Ex_WallDefensiveChunkBuilt(Clone)"', ''], 'said': ['[Info   :ForestOverlay] Replay keys: the run recorded 6 key change(s), 1 quick slot change(s), 2 thing(s) that happened.', '[Info   :ForestOverlay] Replay runner: the run recorded 998 look(s), 342 animation key(s), 21 part(s) of the body, 1 screen change(s); reading them took 6 us a frame, 1.12 ms at the most, over 8779 frames.', '[Info   :ForestOverlay] Replay props: the run recorded 1 thrown thing(s) in 95 key(s) and 0 explosion(s).', '[Info   :ForestOverlay] Replay sounds: the run recorded 11 sound(s) of 4 kinds.', '[Info   :ForestOverlay] Replay cards: the run recorded 90 state(s) of 57 piece(s), 175 change(s).', '[Info   :ForestOverlay] Replay icons: the run recorded 9 icon(s) over buildings in 2 look(s), 316 place(s) on their way.', '[Info   :ForestOverlay] Replay actors: the run recorded 7 actor(s) in 347 key(s) and 0 break(s).', '[Info   :ForestOverlay] Replay world: the run recorded 0 change(s) and 21 moving part(s) of the world.', '[Info   :ForestOverlay] Replay buildings: the run recorded 13 building(s), 207 mesh(es), 253 change(s).', '[Info   :ForestOverlay] Replay stones: the run recorded 45 loose stone(s) and stick(s).']} {'floor': 8.7516, 'hole': 13.9537, 'wall': 23.6434, 'blue': 28.8422, 'sticks': 33.0249} changed [34, 0, 5]
+
+=== piece b1
+[]
+FAIL     h7a  hole, sticks: meshes, flames and lights that differ from the run at floor, hole, wall, blue, sticks (log.txt names them) | want 0 each | read [0, 1, 0, 25, 0]
+
+=== piece b2
+Platform ['placed Ghost_Ex_Platform(Clone) at 641.37,-733.28'] lies at (641.47, -738.28) wanted (636.0, -745.0)  built Ghost_Ex_Platform(Clone) left -1
+Platform ['placed Ghost_Ex_Platform(Clone) at 655.35,-733.29'] lies at (655.47, -738.28) wanted (650.0, -745.0)  built Ghost_Ex_Platform(Clone) left 0
+anchor at yaw 90 tilt 50 ["BridgeArchitect._tmpAnchor = #-296070 'AnchorRight' (StructureAnchor)  (StructureAnchor)", 'BridgeArchitect._anchor1 = null']
+anchor at yaw 270 tilt 50 ["BridgeArchitect._tmpAnchor = #-318100 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", "BridgeArchitect._anchor1 = #-296070 'AnchorRight' (StructureAnchor)  (StructureAnchor)"]
+{'p': [(641.47, -738.28), (655.47, -738.28)], 'b': ["BridgeArchitect._anchor2 = #-318100 'AnchorLeft' (StructureAnchor)  (StructureAnchor)", 'pressing Build from frame 100311 for 3 frame(s)', '', 'Create._currentGhost = null'], 'b2': ['" built Ghost_Ex_Bridge(Clone)"', '']} {'plats': 17.0213, 'bblue': 29.5242, 'bridge': 33.5028} changed [6, 8]
+
+=== piece b3
+[]
+pass     h9a  bridge: meshes, flames and lights that differ from the run at plats, bblue, bridge (log.txt names them) | want 0 each | read [0, 0, 0]
+
+=== piece b4
+['"holds Ghost_DryingRack(Clone)"', '', 'Create._currentGhost.transform.localPosition: (-276.14, -292.4, -316.29) -> (0, 0.35, -2)', '', 'Create._currentGhost.transform.position = (636.01, 93.09, -708.35)  (Vector3)', 'Create._currentGhost.transform.localPosition = (0, 0.35, -2)  (Vector3)', '"placed Ghost_DryingRack(Clone) at 636.01,-708.35"', '']
+[('#-370808', 'Ghost_DryingRack(Clone)/Trigger', 637.56, -706.33), ('#-74022', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+[('#-370808', (637.56, 90.84, -706.33)), ('#-74022', (611.96, 94.07, -691.1)), ('#-72020', (397.4, -201.74, -1033.89))]
+['" built Ghost_DryingRack(Clone)"', '']
+['#-370846  DryingRackBuilt(Clone)  (636.01, 93.09, -708.35)  8.1 m', '#-371180  DryingRackBuilt(Clone)/dryingRackstructureInfo  (637.05, 90.42, -706.21)  11.2 m', '#-73306  DryingRackLiteBuilt(Clone)/dryingRackstructureInfo  (623.27, 96.98, -719.13)  13.2 m', '#-73364  DryingRackLiteBuilt(Clone)/LodGroup/DryingRack_LOD2  (622.12, 96.48, -719.43)  14.3 m', '#-73144  DryingRackLiteBuilt(Clone)  (622.16, 96.98, -721.36)  14.9 m', '#-63394  DryingRackLiteBuilt(Clone)/dryingRackstructureInfo  (864.76, 128.13, -842.29)  263.3 m', '#-63452  DryingRackLiteBuilt(Clone)/LodGroup/DryingRack_LOD2  (865.64, 127.39, -842.87)  264.3 m', '#-63232  DryingRackLiteBuilt(Clone)  (866.95, 127.39, -841.35)  264.7 m']
+
+=== piece b5
+['"placed Ghost_DryingRack(Clone) at 636.02,-709.34"', ''] ['" built Ghost_DryingRack(Clone)"', ''] changed [0, 0]
+[]
+NOT READ h11a big drying rack: meshes, flames and lights that differ from the run at bare, rblue, rack (log.txt names them) | want 0 each | read nothing came back
+
+=== piece c0
+[]
+pass     h12a big drying rack: meshes, flames and lights that differ from the run at rblue, rack (log.txt names them) | want 0 each | read [0, 0]
+
+=== piece c1
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660.01,-706.37'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+before [('Things', 10), (8, ["8].Root = #-73876 'Ghost_LogHolder(Clone)' (Transform)  (Transform)   [0] #-73890 'Renders' (Transform)   [1] #-74022 'Trigger' (Transform)   [2] #-74034 'LastBuiltLocation' (Transform)   [3] #-74042 'ColliderSelector' (Transform)", 'Things[8].Ones.Count = 16  (Int32)', 'Things[8].Kept.Name = "Ghost_LogHolder"  (String)', 'Things[8].Kept.Whole = True  (Boolean)']), (9, ["Things[9].Root = #-441896 'Ex_WallDefensiveChunkBuilt(Clone)' (Transform)  (Transform)   [0] #-441924 'WallChunk' (Transform)   [1] #-441996 'DW LOD Skewer' (Transform)", 'Things[9].Ones.Count = 7  (Int32)', 'Things[9].Kept.Name = "Ex_WallDefensiveChunkBuilt"  (String)', 'Things[9].Kept.Whole = True  (Boolean)'])]
+dump ('find', ['#-445112  Ex_WallDefensiveChunkBuilt(Clone)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)  (660, 93.4, -712)  4.8 m', '#-445254  WallChunkGhost/Ghost_ExLog_WallDefensiveReinforcement(Clone)  (659.4, 93.41, -712)  4.8 m', '#-445298  WallChunkGhost/Ghost_ExLog_WallDefensiveReinforcement(Clone)  (660.6, 93.38, -712)  4.9 m', '#-445210  WallChunkGhost/Ghost_ExLog_WallDefensiveReinforcement(Clone)  (658.2, 93.44, -712)  5.1 m', '#-445342  WallChunkGhost/Ghost_ExLog_WallDefensiveReinforcement(Clone)  (661.8, 93.34, -712)  5.2 m', '#-445166  WallChunkGhost/Ghost_ExLog_WallDefensiveReinforcement(Clone)  (657, 93.47, -712)  5.6 m']) ('#-445112', ['#-445112  Ex_WallDefensiveChunkBuilt(Clone)/Ghost_Ex_WallDefensiveChunkReinforcement(Clone)', "  active True, layer 0 Default, tag Untagged, scene 'ForestMain_v08'", '  position (660, 93.4, -712), local (0, 0, 3), rotation (1.45, 90, 0), scale (1, 1, 1)', '  parent #-441896 Ex_WallDefensiveChunkBuilt(Clone)', '  distance to the player 4.8 m', '  components (8):', '    UnityEngine.Transform', '    TheForest.Buildings.Creation.WallDefensiveChunkReinforcement  [disabled]', '    UnityEngine.MeshFilter', '    UnityEngine.MeshRenderer  [disabled]', '    PrefabIdentifier', '    BoltEntity', '    CoopConstructionDWR', '    CoopGridObject  [disabled]']) ('#-445254', ['#-445254  WallChunkGhost/Ghost_ExLog_WallDefensiveReinforcement(Clone)', "  active True, layer 1 TransparentFX, tag Untagged, scene 'ForestMain_v08'", '  position (659.4, 93.41, -712), local (0, 0, 2.4), rotation (0, 90, 0), scale (1, 1, 1)', '  parent #-445162 WallChunkGhost', '  distance to the player 4.8 m', '  components (1):', '    UnityEngine.Transform', '  children (5):', '    #-445258 r  {MeshFilter, MeshRenderer}', '    #-445266 r  {MeshFilter, MeshRenderer}', '    #-445274 r  {MeshFilter, MeshRenderer}', '    #-445282 s  {MeshFilter, MeshRenderer}', '    #-445290 s  {MeshFilter, MeshRenderer}']) ('#-445298', ['#-445298  WallChunkGhost/Ghost_ExLog_WallDefensiveReinforcement(Clone)', "  active True, layer 1 TransparentFX, tag Untagged, scene 'ForestMain_v08'", '  position (660.6, 93.38, -712), local (0, 0, 3.6), rotation (0, 90, 0), scale (1, 1, 1)', '  parent #-445162 WallChunkGhost', '  distance to the player 4.9 m', '  components (1):', '    UnityEngine.Transform', '  children (5):', '    #-445302 r  {MeshFilter, MeshRenderer}', '    #-445310 r  {MeshFilter, MeshRenderer}', '    #-445318 r  {MeshFilter, MeshRenderer}', '    #-445326 s  {MeshFilter, MeshRenderer}', '    #-445334 s  {MeshFilter, MeshRenderer}'])
+things ('Things', 10) (8, ["8].Root = #-73876 'Ghost_LogHolder(Clone)' (Transform)  (Transform)   [0] #-73890 'Renders' (Transform)   [1] #-74022 'Trigger' (Transform)   [2] #-74034 'LastBuiltLocation' (Transform)   [3] #-74042 'ColliderSelector' (Transform)", 'Things[8].Ones.Count = 16  (Int32)', 'Things[8].Kept.Name = "Ghost_LogHolder"  (String)', 'Things[8].Kept.Whole = True  (Boolean)']) (9, ["= #-441896 'Ex_WallDefensiveChunkBuilt(Clone)' (Transform)  (Transform)   [0] #-441924 'WallChunk' (Transform)   [1] #-441996 'DW LOD Skewer' (Transform)   [2] #-445112 'Ghost_Ex_WallDefensiveChunkReinforcement(Clone)' (Transform)", 'Things[9].Ones.Count = 8  (Int32)', 'Things[9].Kept.Name = "Ex_WallDefensiveChunkBuilt"  (String)', 'Things[9].Kept.Whole = True  (Boolean)'])
+kids ('find', ['#-445162  WallChunkGhost  (657, 93.47, -712)  5.6 m']) ('#-445162', ['#-445162  WallChunkGhost', "  active True, layer 0 Default, tag Untagged, scene 'ForestMain_v08'", '  position (657, 93.47, -712), local (657, 93.47, -712), rotation (1.45, 90, 0), scale (1, 1, 1)', '  distance to the player 5.6 m', '  components (1):', '    UnityEngine.Transform', '  children (5):', '    #-445166 Ghost_ExLog_WallDefensiveReinforcement(Clone)  +5 children', '    #-445210 Ghost_ExLog_WallDefensiveReinforcement(Clone)  +5 children', '    #-445254 Ghost_ExLog_WallDefensiveReinforcement(Clone)  +5 children', '    #-445298 Ghost_ExLog_WallDefensiveReinforcement(Clone)  +5 children', '    #-445342 Ghost_ExLog_WallDefensiveReinforcement(Clone)  +5 children'])
+things5 ('Things', 10) (8, ["8].Root = #-73876 'Ghost_LogHolder(Clone)' (Transform)  (Transform)   [0] #-73890 'Renders' (Transform)   [1] #-74022 'Trigger' (Transform)   [2] #-74034 'LastBuiltLocation' (Transform)   [3] #-74042 'ColliderSelector' (Transform)", 'Things[8].Ones.Count = 16  (Int32)', 'Things[8].Kept.Name = "Ghost_LogHolder"  (String)', 'Things[8].Kept.Whole = True  (Boolean)']) (9, ["= #-441896 'Ex_WallDefensiveChunkBuilt(Clone)' (Transform)  (Transform)   [0] #-441924 'WallChunk' (Transform)   [1] #-441996 'DW LOD Skewer' (Transform)   [2] #-445112 'Ghost_Ex_WallDefensiveChunkReinforcement(Clone)' (Transform)", 'Things[9].Ones.Count = 8  (Int32)', 'Things[9].Kept.Name = "Ex_WallDefensiveChunkBuilt"  (String)', 'Things[9].Kept.Whole = True  (Boolean)'])
+['y] Replay: WallDefensiveReinforcement placed at (659.3, 93.3, -706.9), yaw 90, box (3.4, 2.7, 1.9) from 2 mesh(es).', 'y] Replay: WallDefensiveReinforcement built at (660.0, 93.4, -712.0), yaw 90, box (3.4, 2.7, 1.9) from 2 mesh(es).', 'y] Replay buildings: the run recorded 11 building(s), 175 mesh(es), 192 change(s).', 'y] Replay buildings: 4 placed or finished in the run; reading them took 0.07 ms at the most in a frame.', "y] Replay: 3 building(s), 1 as models (0 copied now, 1 from their logs, 5 parts), 2 as boxes, blueprints in the game's material, 0.2 ms.", "y] Replay buildings: 11 of the run's 11 building(s) with 175 mesh(es) made in 20 ms, 9 that stand here are not drawn meanwhile.", "y] Replay: 3 building(s), 1 as models (0 copied now, 1 from their logs, 5 parts), 2 as boxes, blueprints in the game's material, 0.1 ms.", "y] Replay: 3 building(s), 1 as models (0 copied now, 1 from their logs, 5 parts), 2 as boxes, blueprints in the game's material, 0.1 ms."]
+lines 0 []
+
+=== piece c2
+file lines 435 KB 15
+WallDefensive ['placed Ghost_Ex_WallDefensive(Clone) at 660,-706.36'] lies at (660.06, -712.0) wanted (660.0, -712.0)  built Ghost_Ex_WallDefensiveChunk(Clone) left 0
+[['MeshFilter.sharedMesh.name = "default"  (String)', 'MeshFilter.sharedMesh.vertexCount = 199  (Int32)', 'MeshRenderer.enabled = True  (Boolean)', 'MeshRenderer.sharedMaterial.name = "GhostClear"  (String)', 'GameObject.layer = 1  (Int32)'], ['MeshFilter.sharedMesh.name = "default"  (String)', 'MeshFilter.sharedMesh.vertexCount = 1481  (Int32)', 'MeshRenderer.enabled = True  (Boolean)', 'MeshRenderer.sharedMaterial.name = "GhostClear"  (String)', 'GameObject.layer = 1  (Int32)']]
+['#-478254  player/player_BASE/Build/BuildingPlacerMed/Ghost_Ex_FloorHoleCutter(Clone)  (648, 108.78, -750.34)  9.7 m', '1 object(s), nearest first']
+
+=== piece d1
+put nothing of it stands there (placed Ghost_Church(Clone) at 612,-712; nothing left to finish)
+[('#-485222', 'Ghost_Church(Clone)/Trigger', 623.65, -703.56), ('#-74022', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+['"holds Ghost_Church(Clone)"', '', "Create._currentGhost = #-592736 'Ghost_Church(Clone)'  (GameObject)", 'Create._currentGhost.transform.position = (622.71, 105.06, -697.87)  (Vector3)', 'Create._currentGhost.transform.localPosition = (10.7, 3.96, 0)  (Vector3)', 'Create.BuildingPlacer.Clear = True  (Boolean)']
+['"placed Ghost_Church(Clone) at 622.71,-697.87"', '']
+[('#-485222', 'Ghost_Church(Clone)/Trigger', 623.65, -703.56), ('#-595700', 'Ghost_Church(Clone)/Trigger', 623.66, -697.54), ('#-74022', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+C:/ForestCopies/s32-d1.jpg
+
+=== piece d2
+seconds 158
+pass     37-2a the parts of the file (without the Church) are told, by BuildProbe Sizes (log.txt has the table; the whole test's file was 1287 KB) | want 3 lines or more | read 70
+pass     37-2b WATCH's longest frame, ms, with LeafShelter, Tower and the fire: buildings off, on | want each under 300 (round 32) | read [239.0, 244.0]
+pass     37-2c a fire built and lit in the run: meshes, flames and lights that differ from the run at unlit, lit (log.txt names them) | want 0 each | read [0, 0]
+look     37-2d the flames and the light stand on the fire, its logs once (each pair: the run, then the replay in first person) | picture 37-2d-run-unlit, 37-2d-replay-unlit, 37-2d-run-lit, 37-2d-replay-lit
+pass     37-2e warnings of the replay in the log | want a start line and no warning | read ['on']
+
+=== piece e1
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 17", line 195, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (650.00, 95.05, -687.15), expected a height near 95.0
+
+
+=== piece e2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 18", line 195, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (650.00, 95.05, -687.15), expected a height near 95.0
+
+
+=== piece g1
+['"holds Ghost_Ex_Crane(Clone)"', '', "Create._currentGhost = #-1106896 'Ghost_Ex_Crane(Clone)'  (GameObject)"]
+['CraneArchitect._lockMode = Bottom  (LockModes)', 'Create._currentGhost.transform.position = (636.05, 99.38, -701.8)  (Vector3)', 'pressing Fire1 from frame 238478 for 3 frame(s)', '', 'CraneArchitect._lockMode = Top  (LockModes)', 'CraneArchitect._bottomY = 92.7028  (Single)']
+0 Create._currentGhost.transform.position = (636.05, 99.15, -701.8)  (Vector3)
+-10 Create._currentGhost.transform.position = (636.05, 101.64, -701.8)  (Vector3)
+-20 Create._currentGhost.transform.position = (636.05, 105.22, -701.8)  (Vector3)
+-30 Create._currentGhost.transform.position = (636.05, 109.32, -701.8)  (Vector3)
+-40 Create._currentGhost.transform.position = (636.05, 114.38, -701.8)  (Vector3)
+['pressing Build from frame 240074 for 3 frame(s)', '', 'Create._currentGhost = null'] [('#-1106910', 'Ghost_Ex_Crane(Clone)/Trigger', 636.05, -701.8), ('#-74022', 'Ghost_LogHolder(Clone)/Trigger', 611.96, -691.1)]
+['" built Ghost_Ex_Crane(Clone)"', '']
+[('#-1115404', ['CraneTrigger.transform.position = (635.5, 96.09, -702.45)  (Vector3)', 'CraneTrigger._platformTr.position = (636.05, 99.84, -701.8)  (Vector3)', 'CraneTrigger._maxHeight = 60  (Single)', 'CraneTrigger._floor.enabled = False  (Boolean)', 'CraneTrigger._state = Idle  (States)']), ('#-1115682', ['CraneTrigger.transform.position = (642.2, 95.2, -695.59)  (Vector3)', 'CraneTrigger._platformTr.position = (636.05, 99.84, -701.8)  (Vector3)', 'CraneTrigger._maxHeight = 60  (Single)', 'CraneTrigger._floor.enabled = False  (Boolean)', 'CraneTrigger._state = Idle  (States)'])]
+
+=== piece g2
+trigger #-1115404 [['CraneTrigger._driveOnPlatform = False  (Boolean)'], ['CraneTrigger._driveOnPlatform = True  (Boolean)']]
+before he [650.0, 95.11, -700.0] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single)', '(635.5, 96.09, -702.45)  (Vect']
+on the platform he [636.05, 96.19, -702.9] ['Idle  (States)', 'True  (Boolean)', '99.8439  (Single)', '(635.5, 96.09, -702.45)  (Vect']
+E he [636.05, 96.19, -702.9] ['Idle  (States)', 'True  (Boolean)', '99.8439  (Single)', '(635.5, 96.09, -702.45)  (Vect']
+W 3 s he [636.05, 95.05, -684.05] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single)', '(635.5, 96.09, -702.45)  (Vect']
+S 2 s he [636.05, 95.05, -695.84] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single)', '(635.5, 96.09, -702.45)  (Vect']
+
+=== piece g3
+(0, -1.1, 0) state = Idle  (States) [635.5, 96.19, -703.55]
+(0, -0.7, 0) state = Idle  (States) [635.5, 96.19, -703.15]
+(1.0, 0, 270) state = Idle  (States) [636.5, 96.19, -702.45]
+(0, 1.1, 180) state = Idle  (States) [635.5, 96.19, -701.35]
+
+=== piece g4
+after GrabEnter
+E he [635.5, 96.19, -703.25] ['Idle  (States)', 'True  (Boolean)', '99.8439  (Single']
+W 4 s he [635.5, 95.05, -678.03] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single']
+S 2 s he [635.5, 95.05, -690.56] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single']
+
+=== piece g4
+by itself, looking 30 down
+E he [635.5, 96.19, -703.18] ['Locked  (States)', 'True  (Boolean)', '99.8439  (Single']
+W 4 s he [635.5, 110.72, -700.89] ['Idle  (States)', 'True  (Boolean)', '114.371  (Single']
+S 2 s he [635.56, 95.48, -713.81] ['Idle  (States)', 'False  (Boolean)', '114.371  (Single']
+
+=== piece g5
+fresh he [650.0, 95.11, -700.0] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single']
+a E he [635.5, 96.19, -703.18] ['Locked  (States)', 'True  (Boolean)', '99.8439  (Single']
+a up he [635.53, 95.05, -688.09] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single']
+a down he [635.51, 95.05, -696.11] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single']
+a LOADED he [650.0, 95.11, -700.0] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single']
+  he [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+['y] Bridge #3515: type CraneTrigger 90 max=200 -> ok, 3 line(s)', 'y] Bridge #3517: get #-1115404 CraneTrigger.transform.position -> ok, 1 line(s)', 'y] Bridge #3519: get #-1115404 CraneTrigger._state -> ok, 1 line(s)'] []
+b E he [635.5, 96.19, -703.18] ['Locked  (States)', 'True  (Boolean)', '99.8439  (Single']
+b up he [635.5, 105.81, -703.18] ['Locked  (States)', 'True  (Boolean)', '109.4578  (Singl']
+b down he [635.5, 101.8, -703.18] ['Locked  (States)', 'True  (Boolean)', '105.4524  (Singl']
+b LOADED he [650.0, 95.11, -700.0] ['Idle  (States)', 'False  (Boolean)', '99.8439  (Single']
+  he [650.0, 95.11, -700.0] {'parent': 'null', 'currRaft': 'null', 'fpc.enabled': 'True  (Boolean)', 'kinematic': 'False  (Boolean)', 'sitting': 'False  (Boolean)', 'lockGravity': 'False  (Boolean)', 'hand': '80  (Int32)'}
+walks [650.0, 95.11, -700.0] -> [643.73, 95.06, -699.98] metres 6.27
+["y] Savestate restore start state of 'e2e-s32-cr' in place: done in 175 ms, identifiers 267 -> 267, deleted 0 not in the save, removed 0 item(s) made since the capture, 'not found'", 'y] Bridge #3588: type CraneTrigger 90 max=200 -> ok, 3 line(s)', 'y] Bridge #3590: get #-1115404 CraneTrigger.transform.position -> ok, 1 line(s)'] []
+used again he [635.5, 96.19, -703.18] ['Idle  (States)', 'True  (Boolean)', '99.8439  (Single']
+rides he [635.51, 96.19, -698.45] ['Idle  (States)', 'True  (Boolean)', '99.8439  (Single']
+let go by E he [635.51, 96.19, -698.45] ['Idle  (States)', 'True  (Boolean)', '99.8439  (Single']
+
+=== piece g6
+no load [('Idle  ', 'Idle  ', 96.19, 'Idle  ', -699.43), ('Locked', 'Idle  ', 97.26, 'Idle  ', -701.1), ('Idle  ', 'Idle  ', 97.26, 'Idle  ', -699.43), ('Locked', 'Locked', 99.67, 'Idle  ', -703.18)]
+after RESTART [('Locked', 'Locked', 98.6, 'Idle  ', -703.18), ('Locked', 'Locked', 98.6, 'Idle  ', -703.18), ('Locked', 'Idle  ', 96.19, 'Idle  ', -699.43), ('Locked', 'Locked', 98.6, 'Idle  ', -703.18)]
+
+=== piece e1
+True [True, True] [None] {'lit': 7.7, 'gone': 18.8, 'back': 25.1, 'gone90': 118.51, 'back90': 120.15, 'back90b': 122.2} load6 [19.2015, 19.3093, 19.9216] [67, 67, 73, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69, 69]
+
+=== piece e2
+[]
+FAIL     h29a 33, a fire back with the load: meshes, flames and lights that differ from the run at lit, gone, back, gone90, back90, back90b (log.txt names them) | want 0 each | read [0, 0, 4, 0, 0, 0]
+pass     h29b 33, through the load, 28 times from just before it: the most meshes the replay lacked at one of them | want 0 | read 0
+
+=== piece f1
+LeafShelter ['placed Ghost_LeafShelter(Clone) at 636.46,-706.32'] lies at (635.8, -711.28) wanted (636.0, -712.0)  built Ghost_LeafShelter(Clone) left 0
+Tower ['placed Ghost_Tower(Clone) at 652.6,-697.89'] lies at (659.11, -703.6) wanted (660.0, -712.0)  built Ghost_Tower(Clone) left 0
+Church ['placed Ghost_Church(Clone) at 622.72,-697.85'] lies at (623.65, -703.56) wanted (612.0, -712.0)  built Ghost_Church(Clone) left 0
+{'LeafShelter': (635.8, -711.28), 'Tower': (659.11, -703.6), 'Church': (623.65, -703.56)}  True ['y] Replay buildings: the run recorded 17 building(s), 2095 mesh(es), 2717 change(s).']
+
+=== piece f2
+Traceback (most recent call last):
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\scripts\play-hands.py", line 88, in play
+    exec(compile(piece.read_text(encoding="utf-8"), "piece %d" % n, "exec"), have)
+  File "piece 32", line 195, in <module>
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\rounds\replays.py", line 54, in calm
+    return clock(r).on_place(r)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\rounds\05_clock_start.py", line 40, in on_place
+    return f.ground(r.g, f.X, f.Z)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\Documents\Claude\forest-speedrun-tool\.claude\worktrees\optimistic-volhard-2f16bd\tests\e2e\08_first_move.py", line 55, in ground
+    raise e2e.Fail("the ground at (%.0f, %.0f) is not where it was: he stands at %s, expected a height near %.1f"
+e2e.Fail: the ground at (650, -693) is not where it was: he stands at (650.00, 96.11, -687.43), expected a height near 95.0
+
+
+=== piece f2
+buildings false longest ms 247.0
+buildings true longest ms 223.0
+[]
+FAIL     h34a the base with the Church: meshes, flames and lights that differ from the run at base (log.txt names them) | want 0 each | read [22]
+
