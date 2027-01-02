@@ -5,8 +5,8 @@ namespace ForestOverlay.Data
 {
     // ------------------------------------------------------------------
     // The ground round the runner in columns, to be searched one at a
-    // reading: all of it in one question took up to 0.99 ms of a frame of
-    // the run (T-2891). The nearest first, so that what is beside the
+    // reading: the search that asked for all of it at once took up to
+    // 0.99 ms of a frame of the run (T-2891). The nearest first, so that what is beside the
     // runner is met as soon as before; a column with more in it than one
     // answer holds is asked again in quarters.
     // ------------------------------------------------------------------

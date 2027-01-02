@@ -4000,8 +4000,8 @@ finish counts as a new best.
   costs about 0.1 ms a frame, adds no hitches (smoothness before
   completeness), and no row of the older table goes before
   `scripts/all-blueprints.py` shows no more differences than without it.
-  Which buildings are near is asked every 1.5 s, one column of ground a reading
-  (T-2891; coordinator, 2027-01-02: spread it over the frames): in one question it took up to 0.99 ms.
+  Which buildings are near is asked every 1.5 s (in a thicket less often), one column of ground a reading
+  (T-2891; coordinator, 2027-01-02: spread it over the frames): all at once it took up to 0.99 ms. A run's first round and the one after a jump go three columns a reading.
 - **The table stays beside it** for what is no mesh of a building: flames,
   smoke, lights, what flies about, doors, lifts and crates of the world,
   rides, cutscenes. In a replay it draws no mesh of a building recorded whole.
